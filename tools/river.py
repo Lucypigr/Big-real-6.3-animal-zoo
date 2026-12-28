@@ -34,7 +34,7 @@ def oval(p,r,c,w,n=10):
 # axial stations: x, centre of spine, half width and depth
 profile=[(-2.35,.16,.002,.004),(-2,.18,.044,.081),(-1.6,.19,.08,.145),(-1.18,.23,.126,.174),(-.81,.265,.21,.20),(-.5,.29,.285,.216),(-.09,.31,.334,.238),(.24,.33,.281,.208),(.52,.34,.21,.187),(.72,.363,.193,.151),(.88,.367,.222,.155),(1.04,.357,.19,.12),(1.14,.338,.15,.092),(1.42,.33,.118,.071),(1.55,.34,.133,.08),(1.61,.34,.097,.061),(1.64,.34,.004,.004)]
 if sail:
- profile=[(-2.35,.175,.002,.004),(-2,.199,.045,.036),(-1.6,.23,.075,.068),(-1.18,.294,.114,.098),(-.8,.38,.19,.182),(-.55,.404,.289,.268),(-.17,.396,.36,.316),(.18,.413,.322,.286),(.46,.445,.236,.268),(.68,.464,.158,.168),(.82,.49,.149,.154),(.96,.506,.203,.227),(1.077,.51,.194,.228),(1.21,.474,.169,.199),(1.37,.452,.136,.185),(1.5,.429,.123,.16),(1.592,.432,.093,.123),(1.64,.452,.004,.008)]
+ profile=[(-2.35,.175,.002,.004),(-2,.199,.045,.036),(-1.6,.23,.075,.068),(-1.18,.294,.114,.098),(-.8,.38,.19,.182),(-.55,.404,.289,.268),(-.17,.396,.36,.316),(.18,.413,.322,.286),(.46,.445,.236,.268),(.68,.464,.158,.168),(.82,.49,.149,.154),(.96,.506,.203,.227),(1.077,.51,.194,.228),(1.21,.474,.169,.199),(1.37,.45,.136,.181),(1.5,.423,.122,.145),(1.575,.39,.097,.094),(1.617,.367,.068,.066),(1.64,.343,.004,.008)]
 def weight(x):
  for name,t,other in [('head',.68,'body'),('body',-.55,'tail1'),('tail1',-1.11,'tail2'),('tail2',-1.7,'tail3')]:
   if x>=t-.16:
@@ -52,7 +52,7 @@ def skin(x,a,lift=0):
 hinge=.88 if not sail else .94
 def lip(x):
  z,r,h=section(x)
- return z+(-.041+.012*sin(x*28) if sail else -.019+.008*sin(35*x))*min(1,h/.06)
+ return z+(-.041-.019*min(1,max(0,(x-1.3)/.18))+.012*sin(x*28) if sail else -.019+.008*sin(35*x))*min(1,h/.06)
 def jawWeight(x):
  k=min(1,max(0,(x-hinge)/.09))
  return {'head':1-k,'mandible':k}
@@ -139,7 +139,7 @@ for s in [-1,1]:
   oval((1.067,s*.194,.6),(.028,.006,.025),(.78,.404,.081),head,16)
   oval((1.069,s*.20,.6),(.014,.004,.019),dark,head)
   oval((1.079,s*.204,.611),(.006,.003,.005),(.94,.89,.71),head)
-  oval((1.508,s*.096,.51),(.04,.015,.018),dark,head)
+  oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
    tooth(x,s,i%2==0,.048 if i in (21,23) else .019)
@@ -270,11 +270,24 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
   key('body',yaw(sway*wave),f)
   for i in range(1,4):
    key('tail'+str(i),yaw(sway*3.6*sin(phase-i*.78)),f)
-  opening={'feed':.088+.078*sin(2*phase+.7),'drink':.022+.018*wave}.get(mode,.004)
-  # Counter-rotate the skull when the gape widens so the tip stays
-  # above the 11 cm feed surface without driving the jaw through it.
-  dip={'feed':(.126 if sail else .153)-opening*.70+.014*sin(phase*2),
-       'drink':(.236 if sail else .012)+.028*wave}.get(mode,.023*wave)
+  # One paced approach, bite, lift and swallow. All angles in radians.
+  # The chin and the upper rostrum must both clear the wood during opening.
+  def ramp(begin,end):
+   u=min(1,max(0,(j-begin)/(end-begin)))
+   return u*u*(3-2*u)
+  def envelope(a,b,c,d):return ramp(a,b)*(1-ramp(c,d))
+  opening=.004
+  dip=.023*wave
+  if mode=='feed':
+   reach=envelope(0,12,18,30)
+   opening+=.171*envelope(4,12,15,20)+.073*envelope(15,20,30,39)
+   opening+=.056*envelope(25,30,31,35)
+   dip=(.221 if sail else .190)*reach-opening*(.655 if sail else .748)
+   dip-=.117*envelope(20,29,34,48)
+  if mode=='drink':
+   sip=envelope(0,13,34,48)
+   opening+=(.012+.009*cos(phase*3))*sip
+   dip=((.321 if sail else .032)+(.015 if sail else .017)*cos(phase*3))*sip
   key('head',yaw(-sway*wave)@pitch(dip),f)
   key('mandible',pitch(opening),f)
   for n in legs:

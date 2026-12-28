@@ -1,7 +1,7 @@
 # 萬物紀元 · BIOSPHERE ERA
-繁中、單機、瀏覽器 3D 園區經營。0.1.7 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+繁中、單機、瀏覽器 3D 園區經營。0.1.8 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
 
-[三種動物近景（離線取樣）](docs/wildlife-017.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.7.zip)
+[進食與飲水（19 秒）](docs/bite-018.mp4) · [三種動物近景（離線取樣）](docs/wildlife-017.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.8.zip)
 
 錦鯉需要相連的同高池塘。從「照護」放入錦鯉，每尾 $180，岸邊設同高食臺。保留空水道，三尾建議分兩岸投餌。
 

@@ -3,42 +3,42 @@
     "file": "river.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.799,
+    "jawRangeDegrees": 9.803,
     "finTravelM": null
   },
   {
     "file": "river-mid.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.799,
+    "jawRangeDegrees": 9.803,
     "finTravelM": null
   },
   {
     "file": "river-far.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.799,
+    "jawRangeDegrees": 9.803,
     "finTravelM": null
   },
   {
     "file": "sail.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.8,
+    "jawRangeDegrees": 9.799,
     "finTravelM": null
   },
   {
     "file": "sail-mid.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.8,
+    "jawRangeDegrees": 9.799,
     "finTravelM": null
   },
   {
     "file": "sail-far.glb",
     "maxJointDiffMm": 0.0,
     "tailTravelM": 2.3159,
-    "jawRangeDegrees": 8.8,
+    "jawRangeDegrees": 9.799,
     "finTravelM": null
   },
   {

@@ -6,14 +6,24 @@ import {
   type TransformNode,
 } from "@babylonjs/core";
 
+export function traySlot(portion: number) {
+  const cell = (portion * 7 + 7) % 20;
+  return {
+    x: ((cell % 5) - 2) * 0.249,
+    z: (Math.floor(cell / 5) - 1.5) * 0.188,
+    cell,
+  };
+}
+
 // One indexed mesh per tray. Each serving occupies a contiguous index range,
 // so consuming food does not allocate meshes or redraw the fixed scenery.
-export function provisions(
+function build(
   scene: Scene,
   parent: TransformNode,
   material: StandardMaterial,
   pellets: boolean,
   dynamic: boolean,
+  bite = false,
 ) {
   const mesh = new Mesh("ration", scene);
   const positions: number[] = [],
@@ -25,15 +35,21 @@ export function provisions(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   type RGB = [number, number, number];
-  for (let portion = 0; portion < 20; portion++) {
-    const cell = (portion * 7 + 7) % 20;
-    const x = ((cell % 5) - 2) * 0.249,
-      z = (Math.floor(cell / 5) - 1.5) * 0.188;
-    const angle = (cell % 2 ? Math.PI : 0) + (rand() - 0.5) * 0.64;
+  for (let portion = 0; portion < (bite ? 1 : 20); portion++) {
+    const slot = traySlot(portion);
+    const x = bite ? 0 : slot.x,
+      z = bite ? 0 : slot.z;
+    const angle = bite
+      ? 0
+      : (slot.cell % 2 ? Math.PI : 0) + (rand() - 0.5) * 0.64;
     const c = Math.cos(angle),
       s = Math.sin(angle);
     function point(u: number, v: number, w: number, tint: RGB, shade = 1) {
-      positions.push(x + c * u - s * w, 0.084 + v, z + s * u + c * w);
+      positions.push(
+        x + c * u - s * w,
+        (bite ? -0.021 : 0.084) + v,
+        z + s * u + c * w,
+      );
       colors.push(tint[0] * shade, tint[1] * shade, tint[2] * shade, 1);
     }
     function join(start: number, count: number, n: number) {
@@ -139,11 +155,33 @@ export function provisions(
   mesh.receiveShadows = true;
   if (dynamic) mesh.renderingGroupId = 1;
   let last = -1;
-  return (amount: number) => {
+  const serve = (amount: number) => {
     const count = Math.min(amount, ends.length - 1);
     if (last === count) return;
     last = count;
     mesh.setEnabled(count > 0);
     mesh.subMeshes[0].indexCount = ends[count];
   };
+  return { serve, mesh };
+}
+
+export function provisions(
+  scene: Scene,
+  parent: TransformNode,
+  material: StandardMaterial,
+  pellets: boolean,
+  dynamic: boolean,
+) {
+  return build(scene, parent, material, pellets, dynamic).serve;
+}
+export function mouthful(
+  scene: Scene,
+  parent: TransformNode,
+  material: StandardMaterial,
+  dynamic: boolean,
+) {
+  const { mesh } = build(scene, parent, material, false, dynamic, true);
+  mesh.name = "bite";
+  mesh.setEnabled(false);
+  return mesh;
 }

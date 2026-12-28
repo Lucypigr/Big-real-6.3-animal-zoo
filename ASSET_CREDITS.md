@@ -45,3 +45,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 ## 0.1.7 · 2026-12-29
 - 地景遮蔽圖、曲面碎石坡、岸石與遠樹層級均由本專案程式產生，src/understory.ts、src/bank.ts、src/view.ts。遠樹沿用現有枝葉繪製與種子，岸坡與石頭共用 src/pond.ts 的原創碎石紋理。沒有新外部檔案、授權義務或費用。
 - docs/wildlife-017.mp4 為本專案遊戲實景，使用 tools/field-film.mjs 離線取樣 20 Hz，FFmpeg 編碼 H.264，無音軌。動物、動作、地景皆由原專案資料生成，無插補生成影格。
+
+## 0.1.8 · 2026-12-29
+- 沿用專案原創灣鱷、異齒龍及既有皮膚貼圖，於 tools/river.py 調整吻部輪廓、鼻孔與上下顎動作，使用 Blender 4.3.2 重匯 river、sail 各三種細節的 GLB。未引入第三方模型或動畫。
+- 口中魚體沿用 src/provisions.ts 的盤中魚幾何與配色。src/feeding.ts 依骨架取樣，src/view.ts 以 Canvas 繪製環形水紋。新增費用 NT$0。

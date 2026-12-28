@@ -52,6 +52,7 @@ type Animal = Mobile & {
   species: keyof typeof catalog;
   arrivalFrom?: number;
   mealSource?: number;
+  mealPortion?: number;
   hunger: number;
   thirst: number;
   energy: number;
@@ -531,6 +532,7 @@ export function tick(w: World) {
       if (!fish || a.action !== "進食" || a.timer > 0) continue;
     }
     delete a.mealSource;
+    delete a.mealPortion;
     const landOnly = catalog[a.species].domain === "陸地";
     const allowed = (t: Tile, p: number) =>
       fish
@@ -615,6 +617,7 @@ export function tick(w: World) {
       w.land[meal].stock--;
       queues?.clear();
       if (fish) a.mealSource = meal;
+      else a.mealPortion = w.land[meal].stock;
       a.hunger = 0;
       a.action = "進食";
       a.timer = 35;

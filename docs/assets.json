@@ -1,7 +1,7 @@
 [
   {
     "file": "river.glb",
-    "sha256": "e8f6a08ae6af2bcffffa0a01253898fd676018b9c863c81d1a615f270b51f18e",
+    "sha256": "5bf32d6491191df9aa28f25274129ada4799c34985c6779842dd09b001fddd60",
     "size": 3241016,
     "triangles": 44362,
     "bones": [
@@ -30,7 +30,7 @@
   },
   {
     "file": "river-mid.glb",
-    "sha256": "68708052552ff93f26b4144884da0381020bee97d930a4899d8af8302b3c890b",
+    "sha256": "d9a84eabf3a085bce194e4c3b0c840aafedc22c0a7786cd06ead80fb33a52684",
     "size": 1628388,
     "triangles": 15218,
     "bones": [
@@ -59,7 +59,7 @@
   },
   {
     "file": "river-far.glb",
-    "sha256": "0d84650319e4a0506fb2983c63334702d38b742059ba2b29627ceef58e3908e7",
+    "sha256": "df2ed8e123665a4638b14cd8103ae9a3458172f8d970f22cb7e984ccf27a97a6",
     "size": 299460,
     "triangles": 5230,
     "bones": [
@@ -88,9 +88,9 @@
   },
   {
     "file": "sail.glb",
-    "sha256": "c2e4b0af473753c86b8f6ed90dbf776e31029c9ed4f4e2fcacf21a9571f963fc",
-    "size": 2508268,
-    "triangles": 41292,
+    "sha256": "16a5ac1b9dc9b114459270ce84c0bc9675d750bc207673a9f0c3b8fe11d459f0",
+    "size": 2513432,
+    "triangles": 41404,
     "bones": [
       "body",
       "head",
@@ -117,9 +117,9 @@
   },
   {
     "file": "sail-mid.glb",
-    "sha256": "8a175703a94944bd1b1383e6199c229346f8360ebe866273b7b567a2b57e47bd",
-    "size": 1177940,
-    "triangles": 12544,
+    "sha256": "e6f7d0224a70d6e4efa6fc35816844af19b49d24fa7f9c0b86dcff0898d43fcb",
+    "size": 1179572,
+    "triangles": 12600,
     "bones": [
       "body",
       "head",
@@ -146,9 +146,9 @@
   },
   {
     "file": "sail-far.glb",
-    "sha256": "a865f34edd4497137dd03e0f783836a367c1e839c78fa8c45834d8c355118915",
-    "size": 308312,
-    "triangles": 5688,
+    "sha256": "c20598b9c5bb2f351bc67e9b6df12daf9575f05661849da307dfc72db2af4248",
+    "size": 309684,
+    "triangles": 5728,
     "bones": [
       "body",
       "head",

@@ -1,9 +1,9 @@
-# Goal 1 · 霧溪谷 0.1.7
+# Goal 1 · 霧溪谷 0.1.8
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
-首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員目前定時補貨，沒有步行實體。
+首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員由入口步行到設施旁卸貨。
 
 下一步先改善近景、IK 與幀時間，完善史前重建與不同移動域，逐一驗收 8 種。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
 
@@ -67,3 +67,8 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - 舊／新版本分別啟動本機 HTTP，URL 和 OUT 指定網址和影像輸出前綴，node tools/forest.mjs 取樣。OLD、NEW 指向兩站，TRACK=1 node tools/late.mjs 交錯量測。兩版模擬必須一致。
 - 影片重製時啟動建置版，指定 URL、OUT 到空資料夾，node tools/field-film.mjs 產出 300 幀 JPEG，再以 ffmpeg -framerate 20 -i "$OUT/f%04d.jpg" -an -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart wildlife.mp4 編碼。SHOT 可個別重拍。勿與效能測試同時執行。
 - 程式 240fdae35d2a670702a7404d60b557834b97b592，29 個瀏覽器工作及後期交錯重播通過。詳見 QUALITY、docs/benchmark-0.1.7.json、memory-017.json。預覽與 ZIP 逐檔核對。未發布。正式物種仍為 0/8。後續優先處理岸坡水下明暗交界、岸邊飲水與取食對位、食臺擁塞時的待機姿態、動物皮膚與生物比例，量測實機 GPU。未證實整體跟拍提升，保留較慢的原始數據。
+
+## 0.1.8 · 2026-12-29
+- 程式起點 9d22c4e。灣鱷與異齒龍的食臺庫存由 tick 扣除一次，mealPortion 指向該份魚的原始位置。舊 v1 檔缺欄位時依目前庫存推算位置。盤上補貨不能改變動物口中的份量。觀察時可追蹤至食臺，轉到側面看低頭、咬合、抬頭與吞嚥。
+- 四足進食及飲水分別為 35、30 tick。異齒龍前後各 8 tick 踏步，中央 14 tick 取樣飲水。河岸高差透過水平移動與頭骨俯仰補償。保持渲染與存檔分離，換骨架、改吻部或改 GLB 時重測綁定座標。
+- 重測使用 npm test、npm run build、npm exec vite preview，另開終端機執行 URL=http://localhost:4173 OUT=/tmp/bites node tools/bite.mjs。用 sh tools/bite-film.sh /tmp/bites /tmp/bites.mp4 組成 19 秒無聲動作檢查影片。示範園加減一階以測試場景設置，不改玩家存檔。

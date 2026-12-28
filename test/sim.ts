@@ -566,3 +566,35 @@ test("碎石坡在水下接入池底，岸邊食臺前保留取食深度", () =>
   }
   assert.ok(channel && bed > 0);
 });
+
+test("四足動物取走一份，補貨與重載保留原盤位，吞嚥後清除", () => {
+  for (const species of ["異齒龍", "灣鱷"] as const) {
+    const w = demo(species),
+      a = w.animals[0];
+    while (a.action !== "進食" && w.time < 500) tick(w);
+    assert.equal(a.action, "進食");
+    const tray = w.land[a.p],
+      slot = tray.stock;
+    assert.equal(slot, a.mealPortion);
+    assert.equal(a.timer, 35);
+    assert.equal(edit(w, a.p, "補料"), "");
+    for (let i = 0; i < 14; i++) tick(w);
+    assert.equal(a.mealPortion, slot);
+    const loaded = unpack(w);
+    assert.deepEqual(w, loaded);
+    const old = structuredClone(w);
+    delete old.animals[0].mealPortion;
+    assert.deepEqual(unpack(old), old);
+    for (const bad of [-1, 20, 2.45]) {
+      old.animals[0].mealPortion = bad;
+      assert.throws(() => unpack(old));
+    }
+    for (let i = 0; i < 22; i++) {
+      tick(w);
+      tick(loaded);
+    }
+    assert.equal(tray.stock, slot + 10);
+    assert.equal(a.mealPortion, undefined);
+    assert.deepEqual(w, loaded);
+  }
+});

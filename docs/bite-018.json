@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "species": "異齒龍",
+      "mode": "飲水",
+      "count": 30,
+      "rise": 1,
+      "immersion": 0.04152700138092047,
+      "ripples": 8,
+      "rootRange": 0
+    },
+    {
+      "species": "灣鱷",
+      "mode": "進食",
+      "count": 35,
+      "start": [
+        -3.498,
+        0.105,
+        -2.906
+      ],
+      "chinMinimum": 0.09504271298646927,
+      "maxGripDistance": 0.050390120252471374,
+      "lift": 0.437306783321891
+    },
+    {
+      "species": "異齒龍",
+      "mode": "進食",
+      "count": 35,
+      "start": [
+        -2.751,
+        0.105,
+        -3.282
+      ],
+      "chinMinimum": 0.09150420874357224,
+      "maxGripDistance": 0.031271111993097366,
+      "lift": 0.4696231632189608
+    },
+    {
+      "species": "異齒龍",
+      "mode": "飲水",
+      "count": 30,
+      "rise": 0,
+      "immersion": 0.0651692335754633,
+      "ripples": 8,
+      "rootRange": 0
+    },
+    {
+      "species": "灣鱷",
+      "mode": "飲水",
+      "count": 30,
+      "rise": 0,
+      "immersion": 0.0946231724023819,
+      "ripples": 27,
+      "rootRange": 0
+    },
+    {
+      "species": "異齒龍",
+      "mode": "飲水",
+      "count": 30,
+      "rise": -1,
+      "immersion": 0.04182993364334103,
+      "ripples": 7,
+      "rootRange": 0
+    }
+  ],
+  "waiting": [
+    [
+      -3,
+      0,
+      -6
+    ],
+    [
+      -3,
+      0,
+      -6
+    ],
+    [
+      -3,
+      0,
+      -6
+    ]
+  ]
+}

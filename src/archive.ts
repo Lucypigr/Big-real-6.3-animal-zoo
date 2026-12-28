@@ -70,6 +70,12 @@ export function decode(raw: string): { world: World; date: string } {
       Object.hasOwn(catalog, a.species) &&
         typeof a.action === "string" &&
         (a.arrivalFrom === undefined || near(a.p).includes(a.arrivalFrom)) &&
+        (a.mealPortion === undefined ||
+          (int(a.mealPortion) &&
+            a.mealPortion < 20 &&
+            a.action === "進食" &&
+            a.species !== "錦鯉" &&
+            w.land[a.p].type === "食臺")) &&
         (a.mealSource === undefined ||
           (a.species === "錦鯉" &&
             a.action === "進食" &&
@@ -102,6 +108,7 @@ export function decode(raw: string): { world: World; date: string } {
         Math.abs(c.h) <= 3 &&
         int(c.service) &&
         int(c.stock) &&
+        c.stock <= 20 &&
         Array.isArray(c.queue) &&
         c.queue.length <= 6,
     );

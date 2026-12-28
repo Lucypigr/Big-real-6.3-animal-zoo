@@ -2,7 +2,8 @@ import { banks, shoreline } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { steering, ease, waterDepth } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
-import { provisions } from "./provisions.ts";
+import { bitePose, reachWater } from "./feeding.ts";
+import { mouthful, provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { gravel } from "./pond.ts";
 import { level, type Level } from "./detail.ts";
@@ -153,6 +154,7 @@ export async function view(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
+  const waterMargins = new Map<number, ReturnType<typeof shoreline>>();
   const portions = new Map<number, ReturnType<typeof provisions>>();
   const rationMaterial = mat("fffcf8");
   rationMaterial.backFaceCulling = false;
@@ -430,6 +432,7 @@ export async function view(
     for (const child of details.getChildren()) child.dispose();
 
     portions.clear();
+    waterMargins.clear();
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
@@ -457,6 +460,7 @@ export async function view(
       ) => piece(part, c, [a, b, d], [u, v, w]);
       if (type === "池塘") {
         const dist = shoreline(world().land, p);
+        waterMargins.set(p, dist);
         const pool = M.CreateGround(
           "inlet",
           { width: 3, height: 3, subdivisions: 12 },
@@ -867,6 +871,22 @@ export async function view(
   const grains = mat("fffdf2");
   grains.diffuseTexture = feedMap;
   grains.useAlphaFromDiffuseTexture = true;
+  const { t: ringMap, ctx: rings } = surface("surface tension", 128);
+  for (const radius of [33, 44, 58]) {
+    rings.lineWidth = 2;
+    rings.strokeStyle = "#efffffbe";
+    for (let k = 0; k < 3; k++) {
+      const start = radius + k * 2.094;
+      rings.beginPath();
+      rings.arc(64, 64, radius, start, start + 1.63);
+      rings.stroke();
+    }
+  }
+  ringMap.hasAlpha = true;
+  ringMap.update();
+  const glint = mat("daf5f4");
+  glint.diffuseTexture = ringMap;
+  glint.useAlphaFromDiffuseTexture = true;
   // Only the coarse rigs are needed at the overview. Camera approach
   // requests additional detail. Failures retain a usable, animated animal.
   type Rig = Awaited<ReturnType<typeof LoadAssetContainerAsync>>;
@@ -938,6 +958,13 @@ export async function view(
       blob.scaling.set(0.22, 1, 0.24);
       blob.visibility = 0.5;
     }
+    let bite: ReturnType<typeof bitePose> | undefined;
+    if (instance && asset !== "koi") {
+      const food = mouthful(scene, root, rationMaterial, !!cache);
+      food.parent = null;
+      root.onDisposeObservable.add(() => food.dispose());
+      bite = bitePose(instance.skeletons[0], asset === "sail", food);
+    }
     blob.isPickable = false;
     if (cache)
       for (const part of root.getChildMeshes()) part.renderingGroupId = 1;
@@ -945,6 +972,8 @@ export async function view(
     return {
       root,
       blob,
+      bite,
+      wake: undefined as Mesh | undefined,
       ration,
       instance,
       pose,
@@ -1055,6 +1084,15 @@ export async function view(
   function draw(rate: number, fraction: number) {
     const w = world(),
       seen = new Set<number>();
+    const reserved = new Set<number>();
+    for (const a of w.animals) {
+      reserved.add(a.p);
+      if (a.t > 0) reserved.add(a.path[0]);
+    }
+    if (w.keeper) {
+      reserved.add(w.keeper.p);
+      if (w.keeper.t > 0) reserved.add(w.keeper.path[0]);
+    }
     for (const [p, serve] of portions) serve(w.land[p].stock);
     for (const [p, panel] of doors) {
       const k = w.keeper;
@@ -1072,23 +1110,29 @@ export async function view(
       const previous = actors.get(a.id);
       const to = a.path[0] ?? a.p,
         dir = position(to).subtract(position(a.p));
-      let progress = a.path.length
-        ? Math.min(
-            1,
-            a.t +
-              fraction *
-                (animal
-                  ? catalog[a.species].speed / 10
-                  : "job" in a
-                    ? keeperSpeed
-                    : 0.065),
-          )
-        : 0;
+      // A planned route is not motion while the next cell is occupied.
+      const waiting =
+        animal && a.t === 0 && a.path.length > 0 && reserved.has(to);
+      let progress =
+        a.path.length && !waiting
+          ? Math.min(
+              1,
+              a.t +
+                fraction *
+                  (animal
+                    ? catalog[a.species].speed / 10
+                    : "job" in a
+                      ? keeperSpeed
+                      : 0.065),
+            )
+          : 0;
       // The logical destination is the food cell. At the edge of that
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
       let feedingDirection: V | undefined;
+      let stepping = false,
+        pitch = 0;
       if (animal) {
         if (w.land[a.p].type === "食臺") {
           const approach =
@@ -1115,13 +1159,38 @@ export async function view(
           : feedingDirection;
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
-        if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
-          const bank = near(a.p).find(
+        if (a.action === "飲水" && !a.path.length) {
+          const land = a.species === "異齒龍";
+          const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
-              Math.abs(w.land[p].h - w.land[a.p].h) <= 1,
+              Math.abs(w.land[p].h - w.land[a.p].h) <= (land ? 1 : 0),
           );
-          if (bank !== undefined) facing = position(bank).subtract(origin);
+          const bank =
+            candidates.find((p) => w.land[p].h === w.land[a.p].h) ??
+            candidates[0];
+          const at = position(a.p);
+          const toward =
+            bank === undefined ? new V(1, 0, 1) : position(bank).subtract(at);
+          toward.y = 0;
+          facing = toward.normalize();
+          const time = 30 - a.timer + fraction;
+          const stance = ease(time / 8) * ease((30 - time) / 8);
+          if (land && bank !== undefined) {
+            const rise = w.land[bank].h - w.land[a.p].h;
+            const edge = at.add(
+              facing.scale(rise < 0 ? 0.85 : rise > 0 ? 0.2 : 0.54),
+            );
+            const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
+            pitch =
+              rise > 0
+                ? 0.47 * ease(time / 5) * ease((30 - time) / 5) + 0.13 * sip
+                : rise < 0
+                  ? -0.75 * sip
+                  : 0;
+            V.LerpToRef(origin, edge, stance, origin);
+            stepping = time < 8 || time > 22;
+          }
         }
         if (!facing && !previous && a.arrivalFrom !== undefined)
           facing = position(a.p).subtract(position(a.arrivalFrom));
@@ -1223,15 +1292,16 @@ export async function view(
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
-        const action = a.path.length
-          ? swimming
-            ? 1
-            : 0
-          : a.action === "進食"
-            ? 3
-            : a.action === "飲水"
-              ? 4
-              : 2;
+        const action =
+          (a.path.length && !waiting) || stepping
+            ? swimming
+              ? 1
+              : 0
+            : a.action === "進食"
+              ? 3
+              : a.action === "飲水"
+                ? 4
+                : 2;
         const cycles = [6, 2.2, 0.55, 1.4, 1];
         const propel = action === 0 || (aquatic && action === 1);
         if (propel)
@@ -1239,15 +1309,32 @@ export async function view(
             visual.phase +
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
               catalog[a.species].stride;
-        const phase = propel
-          ? visual.phase % 1
-          : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
-        visual.playback!(visual.blend, w.time + fraction, action, bend, () =>
+        const phase =
+          !aquatic && action === 3
+            ? Math.min(1, (35 - a.timer + fraction) / 35)
+            : !aquatic && action === 4
+              ? Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    (30 -
+                      a.timer +
+                      fraction -
+                      (a.species === "異齒龍" ? 8 : 0)) /
+                      (a.species === "異齒龍" ? 14 : 30),
+                  ),
+                )
+              : propel
+                ? visual.phase % 1
+                : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) %
+                  1;
+        visual.playback!(visual.blend, w.time + fraction, action, bend, () => {
           clip.goToFrame(
             clip.from +
               ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
-          ),
-        );
+          );
+          if (pitch) reachWater(instance!.skeletons[0], yaw, pitch);
+        });
         if (
           (action === 0 ||
             (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
@@ -1261,6 +1348,53 @@ export async function view(
             !!visual.blend.source.size,
           );
         else visual.supports.clear();
+        if (visual.bite)
+          visual.bite.serve(
+            action === 3 ? phase : -1,
+            a.mealPortion ?? w.land[a.p].stock,
+            position(a.p),
+            yaw,
+          );
+        if (visual.wake) visual.wake.setEnabled(false);
+        if (action === 4 && visual.bite) {
+          const tip = visual.bite.tip();
+          const col = Math.round((tip.x - axis(0)) / 3),
+            row = Math.round((tip.z - axis(0)) / 3);
+          const pond = w.land[col + row * N];
+          if (col >= 0 && col < N && pond?.type === "池塘") {
+            const surfaceY = pond.h * step + 0.047;
+            // Shared tile boundaries are open water, not banks.
+            const margin =
+              waterMargins.get(col + row * N)?.(
+                tip.x - axis(col),
+                tip.z - axis(row),
+              ) ?? 0;
+            if (tip.y < surfaceY + 0.025 && margin > 0.11) {
+              if (!visual.wake) {
+                const wake = M.CreateGround(
+                  "sip",
+                  { width: 1, height: 1 },
+                  scene,
+                );
+                wake.material = glint;
+                wake.isPickable = false;
+                wake.alphaIndex = 12;
+                if (cache) wake.renderingGroupId = 1;
+                root.onDisposeObservable.add(() => wake.dispose());
+                visual.wake = wake;
+              }
+              const wake = visual.wake;
+              const pulse = (phase * 2.5) % 1;
+              wake.setEnabled(true);
+              wake.position.set(tip.x, surfaceY + 0.008, tip.z);
+              wake.scaling.setAll(Math.min(margin * 2, 0.35 + 0.54 * pulse));
+              wake.visibility =
+                0.8 *
+                ease((surfaceY + 0.025 - tip.y) / 0.04) *
+                Math.sin(Math.PI * pulse);
+            }
+          }
+        }
         if (a.id === follow)
           cam.target.copyFrom(
             root.position.add(
