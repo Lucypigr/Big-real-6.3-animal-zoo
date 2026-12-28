@@ -16,12 +16,11 @@ import {
   TransformNode,
   Texture,
   LoadAssetContainerAsync,
-  VertexData,
   Matrix,
   Quaternion,
 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
-import { N, x, z, type World } from "./world.ts";
+import { catalog, near, N, x, z, type World } from "./world.ts";
 const axis = (i: number) => (i - 7) * 3;
 const at = (p: number, h = 0) => new V(axis(x(p)), h, axis(z(p)));
 export async function view(
@@ -61,10 +60,20 @@ export async function view(
   cam.wheelDeltaPercentage = 0.006;
   cam.pinchDeltaPercentage = 0.006;
   cam.panningSensibility = 85;
-  cam.keysUp = [87];
-  cam.keysDown = [83];
-  cam.keysLeft = [65];
-  cam.keysRight = [68];
+  const keys = new Set<string>();
+  window.addEventListener("keydown", (e) => keys.add(e.code));
+  window.addEventListener("keyup", (e) => keys.delete(e.code));
+  window.addEventListener("blur", () => keys.clear());
+  function pan() {
+    if (follow) return;
+    const speed = Math.min(100, engine!.getDeltaTime()) * cam.radius * 0.0007;
+    const right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+    const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
+    cam.target.x +=
+      (-Math.sin(cam.alpha) * right - Math.cos(cam.alpha) * forward) * speed;
+    cam.target.z +=
+      (Math.cos(cam.alpha) * right - Math.sin(cam.alpha) * forward) * speed;
+  }
   const sun = new DirectionalLight("sun", new V(0.53, -1, 0.44), scene);
   sun.position = new V(-23, 45, -20);
   sun.diffuse = new C(1, 0.88, 0.68);
@@ -195,6 +204,7 @@ export async function view(
     pond.ellipse(px, py, rand() * 14, rand() * 1.7, rand() * 0.27, 0, 6.29);
     pond.fill();
   }
+  ripple.wrapU = ripple.wrapV = Texture.WRAP_ADDRESSMODE;
   ripple.update();
   ripple.uScale = ripple.vScale = 4;
   water.diffuseTexture = ripple;
@@ -277,11 +287,15 @@ export async function view(
     for (const child of details.getChildren()) child.dispose();
     tiles.length = 0;
     const blades: number[] = [];
+    const waterTiles: Mesh[] = [];
+    const shores: Mesh[] = [];
     world().land.forEach(({ type, h, stock }, p) => {
+      // Tile-local seed prevents rebuilding a pond from moving distant trees.
+      seed = (Math.imul(7919, p) + 321) >>> 0;
       const base = position(p);
       const tile = M.CreateBox(
         "plot",
-        { width: 3.002, depth: 3.002, height: 2.1 },
+        { width: 3, depth: 3, height: 2.1 },
         scene,
       );
       tile.position = base.add(new V(0, -1.05, 0));
@@ -289,15 +303,14 @@ export async function view(
       tiles.push(tile);
       tile.metadata = p;
       tile.receiveShadows = true;
-      tile.material =
-        type === "池塘"
-          ? water
-          : ["步道", "茶屋", "入口", "觀景臺"].includes(type)
-            ? mat("bc9d75")
-            : turf;
-      const uv = tile
-        .getVerticesData("uv")!
-        .map((v, i) => (v + (i % 2 ? z(p) : x(p))) / 5);
+      tile.material = ["步道", "茶屋", "入口", "觀景臺"].includes(type)
+        ? mat("bc9d75")
+        : turf;
+      const xyz = tile.getVerticesData("position")!;
+      const uv: number[] = [];
+      for (let i = 0; i < xyz.length; i += 3) {
+        uv.push((xyz[i] + base.x) / 15, (xyz[i + 2] + base.z) / 15);
+      }
       tile.setVerticesData("uv", uv);
       const part = new TransformNode("unit", scene);
       part.parent = details;
@@ -311,6 +324,83 @@ export async function view(
         v: number,
         w: number,
       ) => piece(part, c, [a, b, d], [u, v, w]);
+      if (type === "池塘") {
+        const same = (dx: number, dz: number) =>
+          x(p) + dx >= 0 &&
+          x(p) + dx < N &&
+          world().land[p + dx + N * dz]?.type === "池塘" &&
+          world().land[p + dx + N * dz].h === h;
+        const pool = M.CreateGround(
+          "inlet",
+          { width: 3, height: 3, subdivisions: 12 },
+          scene,
+        );
+        pool.position = base.clone();
+        const verts = pool.getVerticesData("position")!,
+          coords = pool.getVerticesData("uv")!;
+        const shades: number[] = [];
+        for (let i = 0; i < verts.length; i += 3) {
+          const u = verts[i],
+            v = verts[i + 2],
+            fx = u + base.x,
+            fz = v + base.z;
+          const edgeX = Math.min(
+            same(-1, 0) ? 3 : u + 1.5,
+            same(1, 0) ? 3 : 1.5 - u,
+          );
+          const edgeZ = Math.min(
+            same(0, -1) ? 3 : v + 1.5,
+            same(0, 1) ? 3 : 1.5 - v,
+          );
+          const d =
+            Math.min(edgeX, edgeZ) -
+            Math.max(0, 0.93 - edgeX - edgeZ) * 0.49 +
+            0.065 * Math.sin(fx * 5 + fz * 2) +
+            0.05 * Math.cos(fz * 4);
+          verts[i + 1] = Math.min(0.047, (d - 0.105) * 0.56);
+          coords[(i / 3) * 2] = fx / 22;
+          coords[(i / 3) * 2 + 1] = fz / 22;
+          const bank = Math.max(0, 1 - d);
+          shades.push(
+            0.75 + bank * 1.5,
+            0.92 + bank * 0.44,
+            1 - bank * 0.19,
+            1,
+          );
+          if (d > 0.02 && d < 0.24 && rand() < 0.26) {
+            const stone = piece(
+              part,
+              "6f6853",
+              [u, 0.046, v],
+              [0.14 + rand() * 0.38, 0.09 + rand() * 0.24, 0.2 + rand() * 0.34],
+              "round",
+            );
+            stone.rotation.y = rand() * 6;
+            shores.push(stone);
+            for (let q = 0; q < 9; q++) {
+              const scale = 0.48 + rand() * 1.2;
+              blades.push(
+                ...Matrix.Compose(
+                  new V(scale, scale, scale),
+                  Quaternion.RotationYawPitchRoll(
+                    q * 2.4,
+                    rand() - 0.5,
+                    rand() - 0.5,
+                  ),
+                  base.add(
+                    new V(u + rand() * 0.2, 0.19 * scale, v + rand() * 0.21),
+                  ),
+                ).asArray(),
+              );
+            }
+          }
+        }
+        pool.setVerticesData("position", verts);
+        pool.setVerticesData("uv", coords);
+        pool.setVerticesData("color", shades);
+        pool.material = water;
+        waterTiles.push(pool);
+      }
       if (type === "草地") {
         for (let k = 0; k < 8; k++) {
           const dx = rand() * 3 - 1.5,
@@ -402,6 +492,33 @@ export async function view(
         }
       }
     });
+    if (waterTiles.length) {
+      const lake = Mesh.MergeMeshes(waterTiles, true, true)!;
+      lake.parent = details;
+      lake.isPickable = false;
+      lake.receiveShadows = true;
+    }
+    if (shores.length) {
+      const shore = Mesh.MergeMeshes(shores, true, true)!;
+      shore.parent = details;
+      shore.isPickable = false;
+      shore.receiveShadows = true;
+    }
+    // Keep twelve faces per cell so picking still identifies the original plot.
+    const surfaces = new Map<string, Mesh[]>();
+    for (const m of tiles) {
+      const k = m.material!.name;
+      if (!surfaces.has(k)) surfaces.set(k, []);
+      surfaces.get(k)!.push(m);
+    }
+    for (const ms of surfaces.values()) {
+      const ids = ms.map((m) => m.metadata);
+      const merged = Mesh.MergeMeshes(ms, true, true)!;
+      merged.name = "plot";
+      merged.metadata = ids;
+      merged.parent = details;
+      merged.receiveShadows = true;
+    }
     const groups = new Map<string, Mesh[]>();
     for (const m of details.getChildMeshes() as Mesh[])
       if (m.name === "part") {
@@ -430,13 +547,33 @@ export async function view(
   const contact = mat("0e1709");
   contact.diffuseTexture = shade;
   contact.useAlphaFromDiffuseTexture = true;
-  const library = await LoadAssetContainerAsync("./river.glb", scene);
-  function actor(animal: boolean, id: number) {
+  const files = Object.values(catalog).flatMap((c) => [
+    c.asset,
+    c.asset + "-far",
+  ]);
+  const libraries = new Map(
+    await Promise.all(
+      files.map(
+        async (file) =>
+          [
+            file,
+            await LoadAssetContainerAsync("./" + file + ".glb", scene),
+          ] as const,
+      ),
+    ),
+  );
+  function actor(asset: string, id: number, distant: boolean) {
+    const animal = !!asset;
     const root = new TransformNode("actor", scene);
-    const instance = animal ? library.instantiateModelsToScene() : null;
+    const instance = animal
+      ? libraries
+          .get(asset + (distant ? "-far" : ""))!
+          .instantiateModelsToScene()
+      : null;
     if (instance) {
       instance.rootNodes[0].parent = root;
       instance.animationGroups[0].start(true);
+      instance.animationGroups[0].pause();
     } else {
       const shirt = ["be6747", "e6c584", "2e625b", "698ba3"][id % 4];
       piece(root, shirt, [0, 1.12, 0], [0.48, 0.69, 0.34], "pole");
@@ -457,14 +594,16 @@ export async function view(
     blob.position.y = 0.018;
     blob.isPickable = false;
     shadow.addShadowCaster(root.getChildMeshes()[0]);
-    return { root, instance };
+    return { root, instance, distant };
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
   let follow = 0;
   function focus(id = 0) {
     follow = id;
+    for (const timber of ["795238", "554538"])
+      mat(timber).alpha = id ? 0.12 : 1;
     cam.radius = id ? 5.3 : 46;
-    cam.beta = id ? 1.3 : 0.67;
+    cam.beta = id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
     if (!id) cam.setTarget(new V(0, 0, -2));
   }
@@ -473,6 +612,7 @@ export async function view(
     "pointerdown",
     (e) => (down = e.isPrimary ? e : undefined),
   );
+  canvas.addEventListener("pointercancel", () => (down = undefined));
   canvas.addEventListener("pointerup", (e) => {
     if (
       down &&
@@ -483,10 +623,34 @@ export async function view(
         scene.pointerY,
         (m) => m.name === "plot",
       );
-      if (hit.pickedMesh) select(hit.pickedMesh.metadata);
+      if (hit.pickedMesh)
+        select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 12)]);
     }
     down = undefined;
   });
+  // Local weather preview. Does not change the simulation seed or welfare.
+  const drops = M.CreateLineSystem(
+    "rain",
+    {
+      lines: Array.from({ length: 1800 }, () => {
+        const start = new V(rand() * 42 - 21, rand() * 14, rand() * 42 - 21);
+        return [start, start.add(new V(-0.07, 0.46, 0))];
+      }),
+    },
+    scene,
+  );
+  drops.color = new C(0.74, 0.82, 0.91);
+  drops.alpha = 0.42;
+  drops.isPickable = false;
+  drops.setEnabled(false);
+  let raining = false;
+  function weather() {
+    raining = !raining;
+    drops.setEnabled(raining);
+    scene.fogDensity = raining ? 0.028 : 0.012;
+    sun.intensity = raining ? 0.52 : 1.44;
+    return raining;
+  }
   let dusk = false;
   function light() {
     dusk = !dusk;
@@ -496,23 +660,77 @@ export async function view(
     scene.fogColor = dusk ? new C(0.98, 0.61, 0.42) : new C(0.78, 0.86, 0.84);
     scene.clearColor = Color4.FromColor3(scene.fogColor);
   }
-  function draw() {
+  function draw(rate: number, fraction: number) {
     const w = world(),
       seen = new Set<number>();
     for (const a of [...w.animals, ...w.guests]) {
       seen.add(a.id);
       const animal = "species" in a;
-      if (!actors.has(a.id)) actors.set(a.id, actor(animal, a.id));
+      const previous = actors.get(a.id);
+      const distant =
+        animal &&
+        a.id !== follow &&
+        V.DistanceSquared(position(a.p), cam.position) >
+          (previous?.distant ? 225 : 324);
+      if (!previous || distant !== previous.distant) {
+        const next = actor(
+          animal ? catalog[a.species].asset : "",
+          a.id,
+          distant,
+        );
+        if (previous) {
+          next.root.rotation.copyFrom(previous.root.rotation);
+          previous.instance?.dispose();
+          previous.root.dispose();
+        }
+        actors.set(a.id, next);
+      }
       const { root, instance } = actors.get(a.id)!;
       const to = a.path[0] ?? a.p,
         dir = position(to).subtract(position(a.p));
-      root.position = V.Lerp(position(a.p), position(to), a.t);
+      const progress = a.path.length
+        ? Math.min(
+            1,
+            a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
+          )
+        : 0;
+      root.position = V.Lerp(position(a.p), position(to), progress);
       if (animal) {
+        if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
+          const bank = near(a.p).find((p) => w.land[p].type === "池塘");
+          if (bank !== undefined) {
+            const d = position(bank).subtract(position(a.p));
+            root.rotation.y = Math.atan2(-d.z, d.x) + Math.PI;
+          }
+        }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.31 : 0);
-        root.position.y -= waterAt(a.p) * (1 - a.t) + waterAt(to) * a.t;
-        instance!.animationGroups[0].speedRatio = a.path.length ? 0.7 : 0.075;
+        root.position.y -=
+          waterAt(a.p) * (1 - progress) + waterAt(to) * progress;
+        // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
+        const clip = instance!.animationGroups[0];
+        const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
+        const action = a.path.length
+          ? swimming
+            ? 1
+            : 0
+          : a.action === "進食"
+            ? 3
+            : a.action === "飲水"
+              ? 4
+              : 2;
+        const cycles = [6, 2.2, 0.55, 1.4, 1];
+        const phase =
+          (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
+        clip.goToFrame(
+          clip.from +
+            ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
+        );
         if (a.id === follow)
-          cam.target.copyFrom(root.position.add(new V(0, 0.38, 0)));
+          cam.target.copyFrom(
+            root.position.add(
+              new V(0, a.species === "異齒龍" ? 0.79 : 0.38, 0),
+            ),
+          );
       } else {
         const k = w.land[a.p].queue.indexOf(a.id);
         root.position.x +=
@@ -521,10 +739,10 @@ export async function view(
         if (w.land[a.p].type === "觀景臺") root.position.y += 0.14;
         const legs = root.getChildMeshes();
         legs[3].rotation.x = -(legs[5].rotation.x = a.path.length
-          ? Math.sin(a.t * 9.42) * 0.36
+          ? Math.sin(progress * 9.42) * 0.36
           : 0);
       }
-      if (a.path.length) {
+      if (rate && a.path.length) {
         const yaw =
           Math.atan2(-dir.z, dir.x) + (animal ? Math.PI : Math.PI / 2);
         const delta = yaw - root.rotation.y;
@@ -537,6 +755,13 @@ export async function view(
         a.root.dispose();
         actors.delete(id);
       }
+    if (raining)
+      drops.position.set(
+        cam.target.x,
+        -(((w.time + fraction) * 0.82) % 4),
+        cam.target.z,
+      );
+    pan();
     ripple.uOffset = w.time * 0.0009;
     scene.render();
   }
@@ -548,6 +773,7 @@ export async function view(
   }
   quality(innerWidth < 900 ? 0 : 1);
   return {
+    weather,
     quality,
     draw,
     engine,

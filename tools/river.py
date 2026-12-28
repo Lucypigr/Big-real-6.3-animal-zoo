@@ -2,10 +2,13 @@
 import bpy as b, math as m, random, os
 from mathutils import Vector
 from math import sin,cos,pi
+far=os.getenv("RIVER_LOD")=="far"
+sail=os.getenv("SPECIES")=="sail"
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
 V,F,C,W=[],[],[],[]
 olive=(.118,.121,.051)
+if sail:olive=(.222,.12,.051)
 bone=(.74,.63,.39)
 dark=(.015,.013,.007)
 def point(p,col,w):
@@ -18,14 +21,18 @@ def join(start,n,rings):
    F.append((a,d,d+n,a+n))
 def oval(p,r,c,w,n=10):
  start=len(V)
- for j in range(7):
-  q=pi*(j/6-.5)
+ steps=3 if far else 6
+ if far:n=5
+ for j in range(steps+1):
+  q=pi*(j/steps-.5)
   for i in range(n):
    a=i*2*pi/n
    point((p[0]+r[0]*sin(q),p[1]+r[1]*cos(q)*cos(a),p[2]+r[2]*cos(q)*sin(a)),shade(c,.75+.25*sin(a)),w)
- join(start,n,7)
+ join(start,n,steps+1)
 # axial stations: x, centre of spine, half width and depth
 profile=[(-2.35,.16,.002,.004),(-2,.18,.044,.081),(-1.6,.19,.08,.145),(-1.18,.23,.126,.174),(-.81,.265,.21,.20),(-.5,.29,.285,.216),(-.09,.31,.334,.238),(.24,.33,.281,.208),(.52,.34,.21,.187),(.72,.363,.193,.151),(.88,.367,.222,.155),(1.04,.357,.19,.12),(1.14,.338,.15,.092),(1.42,.33,.118,.071),(1.55,.34,.133,.08),(1.61,.34,.097,.061),(1.64,.34,.004,.004)]
+if sail:
+ profile=[(-2.35,.175,.002,.004),(-2,.199,.045,.036),(-1.6,.23,.075,.068),(-1.18,.294,.114,.098),(-.8,.38,.19,.182),(-.55,.404,.289,.268),(-.17,.396,.36,.316),(.18,.413,.322,.286),(.46,.445,.236,.268),(.68,.464,.158,.168),(.82,.49,.149,.154),(.96,.506,.203,.227),(1.077,.51,.194,.228),(1.21,.474,.169,.199),(1.37,.452,.136,.185),(1.5,.429,.123,.16),(1.592,.432,.093,.123),(1.64,.452,.004,.008)]
 def weight(x):
  for name,t,other in [('head',.68,'body'),('body',-.55,'tail1'),('tail1',-1.11,'tail2'),('tail2',-1.7,'tail3')]:
   if x>=t-.16:
@@ -38,28 +45,70 @@ def section(x):
 def skin(x,a,lift=0):
  z,r,h=section(x)
  return (x,cos(a)*(r+lift),z+sin(a)*(h+lift))
-for j in range(201):
- x=-2.35+3.99*j/200
- for i in range(48):
-  a=i*pi/24
+rings,sides=(50,16) if far else (200,48)
+for j in range(rings+1):
+ x=-2.35+3.99*j/rings
+ for i in range(sides):
+  a=i*2*pi/sides
   c=olive if sin(a)>-.4 else (.38,.312,.166)
   point(skin(x,a,random.uniform(-.003,.003)),shade(c,random.uniform(.68,1.13)*(.64 if sin(13*x)> .64 else 1)),weight(x))
-join(0,48,201)
+join(0,sides,rings+1)
 # tiled dorsal osteoderms with swept crests
-for j in range(41):
+for j in range(0 if sail else 41):
  x=-2.22+j*.076
  z,r,h=section(x)
  for k in range(-6,7):
   a=pi/2+k*.236
   crest=(abs(k)==2 if x> -1.4 else k==0)
+  if far and not crest:continue
   start=len(V)
   for dx,da,t in [(-.039,.124,-.005),(-.034,.11,.012),(-.029,.03,.047 if crest else .019)]:
    for sx,sa in [(-1,-1),(-1,1),(1,1),(1,-1)]:
     xx=x+sx*abs(dx)-(.019 if crest and t>.03 else 0)
     point(skin(xx,a+sa*da,t),shade(olive,random.uniform(.45,1.27)),weight(xx))
   join(start,4,3);F.append(tuple(range(start+8,start+12)))
+# Permian dorsal fan. Heights, pigmentation and soft tissue are conjectural.
+if sail:
+ count=35 if far else 139
+ for side in [-1,1]:
+  start=len(V)
+  for j in range(count):
+   t=j/(count-1)
+   x=-.96+t*1.65
+   z,r,h=section(x)
+   crest=.98*sin(t*pi)**.61*(.94+.12*t)
+   for i in range(13):
+    v=i/12
+    rib=cos(2*pi*t*17)
+    px=x+(t-.46)*v*.24
+    py=side*((.024+.02*(1-v))*(1+.23*rib))
+    pz=z+h*.75+v*(crest+h*.25)+v*.013*rib
+    c=(.38,.084,.022) if v>.43+.12*sin(t*14) else (.19,.097,.034)
+    if v>.87:c=(.042,.026,.017)
+    if .65<v<.79 and sin(t*41)>.18:c=(.52,.29,.086)
+    point((px,py,pz),shade(c,(1+.24*rib)*random.uniform(.88,1.13)),weight(x))
+  for j in range(count-1):
+   for i in range(12):
+    a=start+j*13+i
+    f=(a,a+1,a+14,a+13)
+    F.append(f if side>0 else tuple(reversed(f)))
 head={'head':1}
 for s in [-1,1]:
+ if sail:
+  oval((1.046,s*.139,.619),(.11,.047,.067),olive,head,22)
+  oval((1.065,s*.167,.599),(.051,.031,.038),dark,head,22)
+  oval((1.067,s*.194,.6),(.028,.006,.025),(.78,.404,.081),head,16)
+  oval((1.069,s*.20,.6),(.014,.004,.019),dark,head)
+  oval((1.079,s*.204,.611),(.006,.003,.005),(.94,.89,.71),head)
+  oval((1.508,s*.096,.51),(.04,.015,.018),dark,head)
+  for i in range(38 if not far else 0):
+   x=1.056+i*.015
+   z,r,h=section(x);y=-.041+.012*sin(x*28)
+   oval((x,s*r*.96,z+y),(.019,.009,.006),dark,head,6)
+   if i%2:
+    fang=.042 if i in (21,23) else .014
+    oval((x,s*r,z+y-fang*.71),(.011,.007,fang),bone,head,7)
+  continue
  oval((.96,s*.124,.461),(.145,.073,.083),olive,head,24)
  oval((.995,s*.168,.478),(.055,.039,.039),dark,head,24)
  oval((1.007,s*.198,.48),(.03,.011,.028),(.69,.39,.062),head,20)
@@ -67,7 +116,7 @@ for s in [-1,1]:
  oval((1.017,s*.211,.492),(.005,.004,.005),(.96,.92,.77),head)
  oval((1.53,s*.055,.412),(.041,.034,.021),olive,head)
  oval((1.541,s*.059,.427),(.021,.016,.009),dark,head)
- for j in range(39):
+ for j in range(0 if far else 39):
   x=.95+j*.0174
   z,r,h=section(x)
   z+=.008*sin(35*x)-.019
@@ -78,7 +127,7 @@ for s in [-1,1]:
  for front in [True,False]:
   x=.42 if front else -.56
   name=('fore' if front else 'hind')+str(s)
-  hip=Vector((x,.159*s,.31));elbow=Vector((x+(-.14 if front else .16),s*.44,.212))
+  hip=Vector((x,.159*s,.38 if sail else .31));elbow=Vector((x+(-.14 if front else .16),s*.44,.212))
   ankle=Vector((x+(.018 if front else -.07),.51*s,.052))
   legs[name]=(hip,elbow,ankle)
   for a,d,r,part in [(hip,elbow,.106,name),(elbow,ankle,.077,name+'L')]:
@@ -91,8 +140,8 @@ for s in [-1,1]:
    join(start,16,15)
    oval(d,(r*.65,)*3,olive,{part:1})
   for i in range(-2,3):
-   for j in range(6):
-    oval(ankle+Vector((.029*j,i*s*(.016+.005*j),-.023)),(.031,.017-j*.001,.019),olive if j<5 else dark,{name+'L':1},6)
+   for j in range(3 if far else 6):
+    oval(ankle+Vector(((.062 if far else .029)*j,i*s*(.016+.005*j),-.023)),(.031,.017-j*.001,.019),olive if j<5 else dark,{name+'L':1},6)
 mesh=b.data.meshes.new('Dermis');mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new('River',mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
@@ -117,17 +166,44 @@ b.ops.object.mode_set(mode='OBJECT')
 for i,w in enumerate(W):
  for name,k in w.items():obj.vertex_groups[name].add([i],k,'REPLACE')
 obj.parent=rig;obj.modifiers.new('Skin','ARMATURE').object=rig
-for frame in range(1,50,3):
- phase=(frame-1)*pi/24
- for p in rig.pose.bones:
-  p.rotation_mode='XYZ';n=p.name
-  if n.startswith('tail'):p.rotation_euler.z=.19*sin(phase-int(n[-1])*.75)
-  elif n=='head':p.rotation_euler.x=.065*sin(phase)
-  elif n=='body':p.rotation_euler.z=.054*sin(phase)
-  else:
-   f=phase+(pi if ('fore' in n)==('-' in n) else 0)
-   p.rotation_euler.z=(.38*sin(f) if not n.endswith('L') else -.23*sin(f))
-   p.rotation_euler.x=.23*max(0,cos(f))
-  p.keyframe_insert(data_path='rotation_euler',frame=frame)
-b.context.scene.frame_end=49
-b.ops.export_scene.gltf(filepath=os.path.abspath('public/river.glb'),export_format='GLB',export_yup=True)
+# Bake local rotations in anatomical axes rather than relying on Blender bone roll.
+from mathutils import Quaternion
+def local(n):
+ return arm.bones[n].matrix_local.to_quaternion()
+def key(n,q,f):
+ p=rig.pose.bones[n];p.rotation_mode='QUATERNION'
+ p.rotation_quaternion=local(n).inverted()@q@local(n)
+ p.keyframe_insert(data_path='rotation_quaternion',frame=f)
+def yaw(angle):return Quaternion((0,0,1),angle)
+def pitch(angle):return Quaternion((0,1,0),angle)
+def limb(name,step,lift,frame):
+ # Two-link IK. Project knee pole into the plane orthogonal to the reach.
+ hip,knee,foot=legs[name]
+ target=foot+Vector((step,0,lift))
+ a,bone2=(knee-hip).length,(foot-knee).length
+ line=target-hip;reach=min(a+bone2-.001,max(abs(a-bone2)+.001,line.length))
+ line.normalize()
+ pole=knee-hip;pole=(pole-line*pole.dot(line)).normalized()
+ along=(a*a+reach*reach-bone2*bone2)/(2*reach)
+ bend=line*along+pole*m.sqrt(max(0,a*a-along*along))
+ first=(knee-hip).rotation_difference(bend)
+ second=(foot-knee).rotation_difference(line*reach-bend)
+ key(name,first,frame);key(name+'L',first.inverted()@second,frame)
+for index,mode in enumerate(['walk','swim','rest','feed','drink']):
+ for j in range(0,49,2):
+  f=1+index*50+j;phase=j*pi/24
+  wave=sin(phase)
+  sway={'walk':.035,'swim':.116}.get(mode,.008)
+  key('body',yaw(sway*wave),f)
+  for i in range(1,4):
+   key('tail'+str(i),yaw(sway*3.6*sin(phase-i*.78)),f)
+  dip={'feed':.175+.064*sin(phase*2),'drink':.095+.04*wave}.get(mode,.023*wave)
+  key('head',yaw(-sway*wave)@pitch(dip),f)
+  for n in legs:
+   at=phase+(pi if ('fore' in n)==('-' in n) else 0)
+   step,lift=0,0
+   if mode=='walk':step,lift=(.156 if sail else .125)*sin(at),(.11 if sail else .085)*max(0,cos(at))
+   if mode=='swim':step,lift=-.18+.047*sin(at),.155+.033*cos(at)
+   limb(n,step,lift,f)
+b.context.scene.frame_end=249
+b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '')+'.glb'),export_format='GLB',export_yup=True)

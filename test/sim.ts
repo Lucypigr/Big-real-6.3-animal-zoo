@@ -39,3 +39,100 @@ test("可攜存檔拒絕損壞資料、重複個體、未知版本", () => {
   w.animals[1].id = w.animals[0].id;
   assert.throws(() => decode(raw()));
 });
+test("多種子連續營運，收支守恆、容量及預約一致", () => {
+  for (const seed of [497, 20261228, 4294967295]) {
+    const w = demo();
+    w.seed = seed;
+    for (let i = 0; i < 18000; i++) {
+      tick(w);
+      if (i % 50 === 0) {
+        assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
+        const cells = new Set<number>();
+        for (const a of w.animals) {
+          assert.ok(!cells.has(a.p));
+          cells.add(a.p);
+          if (a.t > 0) {
+            assert.ok(!cells.has(a.path[0]));
+            cells.add(a.path[0]);
+          }
+          assert.ok(["池塘", "草地", "食臺"].includes(w.land[a.p].type));
+        }
+        assert.ok(w.land.every((c) => c.queue.length <= 6 && c.stock >= 0));
+        const snapshot = JSON.stringify({
+          date: new Date().toISOString(),
+          world: w,
+        });
+        assert.equal(decode(snapshot).world.time, i + 1);
+      }
+    }
+    w.open = false;
+    for (let i = 0; i < 750; i++) tick(w);
+    assert.equal(w.guests.length, 0);
+    assert.equal(w.land.flatMap((c) => c.queue).length, 0);
+    assert.ok(w.sales > 0);
+  }
+});
+test("無給養受傷後，可治療及補料。資金不足不得改動狀態", () => {
+  const w = demo();
+  w.staff = false;
+  w.open = false;
+  for (const c of w.land) if (c.type === "食臺") c.stock = 0;
+  for (let i = 0; i < 700; i++) tick(w);
+  const a = w.animals[0];
+  assert.ok(a.health < 100);
+  assert.equal(edit(w, a.p, "治療"), "");
+  assert.equal(a.health, 100);
+  const p = w.land.findIndex((c) => c.type === "食臺");
+  assert.equal(edit(w, p, "補料"), "");
+  assert.equal(w.land[p].stock, 10);
+  w.cash = 0;
+  const old = structuredClone(w);
+  assert.ok(edit(w, p, "補料"));
+  assert.deepEqual(w, old);
+});
+test("異齒龍只在岸邊飲水，拒絕未隔離的肉食動物引進", () => {
+  const w = demo("異齒龍");
+  assert.equal(w.animals.length, 2);
+  assert.ok(edit(w, 7 + 7 * N, "異齒龍"));
+  assert.ok(edit(w, 4 + 5 * N, "灣鱷"));
+  assert.equal(edit(w, 0, "灣鱷"), "");
+  let shore = false;
+  for (let i = 0; i < 1600; i++) {
+    tick(w);
+    for (const a of w.animals.filter((a) => a.species === "異齒龍")) {
+      assert.notEqual(w.land[a.p].type, "池塘");
+      if (a.action === "飲水" && a.thirst < 5) shore = true;
+    }
+  }
+  assert.ok(shore);
+});
+import { clearSight, fresh, route } from "../src/world.ts";
+test("樹木遮擋與地形跨區更新，不沿用編輯前的通路", () => {
+  const w = fresh();
+  const p = 4 + N * 4;
+  assert.ok(clearSight(w, p, p + 2));
+  assert.equal(edit(w, p + 1, "林木"), "");
+  assert.equal(clearSight(w, p, p + 2), false);
+  assert.equal(edit(w, p + 1, "拆除"), "");
+  assert.deepEqual(
+    route(w, p, true, (d) => d === p + 1),
+    [p + 1],
+  );
+  for (let i = 0; i < 2; i++) assert.equal(edit(w, p + 1, "升高"), "");
+  assert.equal(
+    route(w, p, true, (d) => d === p + 1),
+    null,
+  );
+  assert.equal(edit(w, p + 1, "降低"), "");
+  assert.deepEqual(
+    route(w, p, true, (d) => d === p + 1),
+    [p + 1],
+  );
+});
+test("禁止拆除隔離不同肉食物種的最後圍欄", () => {
+  const w = demo("異齒龍");
+  assert.equal(edit(w, 0, "灣鱷"), "");
+  const before = structuredClone(w);
+  assert.ok(edit(w, 3 + N * 6, "拆除"));
+  assert.deepEqual(w, before);
+});

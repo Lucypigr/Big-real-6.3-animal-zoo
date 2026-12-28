@@ -12,9 +12,18 @@ export const price = {
   林木: 55,
 };
 export type Tile = keyof typeof price;
+export const serviceRules = {
+  觀景臺: { limit: 6, ticks: 36, fee: 0, requiresStock: false },
+  茶屋: { limit: 6, ticks: 36, fee: 12, requiresStock: true },
+};
+const service = (tile: Tile) =>
+  tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 export const catalog = {
+  異齒龍: { asset: "sail", cost: 760, domain: "陸地", length: 4, speed: 0.37 },
   灣鱷: { asset: "river", cost: 500, domain: "兩棲", length: 4, speed: 0.28 },
 };
+export type Species = keyof typeof catalog;
+const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
   species: keyof typeof catalog;
@@ -66,11 +75,38 @@ export function near(p: number) {
 }
 const publicWay = (t: Tile) => ["入口", "步道", "茶屋", "觀景臺"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
+// Each 5 x 5 region owns its outgoing arcs. A height or building change
+// can affect only the edited cell and the neighbouring regions touching it.
+const regions = new WeakMap<World, Map<number, Map<number, number[]>>>();
+const zone = (p: number) => Math.floor(x(p) / 5) + 3 * Math.floor(z(p) / 5);
+function links(w: World, p: number) {
+  let chunks = regions.get(w);
+  if (!chunks) {
+    chunks = new Map();
+    regions.set(w, chunks);
+  }
+  const key = zone(p);
+  let graph = chunks.get(key);
+  if (!graph) {
+    graph = new Map();
+    chunks.set(key, graph);
+  }
+  const cached = graph.get(p);
+  if (cached) return cached;
+  const edges = near(p).filter((n) => Math.abs(w.land[n].h - w.land[p].h) <= 1);
+  graph.set(p, edges);
+  return edges;
+}
+function invalidate(w: World, p: number) {
+  const graph = regions.get(w);
+  if (graph) for (const d of [p, ...near(p)]) graph.delete(zone(d));
+}
 export function route(
   w: World,
   p: number,
   animal: boolean,
   match: (d: number) => boolean,
+  allowed = habitat,
 ) {
   const q = [p],
     prev = new Map([[p, -1]]);
@@ -80,12 +116,8 @@ export function route(
       for (let i = d; i !== p; i = prev.get(i)!) path.push(i);
       return path.reverse();
     }
-    for (const n of near(d))
-      if (
-        !prev.has(n) &&
-        (animal ? habitat : publicWay)(w.land[n].type) &&
-        Math.abs(w.land[n].h - w.land[d].h) <= 1
-      ) {
+    for (const n of links(w, d))
+      if (!prev.has(n) && (animal ? allowed : publicWay)(w.land[n].type)) {
         prev.set(n, d);
         q.push(n);
       }
@@ -96,24 +128,30 @@ function pay(w: World, sum: number) {
   w.cash -= sum;
   w.spent += sum;
 }
-export type Tool = Tile | "升高" | "降低" | "補料" | "灣鱷" | "拆除" | "治療";
+export type Tool = Tile | "升高" | "降低" | "補料" | Species | "拆除" | "治療";
 export function edit(w: World, p: number, tool: Tool) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
-  const cost =
-    tool === "灣鱷"
-      ? catalog[tool].cost
-      : tool === "補料"
-        ? 35
-        : tool === "治療"
-          ? 75
-          : tool in price
-            ? price[tool as Tile]
-            : 10;
+  const cost = isSpecies(tool)
+    ? catalog[tool].cost
+    : tool === "補料"
+      ? 35
+      : tool === "治療"
+        ? 75
+        : tool in price
+          ? price[tool as Tile]
+          : 10;
   if (w.cash < cost) return "資金不足";
-  if (tool === "灣鱷") {
-    if (!habitat(c.type) || w.animals.some((a) => a.p === p))
+  if (isSpecies(tool)) {
+    if (!habitat(c.type) || w.animals.some((a) => a.p === p || a.path[0] === p))
       return "請選空曠棲地";
+    if (c.type === "池塘" && catalog[tool].domain === "陸地")
+      return "陸生物種請放在岸上";
+    const other = new Set(
+      w.animals.filter((a) => a.species !== tool).map((a) => a.p),
+    );
+    if (other.size && route(w, p, true, (d) => other.has(d)))
+      return "請用圍欄分隔兩種肉食動物";
     w.animals.push({
       id: w.next++,
       species: tool,
@@ -152,12 +190,31 @@ export function edit(w: World, p: number, tool: Tool) {
       c.type = tool === "拆除" ? "草地" : tool;
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
     }
+    invalidate(w, p);
+    const incompatible = w.animals.some(
+      (a) => a.species !== w.animals[0].species,
+    );
+    if (incompatible && habitat(c.type)) {
+      const occupied = new Set(
+        w.animals.filter((a) => a.species === "灣鱷").map((a) => a.p),
+      );
+      const joined = w.animals.some(
+        (a) =>
+          a.species === "異齒龍" && route(w, a.p, true, (d) => occupied.has(d)),
+      );
+      if (joined) {
+        Object.assign(c, old);
+        invalidate(w, p);
+        return "請保留不同肉食物種間的隔離";
+      }
+    }
     if (
       w.guests.some(
         (g) => g.path.includes(p) && !route(w, g.p, false, (d) => d === g.goal),
       )
     ) {
       Object.assign(c, old);
+      invalidate(w, p);
       return "請保留遊客通道";
     }
     if (
@@ -167,6 +224,7 @@ export function edit(w: World, p: number, tool: Tool) {
       )
     ) {
       Object.assign(c, old);
+      invalidate(w, p);
       return "道路必須連通入口";
     }
     for (const a of [...w.animals, ...w.guests])
@@ -213,12 +271,22 @@ export function tick(w: World) {
       a.timer--;
       continue;
     }
+    const landOnly = catalog[a.species].domain === "陸地";
+    const allowed = (t: Tile) => habitat(t) && (!landOnly || t !== "池塘");
+    const drink = (p: number) =>
+      landOnly
+        ? near(p).some(
+            (n) =>
+              w.land[n].type === "池塘" &&
+              Math.abs(w.land[n].h - w.land[p].h) <= 1,
+          )
+        : w.land[p].type === "池塘";
     if (a.path.length && a.t === 0) {
       const dest = a.path[0];
       if (occupied.has(dest)) {
         const spare = near(a.p).find(
           (d) =>
-            habitat(w.land[d].type) &&
+            allowed(w.land[d].type) &&
             !occupied.has(d) &&
             Math.abs(w.land[d].h - w.land[a.p].h) <= 1,
         );
@@ -240,7 +308,7 @@ export function tick(w: World) {
       a.timer = 35;
       continue;
     }
-    if (a.thirst >= 40 && c.type === "池塘") {
+    if (a.thirst >= 40 && drink(a.p)) {
       a.thirst = 0;
       a.action = "飲水";
       a.timer = 30;
@@ -258,7 +326,7 @@ export function tick(w: World) {
         "覓食",
         (p) => w.land[p].type === "食臺" && w.land[p].stock > 0,
       ],
-      [a.thirst - 40, "找水", (p) => w.land[p].type === "池塘"],
+      [a.thirst - 40, "找水", drink],
       [
         random(w) < 0.3 ? 0 : -1,
         "社交",
@@ -268,7 +336,7 @@ export function tick(w: World) {
     a.action = "巡遊";
     for (const [value, label, match] of choices.sort((a, b) => b[0] - a[0])) {
       if (value < 0) continue;
-      const path = route(w, a.p, true, match);
+      const path = route(w, a.p, true, match, allowed);
       if (path) {
         a.action = label;
         a.path = path;
@@ -279,7 +347,7 @@ export function tick(w: World) {
     if (a.action === "巡遊") {
       const options = near(a.p).filter(
         (d) =>
-          habitat(w.land[d].type) &&
+          allowed(w.land[d].type) &&
           Math.abs(w.land[d].h - c.h) <= 1 &&
           !occupied.has(d),
       );
@@ -288,6 +356,8 @@ export function tick(w: World) {
       else a.action = "受困";
     }
   }
+  // Sight uses actual locations, never reserved future cells.
+  const present = new Set(w.animals.map((a) => a.p));
   const visible = (p: number) => {
     for (let i = -3; i <= 3; i++)
       for (let j = -3; j <= 3; j++)
@@ -295,7 +365,8 @@ export function tick(w: World) {
           i * i + j * j <= 10 &&
           x(p) + i >= 0 &&
           x(p) + i < N &&
-          occupied.has(p + i + j * N)
+          present.has(p + i + j * N) &&
+          clearSight(w, p, p + i + j * N)
         )
           return true;
     return false;
@@ -305,7 +376,7 @@ export function tick(w: World) {
       const c = w.land[d];
       return stage === 2
         ? d === gate
-        : c.queue.length < 6 &&
+        : c.queue.length < (service(c.type)?.limit ?? 0) &&
             (stage === 0
               ? c.type === "觀景臺" && visible(d)
               : c.type === "茶屋" && c.stock > 0);
@@ -339,15 +410,27 @@ export function tick(w: World) {
       continue;
     }
     const c = w.land[g.p];
-    if (!c.queue.includes(g.id) && c.queue.length < 6) c.queue.push(g.id);
+    const rules = service(c.type);
+    if (!rules) {
+      g.phase = 2;
+      g.goal = gate;
+      continue;
+    }
+    if (!c.queue.includes(g.id) && c.queue.length < rules.limit)
+      c.queue.push(g.id);
     if (c.queue.includes(g.id) && ++g.wait < 400) {
-      if (c.queue[0] !== g.id || ++c.service < 36) continue;
+      if (c.queue[0] !== g.id || ++c.service < rules.ticks) continue;
       if (!g.phase && visible(g.p)) w.views++;
-      if (g.phase === 1 && c.stock && g.budget >= 12) {
-        g.budget -= 12;
+      if (
+        g.phase === 1 &&
+        rules.requiresStock &&
+        c.stock &&
+        g.budget >= rules.fee
+      ) {
+        g.budget -= rules.fee;
         c.stock--;
-        w.cash += 12;
-        w.sales += 12;
+        w.cash += rules.fee;
+        w.sales += rules.fee;
       }
     }
     if (c.queue[0] === g.id) c.service = 0;
@@ -364,7 +447,24 @@ export function tick(w: World) {
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
 }
-export function demo() {
+export function clearSight(w: World, p: number, d: number) {
+  const dx = x(d) - x(p),
+    dz = z(d) - z(p);
+  const steps = Math.max(Math.abs(dx), Math.abs(dz));
+  for (let k = 1; k < steps; k++) {
+    const tile =
+      w.land[
+        p + Math.round((dx * k) / steps) + N * Math.round((dz * k) / steps)
+      ];
+    const eye =
+      (w.land[p].h * 0.52 + 1.8) * (1 - k / steps) +
+      ((w.land[d].h * 0.52 + 0.35) * k) / steps;
+    if (tile.type === "林木" || tile.type === "茶屋" || tile.h * 0.52 > eye)
+      return false;
+  }
+  return true;
+}
+export function demo(species: Species = "灣鱷") {
   const w = fresh();
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= 11; j++)
@@ -377,8 +477,8 @@ export function demo() {
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  edit(w, 7 + 5 * N, "灣鱷");
-  edit(w, 5 + 7 * N, "灣鱷");
+  edit(w, 7 + 5 * N, species);
+  edit(w, 5 + 7 * N, species);
   w.open = w.staff = true;
   return w;
 }

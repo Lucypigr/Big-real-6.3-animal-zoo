@@ -2,6 +2,7 @@ import { nature } from "./sound.ts";
 const audio = nature();
 import { decode } from "./archive.ts";
 import {
+  catalog,
   demo,
   fresh,
   tick,
@@ -111,14 +112,14 @@ function render() {
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
     建造: ["步道", "圍欄", "觀景臺", "茶屋", "拆除"],
-    照護: ["灣鱷", "食臺", "補料", "治療"],
+    照護: ["灣鱷", "異齒龍", "食臺", "補料", "治療"],
   };
   if (choices[tab]) {
     p.textContent =
       tab === "建造"
         ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
         : tab === "照護"
-          ? "圈好棲地，配置池塘和食臺。補料時點食臺或茶屋。"
+          ? "兩種肉食動物請分區。異齒龍為二疊紀合弓類，外觀屬推測重建。請備妥池塘和食臺。"
           : "選工具後點地面，再點頁籤結束。";
     for (const t of choices[tab])
       action(
@@ -126,7 +127,12 @@ function render() {
           " $" +
           (price[t as keyof typeof price] ??
             (
-              { 灣鱷: 500, 治療: 75, 補料: 35 } as Partial<Record<Tool, number>>
+              {
+                灣鱷: catalog.灣鱷.cost,
+                異齒龍: catalog.異齒龍.cost,
+                治療: 75,
+                補料: 35,
+              } as Partial<Record<Tool, number>>
             )[t] ??
             10),
         () => {
@@ -138,6 +144,7 @@ function render() {
       );
   } else if (tab === "營運") {
     p.id = "report";
+    action("陣雨", () => note(v.weather() ? "預覽陣雨" : "雨停了"));
     action("環境音", () =>
       note(audio.toggle() ? "環境音已開啟" : "環境音已關閉"),
     );
@@ -207,6 +214,7 @@ function render() {
     for (const [name, fn] of [
       ["空地新園", fresh],
       ["示範園", demo],
+      ["二疊紀園", () => demo("異齒龍")],
     ] as const)
       action(name, () => {
         if (confirm("目前進度將備份，開始" + name + "？")) {
@@ -264,7 +272,7 @@ async function start() {
       tick(w);
       clock -= 100;
     }
-    v.draw();
+    v.draw(paused ? 0 : speed, clock / 100);
   });
   setInterval(() => {
     $("#info").textContent =

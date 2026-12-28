@@ -3,6 +3,11 @@
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
-首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距判斷，未含遮擋。補給員目前定時補貨，沒有步行實體。
+首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員目前定時補貨，沒有步行實體。
 
-下一步先改善近景、IK 與幀時間，補足史前與不同移動域，逐一驗收 8 種。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
+下一步先改善近景、IK 與幀時間，完善史前重建與不同移動域，逐一驗收 8 種。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
+
+## 第二輪 2026-12-29
+前一候選 f9d9f5ebad7c6646d8527c19c2a1c7f00ea03a08。新候選產物 docs/field-0.1.0.zip，解壓以 HTTP 服務執行。主程式 era.js 的 SHA256 為 7ad9d871986fe22b52e0d6f06bf77d78a7310a8851a4802b179cea633cfd6679。私有雲端預覽僅服務 dist。未合併 main，未啟用 Pages、CI。未識別可寫入的專案 Notion 日誌，請保留 docs/DEVLOG.md 增量。
+
+存檔 → 二疊紀園可觀察推測復原的異齒龍。營運 → 陣雨與畫質、環境音。npm run lint:assets 驗證四個 GLB，node tools/permian.mjs 試玩史前園，node tools/gpu.mjs 驗證圖形 API。影像和測試證據見 QUALITY。8 個物種尚未驗收，2 個已接線。角色近景缺 PBR 紋理、年齡變化、足底滑步校正及獨立解剖查核。硬體與內容品質皆需改善。

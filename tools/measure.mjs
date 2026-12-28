@@ -24,8 +24,9 @@ await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
 console.log("4 frames wall ms", Date.now() - start);
 await page.evaluate(() => {
   lab.frames.length = 0;
+  lab.initialCalls = lab.v.engine._drawCalls?.current;
 });
-await page.waitForTimeout(60000);
+await page.waitForTimeout(Number(process.env.DURATION || 60000));
 const result = await page.evaluate(() => {
   const f = lab.frames.slice().sort((a, b) => a - b),
     e = lab.v.engine;
@@ -37,7 +38,7 @@ const result = await page.evaluate(() => {
     p95: f[Math.floor(f.length * 0.95)],
     heap: performance.memory?.usedJSHeapSize,
     tri: lab.v.scene.getActiveIndices() / 3,
-    draws: e._drawCalls?.current,
+    meanDraws: (e._drawCalls?.current - lab.initialCalls) / f.length,
     sim: lab.world().time,
   };
 });

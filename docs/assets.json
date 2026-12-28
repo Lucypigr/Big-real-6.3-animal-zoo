@@ -1,0 +1,98 @@
+[
+  {
+    "file": "river.glb",
+    "sha256": "069a29f3d61e682afa7548bde80e323bdf31ab4d3714fe51ec3a0f601fa6e12a",
+    "size": 2062536,
+    "triangles": 52922,
+    "bones": [
+      "body",
+      "head",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "hind-1",
+      "hind-1L",
+      "fore1",
+      "fore1L",
+      "hind1",
+      "hind1L"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "river-far.glb",
+    "sha256": "f144e6cd6a1865d6dd1dd7c00989f21953b7bb31fbcffa281e4bd35a6df048d3",
+    "size": 414156,
+    "triangles": 8922,
+    "bones": [
+      "body",
+      "head",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "hind-1",
+      "hind-1L",
+      "fore1",
+      "fore1L",
+      "hind1",
+      "hind1L"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "sail.glb",
+    "sha256": "05d788fc40265c5d40e748cef6475fd8ff50f4f677bacd7a5a9e0198e7b80a8f",
+    "size": 1884224,
+    "triangles": 49832,
+    "bones": [
+      "body",
+      "head",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "hind-1",
+      "hind-1L",
+      "fore1",
+      "fore1L",
+      "hind1",
+      "hind1L"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "sail-far.glb",
+    "sha256": "96c942be1af9bfd1288c4a8ad19cd9032e531617aef522ac4095d8ebe82adeab",
+    "size": 416868,
+    "triangles": 9216,
+    "bones": [
+      "body",
+      "head",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "hind-1",
+      "hind-1L",
+      "fore1",
+      "fore1L",
+      "hind1",
+      "hind1L"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  }
+]

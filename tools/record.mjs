@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import fs from "node:fs";
+
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: [
@@ -16,14 +16,21 @@ try {
   });
   page.on("pageerror", (e) => console.error(e.message));
   page.setDefaultTimeout(90000);
-  await page.goto("http://localhost:4173/?lab&gl2");
+  await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 4);
   for (const [btn, name] of [
     ["#home", "park"],
     ["#track", "near"],
     ["#dusk", "evening"],
+    ["rain", "rain"],
   ]) {
-    await page.locator(btn).dispatchEvent("click");
+    if (btn === "rain") {
+      const click = async (name) =>
+        page.getByRole("button", { name, exact: true }).dispatchEvent("click");
+      await click("營運");
+      await click("陣雨");
+      await click("營運");
+    } else await page.locator(btn).dispatchEvent("click");
     await page.waitForTimeout(4500);
     await page.screenshot({ path: "docs/" + name + ".jpg" });
     console.log(name, await page.evaluate(() => lab.frames.length));
