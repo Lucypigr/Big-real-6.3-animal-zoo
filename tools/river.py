@@ -35,7 +35,30 @@ def oval(p,r,c,w,n=10):
 profile=[(-2.35,.16,.002,.004),(-2,.18,.044,.081),(-1.6,.19,.08,.145),(-1.18,.23,.126,.174),(-.81,.265,.21,.20),(-.5,.29,.285,.216),(-.09,.31,.334,.238),(.24,.33,.281,.208),(.52,.34,.21,.187),(.72,.363,.193,.151),(.88,.367,.222,.155),(1.04,.357,.19,.12),(1.14,.338,.15,.092),(1.42,.33,.118,.071),(1.55,.34,.133,.08),(1.61,.34,.097,.061),(1.64,.34,.004,.004)]
 if sail:
  profile=[(-2.35,.175,.002,.004),(-2,.199,.045,.036),(-1.6,.23,.075,.068),(-1.18,.294,.114,.098),(-.8,.38,.19,.182),(-.55,.404,.289,.268),(-.17,.396,.36,.316),(.18,.413,.322,.286),(.46,.445,.236,.268),(.68,.464,.158,.168),(.82,.49,.149,.154),(.96,.506,.203,.227),(1.077,.51,.194,.228),(1.21,.474,.169,.199),(1.37,.45,.136,.181),(1.5,.423,.122,.145),(1.575,.39,.097,.094),(1.617,.367,.068,.066),(1.64,.343,.004,.008)]
+def smooth(t):
+ t=min(1,max(0,t))
+ return t*t*(3-2*t)
+def mix(a,b,k):
+ return tuple(v+(w-v)*k for v,w in zip(a,b))
+def pigment(x,a):
+ # Pigment follows the axial rings and both jaw arches through articulation.
+ # The speculated markings are symmetric about the sagittal plane.
+ up=sin(a)
+ throat=smooth((-.21-up+.08*sin(16*x+2*up))/.52)
+ umber=mix(olive,(.089,.047,.026),.53*smooth((up+.25)*1.4))
+ bar=.5+.5*sin(17*x+2.2*up+.73*cos(19*up+9*x))
+ shadeMask=.28*smooth((bar-.46)*3)*smooth((up+.46)*2.6)
+ c=mix(umber,(.036,.016,.007),shadeMask)
+ c=mix(c,(.42,.285,.143),.69*throat)
+ if x>.73:
+  stripe=smooth((x-.73)*6)*smooth((1.53-x)*5)
+  c=mix(c,(.037,.018,.012),stripe*.76*smooth(1-abs(up-.33-.10*sin(10*x))/.27))
+  c=mix(c,(.49,.284,.113),stripe*.34*smooth(1-abs(up-.65)/.21))
+ return c
 def weight(x):
+ if sail and x>=.43:
+  k=smooth((x-.43)/.50)
+  return {'head':k,'body':1-k}
  for name,t,other in [('head',.68,'body'),('body',-.55,'tail1'),('tail1',-1.11,'tail2'),('tail2',-1.7,'tail3')]:
   if x>=t-.16:
    k=min(1,(x-t+.16)/.32)
@@ -62,9 +85,11 @@ stations=sorted(set([round(-2.35+(hinge+2.35)*j/rings,6) for j in range(rings+1)
 for x in stations:
  for i in range(sides):
   a=i*2*pi/sides
-  c=olive if sin(a)>-.4 else (.38,.312,.166)
+  c=pigment(x,a) if sail else (olive if sin(a)>-.4 else (.38,.312,.166))
   shift=m.asin((lip(x)-section(x)[0])/section(x)[2])*max(0,min(1,(x-hinge+.16)/.16))
-  point(skin(x,a+shift*cos(a),random.uniform(-.003,.003) if x<hinge else 0),shade(c,random.uniform(.68,1.13)*(.64 if sin(13*x)> .64 else 1)),weight(x))
+  displacement=random.uniform(-.003,.003) if x<hinge else 0
+  tint=random.uniform(.68,1.13)
+  point(skin(x,a+shift*cos(a),displacement),shade(c,tint if sail else tint*(.64 if sin(13*x)> .64 else 1)),weight(x))
 join(0,sides,len(stations))
 ns=12 if far else 25 if mid else 53
 snout=sorted(set([round(hinge+(1.64-hinge)*j/ns,6) for j in range(ns+1)]+[p[0] for p in profile if p[0]>hinge]))
@@ -77,6 +102,7 @@ for lower in [False,True]:
   for i in range(n+1):
    a=pi*(i/n+int(lower))
    c=shade(olive,.72+.25*sin(13*x)) if not lower else (.24,.197,.104)
+   if sail:c=pigment(x,a)
    point(skin(x,a+shift*cos(a)),shade(c,random.uniform(.8,1.1)),w)
   for t in [-.8,0,.8]:
    point((x,t*r*cos(shift)*(-1 if lower else 1),lip(x)+(-1 if lower else 1)*.011*(1-abs(t))),(.195,.061,.048),w)
@@ -136,9 +162,9 @@ for s in [-1,1]:
  if sail:
   oval((1.046,s*.139,.619),(.11,.047,.067),olive,head,22)
   oval((1.065,s*.167,.599),(.051,.031,.038),dark,head,22)
-  oval((1.067,s*.194,.6),(.028,.006,.025),(.78,.404,.081),head,16)
-  oval((1.069,s*.20,.6),(.014,.004,.019),dark,head)
-  oval((1.079,s*.204,.611),(.006,.003,.005),(.94,.89,.71),head)
+  oval((1.067,s*.194,.6),(.026,.006,.022),(.45,.226,.051),head,16)
+  oval((1.069,s*.20,.6),(.015,.004,.016),dark,head)
+  oval((1.079,s*.204,.611),(.004,.003,.004),(.94,.89,.71),head)
   oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015

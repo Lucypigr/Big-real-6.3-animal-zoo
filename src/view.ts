@@ -1,4 +1,4 @@
-import { banks, shoreline } from "./bank.ts";
+import { banks, shoreline, terrace } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { steering, ease, waterDepth } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
@@ -377,10 +377,10 @@ export async function view(
   earth.diffuseTexture = floorTexture;
   field.material = earth;
   field.isPickable = false;
-  const bladeMaterial = mat("92a643");
+  const bladeMaterial = mat("738641");
   bladeMaterial.backFaceCulling = false;
   bladeMaterial.twoSidedLighting = false;
-  bladeMaterial.emissiveColor = new C(0.055, 0.07, 0.012);
+  bladeMaterial.emissiveColor = new C(0.019, 0.028, 0.008);
   // Static clumps share a vertex buffer. A tapered tip keeps close-ups free
   // of billboard-shaped ends while retaining every seeded blade.
   function makeGrass(matrices: number[]) {
@@ -392,16 +392,21 @@ export async function view(
     const indices: number[] = [];
     for (let i = 0; i < count; i++) {
       const m = i * 16;
+      const length = Math.hypot(
+        matrices[m + 4],
+        matrices[m + 5],
+        matrices[m + 6],
+      );
       for (let j = 0; j < 3; j++) {
         const tip = j === 2;
-        const width = tip ? 0.048 : j === 0 ? -0.024 : 0.024;
+        const width = tip ? 0.048 : j === 0 ? -0.014 : 0.014;
         const height = tip ? 0.208 : -0.22;
         for (let k = 0; k < 3; k++) {
           positions[i * 9 + j * 3 + k] =
             matrices[m + 12 + k] +
             width * matrices[m + k] +
             height * matrices[m + 4 + k];
-          normals[i * 9 + j * 3 + k] = matrices[m + 4 + k];
+          normals[i * 9 + j * 3 + k] = matrices[m + 4 + k] / length;
         }
         colors.set(
           tip ? [1, 0.96, 0.69, 1] : [0.26, 0.35, 0.19, 1],
@@ -459,7 +464,8 @@ export async function view(
         w: number,
       ) => piece(part, c, [a, b, d], [u, v, w]);
       if (type === "池塘") {
-        const dist = shoreline(world().land, p);
+        const dist = shoreline(world().land, p),
+          drop = terrace(world().land, p);
         waterMargins.set(p, dist);
         const pool = M.CreateGround(
           "inlet",
@@ -476,7 +482,7 @@ export async function view(
             fx = u + base.x,
             fz = v + base.z;
           const d = dist(u, v);
-          verts[i + 1] = Math.min(0.047, (d - 0.13) * 0.28);
+          verts[i + 1] = Math.min(0.047, (d - 0.13) * 0.28) - 2.4 * drop(u, v);
           coords[(i / 3) * 2] = fx / 22;
           coords[(i / 3) * 2 + 1] = fz / 22;
           const bank = Math.max(0, 1 - d);
@@ -487,8 +493,10 @@ export async function view(
             1,
           );
           if (
-            d === 0.25 &&
+            (d === 0.25 || (d === 0.5 && drop(u, v, 0.75) > 0)) &&
             rand() < 0.17 &&
+            drop(u, v) === 0 &&
+            Math.min(Math.abs(u), Math.abs(v)) > (d === 0.5 ? 0.75 : 0.5) &&
             !near(p).some(
               (i) =>
                 world().land[i].type === "食臺" &&
@@ -1179,7 +1187,7 @@ export async function view(
           if (land && bank !== undefined) {
             const rise = w.land[bank].h - w.land[a.p].h;
             const edge = at.add(
-              facing.scale(rise < 0 ? 0.85 : rise > 0 ? 0.2 : 0.54),
+              facing.scale(rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54),
             );
             const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
             pitch =

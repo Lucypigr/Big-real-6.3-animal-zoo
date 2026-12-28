@@ -25,6 +25,29 @@ export function shoreline(land: World["land"], p: number) {
     return Math.sqrt(square);
   };
 }
+// The outside of an elevated pool meets the actual ground at its rim.
+// Use world-space distances to neighbouring squares so diagonal corners
+// agree when sampled from either side of a shared pool edge.
+export function terrace(land: World["land"], p: number) {
+  const lower: number[][] = [];
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const c = land[p + i + j * N];
+      if (x(p) + i < 0 || x(p) + i >= N || !c || c.h >= land[p].h) continue;
+      lower.push([3 * i, 3 * j, step * (land[p].h - c.h)]);
+    }
+  return (u: number, v: number, reach = 0.5) => {
+    let drop = 0;
+    for (const [dx, dz, depth] of lower) {
+      const d = Math.hypot(
+        Math.max(0, Math.abs(u - dx) - 1.5),
+        Math.max(0, Math.abs(v - dz) - 1.5),
+      );
+      drop = Math.max(drop, depth * Math.max(0, 1 - d / reach));
+    }
+    return drop;
+  };
+}
 export function banks(land: World["land"]) {
   const positions: number[] = [],
     indices: number[] = [],
@@ -36,6 +59,7 @@ export function banks(land: World["land"]) {
   land.forEach(({ h, type }, p) => {
     if (type !== "池塘") return;
     const dist = shoreline(land, p),
+      drop = terrace(land, p),
       y = h * step;
     const grid = new Int32Array(169).fill(-1);
     const at = (k: number) => {
@@ -56,9 +80,20 @@ export function banks(land: World["land"]) {
       const access = feeders.some(
         ([tx, tz, level]) => h === level && Math.hypot(a - tx, b - tz) < 2.18,
       );
-      const lip = access ? -d * 1.36 : crest - 0.98 * Math.max(0, d - edge);
+      const ford = Math.max(0, 1 - Math.min(Math.abs(u), Math.abs(v)) * 2);
+      const lip = access
+        ? -d * 1.36
+        : crest - 0.98 * Math.max(0, d - edge) - ford * 0.2;
       const fall = Math.max(0, Math.min(1, (d - 0.25) / 0.46));
-      const height = d === 0 ? 0 : lip * (1 - fall) - 1.335 * fall;
+      const rim = drop(u, v);
+      const toe = drop(u, v, 0.75);
+      const gravel = d === 0 ? 0 : lip * (1 - fall) - 1.335 * fall;
+      // A raised pool has an earthen apron. Its outer two sample rings
+      // hide the skirt of the water mesh but leave the channel submerged.
+      const height =
+        toe > 0 && d > 0 && !access
+          ? Math.max(gravel, crest + 0.025 - (crest + 0.185) * ford) - rim
+          : gravel - rim;
       const value = (0.94 + 0.15 * noise) * Math.max(0.53, 1 - d * 0.68);
       grid[k] = positions.length / 3;
       positions.push(a, y + height, b);

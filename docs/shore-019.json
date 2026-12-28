@@ -1,0 +1,142 @@
+{
+  "baseline": "b85e106",
+  "before": [
+    {
+      "dir": 15,
+      "rise": 1,
+      "peakOverlap": 0.2815717195909254,
+      "penetratingFrames": 17,
+      "wetFrames": 11,
+      "peakImmersion": 0.23475936875343317,
+      "bodyLift": 0
+    },
+    {
+      "dir": 15,
+      "rise": 0,
+      "peakOverlap": 0.013557004525451319,
+      "penetratingFrames": 4,
+      "wetFrames": 8,
+      "peakImmersion": 0.0651692335754633,
+      "bodyLift": 0
+    },
+    {
+      "dir": 15,
+      "rise": -1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.03861223058700558,
+      "bodyLift": 0
+    }
+  ],
+  "after": [
+    {
+      "dir": 15,
+      "rise": 1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.041526982307434124,
+      "bodyLift": 0
+    },
+    {
+      "dir": 15,
+      "rise": 0,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 8,
+      "peakImmersion": 0.0651692335754633,
+      "bodyLift": 0
+    },
+    {
+      "dir": 15,
+      "rise": -1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.03861223058700558,
+      "bodyLift": 0
+    },
+    {
+      "dir": 1,
+      "rise": 1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.041526982307434124,
+      "bodyLift": 0
+    },
+    {
+      "dir": 1,
+      "rise": 0,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 8,
+      "peakImmersion": 0.0651692335754633,
+      "bodyLift": 0
+    },
+    {
+      "dir": 1,
+      "rise": -1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.038612236976623526,
+      "bodyLift": 0
+    },
+    {
+      "dir": -15,
+      "rise": 1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.041526982307434124,
+      "bodyLift": 0
+    },
+    {
+      "dir": -15,
+      "rise": 0,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 8,
+      "peakImmersion": 0.0651692335754633,
+      "bodyLift": 0
+    },
+    {
+      "dir": -15,
+      "rise": -1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.038612230587005636,
+      "bodyLift": 0
+    },
+    {
+      "dir": -1,
+      "rise": 1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.041526982307434124,
+      "bodyLift": 0
+    },
+    {
+      "dir": -1,
+      "rise": 0,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 8,
+      "peakImmersion": 0.0651692335754633,
+      "bodyLift": 0
+    },
+    {
+      "dir": -1,
+      "rise": -1,
+      "peakOverlap": 0,
+      "penetratingFrames": 0,
+      "wetFrames": 7,
+      "peakImmersion": 0.038612236976623526,
+      "bodyLift": 0
+    }
+  ]
+}

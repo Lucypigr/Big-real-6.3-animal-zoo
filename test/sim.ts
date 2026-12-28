@@ -502,7 +502,7 @@ test("舊園保留圍欄和帳本，新存檔拒絕瞬移路線、越界任務�
   }
 });
 
-import { banks, shoreline } from "../src/bank.ts";
+import { banks, shoreline, terrace } from "../src/bank.ts";
 test("L 形池岸共邊水線連續，斜角與高差保留岸坡", () => {
   const { land } = fresh();
   for (const p of [111, 112, 126]) land[p].type = "池塘";
@@ -597,4 +597,28 @@ test("四足動物取走一份，補貨與重載保留原盤位，吞嚥後清�
     assert.equal(a.mealPortion, undefined);
     assert.deepEqual(w, loaded);
   }
+});
+
+test("高池接到低地，共邊兩側的岸坡降幅一致", () => {
+  const { land } = fresh();
+  const p = 112;
+  for (const n of [p, p + 1]) {
+    land[n].type = "池塘";
+    land[n].h = 1;
+  }
+  land[p - N + 1].h = -1;
+  const drop = terrace(land, p),
+    other = terrace(land, p + 1);
+  assert.equal(drop(0, -1.5), step);
+  assert.equal(drop(0, -1.25), step / 2);
+  assert.equal(drop(0, -1), 0);
+  assert.equal(drop(1.5, 0), 0);
+  for (let i = 0; i <= 12; i++)
+    assert.equal(drop(1.5, -1.5 + i / 4), other(-1.5, -1.5 + i / 4));
+  const { positions } = banks(land);
+  const rim = positions.findIndex(
+    (v, i) => i % 3 === 0 && v === 0 && positions[i + 2] === -1.5,
+  );
+  assert(rim >= 0);
+  assert.equal(positions[rim + 1], 0);
 });

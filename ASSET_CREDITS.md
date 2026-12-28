@@ -50,3 +50,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 - 沿用專案原創灣鱷、異齒龍及既有皮膚貼圖，於 tools/river.py 調整吻部輪廓、鼻孔與上下顎動作，使用 Blender 4.3.2 重匯 river、sail 各三種細節的 GLB。未引入第三方模型或動畫。
 - 口中魚體沿用 src/provisions.ts 的盤中魚幾何與配色。src/feeding.ts 依骨架取樣，src/view.ts 以 Canvas 繪製環形水紋。新增費用 NT$0。
 - docs/bite-018.mp4、docs/wildlife-018.mp4 取樣自 b85e106 對應遊戲內容。前者 tools/bite.mjs 和 tools/bite-film.sh 組合 6 段動作，後者 tools/field-film.mjs 取樣三種動物。FFmpeg H.264，無音軌。webm 由 Playwright 錄製同版本玩家操作。
+
+## 0.1.9 · 2026-12-29
+- 原創異齒龍的推測性眼周色帶、背腹色差、頸部骨架權重與眼部比例由 tools/river.py 產生，延用原始 PBR 貼圖及骨架。斑紋非古生物學證據。岸坡碎石沿用本專案的程序紋理。草葉由 src/view.ts 產生。
+- docs/shore-019.jpg 上方為 0.1.8，下方為本版。docs/shore-directions-019.jpg 依序為 +Z、+X、−Z、−X，左至右高、平、低。皆為本遊戲實際渲染。docs/bite-019.mp4 由 tools/bite.mjs 與 tools/bite-film.sh 取樣 190 幀，無音軌。未新增外部素材、費用或授權條件。

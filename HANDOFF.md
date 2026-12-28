@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.8
+# Goal 1 · 霧溪谷 0.1.9
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -74,3 +74,8 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - 重測使用 npm test、npm run build、npm exec vite preview，另開終端機執行 URL=http://localhost:4173 OUT=/tmp/bites node tools/bite.mjs。用 sh tools/bite-film.sh /tmp/bites /tmp/bites.mp4 組成 19 秒無聲動作檢查影片。示範園加減一階以測試場景設置，不改玩家存檔。
 - [程式 b85e106](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/b85e1066ddff2c299ce81f70b076b3b46f11ce31)，產物 docs/field-0.1.8.zip，SHA256 與測試數據在 docs/benchmark-0.1.8.json。27 個瀏覽器工作完成，詳細數據和已知缺口見 QUALITY.md。僅私人預覽，未發布。Notion 專案日誌未定位，保留 docs/DEVLOG.md。
 - 優先重現高岸下顎穿坡與低岸頸部折線、盤位到口部滑移，再檢查不同進場方向及地形。跟拍 12.51 FPS 需拆解繪製負載。三種皆屬試作，應先修正代表物種並複驗，再擴充至八種。不可覆寫 main。
+
+## 0.1.9 · 2026-12-29
+起點 d0d9297。異齒龍接近高池時向前移動 0.51 m，碎石與水面依周邊高度收邊。src/bank.ts 與 src/view.ts 共用 terrace。tools/river.py 更新異齒龍皮膚與頸部，SPECIES=sail 搭配 RIVER_LOD=near、mid、far 各執行一次 Blender 4.3.2。不要覆寫生成用原始貼圖。
+- npm test、npm run build、npm exec vite preview。另一個終端機使用 URL=http://localhost:4173 OUT=/tmp/shore node tools/shore-contact.mjs。開啟 ONE=1 只跑 +Z 三種高度，可在 0.1.8 靜態包重現舊版失敗。移除 ONE 跑完整 12 組。另按 0.1.8 的 tools/bite.mjs 流程確認其他動作未退化。
+- 新測試涵蓋單一池塘、四向正對水面、近景骨架，未驗證任意轉向、進食後從盤邊移動飲水或多池角落。同高位置部分有前景草葉，低岸仍有直立土壁。後續要檢查斜向接近、側面遮蔽、食物滑移與跟拍效能。繼續遵守 0/8 正式物種、實機及美術驗收限制。
