@@ -72,3 +72,5 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - 程式起點 9d22c4e。灣鱷與異齒龍的食臺庫存由 tick 扣除一次，mealPortion 指向該份魚的原始位置。舊 v1 檔缺欄位時依目前庫存推算位置。盤上補貨不能改變動物口中的份量。觀察時可追蹤至食臺，轉到側面看低頭、咬合、抬頭與吞嚥。
 - 四足進食及飲水分別為 35、30 tick。異齒龍前後各 8 tick 踏步，中央 14 tick 取樣飲水。河岸高差透過水平移動與頭骨俯仰補償。保持渲染與存檔分離，換骨架、改吻部或改 GLB 時重測綁定座標。
 - 重測使用 npm test、npm run build、npm exec vite preview，另開終端機執行 URL=http://localhost:4173 OUT=/tmp/bites node tools/bite.mjs。用 sh tools/bite-film.sh /tmp/bites /tmp/bites.mp4 組成 19 秒無聲動作檢查影片。示範園加減一階以測試場景設置，不改玩家存檔。
+- [程式 b85e106](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/b85e1066ddff2c299ce81f70b076b3b46f11ce31)，產物 docs/field-0.1.8.zip，SHA256 與測試數據在 docs/benchmark-0.1.8.json。27 個瀏覽器工作完成，詳細數據和已知缺口見 QUALITY.md。僅私人預覽，未發布。Notion 專案日誌未定位，保留 docs/DEVLOG.md。
+- 優先重現高岸下顎穿坡與低岸頸部折線、盤位到口部滑移，再檢查不同進場方向及地形。跟拍 12.51 FPS 需拆解繪製負載。三種皆屬試作，應先修正代表物種並複驗，再擴充至八種。不可覆寫 main。
