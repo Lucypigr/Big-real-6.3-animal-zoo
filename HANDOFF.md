@@ -54,3 +54,4 @@ URL="$NEW" node tools/rig-swap.mjs
 TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 ```
 - 接地證據限手動準備的平地轉角。後續檢查斜坡和階差、趾尖、動物回頭時的碰撞、近景材質及手機效能。未達商業級，正式物種 0/8。
+- 程式 7866c34，完整數據在 docs/benchmark-0.1.5.json。15 分鐘末 JS heap 由第 14 分鐘約 45.7 MB 升到 66.5 MB，結算 73.0 MB。下輪用同種子量 GC 前後保留量、場景物件數與資源釋放，勿直接判為洩漏。Notion 尚未定位專案頁，增量見 docs/DEVLOG.md。
