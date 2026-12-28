@@ -363,3 +363,51 @@ test("最高岸壁直達最低池底，外緣低池封口，每對三角形映�
     }
   }
 });
+
+import { angleDelta, steering, waterDepth } from "../src/motion.ts";
+test("轉彎依模擬時間，跳幀仍取同一方向與位置，暫停時不多踏步", () => {
+  for (const [water, speed] of [
+    [false, 0.28],
+    [false, 0.37],
+    [true, 0.235],
+  ] as const) {
+    const fine = steering(),
+      coarse = steering();
+    const start = 3.04,
+      end = -1.7;
+    fine(0, start, 1, water, speed);
+    coarse(0, start, 1, water, speed);
+    let prev = 0;
+    for (let i = 0; i <= Math.ceil(300 / speed / 10); i++) {
+      const t = i / 3,
+        progress = Math.min(1, (t * speed) / 10);
+      const r = fine(1 + t, end, progress, water, speed);
+      assert.ok(r.travel >= prev && r.travel <= progress + 1e-8);
+      prev = r.travel;
+      if (i % 6 === 3) {
+        const other = coarse(1 + t, end, progress, water, speed);
+        for (const key of ["travel", "heading", "bend"] as const)
+          assert.ok(Math.abs(other[key] - r[key]) < 1e-8);
+        const again = coarse(1 + t, end, progress, water, speed);
+        assert.equal(again.turn, 0);
+        assert.equal(again.heading, other.heading);
+      }
+    }
+    assert.equal(prev, 1);
+    assert.ok(
+      Math.abs(angleDelta(fine(120, end, 1, water, speed).heading, end)) < 1e-8,
+    );
+  }
+});
+test("水陸過渡在岸線內下沉，反向出水對稱且不超過游泳深度", () => {
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100,
+      d = waterDepth(false, true, t);
+    assert.ok(Math.abs(d - waterDepth(true, false, 1 - t)) < 1e-8);
+    assert.ok(d >= 0 && d <= 0.26);
+    if (i <= 50) assert.equal(d, 0);
+    if (i >= 84) assert.equal(d, 0.26);
+  }
+  assert.equal(waterDepth(true, true, 0.1), 0.26);
+  assert.equal(waterDepth(false, false, 0.6), 0);
+});

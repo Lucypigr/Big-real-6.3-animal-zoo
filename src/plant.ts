@@ -1,0 +1,177 @@
+import {
+  Quaternion as Q,
+  Vector3 as V,
+  Matrix,
+  type Skeleton,
+  type TransformNode,
+} from "@babylonjs/core";
+import { ease } from "./motion.ts";
+
+// All three LODs of the tetrapod rig have the same bone names and lengths.
+type Foot = { point: V; cycle: number };
+export type Supports = Map<string, Foot>;
+function align(node: TransformNode, from: V, to: V) {
+  const inv = Matrix.Invert(node.getWorldMatrix());
+  const local = (v: V) => V.TransformNormal(v, inv).normalize();
+  const delta = Q.Identity();
+  Q.FromUnitVectorsToRef(local(from), local(to), delta);
+  node.rotationQuaternion = node
+    .rotationQuaternion!.multiply(delta)
+    .normalize();
+}
+function solve(
+  hip: TransformNode,
+  knee: TransformNode,
+  ankle: TransformNode,
+  target: V,
+) {
+  const h = hip.getAbsolutePosition().clone(),
+    k = knee.getAbsolutePosition().clone(),
+    p = ankle.getAbsolutePosition().clone();
+  const thigh = k.subtract(h),
+    shin = p.subtract(k);
+  const a = thigh.length(),
+    b = shin.length(),
+    line = target.subtract(h);
+  const reach = Math.max(
+    Math.abs(a - b) + 0.001,
+    Math.min(a + b - 0.001, line.length()),
+  );
+  if (line.lengthSquared() < 1e-8) return;
+  line.normalize();
+  const pole = thigh.subtract(line.scale(V.Dot(line, thigh)));
+  if (pole.lengthSquared() < 1e-8) return;
+  const along = (a * a + reach * reach - b * b) / (2 * reach);
+  const bend = line
+    .scale(along)
+    .add(pole.normalize().scale(Math.sqrt(Math.max(0, a * a - along * along))));
+  const old = hip
+    .rotationQuaternion!.multiply(knee.rotationQuaternion!)
+    .multiply(ankle.rotationQuaternion!);
+  align(hip, thigh, bend);
+  ankle.computeWorldMatrix(true);
+  align(
+    knee,
+    ankle.getAbsolutePosition().subtract(knee.getAbsolutePosition()),
+    line.scale(reach).subtract(bend),
+  );
+  // Cancel the two adjustments at the wrist to retain the baked sole pitch.
+  ankle.rotationQuaternion = hip
+    .rotationQuaternion!.multiply(knee.rotationQuaternion!)
+    .invert()
+    .multiply(old);
+}
+export function contactRig(skeleton: Skeleton) {
+  const byName = new Map(
+    skeleton.bones.map((b) => [b.name, b.getTransformNode()]),
+  );
+  const legs = ["fore-1", "hind-1", "fore1", "hind1"].map((name) => ({
+    name,
+    hip: byName.get(name)!,
+    knee: byName.get(name + "L")!,
+    ankle: byName.get(name + "Foot")!,
+    start: name.startsWith("fore") === name.includes("-") ? 0.75 : 0.25,
+  }));
+  if (legs.some((l) => !l.hip || !l.knee || !l.ankle)) return;
+  return (
+    supports: Supports,
+    phase: number,
+    floor: number,
+    blending: boolean,
+  ) => {
+    if (blending) supports.clear();
+    for (const { name, hip, knee, ankle, start } of legs) {
+      if (blending) {
+        // A rotation blend is not a linear trajectory of the end effector.
+        // Guard the sole against the flat surface during the blend.
+        const point = ankle.computeWorldMatrix(true).getTranslation();
+        const min = floor + 0.052;
+        if (point.y < min - 0.0001) {
+          point.y = min;
+          solve(hip, knee, ankle, point);
+        }
+        continue;
+      }
+      // Touchdown spans the final 2% of the baked swing, when the paw
+      // is already within 2 mm of the floor.
+      const cycle = Math.floor(phase - start + 0.02),
+        t = phase - start - cycle;
+      const previous = supports.get(name);
+      if (t > 0.73) {
+        supports.delete(name);
+        continue;
+      }
+      const point = ankle.computeWorldMatrix(true).getTranslation();
+      if (!previous || cycle !== previous.cycle) {
+        if (t <= 0.5) supports.set(name, { point, cycle });
+        continue;
+      }
+      // Begin horizontal release only after the foot starts to lift.
+      // Use the live ankle position so rotation between samples cannot
+      // drag the last frame of a planted foot across the ground.
+      const delta = previous.point
+        .subtract(point)
+        .scale(1 - ease((t - 0.52) / 0.21));
+      delta.y = 0;
+      if (delta.lengthSquared() > 0.00000025)
+        solve(hip, knee, ankle, point.add(delta));
+    }
+  };
+}
+
+// Captured orientations belong to the old clip, not the GLB animation keys.
+// Names keep interpolation continuous when the mesh is replaced mid-blend.
+export type Blend = { action: number; begin: number; source: Map<string, Q> };
+export function poseRig(skeleton: Skeleton) {
+  const nodes = skeleton.bones
+    .map((b) => ({ key: b.name, node: b.getTransformNode()! }))
+    .filter((b) => b.node);
+  const tail = nodes.filter(({ key }) =>
+    /^(tail[123]|waist|peduncle|caudal)$/.test(key),
+  );
+  return (
+    state: Blend,
+    now: number,
+    action: number,
+    curve: number,
+    sample: () => void,
+  ) => {
+    if (state.action !== action) {
+      state.source.clear();
+      if (state.action !== -1)
+        for (const { key, node } of nodes)
+          if (node.rotationQuaternion)
+            state.source.set(key, node.rotationQuaternion.clone());
+      state.action = action;
+      state.begin = now;
+    }
+    sample();
+    if (Math.abs(curve) > 0.0001) {
+      for (const { node } of tail) {
+        const m = node.parent!.computeWorldMatrix(true);
+        const localUp = V.TransformNormal(V.Up(), Matrix.Invert(m)).normalize();
+        // Babylon's glTF root mirrors one axis in a left-handed scene.
+        const lag =
+          -Math.sign(m.determinant()) *
+          Math.max(-0.32, Math.min(0.32, curve * 1.32));
+        node.rotationQuaternion = Q.RotationAxis(localUp, lag).multiply(
+          node.rotationQuaternion!,
+        );
+      }
+    }
+    if (state.source.size) {
+      const mix = ease((now - state.begin) / 2.6);
+      if (mix >= 1) state.source.clear();
+      else
+        for (const { key, node } of nodes) {
+          const prior = state.source.get(key);
+          if (prior && node.rotationQuaternion)
+            node.rotationQuaternion = Q.Slerp(
+              prior,
+              node.rotationQuaternion,
+              mix,
+            );
+        }
+    }
+  };
+}

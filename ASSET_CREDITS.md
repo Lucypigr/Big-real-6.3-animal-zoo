@@ -34,3 +34,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 ## 0.1.4 · 2026-12-29
 - 原創木製食臺沿用 src/finishes.ts 雪松紋理。src/provisions.ts 以截面曲線、頂點色和索引建造小魚、顆粒，作為食臺庫存的視覺提示。單一盤面共用一份幾何資料，依現有庫存顯示 0–20 份。食物圖形不計入正式展示物種。
 - src/terrain.ts 重建可編輯地表和外圍接縫。沿用原有草地、礫石和鋪面材質。src/valley.ts 共用原始山脊頂點和法線，按角度分區裁切。未導入新第三方資產或計費工具。
+
+## 0.1.5 · 2026-12-29
+- 本專案原創動作控制與接地，src/motion.ts、src/plant.ts。沿用 0.1.2 開始使用的九個 GLB，未更動資產與授權。遠景播放既有烘焙動畫，接近時才啟用額外的踝關節修正。未使用外部動作捕捉資料。
+- docs/stride-015.mp4 為本專案原創畫面的固定時間取樣對照。tools/stride-film.sh 使用本機 FFmpeg 和 Noto Serif CJK Bold 字型製作標題，影片無音軌。Noto CJK 授權 SIL OFL 1.1，https://github.com/notofonts/noto-cjk ，影片與遊戲均未散布字型檔。

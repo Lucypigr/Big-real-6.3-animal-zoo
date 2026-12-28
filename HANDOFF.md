@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.4
+# Goal 1 · 霧溪谷 0.1.5
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -40,3 +40,17 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - 0.1.4 前一基準 518cb80。src/terrain.ts 以高度差產生露出面，選格 metadata 每兩個三角形一筆。園外草皮不得延伸至最低池底。src/valley.ts 共用法線並切成八個方向。src/provisions.ts 用可見索引數對應庫存，消耗只由 world.ts 決定。
 - URL 指向 HTTP 建置，node tools/deep.mjs 驗證觸控深池與選格，node tools/rations.mjs 驗庫存畫面，node tools/pass-cost.mjs 隔離繪製成本。跟拍仍慢，若進一步改善應先比較樹冠的透明區域繪製成本及近景材質，再驗收完整轉向、腳掌與地表接觸。動物、人物、設施契約維持原樣。
 - 程式 754da1f，QA 見 docs/benchmark-0.1.4.json。固定全園末分鐘下降，tools/late.mjs 單獨重播未復現。下輪宜在長測同步取幀時間、主機負載和資源生命週期。尚未定位專案 Notion，增量可貼用 docs/DEVLOG.md 的 0.1.4 小節。
+
+## 2026-12-29 第七輪
+- 0.1.5 基準 36ec411。src/motion.ts 控制轉向、尾部延遲和入水時間。src/plant.ts 在近中景使用世界座標固定踝部，以兩節肢段反解膝關節，跨動作及距離層級保留姿勢。src/view.ts 只作視覺調整。未改 world、archive、經濟、速度或食物判定。
+- 將 0.1.4 和 0.1.5 的 ZIP 分別透過 HTTP 提供。在目前原始碼根目錄執行下列重播。輸出目錄只存測試資料。tools/rig-swap.mjs 另以 URL 指向 0.1.5 執行。
+```sh
+URL="$OLD" SUBSTEPS=3 FILM=1 OUT=/tmp/before node tools/stride.mjs
+URL="$NEW" SUBSTEPS=3 FILM=1 OUT=/tmp/after node tools/stride.mjs
+URL="$NEW" SUBSTEPS=2 SAIL=1 OUT=/tmp/sail node tools/stride.mjs
+node tools/contact-report.mjs /tmp/before /tmp/after /tmp/sail
+sh tools/stride-film.sh /tmp/before /tmp/after /tmp/turn.mp4
+URL="$NEW" node tools/rig-swap.mjs
+TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
+```
+- 接地證據限手動準備的平地轉角。後續檢查斜坡和階差、趾尖、動物回頭時的碰撞、近景材質及手機效能。未達商業級，正式物種 0/8。

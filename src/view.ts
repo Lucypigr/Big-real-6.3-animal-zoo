@@ -1,3 +1,5 @@
+import { steering, ease, waterDepth } from "./motion.ts";
+import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { gravel } from "./pond.ts";
@@ -823,6 +825,14 @@ export async function view(
       pose,
       lod,
       phase: (id * 0.37) % 1,
+      steer: steering(),
+      blend: { action: -1, begin: 0, source: new Map() } as Blend,
+      playback: instance ? poseRig(instance.skeletons[0]) : undefined,
+      supports: new Map() as Supports,
+      plant:
+        instance && asset !== "koi" && lod !== "-far"
+          ? contactRig(instance.skeletons[0])
+          : undefined,
       positioned: false,
     };
   }
@@ -927,7 +937,7 @@ export async function view(
       const previous = actors.get(a.id);
       const to = a.path[0] ?? a.p,
         dir = position(to).subtract(position(a.p));
-      const progress = a.path.length
+      let progress = a.path.length
         ? Math.min(
             1,
             a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
@@ -953,6 +963,39 @@ export async function view(
           destination.subtractInPlace(approach.scale(1.38));
         }
       }
+      const aquatic = animal && catalog[a.species].domain === "水生";
+      const steer = previous?.steer ?? steering();
+      let yaw = 0,
+        turn = 0,
+        bend = 0;
+      if (animal) {
+        let facing = a.path.length
+          ? destination.subtract(origin)
+          : feedingDirection;
+        if (!a.path.length && a.mealSource !== undefined)
+          facing = position(a.mealSource).subtract(origin);
+        if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
+          const bank = near(a.p).find(
+            (p) =>
+              w.land[p].type === "池塘" &&
+              Math.abs(w.land[p].h - w.land[a.p].h) <= 1,
+          );
+          if (bank !== undefined) facing = position(bank).subtract(origin);
+        }
+        if (!facing && !previous && a.arrivalFrom !== undefined)
+          facing = position(a.p).subtract(position(a.arrivalFrom));
+        const result = steer(
+          w.time + fraction,
+          facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
+          progress,
+          aquatic,
+          catalog[a.species].speed,
+        );
+        yaw = result.heading;
+        turn = result.turn;
+        bend = result.bend;
+        progress = result.travel;
+      }
       const current = V.Lerp(
         origin,
         a.path.length ? destination : origin,
@@ -960,7 +1003,6 @@ export async function view(
       );
       const dist =
         a.id === follow ? cam.radius : V.Distance(current, cam.position);
-      const aquatic = animal && catalog[a.species].domain === "水生";
       const detailDistance = dist * (aquatic ? 2.8 : 1);
       const wanted = level(detailDistance, previous?.lod, animal);
       let lod = wanted;
@@ -974,7 +1016,10 @@ export async function view(
       }
       if (!previous || lod !== previous.lod) {
         const next = actor(animal ? catalog[a.species].asset : "", a.id, lod);
+        next.steer = steer;
         if (previous) {
+          next.supports = previous.supports;
+          next.blend = previous.blend;
           next.root.rotation.copyFrom(previous.root.rotation);
           next.root.position.copyFrom(previous.root.position);
           next.phase = previous.phase;
@@ -992,31 +1037,24 @@ export async function view(
         dz = root.position.z - last.z;
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
-        if (feedingDirection && !a.path.length)
-          root.rotation.y =
-            Math.atan2(-feedingDirection.z, feedingDirection.x) + Math.PI;
-        if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
-          const bank = near(a.p).find((p) => w.land[p].type === "池塘");
-          if (bank !== undefined) {
-            const d = position(bank).subtract(position(a.p));
-            root.rotation.y = Math.atan2(-d.z, d.x) + Math.PI;
-          }
-        }
+        root.rotation.y = yaw;
         if (aquatic) {
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
           const eating = a.mealSource !== undefined;
           const reach = eating
-            ? Math.min(
-                1,
-                Math.max(0, (35 - a.timer + fraction) / 10),
-                Math.max(0, (a.timer - fraction) / 10),
+            ? ease(
+                Math.min(
+                  1,
+                  Math.max(0, (35 - a.timer + fraction) / 10),
+                  Math.max(0, (a.timer - fraction) / 10),
+                ),
               )
             : 0;
           const portion = visual.ration!;
           portion.setEnabled(eating && a.timer > 6);
           if (eating) {
             const toward = position(a.mealSource!).subtract(origin).normalize();
-            root.rotation.y = Math.atan2(-toward.z, toward.x) + Math.PI;
+
             root.position.addInPlace(toward.scale(0.97 * reach));
             portion.position.copyFrom(origin.add(toward.scale(1.21)));
             portion.position.y += 0.056;
@@ -1036,8 +1074,11 @@ export async function view(
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
         if (!aquatic)
-          root.position.y -=
-            waterAt(a.p) * (1 - progress) + waterAt(to) * progress;
+          root.position.y -= waterDepth(
+            !!waterAt(a.p),
+            !!waterAt(to),
+            progress,
+          );
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
@@ -1054,14 +1095,31 @@ export async function view(
         const propel = action === 0 || (aquatic && action === 1);
         if (propel)
           visual.phase =
-            (visual.phase + distance / catalog[a.species].stride) % 1;
+            visual.phase +
+            (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
+              catalog[a.species].stride;
         const phase = propel
-          ? visual.phase
+          ? visual.phase % 1
           : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
-        clip.goToFrame(
-          clip.from +
-            ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
+        visual.playback!(visual.blend, w.time + fraction, action, bend, () =>
+          clip.goToFrame(
+            clip.from +
+              ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
+          ),
         );
+        if (
+          (action === 0 ||
+            (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
+          visual.plant &&
+          w.land[a.p].h === w.land[to].h
+        )
+          visual.plant(
+            visual.supports,
+            visual.phase,
+            root.position.y,
+            !!visual.blend.source.size,
+          );
+        else visual.supports.clear();
         if (a.id === follow)
           cam.target.copyFrom(
             root.position.add(
@@ -1080,9 +1138,8 @@ export async function view(
         // At 0.065 cells/tick and 3 m/cell, two complete strides per cell.
         visual.pose!(progress * 3, !!a.path.length, deck && k === 0);
       }
-      if ((rate || !visual.positioned) && a.path.length) {
-        const yaw =
-          Math.atan2(-dir.z, dir.x) + (animal ? Math.PI : Math.PI / 2);
+      if (!animal && (rate || !visual.positioned) && a.path.length) {
+        const yaw = Math.atan2(-dir.z, dir.x) + Math.PI / 2;
         const delta = yaw - root.rotation.y;
         const factor = visual.positioned
           ? 1 - Math.exp(-engine!.getDeltaTime() * 0.014 * rate)

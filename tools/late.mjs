@@ -1,10 +1,13 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { demo, tick } from "../src/world.ts";
+const track = !!process.env.TRACK;
+const from = track ? 20 : 8400,
+  to = track ? 320 : 9000;
 const w = demo();
-while (w.time < 8400) tick(w);
+while (w.time < from) tick(w);
 const end = structuredClone(w);
-while (end.time < 9000) tick(end);
+while (end.time < to) tick(end);
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -24,10 +27,21 @@ try {
       Object.assign(lab.world(), w);
       lab.v.reset();
     }, w);
+    if (track) {
+      await page.tap("#track");
+      await page.waitForFunction(() =>
+        lab.v.scene.transformNodes.some(
+          (n) =>
+            n.name === "actor" &&
+            n.metadata.id === 1 &&
+            n.metadata.lod === "-mid",
+        ),
+      );
+    }
     await page.waitForTimeout(2500);
     await page.tap("#pause");
     await page.evaluate(() => (lab.frames.length = 0));
-    await page.waitForFunction(() => lab.world().time >= 9000, null, {
+    await page.waitForFunction((target) => lab.world().time >= target, to, {
       timeout: 110000,
     });
     const stats = await page.evaluate(() => {
@@ -46,7 +60,7 @@ try {
     });
     console.log(JSON.stringify({ tag, ...stats }));
     assert.deepEqual(errors, []);
-    assert.ok(stats.tick < 9010);
+    assert.ok(stats.tick < to + 10);
     const ref = structuredClone(end);
     while (ref.time < stats.tick) tick(ref);
     for (const k of ["sales", "views", "cash"]) assert.equal(stats[k], ref[k]);
