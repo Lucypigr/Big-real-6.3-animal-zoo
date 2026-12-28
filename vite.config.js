@@ -22,7 +22,7 @@ export default {
           fileName: "era.js",
           source: out.outputFiles[0].contents,
         });
-        return 'import(/* @vite-ignore */ new URL("./era.js", document.baseURI).href)';
+        return 'import(/* @vite-ignore */ new URL("./era.js", document.baseURI).href).catch(e=>{window.dispatchEvent(new Event("booterror"));console.error(e)})';
       },
     },
   ],

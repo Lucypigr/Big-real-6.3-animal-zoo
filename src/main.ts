@@ -1,3 +1,4 @@
+import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
 import { ParkClock } from "./clock.ts";
 const clock = new ParkClock(performance.now());
@@ -136,6 +137,7 @@ function render() {
     b.onclick = fn;
     b.classList.toggle("on", active);
     section.append(b);
+    return b;
   };
   const p = document.createElement("p");
   section.append(p);
@@ -207,11 +209,30 @@ function render() {
         render();
       });
     }
-    for (const [index, label] of ["平衡", "高畫質", "極致"].entries())
-      action(label, () => {
-        v.quality(index);
-        note("畫質 · " + label);
-      });
+    const controls = new Map<number, HTMLButtonElement>();
+    for (const index of [3, 0, 1, 2]) {
+      const label = presets[index].name;
+      const button = action(
+        label,
+        () => {
+          v.quality(index);
+          const saved = rememberQuality(index);
+          note(
+            "畫質 · " +
+              label +
+              (index === 3 ? " · 降低場景解析度" : "") +
+              (saved ? "" : " · 僅本次"),
+          );
+          for (const [id, control] of controls) {
+            control.classList.toggle("on", id === index);
+            control.setAttribute("aria-pressed", String(id === index));
+          }
+        },
+        v.setting === index,
+      );
+      button.setAttribute("aria-pressed", String(v.setting === index));
+      controls.set(index, button);
+    }
     action("建園指引", () => {
       tab = "指引";
       render();
@@ -322,7 +343,13 @@ function updateGuide() {
   if (label.textContent !== text) label.textContent = text;
 }
 async function start() {
-  v = await view(document.querySelector("canvas")!, () => w, pick);
+  const progress = (text: string) => {
+    if (!$("#arrival").dataset.failed) $("#stage").textContent = text;
+  };
+  progress("啟動繪圖引擎");
+  v = await view(document.querySelector("canvas")!, () => w, pick, progress);
+  progress("準備園區畫面");
+  let boot: HTMLElement | null = $("#arrival");
   bind("#home", () => {
     v.focus();
     focusIndex = -1;
@@ -383,7 +410,13 @@ async function start() {
     last = now;
     if (location.search.includes("lab") && frames.length < 60000)
       frames.push(dt);
-    if (!suspended) v.draw(paused ? 0 : speed, advance());
+    if (!suspended) {
+      v.draw(paused ? 0 : speed, advance());
+      if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {
+        boot.remove();
+        boot = null;
+      }
+    }
   });
   setInterval(() => {
     $("#info").textContent =
@@ -436,6 +469,7 @@ async function start() {
   setInterval(() => save("自動"), 60000);
 }
 start().catch((e) => {
+  window.dispatchEvent(new Event("booterror"));
   note("載入失敗 · " + e.message);
   console.error(e);
 });

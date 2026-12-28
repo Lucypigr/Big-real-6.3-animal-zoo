@@ -1,3 +1,4 @@
+import { initialQuality, presets } from "./quality.ts";
 import { banks, shoreline, terrace } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { steering, ease, waterDepth } from "./motion.ts";
@@ -51,6 +52,7 @@ export async function view(
   canvas: HTMLCanvasElement,
   world: () => World,
   select: (p: number) => void,
+  progress: (text: string) => void,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   if (!location.search.includes("gl2") && (await WebGPUEngine.IsSupportedAsync))
@@ -69,6 +71,7 @@ export async function view(
     stencil: true,
     preserveDrawingBuffer: true,
   });
+  progress("準備林地與水面");
   const scene = new Scene(engine);
   const gl = cacheRequested ? canvas.getContext("webgl2") : null;
   const cache = gl ? staticScenery(scene, gl) : null;
@@ -917,6 +920,10 @@ export async function view(
         throw Error("動物骨架載入失敗 " + file);
       }
       libraries.set(file, rig);
+      if (required)
+        progress(
+          "載入動物 · " + libraries.size + " / " + Object.keys(catalog).length,
+        );
     } catch (err) {
       if (required) throw err;
       failed.set(file, performance.now() + 15000);
@@ -925,6 +932,7 @@ export async function view(
       loading.delete(file);
     }
   }
+  progress("載入動物 · 0 / " + Object.keys(catalog).length);
   await Promise.all(
     Object.values(catalog).map((c) => requestRig(c.asset + "-far", true)),
   );
@@ -1520,13 +1528,32 @@ export async function view(
     scene.render();
   }
   window.addEventListener("resize", () => engine.resize());
+  let setting = initialQuality(innerWidth);
+  // Keep animal skin and normal map sampling intact in all four modes.
+  const sceneryMaps = [
+    leaves,
+    groundShade.texture,
+    turf.diffuseTexture,
+    bed.diffuseTexture,
+    floorTexture,
+    ripple,
+  ];
   function quality(level: number) {
-    engine!.setHardwareScalingLevel([1.45, 1, 0.78][level]);
-    scene.shadowsEnabled = level > 0;
+    const mode = presets[level];
+    if (!mode) return;
+    setting = level;
+    for (const texture of sceneryMaps)
+      texture.anisotropicFilteringLevel = mode.filter;
+    cache?.invalidate();
+    scene.shadowsEnabled = mode.shadows;
+    engine!.setHardwareScalingLevel(mode.scale);
     engine!.resize();
   }
-  quality(innerWidth < 900 ? 0 : 1);
+  quality(setting);
   return {
+    get setting() {
+      return setting;
+    },
     cache,
     weather,
     quality,

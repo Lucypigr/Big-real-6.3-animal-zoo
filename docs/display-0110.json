@@ -1,0 +1,322 @@
+{
+  "baseline": "083e98a",
+  "seed": 497,
+  "viewport": [
+    800,
+    500
+  ],
+  "tracking": [
+    {
+      "tag": "OLD",
+      "n": 394,
+      "width": 551,
+      "height": 344,
+      "fps": 13.206851473200818,
+      "p95": 135.80000000074506,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 332,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "NEW",
+      "n": 398,
+      "width": 551,
+      "height": 344,
+      "fps": 13.339768598587922,
+      "p95": 134.60000000149012,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 334,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "LIGHT",
+      "n": 637,
+      "width": 380,
+      "height": 238,
+      "fps": 21.305844223173928,
+      "p95": 85.19999999925494,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 6,
+        "reuses": 504,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "LIGHT",
+      "n": 547,
+      "width": 380,
+      "height": 238,
+      "fps": 18.326677209252917,
+      "p95": 90.19999999925494,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 6,
+        "reuses": 431,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "NEW",
+      "n": 418,
+      "width": 551,
+      "height": 344,
+      "fps": 14.029952942598726,
+      "p95": 123.80000000074506,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 343,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "OLD",
+      "n": 400,
+      "width": 551,
+      "height": 344,
+      "fps": 13.446372504857166,
+      "p95": 130.29999999701977,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 338,
+        "disabled": false
+      }
+    }
+  ],
+  "static": {
+    "base": [
+      {
+        "alpha": -1.6,
+        "triangles": 53511,
+        "draws": 28,
+        "med": 100.10000000149012,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": -0.3,
+        "triangles": 64291,
+        "draws": 33,
+        "med": 121.19999999925494,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 1.5,
+        "triangles": 72909,
+        "draws": 67,
+        "med": 100.30000000074506,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 3,
+        "triangles": 64647,
+        "draws": 35,
+        "med": 114,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": null,
+        "triangles": 60647,
+        "draws": 69,
+        "med": 125.30000000074506,
+        "dimensions": [
+          551,
+          344
+        ]
+      }
+    ],
+    "leafTrial": [
+      {
+        "alpha": -1.6,
+        "triangles": 54507,
+        "draws": 28,
+        "med": 101.20000000298023,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": -0.3,
+        "triangles": 65311,
+        "draws": 33,
+        "med": 121.90000000223517,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 1.5,
+        "triangles": 73167,
+        "draws": 67,
+        "med": 102.30000000074506,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 3,
+        "triangles": 65601,
+        "draws": 35,
+        "med": 105.89999999850988,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": null,
+        "triangles": 62975,
+        "draws": 69,
+        "med": 151.59999999776483,
+        "dimensions": [
+          551,
+          344
+        ]
+      }
+    ],
+    "sectorsTrial": [
+      {
+        "alpha": -1.6,
+        "triangles": 49168,
+        "draws": 55,
+        "med": 100,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": -0.3,
+        "triangles": 55943,
+        "draws": 47,
+        "med": 122.69999999925494,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 1.5,
+        "triangles": 63778,
+        "draws": 79,
+        "med": 97.29999999701977,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 3,
+        "triangles": 58099,
+        "draws": 56,
+        "med": 110.69999999925494,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": null,
+        "triangles": 60647,
+        "draws": 111,
+        "med": 94.80000000074506,
+        "dimensions": [
+          551,
+          344
+        ]
+      }
+    ],
+    "balanced": [
+      {
+        "alpha": -1.6,
+        "triangles": 53511,
+        "draws": 28,
+        "med": 98.90000000223517,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": -0.3,
+        "triangles": 64291,
+        "draws": 33,
+        "med": 118.40000000223517,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 1.5,
+        "triangles": 72909,
+        "draws": 67,
+        "med": 93.70000000298023,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": 3,
+        "triangles": 64647,
+        "draws": 35,
+        "med": 103.19999999925494,
+        "dimensions": [
+          551,
+          344
+        ]
+      },
+      {
+        "alpha": null,
+        "triangles": 60647,
+        "draws": 69,
+        "med": 84.30000000074506,
+        "dimensions": [
+          551,
+          344
+        ]
+      }
+    ]
+  }
+}

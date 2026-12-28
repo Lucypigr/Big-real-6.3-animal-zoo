@@ -5,6 +5,46 @@
     content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
   /><link rel="icon" href="data:," /><title>萬物紀元 · 霧溪谷</title>
   <link rel="stylesheet" href="./src/style.css" />
+  <dialog id="arrival" aria-labelledby="title">
+    <div>
+      <small>BIOSPHERE ERA</small>
+      <h1 id="title">萬物紀元</h1>
+      <p>霧溪谷　⁄　生態園區</p>
+      <span id="stage" role="status">載入園區程式</span>
+      <button id="retry" hidden>重新載入</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const arrival = document.getElementById("arrival");
+      const retry = document.getElementById("retry");
+      arrival.showModal();
+      arrival.oncancel = (event) => event.preventDefault();
+      retry.onclick = () => location.reload();
+      const slow = setTimeout(() => {
+        if (arrival.isConnected) retry.hidden = false;
+      }, 20000);
+      window.addEventListener(
+        "error",
+        (e) => {
+          if (arrival.isConnected && e.target instanceof HTMLScriptElement)
+            window.dispatchEvent(new Event("booterror"));
+        },
+        true,
+      );
+      window.addEventListener(
+        "booterror",
+        () => {
+          clearTimeout(slow);
+          arrival.dataset.failed = "true";
+          document.getElementById("stage").textContent =
+            "無法載入園區，請檢查網路或瀏覽器繪圖支援";
+          retry.hidden = false;
+        },
+        { once: true },
+      );
+    }
+  </script>
   <canvas></canvas>
   <header>
     <b>萬物紀元</b><span id="info">正在載入霧溪谷…</span

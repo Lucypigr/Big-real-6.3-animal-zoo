@@ -13,7 +13,11 @@ const b = await chromium.launch({
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 });
 try {
-  for (const tag of ["OLD", "NEW", "NEW", "OLD"]) {
+  const order =
+    track && process.env.LIGHT
+      ? ["OLD", "NEW", "LIGHT", "LIGHT", "NEW", "OLD"]
+      : ["OLD", "NEW", "NEW", "OLD"];
+  for (const tag of order) {
     const page = await b.newPage({
       viewport: { width: 800, height: 500 },
       hasTouch: true,
@@ -27,6 +31,11 @@ try {
       Object.assign(lab.world(), w);
       lab.v.reset();
     }, w);
+    if (tag === "LIGHT") {
+      for (const name of ["營運", "輕量"])
+        await page.getByRole("button", { name, exact: true }).tap();
+      assert.equal(await page.evaluate(() => lab.v.setting), 3);
+    }
     if (track) {
       await page.tap("#track");
       await page.waitForFunction(() =>
@@ -49,6 +58,8 @@ try {
         w = lab.world();
       return {
         n: f.length,
+        width: lab.v.engine.getRenderWidth(),
+        height: lab.v.engine.getRenderHeight(),
         fps: (f.length * 1000) / f.reduce((a, b) => a + b, 0),
         p95: f[Math.floor(f.length * 0.95)],
         tick: w.time,

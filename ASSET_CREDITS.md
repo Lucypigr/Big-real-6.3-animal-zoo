@@ -55,3 +55,6 @@ node tools/lint.mjs | cmp - docs/assets.json
 - 原創異齒龍的推測性眼周色帶、背腹色差、頸部骨架權重與眼部比例由 tools/river.py 產生，延用原始 PBR 貼圖及骨架。斑紋非古生物學證據。岸坡碎石沿用本專案的程序紋理。草葉由 src/view.ts 產生。
 - docs/shore-019.jpg 上方為 0.1.8，下方為本版。docs/shore-directions-019.jpg 依序為 +Z、+X、−Z、−X，左至右高、平、低。皆為本遊戲實際渲染。docs/bite-019.mp4 由 tools/bite.mjs 與 tools/bite-film.sh 取樣 190 幀，無音軌。未新增外部素材、費用或授權條件。
 - docs/wildlife-019.mp4 使用 tools/field-film.mjs 離線取樣 0.1.9 三種動物 300 幀，FFmpeg H.264，無音軌。補給、錦鯉和全園 webm 由 Playwright 錄製本版實際操作。
+
+## 0.1.10 · 2026-12-29
+- public/valley.jpg 直接使用 0.1.9 異齒龍實景錄製時的第 120 號 JPEG 影格。由 tools/field-film.mjs 取樣，未取用外部圖片。啟動畫面以 CSS 漸層及系統字型排版。retry、offline、options、light 四張 0110 圖片是 tools/display.mjs 實際觸控測試截圖。無新增授權或付費服務。

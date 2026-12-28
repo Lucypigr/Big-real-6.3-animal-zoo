@@ -202,3 +202,61 @@ button:focus-visible {
     padding: 0 5px;
   }
 }
+#arrival {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  color: #fffbea;
+  background:
+    linear-gradient(90deg, #0d302bef, #0b252590 40%, transparent 78%),
+    url("/valley.jpg") center 60% / cover #15372e;
+}
+#arrival[open] {
+  display: flex;
+  align-items: center;
+}
+#arrival div {
+  margin-left: max(8vw, env(safe-area-inset-left));
+  max-width: 82vw;
+}
+#arrival small {
+  color: #f2cd83;
+  letter-spacing: 0.29em;
+  font-weight: 700;
+  font-size: clamp(11px, 1.35vw, 18px);
+}
+#arrival h1 {
+  margin: 0.14em 0 0;
+  letter-spacing: 0.09em;
+  font: 700 clamp(40px, 6.1vw, 102px)/1.22 serif;
+}
+#arrival p {
+  margin: 0.65em 0 2em;
+  letter-spacing: 0.22em;
+}
+#stage {
+  display: block;
+  border-left: 3px solid #efcb86;
+  padding-left: 12px;
+  font-size: 14px;
+}
+#retry {
+  margin-top: 14px;
+  background: #ffe0a4;
+  color: #103930;
+}
+@media (orientation: portrait) {
+  #arrival[open] {
+    align-items: flex-end;
+    background-image:
+      linear-gradient(transparent 28%, #0d302bfa 90%), url("/valley.jpg");
+    background-position: 62% center;
+  }
+  #arrival div {
+    margin-bottom: max(9dvh, env(safe-area-inset-bottom));
+  }
+}
