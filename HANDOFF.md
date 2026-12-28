@@ -79,3 +79,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 起點 d0d9297。異齒龍接近高池時向前移動 0.51 m，碎石與水面依周邊高度收邊。src/bank.ts 與 src/view.ts 共用 terrace。tools/river.py 更新異齒龍皮膚與頸部，SPECIES=sail 搭配 RIVER_LOD=near、mid、far 各執行一次 Blender 4.3.2。不要覆寫生成用原始貼圖。
 - npm test、npm run build、npm exec vite preview。另一個終端機使用 URL=http://localhost:4173 OUT=/tmp/shore node tools/shore-contact.mjs。開啟 ONE=1 只跑 +Z 三種高度，可在 0.1.8 靜態包重現舊版失敗。移除 ONE 跑完整 12 組。另按 0.1.8 的 tools/bite.mjs 流程確認其他動作未退化。
 - 新測試涵蓋單一池塘、四向正對水面、近景骨架，未驗證任意轉向、進食後從盤邊移動飲水或多池角落。同高位置部分有前景草葉，低岸仍有直立土壁。後續要檢查斜向接近、側面遮蔽、食物滑移與跟拍效能。繼續遵守 0/8 正式物種、實機及美術驗收限制。
+- [程式 083e98a](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/083e98a446fb476618686ed979f544130b0d4cb3)，建置 docs/field-0.1.9.zip，SHA256、長測在 docs/benchmark-0.1.9.json。28 個瀏覽器工作結束碼 0。跟拍 12.15 FPS，不代表 iPhone。只有私人預覽，未合併或公開部署。Notion 專案頁未定位，docs/DEVLOG.md 已備妥。
