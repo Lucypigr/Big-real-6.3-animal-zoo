@@ -34,3 +34,4 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - 0.1.3 以 79f4b16 的遊戲及 17f218b 的量測為基準。單角落食臺問題已在 3×3、三尾魚、兩側各三個種子下修復。其他池形、窄水道與超量飼養尚無相同保證。
 - node tools/single-bank.mjs 用正常觸控從錦鯉池拆掉一座食臺，切至四倍速，檢查三尾健康、飢餓、庫存與交易。詳見 QUALITY.md。
 - 目前優先改善近景繪製與跟拍遮擋，檢查動態轉向、魚鰭和四足接地，真機測試後才能評估正式通過。保留原本的健康、補給、速度與支出數值。
+- 0.1.3 程式 c95901c，QA 結果與限制見 QUALITY 末段及 docs/benchmark-0.1.3.json。全園與跟拍分別 52.69、9.33 FPS。先以 tools/profile.mjs 分離近景蒙皮、陰影與水面成本。尚無專案 Notion 頁面對應，增量見 docs/DEVLOG.md。
