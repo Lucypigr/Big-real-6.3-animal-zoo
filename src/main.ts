@@ -1,3 +1,4 @@
+import { behaviour } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
 import { ParkClock } from "./clock.ts";
@@ -442,7 +443,10 @@ async function start() {
         " " +
         a.id +
         " · " +
-        a.action +
+        behaviour(a) +
+        (a.action === "休息" || tab === "個體"
+          ? " · 體力 " + Math.round(a.energy)
+          : "") +
         " · 飢餓 " +
         Math.round(a.hunger) +
         (a.species === "錦鯉" ? " · 水生" : " · 口渴 " + Math.round(a.thirst)) +
@@ -451,7 +455,19 @@ async function start() {
         (a.species === "錦鯉" && a.hunger > 75
           ? " · 請補料或增設岸邊食臺"
           : "");
-      if (tab === "個體") $("#needs").textContent = line;
+      if (tab === "個體")
+        $("#needs").textContent =
+          line +
+          "\n" +
+          (a.memory
+            ? "最近互動 · 同伴 " +
+              a.memory.peer +
+              " · " +
+              Math.floor((w.time - a.memory.at) / 10) +
+              " 秒前 · 累計 " +
+              a.memory.count +
+              " 次"
+            : "尚無持續一秒的互動紀錄");
       else if (!tab) note(line);
     }
   }, 250);

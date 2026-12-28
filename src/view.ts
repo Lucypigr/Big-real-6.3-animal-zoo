@@ -1,9 +1,10 @@
+import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, shoreline, terrace } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
-import { steering, ease, waterDepth } from "./motion.ts";
+import { angleDelta, steering, ease, waterDepth } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
-import { bitePose, reachWater } from "./feeding.ts";
+import { bitePose, aimHead } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { gravel } from "./pond.ts";
@@ -1101,8 +1102,10 @@ export async function view(
     const w = world(),
       seen = new Set<number>();
     const reserved = new Set<number>();
+    const partners = new Map<number, World["animals"][number]>();
     for (const a of w.animals) {
       reserved.add(a.p);
+      if (a.contact) partners.set(a.id, a);
       if (a.t > 0) reserved.add(a.path[0]);
     }
     if (w.keeper) {
@@ -1263,6 +1266,51 @@ export async function view(
         dz = root.position.z - last.z;
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
+        const now = w.time + fraction;
+        const remaining = a.timer - fraction;
+        const rest =
+          a.action === "休息"
+            ? ease((restTicks - remaining) / 12) * ease(remaining / 12)
+            : 0;
+        const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
+        const pool = w.land[a.p].type === "池塘";
+        const drop =
+          rest *
+          (aquatic
+            ? 0.39
+            : pool
+              ? 0.025
+              : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
+        const dryRest = a.action === "休息" && !pool;
+        const peer = a.contact && partners.get(a.contact.peer);
+        let glance = 0;
+        if (peer && a.contact) {
+          const other = V.Lerp(
+            position(peer.p),
+            position(peer.path[0] ?? peer.p),
+            peer.t,
+          );
+          const toward = other.subtract(current);
+          const aim = Math.atan2(-toward.z, toward.x) + Math.PI;
+          const delta = angleDelta(yaw, aim);
+          // A lateral glance avoids turning the whole animal through its
+          // partner. A short head lift is visible on a head-on approach.
+          const age = now - a.contact.since;
+          const attention = ease(age / 5);
+          glance =
+            attention *
+            ease((Math.PI - Math.abs(delta)) / 0.65) *
+            Math.max(-0.52, Math.min(0.52, delta)) *
+            (aquatic ? 0.33 : 1);
+          pitch +=
+            attention *
+            (aquatic ? 0.06 : 0.135) *
+            (0.7 + 0.3 * Math.sin(age * 0.42 + a.id));
+        }
+        if (rest && !aquatic)
+          pitch +=
+            rest *
+            (pool ? 0.036 : w.land[a.p].type === "食臺" ? -0.093 : -0.196);
         root.rotation.y = yaw;
         if (aquatic) {
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
@@ -1293,7 +1341,8 @@ export async function view(
           }
           root.position.y -=
             0.39 + 0.054 * Math.sin(wave) * (1 - reach) - 0.286 * reach;
-          visual.blob.position.y = position(a.p).y - 1.29 - root.position.y;
+          visual.blob.position.y =
+            position(a.p).y - 1.29 - root.position.y + drop;
           root.rotation.x = 0.026 * Math.sin(wave * 1.4);
           root.rotation.z = -0.15 * reach;
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
@@ -1305,6 +1354,8 @@ export async function view(
             !!waterAt(to),
             progress,
           );
+        root.position.y -= drop;
+        if (!aquatic) visual.blob.position.y = 0.018 + drop;
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
@@ -1344,14 +1395,36 @@ export async function view(
                 ? visual.phase % 1
                 : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) %
                   1;
-        visual.playback!(visual.blend, w.time + fraction, action, bend, () => {
-          clip.goToFrame(
-            clip.from +
-              ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
+        const sample =
+          rest > 0
+            ? aquatic
+              ? ((restTicks - remaining) / 49) % 1
+              : 0.5
+            : phase;
+        visual.playback!(
+          visual.blend,
+          now,
+          action + (peer ? 10 : 0),
+          bend,
+          () => {
+            clip.goToFrame(
+              clip.from +
+                ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
+            );
+            if (pitch || glance)
+              aimHead(instance!.skeletons[0], yaw, pitch, glance);
+          },
+        );
+        if (dryRest) {
+          visual.plant ??= contactRig(instance!.skeletons[0]);
+          visual.plant!(
+            visual.supports,
+            visual.phase,
+            root.position.y + drop,
+            false,
+            true,
           );
-          if (pitch) reachWater(instance!.skeletons[0], yaw, pitch);
-        });
-        if (
+        } else if (
           (action === 0 ||
             (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
           visual.plant &&
@@ -1414,7 +1487,11 @@ export async function view(
         if (a.id === follow)
           cam.target.copyFrom(
             root.position.add(
-              new V(0, aquatic ? 0 : a.species === "異齒龍" ? 0.79 : 0.38, 0),
+              new V(
+                0,
+                (aquatic ? 0 : a.species === "異齒龍" ? 0.79 : 0.38) + drop,
+                0,
+              ),
             ),
           );
       } else if ("job" in a) {

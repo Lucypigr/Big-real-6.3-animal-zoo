@@ -1,3 +1,4 @@
+import { compatible, recognitionTicks } from "./encounters.ts";
 import {
   hire,
   route,
@@ -91,6 +92,34 @@ export function decode(raw: string): { world: World; date: string } {
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
+  const byId = new Map(w.animals.map((a) => [a.id, a]));
+  for (const a of w.animals) {
+    if (a.contact !== undefined) {
+      const b = byId.get(a.contact?.peer);
+      requireValue(
+        !!b &&
+          compatible(w, a, b) &&
+          b.contact?.peer === a.id &&
+          b.contact.since === a.contact.since &&
+          int(a.contact.since) &&
+          a.contact.since > 0 &&
+          a.contact.since <= w.time,
+      );
+    }
+    if (a.memory !== undefined) {
+      const b = byId.get(a.memory?.peer);
+      requireValue(
+        !!b &&
+          b !== a &&
+          b.species === a.species &&
+          int(a.memory.at) &&
+          a.memory.at <= w.time &&
+          int(a.memory.count) &&
+          a.memory.count > 0 &&
+          a.memory.count * recognitionTicks <= a.memory.at,
+      );
+    }
+  }
   for (const g of w.guests)
     requireValue(
       cell(g.goal) &&

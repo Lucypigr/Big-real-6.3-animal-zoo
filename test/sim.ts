@@ -622,3 +622,109 @@ test("高池接到低地，共邊兩側的岸坡降幅一致", () => {
   assert(rim >= 0);
   assert.equal(positions[rim + 1], 0);
 });
+
+import {
+  encounters,
+  behaviour,
+  recognitionTicks,
+  restTicks,
+} from "../src/encounters.ts";
+function roundTrip(w: ReturnType<typeof fresh>) {
+  return decode(JSON.stringify({ world: w, date: new Date(0).toISOString() }))
+    .world;
+}
+test("三種動物逐步補回體力，休息中載入不重複恢復，舊版滿體力不溢出", () => {
+  for (const species of ["灣鱷", "異齒龍", "錦鯉"] as const) {
+    const w = demo(species),
+      a = w.animals[0];
+    while (w.time < 2000 && a.action !== "休息") tick(w);
+    assert.equal(a.timer, restTicks);
+    const start = a.energy;
+    assert(start < 20);
+    for (let i = 0; i < restTicks / 2; i++) tick(w);
+    assert(Math.abs(a.energy - (start + 100) / 2) < 1e-8);
+    const copy = roundTrip(w),
+      old = roundTrip(w);
+    old.animals[0].energy = 100;
+    for (let i = 0; i < restTicks / 2; i++) {
+      tick(w);
+      tick(copy);
+      tick(old);
+    }
+    assert.equal(a.energy, 100);
+    assert.equal(old.animals[0].energy, 100);
+    assert.deepEqual(w, copy);
+  }
+});
+test("尚未到達、不同物種、不同高度、正在進食及休息都不記成互動", () => {
+  const w = demo(),
+    [a, b] = w.animals;
+  a.action = "社交";
+  b.action = "巡遊";
+  a.p = 81;
+  b.p = 83;
+  b.path = [82];
+  b.t = 0.4;
+  w.time = 1;
+  encounters(w);
+  assert(!a.contact);
+  assert.equal(behaviour(a), "等待同伴");
+  b.path = [];
+  b.t = 0;
+  b.p = 82;
+  for (const action of ["休息", "進食", "覓食", "飲水"]) {
+    b.action = action;
+    encounters(w);
+    assert(!a.contact);
+  }
+  b.action = "巡遊";
+  b.species = "異齒龍";
+  encounters(w);
+  assert(!a.contact);
+  b.species = a.species;
+  w.land[b.p].h = 1;
+  encounters(w);
+  assert(!a.contact);
+  w.land[b.p].h = 0;
+  for (let i = 0; i < recognitionTicks - 1; i++) {
+    w.time++;
+    encounters(w);
+  }
+  assert(!a.memory);
+  assert.equal(behaviour(a), "互動中 · 同伴 2");
+  b.p = 83;
+  w.time++;
+  encounters(w);
+  assert(!a.contact && !b.contact && !b.memory);
+});
+test("自然接觸十個 tick 雙方只記一次，中途讀檔保持同伴，拒絕失效連結", () => {
+  for (const name of ["異齒龍", "灣鱷", "錦鯉"] as const) {
+    const w = demo(name),
+      a = w.animals[0];
+    while (w.time < 1000 && (!a.contact || w.time - a.contact.since !== 8))
+      tick(w);
+    assert(a.contact);
+    assert.equal(a.memory, undefined);
+    const b = w.animals.find((c) => c.id === a.contact!.peer)!;
+    const prior = b.memory?.count ?? 0;
+    const copy = roundTrip(w);
+    tick(w);
+    tick(copy);
+    assert.deepEqual(w, copy);
+    assert.deepEqual(a.memory, { peer: b.id, at: w.time, count: 1 });
+    assert.deepEqual(b.memory, { peer: a.id, at: w.time, count: prior + 1 });
+    const invalid = roundTrip(w);
+    delete invalid.animals[0].contact;
+    assert.throws(() => roundTrip(invalid));
+    const broken = roundTrip(w);
+    broken.animals[0].memory!.peer = 999;
+    assert.throws(() => roundTrip(broken));
+    const after = roundTrip(w);
+    for (let i = 0; i < 4; i++) {
+      tick(w);
+      tick(after);
+    }
+    assert.deepEqual(w, after);
+    assert.equal(w.animals[0].memory?.count, 1);
+  }
+});

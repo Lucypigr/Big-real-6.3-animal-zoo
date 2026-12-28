@@ -1,3 +1,9 @@
+import {
+  encounters,
+  restTicks,
+  type Encounter,
+  type Memory,
+} from "./encounters.ts";
 export const N = 15,
   gate = 7;
 export const price = {
@@ -53,6 +59,8 @@ type Animal = Mobile & {
   arrivalFrom?: number;
   mealSource?: number;
   mealPortion?: number;
+  contact?: Encounter;
+  memory?: Memory;
   hunger: number;
   thirst: number;
   energy: number;
@@ -528,6 +536,9 @@ export function tick(w: World) {
     if (Math.max(a.hunger, a.thirst) > 90)
       a.health = Math.max(0, a.health - 0.1);
     if (a.timer > 0) {
+      // Legacy saves can already be at 100. Distribute only the missing
+      // stamina over the remaining ticks, including after a reload.
+      if (a.action === "休息") a.energy += (100 - a.energy) / a.timer;
       a.timer--;
       if (!fish || a.action !== "進食" || a.timer > 0) continue;
     }
@@ -728,8 +739,7 @@ export function tick(w: World) {
       a.energy < 20 &&
       (fish || (a.hunger < 45 && a.thirst < 40) || a.energy === 0)
     ) {
-      a.energy = 100;
-      a.timer = 70;
+      a.timer = restTicks;
       a.action = "休息";
       continue;
     }
@@ -780,6 +790,7 @@ export function tick(w: World) {
       else a.action = "受困";
     }
   }
+  encounters(w);
   // Sight uses actual locations, never reserved future cells.
   const present = new Set(w.animals.map((a) => a.p));
   const visible = (p: number) => {
