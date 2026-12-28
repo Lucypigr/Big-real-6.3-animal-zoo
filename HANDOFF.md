@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.6
+# Goal 1 · 霧溪谷 0.1.7
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -61,3 +61,8 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - npm test、node tools/deliveries.mjs、npm run build。啟動 Vite preview 後以 URL=http://localhost:4173 執行 node tools/keeper.mjs 和 node tools/retained.mjs。FILM=1 可錄製觸控補貨，需 Playwright ffmpeg。RETAIN=/tmp/post.json DURATION=900000 node tools/measure.mjs 在最後一幀資料結算後另測 GC。不要拿不同模擬版本執行要求世界完全相同的 late.mjs。
 - 0.1.6 已改善食臺互讓，仍須測工作區與多站壓力、長距離預判、身體穿越與卸貨對位。工作門只供員工通行。未做真實倉儲、班表、多員工、工種技能。保留手動補料與原費率。階段未驗收，維持 3 種試作、正式 0/8，繼續近景模型、步態與手機效能。
 - 程式 ae35d8063e74d3ec2b126811dda536db5433adda，docs/field-0.1.6.zip。實際 QA 結果與重測原因見 QUALITY.md。docs/memory-016.json 為 GC 取樣，docs/benchmark-0.1.6.json 為軟體渲染數據。下一步聚焦跟拍近景 7.93 FPS，分離相機跟隨每幀失效的地景快取、遮擋、人物及骨架成本。未拿到實機證據前維持候選。
+
+## 0.1.7 · 地景與岸線 · 2026-12-29
+- 前版 a0daabf。地景選池塘或林木，靠近看岸坡和遮蔽。遠樹層級與近景共享種子。水面和地塊仍是點選的唯一來源。src/bank.ts、understory.ts、view.ts。29 項測試與建置通過，docs/forest-017.json 的實際跟拍速度仍有大幅波動。高幀間隔需再診斷。
+- 舊／新版本分別啟動本機 HTTP，URL 和 OUT 指定網址和影像輸出前綴，node tools/forest.mjs 取樣。OLD、NEW 指向兩站，TRACK=1 node tools/late.mjs 交錯量測。兩版模擬必須一致。
+- 影片重製時啟動建置版，指定 URL、OUT 到空資料夾，node tools/field-film.mjs 產出 300 幀 JPEG，再以 ffmpeg -framerate 20 -i "$OUT/f%04d.jpg" -an -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart wildlife.mp4 編碼。SHOT 可個別重拍。勿與效能測試同時執行。

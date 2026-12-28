@@ -41,3 +41,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 
 ## 0.1.6 · 2026-12-29
 - 原創補給員工作帽、服裝、背包飾帶和卸貨動作沿用本專案 src/visitor.ts 的人體分段模型。工作門框、滑軌門扇和開合動作由 src/view.ts 建立。現階段為營運操作驗證用，人物動作仍需近景細修。未引入外部資產或新增費用。
+
+## 0.1.7 · 2026-12-29
+- 地景遮蔽圖、曲面碎石坡、岸石與遠樹層級均由本專案程式產生，src/understory.ts、src/bank.ts、src/view.ts。遠樹沿用現有枝葉繪製與種子，岸坡與石頭共用 src/pond.ts 的原創碎石紋理。沒有新外部檔案、授權義務或費用。
+- docs/wildlife-017.mp4 為本專案遊戲實景，使用 tools/field-film.mjs 離線取樣 20 Hz，FFmpeg 編碼 H.264，無音軌。動物、動作、地景皆由原專案資料生成，無插補生成影格。

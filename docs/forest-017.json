@@ -1,0 +1,177 @@
+{
+  "base": "ae35d80",
+  "candidate": "0.1.7",
+  "viewport": [
+    800,
+    500
+  ],
+  "tick": 100,
+  "seed": 497,
+  "medianUnit": "ms, full redraw with synchronous readback",
+  "before": [
+    {
+      "alpha": -1.6,
+      "triangles": 68980,
+      "draws": 24,
+      "med": 110.69999999925494,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": -0.3,
+      "triangles": 79148,
+      "draws": 29,
+      "med": 128.59999999776483,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": 1.5,
+      "triangles": 82564,
+      "draws": 63,
+      "med": 103.39999999850988,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": 3,
+      "triangles": 78586,
+      "draws": 31,
+      "med": 121.89999999850988,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": null,
+      "triangles": 96924,
+      "draws": 67,
+      "med": 114.40000000223517,
+      "dimensions": [
+        551,
+        344
+      ]
+    }
+  ],
+  "after": [
+    {
+      "alpha": -1.6,
+      "triangles": 54469,
+      "draws": 27,
+      "med": 105,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": -0.3,
+      "triangles": 65249,
+      "draws": 32,
+      "med": 123,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": 1.5,
+      "triangles": 73867,
+      "draws": 66,
+      "med": 103.40000000223517,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": 3,
+      "triangles": 65605,
+      "draws": 34,
+      "med": 116.90000000223517,
+      "dimensions": [
+        551,
+        344
+      ]
+    },
+    {
+      "alpha": null,
+      "triangles": 61605,
+      "draws": 68,
+      "med": 92.09999999776483,
+      "dimensions": [
+        551,
+        344
+      ]
+    }
+  ],
+  "tracking": [
+    {
+      "tag": "OLD",
+      "n": 323,
+      "fps": 10.819103253769399,
+      "p95": 199.40000000223517,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 285,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "NEW",
+      "n": 320,
+      "fps": 10.780799396275775,
+      "p95": 205,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 258,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "NEW",
+      "n": 330,
+      "fps": 11.105913394068653,
+      "p95": 148.10000000149012,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 275,
+        "disabled": false
+      }
+    },
+    {
+      "tag": "OLD",
+      "n": 350,
+      "fps": 11.758303041705316,
+      "p95": 162,
+      "tick": 320,
+      "sales": 60,
+      "views": 6,
+      "cash": 1980,
+      "cache": {
+        "captures": 5,
+        "reuses": 291,
+        "disabled": false
+      }
+    }
+  ]
+}

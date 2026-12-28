@@ -501,3 +501,68 @@ test("舊園保留圍欄和帳本，新存檔拒絕瞬移路線、越界任務�
     assert.throws(() => unpack(w));
   }
 });
+
+import { banks, shoreline } from "../src/bank.ts";
+test("L 形池岸共邊水線連續，斜角與高差保留岸坡", () => {
+  const { land } = fresh();
+  for (const p of [111, 112, 126]) land[p].type = "池塘";
+  const a = shoreline(land, 111),
+    b = shoreline(land, 112);
+  for (let j = -6; j <= 6; j++) assert.equal(a(1.5, j / 4), b(-1.5, j / 4));
+  assert.equal(a(1.5, 1.5), 0);
+  assert.equal(a(1.25, 1.25), Math.SQRT1_2 * 0.5);
+  assert.ok(a(1.5, 0) > 1);
+  land[112].h = 1;
+  assert.equal(shoreline(land, 111)(1.5, 0), 0);
+  assert.equal(shoreline(land, 112)(-1.5, 0), 0);
+  land[14].type = land[15].type = "池塘";
+  assert.equal(shoreline(land, 14)(1.5, 0), 0);
+});
+test("碎石坡不封住深池中央，拆掉水格後不殘留，繪製不改存檔", () => {
+  const { land } = fresh();
+  for (const p of [111, 112, 113]) {
+    land[p].type = "池塘";
+    land[p].h = -3;
+  }
+  const prev = structuredClone(land);
+  const { positions, indices, colors, uvs } = banks(land);
+  assert.ok(indices.length > 0);
+  assert.equal(colors.length / 4, positions.length / 3);
+  assert.equal(uvs.length / 2, positions.length / 3);
+  assert.ok(indices.every((i) => i >= 0 && i < positions.length / 3));
+  for (let i = 0; i < positions.length; i += 3) {
+    // The short ends at x = ±4.5 are banks as well.
+    const edgeDistance = Math.min(
+      4.5 - Math.abs(positions[i]),
+      1.5 - Math.abs(positions[i + 2]),
+    );
+    assert.ok(edgeDistance >= 0 && edgeDistance <= 1);
+    assert.ok(positions[i + 1] < -1.3);
+  }
+  assert.deepEqual(land, prev);
+  land[112].type = "草地";
+  const after = banks(land).positions;
+  for (let i = 0; i < after.length; i += 3)
+    assert.ok(Math.abs(after[i]) >= 1.5);
+});
+test("碎石坡在水下接入池底，岸邊食臺前保留取食深度", () => {
+  const { land } = fresh();
+  land[112].type = "池塘";
+  land[111].type = "食臺";
+  const { positions } = banks(land);
+  let channel = false,
+    bed = 0;
+  for (let i = 0; i < positions.length; i += 3) {
+    const [a, y, b] = positions.slice(i, i + 3);
+    const d = 1.5 - Math.max(Math.abs(a), Math.abs(b));
+    if (d >= 0.75) {
+      assert.ok(y < -1.32);
+      bed++;
+    }
+    if (a === -1.25 && b === 0) {
+      assert.ok(y <= -0.3);
+      channel = true;
+    }
+  }
+  assert.ok(channel && bed > 0);
+});

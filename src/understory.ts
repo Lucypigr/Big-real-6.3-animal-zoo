@@ -1,0 +1,107 @@
+import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
+import { center, pitch } from "./terrain.ts";
+import { N, x, z, type World } from "./world.ts";
+
+// The ground texture repeats every 15 m. The second UV set instead spans the
+// entire park, including vertical faces at the edge of raised plots.
+export function shadeUV(positions: number[]) {
+  const uv = [];
+  for (let i = 0; i < positions.length; i += 3)
+    uv.push(
+      0.5 + positions[i] / (pitch * N),
+      0.5 + positions[i + 2] / (pitch * N),
+    );
+  return uv;
+}
+export function understory(scene: Scene) {
+  const size = 512;
+  const texture = new DynamicTexture("ground occlusion", size, scene, true);
+  texture.coordinatesIndex = 1;
+  texture.wrapU = texture.wrapV = Texture.CLAMP_ADDRESSMODE;
+  const c = texture.getContext() as CanvasRenderingContext2D;
+  // Soft, direction-independent contact and canopy shade only. Moving sun
+  // shadows remain the responsibility of the live shadow pass.
+  function shade(
+    u: number,
+    v: number,
+    r: number,
+    s: number,
+    strength: number,
+    color = "21,28,39",
+  ) {
+    c.save();
+    c.translate(u, v);
+    c.scale(r, s);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, "rgba(" + color + "," + strength + ")");
+    g.addColorStop(0.55, "rgba(" + color + "," + strength * 0.48 + ")");
+    g.addColorStop(1, "rgba(" + color + ",0)");
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+  function update(
+    land: World["land"],
+    trees: Map<number, { scaling: { y: number } }>,
+  ) {
+    const scale = size / (pitch * N);
+    c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
+    c.fillStyle = "#fff";
+    c.fillRect(-pitch * N, -pitch * N, pitch * N * 2, pitch * N * 2);
+    for (const [p, t] of trees) {
+      const a = center(x(p)),
+        b = center(z(p)),
+        s = t.scaling.y;
+      shade(a, b, 3.45 * s, 3.24 * s, 0.31, "17,43,61");
+      for (let j = 0; j < 9; j++) {
+        const angle = j * 2.4 + p;
+        shade(
+          a + Math.cos(angle) * 1.7 * s,
+          b + Math.sin(angle) * 1.7 * s,
+          1.65 * s,
+          1.45 * s,
+          0.13,
+        );
+      }
+      shade(a, b, 0.95 * s, 0.95 * s, 0.65);
+    }
+    land.forEach(({ type, h }, p) => {
+      const u = center(x(p)),
+        v = center(z(p));
+      if (type === "食臺") shade(u, v, 1.26, 0.88, 0.85);
+      if (type === "圍欄" || type === "工作門") shade(u, v, 0.61, 0.61, 0.51);
+      if (["茶屋", "入口", "觀景臺"].includes(type)) {
+        shade(u, v, 2.94, 2.6, type === "觀景臺" ? 0.34 : 0.57);
+        for (const i of [-1, 1])
+          for (const j of [-1, 1])
+            shade(u + 1.24 * i, v + 1.2 * j, 0.53, 0.53, 0.53);
+      }
+      for (const [dx, dz] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        if (x(p) + dx < 0 || x(p) + dx >= N) continue;
+        const next = land[p + dx + dz * N];
+        if (!next) continue;
+        const bank = next.type === "池塘" && next.h === h && type !== "池塘";
+        if (!bank && next.h <= h) continue;
+        const r = bank ? 0.79 : 0.52;
+        for (let j = -3; j <= 3; j++) {
+          const d = j * 0.45;
+          shade(
+            u + 1.5 * dx + dz * d,
+            v + 1.5 * dz + dx * d,
+            dx ? r : 0.7,
+            dz ? r : 0.7,
+            bank ? 0.29 : 0.38,
+            bank ? "32,28,16" : undefined,
+          );
+        }
+      }
+    });
+    texture.update(false);
+  }
+  return { texture, update };
+}

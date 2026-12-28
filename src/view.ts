@@ -1,3 +1,5 @@
+import { banks, shoreline } from "./bank.ts";
+import { shadeUV, understory } from "./understory.ts";
 import { steering, ease, waterDepth } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { provisions } from "./provisions.ts";
@@ -130,6 +132,7 @@ export async function view(
     return mats.get(color)!;
   }
   const sign = finishes(scene, mat);
+  const groundShade = understory(scene);
   const turf = mat("a8bb77");
   turf.diffuseTexture = new Texture("./grass.jpg", scene);
   turf.diffuseTexture.wrapU = 1;
@@ -140,6 +143,12 @@ export async function view(
   water.backFaceCulling = false;
   const bed = mat("507c79");
   bed.diffuseTexture = gravel(scene);
+  const soil = mat("e9d5b5");
+  soil.diffuseTexture = bed.diffuseTexture;
+  soil.specularColor = C.Black();
+  const shale = mat("ada7a1");
+  shale.diffuseTexture = bed.diffuseTexture;
+  shale.specularColor = C.Black();
   let seed = 974;
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -250,28 +259,46 @@ export async function view(
   ripple.uScale = ripple.vScale = 4;
   water.diffuseTexture = ripple;
   water.diffuseColor = new C(0.63, 0.68, 0.67);
-  function tree(root: TransformNode) {
+  function tree(root: TransformNode, distant = false) {
     const wood = "594330";
-    piece(root, wood, [0, 2, 0], [0.41, 4, 0.41], "pole");
+    const pole = (pos: number[], size: number[]) => {
+      if (!distant) return piece(root, wood, pos, size, "pole");
+      const m = M.CreateCylinder(
+        "bough",
+        {
+          diameterTop: 0.74,
+          diameterBottom: 1,
+          height: 1,
+          tessellation: size[1] === 4 ? 6 : 3,
+          cap: Mesh.NO_CAP,
+        },
+        scene,
+      );
+      m.parent = root;
+      m.position.copyFromFloats(pos[0], pos[1], pos[2]);
+      m.scaling.copyFromFloats(size[0], size[1], size[2]);
+      m.material = mat(wood);
+      return m;
+    };
+    pole([0, 2, 0], [0.41, 4, 0.41]);
     for (let j = 0; j < 9; j++) {
       const a = j * 2.4,
         h = 2.5 + j * 0.21,
         d = 1.4 + rand();
-      const limb = piece(
-        root,
-        wood,
+      const limb = pole(
         [Math.cos(a) * d * 0.5, h, Math.sin(a) * d * 0.5],
         [0.14, 2.5, 0.14],
-        "pole",
       );
       limb.rotation.z = -0.85;
       limb.rotation.y = -a;
       for (let k = 0; k < 2; k++) {
+        const tilt = 0.28 * rand();
+        if (distant && j % 3 !== 0 && k !== j % 2) continue;
         const m = M.CreatePlane("branch", { width: 4, height: 3.7 }, scene);
         m.material = foliage;
         m.parent = root;
         m.position.set(Math.cos(a) * d, h + 1.1, Math.sin(a) * d);
-        m.rotation.set(k * 0.83 - 0.55, -a + k, 0.28 * rand());
+        m.rotation.set(k * 0.83 - 0.55, -a + k, tilt);
       }
     }
   }
@@ -295,8 +322,14 @@ export async function view(
     return m;
   }
   const forest = new TransformNode("forest", scene);
+  const treeSeed = seed;
   tree(forest);
   const oak = batch(forest);
+  // Replay the same branch layout without perturbing the forest seed.
+  seed = treeSeed;
+  const outer = new TransformNode("outer tree", scene);
+  tree(outer, true);
+  oak.addLODLevel(22, batch(outer));
   oak.position.set(24, 0, 0);
   for (let i = 0; i < 58; i++) {
     const a = rand() * 6.28,
@@ -423,11 +456,7 @@ export async function view(
         w: number,
       ) => piece(part, c, [a, b, d], [u, v, w]);
       if (type === "池塘") {
-        const same = (dx: number, dz: number) =>
-          x(p) + dx >= 0 &&
-          x(p) + dx < N &&
-          world().land[p + dx + N * dz]?.type === "池塘" &&
-          world().land[p + dx + N * dz].h === h;
+        const dist = shoreline(world().land, p);
         const pool = M.CreateGround(
           "inlet",
           { width: 3, height: 3, subdivisions: 12 },
@@ -442,20 +471,8 @@ export async function view(
             v = verts[i + 2],
             fx = u + base.x,
             fz = v + base.z;
-          const edgeX = Math.min(
-            same(-1, 0) ? 3 : u + 1.5,
-            same(1, 0) ? 3 : 1.5 - u,
-          );
-          const edgeZ = Math.min(
-            same(0, -1) ? 3 : v + 1.5,
-            same(0, 1) ? 3 : 1.5 - v,
-          );
-          const d =
-            Math.min(edgeX, edgeZ) -
-            Math.max(0, 0.93 - edgeX - edgeZ) * 0.49 +
-            0.065 * Math.sin(fx * 5 + fz * 2) +
-            0.05 * Math.cos(fz * 4);
-          verts[i + 1] = Math.min(0.047, (d - 0.105) * 0.56);
+          const d = dist(u, v);
+          verts[i + 1] = Math.min(0.047, (d - 0.13) * 0.28);
           coords[(i / 3) * 2] = fx / 22;
           coords[(i / 3) * 2 + 1] = fz / 22;
           const bank = Math.max(0, 1 - d);
@@ -465,18 +482,53 @@ export async function view(
             1 - bank * 0.19,
             1,
           );
-          if (d > 0.02 && d < 0.24 && rand() < 0.26) {
+          if (
+            d === 0.25 &&
+            rand() < 0.17 &&
+            !near(p).some(
+              (i) =>
+                world().land[i].type === "食臺" &&
+                Math.hypot(fx - axis(x(i)), fz - axis(z(i))) < 2.05,
+            )
+          ) {
             const stone = piece(
               part,
-              "6f6853",
-              [u, 0.046, v],
-              [0.14 + rand() * 0.38, 0.09 + rand() * 0.24, 0.2 + rand() * 0.34],
+              "ada7a1",
+              [u, 0.073, v],
+              [
+                0.16 + rand() * 0.47,
+                0.09 + rand() * 0.17,
+                0.11 + rand() * 0.23,
+              ],
               "round",
             );
             stone.rotation.y = rand() * 6;
+            const shape = stone.getVerticesData("position")!;
+            const tint = [];
+            for (let k = 0; k < shape.length; k += 3) {
+              const seed = fx * 7 + fz * 11;
+              const cut =
+                Math.sin(seed + shape[k] * 5 + shape[k + 2] * 3) * 0.12;
+              shape[k] += 0.16 * shape[k + 1];
+              shape[k + 1] = Math.max(
+                -0.4,
+                Math.min(0.36 + cut, shape[k + 1] + cut * 0.6),
+              );
+              shape[k + 2] *= 1 + cut;
+              const l = 0.85 + shape[k + 1] * 0.5 + 0.22 * Math.sin(seed);
+              tint.push(l, l * 1.04, l * 1.15, 1);
+            }
+            const normals: number[] = [];
+            VertexData.ComputeNormals(shape, stone.getIndices()!, normals);
+            stone.setVerticesData("position", shape);
+            stone.setVerticesData("normal", normals);
+            stone.setVerticesData("color", tint);
+            const uv = stone.getVerticesData("uv")!;
+            for (let j = 0; j < uv.length; j++) uv[j] *= 0.092;
+            stone.setVerticesData("uv", uv);
             shores.push(stone);
             for (let q = 0; q < 9; q++) {
-              const scale = 0.48 + rand() * 1.2;
+              const scale = 0.28 + rand() * 1.2;
               blades.push(
                 ...Matrix.Compose(
                   new V(scale, scale, scale),
@@ -702,6 +754,18 @@ export async function view(
       }
     });
     if (waterTiles.length) {
+      const bank = banks(world().land);
+      const normals: number[] = [];
+      VertexData.ComputeNormals(bank.positions, bank.indices, normals);
+      const gravelMesh = new Mesh("gravel bank", scene);
+      Object.assign(new VertexData(), bank, { normals }).applyToMesh(
+        gravelMesh,
+      );
+      gravelMesh.parent = details;
+      gravelMesh.isPickable = false;
+      gravelMesh.receiveShadows = true;
+      gravelMesh.material = soil;
+
       const cells = waterTiles.map((m) => m.metadata);
       const faces = waterTiles[0].getTotalIndices() / 3;
       const lake = Mesh.MergeMeshes(waterTiles, true, true)!;
@@ -718,13 +782,17 @@ export async function view(
       shore.isPickable = false;
       shore.receiveShadows = true;
     }
+    groundShade.update(world().land, localTrees);
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
       const data = ground[key];
       if (!data.cells.length) continue;
       const plot = new Mesh("plot", scene);
-      Object.assign(new VertexData(), data).applyToMesh(plot);
+      materials[key].ambientTexture = groundShade.texture;
+      Object.assign(new VertexData(), data, {
+        uvs2: shadeUV(data.positions),
+      }).applyToMesh(plot);
       plot.metadata = data.cells;
       plot.material = materials[key];
       plot.parent = details;
