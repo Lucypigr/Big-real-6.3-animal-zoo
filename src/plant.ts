@@ -86,8 +86,8 @@ export function contactRig(skeleton: Skeleton) {
         // A rotation blend is not a linear trajectory of the end effector.
         // Guard the sole against the flat surface during the blend.
         const point = ankle.computeWorldMatrix(true).getTranslation();
-        // At rest the longest curled claw extends 53.1 mm below the ankle.
-        const min = floor + (settle ? 0.0535 : 0.052);
+        // The pad and digit contact planes share the same 52 mm ankle datum.
+        const min = floor + 0.052;
         if (point.y < min - 0.0001) {
           point.y = min;
           solve(hip, knee, ankle, point);

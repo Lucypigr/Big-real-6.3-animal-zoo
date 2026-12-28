@@ -68,3 +68,4 @@ node tools/lint.mjs | cmp - docs/assets.json
 ## 0.1.12 · 2026-12-29
 - tools/river.py 原創曲面，重建 public/river、sail 的近中遠六個 GLB。肩髖延至足踝使用一段連續曲面與多骨骼權重。保留肩髖和軀幹相交的接法、獨立足掌和既有趾爪。新眼框以同一材質的頂點色表現眼瞼與虹膜，亮點是固定造型。灣鱷游動依局部座標收肢。異齒龍帆緣及斑紋屬美術推測，無法由化石證實顏色。
 - 沿用原創皮膚法線和粗糙度、Blender 4.3.2 與現有工具。未取得新第三方素材，未啟用 Draco。每份模型仍為一個繪製 primitive。tools/strain.py 讀回關節蒙皮，tools/limbs.mjs 以遊戲引擎取樣，tools/limbs-film.sh 使用 FFmpeg 編碼無聲影像。
+- 接地校準重做承重足墊、指節與爪尖截面，與引擎 52 mm 踝高對齊。無新增素材來源或費用。

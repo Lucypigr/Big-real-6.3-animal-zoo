@@ -289,16 +289,26 @@ for s in [-1,1]:
   # stays closed even when a lifted wrist rolls away from the camera.
   F.append(tuple(range(len(V)-segments,len(V))))
   paw={name+'Foot':1}
+  # Flatten the pad to its load-bearing surface. Anchor the same
+  # plantar plane at all three sampling densities.
+  pad=len(V)
   oval(ankle+Vector((.035,0,-.015)),(.089,.102,.034),olive,paw,14)
+  for k in range(pad,len(V)):
+   x0,y0,z0=V[k]
+   V[k]=(x0,y0,max(.00035,z0-.010*smooth((.032-z0)/.019)))
+  assert abs(min(p[2] for p in V[pad:])-.00035)<1e-6
   digits=5 if front or sail else 4
   for i in range(digits):
    # splayed phalanges and tapered claws, separately planted ankle
    offset=i-(digits-1)/2
    length=.159-.017*abs(offset)
    start=len(V);width=5 if far or mid else 9
-   for j,(t,radius,z) in enumerate([(0,.019,.025),(.35,.021,.027),(.6,.014,.021),(.75,.013,.025),(.84,.011,.022),(1,.001,.006)]):
+   for j,(t,radius) in enumerate([(0,.019),(.35,.021),(.6,.014),(.75,.013),(.84,.011),(1,.001)]):
     for k in range(width):
-     q=2*pi*k/width
+     # Include the downwards normal even in the five-sided far mesh.
+     q=2*pi*k/width-pi/2
+     sole=(.003,.00045,.0009,.005,.004,.00055)[j]
+     z=sole+radius
      point((ankle.x+.036+length*t,ankle.y+s*offset*(.03+t*.035)+radius*cos(q),z+radius*sin(q)),shade(olive,.65+.28*sin(q)) if j<4 else dark,paw)
    join(start,width,6)
 mesh=b.data.meshes.new('Dermis');mesh.from_pydata(V,[],F);mesh.update()

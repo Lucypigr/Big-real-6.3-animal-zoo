@@ -94,3 +94,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 
 ## 0.1.12 · 2026-12-29
 基準 2b8076b。從「存檔」選示範園或二疊紀園，再點「追蹤」縮放。六份四足模型已改成跨越肘膝的混合權重，灣鱷游泳改局部收肢。Blender 4.3.2 依 ASSET_CREDITS 重建後，另跑 OUT=/tmp/strain.json blender -b -t 2 --python-exit-code 1 -P tools/strain.py。檢查 docs/strain-0112.json，勿回到水中固定腳掌的舊做法。URL 指向建置，OUT 指向新資料夾，node tools/limbs.mjs 取樣，sh tools/limbs-film.sh 資料夾 輸出.mp4。正式驗收 0/8。肩髖接合、眼球光澤、足掌和不同年齡解剖比例仍須細作。不可將成體等比縮小計入幼體。
+- e61e544 之後另修足墊。接地需同時驗證四腳後墊與外伸爪尖，不能只取整體最低點。記錄見 docs/rest-0112.json。使用同一 52 mm 踝高，保留各 LOD 的承重平面。

@@ -97,11 +97,22 @@ try {
           const pts = mesh.getPositionData(true),
             world = mesh.getWorldMatrix();
           const base = mesh.getVerticesData("position");
+          // glTF uses X along the spine, Y up. Restrict the pad sample
+          // to the heel behind the digits and claws to beyond the pad.
+          const pad = Array(4).fill(Infinity),
+            claws = Array(4).fill(Infinity);
           let min = Infinity,
             max = -Infinity,
             chin = Infinity;
           for (let k = 0; k < pts.length; k += 3) {
             const p = V.TransformCoordinates(V.FromArray(pts, k), world);
+            if (!fish && Math.abs(base[k + 2]) > 0.29 && base[k + 1] < 0.015) {
+              const front = base[k] > 0;
+              const dx = base[k] - (front ? 0.438 : -0.63);
+              const foot = (front ? 2 : 0) + (base[k + 2] > 0 ? 1 : 0);
+              if (dx < 0.034) pad[foot] = Math.min(pad[foot], p.y);
+              if (dx > 0.15) claws[foot] = Math.min(claws[foot], p.y);
+            }
             min = Math.min(min, p.y);
             max = Math.max(max, p.y);
             if (base[k] > (fish ? 0.31 : 1.48)) chin = Math.min(chin, p.y);
@@ -118,6 +129,8 @@ try {
             Math.atan2(-forward.z, forward.x) + Math.PI - root.rotation.y;
           const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
           return {
+            pad,
+            claws,
             min,
             max,
             chin,
@@ -153,10 +166,17 @@ try {
       ankle:
         type !== "草地"
           ? null
-          : peak((q) =>
-              Math.max(0, ...q.feet.map((y) => Math.abs(y - 0.0535))),
-            ),
+          : peak((q) => Math.max(0, ...q.feet.map((y) => Math.abs(y - 0.052)))),
     };
+    if (type === "草地" || (social && species === "異齒龍")) {
+      for (const region of ["pad", "claws"]) {
+        const bottom = low((q) => Math.min(...q[region])),
+          top = peak((q) => Math.max(...q[region]));
+        result[region] = [bottom, top];
+        console.log(name, region, bottom, top);
+        assert(bottom >= 0 && top < 0.001);
+      }
+    }
     console.log(result);
     if (social) {
       if (species === "異齒龍") assert(result.min >= 0);
