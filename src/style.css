@@ -1,0 +1,147 @@
+* {
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+body {
+  margin: 0;
+  color: #183f35;
+  font: 15px/1.55 system-ui;
+  background: #1c3c32;
+  overflow: hidden;
+  --bottom: max(12px, env(safe-area-inset-bottom));
+  --top: max(10px, env(safe-area-inset-top));
+  --left: max(12px, env(safe-area-inset-left));
+}
+canvas {
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+  outline: none;
+}
+header,
+aside,
+section,
+output,
+footer {
+  position: fixed;
+  background: #fffbef;
+  box-shadow: 0 4px 22px #192f2b38;
+  border: 1px solid #fff9e3;
+  border-radius: 15px;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  min-width: 44px;
+  padding: 0 13px;
+  min-height: 44px;
+  color: inherit;
+  border: none;
+  border-radius: 11px;
+  background: none;
+  cursor: pointer;
+}
+button:active,
+button.on {
+  background: #245644;
+  color: #fffbef;
+}
+@media (hover: hover) {
+  button:hover {
+    background: #b5c8ab;
+    color: #153526;
+  }
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  left: var(--left);
+}
+header {
+  top: var(--top);
+  gap: 8px;
+  max-width: 96vw;
+}
+b {
+  letter-spacing: 3px;
+  font: 700 19px serif;
+  padding: 0 10px;
+}
+#info {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+aside {
+  right: max(12px, env(safe-area-inset-right));
+  top: calc(var(--top) + 62px);
+  display: grid;
+  padding: 3px;
+}
+footer {
+  bottom: var(--bottom);
+}
+section {
+  bottom: calc(var(--bottom) + 64px);
+  left: var(--left);
+  max-width: min(390px, 76vw);
+  padding: 10px;
+  max-height: calc(100dvh - 158px);
+  overflow: auto;
+}
+section button {
+  background: #e8ebdb;
+  margin: 3px;
+}
+output {
+  pointer-events: none;
+  bottom: calc(var(--bottom) + 7px);
+  right: 12px;
+  color: #fff9ea;
+  background: #163b31eb;
+  border: 0;
+  padding: 9px 14px;
+  max-width: 50vw;
+}
+p {
+  margin: 3px 9px 8px;
+  white-space: pre-line;
+}
+small {
+  color: #915231;
+}
+@media (max-width: 760px) {
+  header {
+    gap: 2px;
+  }
+  b {
+    display: none;
+  }
+  button {
+    padding: 0 10px;
+  }
+  output {
+    bottom: auto;
+    top: calc(var(--top) + 62px);
+    left: var(--left);
+    max-width: 70vw;
+    width: fit-content;
+    font-size: 13px;
+  }
+  section {
+    max-height: calc(100dvh - 210px);
+  }
+  #info {
+    font-size: 13px;
+    padding-left: 7px;
+  }
+  aside button {
+    padding: 0 6px;
+  }
+}
+@media (max-height: 365px) {
+  aside {
+    grid-template-columns: 1fr 1fr;
+  }
+}

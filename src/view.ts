@@ -1,0 +1,570 @@
+import {
+  DynamicTexture,
+  Engine,
+  WebGPUEngine,
+  Scene,
+  ArcRotateCamera,
+  Vector3 as V,
+  Color3 as C,
+  Color4,
+  MeshBuilder as M,
+  StandardMaterial,
+  DirectionalLight,
+  HemisphericLight,
+  ShadowGenerator,
+  Mesh,
+  TransformNode,
+  Texture,
+  LoadAssetContainerAsync,
+  VertexData,
+  Matrix,
+  Quaternion,
+} from "@babylonjs/core";
+import "@babylonjs/loaders/glTF";
+import { N, x, z, type World } from "./world.ts";
+const axis = (i: number) => (i - 7) * 3;
+const at = (p: number, h = 0) => new V(axis(x(p)), h, axis(z(p)));
+export async function view(
+  canvas: HTMLCanvasElement,
+  world: () => World,
+  select: (p: number) => void,
+) {
+  let engine: Engine | WebGPUEngine | undefined;
+  if (!location.search.includes("gl2") && (await WebGPUEngine.IsSupportedAsync))
+    try {
+      const gpu = new WebGPUEngine(canvas);
+      await gpu.initAsync();
+      engine = gpu;
+    } catch (e) {
+      console.warn("WebGPU", e);
+    }
+  engine ??= new Engine(canvas, true, { preserveDrawingBuffer: true });
+  const scene = new Scene(engine);
+  scene.clearColor = new Color4(0.6, 0.78, 0.87, 1);
+  scene.fogMode = Scene.FOGMODE_EXP2;
+  scene.fogDensity = 0.012;
+  scene.fogColor = new C(0.78, 0.86, 0.84);
+  const cam = new ArcRotateCamera(
+    "field",
+    -1.35,
+    0.67,
+    46,
+    new V(0, 0, -3),
+    scene,
+  );
+  cam.attachControl(canvas, true);
+  cam.lowerRadiusLimit = 2;
+  cam.upperRadiusLimit = 76;
+  cam.lowerBetaLimit = 0.08;
+  cam.upperBetaLimit = 1.49;
+  cam.minZ = 0.06;
+  cam.wheelDeltaPercentage = 0.006;
+  cam.pinchDeltaPercentage = 0.006;
+  cam.panningSensibility = 85;
+  cam.keysUp = [87];
+  cam.keysDown = [83];
+  cam.keysLeft = [65];
+  cam.keysRight = [68];
+  const sun = new DirectionalLight("sun", new V(0.53, -1, 0.44), scene);
+  sun.position = new V(-23, 45, -20);
+  sun.diffuse = new C(1, 0.88, 0.68);
+  sun.intensity = 1.44;
+  const sky = new HemisphericLight("sky", V.Up(), scene);
+  sky.intensity = 0.74;
+  sky.groundColor = new C(0.44, 0.39, 0.33);
+  const shadow = new ShadowGenerator(1024, sun);
+  shadow.usePoissonSampling = true;
+  shadow.setDarkness(0.32);
+  sun.autoCalcShadowZBounds = true;
+  shadow.bias = 0.00045;
+  shadow.normalBias = 0.025;
+  const mats = new Map<string, StandardMaterial>();
+  function mat(color: string) {
+    if (!mats.has(color)) {
+      const m = new StandardMaterial(color, scene);
+      m.diffuseColor = C.FromHexString("#" + color);
+      m.specularColor = new C(0.045, 0.045, 0.045);
+      mats.set(color, m);
+    }
+    return mats.get(color)!;
+  }
+  const turf = mat("a8bb77");
+  turf.diffuseTexture = new Texture("./grass.jpg", scene);
+  turf.diffuseTexture.wrapU = 1;
+  const water = mat("276c68");
+  water.specularColor = new C(0.82, 0.94, 0.95);
+  water.specularPower = 78;
+  let seed = 974;
+  const rand = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const tiles: Mesh[] = [];
+  function piece(
+    root: TransformNode,
+    c: string,
+    pos: number[],
+    size: number[],
+    kind = "box",
+  ) {
+    const m =
+      kind === "box"
+        ? M.CreateBox("part", {}, scene)
+        : kind === "round"
+          ? M.CreateSphere("round", { segments: 3 }, scene)
+          : M.CreateCylinder(
+              "pole",
+              {
+                diameterTop: 0.74,
+                diameterBottom: 1,
+                height: 1,
+                tessellation: 9,
+              },
+              scene,
+            );
+    m.parent = root;
+    m.position.set(pos[0], pos[1], pos[2]);
+    m.scaling.set(size[0], size[1], size[2]);
+    m.material = mat(c);
+    m.isPickable = false;
+    m.receiveShadows = true;
+    return m;
+  }
+  function surface(name: string, size: number) {
+    const t = new DynamicTexture(name, size, scene, true);
+    const ctx = t.getContext() as CanvasRenderingContext2D;
+    return { t, ctx };
+  }
+  const { t: leaves, ctx } = surface("branch", 512);
+  function branch(
+    px: number,
+    py: number,
+    angle: number,
+    length: number,
+    n: number,
+  ) {
+    const ex = px + Math.cos(angle) * length,
+      ey = py + Math.sin(angle) * length;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(ex, ey);
+    ctx.lineWidth = n * 0.9;
+    ctx.strokeStyle = "#493822";
+    ctx.stroke();
+    if (n > 0) {
+      for (let i = -1; i <= 1; i++)
+        branch(
+          ex,
+          ey,
+          angle + i * (0.54 + rand() * 0.38),
+          length * (0.57 + 0.21 * rand()),
+          n - 1,
+        );
+    } else
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          ex + rand() * 54 - 27,
+          ey + rand() * 48 - 24,
+          3 + rand() * 4,
+          7 + rand() * 7,
+          rand() * 3,
+          0,
+          6.29,
+        );
+        ctx.fillStyle = ["#394619", "#607429", "#7e943f", "#34441a", "#a4af59"][
+          Math.floor(rand() * 5)
+        ];
+        ctx.fill();
+      }
+  }
+  branch(256, 510, -Math.PI / 2, 136, 5);
+  leaves.hasAlpha = true;
+  leaves.update();
+  const foliage = mat("a0ae84");
+  foliage.diffuseTexture = leaves;
+  foliage.backFaceCulling = false;
+  foliage.twoSidedLighting = true;
+  foliage.emissiveColor = new C(0.055, 0.069, 0.017);
+  const { t: ripple, ctx: pond } = surface("pond", 512);
+  pond.fillStyle = "#266966";
+  pond.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 14000; i++) {
+    const px = rand() * 512,
+      py = rand() * 512;
+    pond.fillStyle = rand() > 0.5 ? "#d0ffea26" : "#0e304934";
+    pond.beginPath();
+    pond.ellipse(px, py, rand() * 14, rand() * 1.7, rand() * 0.27, 0, 6.29);
+    pond.fill();
+  }
+  ripple.update();
+  ripple.uScale = ripple.vScale = 4;
+  water.diffuseTexture = ripple;
+  water.diffuseColor = new C(0.63, 0.68, 0.67);
+  function tree(root: TransformNode) {
+    const wood = "594330";
+    piece(root, wood, [0, 2, 0], [0.41, 4, 0.41], "pole");
+    for (let j = 0; j < 9; j++) {
+      const a = j * 2.4,
+        h = 2.5 + j * 0.21,
+        d = 1.4 + rand();
+      const limb = piece(
+        root,
+        wood,
+        [Math.cos(a) * d * 0.5, h, Math.sin(a) * d * 0.5],
+        [0.14, 2.5, 0.14],
+        "pole",
+      );
+      limb.rotation.z = -0.85;
+      limb.rotation.y = -a;
+      for (let k = 0; k < 2; k++) {
+        const m = M.CreatePlane("branch", { width: 4, height: 3.7 }, scene);
+        m.material = foliage;
+        m.parent = root;
+        m.position.set(Math.cos(a) * d, h + 1.1, Math.sin(a) * d);
+        m.rotation.set(k * 0.83 - 0.55, -a + k, 0.28 * rand());
+      }
+    }
+  }
+  function batch(root: TransformNode) {
+    const byMaterial = new Map<unknown, Mesh[]>();
+    for (const m of root.getChildMeshes() as Mesh[]) {
+      if (!byMaterial.has(m.material)) byMaterial.set(m.material, []);
+      byMaterial.get(m.material)!.push(m);
+    }
+    const m = Mesh.MergeMeshes(
+      [...byMaterial.values()].map((ms) => Mesh.MergeMeshes(ms, true, true)!),
+      true,
+      true,
+      undefined,
+      false,
+      true,
+    )!;
+    m.isPickable = false;
+    m.receiveShadows = true;
+    shadow.addShadowCaster(m);
+    return m;
+  }
+  const forest = new TransformNode("forest", scene);
+  tree(forest);
+  const oak = batch(forest);
+  oak.position.set(24, 0, 0);
+  for (let i = 0; i < 58; i++) {
+    const a = rand() * 6.28,
+      r =
+        (24 + rand() * 17) /
+        Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+    const t = oak.createInstance("tree");
+    t.position.set(r * Math.cos(a), -0.5, r * Math.sin(a));
+    t.scaling.setAll(0.82 + rand() * 0.75);
+    t.rotation.y = a;
+  }
+  const field = M.CreateGround(
+    "forest floor",
+    { width: 200, height: 200 },
+    scene,
+  );
+  field.position.y = -1.9;
+  field.material = turf;
+  field.isPickable = false;
+  const grass = M.CreatePlane("rush", { width: 0.031, height: 0.39 }, scene);
+  grass.position.y = 0;
+  grass.material = mat("758235");
+  grass.material.backFaceCulling = false;
+  grass.isPickable = false;
+  const details = new TransformNode("buildings", scene);
+  const position = (p: number) => at(p, world().land[p].h * 0.52);
+  function rebuild() {
+    seed = 321;
+    for (const child of details.getChildren()) child.dispose();
+    tiles.length = 0;
+    const blades: number[] = [];
+    world().land.forEach(({ type, h, stock }, p) => {
+      const base = position(p);
+      const tile = M.CreateBox(
+        "plot",
+        { width: 3.002, depth: 3.002, height: 2.1 },
+        scene,
+      );
+      tile.position = base.add(new V(0, -1.05, 0));
+      tile.parent = details;
+      tiles.push(tile);
+      tile.metadata = p;
+      tile.receiveShadows = true;
+      tile.material =
+        type === "池塘"
+          ? water
+          : ["步道", "茶屋", "入口", "觀景臺"].includes(type)
+            ? mat("bc9d75")
+            : turf;
+      const uv = tile
+        .getVerticesData("uv")!
+        .map((v, i) => (v + (i % 2 ? z(p) : x(p))) / 5);
+      tile.setVerticesData("uv", uv);
+      const part = new TransformNode("unit", scene);
+      part.parent = details;
+      part.position = base;
+      const box = (
+        c: string,
+        a: number,
+        b: number,
+        d: number,
+        u: number,
+        v: number,
+        w: number,
+      ) => piece(part, c, [a, b, d], [u, v, w]);
+      if (type === "草地") {
+        for (let k = 0; k < 8; k++) {
+          const dx = rand() * 3 - 1.5,
+            dz = rand() * 3 - 1.5;
+          for (let j = 0; j < 4; j++) {
+            const s = 0.22 + rand() * 0.65;
+            blades.push(
+              ...Matrix.Compose(
+                new V(s, s, s),
+                Quaternion.RotationYawPitchRoll(
+                  j * 2.4,
+                  rand() - 0.5,
+                  rand() - 0.5,
+                ),
+                base.add(
+                  new V(dx + rand() * 0.14, 0.21 * s, dz + rand() * 0.14),
+                ),
+              ).asArray(),
+            );
+          }
+        }
+        if (
+          ((x(p) < 3 || x(p) > 11 || z(p) > 11) && rand() < 0.22) ||
+          [153, 79].includes(p)
+        ) {
+          const t = oak.createInstance("canopy");
+          t.parent = part;
+          t.position.setAll(0);
+          t.scaling.setAll(0.64 + rand() * 0.59);
+          t.rotation.y = rand() * 6;
+        }
+      }
+      if (type === "林木") {
+        const t = oak.createInstance("tree");
+        t.parent = part;
+        t.position.setAll(0);
+      }
+      if (type === "圍欄") {
+        const vertical = (i: number) => world().land[i]?.type === "圍欄";
+        for (const [dx, dz] of [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ]) {
+          if (!vertical(p + dx + N * dz) || x(p) + dx < 0 || x(p) + dx >= N)
+            continue;
+          for (let i = 0; i < 6; i++)
+            box(
+              "554538",
+              dx * 0.75,
+              0.22 + i * 0.23,
+              dz * 0.75,
+              dx ? 1.56 : 0.045,
+              0.045,
+              dz ? 1.56 : 0.045,
+            );
+        }
+        box("795238", 0, 0.78, 0, 0.21, 1.56, 0.21);
+      }
+      if (type === "食臺") {
+        box("5e4b38", 0, 0.04, 0, 1.5, 0.08, 1);
+        if (stock) box("b26248", 0, 0.09, 0, 1.24, 0.025, 0.7);
+      }
+      if (type === "茶屋" || type === "入口" || type === "觀景臺") {
+        for (const i of [-1, 1])
+          for (const j of [-1, 1])
+            box("694630", i * 1.24, 1.46, j * 1.2, 0.16, 2.92, 0.16);
+        if (type !== "觀景臺") {
+          for (let j = -6; j <= 6; j++)
+            box(
+              type === "入口" ? "314e47" : "a25434",
+              0,
+              3.46 - Math.abs(j) * 0.09,
+              j * 0.26,
+              3.6,
+              0.16,
+              0.28,
+            );
+          box("e6d4a5", 0, 2.65, -1.26, 2.35, 0.42, 0.12);
+          if (type === "茶屋") {
+            box("875b3d", 0, 0.5, 0.77, 2.82, 1, 1.26);
+            box("ecd9ae", 0, 1, 0.77, 2.96, 0.12, 1.36);
+          }
+        } else {
+          for (let i = -6; i <= 6; i++)
+            box("966944", i * 0.23, 0.07, 0, 0.21, 0.14, 3);
+          box("68482d", 0, 1.2, 1.23, 2.9, 0.1, 0.1);
+        }
+      }
+    });
+    const groups = new Map<string, Mesh[]>();
+    for (const m of details.getChildMeshes() as Mesh[])
+      if (m.name === "part") {
+        const key = m.material!.name;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key)!.push(m);
+      }
+    for (const ms of groups.values()) {
+      const m = Mesh.MergeMeshes(ms, true, true)!;
+      m.parent = details;
+      m.isPickable = false;
+      m.receiveShadows = true;
+      shadow.addShadowCaster(m);
+    }
+    grass.thinInstanceSetBuffer("matrix", new Float32Array(blades), 16);
+  }
+  rebuild();
+  const { t: shade, ctx: ground } = surface("shade", 64);
+  const dark = ground.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dark.addColorStop(0, "rgba(10,15,7,.77)");
+  dark.addColorStop(1, "rgba(5,10,0,0)");
+  ground.fillStyle = dark;
+  ground.fillRect(0, 0, 64, 64);
+  shade.hasAlpha = true;
+  shade.update();
+  const contact = mat("0e1709");
+  contact.diffuseTexture = shade;
+  contact.useAlphaFromDiffuseTexture = true;
+  const library = await LoadAssetContainerAsync("./river.glb", scene);
+  function actor(animal: boolean, id: number) {
+    const root = new TransformNode("actor", scene);
+    const instance = animal ? library.instantiateModelsToScene() : null;
+    if (instance) {
+      instance.rootNodes[0].parent = root;
+      instance.animationGroups[0].start(true);
+    } else {
+      const shirt = ["be6747", "e6c584", "2e625b", "698ba3"][id % 4];
+      piece(root, shirt, [0, 1.12, 0], [0.48, 0.69, 0.34], "pole");
+      piece(root, "ba8056", [0, 1.59, 0], [0.31, 0.39, 0.31], "round");
+      piece(root, "3e3024", [0, 1.71, 0], [0.33, 0.2, 0.35], "round");
+      for (const s of [-1, 1]) {
+        piece(root, "374453", [0.12 * s, 0.43, 0], [0.18, 0.86, 0.21], "pole");
+        piece(root, "b78968", [0.26 * s, 1.12, 0], [0.12, 0.62, 0.12], "pole");
+      }
+    }
+    const blob = M.CreateGround(
+      "contact",
+      { width: animal ? 4.6 : 1.1, height: animal ? 1.65 : 0.92 },
+      scene,
+    );
+    blob.material = contact;
+    blob.parent = root;
+    blob.position.y = 0.018;
+    blob.isPickable = false;
+    shadow.addShadowCaster(root.getChildMeshes()[0]);
+    return { root, instance };
+  }
+  const actors = new Map<number, ReturnType<typeof actor>>();
+  let follow = 0;
+  function focus(id = 0) {
+    follow = id;
+    cam.radius = id ? 5.3 : 46;
+    cam.beta = id ? 1.3 : 0.67;
+    cam.alpha = id ? -1.6 : -1.35;
+    if (!id) cam.setTarget(new V(0, 0, -2));
+  }
+  let down: PointerEvent | undefined;
+  canvas.addEventListener(
+    "pointerdown",
+    (e) => (down = e.isPrimary ? e : undefined),
+  );
+  canvas.addEventListener("pointerup", (e) => {
+    if (
+      down &&
+      Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 7
+    ) {
+      const hit = scene.pick(
+        scene.pointerX,
+        scene.pointerY,
+        (m) => m.name === "plot",
+      );
+      if (hit.pickedMesh) select(hit.pickedMesh.metadata);
+    }
+    down = undefined;
+  });
+  let dusk = false;
+  function light() {
+    dusk = !dusk;
+    sun.direction = new V(0.64, dusk ? -0.35 : -1, 0.44);
+    sun.diffuse = dusk ? new C(1, 0.49, 0.19) : new C(1, 0.88, 0.68);
+    sky.intensity = dusk ? 0.45 : 0.74;
+    scene.fogColor = dusk ? new C(0.98, 0.61, 0.42) : new C(0.78, 0.86, 0.84);
+    scene.clearColor = Color4.FromColor3(scene.fogColor);
+  }
+  function draw() {
+    const w = world(),
+      seen = new Set<number>();
+    for (const a of [...w.animals, ...w.guests]) {
+      seen.add(a.id);
+      const animal = "species" in a;
+      if (!actors.has(a.id)) actors.set(a.id, actor(animal, a.id));
+      const { root, instance } = actors.get(a.id)!;
+      const to = a.path[0] ?? a.p,
+        dir = position(to).subtract(position(a.p));
+      root.position = V.Lerp(position(a.p), position(to), a.t);
+      if (animal) {
+        const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.31 : 0);
+        root.position.y -= waterAt(a.p) * (1 - a.t) + waterAt(to) * a.t;
+        instance!.animationGroups[0].speedRatio = a.path.length ? 0.7 : 0.075;
+        if (a.id === follow)
+          cam.target.copyFrom(root.position.add(new V(0, 0.38, 0)));
+      } else {
+        const k = w.land[a.p].queue.indexOf(a.id);
+        root.position.x +=
+          k >= 0 ? ((k % 3) - 1) * 0.64 : ((a.id % 5) - 2) * 0.32;
+        root.position.z += k >= 0 ? 0.42 - Math.floor(k / 3) * 0.75 : 0;
+        if (w.land[a.p].type === "觀景臺") root.position.y += 0.14;
+        const legs = root.getChildMeshes();
+        legs[3].rotation.x = -(legs[5].rotation.x = a.path.length
+          ? Math.sin(a.t * 9.42) * 0.36
+          : 0);
+      }
+      if (a.path.length) {
+        const yaw =
+          Math.atan2(-dir.z, dir.x) + (animal ? Math.PI : Math.PI / 2);
+        const delta = yaw - root.rotation.y;
+        root.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * 0.2;
+      }
+    }
+    for (const [id, a] of actors)
+      if (!seen.has(id)) {
+        a.instance?.dispose();
+        a.root.dispose();
+        actors.delete(id);
+      }
+    ripple.uOffset = w.time * 0.0009;
+    scene.render();
+  }
+  window.addEventListener("resize", () => engine.resize());
+  function quality(level: number) {
+    engine!.setHardwareScalingLevel([1.45, 1, 0.78][level]);
+    scene.shadowsEnabled = level > 0;
+    engine!.resize();
+  }
+  quality(innerWidth < 900 ? 0 : 1);
+  return {
+    quality,
+    draw,
+    engine,
+    scene,
+    rebuild,
+    focus,
+    light,
+    cam,
+    position,
+    reset() {
+      for (const a of actors.values()) {
+        a.instance?.dispose();
+        a.root.dispose();
+      }
+      actors.clear();
+      focus();
+      rebuild();
+    },
+  };
+}

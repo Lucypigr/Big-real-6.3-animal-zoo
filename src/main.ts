@@ -1,0 +1,327 @@
+import { nature } from "./sound.ts";
+const audio = nature();
+import { decode } from "./archive.ts";
+import {
+  demo,
+  fresh,
+  tick,
+  edit,
+  price,
+  type World,
+  type Tool,
+} from "./world.ts";
+import { view } from "./view.ts";
+const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+let w = demo(),
+  speed = 1,
+  paused = false,
+  tool: Tool | null = null,
+  tab = "",
+  focusIndex = -1;
+const note = (s: string) => ($("output").textContent = s);
+const section = $("section");
+function pick(p: number) {
+  const c = w.land[p];
+  if (tool) {
+    const error = edit(w, p, tool);
+    if (error) return note(error);
+    audio.build();
+    v.rebuild();
+    note(tool + " ✓ · 點選其他區塊可繼續");
+  } else
+    note(
+      c.type +
+        " · 高度 " +
+        c.h +
+        (c.type === "茶屋" || c.type === "食臺" ? " · 庫存 " + c.stock : "") +
+        " · 排隊 " +
+        c.queue.length,
+    );
+}
+let v: Awaited<ReturnType<typeof view>>;
+function bind(s: string, fn: () => void) {
+  $(s).onclick = fn;
+}
+const key = "biosphere.1.";
+function save(slot: string) {
+  try {
+    const id = key + slot,
+      old = localStorage.getItem(id);
+    if (old) {
+      try {
+        decode(old);
+        localStorage.setItem(id + ".bak", old);
+      } catch {
+        localStorage.setItem(id + ".invalid." + Date.now(), old);
+      }
+    }
+    localStorage.setItem(
+      id,
+      JSON.stringify({ date: new Date().toISOString(), world: w }),
+    );
+    if (slot !== "自動") note("已儲存 " + slot);
+    return true;
+  } catch {
+    note("存檔空間不足或瀏覽器限制");
+    return false;
+  }
+}
+function replace(next: World) {
+  w = next;
+  v.reset();
+  tool = null;
+  tab = "";
+  render();
+  focusIndex = -1;
+  note("霧溪谷 · " + (w.open ? "開園中" : "休園中"));
+}
+function read(slot: string) {
+  try {
+    const data = decode(localStorage.getItem(key + slot) ?? "null");
+    if (data?.world?.version !== 1 || data.world.land.length !== 225)
+      throw Error();
+    if (
+      confirm(
+        "載入 " +
+          new Date(data.date).toLocaleString() +
+          " 的進度？目前進度將先備份。",
+      )
+    ) {
+      if (save("切換前")) replace(data.world);
+    }
+  } catch {
+    note("找不到有效存檔，請試備份");
+  }
+}
+function render() {
+  section.replaceChildren();
+  section.hidden = !tab;
+  document
+    .querySelectorAll("footer button")
+    .forEach((b) => b.classList.toggle("on", b.textContent === tab));
+  const action = (name: string, fn: () => void, active = false) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = fn;
+    b.classList.toggle("on", active);
+    section.append(b);
+  };
+  const p = document.createElement("p");
+  section.append(p);
+  const choices: Record<string, Tool[]> = {
+    地景: ["升高", "降低", "池塘", "林木", "拆除"],
+    建造: ["步道", "圍欄", "觀景臺", "茶屋", "拆除"],
+    照護: ["灣鱷", "食臺", "補料", "治療"],
+  };
+  if (choices[tab]) {
+    p.textContent =
+      tab === "建造"
+        ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
+        : tab === "照護"
+          ? "圈好棲地，配置池塘和食臺。補料時點食臺或茶屋。"
+          : "選工具後點地面，再點頁籤結束。";
+    for (const t of choices[tab])
+      action(
+        t +
+          " $" +
+          (price[t as keyof typeof price] ??
+            (
+              { 灣鱷: 500, 治療: 75, 補料: 35 } as Partial<Record<Tool, number>>
+            )[t] ??
+            10),
+        () => {
+          tool = t;
+          section.hidden = true;
+          note("使用 " + t + " · 請點園地");
+        },
+        tool === t,
+      );
+  } else if (tab === "營運") {
+    p.id = "report";
+    action("環境音", () =>
+      note(audio.toggle() ? "環境音已開啟" : "環境音已關閉"),
+    );
+    action(w.open ? "暫停入園" : "開園", () => {
+      w.open = !w.open;
+      render();
+    });
+    action(w.staff ? "停止自動補給" : "聘請補給員", () => {
+      w.staff = !w.staff;
+      render();
+    });
+    for (const [index, label] of ["平衡", "高畫質", "極致"].entries())
+      action(label, () => {
+        v.quality(index);
+        note("畫質 · " + label);
+      });
+    action("動物清單", () => {
+      tab = "個體";
+      render();
+    });
+  } else if (tab === "個體") {
+    for (const a of w.animals)
+      action(a.species + " " + a.id, () => {
+        v.focus(a.id);
+        focusIndex = w.animals.indexOf(a);
+      });
+    p.id = "needs";
+  } else if (tab === "存檔") {
+    p.textContent = "每 60 秒自動存檔。手動存檔保留前一版。";
+    for (const s of ["甲", "乙"]) {
+      action("存入" + s, () => save(s));
+      action("載入" + s, () => read(s));
+      action(s + "備份", () => read(s + ".bak"));
+    }
+    action("匯出", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [JSON.stringify({ date: new Date().toISOString(), world: w })],
+          { type: "application/json" },
+        ),
+      );
+      a.download = "霧溪谷-" + w.time + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    });
+    action("匯入", () => {
+      const file = document.createElement("input");
+      file.type = "file";
+      file.accept = ".json";
+      file.onchange = async () => {
+        const data = file.files?.[0];
+        if (!data) return;
+        try {
+          if (data.size > 3000000) throw Error();
+          const next = decode(await data.text());
+          if (confirm("匯入園區並備份目前進度？") && save("切換前"))
+            replace(next.world);
+        } catch {
+          note("無法讀取，請確認存檔大小、格式與版本");
+        }
+      };
+      file.click();
+    });
+    action("讀自動檔", () => read("自動"));
+    action("切換前", () => read("切換前"));
+    for (const [name, fn] of [
+      ["空地新園", fresh],
+      ["示範園", demo],
+    ] as const)
+      action(name, () => {
+        if (confirm("目前進度將備份，開始" + name + "？")) {
+          if (save("切換前")) replace(fn());
+        }
+      });
+  }
+}
+async function start() {
+  v = await view(document.querySelector("canvas")!, () => w, pick);
+  bind("#home", () => {
+    v.focus();
+    focusIndex = -1;
+  });
+  bind("#track", () => {
+    if (!w.animals.length) return note("請先引進動物");
+    focusIndex = (focusIndex + 1) % w.animals.length;
+    v.focus(w.animals[focusIndex].id);
+    tab = "";
+    tool = null;
+    render();
+  });
+  bind("#dusk", () => v.light());
+  bind("#zoom", () => (v.cam.radius = Math.max(2, v.cam.radius * 0.72)));
+  bind("#out", () => (v.cam.radius = Math.min(76, v.cam.radius * 1.4)));
+  bind("#pause", () => {
+    paused = !paused;
+    $("#pause").textContent = paused ? "繼續" : "暫停";
+  });
+  bind("#speed", () => {
+    speed = speed === 4 ? 1 : speed * 2;
+    $("#speed").textContent = speed + "×";
+  });
+  document.querySelectorAll<HTMLButtonElement>("footer button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        tab = tab === b.textContent && !section.hidden ? "" : b.textContent!;
+        tool = null;
+        render();
+      }),
+  );
+  let last = performance.now(),
+    clock = 0;
+  const frames: number[] = [];
+  if (location.search.includes("lab"))
+    Object.assign(window, { lab: { v, world: () => w, frames } });
+  v.engine.runRenderLoop(() => {
+    const now = performance.now(),
+      dt = now - last;
+    last = now;
+    if (location.search.includes("lab") && frames.length < 60000)
+      frames.push(dt);
+    if (!paused) clock += Math.min(dt, 500) * speed;
+    while (clock >= 100) {
+      tick(w);
+      clock -= 100;
+    }
+    v.draw();
+  });
+  setInterval(() => {
+    $("#info").textContent =
+      "$" +
+      w.cash.toLocaleString() +
+      "　遊客 " +
+      w.guests.length +
+      "　動物 " +
+      w.animals.length;
+    if (tab === "營運")
+      $("#report").textContent =
+        (w.open ? "開園中" : "休園中") +
+        " · 觀賞 " +
+        w.views +
+        " 次 · 排隊 " +
+        w.land.reduce((s, c) => s + c.queue.length, 0) +
+        " 人\n門票 $" +
+        w.tickets +
+        "　茶飲 $" +
+        w.sales +
+        "\n總支出 $" +
+        w.spent +
+        "　淨額 $" +
+        (w.cash - 6000) +
+        "\n補給員每 10 秒 $20，補貨另計。";
+    const a = w.animals[focusIndex];
+    if (a && !tool) {
+      const line =
+        a.species +
+        " " +
+        a.id +
+        " · " +
+        a.action +
+        " · 飢餓 " +
+        Math.round(a.hunger) +
+        " · 口渴 " +
+        Math.round(a.thirst) +
+        " · 健康 " +
+        Math.round(a.health);
+      if (tab === "個體") $("#needs").textContent = line;
+      else if (!tab) note(line);
+    }
+  }, 250);
+  let previous = "";
+  try {
+    previous = localStorage.getItem(key + "自動") ?? "";
+  } catch {}
+  if (previous)
+    try {
+      replace(decode(previous).world);
+      note("已接續自動存檔");
+    } catch {
+      note("自動存檔異常，已保留原檔");
+    }
+  setInterval(() => save("自動"), 60000);
+}
+start().catch((e) => {
+  note("載入失敗 · " + e.message);
+  console.error(e);
+});
