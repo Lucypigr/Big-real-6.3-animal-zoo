@@ -411,3 +411,93 @@ test("水陸過渡在岸線內下沉，反向出水對稱且不超過游泳深�
   assert.equal(waterDepth(true, true, 0.1), 0.26);
   assert.equal(waterDepth(false, false, 0.6), 0);
 });
+
+import { hire, supply, links } from "../src/world.ts";
+function journey() {
+  const w = fresh();
+  edit(w, 52, "食臺");
+  hire(w, true);
+  w.land[52].stock = 0;
+  assert.equal(supply(w, 52), "");
+  tick(w);
+  return w;
+}
+const unpack = (w: unknown) =>
+  decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+test("抵達食臺並完成卸貨才扣款，途中讀檔只交貨一次", () => {
+  const w = journey(),
+    balance = w.cash;
+  assert.equal(w.keeper!.job, 52);
+  assert.ok(supply(w, 52));
+  const restored = unpack(w);
+  for (let i = 0; i < 60; i++) {
+    if (!w.keeper!.delivered) {
+      assert.equal(w.cash, balance);
+      assert.equal(w.land[52].stock, 0);
+      if (w.keeper!.work) assert.ok(links(w, 52).includes(w.keeper!.p));
+    }
+    tick(w);
+    tick(restored);
+  }
+  assert.equal(w.keeper!.delivered, 1);
+  assert.equal(w.land[52].stock, 10);
+  assert.equal(w.cash, balance - 35);
+  assert.deepEqual(w, restored);
+});
+test("補給員返程、玩家先補料與撤單不重複結帳", () => {
+  for (const op of ["撤單", "補料", "拆除"] as const) {
+    const w = journey(),
+      balance = w.cash;
+    if (op === "撤單") hire(w, false);
+    else assert.equal(edit(w, 52, op), "");
+    for (let i = 0; i < 90; i++) tick(w);
+    assert.equal(
+      w.cash,
+      balance - (op === "補料" ? 35 : op === "拆除" ? 10 : 0),
+    );
+    assert.equal(w.keeper?.delivered ?? 0, 0);
+    if (op === "撤單") assert.equal(w.keeper, null);
+  }
+});
+test("工作門隔離動物、遊客並保留唯一返程，派工優先於缺貨", () => {
+  const w = fresh();
+  for (let i = 0; i < N; i++) edit(w, i + N, "圍欄");
+  edit(w, 67, "食臺");
+  hire(w, true);
+  assert.match(supply(w, 67), /工作門/);
+  assert.equal(edit(w, 22, "工作門"), "");
+  for (const a of [true, false])
+    assert.equal(
+      route(w, 37, a, (d) => d === 22),
+      null,
+    );
+  edit(w, 6, "茶屋");
+  w.land[6].stock = 0;
+  assert.equal(supply(w, 67), "");
+  tick(w);
+  assert.equal(w.keeper!.job, 67);
+  for (let i = 0; i < 37; i++) tick(w);
+  assert.equal(edit(w, 22, "拆除"), "");
+  assert.match(edit(w, 22, "圍欄"), /返程/);
+  for (let i = 0; i < 145; i++) tick(w);
+  assert.equal(w.land[67].stock, 20);
+  assert.equal(w.land[6].stock, 10);
+});
+test("舊園保留圍欄和帳本，新存檔拒絕瞬移路線、越界任務與遠端卸貨", () => {
+  const { keeper, ...old } = demo();
+  old.land[64].type = "圍欄";
+  const { keeper: k, ...rest } = unpack(old);
+  assert.deepEqual(rest, old);
+  assert.equal(k?.p, gate);
+  for (const bad of [
+    { path: [86] },
+    { job: 225 },
+    { work: 8 },
+    { requested: 52 },
+    { id: 1 },
+  ]) {
+    const w = journey();
+    Object.assign(w.keeper!, bad);
+    assert.throws(() => unpack(w));
+  }
+});

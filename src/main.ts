@@ -5,6 +5,9 @@ import { nature } from "./sound.ts";
 const audio = nature();
 import { decode } from "./archive.ts";
 import {
+  hire,
+  supply,
+  keeperText,
   pondAccess,
   catalog,
   demo,
@@ -20,13 +23,19 @@ const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
 let w = demo(),
   speed = 1,
   paused = false,
-  tool: Tool | null = null,
+  tool: Tool | "派工" | null = null,
   tab = "",
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 function pick(p: number) {
   const c = w.land[p];
+  if (tool === "派工") {
+    const err = supply(w, p);
+    note(err || "補給已排程");
+    if (!err) tool = null;
+    return;
+  }
   if (tool) {
     const error = edit(w, p, tool);
     if (error) return note(error);
@@ -132,7 +141,7 @@ function render() {
   section.append(p);
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
-    建造: ["步道", "圍欄", "觀景臺", "茶屋", "拆除"],
+    建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "拆除"],
     照護: ["灣鱷", "異齒龍", "錦鯉", "食臺", "補料", "治療"],
   };
   if (choices[tab]) {
@@ -160,7 +169,11 @@ function render() {
         () => {
           tool = t;
           section.hidden = true;
-          note("使用 " + t + " · 請點園地");
+          note(
+            t === "工作門"
+              ? "點圍欄改建工作門，兩側留通道"
+              : "使用 " + t + " · 請點園地",
+          );
         },
         tool === t,
       );
@@ -176,9 +189,24 @@ function render() {
       render();
     });
     action(w.staff ? "停止自動補給" : "聘請補給員", () => {
-      w.staff = !w.staff;
+      hire(w, !w.staff);
       render();
     });
+    if (w.staff) {
+      action("指定補貨", () => {
+        tab = "";
+        tool = "派工";
+        section.hidden = true;
+        note("點食臺或茶屋，送達扣 $35");
+      });
+      action("跟拍補給員", () => {
+        tab = "";
+        tool = null;
+        v.focus(-1);
+        focusIndex = -2;
+        render();
+      });
+    }
     for (const [index, label] of ["平衡", "高畫質", "極致"].entries())
       action(label, () => {
         v.quality(index);
@@ -277,7 +305,8 @@ function updateReport() {
     w.spent +
     "　淨額 $" +
     (w.cash - 6000) +
-    "\n補給員每 10 秒 $20，補貨另計。";
+    "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
+    keeperText(w);
 }
 function updateGuide() {
   const steps = guide(w);
@@ -300,7 +329,7 @@ async function start() {
   });
   bind("#track", () => {
     if (!w.animals.length) return note("請先引進動物");
-    focusIndex = (focusIndex + 1) % w.animals.length;
+    focusIndex = Math.max(0, focusIndex + 1) % w.animals.length;
     v.focus(w.animals[focusIndex].id);
     tab = "";
     tool = null;
@@ -366,6 +395,13 @@ async function start() {
       w.animals.length;
     if (tab === "指引") updateGuide();
     if (tab === "營運") updateReport();
+    if (focusIndex === -2 && !tool && !tab) {
+      if (!w.keeper) {
+        focusIndex = -1;
+        v.focus();
+      }
+      note(keeperText(w));
+    }
     const a = w.animals[focusIndex];
     if (a && !tool) {
       const line =

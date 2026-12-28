@@ -1,0 +1,199 @@
+{
+  "beforeAvoidanceFix": [
+    {
+      "s": "灣鱷",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 48,
+      "peakHunger": 100,
+      "minHealth": 0,
+      "deliveries": {
+        "50": 43,
+        "96": 5
+      },
+      "cash": 4750,
+      "sales": 5160
+    },
+    {
+      "s": "異齒龍",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 92.80000000000109,
+      "minHealth": 96.70000000000019,
+      "deliveries": {
+        "50": 40,
+        "96": 5
+      },
+      "cash": 3072,
+      "sales": 4872
+    },
+    {
+      "s": "錦鯉",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 78.85000000000056,
+      "minHealth": 100,
+      "deliveries": {
+        "50": 39,
+        "80": 5,
+        "114": 5
+      },
+      "cash": 5883,
+      "sales": 4788
+    }
+  ],
+  "after": [
+    {
+      "s": "灣鱷",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 80.38000000000062,
+      "minHealth": 99.80000000000001,
+      "peakThirst": 90.04000000000079,
+      "deliveries": {
+        "50": 41,
+        "96": 6
+      },
+      "cash": 4090,
+      "sales": 5040
+    },
+    {
+      "s": "異齒龍",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 2,
+      "peakHunger": 98.28000000000246,
+      "minHealth": 90.60000000000053,
+      "peakThirst": 66.15999999999988,
+      "deliveries": {
+        "50": 40,
+        "96": 6
+      },
+      "cash": 3051,
+      "sales": 4836
+    },
+    {
+      "s": "錦鯉",
+      "seed": 497,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 78.85000000000056,
+      "minHealth": 100,
+      "peakThirst": 0,
+      "deliveries": {
+        "50": 39,
+        "80": 5,
+        "114": 5
+      },
+      "cash": 5883,
+      "sales": 4788
+    },
+    {
+      "s": "灣鱷",
+      "seed": 20261228,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 80.38000000000062,
+      "minHealth": 100,
+      "peakThirst": 85.60000000000062,
+      "deliveries": {
+        "50": 41,
+        "96": 5
+      },
+      "cash": 4014,
+      "sales": 5004
+    },
+    {
+      "s": "異齒龍",
+      "seed": 20261228,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 49,
+      "peakHunger": 86.220000000002,
+      "minHealth": 100,
+      "peakThirst": 66.15999999999988,
+      "deliveries": {
+        "50": 39,
+        "96": 5
+      },
+      "cash": 2873,
+      "sales": 4788
+    },
+    {
+      "s": "錦鯉",
+      "seed": 20261228,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 78.85000000000056,
+      "minHealth": 100,
+      "peakThirst": 0,
+      "deliveries": {
+        "50": 39,
+        "80": 5,
+        "114": 5
+      },
+      "cash": 5835,
+      "sales": 4740
+    },
+    {
+      "s": "灣鱷",
+      "seed": 4294967295,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 85.68000000000198,
+      "minHealth": 100,
+      "peakThirst": 85.60000000000062,
+      "deliveries": {
+        "50": 41,
+        "96": 5
+      },
+      "cash": 3592,
+      "sales": 4932
+    },
+    {
+      "s": "異齒龍",
+      "seed": 4294967295,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 34,
+      "peakHunger": 97.65000000000244,
+      "minHealth": 91.3000000000005,
+      "peakThirst": 66.23999999999948,
+      "deliveries": {
+        "50": 38,
+        "96": 6
+      },
+      "cash": 2357,
+      "sales": 4572
+    },
+    {
+      "s": "錦鯉",
+      "seed": 4294967295,
+      "ticks": 18000,
+      "overlap": 0,
+      "maxWait": 0,
+      "peakHunger": 78.85000000000056,
+      "minHealth": 100,
+      "peakThirst": 0,
+      "deliveries": {
+        "50": 38,
+        "80": 4,
+        "114": 6
+      },
+      "cash": 5810,
+      "sales": 4680
+    }
+  ]
+}

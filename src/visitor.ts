@@ -18,10 +18,10 @@ export function visitors(scene: Scene, dynamic: boolean) {
     const key = style + ":" + kind + (near ? "-near" : "-far");
     const existing = sources.get(key);
     if (existing) return existing;
-    const clothes = ["b75334", "c4a450", "39716c", "5a7d99"][style];
-    const pants = ["414952", "595646", "8d795e", "303c48"][style];
-    const skin = ["a5603c", "d99669", "804431", "e0a47e"][style];
-    const hair = ["342723", "5c3e27", "2f2422", "292327"][style];
+    const clothes = ["b75334", "c4a450", "39716c", "5a7d99", "46775d"][style];
+    const pants = ["414952", "595646", "8d795e", "303c48", "544e34"][style];
+    const skin = ["a5603c", "d99669", "804431", "e0a47e", "c5885e"][style];
+    const hair = ["342723", "5c3e27", "2f2422", "292327", "2f241c"][style];
     const trim = "e4dbc3",
       boot = "46362c";
     const pos: number[] = [],
@@ -138,6 +138,23 @@ export function visitors(scene: Scene, dynamic: boolean) {
           8,
         );
       }
+      if (style === 4) {
+        loft("efaf35", [
+          [1.09, 0.204, 0.15],
+          [1.14, 0.201, 0.152],
+        ]);
+        loft("d7b67c", [
+          [1.635, 0.246, 0.225],
+          [1.656, 0.221, 0.21],
+          [1.668, 0.132, 0.131],
+          [1.748, 0.112, 0.112],
+          [1.772, 0.03, 0.03],
+        ]);
+        loft("efa732", [
+          [1.1, 0.146, 0.037, -0.225],
+          [1.16, 0.153, 0.04, -0.225],
+        ]);
+      }
       if (style !== 1) {
         loft("665141", [
           [0.98, 0.102, 0.057, -0.14],
@@ -229,7 +246,9 @@ export function visitors(scene: Scene, dynamic: boolean) {
   }
   return function create(root: TransformNode, id: number, near: boolean) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
-      const item = source(id % 4, kind, near).createInstance("visitor-" + kind);
+      const item = source(id === -1 ? 4 : id % 4, kind, near).createInstance(
+        "visitor-" + kind,
+      );
       item.parent = parent;
       item.position.set(x, y, 0);
       item.isPickable = false;
@@ -243,22 +262,26 @@ export function visitors(scene: Scene, dynamic: boolean) {
       arm.rotation.z = side * 0.089;
       return { side, hip, knee, arm };
     });
-    root.scaling.setAll(0.918 + (id % 7) * 0.02);
+    root.scaling.setAll(id === -1 ? 1 : 0.918 + (id % 7) * 0.02);
     return function pose(
       distance: number,
       moving: boolean,
       observing: boolean,
+      unload = 0,
     ) {
       const t = (distance * Math.PI * 2) / 1.5;
       const walk = moving ? 1 : 0;
       body.position.y = walk * (0.026 * Math.cos(2 * t) - 0.026);
+      body.position.y -= 0.15 * unload;
       body.rotation.y = walk * 0.069 * Math.sin(t);
       for (const { side, hip, knee, arm } of sides) {
         const swing = side * Math.cos(t) * walk;
-        hip.rotation.x = -0.405 * swing - 0.076 * walk;
+        hip.rotation.x = -0.405 * swing - 0.076 * walk - 0.46 * unload;
         knee.rotation.x =
+          0.93 * unload +
           walk * (0.12 + 0.69 * Math.max(0, side * Math.sin(t)));
-        arm.rotation.x = 0.31 * swing - (observing ? 0.3 : 0.04);
+        arm.rotation.x =
+          -0.98 * unload + 0.31 * swing - (observing ? 0.3 : 0.04);
       }
     };
   };

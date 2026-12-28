@@ -32,7 +32,16 @@ import {
   Quaternion,
 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
-import { catalog, pondAccess, near, N, x, z, type World } from "./world.ts";
+import {
+  keeperSpeed,
+  catalog,
+  pondAccess,
+  near,
+  N,
+  x,
+  z,
+  type World,
+} from "./world.ts";
 const axis = center;
 const at = (p: number, h = 0) => new V(axis(x(p)), h, axis(z(p)));
 export async function view(
@@ -377,8 +386,10 @@ export async function view(
   const details = new TransformNode("buildings", scene);
   const position = (p: number) => at(p, world().land[p].h * step);
   const facilities = new Map<number, Mesh[]>();
+  const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   function rebuild() {
+    doors.clear();
     localTrees.clear();
     facilities.clear();
     cache?.invalidate();
@@ -528,8 +539,53 @@ export async function view(
         localTrees.set(p, t);
         t.position.setAll(0);
       }
-      if (type === "圍欄") {
-        const vertical = (i: number) => world().land[i]?.type === "圍欄";
+      if (type === "圍欄" || type === "工作門") {
+        const vertical = (i: number) =>
+          ["圍欄", "工作門"].includes(world().land[i]?.type);
+        const door = type === "工作門";
+        const alongX =
+          (x(p) > 0 && vertical(p - 1)) ||
+          (x(p) < N - 1 && vertical(p + 1)) ||
+          (!vertical(p - N) && !vertical(p + N));
+        if (door) {
+          const frame = new TransformNode("staff passage", scene);
+          facilities.set(p, []);
+          frame.metadata = p;
+          frame.parent = part;
+          frame.rotation.y = alongX ? 0 : Math.PI / 2;
+          for (const side of [-1, 1]) {
+            piece(frame, "75513a", [0.86 * side, 1.13, 0], [0.16, 2.26, 0.18]);
+            piece(frame, "d9ad61", [0.86 * side, 1.55, 0], [0.18, 0.16, 0.2]);
+          }
+          piece(frame, "366252", [0, 2.27, 0], [2.09, 0.19, 0.34]);
+          const panel = new TransformNode("sliding gate", scene);
+          const movingRails: Mesh[] = [];
+          doors.set(p, panel);
+          for (let j = 0; j <= 9; j++) {
+            const rail = j < 3;
+            const mesh = piece(
+              panel,
+              j === 2 ? "d9ad61" : "366252",
+              rail ? [0, 0.16 + j * 0.68, 0] : [(j - 6) * 0.234, 0.84, 0],
+              rail ? [1.58, 0.087, 0.062] : [0.047, 1.36, 0.047],
+            );
+            movingRails.push(mesh);
+          }
+          const slide = Mesh.MergeMeshes(
+            movingRails,
+            true,
+            true,
+            undefined,
+            false,
+            true,
+          )!;
+          slide.name = "gate rails";
+          panel.parent = frame;
+          slide.parent = panel;
+          slide.isPickable = false;
+          if (cache) slide.renderingGroupId = 1;
+          facilities.get(p)!.push(slide);
+        }
         for (const [dx, dz] of [
           [0, 1],
           [0, -1],
@@ -538,18 +594,19 @@ export async function view(
         ]) {
           if (!vertical(p + dx + N * dz) || x(p) + dx < 0 || x(p) + dx >= N)
             continue;
+          const span = door ? 0.66 : 1.56;
           for (let i = 0; i < 6; i++)
             box(
               "554538",
-              dx * 0.75,
+              dx * (door ? 1.17 : 0.75),
               0.22 + i * 0.23,
-              dz * 0.75,
-              dx ? 1.56 : 0.045,
+              dz * (door ? 1.17 : 0.75),
+              dx ? span : 0.045,
               0.045,
-              dz ? 1.56 : 0.045,
+              dz ? span : 0.045,
             );
         }
-        box("795238", 0, 0.78, 0, 0.21, 1.56, 0.21);
+        if (!door) box("795238", 0, 0.78, 0, 0.21, 1.56, 0.21);
       }
       if (type === "食臺") {
         for (const side of [-1, 1]) {
@@ -931,7 +988,17 @@ export async function view(
     const w = world(),
       seen = new Set<number>();
     for (const [p, serve] of portions) serve(w.land[p].stock);
-    for (const a of [...w.animals, ...w.guests]) {
+    for (const [p, panel] of doors) {
+      const k = w.keeper;
+      const t = k?.path.length ? Math.min(1, k.t + fraction * keeperSpeed) : 0;
+      const proximity = k?.p === p ? 1 - t : k?.path[0] === p ? t : 0;
+      panel.position.x = 1.63 * Math.min(1, proximity * 1.6);
+    }
+    for (const a of [
+      ...w.animals,
+      ...w.guests,
+      ...(w.keeper ? [w.keeper] : []),
+    ]) {
       seen.add(a.id);
       const animal = "species" in a;
       const previous = actors.get(a.id);
@@ -940,7 +1007,13 @@ export async function view(
       let progress = a.path.length
         ? Math.min(
             1,
-            a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
+            a.t +
+              fraction *
+                (animal
+                  ? catalog[a.species].speed / 10
+                  : "job" in a
+                    ? keeperSpeed
+                    : 0.065),
           )
         : 0;
       // The logical destination is the food cell. At the edge of that
@@ -1126,6 +1199,17 @@ export async function view(
               new V(0, aquatic ? 0 : a.species === "異齒龍" ? 0.79 : 0.38, 0),
             ),
           );
+      } else if ("job" in a) {
+        const unload = Math.sin((Math.PI * a.work) / 10);
+        if (a.job !== null && a.work) {
+          const face = position(a.job).subtract(position(a.p));
+          root.rotation.y = Math.atan2(face.x, face.z);
+          face.y = 0;
+          root.position.addInPlace(face.normalize().scale(1.48 * unload));
+        }
+        visual.pose!(progress * 3, !!a.path.length, false, unload);
+        if (a.id === follow)
+          cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
       } else {
         const k = w.land[a.p].queue.indexOf(a.id);
         root.position.x +=
@@ -1178,6 +1262,12 @@ export async function view(
         Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
       );
     };
+    if (w.keeper) {
+      const worker = actors.get(-1)!.root;
+      worker.setEnabled(
+        follow === -1 || !obstructs(worker.position, 0.78, 1.9),
+      );
+    }
     for (const [p, parts] of facilities) {
       const visible = !obstructs(position(p), 2.5, 3.8);
       for (const m of parts)

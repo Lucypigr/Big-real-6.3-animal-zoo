@@ -1,4 +1,16 @@
-import { fresh, gate, price, catalog, N, near, type World } from "./world.ts";
+import {
+  hire,
+  route,
+  links,
+  serviceWay,
+  fresh,
+  gate,
+  price,
+  catalog,
+  N,
+  near,
+  type World,
+} from "./world.ts";
 const int = (n: number) => Number.isSafeInteger(n) && n >= 0;
 const cell = (n: number) => int(n) && n < N * N;
 function requireValue(ok: boolean) {
@@ -14,6 +26,10 @@ export function decode(raw: string): { world: World; date: string } {
   requireValue(
     w.version === 1 && w.land.length === N * N && w.land[gate].type === "入口",
   );
+  if (!Object.hasOwn(w, "keeper")) {
+    w.keeper = null;
+    if (w.staff === true) hire(w, true);
+  }
   for (const key of Object.keys(fresh()) as (keyof World)[])
     requireValue(typeof w[key] === typeof fresh()[key]);
   requireValue(
@@ -97,5 +113,41 @@ export function decode(raw: string): { world: World; date: string } {
       queued.add(id);
     }
   });
+  const k = w.keeper;
+  if (k !== null) {
+    const station = (p: number | null) =>
+      p === null || (cell(p) && ["食臺", "茶屋"].includes(w.land[p].type));
+    requireValue(
+      k.id === -1 &&
+        cell(k.p) &&
+        serviceWay(w.land[k.p].type) &&
+        Number.isFinite(k.t) &&
+        k.t >= 0 &&
+        k.t < 1 &&
+        Array.isArray(k.path) &&
+        k.path.length < N * N &&
+        (!k.t || k.path.length > 0) &&
+        k.path.every(
+          (d, i) =>
+            cell(d) &&
+            serviceWay(w.land[d].type) &&
+            links(w, i ? k.path[i - 1] : k.p).includes(d),
+        ) &&
+        station(k.job) &&
+        station(k.requested) &&
+        (k.job === null || k.job !== k.requested) &&
+        (w.staff || (k.job === null && k.requested === null)) &&
+        int(k.delivered) &&
+        int(k.work) &&
+        k.work < 10 &&
+        (!k.work ||
+          (k.job !== null &&
+            links(w, k.p).includes(k.job) &&
+            !k.path.length)) &&
+        typeof k.status === "string" &&
+        k.status.length <= 64 &&
+        !!route(w, k.p, true, (d) => d === gate, serviceWay),
+    );
+  } else requireValue(!w.staff);
   return data;
 }

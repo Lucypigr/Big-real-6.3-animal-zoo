@@ -38,3 +38,6 @@ node tools/lint.mjs | cmp - docs/assets.json
 ## 0.1.5 · 2026-12-29
 - 本專案原創動作控制與接地，src/motion.ts、src/plant.ts。沿用 0.1.2 開始使用的九個 GLB，未更動資產與授權。遠景播放既有烘焙動畫，接近時才啟用額外的踝關節修正。未使用外部動作捕捉資料。
 - docs/stride-015.mp4 為本專案原創畫面的固定時間取樣對照。tools/stride-film.sh 使用本機 FFmpeg 和 Noto Serif CJK Bold 字型製作標題，影片無音軌。Noto CJK 授權 SIL OFL 1.1，https://github.com/notofonts/noto-cjk ，影片與遊戲均未散布字型檔。
+
+## 0.1.6 · 2026-12-29
+- 原創補給員工作帽、服裝、背包飾帶和卸貨動作沿用本專案 src/visitor.ts 的人體分段模型。工作門框、滑軌門扇和開合動作由 src/view.ts 建立。現階段為營運操作驗證用，人物動作仍需近景細修。未引入外部資產或新增費用。

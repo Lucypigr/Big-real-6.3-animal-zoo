@@ -77,6 +77,14 @@ const result = await page.evaluate(() => {
   };
 });
 console.log(JSON.stringify(result));
+if (process.env.RETAIN) {
+  const session = await page.context().newCDPSession(page);
+  const before = await session.send("Runtime.getHeapUsage");
+  await session.send("HeapProfiler.collectGarbage");
+  const after = await session.send("Runtime.getHeapUsage");
+  const fs = await import("node:fs");
+  fs.writeFileSync(process.env.RETAIN, JSON.stringify({ before, after }));
+}
 await browser.close();
 assert.deepEqual(errors, []);
 assert.ok(result.n > 0 && result.n < 60000);

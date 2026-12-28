@@ -13,7 +13,7 @@ export function guide(w: World) {
     [tea, "在連通入口的路旁蓋茶屋。"],
     [
       w.animals.length > 0 &&
-        w.land.some((l) => l.type === "圍欄") &&
+        w.land.some((l) => l.type === "圍欄" || l.type === "工作門") &&
         w.animals.every(
           (a) =>
             !route(

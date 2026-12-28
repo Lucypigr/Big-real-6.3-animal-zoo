@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.5
+# Goal 1 · 霧溪谷 0.1.6
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -55,3 +55,8 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 ```
 - 接地證據限手動準備的平地轉角。後續檢查斜坡和階差、趾尖、動物回頭時的碰撞、近景材質及手機效能。未達商業級，正式物種 0/8。
 - 程式 7866c34，完整數據在 docs/benchmark-0.1.5.json。15 分鐘末 JS heap 由第 14 分鐘約 45.7 MB 升到 66.5 MB，結算 73.0 MB。下輪用同種子量 GC 前後保留量、場景物件數與資源釋放，勿直接判為洩漏。Notion 尚未定位專案頁，增量見 docs/DEVLOG.md。
+
+## 0.1.6 · 後勤、存檔與動物通行 · 2026-12-29
+- 前版 d70783d。src/world.ts 管理單一員工、草地／入口／步道／工作門通行、在途保留、10 tick 卸貨與撤單。動物避讓會重查空路。入口在營運 → 指定補貨 → 點設施，再選營運 → 跟拍補給員。自建園請將一格圍欄改成工作門並留出兩側通道。舊園不改圖。
+- npm test、node tools/deliveries.mjs、npm run build。啟動 Vite preview 後以 URL=http://localhost:4173 執行 node tools/keeper.mjs 和 node tools/retained.mjs。FILM=1 可錄製觸控補貨，需 Playwright ffmpeg。RETAIN=/tmp/post.json DURATION=900000 node tools/measure.mjs 在最後一幀資料結算後另測 GC。不要拿不同模擬版本執行要求世界完全相同的 late.mjs。
+- 0.1.6 已改善食臺互讓，仍須測工作區與多站壓力、長距離預判、身體穿越與卸貨對位。工作門只供員工通行。未做真實倉儲、班表、多員工、工種技能。保留手動補料與原費率。階段未驗收，維持 3 種試作、正式 0/8，繼續近景模型、步態與手機效能。
