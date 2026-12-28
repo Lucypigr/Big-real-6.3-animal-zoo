@@ -39,3 +39,4 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 ## 2026-12-29 第六輪
 - 0.1.4 前一基準 518cb80。src/terrain.ts 以高度差產生露出面，選格 metadata 每兩個三角形一筆。園外草皮不得延伸至最低池底。src/valley.ts 共用法線並切成八個方向。src/provisions.ts 用可見索引數對應庫存，消耗只由 world.ts 決定。
 - URL 指向 HTTP 建置，node tools/deep.mjs 驗證觸控深池與選格，node tools/rations.mjs 驗庫存畫面，node tools/pass-cost.mjs 隔離繪製成本。跟拍仍慢，若進一步改善應先比較樹冠的透明區域繪製成本及近景材質，再驗收完整轉向、腳掌與地表接觸。動物、人物、設施契約維持原樣。
+- 程式 754da1f，QA 見 docs/benchmark-0.1.4.json。固定全園末分鐘下降，tools/late.mjs 單獨重播未復現。下輪宜在長測同步取幀時間、主機負載和資源生命週期。尚未定位專案 Notion，增量可貼用 docs/DEVLOG.md 的 0.1.4 小節。

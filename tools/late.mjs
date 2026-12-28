@@ -1,0 +1,57 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { demo, tick } from "../src/world.ts";
+const w = demo();
+while (w.time < 8400) tick(w);
+const end = structuredClone(w);
+while (end.time < 9000) tick(end);
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  for (const tag of ["OLD", "NEW", "NEW", "OLD"]) {
+    const page = await b.newPage({
+      viewport: { width: 800, height: 500 },
+      hasTouch: true,
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(process.env[tag] + "/?lab&gl2");
+    await page.waitForFunction(() => window.lab?.frames.length > 5);
+    await page.tap("#pause");
+    await page.evaluate((w) => {
+      Object.assign(lab.world(), w);
+      lab.v.reset();
+    }, w);
+    await page.waitForTimeout(2500);
+    await page.tap("#pause");
+    await page.evaluate(() => (lab.frames.length = 0));
+    await page.waitForFunction(() => lab.world().time >= 9000, null, {
+      timeout: 110000,
+    });
+    const stats = await page.evaluate(() => {
+      const f = lab.frames.slice().sort((a, b) => a - b),
+        w = lab.world();
+      return {
+        n: f.length,
+        fps: (f.length * 1000) / f.reduce((a, b) => a + b, 0),
+        p95: f[Math.floor(f.length * 0.95)],
+        tick: w.time,
+        sales: w.sales,
+        views: w.views,
+        cash: w.cash,
+        cache: lab.v.cache.stats,
+      };
+    });
+    console.log(JSON.stringify({ tag, ...stats }));
+    assert.deepEqual(errors, []);
+    assert.ok(stats.tick < 9010);
+    const ref = structuredClone(end);
+    while (ref.time < stats.tick) tick(ref);
+    for (const k of ["sales", "views", "cash"]) assert.equal(stats[k], ref[k]);
+    await page.close();
+  }
+} finally {
+  await b.close();
+}
