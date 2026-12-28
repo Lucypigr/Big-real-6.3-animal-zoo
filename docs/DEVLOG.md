@@ -20,3 +20,5 @@
 由 [goal1](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/tree/goal1) f86eb0e 接續。新增「營運 → 建園指引」，修正雙指手勢、營運報表按鈕位移、低幀補時、食臺庫存顯示及跟拍穿入茶屋。新增山谷地形、原創遊客、茶屋和地表細節。兩種試作動物改為 17 骨，逐格烘焙陸行，近景有原創法線與粗糙度。平地腳踝量測、限制和影像見 QUALITY。
 
 npm test 11 項通過，無跳過。型別、靜態建置及 GLB 結構檢查通過。Chromium WebGL2 844×390 觸控模擬自空地完成封閉圍欄、補料、補給員、引進灣鱷、開園及重載。tick 168，2 次觀賞、茶飲 12、餘額 4020。重載後完整狀態一致。私人預覽與 ZIP 10 檔相符。未合併 main、未公開部署。未取得 iPhone、WebGPU 或商業級美術驗收，正式物種 0/8。未識別可寫入的專案 Notion 頁，本段可作該頁增量。
+
+[0.1.1 程式 61b29a6](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/61b29a6d68bd8bd51f7bba7f5b9d5f3f36557cc1) 已回讀遠端。800×500 平衡 SwiftShader，15 分鐘全園平均 42.43 FPS、P95 44.2 ms，30 秒跟拍 5.18 FPS、P95 345.6 ms。兩項 P95 未達理想值。主要缺口為跟拍效能、不同骨架與移動域、近景動作接觸和真機驗證。詳見 QUALITY.md 及 docs/benchmark-0.1.1.json。

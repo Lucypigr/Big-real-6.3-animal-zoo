@@ -22,3 +22,5 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - node tools/bench.mjs 只測模擬，node tools/load.mjs 測合成負載，TRACK=1 DURATION=30000 node tools/measure.mjs 測移動近觀，DURATION=900000 node tools/measure.mjs 測固定全園，每分鐘記一次。無法進行實體 GPU 或 iPhone 測試。
 - 建置 docs/field-0.1.1.zip，era.js SHA256 d65f6cc5d9b53b7aeaf4a4140e993c047bb88185d0a4240e65a49b2b73f6596f。只更新私人預覽，無公開部署。尚缺專案專屬 Notion 日誌，增量保留 docs/DEVLOG.md。
 - 下一輪優先以動物近距離為準調整嘴部接觸、四足轉向、游動與水線，改善移動鏡頭重繪，另建不同解剖骨架的切片。以同機位重拍、真實裝置與人工審查驗收。功能缺口與前次測試保留於 QUALITY。
+
+[0.1.1 遊戲與建置 61b29a6](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/61b29a6d68bd8bd51f7bba7f5b9d5f3f36557cc1) 已推送並核對 goal1。後續為證據文件。最終 15 分鐘 SwiftShader 固定全園 42.43 FPS、P95 44.2 ms，跟拍 5.18 FPS、345.6 ms。詳見 docs/benchmark-0.1.1.json。兩項 P95 均未達理想值。不得將此版當作完整 Goal 1。
