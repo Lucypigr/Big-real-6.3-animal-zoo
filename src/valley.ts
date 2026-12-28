@@ -1,6 +1,7 @@
 import {
   Color3,
   Mesh,
+  SubMesh,
   Scene,
   StandardMaterial,
   VertexData,
@@ -13,7 +14,7 @@ import {
 // are periodic across the seam. This visual seed never advances world.seed.
 export function valley(scene: Scene) {
   const positions: number[] = [],
-    indices: number[] = [],
+    sectors = Array.from({ length: 8 }, () => [] as number[]),
     colors: number[] = [],
     normals: number[] = [];
   const sides = 256;
@@ -48,16 +49,32 @@ export function valley(scene: Scene) {
         if (j > 0) {
           const u = base + (j - 1) * sides + k,
             v = base + (j - 1) * sides + ((k + 1) % sides);
-          indices.push(u, u + sides, v, v, u + sides, v + sides);
+          sectors[Math.floor((k * sectors.length) / sides)].push(
+            u,
+            u + sides,
+            v,
+            v,
+            u + sides,
+            v + sides,
+          );
         }
       }
     }
   }
+  const indices = sectors.flat();
   const hills = new Mesh("mist ridges", scene);
   const shape = new VertexData();
   VertexData.ComputeNormals(positions, indices, normals);
   Object.assign(shape, { positions, indices, normals, colors });
   shape.applyToMesh(hills);
+  // Keep shared normals across sector seams. Each angular wedge now
+  // has independent bounds, culling the ridges behind the camera.
+  hills.releaseSubMeshes();
+  let first = 0;
+  for (const sector of sectors) {
+    SubMesh.CreateFromIndices(0, first, sector.length, hills);
+    first += sector.length;
+  }
   const rock = new StandardMaterial("slate", scene);
   rock.backFaceCulling = false;
   rock.specularColor = Color3.Black();

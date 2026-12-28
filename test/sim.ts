@@ -315,3 +315,51 @@ test("單岸補給不因排隊挨餓，兩個角落各自連跑三組種子", ()
     }
   }
 });
+
+import { forestFloor, pitch, rim, step, terrain } from "../src/terrain.ts";
+test("外圍地表不跨進池底，平地只保留頂面與外緣", () => {
+  const { land } = fresh(),
+    g = terrain(land);
+  const faces = Object.values(g).flatMap((m) => m.cells);
+  assert.equal(faces.length, N * N + 4 * N);
+  assert.equal(new Set(faces).size, N * N);
+  const floor = forestFloor();
+  let area = 0;
+  for (let j = 0; j < floor.positions.length; j += 12) {
+    const [a, , c, , , , b, , d] = floor.positions.slice(j);
+    const edge = (N * pitch) / 2;
+    assert.ok(b <= -edge || a >= edge || d <= -edge || c >= edge);
+    area += (b - a) * (d - c);
+  }
+  assert.equal(area, 200 ** 2 - (pitch * N) ** 2);
+});
+test("最高岸壁直達最低池底，外緣低池封口，每對三角形映回同一格", () => {
+  const { land } = fresh();
+  land[0].type = "池塘";
+  land[0].h = -3;
+  land[1].h = 3;
+  const g = terrain(land),
+    bottom = -3 * step - 1.32;
+  assert.ok(bottom < rim);
+  assert.deepEqual(g.bed.cells, [0, 0, 0]);
+  assert.equal(Math.max(...g.bed.positions.filter((_, i) => i % 3 === 1)), rim);
+  for (const m of Object.values(g)) {
+    assert.equal(m.cells.length * 6, m.indices.length);
+    for (let i = 0; i < m.cells.length; i++) {
+      const p = m.positions.slice(12 * i, 12 * i + 12);
+      const n = m.normals.slice(12 * i, 12 * i + 3);
+      const u = p.slice(3, 6).map((v, k) => v - p[k]),
+        v = p.slice(9, 12).map((v, k) => v - p[k]);
+      const cross = [
+        v[1] * u[2] - v[2] * u[1],
+        v[2] * u[0] - v[0] * u[2],
+        v[0] * u[1] - v[1] * u[0],
+      ];
+      assert.ok(cross.reduce((sum, val, j) => sum + val * n[j], 0) > 0);
+      if (m.cells[i] === 1 && n[0] === -1) {
+        assert.equal(p[1], 3 * step);
+        assert.ok(Math.abs(p[10] - bottom) < 1e-8);
+      }
+    }
+  }
+});

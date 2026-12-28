@@ -30,3 +30,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 - 本專案原創紅白錦鯉，tools/koi.py 產生 0.79 m 魚體、鰓蓋、鬚、鰭條與 11 骨蒙皮。tools/hide.py 程序生成色斑、鱗片與法線貼圖，src/pond.ts 生成水底礫石。無外部模型或相片。為觀察用試作，幼體比例及生物學審查待做。
 - 原創灣鱷與異齒龍的頭顎已分離，18 骨。三物種均產生近、中、遠三份 GLB，public/{river,sail,koi} 加空字尾、-mid、-far。遠景保留骨架，模型依鏡頭距離載入。共用時間軸包含部分物種不會播放的片段。
 - 使用 Blender 4.3.2、Python、NumPy 2.3.5、SciPy 1.17、Pillow 13.0 執行 sh tools/export.sh。執行 blender -b -t 1 --python-exit-code 1 -P tools/articulation.py 回讀，tools/stance.py 驗四足站姿。建置只散布生成資產。素材統計見 docs/assets.json，關節量測見 docs/rigs.json。
+
+## 0.1.4 · 2026-12-29
+- 原創木製食臺沿用 src/finishes.ts 雪松紋理。src/provisions.ts 以截面曲線、頂點色和索引建造小魚、顆粒，作為食臺庫存的視覺提示。單一盤面共用一份幾何資料，依現有庫存顯示 0–20 份。食物圖形不計入正式展示物種。
+- src/terrain.ts 重建可編輯地表和外圍接縫。沿用原有草地、礫石和鋪面材質。src/valley.ts 共用原始山脊頂點和法線，按角度分區裁切。未導入新第三方資產或計費工具。

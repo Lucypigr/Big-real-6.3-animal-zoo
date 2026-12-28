@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.3
+# Goal 1 · 霧溪谷 0.1.4
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -35,3 +35,7 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - node tools/single-bank.mjs 用正常觸控從錦鯉池拆掉一座食臺，切至四倍速，檢查三尾健康、飢餓、庫存與交易。詳見 QUALITY.md。
 - 目前優先改善近景繪製與跟拍遮擋，檢查動態轉向、魚鰭和四足接地，真機測試後才能評估正式通過。保留原本的健康、補給、速度與支出數值。
 - 0.1.3 程式 c95901c，QA 結果與限制見 QUALITY 末段及 docs/benchmark-0.1.3.json。全園與跟拍分別 52.69、9.33 FPS。先以 tools/profile.mjs 分離近景蒙皮、陰影與水面成本。尚無專案 Notion 頁面對應，增量見 docs/DEVLOG.md。
+
+## 2026-12-29 第六輪
+- 0.1.4 前一基準 518cb80。src/terrain.ts 以高度差產生露出面，選格 metadata 每兩個三角形一筆。園外草皮不得延伸至最低池底。src/valley.ts 共用法線並切成八個方向。src/provisions.ts 用可見索引數對應庫存，消耗只由 world.ts 決定。
+- URL 指向 HTTP 建置，node tools/deep.mjs 驗證觸控深池與選格，node tools/rations.mjs 驗庫存畫面，node tools/pass-cost.mjs 隔離繪製成本。跟拍仍慢，若進一步改善應先比較樹冠的透明區域繪製成本及近景材質，再驗收完整轉向、腳掌與地表接觸。動物、人物、設施契約維持原樣。

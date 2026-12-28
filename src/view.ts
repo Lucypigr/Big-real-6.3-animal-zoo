@@ -1,3 +1,5 @@
+import { provisions } from "./provisions.ts";
+import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { gravel } from "./pond.ts";
 import { level, type Level } from "./detail.ts";
 import { finishes } from "./finishes.ts";
@@ -28,8 +30,8 @@ import {
   Quaternion,
 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
-import { catalog, near, N, x, z, type World } from "./world.ts";
-const axis = (i: number) => (i - 7) * 3;
+import { catalog, pondAccess, near, N, x, z, type World } from "./world.ts";
+const axis = center;
 const at = (p: number, h = 0) => new V(axis(x(p)), h, axis(z(p)));
 export async function view(
   canvas: HTMLCanvasElement,
@@ -130,8 +132,11 @@ export async function view(
   let seed = 974;
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const tiles: Mesh[] = [];
-  const portions = new Map<number, Mesh>();
+
+  const portions = new Map<number, ReturnType<typeof provisions>>();
+  const rationMaterial = mat("fffcf8");
+  rationMaterial.backFaceCulling = false;
+  rationMaterial.twoSidedLighting = true;
   function piece(
     root: TransformNode,
     c: string,
@@ -307,12 +312,19 @@ export async function view(
     );
     t.rotation.y = a;
   }
-  const field = M.CreateGround(
-    "forest floor",
-    { width: 200, height: 200 },
-    scene,
+  const field = new Mesh("forest floor", scene);
+  Object.assign(new VertexData(), forestFloor()).applyToMesh(field);
+  // Draw the nearby opaque land before the overlapping distant layers.
+  const order = new Map([
+    ["forest floor", 1],
+    ["mist ridges", 2],
+    ["valley sky", 3],
+  ]);
+  scene.setRenderingOrder(
+    0,
+    (a, b) =>
+      (order.get(a.getMesh().name) ?? 0) - (order.get(b.getMesh().name) ?? 0),
   );
-  field.position.y = -1.9;
   const earth = mat("819052");
   const floorTexture = turf.diffuseTexture.clone() as Texture;
   floorTexture.uScale = floorTexture.vScale = 12;
@@ -361,7 +373,7 @@ export async function view(
     grass.isPickable = false;
   }
   const details = new TransformNode("buildings", scene);
-  const position = (p: number) => at(p, world().land[p].h * 0.52);
+  const position = (p: number) => at(p, world().land[p].h * step);
   const facilities = new Map<number, Mesh[]>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   function rebuild() {
@@ -370,37 +382,21 @@ export async function view(
     cache?.invalidate();
     seed = 321;
     for (const child of details.getChildren()) child.dispose();
-    tiles.length = 0;
+
     portions.clear();
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
+    const fishBanks = new Set<number>();
+    for (const a of world().animals)
+      if (catalog[a.species].domain === "水生")
+        for (const tile of pondAccess(world(), a.p).cells)
+          for (const n of near(tile))
+            if (world().land[n].h === world().land[tile].h) fishBanks.add(n);
     world().land.forEach(({ type, h, stock }, p) => {
       // Tile-local seed prevents rebuilding a pond from moving distant trees.
       seed = (Math.imul(7919, p) + 321) >>> 0;
       const base = position(p);
-      const tile = M.CreateBox(
-        "plot",
-        { width: 3, depth: 3, height: 2.1 },
-        scene,
-      );
-      tile.position = base.add(new V(0, -1.05, 0));
-      if (type === "池塘") tile.position.y -= 1.32;
-      tile.parent = details;
-      tiles.push(tile);
-      tile.metadata = p;
-      tile.receiveShadows = true;
-      tile.material = ["步道", "茶屋", "入口", "觀景臺"].includes(type)
-        ? mat("857463")
-        : type === "池塘"
-          ? bed
-          : turf;
-      const xyz = tile.getVerticesData("position")!;
-      const uv: number[] = [];
-      for (let i = 0; i < xyz.length; i += 3) {
-        uv.push((xyz[i] + base.x) / 15, (xyz[i + 2] + base.z) / 15);
-      }
-      tile.setVerticesData("uv", uv);
       const part = new TransformNode("unit", scene);
       part.parent = details;
       part.position = base;
@@ -554,12 +550,22 @@ export async function view(
         box("795238", 0, 0.78, 0, 0.21, 1.56, 0.21);
       }
       if (type === "食臺") {
-        box("5e4b38", 0, 0.04, 0, 1.5, 0.08, 1);
-        const meat = box("903e28", 0, 0.09, 0, 1.24, 0.025, 0.7);
-        meat.name = "ration";
-        meat.setEnabled(stock > 0);
-        if (cache) meat.renderingGroupId = 1;
-        portions.set(p, meat);
+        for (const side of [-1, 1]) {
+          box("68482d", side * 0.51, 0.019, 0, 0.13, 0.038, 0.94);
+          box("875b3d", 0, 0.085, side * 0.449, 1.44, 0.084, 0.058);
+          box("875b3d", side * 0.691, 0.085, 0, 0.058, 0.084, 0.84);
+        }
+        for (let j = -2; j <= 2; j++)
+          box("966944", 0, 0.061, 0.168 * j, 1.34, 0.046, 0.164);
+        const serve = provisions(
+          scene,
+          part,
+          rationMaterial,
+          fishBanks.has(p),
+          !!cache,
+        );
+        serve(stock);
+        portions.set(p, serve);
       }
       if (type === "茶屋" || type === "入口" || type === "觀景臺") {
         facilities.set(p, []);
@@ -653,20 +659,17 @@ export async function view(
       shore.isPickable = false;
       shore.receiveShadows = true;
     }
-    // Keep twelve faces per cell so picking still identifies the original plot.
-    const surfaces = new Map<string, Mesh[]>();
-    for (const m of tiles) {
-      const k = m.material!.name;
-      if (!surfaces.has(k)) surfaces.set(k, []);
-      surfaces.get(k)!.push(m);
-    }
-    for (const ms of surfaces.values()) {
-      const ids = ms.map((m) => m.metadata);
-      const merged = Mesh.MergeMeshes(ms, true, true)!;
-      merged.name = "plot";
-      merged.metadata = ids;
-      merged.parent = details;
-      merged.receiveShadows = true;
+    const ground = terrain(world().land);
+    const materials = { turf, bed, path: mat("857463") };
+    for (const key of ["turf", "bed", "path"] as const) {
+      const data = ground[key];
+      if (!data.cells.length) continue;
+      const plot = new Mesh("plot", scene);
+      Object.assign(new VertexData(), data).applyToMesh(plot);
+      plot.metadata = data.cells;
+      plot.material = materials[key];
+      plot.parent = details;
+      plot.receiveShadows = true;
     }
     const groups = new Map<string, Mesh[]>();
     for (const m of details.getChildMeshes() as Mesh[])
@@ -859,7 +862,7 @@ export async function view(
       return select(cells[Math.floor(hit.faceId / faces)]);
     }
     if (hit.pickedMesh)
-      select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 12)]);
+      select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 2)]);
   }
   bindTouch(canvas, cam, pickPlot, () => !!follow);
   let down: PointerEvent | undefined;
@@ -917,7 +920,7 @@ export async function view(
   function draw(rate: number, fraction: number) {
     const w = world(),
       seen = new Set<number>();
-    for (const [p, mesh] of portions) mesh.setEnabled(w.land[p].stock > 0);
+    for (const [p, serve] of portions) serve(w.land[p].stock);
     for (const a of [...w.animals, ...w.guests]) {
       seen.add(a.id);
       const animal = "species" in a;
