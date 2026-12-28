@@ -60,3 +60,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - 前版 d70783d。src/world.ts 管理單一員工、草地／入口／步道／工作門通行、在途保留、10 tick 卸貨與撤單。動物避讓會重查空路。入口在營運 → 指定補貨 → 點設施，再選營運 → 跟拍補給員。自建園請將一格圍欄改成工作門並留出兩側通道。舊園不改圖。
 - npm test、node tools/deliveries.mjs、npm run build。啟動 Vite preview 後以 URL=http://localhost:4173 執行 node tools/keeper.mjs 和 node tools/retained.mjs。FILM=1 可錄製觸控補貨，需 Playwright ffmpeg。RETAIN=/tmp/post.json DURATION=900000 node tools/measure.mjs 在最後一幀資料結算後另測 GC。不要拿不同模擬版本執行要求世界完全相同的 late.mjs。
 - 0.1.6 已改善食臺互讓，仍須測工作區與多站壓力、長距離預判、身體穿越與卸貨對位。工作門只供員工通行。未做真實倉儲、班表、多員工、工種技能。保留手動補料與原費率。階段未驗收，維持 3 種試作、正式 0/8，繼續近景模型、步態與手機效能。
+- 程式 ae35d8063e74d3ec2b126811dda536db5433adda，docs/field-0.1.6.zip。實際 QA 結果與重測原因見 QUALITY.md。docs/memory-016.json 為 GC 取樣，docs/benchmark-0.1.6.json 為軟體渲染數據。下一步聚焦跟拍近景 7.93 FPS，分離相機跟隨每幀失效的地景快取、遮擋、人物及骨架成本。未拿到實機證據前維持候選。
