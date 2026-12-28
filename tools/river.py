@@ -142,39 +142,87 @@ if sail:
    x=-.96+t*1.65
    z,r,h=section(x)
    crest=.98*sin(t*pi)**.61*(.94+.12*t)
-   for i in range(13):
-    v=i/12
+   spans=10 if far else 13 if mid else 22
+   for i in range(spans+1):
+    v=i/spans
     rib=cos(2*pi*t*17)
     px=x+(t-.46)*v*.24
     py=side*((.024+.02*(1-v))*(1+.23*rib))
     pz=z+h*.75+v*(crest+h*.25)+v*.013*rib
-    c=(.38,.084,.022) if v>.43+.12*sin(t*14) else (.19,.097,.034)
-    if v>.87:c=(.042,.026,.017)
-    if .65<v<.79 and sin(t*41)>.18:c=(.52,.29,.086)
-    point((px,py,pz),shade(c,(1+.24*rib)*random.uniform(.88,1.13)),weight(x))
+    # Speculative camouflage with a continuous darker margin. Bands
+    # follow the ribs, broken by narrow pale streaks along the crest.
+    wavy=v+.046*sin(21*t+3*v)+.024*cos(57*t-5*v)+.012*sin(113*t+7*v)
+    umber=(.092,.039,.018)
+    c=mix(pigment(x,.85),(.31,.079,.024),smooth((wavy-.12)/.5))
+    stripe=sin(49*t+2.8*v+.58*sin(31*t+8*v))
+    c=mix(c,umber,.79*smooth((stripe+.56)*1.7)*smooth(v*4))
+    c=mix(c,(.67,.323,.079),.84*smooth(1-abs(wavy-.695-.084*stripe)/.135))
+    c=mix(c,(.042,.022,.012),smooth((wavy-.77)/.145))
+    c=mix(c,(.185,.112,.048),.74*smooth((v-.935)/.065))
+    point((px,py,pz),shade(c,(.95+.19*rib)*random.uniform(.78,1.16)),weight(x))
   for j in range(count-1):
-   for i in range(12):
-    a=start+j*13+i
-    f=(a,a+1,a+14,a+13)
+   for i in range(spans):
+    a=start+j*(spans+1)+i
+    f=(a,a+1,a+spans+2,a+spans+1)
     F.append(f if side>0 else tuple(reversed(f)))
+ # Join the free margin so the crest is visible edge-on.
+ stride=spans+1
+ back=start-stride*count
+ for j in range(count-1):
+  a=back+j*stride+spans
+  d=start+j*stride+spans
+  F.append((a,a+stride,d+stride,d))
 head={'head':1}
+def orbit(s):
+ # Recessed almond opening, scaled orbital rim, iris and pupil together
+ # in the same draw. Ring depth is relative to the side of the skull.
+ cx,cy,cz=(1.069,.199,.602) if sail else (1.003,.205,.48)
+ n=8 if far else 16 if mid else 32
+ start=len(V)
+ for i in range(n):
+  a=2*pi*i/n
+  up=sin(a)
+  lateral=cos(a)
+  lid=up*(1-.28*abs(lateral))
+  lift=.003*lateral
+  shadow=.63-.23*up
+  amber=(.58,.248,.045) if sail else (.68,.405,.075)
+  fleck=.88+.16*cos(13*a)+.09*sin(7*a)
+  iris=shade(amber,fleck*shadow)
+  small=.010 if sail else .004
+  irisHeight=.011 if sail else .015
+  # pupil out to overlapping eyelids
+  for radius,height,depth,color in [
+    (0,0,.009,dark),
+    (small,irisHeight,.008,(.004,.003,.002)),
+    (small+.002,irisHeight+.001,.007,shade(iris,1.4)),
+    (.020,.017,.005,iris),
+    (.023,.018,.004,dark),
+    (.036,.020,.001,(.015,.009,.005)),
+    (.039,.023,.006,shade(olive,.56)),
+    (.045,.028,.007,shade(olive,1.18-.30*up)),
+    (.052,.034,-.003,shade(olive,.73)),
+    (.068,.048,-.025,shade(olive,.95)),
+    (.087,.055,-.061,shade(olive,.76))]:
+   point((cx+radius*lateral,s*(cy+depth),cz+height*lid+lift*radius/.04),color,head)
+ for i in range(n):
+  for j in range(10):
+   a=start+i*11+j
+   d=start+((i+1)%n)*11+j
+   f=(a,d,d+1,a+1) if j else (start,d+1,a+1)
+   F.append(f if s>0 else tuple(reversed(f)))
+ if not far:oval((cx+.008,s*(cy+.008),cz+.007),(.003,.002,.0025),(.93,.90,.71),head,8)
 for s in [-1,1]:
  if sail:
   oval((1.046,s*.139,.619),(.11,.047,.067),olive,head,22)
-  oval((1.065,s*.167,.599),(.051,.031,.038),dark,head,22)
-  oval((1.067,s*.194,.6),(.026,.006,.022),(.45,.226,.051),head,16)
-  oval((1.069,s*.20,.6),(.015,.004,.016),dark,head)
-  oval((1.079,s*.204,.611),(.004,.003,.004),(.94,.89,.71),head)
+  orbit(s)
   oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
    tooth(x,s,i%2==0,.048 if i in (21,23) else .019)
   continue
  oval((.96,s*.124,.461),(.145,.073,.083),olive,head,24)
- oval((.995,s*.168,.478),(.055,.039,.039),dark,head,24)
- oval((1.007,s*.198,.48),(.03,.011,.028),(.69,.39,.062),head,20)
- oval((1.009,s*.208,.48),(.006,.005,.024),dark,head)
- oval((1.017,s*.211,.492),(.005,.004,.005),(.96,.92,.77),head)
+ orbit(s)
  oval((1.53,s*.055,.412),(.041,.034,.021),olive,head)
  oval((1.541,s*.059,.427),(.021,.016,.009),dark,head)
  for j in range(0 if far else 39):
@@ -188,16 +236,58 @@ for s in [-1,1]:
   hip=Vector((x,.159*s,.38 if sail else .31));elbow=Vector((x+(-.14 if front else .16),s*.44,.212))
   ankle=Vector((x+(.018 if front else -.07),.51*s,.052))
   legs[name]=(hip,elbow,ankle)
-  for a,d,r,part in [(hip,elbow,.106,name),(elbow,ankle,.077,name+'L')]:
-   start=len(V);v=(d-a).normalized();u=v.cross(Vector((0,0,1))).normalized()
-   steps,segments=(5,7) if far else (7,10) if mid else (15,16)
-   for j in range(steps):
-    t=j/(steps-1)
-    for i in range(segments):
-     q=i*2*pi/segments
-     point(a.lerp(d,t)+(u*cos(q)+v.cross(u)*sin(q))*r*(.77+.24*sin(t*pi)-.21*t),shade(olive,random.uniform(.52,1.22)),{part:1})
-   join(start,segments,steps)
-   oval(d,(r*.72,)*3,olive,{part:1})
+  # One swept limb. Round the joint along a quadratic fillet and rotate
+  # its cross-section with the tangent instead of hiding two open ends.
+  start=len(V)
+  steps,segments=(10,7) if far else (16,10) if mid else (28,18)
+  upper=elbow-hip
+  lower=ankle-elbow
+  bend=upper.cross(lower).normalized()
+  # Start inside the shoulder/haunch. The sweep is wider across muscle
+  # than along the flexion plane, where the inside skin must fold.
+  origin=hip-upper*.18
+  entry=elbow-upper*.44
+  exit=elbow+lower*.76
+  for j in range(steps+1):
+   t=j/steps
+   u=min(1,max(0,(t-.37)/.48))
+   if t<.37:
+    center=origin.lerp(entry,t/.37)
+    axis=upper.normalized()
+   elif t>.85:
+    center=exit.lerp(ankle,(t-.85)/.15)
+    axis=lower.normalized()
+   else:
+    left=entry.lerp(elbow,u)
+    right=elbow.lerp(exit,u)
+    center=left.lerp(right,u)
+    axis=(right-left).normalized()
+   radial=axis.cross(bend)
+   distal=smooth((t-.42)/.39)
+   root=1-smooth(t/.32)
+   foot=smooth((t-.84)/.16)*.68
+   weights={'body':root,name:(1-root)*(1-distal),name+'L':distal-foot,name+'Foot':foot}
+   weights={k:v for k,v in weights.items() if v>0}
+   muscle=m.exp(-((t-.29)/.23)**2)
+   calf=m.exp(-((t-.78)/.12)**2)
+   radius=.069+.042*muscle+.012*calf-.031*smooth((t-.74)/.26)
+   if not front:radius+=.019*muscle
+   if sail:radius*=1+.085*muscle
+   for i in range(segments):
+    q=i*2*pi/segments
+    ridge=1+.066*muscle*cos(3*q-.7*s)+.043*calf*cos(2*q)
+    # On the concave side, shorten the radius around the elbow.
+    fold=1-.38*max(0,-sin(q))*sin(pi*u)**2
+    offset=bend*(cos(q)*ridge)+radial*(sin(q)*fold)
+    color=mix(olive,(.37,.245,.113) if sail else (.30,.277,.138),.36*smooth(-offset.z))
+    stripe=sin(28*t+2*cos(q)+s*.6)
+    tint=(.88+.18*offset.z-.22*smooth((stripe-.18)*1.7))*random.uniform(.83,1.15)
+    if sail:tint*=.67+.18*t
+    point(center+radius*offset,shade(color,tint),weights)
+  join(start,segments,steps+1)
+  # End the ankle sweep within the pad. The cap shares its rim and
+  # stays closed even when a lifted wrist rolls away from the camera.
+  F.append(tuple(range(len(V)-segments,len(V))))
   paw={name+'Foot':1}
   oval(ankle+Vector((.035,0,-.015)),(.089,.102,.034),olive,paw,14)
   digits=5 if front or sail else 4
@@ -327,7 +417,18 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
     else:
      step=-stride*cos((t-.5)*2*pi)
      lift=(.11 if sail else .085)*sin((t-.5)*2*pi)**2
-   if mode=='swim':step,lift=-.18+.047*sin(at),.155+.033*cos(at)
+   if mode=="swim" and sail:step,lift=-.18+.047*sin(at),.155+.033*cos(at)
+   if mode=='swim' and not sail:
+    # The tail drives propulsion. Fold the limbs back in the local
+    # frame rather than holding a ground-space ankle target during sway.
+    side=-1 if '-' in n else 1
+    fore=n.startswith('fore')
+    roll=Quaternion((1,0,0),side*(.33+.045*cos(at)))
+    tuck=(.47 if fore else 1.25)+.095*sin(at)
+    key(n,yaw(side*tuck)@roll,f)
+    key(n+'L',yaw(side*(.73 if fore else .16))@pitch(-.15+.08*cos(at)),f)
+    key(n+'Foot',yaw(side*(.81+.13*sin(at-.5)))@pitch(.19),f)
+    continue
    limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
 b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True)

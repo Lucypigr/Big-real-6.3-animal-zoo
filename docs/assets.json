@@ -1,9 +1,9 @@
 [
   {
     "file": "river.glb",
-    "sha256": "5bf32d6491191df9aa28f25274129ada4799c34985c6779842dd09b001fddd60",
-    "size": 3241016,
-    "triangles": 44362,
+    "sha256": "2fe94e4efb678d1b4adaed05340a6fa98af73e85f141e97ead868ce3c4e438f4",
+    "size": 3192504,
+    "triangles": 43786,
     "bones": [
       "body",
       "head",
@@ -30,9 +30,9 @@
   },
   {
     "file": "river-mid.glb",
-    "sha256": "d9a84eabf3a085bce194e4c3b0c840aafedc22c0a7786cd06ead80fb33a52684",
-    "size": 1628388,
-    "triangles": 15218,
+    "sha256": "a5f457f0b01a1915ce08ff96762ffb12d4af115152e24b716ef64cdbf2fc02e7",
+    "size": 1602848,
+    "triangles": 15026,
     "bones": [
       "body",
       "head",
@@ -59,9 +59,9 @@
   },
   {
     "file": "river-far.glb",
-    "sha256": "df2ed8e123665a4638b14cd8103ae9a3458172f8d970f22cb7e984ccf27a97a6",
-    "size": 299460,
-    "triangles": 5230,
+    "sha256": "d9b4750a61c1744ae779dd7e892f975bee6c77f81bf5d76be3ba0cd3046230cb",
+    "size": 291916,
+    "triangles": 5186,
     "bones": [
       "body",
       "head",
@@ -88,9 +88,9 @@
   },
   {
     "file": "sail.glb",
-    "sha256": "e2565bbd0ea578a15d7f1fe7d0af5d45c7692c9d241ef59109e1a5829d70e043",
-    "size": 2515992,
-    "triangles": 41404,
+    "sha256": "c4990869b08600ce13a2dc3d15edf9aa8abe2d78a96754847cedacf6f847462f",
+    "size": 2701008,
+    "triangles": 46768,
     "bones": [
       "body",
       "head",
@@ -117,9 +117,9 @@
   },
   {
     "file": "sail-mid.glb",
-    "sha256": "cee7dad38df23395aed378e027e678b5657dd773aa2c9dcea3ed69a1b8d3a6c5",
-    "size": 1179572,
-    "triangles": 12600,
+    "sha256": "23a3ba74bf727d30976cfbc5b6b3eec2c6daad8549e262da631beebc64130b5f",
+    "size": 1167972,
+    "triangles": 12726,
     "bones": [
       "body",
       "head",
@@ -146,9 +146,9 @@
   },
   {
     "file": "sail-far.glb",
-    "sha256": "41dfe270f6d03620ebba914efe74ae0465961fc4ef07c5b090b2a4fba6e539f7",
-    "size": 309684,
-    "triangles": 5728,
+    "sha256": "586d870af2f05fdfcfca19eb8e19a409c700f02c2d5ada04c4682cf09021a816",
+    "size": 293076,
+    "triangles": 5480,
     "bones": [
       "body",
       "head",

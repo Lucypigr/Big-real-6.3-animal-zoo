@@ -1,0 +1,137 @@
+[
+  {
+    "file": "river.glb",
+    "clip": "walk",
+    "mixed": [
+      289,
+      289,
+      289,
+      287
+    ],
+    "edgeCount": 2883,
+    "frames": 49,
+    "minRatio": 0.6116,
+    "maxRatio": 1.4732,
+    "minFrame": 26
+  },
+  {
+    "file": "river.glb",
+    "clip": "swim",
+    "mixed": [
+      289,
+      289,
+      289,
+      287
+    ],
+    "edgeCount": 2883,
+    "frames": 49,
+    "minRatio": 0.1026,
+    "maxRatio": 2.6863,
+    "minFrame": 98
+  },
+  {
+    "file": "river-mid.glb",
+    "clip": "walk",
+    "mixed": [
+      105,
+      110,
+      105,
+      109
+    ],
+    "edgeCount": 993,
+    "frames": 49,
+    "minRatio": 0.6173,
+    "maxRatio": 1.4742,
+    "minFrame": 26
+  },
+  {
+    "file": "river-mid.glb",
+    "clip": "swim",
+    "mixed": [
+      105,
+      110,
+      105,
+      109
+    ],
+    "edgeCount": 993,
+    "frames": 49,
+    "minRatio": 0.1577,
+    "maxRatio": 2.7029,
+    "minFrame": 97
+  },
+  {
+    "file": "river-far.glb",
+    "clip": "walk",
+    "mixed": [
+      28,
+      28,
+      28,
+      28
+    ],
+    "edgeCount": 392,
+    "frames": 49,
+    "minRatio": 0.6902,
+    "maxRatio": 1.4329,
+    "minFrame": 2
+  },
+  {
+    "file": "river-far.glb",
+    "clip": "swim",
+    "mixed": [
+      28,
+      28,
+      28,
+      28
+    ],
+    "edgeCount": 392,
+    "frames": 49,
+    "minRatio": 0.3201,
+    "maxRatio": 2.7254,
+    "minFrame": 53
+  },
+  {
+    "file": "sail.glb",
+    "clip": "walk",
+    "mixed": [
+      283,
+      282,
+      285,
+      282
+    ],
+    "edgeCount": 2864,
+    "frames": 49,
+    "minRatio": 0.5217,
+    "maxRatio": 1.4545,
+    "minFrame": 25
+  },
+  {
+    "file": "sail-mid.glb",
+    "clip": "walk",
+    "mixed": [
+      103,
+      105,
+      101,
+      104
+    ],
+    "edgeCount": 978,
+    "frames": 49,
+    "minRatio": 0.5491,
+    "maxRatio": 1.45,
+    "minFrame": 25
+  },
+  {
+    "file": "sail-far.glb",
+    "clip": "walk",
+    "mixed": [
+      28,
+      28,
+      28,
+      28
+    ],
+    "edgeCount": 392,
+    "frames": 49,
+    "minRatio": 0.6094,
+    "maxRatio": 1.431,
+    "minFrame": 1
+  }
+]

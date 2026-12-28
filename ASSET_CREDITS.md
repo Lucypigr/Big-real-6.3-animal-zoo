@@ -64,3 +64,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 沿用同一批九個 GLB，休息姿勢和同伴轉頭使用本專案骨架即時計算。docs/encounter-0111.jpg 由 tools/memory.mjs 觸控測試截取。未引入第三方模型、動作或音訊。
 - docs/rest-0111.mp4 由 tools/rest.mjs 取得示範園自然觸發動作前後的 WebGL2 畫面，tools/rest-film.sh 使用 FFmpeg 以 10 fps 編碼，無音軌。未使用外部動物影片。
 - docs/wildlife-0111.mp4 為 09a3613 自有三種動物 300 幀離線近景，FFmpeg H.264 無聲。三段 WebM 與園區截圖由同版 Chromium 測試重新取得。
+
+## 0.1.12 · 2026-12-29
+- tools/river.py 原創曲面，重建 public/river、sail 的近中遠六個 GLB。肩髖延至足踝使用一段連續曲面與多骨骼權重。保留肩髖和軀幹相交的接法、獨立足掌和既有趾爪。新眼框以同一材質的頂點色表現眼瞼與虹膜，亮點是固定造型。灣鱷游動依局部座標收肢。異齒龍帆緣及斑紋屬美術推測，無法由化石證實顏色。
+- 沿用原創皮膚法線和粗糙度、Blender 4.3.2 與現有工具。未取得新第三方素材，未啟用 Draco。每份模型仍為一個繪製 primitive。tools/strain.py 讀回關節蒙皮，tools/limbs.mjs 以遊戲引擎取樣，tools/limbs-film.sh 使用 FFmpeg 編碼無聲影像。

@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.11
+# Goal 1 · 霧溪谷 0.1.12
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -91,3 +91,6 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 動物清單查體力和最近互動。src/encounters.ts 每 tick 移動後配對，臨時 contact 與累計 memory 都由 src/archive.ts 驗證。舊版休息已回滿體力時維持原值。tools/memory.mjs 要設定 OUT 為檔案前綴，tools/rest.mjs 的 OUT 是影格資料夾，兩者用 URL 指向建置。仍缺長期關係與近距離身體避讓，不能視為完整動物社會系統。原創三種試製保留，未量產。
 接地修正已涵蓋站立回應，tools/rest.mjs 有對應檢查。保留草地休息與互動的最低點回歸。
 - 0.1.11 最終程式 09a361333240acb06db41d2d0f3b925b62a782ea，ZIP、私人預覽核對一致。30 個瀏覽器工作及獨立動作測試正常結束，詳見 QUALITY 最後一節。未公開部署。優先改善三種試製動物近距離解剖、皮膚、體型與年齡比例、雙方互動同框及跟拍幀時間，待驗收再擴大物種。iPhone 和 WebGPU 尚待硬體。
+
+## 0.1.12 · 2026-12-29
+基準 2b8076b。從「存檔」選示範園或二疊紀園，再點「追蹤」縮放。六份四足模型已改成跨越肘膝的混合權重，灣鱷游泳改局部收肢。Blender 4.3.2 依 ASSET_CREDITS 重建後，另跑 OUT=/tmp/strain.json blender -b -t 2 --python-exit-code 1 -P tools/strain.py。檢查 docs/strain-0112.json，勿回到水中固定腳掌的舊做法。URL 指向建置，OUT 指向新資料夾，node tools/limbs.mjs 取樣，sh tools/limbs-film.sh 資料夾 輸出.mp4。正式驗收 0/8。肩髖接合、眼球光澤、足掌和不同年齡解剖比例仍須細作。不可將成體等比縮小計入幼體。
