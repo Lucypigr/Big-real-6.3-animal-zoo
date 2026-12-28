@@ -1,0 +1,41 @@
+{
+  "before": {
+    "steps": 3,
+    "turnTick": 36,
+    "arriveTick": 72,
+    "mealTick": 73,
+    "peakDegrees": 33.56198232542495,
+    "nearGroundPairs": 218,
+    "maxAnkleMm": 435.3928644855806,
+    "meanAnkleMm": 11.230631117293788,
+    "minAnkleMm": 51.92218720912933,
+    "linkVariationMm": 0.0006273793589639531,
+    "pausedDriftMm": 0
+  },
+  "after": {
+    "steps": 3,
+    "turnTick": 36,
+    "arriveTick": 72,
+    "mealTick": 73,
+    "peakDegrees": 3.5789148378022237,
+    "nearGroundPairs": 204,
+    "maxAnkleMm": 1.0031505995202283,
+    "meanAnkleMm": 0.04032067314811297,
+    "minAnkleMm": 51.92437395453453,
+    "linkVariationMm": 0.0006266118999231907,
+    "pausedDriftMm": 0
+  },
+  "sail": {
+    "steps": 2,
+    "turnTick": 28,
+    "arriveTick": 56,
+    "mealTick": 57,
+    "peakDegrees": 5.368494882491285,
+    "nearGroundPairs": 99,
+    "maxAnkleMm": 0.5938040144494148,
+    "meanAnkleMm": 0.05137698546502413,
+    "minAnkleMm": 51.88075453042984,
+    "linkVariationMm": 0.0005672545850265998,
+    "pausedDriftMm": 0
+  }
+}

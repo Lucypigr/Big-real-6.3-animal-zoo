@@ -63,3 +63,4 @@ node tools/lint.mjs | cmp - docs/assets.json
 ## 0.1.11 · 2026-12-29
 沿用同一批九個 GLB，休息姿勢和同伴轉頭使用本專案骨架即時計算。docs/encounter-0111.jpg 由 tools/memory.mjs 觸控測試截取。未引入第三方模型、動作或音訊。
 - docs/rest-0111.mp4 由 tools/rest.mjs 取得示範園自然觸發動作前後的 WebGL2 畫面，tools/rest-film.sh 使用 FFmpeg 以 10 fps 編碼，無音軌。未使用外部動物影片。
+- docs/wildlife-0111.mp4 為 09a3613 自有三種動物 300 幀離線近景，FFmpeg H.264 無聲。三段 WebM 與園區截圖由同版 Chromium 測試重新取得。

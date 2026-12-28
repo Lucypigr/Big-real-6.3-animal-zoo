@@ -90,3 +90,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 ## 0.1.11 · 2026-12-29
 動物清單查體力和最近互動。src/encounters.ts 每 tick 移動後配對，臨時 contact 與累計 memory 都由 src/archive.ts 驗證。舊版休息已回滿體力時維持原值。tools/memory.mjs 要設定 OUT 為檔案前綴，tools/rest.mjs 的 OUT 是影格資料夾，兩者用 URL 指向建置。仍缺長期關係與近距離身體避讓，不能視為完整動物社會系統。原創三種試製保留，未量產。
 接地修正已涵蓋站立回應，tools/rest.mjs 有對應檢查。保留草地休息與互動的最低點回歸。
+- 0.1.11 最終程式 09a361333240acb06db41d2d0f3b925b62a782ea，ZIP、私人預覽核對一致。30 個瀏覽器工作及獨立動作測試正常結束，詳見 QUALITY 最後一節。未公開部署。優先改善三種試製動物近距離解剖、皮膚、體型與年齡比例、雙方互動同框及跟拍幀時間，待驗收再擴大物種。iPhone 和 WebGPU 尚待硬體。
