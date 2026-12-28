@@ -138,10 +138,20 @@ for s in [-1,1]:
      q=i*pi/8
      point(a.lerp(d,t)+(u*cos(q)+v.cross(u)*sin(q))*r*(.77+.24*sin(t*pi)-.21*t),shade(olive,random.uniform(.52,1.22)),{part:1})
    join(start,16,15)
-   oval(d,(r*.65,)*3,olive,{part:1})
-  for i in range(-2,3):
-   for j in range(3 if far else 6):
-    oval(ankle+Vector(((.062 if far else .029)*j,i*s*(.016+.005*j),-.023)),(.031,.017-j*.001,.019),olive if j<5 else dark,{name+'L':1},6)
+   oval(d,(r*.72,)*3,olive,{part:1})
+  paw={name+'Foot':1}
+  oval(ankle+Vector((.035,0,-.015)),(.089,.102,.034),olive,paw,14)
+  digits=5 if front or sail else 4
+  for i in range(digits):
+   # splayed phalanges and tapered claws, separately planted ankle
+   offset=i-(digits-1)/2
+   length=.159-.017*abs(offset)
+   start=len(V);width=5 if far else 9
+   for j,(t,radius,z) in enumerate([(0,.019,.025),(.35,.021,.027),(.6,.014,.021),(.75,.013,.025),(.84,.011,.022),(1,.001,.006)]):
+    for k in range(width):
+     q=2*pi*k/width
+     point((ankle.x+.036+length*t,ankle.y+s*offset*(.03+t*.035)+radius*cos(q),z+radius*sin(q)),shade(olive,.65+.28*sin(q)) if j<4 else dark,paw)
+   join(start,width,6)
 mesh=b.data.meshes.new('Dermis');mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new('River',mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
@@ -150,6 +160,29 @@ mat=b.data.materials.new('Scales');mat.use_nodes=True
 nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=.58
 vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Color';nt.links.new(vc.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
 for p in mesh.polygons:p.use_smooth=True
+if not far:
+ # Dominant projection per facet preserves physical texel density on the
+ # belly, toes, and dorsal fan without pinching at the taper of the tail.
+ uv=mesh.uv_layers.new(name="Hide")
+ for poly in mesh.polygons:
+  face=max(range(3),key=lambda axis:abs(poly.normal[axis]))
+  axes=((1,2),(0,2),(0,1))[face]
+  for loop in poly.loop_indices:
+   coord=V[mesh.loops[loop].vertex_index]
+   uv.data[loop].uv=(coord[axes[0]]*1.92,coord[axes[1]]*2.32)
+ def texture(suffix):
+  img=b.data.images.load(os.path.abspath('generated/'+('sail' if sail else 'river')+'-'+suffix+'.png'))
+  img.colorspace_settings.name='Non-Color'
+  node=nt.nodes.new('ShaderNodeTexImage');node.image=img
+  return node.outputs['Color']
+ normal=nt.nodes.new('ShaderNodeNormalMap')
+ nt.links.new(texture('normal'),normal.inputs['Color'])
+ nt.links.new(normal.outputs[0],sh.inputs['Normal'])
+ split=nt.nodes.new('ShaderNodeSeparateColor')
+ nt.links.new(texture('orm'),split.inputs[0])
+ nt.links.new(split.outputs[1],sh.inputs['Roughness'])
+ nt.links.new(split.outputs[2],sh.inputs['Metallic'])
+
 arm=b.data.armatures.new('RiverRig');rig=b.data.objects.new('Spine',arm);b.context.collection.objects.link(rig)
 b.context.view_layer.objects.active=rig;b.ops.object.mode_set(mode='EDIT')
 def add(name,a,d,parent=None):
@@ -161,7 +194,7 @@ add('head',(.68,0,.35),(1.62,0,.35),'body')
 for i,(x,y) in enumerate(zip([-.55,-1.11,-1.7],[-1.11,-1.7,-2.35])):
  add('tail'+str(i+1),(x,0,.23),(y,0,.2),'body' if i==0 else 'tail'+str(i))
 for name,(a,d,e) in legs.items():
- add(name,a,d,'body');add(name+'L',d,e,name)
+ add(name,a,d,'body');add(name+'L',d,e,name);add(name+'Foot',e,e+Vector((.17,0,0)),name+'L')
 b.ops.object.mode_set(mode='OBJECT')
 for i,w in enumerate(W):
  for name,k in w.items():obj.vertex_groups[name].add([i],k,'REPLACE')
@@ -176,10 +209,14 @@ def key(n,q,f):
  p.keyframe_insert(data_path='rotation_quaternion',frame=f)
 def yaw(angle):return Quaternion((0,0,1),angle)
 def pitch(angle):return Quaternion((0,1,0),angle)
-def limb(name,step,lift,frame):
+def limb(name,step,lift,frame,bodyRotation):
  # Two-link IK. Project knee pole into the plane orthogonal to the reach.
  hip,knee,foot=legs[name]
- target=foot+Vector((step,0,lift))
+ # Solve the target in the swaying pelvis frame, keeping the plant
+ # in world space instead of rotating the ankle around the spine.
+ pivot=Vector((-.55,0,.26))
+ stable=bodyRotation.inverted()
+ target=pivot+stable@(foot+Vector((step,0,lift))-pivot)
  a,bone2=(knee-hip).length,(foot-knee).length
  line=target-hip;reach=min(a+bone2-.001,max(abs(a-bone2)+.001,line.length))
  line.normalize()
@@ -189,8 +226,10 @@ def limb(name,step,lift,frame):
  first=(knee-hip).rotation_difference(bend)
  second=(foot-knee).rotation_difference(line*reach-bend)
  key(name,first,frame);key(name+'L',first.inverted()@second,frame)
+ # Maintain a level sole even while the knee is flexed.
+ key(name+'Foot',second.inverted()@stable@pitch(-lift*1.21),frame)
 for index,mode in enumerate(['walk','swim','rest','feed','drink']):
- for j in range(0,49,2):
+ for j in range(0,49,1 if mode=="walk" else 2):
   f=1+index*50+j;phase=j*pi/24
   wave=sin(phase)
   sway={'walk':.035,'swim':.116}.get(mode,.008)
@@ -202,8 +241,15 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
   for n in legs:
    at=phase+(pi if ('fore' in n)==('-' in n) else 0)
    step,lift=0,0
-   if mode=='walk':step,lift=(.156 if sail else .125)*sin(at),(.11 if sail else .085)*max(0,cos(at))
+   if mode=='walk':
+    # Constant velocity through stance, smooth return on the aerial half.
+    t=((at-pi/2)/(2*pi))%1
+    stride=.145 if sail else .125
+    if t<.5:step=stride*(1-4*t)
+    else:
+     step=-stride*cos((t-.5)*2*pi)
+     lift=(.11 if sail else .085)*sin((t-.5)*2*pi)**2
    if mode=='swim':step,lift=-.18+.047*sin(at),.155+.033*cos(at)
-   limb(n,step,lift,f)
+   limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
 b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '')+'.glb'),export_format='GLB',export_yup=True)

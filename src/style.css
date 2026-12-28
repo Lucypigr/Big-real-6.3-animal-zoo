@@ -145,3 +145,60 @@ small {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Forest navigation, separated from the lighter construction palettes. */
+header,
+footer {
+  background: #113932f5;
+  color: #f8f4de;
+  border-color: #c9bb8845;
+  box-shadow: 0 5px 22px #0d201d44;
+}
+header b {
+  color: #f5d395;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+header b::before {
+  content: "";
+  width: 18px;
+  height: 23px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(
+    130deg,
+    #d6d9a3 48%,
+    transparent 49% 53%,
+    #90b990 54%
+  );
+}
+header button,
+footer button.on {
+  background: #31584d;
+  color: #ffebbd;
+}
+footer button.on {
+  box-shadow: inset 0 -3px #dfbb7c;
+}
+#guide {
+  font-size: 14px;
+  line-height: 1.85;
+}
+button:focus-visible {
+  outline: 3px solid #e29241;
+  outline-offset: -3px;
+}
+@media (max-width: 760px) {
+  header b {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #info {
+    font-size: 12px;
+    letter-spacing: -0.5px;
+  }
+  header button {
+    padding: 0 5px;
+  }
+}

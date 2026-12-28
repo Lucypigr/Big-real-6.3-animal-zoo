@@ -1,4 +1,10 @@
+import { finishes } from "./finishes.ts";
+import { visitors } from "./visitor.ts";
+import { bindTouch } from "./touch.ts";
+import { valley } from "./valley.ts";
+import { staticScenery, softwareWebGL } from "./scenery.ts";
 import {
+  VertexData,
   DynamicTexture,
   Engine,
   WebGPUEngine,
@@ -37,8 +43,18 @@ export async function view(
     } catch (e) {
       console.warn("WebGPU", e);
     }
-  engine ??= new Engine(canvas, true, { preserveDrawingBuffer: true });
+  const cacheRequested =
+    !engine &&
+    !location.search.includes("fullrender") &&
+    (location.search.includes("scenery") || softwareWebGL());
+  engine ??= new Engine(canvas, !cacheRequested, {
+    stencil: true,
+    preserveDrawingBuffer: true,
+  });
   const scene = new Scene(engine);
+  const gl = cacheRequested ? canvas.getContext("webgl2") : null;
+  const cache = gl ? staticScenery(scene, gl) : null;
+  if (cache) scene.setRenderingAutoClearDepthStencil(1, false);
   scene.clearColor = new Color4(0.6, 0.78, 0.87, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogDensity = 0.012;
@@ -74,6 +90,7 @@ export async function view(
     cam.target.z +=
       (Math.cos(cam.alpha) * right - Math.sin(cam.alpha) * forward) * speed;
   }
+  const paintSky = valley(scene);
   const sun = new DirectionalLight("sun", new V(0.53, -1, 0.44), scene);
   sun.position = new V(-23, 45, -20);
   sun.diffuse = new C(1, 0.88, 0.68);
@@ -97,6 +114,7 @@ export async function view(
     }
     return mats.get(color)!;
   }
+  const sign = finishes(scene, mat);
   const turf = mat("a8bb77");
   turf.diffuseTexture = new Texture("./grass.jpg", scene);
   turf.diffuseTexture.wrapU = 1;
@@ -107,6 +125,7 @@ export async function view(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const tiles: Mesh[] = [];
+  const portions = new Map<number, Mesh>();
   function piece(
     root: TransformNode,
     c: string,
@@ -267,25 +286,86 @@ export async function view(
     t.scaling.setAll(0.82 + rand() * 0.75);
     t.rotation.y = a;
   }
+  // A second growth layer inside the treeline, below the main canopy.
+  for (let i = 0; i < 42; i++) {
+    const a = i * 2.39996,
+      r =
+        (26 + rand() * 10) /
+        Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+    const t = oak.createInstance("tree");
+    t.position.set(r * Math.cos(a), -1.85, r * Math.sin(a));
+    t.scaling.set(
+      0.98 + rand() * 0.5,
+      0.46 + rand() * 0.34,
+      0.92 + rand() * 0.35,
+    );
+    t.rotation.y = a;
+  }
   const field = M.CreateGround(
     "forest floor",
     { width: 200, height: 200 },
     scene,
   );
   field.position.y = -1.9;
-  field.material = turf;
+  const earth = mat("819052");
+  const floorTexture = turf.diffuseTexture.clone() as Texture;
+  floorTexture.uScale = floorTexture.vScale = 12;
+  earth.diffuseTexture = floorTexture;
+  field.material = earth;
   field.isPickable = false;
-  const grass = M.CreatePlane("rush", { width: 0.031, height: 0.39 }, scene);
-  grass.position.y = 0;
-  grass.material = mat("758235");
-  grass.material.backFaceCulling = false;
-  grass.isPickable = false;
+  const bladeMaterial = mat("92a643");
+  bladeMaterial.backFaceCulling = false;
+  bladeMaterial.twoSidedLighting = false;
+  bladeMaterial.emissiveColor = new C(0.055, 0.07, 0.012);
+  // Static clumps share a vertex buffer. A tapered tip keeps close-ups free
+  // of billboard-shaped ends while retaining every seeded blade.
+  function makeGrass(matrices: number[]) {
+    if (!matrices.length) return;
+    const count = matrices.length / 16;
+    const positions = new Float32Array(count * 9);
+    const normals = new Float32Array(count * 9);
+    const colors = new Float32Array(count * 12);
+    const indices: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const m = i * 16;
+      for (let j = 0; j < 3; j++) {
+        const tip = j === 2;
+        const width = tip ? 0.048 : j === 0 ? -0.024 : 0.024;
+        const height = tip ? 0.208 : -0.22;
+        for (let k = 0; k < 3; k++) {
+          positions[i * 9 + j * 3 + k] =
+            matrices[m + 12 + k] +
+            width * matrices[m + k] +
+            height * matrices[m + 4 + k];
+          normals[i * 9 + j * 3 + k] = matrices[m + 4 + k];
+        }
+        colors.set(
+          tip ? [1, 0.96, 0.69, 1] : [0.26, 0.35, 0.19, 1],
+          i * 12 + j * 4,
+        );
+      }
+      indices.push(3 * i, 3 * i + 1, 3 * i + 2);
+    }
+    const data = new VertexData();
+    Object.assign(data, { positions, normals, colors, indices });
+    const grass = new Mesh("rush", scene);
+    data.applyToMesh(grass);
+    grass.parent = details;
+    grass.material = bladeMaterial;
+    grass.isPickable = false;
+  }
   const details = new TransformNode("buildings", scene);
   const position = (p: number) => at(p, world().land[p].h * 0.52);
+  const facilities = new Map<number, Mesh[]>();
+  const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   function rebuild() {
+    localTrees.clear();
+    facilities.clear();
+    cache?.invalidate();
     seed = 321;
     for (const child of details.getChildren()) child.dispose();
     tiles.length = 0;
+    portions.clear();
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
@@ -304,7 +384,7 @@ export async function view(
       tile.metadata = p;
       tile.receiveShadows = true;
       tile.material = ["步道", "茶屋", "入口", "觀景臺"].includes(type)
-        ? mat("bc9d75")
+        ? mat("857463")
         : turf;
       const xyz = tile.getVerticesData("position")!;
       const uv: number[] = [];
@@ -406,7 +486,7 @@ export async function view(
           const dx = rand() * 3 - 1.5,
             dz = rand() * 3 - 1.5;
           for (let j = 0; j < 4; j++) {
-            const s = 0.22 + rand() * 0.65;
+            const s = 0.18 + rand() * 0.55;
             blades.push(
               ...Matrix.Compose(
                 new V(s, s, s),
@@ -428,6 +508,7 @@ export async function view(
         ) {
           const t = oak.createInstance("canopy");
           t.parent = part;
+          localTrees.set(p, t);
           t.position.setAll(0);
           t.scaling.setAll(0.64 + rand() * 0.59);
           t.rotation.y = rand() * 6;
@@ -436,6 +517,7 @@ export async function view(
       if (type === "林木") {
         const t = oak.createInstance("tree");
         t.parent = part;
+        localTrees.set(p, t);
         t.position.setAll(0);
       }
       if (type === "圍欄") {
@@ -463,9 +545,15 @@ export async function view(
       }
       if (type === "食臺") {
         box("5e4b38", 0, 0.04, 0, 1.5, 0.08, 1);
-        if (stock) box("b26248", 0, 0.09, 0, 1.24, 0.025, 0.7);
+        const meat = box("903e28", 0, 0.09, 0, 1.24, 0.025, 0.7);
+        meat.name = "ration";
+        meat.setEnabled(stock > 0);
+        if (cache) meat.renderingGroupId = 1;
+        portions.set(p, meat);
       }
       if (type === "茶屋" || type === "入口" || type === "觀景臺") {
+        facilities.set(p, []);
+        part.metadata = p;
         for (const i of [-1, 1])
           for (const j of [-1, 1])
             box("694630", i * 1.24, 1.46, j * 1.2, 0.16, 2.92, 0.16);
@@ -480,10 +568,56 @@ export async function view(
               0.16,
               0.28,
             );
-          box("e6d4a5", 0, 2.65, -1.26, 2.35, 0.42, 0.12);
+          box("694630", 0, 2.55, -1.25, 2.38, 0.65, 0.14);
+          sign(part, type === "茶屋");
           if (type === "茶屋") {
             box("875b3d", 0, 0.5, 0.77, 2.82, 1, 1.26);
-            box("ecd9ae", 0, 1, 0.77, 2.96, 0.12, 1.36);
+            box("a48762", 0, 1, 0.77, 2.96, 0.12, 1.36);
+            for (let j = -8; j <= 8; j++)
+              box(
+                j % 3 ? "966944" : "875b3d",
+                j * 0.163,
+                0.5,
+                0.12,
+                0.155,
+                0.86,
+                0.06,
+              );
+            for (const h of [0.1, 0.87, 1.57, 2.03])
+              box(
+                "694630",
+                0,
+                h,
+                h < 1 ? 0.08 : 1.13,
+                2.8,
+                0.07,
+                h < 1 ? 0.064 : 0.35,
+              );
+            for (const h of [1.06, 1.61, 2.07])
+              for (let j = -3; j <= 3; j++) {
+                const cup = h === 1.06;
+                if (cup && Math.abs(j) < 2) continue;
+                const height = cup ? 0.17 : 0.23 + 0.05 * (j % 2);
+                const px = j * (cup ? 0.29 : 0.323),
+                  pz = cup ? 0.32 : 1.12;
+                const jar = piece(
+                  part,
+                  j % 2 ? "b6ad8a" : "314e47",
+                  [px, h + height / 2, pz],
+                  [cup ? 0.124 : 0.165, height, cup ? 0.124 : 0.165],
+                  "pole",
+                );
+                jar.name = "part";
+                jar.rotation.x = Math.PI;
+                const rim = piece(
+                  part,
+                  "694630",
+                  [px, h + height, pz],
+                  [cup ? 0.123 : 0.18, 0.024, cup ? 0.123 : 0.18],
+                  "pole",
+                );
+                rim.name = "part";
+              }
           }
         } else {
           for (let i = -6; i <= 6; i++)
@@ -494,6 +628,7 @@ export async function view(
     });
     if (waterTiles.length) {
       const lake = Mesh.MergeMeshes(waterTiles, true, true)!;
+      if (cache) lake.renderingGroupId = 1;
       lake.parent = details;
       lake.isPickable = false;
       lake.receiveShadows = true;
@@ -522,18 +657,23 @@ export async function view(
     const groups = new Map<string, Mesh[]>();
     for (const m of details.getChildMeshes() as Mesh[])
       if (m.name === "part") {
-        const key = m.material!.name;
+        const key = m.material!.name + "-" + (m.parent?.metadata ?? "");
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key)!.push(m);
       }
+    for (const m of details.getChildMeshes() as Mesh[]) {
+      if (m.name === "nameboard") facilities.get(m.parent!.metadata)?.push(m);
+    }
     for (const ms of groups.values()) {
+      const facility = facilities.get(ms[0].parent?.metadata);
       const m = Mesh.MergeMeshes(ms, true, true)!;
       m.parent = details;
       m.isPickable = false;
       m.receiveShadows = true;
       shadow.addShadowCaster(m);
+      facility?.push(m);
     }
-    grass.thinInstanceSetBuffer("matrix", new Float32Array(blades), 16);
+    makeGrass(blades);
   }
   rebuild();
   const { t: shade, ctx: ground } = surface("shade", 64);
@@ -562,6 +702,7 @@ export async function view(
       ),
     ),
   );
+  const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, distant: boolean) {
     const animal = !!asset;
     const root = new TransformNode("actor", scene);
@@ -574,16 +715,8 @@ export async function view(
       instance.rootNodes[0].parent = root;
       instance.animationGroups[0].start(true);
       instance.animationGroups[0].pause();
-    } else {
-      const shirt = ["be6747", "e6c584", "2e625b", "698ba3"][id % 4];
-      piece(root, shirt, [0, 1.12, 0], [0.48, 0.69, 0.34], "pole");
-      piece(root, "ba8056", [0, 1.59, 0], [0.31, 0.39, 0.31], "round");
-      piece(root, "3e3024", [0, 1.71, 0], [0.33, 0.2, 0.35], "round");
-      for (const s of [-1, 1]) {
-        piece(root, "374453", [0.12 * s, 0.43, 0], [0.18, 0.86, 0.21], "pole");
-        piece(root, "b78968", [0.26 * s, 1.12, 0], [0.12, 0.62, 0.12], "pole");
-      }
     }
+    const pose = instance ? null : visitor(root, id, !distant);
     const blob = M.CreateGround(
       "contact",
       { width: animal ? 4.6 : 1.1, height: animal ? 1.65 : 0.92 },
@@ -593,12 +726,22 @@ export async function view(
     blob.parent = root;
     blob.position.y = 0.018;
     blob.isPickable = false;
+    if (cache)
+      for (const part of root.getChildMeshes()) part.renderingGroupId = 1;
     shadow.addShadowCaster(root.getChildMeshes()[0]);
-    return { root, instance, distant };
+    return {
+      root,
+      instance,
+      pose,
+      distant,
+      phase: (id * 0.37) % 1,
+      positioned: false,
+    };
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
   let follow = 0;
   function focus(id = 0) {
+    cache?.invalidate();
     follow = id;
     for (const timber of ["795238", "554538"])
       mat(timber).alpha = id ? 0.12 : 1;
@@ -607,6 +750,12 @@ export async function view(
     cam.alpha = id ? -1.6 : -1.35;
     if (!id) cam.setTarget(new V(0, 0, -2));
   }
+  function pickPlot(px: number, py: number) {
+    const hit = scene.pick(px, py, (m) => m.name === "plot");
+    if (hit.pickedMesh)
+      select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 12)]);
+  }
+  bindTouch(canvas, cam, pickPlot, () => !!follow);
   let down: PointerEvent | undefined;
   canvas.addEventListener(
     "pointerdown",
@@ -618,13 +767,7 @@ export async function view(
       down &&
       Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 7
     ) {
-      const hit = scene.pick(
-        scene.pointerX,
-        scene.pointerY,
-        (m) => m.name === "plot",
-      );
-      if (hit.pickedMesh)
-        select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 12)]);
+      pickPlot(scene.pointerX, scene.pointerY);
     }
     down = undefined;
   });
@@ -639,13 +782,16 @@ export async function view(
     },
     scene,
   );
+  if (cache) drops.renderingGroupId = 1;
   drops.color = new C(0.74, 0.82, 0.91);
   drops.alpha = 0.42;
   drops.isPickable = false;
   drops.setEnabled(false);
   let raining = false;
   function weather() {
+    cache?.invalidate();
     raining = !raining;
+    paintSky(dusk, raining);
     drops.setEnabled(raining);
     scene.fogDensity = raining ? 0.028 : 0.012;
     sun.intensity = raining ? 0.52 : 1.44;
@@ -653,7 +799,9 @@ export async function view(
   }
   let dusk = false;
   function light() {
+    cache?.invalidate();
     dusk = !dusk;
+    paintSky(dusk, raining);
     sun.direction = new V(0.64, dusk ? -0.35 : -1, 0.44);
     sun.diffuse = dusk ? new C(1, 0.49, 0.19) : new C(1, 0.88, 0.68);
     sky.intensity = dusk ? 0.45 : 0.74;
@@ -663,12 +811,12 @@ export async function view(
   function draw(rate: number, fraction: number) {
     const w = world(),
       seen = new Set<number>();
+    for (const [p, mesh] of portions) mesh.setEnabled(w.land[p].stock > 0);
     for (const a of [...w.animals, ...w.guests]) {
       seen.add(a.id);
       const animal = "species" in a;
       const previous = actors.get(a.id);
       const distant =
-        animal &&
         a.id !== follow &&
         V.DistanceSquared(position(a.p), cam.position) >
           (previous?.distant ? 225 : 324);
@@ -680,12 +828,16 @@ export async function view(
         );
         if (previous) {
           next.root.rotation.copyFrom(previous.root.rotation);
+          next.root.position.copyFrom(previous.root.position);
+          next.phase = previous.phase;
+          next.positioned = true;
           previous.instance?.dispose();
           previous.root.dispose();
         }
         actors.set(a.id, next);
       }
-      const { root, instance } = actors.get(a.id)!;
+      const visual = actors.get(a.id)!;
+      const { root, instance } = visual;
       const to = a.path[0] ?? a.p,
         dir = position(to).subtract(position(a.p));
       const progress = a.path.length
@@ -694,7 +846,11 @@ export async function view(
             a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
           )
         : 0;
+      const last = root.position;
       root.position = V.Lerp(position(a.p), position(to), progress);
+      const dx = root.position.x - last.x,
+        dz = root.position.z - last.z;
+      const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
           const bank = near(a.p).find((p) => w.land[p].type === "池塘");
@@ -719,8 +875,13 @@ export async function view(
               ? 4
               : 2;
         const cycles = [6, 2.2, 0.55, 1.4, 1];
+        if (action === 0)
+          visual.phase =
+            (visual.phase + distance / catalog[a.species].stride) % 1;
         const phase =
-          (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
+          action === 0
+            ? visual.phase
+            : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
         clip.goToFrame(
           clip.from +
             ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
@@ -735,19 +896,25 @@ export async function view(
         const k = w.land[a.p].queue.indexOf(a.id);
         root.position.x +=
           k >= 0 ? ((k % 3) - 1) * 0.64 : ((a.id % 5) - 2) * 0.32;
-        root.position.z += k >= 0 ? 0.42 - Math.floor(k / 3) * 0.75 : 0;
-        if (w.land[a.p].type === "觀景臺") root.position.y += 0.14;
-        const legs = root.getChildMeshes();
-        legs[3].rotation.x = -(legs[5].rotation.x = a.path.length
-          ? Math.sin(progress * 9.42) * 0.36
-          : 0);
+        const deck = w.land[a.p].type === "觀景臺";
+        root.position.z +=
+          k >= 0 ? (deck ? 0.52 : -0.34) - Math.floor(k / 3) * 0.7 : 0;
+        if (deck) root.position.y += 0.14;
+        if (k >= 0) root.rotation.y = 0;
+        // At 0.065 cells/tick and 3 m/cell, two complete strides per cell.
+        visual.pose!(progress * 3, !!a.path.length, deck && k === 0);
       }
-      if (rate && a.path.length) {
+      if ((rate || !visual.positioned) && a.path.length) {
         const yaw =
           Math.atan2(-dir.z, dir.x) + (animal ? Math.PI : Math.PI / 2);
         const delta = yaw - root.rotation.y;
-        root.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * 0.2;
+        const factor = visual.positioned
+          ? 1 - Math.exp(-engine!.getDeltaTime() * 0.014 * rate)
+          : 1;
+        root.rotation.y +=
+          Math.atan2(Math.sin(delta), Math.cos(delta)) * factor;
       }
+      visual.positioned = true;
     }
     for (const [id, a] of actors)
       if (!seen.has(id)) {
@@ -761,6 +928,60 @@ export async function view(
         -(((w.time + fraction) * 0.82) % 4),
         cam.target.z,
       );
+    // Cut away the obstructing pavilion as a unit. The visitor and
+    // facility simulations always run, regardless of camera visibility.
+    const obstructs = (base: V, width: number, height: number) => {
+      if (!follow) return false;
+      const delta = base.subtract(cam.target);
+      const along =
+        delta.x * Math.cos(cam.alpha) + delta.z * Math.sin(cam.alpha);
+      const across = Math.abs(
+        delta.z * Math.cos(cam.alpha) - delta.x * Math.sin(cam.alpha),
+      );
+      return (
+        along > 0 &&
+        along < cam.radius * Math.sin(cam.beta) + width &&
+        across < width &&
+        Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
+      );
+    };
+    for (const [p, parts] of facilities) {
+      const visible = !obstructs(position(p), 2.5, 3.8);
+      for (const m of parts)
+        if (m.isVisible !== visible) {
+          m.isVisible = visible;
+          cache?.invalidate();
+        }
+    }
+    for (const g of w.guests) {
+      const root = actors.get(g.id)!.root;
+      root.setEnabled(!obstructs(root.position, 0.78, 1.9));
+    }
+    // Cut away foreground trunks only in tracking view. Habitat and game
+    // sight tests remain unchanged. Re-evaluate after every orbit and move.
+    for (const [p, t] of localTrees) {
+      let visible = true;
+      if (follow) {
+        const offset = position(p).subtract(cam.target);
+        const along =
+          offset.x * Math.cos(cam.alpha) + offset.z * Math.sin(cam.alpha);
+        const across = Math.abs(
+          offset.z * Math.cos(cam.alpha) - offset.x * Math.sin(cam.alpha),
+        );
+        const height = along / Math.tan(cam.beta) - offset.y;
+        if (
+          along > -0.15 &&
+          along < cam.radius * Math.sin(cam.beta) + 0.4 &&
+          height < 6 * t.scaling.y &&
+          across < (height > 2.4 * t.scaling.y ? 2.5 : 1.2)
+        )
+          visible = false;
+      }
+      if (t.isVisible !== visible) {
+        t.isVisible = visible;
+        cache?.invalidate();
+      }
+    }
     pan();
     ripple.uOffset = w.time * 0.0009;
     scene.render();
@@ -773,6 +994,7 @@ export async function view(
   }
   quality(innerWidth < 900 ? 0 : 1);
   return {
+    cache,
     weather,
     quality,
     draw,

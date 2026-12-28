@@ -19,8 +19,22 @@ export const serviceRules = {
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 export const catalog = {
-  異齒龍: { asset: "sail", cost: 760, domain: "陸地", length: 4, speed: 0.37 },
-  灣鱷: { asset: "river", cost: 500, domain: "兩棲", length: 4, speed: 0.28 },
+  異齒龍: {
+    asset: "sail",
+    stride: 0.58,
+    cost: 760,
+    domain: "陸地",
+    length: 4,
+    speed: 0.37,
+  },
+  灣鱷: {
+    asset: "river",
+    stride: 0.5,
+    cost: 500,
+    domain: "兩棲",
+    length: 4,
+    speed: 0.28,
+  },
 };
 export type Species = keyof typeof catalog;
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);

@@ -1,6 +1,6 @@
 # 素材與視覺基準
 - public/grass.jpg，Rob Tuytel，Aerial Grass Rock，1k diffuse，原檔。https://polyhaven.com/a/aerial_grass_rock ，https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg ，https://polyhaven.com/license CC0，商用改作及再散布可，不強制署名。地表 UV 分區與引擎調色。
-- public/river.glb，本專案原創，tools/river.py，Blender 4.3.2 背景匯出。1 m，頭朝 +X，13 骨，49 格循環，背甲、齒列、眼睛、色彩與形態手工參數化。測試中，待解剖與近距離動態審查。無外部模型。由根目錄執行 blender -b -t 3 -P tools/river.py。
+- public/river.glb，本專案原創，tools/river.py，Blender 4.3.2 背景匯出。1 m，頭朝 +X，17 骨，五段循環，背甲、齒列、眼睛、色彩與形態手工參數化。測試中，待解剖與近距離動態審查。無外部模型。重建指令見下。
 - 原創建築、人物及植物由 src/view.ts 建立，仍為測試資產。
 - 引擎與載入器 Babylon.js 9.40.0 Apache-2.0，https://github.com/BabylonJS/Babylon.js 。其他套件見 package-lock.json。
 
@@ -13,13 +13,15 @@
 - Blender 4.3.2，兩段式四肢 IK 離線烘焙。每個 GLB 一條 24 fps 動畫，原始影格 1–49 陸行、51–99 游動、101–149 休息、151–199 進食、201–249 飲水。異齒龍不播放游動區段。仍需動物解剖、接地、混合與水線審核。
 - 原創程序樹枝與草葉、岸石、漣漪、陣雨和腳本風聲、建造敲擊聲。遊戲截圖及無聲錄影為本專案 Chromium 執行輸出。未取用外部音樂。
 
+## 0.1.1 近景、地景與角色
+- tools/hide.py 原創週期高度場，依物種使用固定種子、不同鱗形密度及皺褶。使用 Python、NumPy 2.3.5、SciPy 1.17.0、Pillow 13.0.0 產生近景切線空間法線與粗糙度，無來源影像。中間檔位於 generated，隨近景 GLB 內嵌。Blender 未提供 Draco，未做 Draco 壓縮。匯出器針對共用貼圖 sampler 有警告，兩張貼圖須再由執行端核對。
+- 髖膝足離線 IK，新版每條腿另有腳掌骨。原創趾爪、腳掌、背部及輪廓。直行時以步幅 0.50 m／0.58 m 配合位移。tools/stance.py 讀回 GLB 的踝關節，僅檢查直線平地支撐期，不等同足趾、坡度或轉向接觸審核。
+- src/visitor.ts 原創截面曲面、服裝、背包、帽子與關節擺動，近遠兩級實例。src/finishes.ts 程序柏木紋、石磚、招牌與自繪葉飾，字型沿用裝置。src/valley.ts 程序山脊與天空。尚待植物、人物、建築近景品質審查。
+
 重建素材並核對清單
 
 ```sh
-for species in river sail; do
-  for lod in near far; do
-    SPECIES=$species RIVER_LOD=$lod blender -b -t 3 --python-exit-code 1 -P tools/river.py || exit 1
-  done
-done
-node tools/lint.mjs > docs/assets.json
+sh tools/export.sh
+blender -b -t 1 --python-exit-code 1 -P tools/stance.py
+node tools/lint.mjs | cmp - docs/assets.json
 ```

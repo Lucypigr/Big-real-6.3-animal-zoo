@@ -136,3 +136,41 @@ test("禁止拆除隔離不同肉食物種的最後圍欄", () => {
   assert.ok(edit(w, 3 + N * 6, "拆除"));
   assert.deepEqual(w, before);
 });
+import { ParkClock } from "../src/clock.ts";
+test("低幀率與長停頓保留所有前景 tick，暫停和切換園區不重播", () => {
+  const clock = new ParkClock(0);
+  let n = 0;
+  const run = (now: number, rate = 1) => clock.advance(now, rate, () => n++);
+  assert.equal(run(1530), 0.3);
+  assert.equal(n, 15);
+  run(11530, 0);
+  assert.equal(n, 15);
+  run(14530, 4);
+  assert.equal(n, 95);
+  assert.equal(run(14530), 0.3);
+  assert.equal(n, 135);
+  clock.reset(40000);
+  assert.equal(run(40050), 0.5);
+  assert.equal(n, 135);
+});
+
+import { guide } from "../src/guide.ts";
+test("建園指引判斷實際連通，不用設施總數推論，也不影響亂數", () => {
+  const w = fresh();
+  assert.ok(!guide(w).some(([done]) => done));
+  assert.equal(edit(w, 52, "觀景臺"), "");
+  assert.equal(guide(w)[0][0], false);
+  for (const p of [22, 37]) assert.equal(edit(w, p, "步道"), "");
+  assert.equal(guide(w)[0][0], true);
+  const ready = demo();
+  for (let i = 0; i < 500; i++) tick(ready);
+  const before = structuredClone(ready);
+  assert.ok(guide(ready).every(([done]) => done));
+  assert.deepEqual(ready, before);
+});
+test("缺一段圍欄而能走到地圖邊界時，指引保留棲地待辦", () => {
+  const w = demo();
+  assert.equal(guide(w)[2][0], true);
+  assert.equal(edit(w, 3 + 6 * N, "拆除"), "");
+  assert.equal(guide(w)[2][0], false);
+});

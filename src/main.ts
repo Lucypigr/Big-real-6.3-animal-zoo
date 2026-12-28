@@ -1,3 +1,6 @@
+import { guide } from "./guide.ts";
+import { ParkClock } from "./clock.ts";
+const clock = new ParkClock(performance.now());
 import { nature } from "./sound.ts";
 const audio = nature();
 import { decode } from "./archive.ts";
@@ -68,13 +71,18 @@ function save(slot: string) {
   }
 }
 function replace(next: World) {
+  clock.reset(performance.now());
   w = next;
   v.reset();
   tool = null;
   tab = "";
   render();
   focusIndex = -1;
-  note("霧溪谷 · " + (w.open ? "開園中" : "休園中"));
+  note(
+    !w.animals.length
+      ? "空地新園 · 營運可查看建園指引"
+      : "霧溪谷 · " + (w.open ? "開園中" : "休園中"),
+  );
 }
 function read(slot: string) {
   try {
@@ -96,6 +104,7 @@ function read(slot: string) {
 }
 function render() {
   section.replaceChildren();
+  section.scrollTop = 0;
   section.hidden = !tab;
   document
     .querySelectorAll("footer button")
@@ -144,6 +153,7 @@ function render() {
       );
   } else if (tab === "營運") {
     p.id = "report";
+    updateReport();
     action("陣雨", () => note(v.weather() ? "預覽陣雨" : "雨停了"));
     action("環境音", () =>
       note(audio.toggle() ? "環境音已開啟" : "環境音已關閉"),
@@ -161,8 +171,23 @@ function render() {
         v.quality(index);
         note("畫質 · " + label);
       });
+    action("建園指引", () => {
+      tab = "指引";
+      render();
+    });
     action("動物清單", () => {
       tab = "個體";
+      render();
+    });
+  } else if (tab === "指引") {
+    p.id = "guide";
+    updateGuide();
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
+    action("關閉", () => {
+      tab = "";
       render();
     });
   } else if (tab === "個體") {
@@ -223,6 +248,36 @@ function render() {
       });
   }
 }
+function updateReport() {
+  $("#report").textContent =
+    (w.open ? "開園中" : "休園中") +
+    " · 觀賞 " +
+    w.views +
+    " 次 · 排隊 " +
+    w.land.reduce((s, c) => s + c.queue.length, 0) +
+    " 人\n門票 $" +
+    w.tickets +
+    "　茶飲 $" +
+    w.sales +
+    "\n總支出 $" +
+    w.spent +
+    "　淨額 $" +
+    (w.cash - 6000) +
+    "\n補給員每 10 秒 $20，補貨另計。";
+}
+function updateGuide() {
+  const steps = guide(w);
+  const done = steps.filter(([pass]) => pass).length;
+  const text =
+    "建園指引　" +
+    done +
+    " / " +
+    steps.length +
+    "\n" +
+    steps.map(([pass, text]) => (pass ? "✓ " : "○ ") + text).join("\n");
+  const label = $("#guide");
+  if (label.textContent !== text) label.textContent = text;
+}
 async function start() {
   v = await view(document.querySelector("canvas")!, () => w, pick);
   bind("#home", () => {
@@ -240,11 +295,22 @@ async function start() {
   bind("#dusk", () => v.light());
   bind("#zoom", () => (v.cam.radius = Math.max(2, v.cam.radius * 0.72)));
   bind("#out", () => (v.cam.radius = Math.min(76, v.cam.radius * 1.4)));
+  let suspended = document.hidden;
+  const advance = () =>
+    clock.advance(performance.now(), paused || suspended ? 0 : speed, () =>
+      tick(w),
+    );
+  document.addEventListener("visibilitychange", () => {
+    advance();
+    suspended = document.hidden;
+  });
   bind("#pause", () => {
+    advance();
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
   });
   bind("#speed", () => {
+    advance();
     speed = speed === 4 ? 1 : speed * 2;
     $("#speed").textContent = speed + "×";
   });
@@ -256,8 +322,8 @@ async function start() {
         render();
       }),
   );
-  let last = performance.now(),
-    clock = 0;
+  let last = performance.now();
+  clock.reset(last);
   const frames: number[] = [];
   if (location.search.includes("lab"))
     Object.assign(window, { lab: { v, world: () => w, frames } });
@@ -267,12 +333,7 @@ async function start() {
     last = now;
     if (location.search.includes("lab") && frames.length < 60000)
       frames.push(dt);
-    if (!paused) clock += Math.min(dt, 500) * speed;
-    while (clock >= 100) {
-      tick(w);
-      clock -= 100;
-    }
-    v.draw(paused ? 0 : speed, clock / 100);
+    if (!suspended) v.draw(paused ? 0 : speed, advance());
   });
   setInterval(() => {
     $("#info").textContent =
@@ -282,22 +343,8 @@ async function start() {
       w.guests.length +
       "　動物 " +
       w.animals.length;
-    if (tab === "營運")
-      $("#report").textContent =
-        (w.open ? "開園中" : "休園中") +
-        " · 觀賞 " +
-        w.views +
-        " 次 · 排隊 " +
-        w.land.reduce((s, c) => s + c.queue.length, 0) +
-        " 人\n門票 $" +
-        w.tickets +
-        "　茶飲 $" +
-        w.sales +
-        "\n總支出 $" +
-        w.spent +
-        "　淨額 $" +
-        (w.cash - 6000) +
-        "\n補給員每 10 秒 $20，補貨另計。";
+    if (tab === "指引") updateGuide();
+    if (tab === "營運") updateReport();
     const a = w.animals[focusIndex];
     if (a && !tool) {
       const line =

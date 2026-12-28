@@ -9,12 +9,26 @@ function inspect(file) {
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
-  assert.equal(bones.length, 13);
+  assert.equal(bones.length, 17);
   const primitive = g.meshes[0].primitives[0];
   for (const attr of ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"])
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   const pos = g.accessors[primitive.attributes.POSITION];
   assert.ok(Math.abs(pos.max[0] - pos.min[0] - 4) < 0.15);
+  const near = !file.endsWith("-far.glb");
+  const mat = g.materials[primitive.material];
+  if (near) {
+    assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));
+    for (const slot of [
+      mat.normalTexture,
+      mat.pbrMetallicRoughness.metallicRoughnessTexture,
+    ]) {
+      const image = g.images[g.textures[slot.index].source];
+      assert.ok(g.bufferViews[image.bufferView].byteLength > 0);
+    }
+  }
+  for (const limb of ["fore1", "fore-1", "hind1", "hind-1"])
+    assert.ok(bones.includes(limb + "Foot"));
   const triangles = g.accessors[primitive.indices].count / 3;
   return {
     file,

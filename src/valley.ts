@@ -1,0 +1,106 @@
+import {
+  Color3,
+  Mesh,
+  Scene,
+  StandardMaterial,
+  VertexData,
+  MeshBuilder,
+  DynamicTexture,
+  Texture,
+} from "@babylonjs/core";
+
+// Concentric terrain strips close the horizon at every azimuth. All heights
+// are periodic across the seam. This visual seed never advances world.seed.
+export function valley(scene: Scene) {
+  const positions: number[] = [],
+    indices: number[] = [],
+    colors: number[] = [],
+    normals: number[] = [];
+  const sides = 256;
+  let seed = 2941;
+  const rand = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const layers = [
+    { r: 44, h: 9, c: [0.17, 0.29, 0.18] },
+    { r: 61, h: 18, c: [0.19, 0.29, 0.27] },
+    { r: 85, h: 31, c: [0.28, 0.38, 0.42] },
+  ];
+  for (const [i, layer] of layers.entries()) {
+    const base = positions.length / 3;
+    for (let j = 0; j <= 7; j++) {
+      const t = j / 7;
+      for (let k = 0; k < sides; k++) {
+        const a = (k * Math.PI * 2) / sides;
+        const phase = a + 2.39 * i;
+        const ridge =
+          0.88 +
+          0.28 * Math.sin(phase * 3) +
+          0.19 * Math.cos(phase * 7) +
+          0.08 * Math.sin(phase * 19) +
+          0.047 * Math.sin(phase * 45);
+        const r =
+          layer.r - 8 + 13 * t + 1.8 * Math.sin(phase * 17) + rand() * 0.61;
+        const height =
+          -3 + t * (3 + layer.h * ridge) + t * (rand() - 0.5) * 1.45;
+        positions.push(r * Math.cos(a), height, r * Math.sin(a));
+        const tint = 0.76 + rand() * 0.24 + t * 0.17;
+        colors.push(...layer.c.map((v) => v * tint), 1);
+        if (j > 0) {
+          const u = base + (j - 1) * sides + k,
+            v = base + (j - 1) * sides + ((k + 1) % sides);
+          indices.push(u, u + sides, v, v, u + sides, v + sides);
+        }
+      }
+    }
+  }
+  const hills = new Mesh("mist ridges", scene);
+  const shape = new VertexData();
+  VertexData.ComputeNormals(positions, indices, normals);
+  Object.assign(shape, { positions, indices, normals, colors });
+  shape.applyToMesh(hills);
+  const rock = new StandardMaterial("slate", scene);
+  rock.backFaceCulling = false;
+  rock.specularColor = Color3.Black();
+  rock.emissiveColor = new Color3(0.035, 0.055, 0.064);
+  hills.material = rock;
+  hills.isPickable = false;
+  hills.freezeWorldMatrix();
+  const sky = MeshBuilder.CreateSphere(
+    "valley sky",
+    { diameter: 340, segments: 24, sideOrientation: Mesh.BACKSIDE },
+    scene,
+  );
+  sky.isPickable = false;
+  sky.applyFog = false;
+  const material = new StandardMaterial("sky gradient", scene);
+  const map = new DynamicTexture(
+    "sky paint",
+    { width: 16, height: 512 },
+    scene,
+    false,
+  );
+  map.wrapV = Texture.CLAMP_ADDRESSMODE;
+  material.disableLighting = true;
+  material.emissiveTexture = map;
+  material.emissiveColor = Color3.White();
+  sky.material = material;
+  const paint = (dusk: boolean, wet: boolean) => {
+    const palette = wet
+      ? dusk
+        ? ["#5c5d69", "#ba8575", "#d9a98f"]
+        : ["#506471", "#9aaeb6", "#d3dddc"]
+      : dusk
+        ? ["#384e78", "#d27764", "#ffe0ac"]
+        : ["#3378aa", "#8dbdd6", "#deebe4"];
+    const ctx = map.getContext() as CanvasRenderingContext2D;
+    const gradient = ctx.createLinearGradient(0, 0, 0, 266);
+    gradient.addColorStop(0, palette[0]);
+    gradient.addColorStop(0.76, palette[1]);
+    gradient.addColorStop(1, palette[2]);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 16, 512);
+    map.update();
+  };
+  paint(false, false);
+  return paint;
+}

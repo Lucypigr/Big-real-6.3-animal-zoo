@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import fs from "node:fs";
+import assert from "node:assert/strict";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: [
@@ -15,18 +15,51 @@ const page = await browser.newPage({
 page.on("console", (m) => {
   if (m.type() !== "warning") console.log(m.text().slice(0, 250));
 });
-page.on("pageerror", (e) => console.error(e.message));
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
 const start = Date.now();
-await page.goto("http://localhost:4173/?lab" + (process.env.GPU ? "" : "&gl2"));
+await page.goto(
+  (process.env.URL || "http://localhost:4173") +
+    "/?lab" +
+    (process.env.GPU ? "" : "&gl2"),
+);
 await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
   timeout: 90000,
 });
 console.log("4 frames wall ms", Date.now() - start);
+if (process.env.TRACK) await page.locator("#track").tap();
 await page.evaluate(() => {
   lab.frames.length = 0;
   lab.initialCalls = lab.v.engine._drawCalls?.current;
 });
-await page.waitForTimeout(Number(process.env.DURATION || 60000));
+const startTest = Date.now();
+const duration = Number(process.env.DURATION || 60000);
+let idx = 0;
+for (let elapsed = 0; elapsed < duration; elapsed += 60000) {
+  await page.waitForTimeout(
+    Math.max(0, startTest + Math.min(duration, elapsed + 60000) - Date.now()),
+  );
+  const sample = await page.evaluate((from) => {
+    const f = lab.frames.slice(from).sort((a, b) => a - b),
+      w = lab.world();
+    return {
+      count: f.length,
+      ms: f.reduce((a, b) => a + b, 0),
+      p95: f[Math.floor(f.length * 0.95)],
+      heap: performance.memory?.usedJSHeapSize,
+      tick: w.time,
+      draws: lab.v.engine._drawCalls.current - lab.initialCalls,
+      tri: lab.v.scene.getActiveIndices() / 3,
+      guests: w.guests.length,
+      sales: w.sales,
+      views: w.views,
+      cash: w.cash,
+    };
+  }, idx);
+  idx += sample.count;
+  console.log("interval", JSON.stringify(sample));
+}
+
 const result = await page.evaluate(() => {
   const f = lab.frames.slice().sort((a, b) => a - b),
     e = lab.v.engine;
@@ -40,7 +73,10 @@ const result = await page.evaluate(() => {
     tri: lab.v.scene.getActiveIndices() / 3,
     meanDraws: (e._drawCalls?.current - lab.initialCalls) / f.length,
     sim: lab.world().time,
+    cache: lab.v.cache?.stats,
   };
 });
 console.log(JSON.stringify(result));
 await browser.close();
+assert.deepEqual(errors, []);
+assert.ok(result.n > 0 && result.n < 60000);

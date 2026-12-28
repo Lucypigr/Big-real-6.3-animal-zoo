@@ -15,7 +15,7 @@ page.on("console", (m) => {
   if (m.type() !== "warning") console.log(m.text().slice(0, 250));
 });
 page.on("pageerror", (e) => console.error(e.message));
-await page.goto("http://localhost:4173/?lab&gl2");
+await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
 await page.waitForFunction(() => window.lab != null, null, { timeout: 60000 });
 await page.waitForTimeout(3000);
 for (const [btn, name] of [

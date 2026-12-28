@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.0
+# Goal 1 · 霧溪谷 0.1.1
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -13,3 +13,12 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 存檔 → 二疊紀園可觀察推測復原的異齒龍。營運 → 陣雨與畫質、環境音。npm run lint:assets 驗證四個 GLB，node tools/permian.mjs 試玩史前園，node tools/gpu.mjs 驗證圖形 API。影像和測試證據見 QUALITY。8 個物種尚未驗收，2 個已接線。角色近景缺 PBR 紋理、年齡變化、足底滑步校正及獨立解剖查核。硬體與內容品質皆需改善。
 
 程式、素材、ZIP、動態紀錄基準為 [1e070b0](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/1e070b01eb701938bd9936ba08a823bfa0a0923b)，已回讀遠端 goal1。後續純文件提交不影響此建置。ZIP 解開後 10 個檔案逐位元符合 dist。最終手機觸控模擬案例及效能記錄見 QUALITY。GitHub main 未動。Notion 以「萬物紀元」及「BIOSPHERE ERA」均未找到同名專案日誌。不得把本案寫入《池畔手記》。
+
+## 第三輪 0.1.1，2026-12-29
+由 goal1 f86eb0e 繼續。入口「營運 → 建園指引」會依園區狀態更新，也可關閉。「存檔 → 空地新園」從南側入口開始。此版支援指尖旋轉、縮放與平移，跟拍前景避障，使用者存檔仍為 v1。動物達成實作試作 2 種，商業美術 0/8，禁止提前量產及變更 main。
+
+- 資產重建和 GLB 直行回歸看 ASSET_CREDITS。JS 與 Blender 步幅要一併修改。src/visitor.ts 以服裝及 LOD 共享形體，src/finishes.ts 與 valley.ts 僅影響美術，src/scenery.ts 僅軟體 WebGL2 平衡模式快取。
+- 執行 npm test、npm run build，npm exec vite preview。Chromium 位於 /usr/bin/chromium。逐一執行 node tools/名稱.mjs，依序為 play、gestures、portable、scenery、cutaway、visitors、close、gpu、permian、record。可用 URL 覆寫 localhost:4173。錄影需 ffmpeg。快取比對請用 SwiftShader；硬體 WebGL2 預設保留 MSAA，勿把快取成績當硬體結果。
+- node tools/bench.mjs 只測模擬，node tools/load.mjs 測合成負載，TRACK=1 DURATION=30000 node tools/measure.mjs 測移動近觀，DURATION=900000 node tools/measure.mjs 測固定全園，每分鐘記一次。無法進行實體 GPU 或 iPhone 測試。
+- 建置 docs/field-0.1.1.zip，era.js SHA256 d65f6cc5d9b53b7aeaf4a4140e993c047bb88185d0a4240e65a49b2b73f6596f。只更新私人預覽，無公開部署。尚缺專案專屬 Notion 日誌，增量保留 docs/DEVLOG.md。
+- 下一輪優先以動物近距離為準調整嘴部接觸、四足轉向、游動與水線，改善移動鏡頭重繪，另建不同解剖骨架的切片。以同機位重拍、真實裝置與人工審查驗收。功能缺口與前次測試保留於 QUALITY。

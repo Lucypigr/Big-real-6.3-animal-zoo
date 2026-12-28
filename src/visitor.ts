@@ -1,0 +1,265 @@
+import {
+  Mesh,
+  VertexData,
+  Color3,
+  StandardMaterial,
+  type Scene,
+  type TransformNode,
+} from "@babylonjs/core";
+
+// Elliptical sections, in metres relative to the segment pivot. Each outfit
+// shares a torso, upper/lower legs and arms across the whole visitor pool.
+type Section = [number, number, number, number?, number?];
+export function visitors(scene: Scene, dynamic: boolean) {
+  const fabric = new StandardMaterial("field clothes", scene);
+  fabric.specularColor = new Color3(0.065, 0.062, 0.058);
+  const sources = new Map<string, Mesh>();
+  function source(style: number, kind: string, near: boolean) {
+    const key = style + ":" + kind + (near ? "-near" : "-far");
+    const existing = sources.get(key);
+    if (existing) return existing;
+    const clothes = ["b75334", "c4a450", "39716c", "5a7d99"][style];
+    const pants = ["414952", "595646", "8d795e", "303c48"][style];
+    const skin = ["a5603c", "d99669", "804431", "e0a47e"][style];
+    const hair = ["342723", "5c3e27", "2f2422", "292327"][style];
+    const trim = "e4dbc3",
+      boot = "46362c";
+    const pos: number[] = [],
+      idx: number[] = [],
+      colors: number[] = [],
+      normals: number[] = [];
+    function loft(hex: string, profile: Section[], n = near ? 14 : 6) {
+      const tone = Color3.FromHexString("#" + hex);
+      for (let i = 0; i < profile.length; i++) {
+        const [y, w, d, z = 0, x = 0] = profile[i],
+          base = pos.length / 3;
+        for (let j = 0; j < n; j++) {
+          const a = (j * 2 * Math.PI) / n;
+          pos.push(x + w * Math.sin(a), y, z + d * Math.cos(a));
+          const k = 0.9 + (0.1 * i) / profile.length;
+          colors.push(tone.r * k, tone.g * k, tone.b * k, 1);
+          if (i) {
+            const l = base + j,
+              r = base + ((j + 1) % n);
+            idx.push(l - n, l, r, r, r - n, l - n);
+          }
+        }
+      }
+    }
+    if (kind === "body") {
+      loft(pants, [
+        [0.75, 0.1, 0.07],
+        [0.81, 0.18, 0.135],
+        [0.91, 0.18, 0.125],
+        [0.98, 0.15, 0.1],
+      ]);
+      loft(clothes, [
+        [0.9, 0.16, 0.12],
+        [0.91, 0.188, 0.14],
+        [0.95, 0.185, 0.143],
+        [1.02, 0.157, 0.122],
+        [1.18, 0.177, 0.129],
+        [1.29, 0.202, 0.139, 0.014],
+        [1.377, 0.218, 0.105],
+        [1.42, 0.118, 0.085],
+        [1.423, 0.069, 0.06],
+      ]);
+      loft(skin, [
+        [1.38, 0.075, 0.075],
+        [1.51, 0.065, 0.07, 0.01],
+      ]);
+      loft(skin, [
+        [1.46, 0.035, 0.041, 0.05],
+        [1.49, 0.071, 0.084, 0.037],
+        [1.55, 0.091, 0.102, 0.017],
+        [1.62, 0.095, 0.114, 0.003],
+        [1.7, 0.073, 0.083],
+        [1.73, 0.004, 0.004],
+      ]);
+      loft(hair, [
+        [1.515, 0.069, 0.06, -0.057],
+        [1.603, 0.098, 0.089, -0.036],
+        [1.64, 0.105, 0.121],
+        [1.697, 0.098, 0.108],
+        [1.735, 0.059, 0.066],
+        [1.75, 0.001, 0.001],
+      ]);
+      if (style % 2 === 0) {
+        loft(trim, [
+          [1.623, 0.099, 0.12],
+          [1.63, 0.165, 0.2, 0.018],
+          [1.64, 0.161, 0.198, 0.018],
+          [1.647, 0.116, 0.128],
+          [1.749, 0.092, 0.097],
+          [1.758, 0.001, 0.001],
+        ]);
+        loft(pants, [
+          [1.65, 0.117, 0.13],
+          [1.68, 0.112, 0.125],
+        ]);
+      }
+      if (near) {
+        loft(
+          skin,
+          [
+            [1.534, 0.009, 0.009, 0.117],
+            [1.544, 0.018, 0.021, 0.121],
+            [1.594, 0.007, 0.007, 0.104],
+          ],
+          8,
+        );
+        for (const s of [-1, 1]) {
+          loft(
+            "312c29",
+            [
+              [1.559, 0.025, 0.01, 0.106, s * 0.044],
+              [1.572, 0.041, 0.018, 0.102, s * 0.044],
+              [1.598, 0.04, 0.015, 0.103, s * 0.044],
+              [1.603, 0.012, 0.005, 0.101, s * 0.044],
+            ],
+            8,
+          );
+          loft(
+            skin,
+            [
+              [1.515, 0.009, 0.008, 0, s * 0.091],
+              [1.56, 0.019, 0.022, 0, s * 0.091],
+              [1.586, 0.005, 0.005, 0, s * 0.091],
+            ],
+            8,
+          );
+        }
+        loft(
+          "713e34",
+          [
+            [1.505, 0.021, 0.004, 0.12],
+            [1.511, 0.026, 0.004, 0.12],
+          ],
+          8,
+        );
+      }
+      if (style !== 1) {
+        loft("665141", [
+          [0.98, 0.102, 0.057, -0.14],
+          [1, 0.16, 0.08, -0.161],
+          [1.26, 0.168, 0.099, -0.155],
+          [1.36, 0.135, 0.073, -0.135],
+          [1.379, 0.074, 0.036, -0.126],
+        ]);
+        for (const s of [-1, 1])
+          loft(
+            "53443b",
+            [
+              [1.05, 0.015, 0.015, 0.085, s * 0.117],
+              [1.25, 0.02, 0.014, 0.129, s * 0.113],
+              [1.4, 0.02, 0.026, 0.066, s * 0.111],
+              [1.423, 0.021, 0.032, 0, s * 0.11],
+              [1.32, 0.018, 0.036, -0.132, s * 0.105],
+            ],
+            6,
+          );
+      }
+    } else if (kind === "arm") {
+      loft(skin, [
+        [-0.748, 0.016, 0.025, 0.093],
+        [-0.697, 0.033, 0.055, 0.088],
+        [-0.63, 0.033, 0.038, 0.08],
+        [-0.45, 0.05, 0.054, 0.02],
+        [-0.331, 0.042, 0.047, -0.013],
+        [-0.15, 0.061, 0.059],
+        [0, 0.055, 0.063],
+      ]);
+      loft(clothes, [
+        [-0.236, 0.074, 0.078],
+        [-0.226, 0.081, 0.084],
+        [-0.03, 0.084, 0.097],
+        [0.026, 0.074, 0.082],
+        [0.062, 0.01, 0.015],
+      ]);
+      if (near)
+        loft(
+          "342f2a",
+          [
+            [-0.627, 0.04, 0.045, 0.075],
+            [-0.604, 0.04, 0.045, 0.072],
+          ],
+          8,
+        );
+    } else if (kind === "thigh") {
+      loft(pants, [
+        [-0.455, 0.071, 0.082],
+        [-0.32, 0.083, 0.084],
+        [-0.19, 0.092, 0.103],
+        [-0.055, 0.098, 0.111],
+        [0.049, 0.079, 0.073],
+      ]);
+    } else {
+      loft(pants, [
+        [-0.367, 0.064, 0.068],
+        [-0.36, 0.069, 0.072],
+        [-0.246, 0.052, 0.066, -0.01],
+        [-0.14, 0.075, 0.081, -0.016],
+        [0.01, 0.07, 0.085],
+        [0.049, 0.054, 0.06],
+      ]);
+      loft(boot, [
+        [-0.425, 0.07, 0.132, 0.046],
+        [-0.386, 0.074, 0.142, 0.05],
+        [-0.364, 0.067, 0.124, 0.046],
+        [-0.322, 0.056, 0.057],
+      ]);
+      loft(trim, [
+        [-0.448, 0.067, 0.127, 0.053],
+        [-0.443, 0.077, 0.147, 0.053],
+        [-0.42, 0.077, 0.147, 0.053],
+      ]);
+    }
+    VertexData.ComputeNormals(pos, idx, normals);
+    const v = new VertexData();
+    Object.assign(v, { positions: pos, indices: idx, colors, normals });
+    const mesh = new Mesh(key, scene);
+    v.applyToMesh(mesh);
+    mesh.material = fabric;
+    mesh.isVisible = false;
+    mesh.isPickable = false;
+    mesh.receiveShadows = true;
+    if (dynamic) mesh.renderingGroupId = 1;
+    sources.set(key, mesh);
+    return mesh;
+  }
+  return function create(root: TransformNode, id: number, near: boolean) {
+    function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
+      const item = source(id % 4, kind, near).createInstance("visitor-" + kind);
+      item.parent = parent;
+      item.position.set(x, y, 0);
+      item.isPickable = false;
+      return item;
+    }
+    const body = attach("body", root);
+    const sides = [-1, 1].map((side) => {
+      const hip = attach("thigh", body, side * 0.098, 0.866);
+      const knee = attach("shin", hip, 0, -0.415);
+      const arm = attach("arm", body, side * 0.226, 1.324);
+      arm.rotation.z = side * 0.089;
+      return { side, hip, knee, arm };
+    });
+    root.scaling.setAll(0.918 + (id % 7) * 0.02);
+    return function pose(
+      distance: number,
+      moving: boolean,
+      observing: boolean,
+    ) {
+      const t = (distance * Math.PI * 2) / 1.5;
+      const walk = moving ? 1 : 0;
+      body.position.y = walk * (0.026 * Math.cos(2 * t) - 0.026);
+      body.rotation.y = walk * 0.069 * Math.sin(t);
+      for (const { side, hip, knee, arm } of sides) {
+        const swing = side * Math.cos(t) * walk;
+        hip.rotation.x = -0.405 * swing - 0.076 * walk;
+        knee.rotation.x =
+          walk * (0.12 + 0.69 * Math.max(0, side * Math.sin(t)));
+        arm.rotation.x = 0.31 * swing - (observing ? 0.3 : 0.04);
+      }
+    };
+  };
+}
