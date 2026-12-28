@@ -85,3 +85,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 起點 15998c7。啟動畫面由 index.html 的 dialog 先顯示，Vite 外層模組、era.js 或必要骨架失敗時可重試。src/main.ts 收到可繪製的場景後移除。src/quality.ts 保留平衡、高畫質、極致原先索引 0–2，輕量為 3。獨立瀏覽器偏好 biosphere.display.quality 儲存名稱，未知名稱或無法讀取時，依視窗初始寬度回到預設。渲染設定不可改寫園區資料。
 - npm test、npm run build、npm exec vite preview。URL=http://localhost:4173 OUT=/tmp/display-test node tools/display.mjs 模擬必要 GLB 404、主程式中斷、觸控調畫質、重新開啟與讀檔。OUT 必須是資料夾，終端輸出需用其他檔名。TRACK=1 OLD=舊版網址 NEW=新版網址 LIGHT=新版網址 node tools/late.mjs 交錯六次。tools/filter-cost.mjs 和 tools/visibility.mjs 僅隔離成本。
 - 尚待驗證手機真機、WebGPU、不同網路及失效圖形環境。輕量犧牲 3D 細節，未達穩定 30 FPS。保留近景、遮蔽、動物骨架及八種正式物種待辦。
+- [程式 656a12c](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/656a12c2faddfe0048f9de6460a1867d3d9f2795)，docs/field-0.1.10.zip 與 docs/benchmark-0.1.10.json。31 個瀏覽器工作含 display 重跑均通過。平衡全園單次長測低於前版，應交錯重測判斷。私人預覽已核對，未合併 main 或公開部署，未定位專案 Notion 日誌。下一輪保留畫質選擇及啟動回復，回到代表動物的近景解剖、關節及生態行為驗收。

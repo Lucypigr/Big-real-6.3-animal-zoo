@@ -58,3 +58,4 @@ node tools/lint.mjs | cmp - docs/assets.json
 
 ## 0.1.10 · 2026-12-29
 - public/valley.jpg 直接使用 0.1.9 異齒龍實景錄製時的第 120 號 JPEG 影格。由 tools/field-film.mjs 取樣，未取用外部圖片。啟動畫面以 CSS 漸層及系統字型排版。retry、offline、options、light 四張 0110 圖片是 tools/display.mjs 實際觸控測試截圖。無新增授權或付費服務。
+- docs/wildlife-0110.mp4 由 tools/field-film.mjs 離線取樣本遊戲高畫質近景 300 幀，FFmpeg H.264 無音軌。三段 WebM 為 Playwright 實際操作錄影。
