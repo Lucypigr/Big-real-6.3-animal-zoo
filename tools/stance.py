@@ -4,7 +4,7 @@ from mathutils import Vector
 from math import dist
 results=[]
 for name,stride in [('river',.50),('sail',.58)]:
- for suffix in ['', '-far']:
+ for suffix in ['', '-mid', '-far']:
   bpy.ops.wm.read_factory_settings(use_empty=True)
   scene=bpy.context.scene
   scene.render.fps=24

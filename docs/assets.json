@@ -1,12 +1,42 @@
 [
   {
     "file": "river.glb",
-    "sha256": "5300b90290732f43d0fe5ba3bd57c11b8bee88c8c0d2a2558b3367782436872e",
-    "size": 3498124,
-    "triangles": 46574,
+    "sha256": "e8f6a08ae6af2bcffffa0a01253898fd676018b9c863c81d1a615f270b51f18e",
+    "size": 3241016,
+    "triangles": 44362,
     "bones": [
       "body",
       "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "river-mid.glb",
+    "sha256": "68708052552ff93f26b4144884da0381020bee97d930a4899d8af8302b3c890b",
+    "size": 1628388,
+    "triangles": 15218,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
       "tail1",
       "tail2",
       "tail3",
@@ -29,12 +59,13 @@
   },
   {
     "file": "river-far.glb",
-    "sha256": "197df864cbc506693347f53227d9af73c50f1eb3b063714537b44b82b202a5ca",
-    "size": 397064,
-    "triangles": 8142,
+    "sha256": "0d84650319e4a0506fb2983c63334702d38b742059ba2b29627ceef58e3908e7",
+    "size": 299460,
+    "triangles": 5230,
     "bones": [
       "body",
       "head",
+      "mandible",
       "tail1",
       "tail2",
       "tail3",
@@ -57,12 +88,42 @@
   },
   {
     "file": "sail.glb",
-    "sha256": "1ba37b1526db94d6b87a3ef817c793a6f56245579038bb7af387ad97862c6f7f",
-    "size": 2740932,
-    "triangles": 43664,
+    "sha256": "c2e4b0af473753c86b8f6ed90dbf776e31029c9ed4f4e2fcacf21a9571f963fc",
+    "size": 2508268,
+    "triangles": 41292,
     "bones": [
       "body",
       "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "sail-mid.glb",
+    "sha256": "8a175703a94944bd1b1383e6199c229346f8360ebe866273b7b567a2b57e47bd",
+    "size": 1177940,
+    "triangles": 12544,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
       "tail1",
       "tail2",
       "tail3",
@@ -85,12 +146,13 @@
   },
   {
     "file": "sail-far.glb",
-    "sha256": "b880ed108cd7118ef2341367f8a31651ce7253ea1d5ec71febcb9342e41f2451",
-    "size": 403740,
-    "triangles": 8536,
+    "sha256": "a865f34edd4497137dd03e0f783836a367c1e839c78fa8c45834d8c355118915",
+    "size": 308312,
+    "triangles": 5688,
     "bones": [
       "body",
       "head",
+      "mandible",
       "tail1",
       "tail2",
       "tail3",
@@ -109,6 +171,72 @@
     ],
     "clips": [
       "SpineAction"
+    ]
+  },
+  {
+    "file": "koi.glb",
+    "sha256": "14e22c13efee0156ada17540f5ca6b662eaa04cf12cc46916628b8c2e143b38b",
+    "size": 1103912,
+    "triangles": 24088,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "koi-mid.glb",
+    "sha256": "7d3c98eaa16d958f0fe3976325e079564f9cd344ae5593ec6a6dfc823123f091",
+    "size": 373076,
+    "triangles": 6760,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "koi-far.glb",
+    "sha256": "a276086caea3ba9d8af1a614e4cc4ecc557d226d44acd1ed8722563dac6b9803",
+    "size": 130780,
+    "triangles": 1552,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
     ]
   }
 ]

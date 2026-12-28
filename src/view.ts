@@ -1,3 +1,5 @@
+import { gravel } from "./pond.ts";
+import { level, type Level } from "./detail.ts";
 import { finishes } from "./finishes.ts";
 import { visitors } from "./visitor.ts";
 import { bindTouch } from "./touch.ts";
@@ -121,6 +123,10 @@ export async function view(
   const water = mat("276c68");
   water.specularColor = new C(0.82, 0.94, 0.95);
   water.specularPower = 78;
+  water.alpha = 0.65;
+  water.backFaceCulling = false;
+  const bed = mat("507c79");
+  bed.diffuseTexture = gravel(scene);
   let seed = 974;
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -379,13 +385,16 @@ export async function view(
         scene,
       );
       tile.position = base.add(new V(0, -1.05, 0));
+      if (type === "池塘") tile.position.y -= 1.32;
       tile.parent = details;
       tiles.push(tile);
       tile.metadata = p;
       tile.receiveShadows = true;
       tile.material = ["步道", "茶屋", "入口", "觀景臺"].includes(type)
         ? mat("857463")
-        : turf;
+        : type === "池塘"
+          ? bed
+          : turf;
       const xyz = tile.getVerticesData("position")!;
       const uv: number[] = [];
       for (let i = 0; i < xyz.length; i += 3) {
@@ -479,6 +488,7 @@ export async function view(
         pool.setVerticesData("uv", coords);
         pool.setVerticesData("color", shades);
         pool.material = water;
+        pool.metadata = p;
         waterTiles.push(pool);
       }
       if (type === "草地") {
@@ -627,10 +637,14 @@ export async function view(
       }
     });
     if (waterTiles.length) {
+      const cells = waterTiles.map((m) => m.metadata);
+      const faces = waterTiles[0].getTotalIndices() / 3;
       const lake = Mesh.MergeMeshes(waterTiles, true, true)!;
+      lake.name = "pondSurface";
+      lake.metadata = { cells, faces };
       if (cache) lake.renderingGroupId = 1;
       lake.parent = details;
-      lake.isPickable = false;
+      lake.isPickable = true;
       lake.receiveShadows = true;
     }
     if (shores.length) {
@@ -687,36 +701,89 @@ export async function view(
   const contact = mat("0e1709");
   contact.diffuseTexture = shade;
   contact.useAlphaFromDiffuseTexture = true;
-  const files = Object.values(catalog).flatMap((c) => [
-    c.asset,
-    c.asset + "-far",
-  ]);
-  const libraries = new Map(
-    await Promise.all(
-      files.map(
-        async (file) =>
-          [
-            file,
-            await LoadAssetContainerAsync("./" + file + ".glb", scene),
-          ] as const,
-      ),
-    ),
+  const { t: feedMap, ctx: grain } = surface("koi feed", 256);
+  for (let j = 0; j < 24; j++) {
+    const r = 16 + Math.sqrt(j) * 18,
+      angle = j * 2.399;
+    const x = 128 + Math.cos(angle) * r,
+      y = 128 + Math.sin(angle) * r;
+    for (const [color, offset] of [
+      ["#542c12", 1],
+      ["#e6ab61", -1],
+    ] as const) {
+      grain.fillStyle = color;
+      grain.beginPath();
+      grain.arc(x + offset, y + offset, 4 + (j % 3), 0, Math.PI * 2);
+      grain.fill();
+    }
+  }
+  for (const radius of [48, 79, 111]) {
+    grain.strokeStyle = "#dbfff780";
+    grain.lineWidth = 1.8;
+    grain.beginPath();
+    grain.ellipse(
+      128,
+      128,
+      radius,
+      radius * 0.88,
+      0,
+      radius,
+      0.9 * Math.PI + radius,
+    );
+    grain.stroke();
+  }
+  feedMap.hasAlpha = true;
+  feedMap.update();
+  const grains = mat("fffdf2");
+  grains.diffuseTexture = feedMap;
+  grains.useAlphaFromDiffuseTexture = true;
+  // Only the coarse rigs are needed at the overview. Camera approach
+  // requests additional detail. Failures retain a usable, animated animal.
+  type Rig = Awaited<ReturnType<typeof LoadAssetContainerAsync>>;
+  const libraries = new Map<string, Rig>();
+  const loading = new Set<string>();
+  const failed = new Map<string, number>();
+  async function requestRig(file: string, required = false) {
+    if (
+      libraries.has(file) ||
+      loading.has(file) ||
+      (failed.get(file) ?? 0) > performance.now()
+    )
+      return;
+    loading.add(file);
+    try {
+      const rig = await LoadAssetContainerAsync("./" + file + ".glb", scene);
+      const group = rig.animationGroups[0];
+      if (!group || !rig.skeletons.length) {
+        rig.dispose();
+        throw Error("動物骨架載入失敗 " + file);
+      }
+      libraries.set(file, rig);
+    } catch (err) {
+      if (required) throw err;
+      failed.set(file, performance.now() + 15000);
+      console.warn("詳細模型載入失敗，15 秒後重試", file, err);
+    } finally {
+      loading.delete(file);
+    }
+  }
+  await Promise.all(
+    Object.values(catalog).map((c) => requestRig(c.asset + "-far", true)),
   );
   const visitor = visitors(scene, !!cache);
-  function actor(asset: string, id: number, distant: boolean) {
+  function actor(asset: string, id: number, lod: Level) {
     const animal = !!asset;
     const root = new TransformNode("actor", scene);
     const instance = animal
-      ? libraries
-          .get(asset + (distant ? "-far" : ""))!
-          .instantiateModelsToScene()
+      ? libraries.get(asset + lod)!.instantiateModelsToScene()
       : null;
     if (instance) {
       instance.rootNodes[0].parent = root;
       instance.animationGroups[0].start(true);
       instance.animationGroups[0].pause();
     }
-    const pose = instance ? null : visitor(root, id, !distant);
+    root.metadata = { lod, id };
+    const pose = instance ? null : visitor(root, id, lod === "");
     const blob = M.CreateGround(
       "contact",
       { width: animal ? 4.6 : 1.1, height: animal ? 1.65 : 0.92 },
@@ -725,15 +792,33 @@ export async function view(
     blob.material = contact;
     blob.parent = root;
     blob.position.y = 0.018;
+    let ration: Mesh | undefined;
+    if (asset === "koi") {
+      ration = M.CreateGround(
+        "floating feed",
+        { width: 0.4, height: 0.4 },
+        scene,
+      );
+      ration.material = grains;
+      ration.alphaIndex = 12;
+      ration.isPickable = false;
+      if (cache) ration.renderingGroupId = 1;
+      ration.setEnabled(false);
+      root.onDisposeObservable.add(() => ration?.dispose());
+      blob.scaling.set(0.22, 1, 0.24);
+      blob.visibility = 0.5;
+    }
     blob.isPickable = false;
     if (cache)
       for (const part of root.getChildMeshes()) part.renderingGroupId = 1;
     shadow.addShadowCaster(root.getChildMeshes()[0]);
     return {
       root,
+      blob,
+      ration,
       instance,
       pose,
-      distant,
+      lod,
       phase: (id * 0.37) % 1,
       positioned: false,
     };
@@ -745,13 +830,34 @@ export async function view(
     follow = id;
     for (const timber of ["795238", "554538"])
       mat(timber).alpha = id ? 0.12 : 1;
-    cam.radius = id ? 5.3 : 46;
-    cam.beta = id ? 1.24 : 0.67;
+    const aquatic = world().animals.some(
+      (a) => a.id === id && catalog[a.species].domain === "水生",
+    );
+    water.alpha = aquatic ? 0.26 : 0.64;
+    cam.lowerRadiusLimit = aquatic ? 0.7 : 2;
+    cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
+    // setTarget recomputes radius and angles from the old orbit. Clear
+    // inertia first, then apply the canonical framing on every reset.
+    cam.inertialAlphaOffset =
+      cam.inertialBetaOffset =
+      cam.inertialRadiusOffset =
+        0;
+    cam.inertialPanningX = cam.inertialPanningY = 0;
+    if (!id) cam.target.set(0, 0, -3);
+    cam.radius = aquatic ? 1.32 : id ? 5.3 : 46;
+    cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (!id) cam.setTarget(new V(0, 0, -2));
   }
   function pickPlot(px: number, py: number) {
-    const hit = scene.pick(px, py, (m) => m.name === "plot");
+    const hit = scene.pick(
+      px,
+      py,
+      (m) => m.name === "plot" || m.name === "pondSurface",
+    );
+    if (hit.pickedMesh?.name === "pondSurface") {
+      const { cells, faces } = hit.pickedMesh.metadata;
+      return select(cells[Math.floor(hit.faceId / faces)]);
+    }
     if (hit.pickedMesh)
       select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 12)]);
   }
@@ -816,16 +922,55 @@ export async function view(
       seen.add(a.id);
       const animal = "species" in a;
       const previous = actors.get(a.id);
-      const distant =
-        a.id !== follow &&
-        V.DistanceSquared(position(a.p), cam.position) >
-          (previous?.distant ? 225 : 324);
-      if (!previous || distant !== previous.distant) {
-        const next = actor(
-          animal ? catalog[a.species].asset : "",
-          a.id,
-          distant,
-        );
+      const to = a.path[0] ?? a.p,
+        dir = position(to).subtract(position(a.p));
+      const progress = a.path.length
+        ? Math.min(
+            1,
+            a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
+          )
+        : 0;
+      // The logical destination is the food cell. At the edge of that
+      // cell the snout, not the belly, should reach the serving surface.
+      const origin = position(a.p),
+        destination = position(to);
+      let feedingDirection: V | undefined;
+      if (animal) {
+        if (w.land[a.p].type === "食臺") {
+          const approach =
+            a.arrivalFrom === undefined
+              ? new V(1, 0, 0)
+              : origin.subtract(position(a.arrivalFrom));
+          approach.y = 0;
+          feedingDirection = approach.normalize();
+          origin.subtractInPlace(feedingDirection.scale(1.38));
+        }
+        if (to !== a.p && w.land[to].type === "食臺") {
+          const approach = new V(dir.x, 0, dir.z).normalize();
+          destination.subtractInPlace(approach.scale(1.38));
+        }
+      }
+      const current = V.Lerp(
+        origin,
+        a.path.length ? destination : origin,
+        progress,
+      );
+      const dist =
+        a.id === follow ? cam.radius : V.Distance(current, cam.position);
+      const aquatic = animal && catalog[a.species].domain === "水生";
+      const detailDistance = dist * (aquatic ? 2.8 : 1);
+      const wanted = level(detailDistance, previous?.lod, animal);
+      let lod = wanted;
+      if (animal) {
+        const asset = catalog[a.species].asset;
+        if (detailDistance < 14 && wanted !== "" && previous?.lod !== "")
+          void requestRig(asset + "-mid");
+        if (detailDistance < 4.85 || wanted === "") void requestRig(asset);
+        if (!libraries.has(asset + wanted))
+          lod = libraries.has(asset + "-mid") ? "-mid" : "-far";
+      }
+      if (!previous || lod !== previous.lod) {
+        const next = actor(animal ? catalog[a.species].asset : "", a.id, lod);
         if (previous) {
           next.root.rotation.copyFrom(previous.root.rotation);
           next.root.position.copyFrom(previous.root.position);
@@ -838,20 +983,15 @@ export async function view(
       }
       const visual = actors.get(a.id)!;
       const { root, instance } = visual;
-      const to = a.path[0] ?? a.p,
-        dir = position(to).subtract(position(a.p));
-      const progress = a.path.length
-        ? Math.min(
-            1,
-            a.t + fraction * (animal ? catalog[a.species].speed / 10 : 0.065),
-          )
-        : 0;
       const last = root.position;
-      root.position = V.Lerp(position(a.p), position(to), progress);
+      root.position = current;
       const dx = root.position.x - last.x,
         dz = root.position.z - last.z;
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
+        if (feedingDirection && !a.path.length)
+          root.rotation.y =
+            Math.atan2(-feedingDirection.z, feedingDirection.x) + Math.PI;
         if (a.action === "飲水" && catalog[a.species].domain === "陸地") {
           const bank = near(a.p).find((p) => w.land[p].type === "池塘");
           if (bank !== undefined) {
@@ -859,9 +999,42 @@ export async function view(
             root.rotation.y = Math.atan2(-d.z, d.x) + Math.PI;
           }
         }
-        const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.31 : 0);
-        root.position.y -=
-          waterAt(a.p) * (1 - progress) + waterAt(to) * progress;
+        if (aquatic) {
+          const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
+          const eating = a.mealSource !== undefined;
+          const reach = eating
+            ? Math.min(
+                1,
+                Math.max(0, (35 - a.timer + fraction) / 10),
+                Math.max(0, (a.timer - fraction) / 10),
+              )
+            : 0;
+          const portion = visual.ration!;
+          portion.setEnabled(eating && a.timer > 6);
+          if (eating) {
+            const toward = position(a.mealSource!).subtract(origin).normalize();
+            root.rotation.y = Math.atan2(-toward.z, toward.x) + Math.PI;
+            root.position.addInPlace(toward.scale(0.97 * reach));
+            portion.position.copyFrom(origin.add(toward.scale(1.21)));
+            portion.position.y += 0.056;
+            portion.rotation.y = wave * 0.46;
+            portion.scaling.setAll(
+              0.55 +
+                0.4 * Math.min(1, a.timer / 20) +
+                0.06 * Math.sin(3 * wave),
+            );
+          }
+          root.position.y -=
+            0.39 + 0.054 * Math.sin(wave) * (1 - reach) - 0.286 * reach;
+          visual.blob.position.y = position(a.p).y - 1.29 - root.position.y;
+          root.rotation.x = 0.026 * Math.sin(wave * 1.4);
+          root.rotation.z = -0.15 * reach;
+          visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
+        }
+        const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
+        if (!aquatic)
+          root.position.y -=
+            waterAt(a.p) * (1 - progress) + waterAt(to) * progress;
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
@@ -875,13 +1048,13 @@ export async function view(
               ? 4
               : 2;
         const cycles = [6, 2.2, 0.55, 1.4, 1];
-        if (action === 0)
+        const propel = action === 0 || (aquatic && action === 1);
+        if (propel)
           visual.phase =
             (visual.phase + distance / catalog[a.species].stride) % 1;
-        const phase =
-          action === 0
-            ? visual.phase
-            : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
+        const phase = propel
+          ? visual.phase
+          : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) % 1;
         clip.goToFrame(
           clip.from +
             ((clip.to - clip.from) * (action * 50 + 48 * phase)) / 248,
@@ -889,7 +1062,7 @@ export async function view(
         if (a.id === follow)
           cam.target.copyFrom(
             root.position.add(
-              new V(0, a.species === "異齒龍" ? 0.79 : 0.38, 0),
+              new V(0, aquatic ? 0 : a.species === "異齒龍" ? 0.79 : 0.38, 0),
             ),
           );
       } else {

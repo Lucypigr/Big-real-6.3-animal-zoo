@@ -3,6 +3,7 @@ import bpy as b, math as m, random, os
 from mathutils import Vector
 from math import sin,cos,pi
 far=os.getenv("RIVER_LOD")=="far"
+mid=os.getenv("RIVER_LOD")=="mid"
 sail=os.getenv("SPECIES")=="sail"
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -23,6 +24,7 @@ def oval(p,r,c,w,n=10):
  start=len(V)
  steps=3 if far else 6
  if far:n=5
+ if mid:steps=4;n=min(n,10)
  for j in range(steps+1):
   q=pi*(j/steps-.5)
   for i in range(n):
@@ -45,14 +47,51 @@ def section(x):
 def skin(x,a,lift=0):
  z,r,h=section(x)
  return (x,cos(a)*(r+lift),z+sin(a)*(h+lift))
-rings,sides=(50,16) if far else (200,48)
-for j in range(rings+1):
- x=-2.35+3.99*j/rings
+# Split the snout along an undulating lip line, with separate upper palate
+# and mandibular arch. Cross sections share the hinge perimeter.
+hinge=.88 if not sail else .94
+def lip(x):
+ z,r,h=section(x)
+ return z+(-.041+.012*sin(x*28) if sail else -.019+.008*sin(35*x))*min(1,h/.06)
+def jawWeight(x):
+ k=min(1,max(0,(x-hinge)/.09))
+ return {'head':1-k,'mandible':k}
+rings,sides=(38,12) if far else (70,20) if mid else (164,48)
+# Pin axial samples at changes in anatomical curvature.
+stations=sorted(set([round(-2.35+(hinge+2.35)*j/rings,6) for j in range(rings+1)]+[p[0] for p in profile if p[0]<hinge]))
+for x in stations:
  for i in range(sides):
   a=i*2*pi/sides
   c=olive if sin(a)>-.4 else (.38,.312,.166)
-  point(skin(x,a,random.uniform(-.003,.003)),shade(c,random.uniform(.68,1.13)*(.64 if sin(13*x)> .64 else 1)),weight(x))
-join(0,sides,rings+1)
+  shift=m.asin((lip(x)-section(x)[0])/section(x)[2])*max(0,min(1,(x-hinge+.16)/.16))
+  point(skin(x,a+shift*cos(a),random.uniform(-.003,.003) if x<hinge else 0),shade(c,random.uniform(.68,1.13)*(.64 if sin(13*x)> .64 else 1)),weight(x))
+join(0,sides,len(stations))
+ns=12 if far else 25 if mid else 53
+snout=sorted(set([round(hinge+(1.64-hinge)*j/ns,6) for j in range(ns+1)]+[p[0] for p in profile if p[0]>hinge]))
+for lower in [False,True]:
+ start=len(V);n=sides//2
+ for x in snout:
+  z,r,h=section(x)
+  shift=m.asin((lip(x)-z)/h)
+  w=jawWeight(x) if lower else {'head':1}
+  for i in range(n+1):
+   a=pi*(i/n+int(lower))
+   c=shade(olive,.72+.25*sin(13*x)) if not lower else (.24,.197,.104)
+   point(skin(x,a+shift*cos(a)),shade(c,random.uniform(.8,1.1)),w)
+  for t in [-.8,0,.8]:
+   point((x,t*r*cos(shift)*(-1 if lower else 1),lip(x)+(-1 if lower else 1)*.011*(1-abs(t))),(.195,.061,.048),w)
+ join(start,n+4,len(snout))
+ F.append(tuple(range(len(V)-n-4,len(V))))
+# Each tooth tapers to a fine tip. The lower row travels with the jaw.
+def tooth(x,s,lower,length):
+ z,r,h=section(x)
+ y=s*r*m.sqrt(1-((lip(x)-z)/h)**2)
+ start=len(V);n=4 if mid else 7
+ for t in [0,.46,1]:
+  for k in range(n):
+   a=k*2*pi/n;radius=(.011 if sail else .007)*(1.01-t)
+   point((x+radius*cos(a)-t*t*.005,y+radius*sin(a)+s*.002,lip(x)+(1 if lower else -1)*length*t),shade(bone,.65+.31*t),jawWeight(x) if lower else {'head':1})
+ join(start,n,3)
 # tiled dorsal osteoderms with swept crests
 for j in range(0 if sail else 41):
  x=-2.22+j*.076
@@ -60,7 +99,7 @@ for j in range(0 if sail else 41):
  for k in range(-6,7):
   a=pi/2+k*.236
   crest=(abs(k)==2 if x> -1.4 else k==0)
-  if far and not crest:continue
+  if (far or (mid and abs(k)>3)) and not crest:continue
   start=len(V)
   for dx,da,t in [(-.039,.124,-.005),(-.034,.11,.012),(-.029,.03,.047 if crest else .019)]:
    for sx,sa in [(-1,-1),(-1,1),(1,1),(1,-1)]:
@@ -69,7 +108,7 @@ for j in range(0 if sail else 41):
   join(start,4,3);F.append(tuple(range(start+8,start+12)))
 # Permian dorsal fan. Heights, pigmentation and soft tissue are conjectural.
 if sail:
- count=35 if far else 139
+ count=35 if far else 54 if mid else 139
  for side in [-1,1]:
   start=len(V)
   for j in range(count):
@@ -103,11 +142,7 @@ for s in [-1,1]:
   oval((1.508,s*.096,.51),(.04,.015,.018),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
-   z,r,h=section(x);y=-.041+.012*sin(x*28)
-   oval((x,s*r*.96,z+y),(.019,.009,.006),dark,head,6)
-   if i%2:
-    fang=.042 if i in (21,23) else .014
-    oval((x,s*r,z+y-fang*.71),(.011,.007,fang),bone,head,7)
+   tooth(x,s,i%2==0,.048 if i in (21,23) else .019)
   continue
  oval((.96,s*.124,.461),(.145,.073,.083),olive,head,24)
  oval((.995,s*.168,.478),(.055,.039,.039),dark,head,24)
@@ -118,10 +153,7 @@ for s in [-1,1]:
  oval((1.541,s*.059,.427),(.021,.016,.009),dark,head)
  for j in range(0 if far else 39):
   x=.95+j*.0174
-  z,r,h=section(x)
-  z+=.008*sin(35*x)-.019
-  oval((x,s*r,z),(.02,.006,.005),dark,head,6)
-  if j%2:oval((x,s*(r+.003),z-.007),(.008,.008,.011+.01*(j%6==1)),bone,head,6)
+  tooth(x,s,j%2==0,.013+.013*(j%6==1))
 legs={}
 for s in [-1,1]:
  for front in [True,False]:
@@ -132,12 +164,13 @@ for s in [-1,1]:
   legs[name]=(hip,elbow,ankle)
   for a,d,r,part in [(hip,elbow,.106,name),(elbow,ankle,.077,name+'L')]:
    start=len(V);v=(d-a).normalized();u=v.cross(Vector((0,0,1))).normalized()
-   for j in range(15):
-    t=j/14
-    for i in range(16):
-     q=i*pi/8
+   steps,segments=(5,7) if far else (7,10) if mid else (15,16)
+   for j in range(steps):
+    t=j/(steps-1)
+    for i in range(segments):
+     q=i*2*pi/segments
      point(a.lerp(d,t)+(u*cos(q)+v.cross(u)*sin(q))*r*(.77+.24*sin(t*pi)-.21*t),shade(olive,random.uniform(.52,1.22)),{part:1})
-   join(start,16,15)
+   join(start,segments,steps)
    oval(d,(r*.72,)*3,olive,{part:1})
   paw={name+'Foot':1}
   oval(ankle+Vector((.035,0,-.015)),(.089,.102,.034),olive,paw,14)
@@ -146,7 +179,7 @@ for s in [-1,1]:
    # splayed phalanges and tapered claws, separately planted ankle
    offset=i-(digits-1)/2
    length=.159-.017*abs(offset)
-   start=len(V);width=5 if far else 9
+   start=len(V);width=5 if far or mid else 9
    for j,(t,radius,z) in enumerate([(0,.019,.025),(.35,.021,.027),(.6,.014,.021),(.75,.013,.025),(.84,.011,.022),(1,.001,.006)]):
     for k in range(width):
      q=2*pi*k/width
@@ -191,6 +224,7 @@ def add(name,a,d,parent=None):
  obj.vertex_groups.new(name=name)
 add('body',(-.55,0,.26),(.68,0,.35))
 add('head',(.68,0,.35),(1.62,0,.35),'body')
+add('mandible',(hinge,0,lip(hinge)),(1.61,0,lip(1.61)),'head')
 for i,(x,y) in enumerate(zip([-.55,-1.11,-1.7],[-1.11,-1.7,-2.35])):
  add('tail'+str(i+1),(x,0,.23),(y,0,.2),'body' if i==0 else 'tail'+str(i))
 for name,(a,d,e) in legs.items():
@@ -236,8 +270,13 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
   key('body',yaw(sway*wave),f)
   for i in range(1,4):
    key('tail'+str(i),yaw(sway*3.6*sin(phase-i*.78)),f)
-  dip={'feed':.175+.064*sin(phase*2),'drink':.095+.04*wave}.get(mode,.023*wave)
+  opening={'feed':.088+.078*sin(2*phase+.7),'drink':.022+.018*wave}.get(mode,.004)
+  # Counter-rotate the skull when the gape widens so the tip stays
+  # above the 11 cm feed surface without driving the jaw through it.
+  dip={'feed':(.126 if sail else .153)-opening*.70+.014*sin(phase*2),
+       'drink':(.236 if sail else .012)+.028*wave}.get(mode,.023*wave)
   key('head',yaw(-sway*wave)@pitch(dip),f)
+  key('mandible',pitch(opening),f)
   for n in legs:
    at=phase+(pi if ('fore' in n)==('-' in n) else 0)
    step,lift=0,0
@@ -252,4 +291,4 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
    if mode=='swim':step,lift=-.18+.047*sin(at),.155+.033*cos(at)
    limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
-b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '')+'.glb'),export_format='GLB',export_yup=True)
+b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True)

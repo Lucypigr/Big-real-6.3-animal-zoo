@@ -19,6 +19,14 @@ export const serviceRules = {
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 export const catalog = {
+  錦鯉: {
+    asset: "koi",
+    stride: 0.69,
+    cost: 180,
+    domain: "水生",
+    length: 0.79,
+    speed: 0.235,
+  },
   異齒龍: {
     asset: "sail",
     stride: 0.58,
@@ -41,6 +49,8 @@ const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
   species: keyof typeof catalog;
+  arrivalFrom?: number;
+  mealSource?: number;
   hunger: number;
   thirst: number;
   energy: number;
@@ -120,7 +130,7 @@ export function route(
   p: number,
   animal: boolean,
   match: (d: number) => boolean,
-  allowed = habitat,
+  allowed: (type: Tile, p: number) => boolean = habitat,
 ) {
   const q = [p],
     prev = new Map([[p, -1]]);
@@ -131,7 +141,7 @@ export function route(
       return path.reverse();
     }
     for (const n of links(w, d))
-      if (!prev.has(n) && (animal ? allowed : publicWay)(w.land[n].type)) {
+      if (!prev.has(n) && (animal ? allowed : publicWay)(w.land[n].type, n)) {
         prev.set(n, d);
         q.push(n);
       }
@@ -159,13 +169,15 @@ export function edit(w: World, p: number, tool: Tool) {
   if (isSpecies(tool)) {
     if (!habitat(c.type) || w.animals.some((a) => a.p === p || a.path[0] === p))
       return "請選空曠棲地";
+    if (catalog[tool].domain === "水生" && !swimmable(w, p, true))
+      return "請擴建同高相連的池塘，至少留一格空水道";
     if (c.type === "池塘" && catalog[tool].domain === "陸地")
       return "陸生物種請放在岸上";
     const other = new Set(
       w.animals.filter((a) => a.species !== tool).map((a) => a.p),
     );
     if (other.size && route(w, p, true, (d) => other.has(d)))
-      return "請用圍欄分隔兩種肉食動物";
+      return "請用圍欄分隔不同物種";
     w.animals.push({
       id: w.next++,
       species: tool,
@@ -173,7 +185,7 @@ export function edit(w: World, p: number, tool: Tool) {
       path: [],
       t: 0,
       hunger: 64,
-      thirst: 55,
+      thirst: catalog[tool].domain === "水生" ? 0 : 55,
       health: 100,
       energy: 74,
       timer: 0,
@@ -189,7 +201,9 @@ export function edit(w: World, p: number, tool: Tool) {
     a.health = 100;
   } else {
     if (
-      w.animals.some((a) => a.p === p || a.path[0] === p) ||
+      w.animals.some(
+        (a) => a.p === p || a.path[0] === p || a.mealSource === p,
+      ) ||
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
@@ -205,21 +219,31 @@ export function edit(w: World, p: number, tool: Tool) {
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
     }
     invalidate(w, p);
-    const incompatible = w.animals.some(
-      (a) => a.species !== w.animals[0].species,
-    );
-    if (incompatible && habitat(c.type)) {
-      const occupied = new Set(
-        w.animals.filter((a) => a.species === "灣鱷").map((a) => a.p),
-      );
-      const joined = w.animals.some(
-        (a) =>
-          a.species === "異齒龍" && route(w, a.p, true, (d) => occupied.has(d)),
-      );
-      if (joined) {
+    if (
+      old.type === "池塘" &&
+      w.animals.some(
+        (a) => catalog[a.species].domain === "水生" && !swimmable(w, a.p),
+      )
+    ) {
+      Object.assign(c, old);
+      invalidate(w, p);
+      return "請為錦鯉保留相連水域";
+    }
+    if (habitat(c.type) && new Set(w.animals.map((a) => a.species)).size > 1) {
+      const occupied = new Map(w.animals.map((a) => [a.p, a.species]));
+      if (
+        w.animals.some((a) =>
+          route(
+            w,
+            a.p,
+            true,
+            (d) => occupied.has(d) && occupied.get(d) !== a.species,
+          ),
+        )
+      ) {
         Object.assign(c, old);
         invalidate(w, p);
-        return "請保留不同肉食物種間的隔離";
+        return "請保留不同物種間的隔離";
       }
     }
     if (
@@ -260,6 +284,27 @@ function random(w: World) {
   w.seed = (Math.imul(1664525, w.seed) + 1013904223) >>> 0;
   return w.seed / 4294967296;
 }
+export function pondAccess(w: World, p: number) {
+  const cells = new Set<number>();
+  const stations = new Set<number>();
+  if (w.land[p].type === "池塘") {
+    cells.add(p);
+    for (const d of cells)
+      for (const n of near(d)) {
+        const t = w.land[n];
+        if (t.h !== w.land[p].h) continue;
+        if (t.type === "池塘") cells.add(n);
+        if (t.type === "食臺" && t.stock > 0) stations.add(n);
+      }
+  }
+  const count = w.animals.filter((a) => cells.has(a.p)).length;
+  return { cells, stations, count };
+}
+// One free cell per connected pond is needed for feeding and yielding.
+function swimmable(w: World, p: number, adding = false) {
+  const { cells, count } = pondAccess(w, p);
+  return cells.size > count + Number(adding);
+}
 export function tick(w: World) {
   w.time++;
   const occupied = new Map<number, number>();
@@ -278,15 +323,31 @@ export function tick(w: World) {
   }
   for (const a of w.animals) {
     a.hunger = Math.min(100, a.hunger + 0.09);
-    a.thirst = Math.min(100, a.thirst + 0.12);
+    const fish = catalog[a.species].domain === "水生";
+    a.thirst = fish ? 0 : Math.min(100, a.thirst + 0.12);
     if (Math.max(a.hunger, a.thirst) > 90)
       a.health = Math.max(0, a.health - 0.1);
     if (a.timer > 0) {
       a.timer--;
       continue;
     }
+    delete a.mealSource;
     const landOnly = catalog[a.species].domain === "陸地";
-    const allowed = (t: Tile) => habitat(t) && (!landOnly || t !== "池塘");
+    const allowed = (t: Tile, p: number) =>
+      fish
+        ? t === "池塘" && w.land[p].h === w.land[a.p].h
+        : habitat(t) && (!landOnly || t !== "池塘");
+    const food = (p: number) =>
+      fish
+        ? near(p).find(
+            (n) =>
+              w.land[n].h === w.land[p].h &&
+              w.land[n].type === "食臺" &&
+              w.land[n].stock > 0,
+          )
+        : w.land[p].type === "食臺" && w.land[p].stock > 0
+          ? p
+          : undefined;
     const drink = (p: number) =>
       landOnly
         ? near(p).some(
@@ -298,9 +359,14 @@ export function tick(w: World) {
     if (a.path.length && a.t === 0) {
       const dest = a.path[0];
       if (occupied.has(dest)) {
+        if (fish && a.action === "覓食") {
+          a.path = [];
+          a.action = "等候餵食";
+          continue;
+        }
         const spare = near(a.p).find(
           (d) =>
-            allowed(w.land[d].type) &&
+            allowed(w.land[d].type, d) &&
             !occupied.has(d) &&
             Math.abs(w.land[d].h - w.land[a.p].h) <= 1,
         );
@@ -310,17 +376,64 @@ export function tick(w: World) {
       }
       occupied.set(dest, a.id);
     }
+    const before = a.p;
     if (move(a, catalog[a.species].speed / 10)) {
-      a.energy -= 0.12;
+      if (before !== a.p) a.arrivalFrom = before;
+      a.energy = Math.max(0, a.energy - 0.12);
       continue;
     }
     const c = w.land[a.p];
-    if (a.hunger >= 45 && c.type === "食臺" && c.stock) {
-      c.stock--;
+    const meal = food(a.p);
+    if (a.hunger >= 45 && meal !== undefined) {
+      w.land[meal].stock--;
+      if (fish) a.mealSource = meal;
       a.hunger = 0;
       a.action = "進食";
       a.timer = 35;
       continue;
+    }
+    if (fish) {
+      // Queue behind a busy feeding lane. Keep one egress free for the
+      // fish already eating. Use an alternate bank if it is reachable.
+      const clear = (p: number) =>
+        allowed(w.land[p].type, p) && !occupied.has(p);
+      const feeding = (p: number) => food(p) !== undefined;
+      const next = route(w, a.p, true, feeding, allowed);
+      const lane = next?.at(-1);
+      const swimmers = near(a.p).filter(clear);
+      if (
+        meal !== undefined ||
+        (lane !== undefined &&
+          near(a.p).includes(lane) &&
+          !near(lane).some(clear))
+      ) {
+        const away = swimmers.find((p) => !feeding(p));
+        if (away !== undefined) {
+          a.action = "讓出水道";
+          a.path = [away];
+          continue;
+        }
+      }
+      if (a.hunger >= 45 && next?.length) {
+        const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
+        if (direct) {
+          a.path = direct;
+          a.action = "覓食";
+          continue;
+        }
+        if (
+          next.length > 1 &&
+          clear(next[0]) &&
+          (next.length > 2 || near(lane!).filter(clear).length > 1)
+        ) {
+          a.action = "覓食";
+          a.path = [next[0]];
+          continue;
+        }
+        a.action = "等候餵食";
+        a.timer = 4;
+        continue;
+      }
     }
     if (a.thirst >= 40 && drink(a.p)) {
       a.thirst = 0;
@@ -335,11 +448,7 @@ export function tick(w: World) {
       continue;
     }
     const choices: [number, string, (p: number) => boolean][] = [
-      [
-        a.hunger - 45,
-        "覓食",
-        (p) => w.land[p].type === "食臺" && w.land[p].stock > 0,
-      ],
+      [fish ? -1 : a.hunger - 45, "覓食", (p) => food(p) !== undefined],
       [a.thirst - 40, "找水", drink],
       [
         random(w) < 0.3 ? 0 : -1,
@@ -350,7 +459,15 @@ export function tick(w: World) {
     a.action = "巡遊";
     for (const [value, label, match] of choices.sort((a, b) => b[0] - a[0])) {
       if (value < 0) continue;
-      const path = route(w, a.p, true, match, allowed);
+      const path = route(
+        w,
+        a.p,
+        true,
+        match,
+        fish
+          ? (t, p) => allowed(t, p) && !occupied.has(p) && food(p) === undefined
+          : allowed,
+      );
       if (path) {
         a.action = label;
         a.path = path;
@@ -361,12 +478,15 @@ export function tick(w: World) {
     if (a.action === "巡遊") {
       const options = near(a.p).filter(
         (d) =>
-          allowed(w.land[d].type) &&
+          allowed(w.land[d].type, d) &&
           Math.abs(w.land[d].h - c.h) <= 1 &&
           !occupied.has(d),
       );
-      if (options.length)
-        a.path = [options[Math.floor(random(w) * options.length)]];
+      const free = fish
+        ? options.filter((d) => food(d) === undefined)
+        : options;
+      const pool = free.length ? free : options;
+      if (pool.length) a.path = [pool[Math.floor(random(w) * pool.length)]];
       else a.action = "受困";
     }
   }
@@ -487,6 +607,15 @@ export function demo(species: Species = "灣鱷") {
   for (let j = 1; j <= 3; j++) edit(w, 7 + j * N, j === 3 ? "觀景臺" : "步道");
   for (let i = 4; i <= 10; i++)
     if (i !== 7) edit(w, i + 3 * N, i === 5 ? "茶屋" : "步道");
+  if (species === "錦鯉") {
+    for (let j = 5; j <= 7; j++)
+      for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
+    edit(w, 5 + 5 * N, "食臺");
+    edit(w, 9 + 7 * N, "食臺");
+    for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N]) edit(w, p, species);
+    w.open = w.staff = true;
+    return w;
+  }
   for (let j = 6; j <= 9; j++)
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");

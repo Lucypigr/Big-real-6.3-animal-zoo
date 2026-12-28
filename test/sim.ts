@@ -174,3 +174,111 @@ test("缺一段圍欄而能走到地圖邊界時，指引保留棲地待辦", ()
   assert.equal(edit(w, 3 + 6 * N, "拆除"), "");
   assert.equal(guide(w)[2][0], false);
 });
+
+import { level } from "../src/detail.ts";
+test("相機跨越細節距離時保留回差，近觀才升級完整模型", () => {
+  assert.equal(level(4, undefined, true), "");
+  assert.equal(level(4.72, "", true), "");
+  assert.equal(level(4.72, "-mid", true), "-mid");
+  assert.equal(level(10, "-far", true), "-far");
+  assert.equal(level(10, "-mid", true), "-mid");
+  assert.equal(level(12, "-mid", true), "-far");
+});
+test("進食保存接近方向，舊版可缺此欄，不能指定不相鄰位置", () => {
+  const w = demo(),
+    a = w.animals[0];
+  for (let i = 0; i < 800 && a.action !== "進食"; i++) tick(w);
+  assert.equal(a.action, "進食");
+  assert.notEqual(a.arrivalFrom, undefined);
+  const raw = () =>
+    JSON.stringify({ world: w, date: new Date().toISOString() });
+  assert.deepEqual(decode(raw()).world, w);
+  delete a.arrivalFrom;
+  assert.deepEqual(decode(raw()).world, w);
+  a.arrivalFrom = a.p;
+  assert.throws(() => decode(raw()));
+});
+
+import { near } from "../src/world.ts";
+test("錦鯉限同高水域，岸邊實際進食後才消耗一份，未完成不可拆臺", () => {
+  const w = fresh(),
+    p = 6 * N + 6;
+  assert.ok(edit(w, p, "錦鯉"));
+  assert.equal(edit(w, p, "池塘"), "");
+  assert.ok(edit(w, p, "錦鯉"));
+  assert.equal(edit(w, p + 1, "池塘"), "");
+  assert.equal(edit(w, p + 2, "食臺"), "");
+  assert.equal(edit(w, p, "錦鯉"), "");
+  assert.ok(edit(w, p + 1, "拆除"));
+  const a = w.animals[0];
+  for (let i = 0; i < 40; i++) tick(w);
+  assert.equal(w.land[p + 2].stock, 10);
+  assert.ok(a.hunger > 64);
+  for (let i = 0; i < 10; i++) tick(w);
+  assert.equal(a.p, p + 1);
+  assert.equal(a.mealSource, p + 2);
+  assert.equal(w.land[p + 2].stock, 9);
+  assert.ok(edit(w, p + 2, "拆除"));
+  const raw = () =>
+    JSON.stringify({ world: w, date: new Date().toISOString() });
+  const copy = decode(raw()).world;
+  a.p = p + 2;
+  assert.throws(() => decode(raw()));
+  a.p = p + 1;
+  for (let i = 0; i < 150; i++) {
+    tick(w);
+    tick(copy);
+  }
+  assert.deepEqual(copy, w);
+});
+test("三尾錦鯉在雙岸補給下的三組種子長測，驗證水域、排隊、健康和入帳", () => {
+  for (const seed of [497, 20261228, 4294967295]) {
+    const w = demo("錦鯉");
+    w.seed = seed;
+    const meals = new Set<number>();
+    for (let i = 0; i < 18000; i++) {
+      tick(w);
+      const occupied = new Set<number>();
+      for (const a of w.animals) {
+        assert.equal(w.land[a.p].type, "池塘");
+        assert.ok(
+          a.path.every(
+            (n) => w.land[n].type === "池塘" && w.land[n].h === w.land[a.p].h,
+          ),
+        );
+        assert.ok(!occupied.has(a.p));
+        occupied.add(a.p);
+        if (a.mealSource !== undefined) {
+          assert.ok(near(a.p).includes(a.mealSource));
+          assert.equal(a.action, "進食");
+          meals.add(a.id);
+        }
+        assert.equal(a.health, 100);
+      }
+    }
+    assert.equal(meals.size, 3);
+    assert.ok(w.sales > 0 && w.views > 0);
+    assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
+  }
+});
+test("岸邊缺料不會憑空解決飢餓，補料後恢復", () => {
+  const w = demo("錦鯉");
+  w.staff = false;
+  for (const l of w.land) if (l.type === "食臺") l.stock = 0;
+  for (let i = 0; i < 600; i++) tick(w);
+  assert.ok(w.animals.every((a) => a.hunger > 90 && a.health < 100));
+  for (const [i, l] of w.land.entries())
+    if (l.type === "食臺") assert.equal(edit(w, i, "補料"), "");
+  for (let i = 0; i < 400; i++) tick(w);
+  assert.ok(w.animals.every((a) => a.hunger < 45));
+});
+test("保留空水道，防止引進或拆除後全池無法移動", () => {
+  const w = fresh();
+  for (const p of [80, 81, 82]) assert.equal(edit(w, p, "池塘"), "");
+  assert.equal(edit(w, 80, "錦鯉"), "");
+  assert.equal(edit(w, 81, "錦鯉"), "");
+  const before = structuredClone(w);
+  assert.ok(edit(w, 82, "錦鯉"));
+  assert.ok(edit(w, 82, "拆除"));
+  assert.deepEqual(w, before);
+});

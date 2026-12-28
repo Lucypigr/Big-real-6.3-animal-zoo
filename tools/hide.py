@@ -37,3 +37,18 @@ for model, seed, units in [('river', 441, 15), ('sail', 704, 23)]:
     packed = np.dstack((np.ones_like(rough), rough, np.zeros_like(rough)))
     for suffix, data in [('normal', normal * .5 + .5), ('orm', packed)]:
         Image.fromarray(np.clip(data*255+.5,0,255).astype('uint8')).save(out / (model+'-'+suffix+'.png'))
+
+# Overlapping arcuate scale margins for the carp. The wrap seam is periodic.
+row = np.floor(y*20)
+sx = (x*16 + (row%2)*.5)%1
+sy = (y*20)%1-.5
+h = (sx-.33*sy*sy*4)%1
+height = (.7*h+.2*np.cos(sy*3.14))**2
+height = gaussian_filter(height,.85,mode="wrap")
+nx = np.roll(height,1,1)-np.roll(height,-1,1)
+ny = np.roll(height,-1,0)-np.roll(height,1,0)
+normal = np.dstack((nx,ny,np.ones_like(h)))
+normal /= np.linalg.norm(normal,axis=2,keepdims=True)
+packed = np.dstack((np.ones_like(h),.29+.12*height,np.zeros_like(h)))
+for suffix,data in [('normal',normal*.5+.5),('orm',packed)]:
+    Image.fromarray(np.clip(data*255+.5,0,255).astype('uint8')).save(out/('koi-'+suffix+'.png'))

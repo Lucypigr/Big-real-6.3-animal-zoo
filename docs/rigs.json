@@ -1,0 +1,65 @@
+[
+  {
+    "file": "river.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.799,
+    "finTravelM": null
+  },
+  {
+    "file": "river-mid.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.799,
+    "finTravelM": null
+  },
+  {
+    "file": "river-far.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.799,
+    "finTravelM": null
+  },
+  {
+    "file": "sail.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.8,
+    "finTravelM": null
+  },
+  {
+    "file": "sail-mid.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.8,
+    "finTravelM": null
+  },
+  {
+    "file": "sail-far.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 2.3159,
+    "jawRangeDegrees": 8.8,
+    "finTravelM": null
+  },
+  {
+    "file": "koi.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 0.2498,
+    "jawRangeDegrees": 17.189,
+    "finTravelM": 0.0893
+  },
+  {
+    "file": "koi-mid.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 0.2498,
+    "jawRangeDegrees": 17.189,
+    "finTravelM": 0.0893
+  },
+  {
+    "file": "koi-far.glb",
+    "maxJointDiffMm": 0.0,
+    "tailTravelM": 0.2498,
+    "jawRangeDegrees": 17.189,
+    "finTravelM": 0.0893
+  }
+]

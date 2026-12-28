@@ -5,6 +5,7 @@ import { nature } from "./sound.ts";
 const audio = nature();
 import { decode } from "./archive.ts";
 import {
+  pondAccess,
   catalog,
   demo,
   fresh,
@@ -32,6 +33,17 @@ function pick(p: number) {
     audio.build();
     v.rebuild();
     note(tool + " ✓ · 點選其他區塊可繼續");
+  } else if (c.type === "池塘") {
+    const { cells, count, stations } = pondAccess(w, p);
+    note(
+      "連通池塘 " +
+        cells.size +
+        " 格 · 動物 " +
+        count +
+        " · 可用岸邊食臺 " +
+        stations.size +
+        (cells.size - count <= 1 ? " · 請預留空水道" : ""),
+    );
   } else
     note(
       c.type +
@@ -121,14 +133,14 @@ function render() {
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
     建造: ["步道", "圍欄", "觀景臺", "茶屋", "拆除"],
-    照護: ["灣鱷", "異齒龍", "食臺", "補料", "治療"],
+    照護: ["灣鱷", "異齒龍", "錦鯉", "食臺", "補料", "治療"],
   };
   if (choices[tab]) {
     p.textContent =
       tab === "建造"
         ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
         : tab === "照護"
-          ? "兩種肉食動物請分區。異齒龍為二疊紀合弓類，外觀屬推測重建。請備妥池塘和食臺。"
+          ? "各物種請分區。錦鯉需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
     for (const t of choices[tab])
       action(
@@ -137,6 +149,7 @@ function render() {
           (price[t as keyof typeof price] ??
             (
               {
+                錦鯉: catalog.錦鯉.cost,
                 灣鱷: catalog.灣鱷.cost,
                 異齒龍: catalog.異齒龍.cost,
                 治療: 75,
@@ -239,6 +252,7 @@ function render() {
     for (const [name, fn] of [
       ["空地新園", fresh],
       ["示範園", demo],
+      ["錦鯉池", () => demo("錦鯉")],
       ["二疊紀園", () => demo("異齒龍")],
     ] as const)
       action(name, () => {
@@ -293,7 +307,14 @@ async function start() {
     render();
   });
   bind("#dusk", () => v.light());
-  bind("#zoom", () => (v.cam.radius = Math.max(2, v.cam.radius * 0.72)));
+  bind(
+    "#zoom",
+    () =>
+      (v.cam.radius = Math.max(
+        v.cam.lowerRadiusLimit ?? 2,
+        v.cam.radius * 0.72,
+      )),
+  );
   bind("#out", () => (v.cam.radius = Math.min(76, v.cam.radius * 1.4)));
   let suspended = document.hidden;
   const advance = () =>
@@ -355,10 +376,12 @@ async function start() {
         a.action +
         " · 飢餓 " +
         Math.round(a.hunger) +
-        " · 口渴 " +
-        Math.round(a.thirst) +
+        (a.species === "錦鯉" ? " · 水生" : " · 口渴 " + Math.round(a.thirst)) +
         " · 健康 " +
-        Math.round(a.health);
+        Math.round(a.health) +
+        (a.species === "錦鯉" && a.hunger > 75
+          ? " · 請補料或增設岸邊食臺"
+          : "");
       if (tab === "個體") $("#needs").textContent = line;
       else if (!tab) note(line);
     }

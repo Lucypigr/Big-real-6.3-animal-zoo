@@ -7,15 +7,24 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
   page.on("pageerror", (e) => console.error(e.message));
-  await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2&fullrender");
+  await page.goto(
+    (process.env.URL || "http://localhost:4173") + "/?lab&gl2&fullrender",
+  );
   await page.waitForFunction(() => window.lab?.frames.length > 5, null, {
     timeout: 90000,
   });
+  if (process.env.TRACK) {
+    await page.locator("#pause").dispatchEvent("click");
+    await page.locator("#track").dispatchEvent("click");
+    await page.waitForTimeout(2000);
+  }
   console.log(
     await page.evaluate(async () => {
       const { scene, engine } = lab.v;
       engine.stopRenderLoop();
       const groups = {
+        background: (m) => m.name === "tree" && !m.parent,
+        people: (m) => m.name.startsWith("visitor"),
         trees: (m) =>
           m.name === "tree" || m.name === "canopy" || m.instances?.length > 30,
         grass: (m) => m.name === "rush",

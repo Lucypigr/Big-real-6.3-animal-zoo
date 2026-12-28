@@ -1,0 +1,65 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 800, height: 500 },
+    hasTouch: true,
+  });
+  const requests = [],
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    const file = r.url().split("/").at(-1);
+    if (file.endsWith(".glb")) requests.push(file);
+  });
+  await page.route("**/river-mid.glb", (r) => r.abort());
+  page.setDefaultTimeout(90000);
+  await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
+  await page.waitForFunction(() => window.lab?.frames.length >= 4);
+  const tap = async (label) =>
+    page.getByRole("button", { name: label, exact: true }).tap();
+  await tap("暫停");
+  const before = await page.evaluate(() => lab.world());
+  assert.deepEqual(requests.slice().sort(), [
+    "koi-far.glb",
+    "river-far.glb",
+    "sail-far.glb",
+  ]);
+  await tap("追蹤");
+  await page.waitForTimeout(1700);
+  const actor = () =>
+    page.evaluate(() => {
+      const root = lab.v.scene.transformNodes.find(
+        (n) => n.name === "actor" && n.metadata.id === 1,
+      );
+      return [
+        root.metadata.lod,
+        root.getChildMeshes().find((m) => m.skeleton)?.skeleton.bones.length,
+      ];
+    });
+  assert.ok(requests.includes("river-mid.glb"));
+  assert.deepEqual(await actor(), ["-far", 18]);
+  await tap("放大");
+  await page.waitForFunction(() =>
+    lab.v.scene.transformNodes.some(
+      (n) => n.name === "actor" && n.metadata.id === 1 && n.metadata.lod === "",
+    ),
+  );
+  assert.deepEqual(await actor(), ["", 18]);
+  await tap("全園");
+  await page.waitForFunction(() =>
+    lab.v.scene.transformNodes.some(
+      (n) =>
+        n.name === "actor" && n.metadata.id === 1 && n.metadata.lod === "-far",
+    ),
+  );
+  assert.deepEqual(await page.evaluate(() => lab.world()), before);
+  assert.deepEqual(errors, []);
+  console.log("PASS", requests);
+} finally {
+  await browser.close();
+}

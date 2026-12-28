@@ -8,6 +8,7 @@ const browser = await chromium.launch({
     "--disable-dev-shm-usage",
   ],
 });
+const fish = !!process.env.KOI;
 try {
   const page = await browser.newPage({
     viewport: { width: 844, height: 390 },
@@ -57,7 +58,8 @@ try {
         w.land[p].type,
         await page.locator("output").textContent(),
       );
-      if (button.startsWith("灣鱷")) assert.equal(w.animals.length, 1);
+      if (button.startsWith(fish ? "錦鯉" : "灣鱷"))
+        assert.equal(w.animals.length, 1);
       else if (button.startsWith("升高")) assert.equal(w.land[p].h, 1);
       else if (button.startsWith("降低")) assert.equal(w.land[p].h, 0);
       else if (button.startsWith("補料")) assert.equal(w.land[p].stock, 20);
@@ -74,10 +76,11 @@ try {
   await build("建造", "圍欄 $45", fence);
   await build("地景", "升高 $10", [110]);
   await build("地景", "降低 $10", [110]);
-  await build("地景", "池塘 $80", [83]);
+  await build("地景", "池塘 $80", fish ? [82, 83, 97, 98] : [83]);
   await build("照護", "食臺 $90", [81]);
   await build("照護", "補料 $35", [81]);
-  await build("照護", "灣鱷 $500", [82]);
+  await build("照護", fish ? "錦鯉 $180" : "灣鱷 $500", [82]);
+  assert.equal((await world()).animals[0].species, fish ? "錦鯉" : "灣鱷");
   await tap("營運");
   await tap("聘請補給員");
   assert.equal((await world()).staff, true);
@@ -98,7 +101,9 @@ try {
   await tap("營運");
   await tap("建園指引");
   assert.match(await page.locator("#guide").innerText(), /9 \/ 9/);
-  await page.screenshot({ path: "/tmp/guide.jpg" });
+  await page.screenshot({
+    path: fish ? "/tmp/pond-guide.jpg" : "/tmp/guide.jpg",
+  });
   await tap("關閉");
   assert.equal(await page.locator("section").isVisible(), false);
   const before = await world();
@@ -116,7 +121,9 @@ try {
   assert.deepEqual(errors, []);
   console.log("CARE", after.animals[0], after.land[81].stock);
   console.log("PASS", after.time, after.views, after.sales, after.cash);
-  await page.screenshot({ path: "/tmp/touch.jpg" });
+  await page.screenshot({
+    path: fish ? "/tmp/pond-touch.jpg" : "/tmp/touch.jpg",
+  });
 } finally {
   await browser.close();
 }

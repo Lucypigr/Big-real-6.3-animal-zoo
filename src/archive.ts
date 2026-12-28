@@ -53,6 +53,17 @@ export function decode(raw: string): { world: World; date: string } {
     requireValue(
       Object.hasOwn(catalog, a.species) &&
         typeof a.action === "string" &&
+        (a.arrivalFrom === undefined || near(a.p).includes(a.arrivalFrom)) &&
+        (a.mealSource === undefined ||
+          (a.species === "錦鯉" &&
+            a.action === "進食" &&
+            near(a.p).includes(a.mealSource) &&
+            w.land[a.mealSource].type === "食臺" &&
+            w.land[a.mealSource].h === w.land[a.p].h)) &&
+        (a.species !== "錦鯉" ||
+          [a.p, ...a.path].every(
+            (p) => w.land[p].type === "池塘" && w.land[p].h === w.land[a.p].h,
+          )) &&
         int(a.timer) &&
         [a.thirst, a.hunger, a.energy, a.health].every(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,

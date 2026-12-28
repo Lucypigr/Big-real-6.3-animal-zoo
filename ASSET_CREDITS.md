@@ -1,6 +1,6 @@
 # 素材與視覺基準
 - public/grass.jpg，Rob Tuytel，Aerial Grass Rock，1k diffuse，原檔。https://polyhaven.com/a/aerial_grass_rock ，https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg ，https://polyhaven.com/license CC0，商用改作及再散布可，不強制署名。地表 UV 分區與引擎調色。
-- public/river.glb，本專案原創，tools/river.py，Blender 4.3.2 背景匯出。1 m，頭朝 +X，17 骨，五段循環，背甲、齒列、眼睛、色彩與形態手工參數化。測試中，待解剖與近距離動態審查。無外部模型。重建指令見下。
+- public/river.glb，本專案原創，tools/river.py，Blender 4.3.2 背景匯出。1 m，頭朝 +X，18 骨，五段循環，背甲、齒列、眼睛、色彩與形態手工參數化。測試中，待解剖與近距離動態審查。無外部模型。重建指令見下。
 - 原創建築、人物及植物由 src/view.ts 建立，仍為測試資產。
 - 引擎與載入器 Babylon.js 9.40.0 Apache-2.0，https://github.com/BabylonJS/Babylon.js 。其他套件見 package-lock.json。
 
@@ -25,3 +25,8 @@ sh tools/export.sh
 blender -b -t 1 --python-exit-code 1 -P tools/stance.py
 node tools/lint.mjs | cmp - docs/assets.json
 ```
+
+## 0.1.2 · 2026-12-29
+- 本專案原創紅白錦鯉，tools/koi.py 產生 0.79 m 魚體、鰓蓋、鬚、鰭條與 11 骨蒙皮。tools/hide.py 程序生成色斑、鱗片與法線貼圖，src/pond.ts 生成水底礫石。無外部模型或相片。為觀察用試作，幼體比例及生物學審查待做。
+- 原創灣鱷與異齒龍的頭顎已分離，18 骨。三物種均產生近、中、遠三份 GLB，public/{river,sail,koi} 加空字尾、-mid、-far。遠景保留骨架，模型依鏡頭距離載入。共用時間軸包含部分物種不會播放的片段。
+- 使用 Blender 4.3.2、Python、NumPy 2.3.5、SciPy 1.17、Pillow 13.0 執行 sh tools/export.sh。執行 blender -b -t 1 --python-exit-code 1 -P tools/articulation.py 回讀，tools/stance.py 驗四足站姿。建置只散布生成資產。素材統計見 docs/assets.json，關節量測見 docs/rigs.json。

@@ -46,7 +46,7 @@ export function bindTouch(
       if (!start) {
         cam.alpha -= (dx * Math.PI) / canvas.clientWidth;
         cam.beta = Math.min(
-          1.49,
+          cam.upperBetaLimit ?? 1.49,
           Math.max(
             0.08,
             cam.beta - ((dy * Math.PI) / canvas.clientHeight) * 0.55,
@@ -57,7 +57,10 @@ export function bindTouch(
       const other = [...contacts.values()].find((p) => p !== e)!;
       const before = Math.max(24, distance(prev, other)),
         after = Math.max(24, distance(e, other));
-      cam.radius = Math.max(2, Math.min(76, (cam.radius * before) / after));
+      cam.radius = Math.max(
+        cam.lowerRadiusLimit ?? 2,
+        Math.min(76, (cam.radius * before) / after),
+      );
       if (!following()) {
         const k = (cam.radius * Math.tan(cam.fov / 2)) / canvas.clientHeight;
         cam.target.x +=

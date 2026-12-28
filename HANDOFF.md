@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.1
+# Goal 1 · 霧溪谷 0.1.2
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -24,3 +24,8 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - 下一輪優先以動物近距離為準調整嘴部接觸、四足轉向、游動與水線，改善移動鏡頭重繪，另建不同解剖骨架的切片。以同機位重拍、真實裝置與人工審查驗收。功能缺口與前次測試保留於 QUALITY。
 
 [0.1.1 遊戲與建置 61b29a6](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/61b29a6d68bd8bd51f7bba7f5b9d5f3f36557cc1) 已推送並核對 goal1。後續為證據文件。最終 15 分鐘 SwiftShader 固定全園 42.43 FPS、P95 44.2 ms，跟拍 5.18 FPS、345.6 ms。詳見 docs/benchmark-0.1.1.json。兩項 P95 均未達理想值。不得將此版當作完整 Goal 1。
+
+## 2026-12-29 第四輪
+- 前一基準 602eff7。存檔 → 錦鯉池 → 追蹤，觀察三尾錦鯉和岸邊補給，按全園回正。空地引進錦鯉需至少兩格連通同高水面。舊檔沿用 v1。水路、抵達來源與取食關係經驗證後才載入。
+- 測試 HTTP 使用 URL 指定。node tools/pond.mjs，FILM=1 留錄影。KOI=1 node tools/play.mjs 從空地建池。node tools/stream.mjs 中斷中景下載，檢查遠景保留與近景載入。tools/measure.mjs 設 TRACK=1 量跟拍，DURATION=900000 量 15 分鐘。
+- 三尾共用一處角落食臺的單岸壓測有飢餓風險。先驗證餵食優先順序與離場水道，再推進幼體、自然轉身與接地、精細素材和真機量測。不得以三個試作替代八個正式物種。

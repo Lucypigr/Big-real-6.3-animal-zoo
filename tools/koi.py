@@ -1,0 +1,153 @@
+"""Original Kohaku carp study. Blender 4.3, metres, forward +X."""
+import bpy as b, math, os
+from math import sin,cos,pi
+from mathutils import Vector,Quaternion
+b.ops.wm.read_factory_settings(use_empty=True)
+lod=os.environ.get("RIVER_LOD","near")
+near=lod=="near";far=lod=="far"
+V=[];C=[];F=[];W=[];UV=[]
+white=(.86,.79,.629);vermilion=(.83,.063,.012)
+def point(p,c,w,u=(0,0)):
+ V.append(tuple(p));C.append((*c,1));W.append(w);UV.append(u)
+def tint(c,k):return tuple(min(1,v*k) for v in c)
+def strip(start,n,rows,flip=False):
+ for j in range(rows-1):
+  for k in range(n-1):
+   i=start+j*n+k
+   f=(i,i+1,i+1+n,i+n)
+   F.append(f[::-1] if flip else f)
+# Each station has body radius, depth and the offset of its centre line.
+stations=[(-.307,.008,.030,.006),(-.256,.017,.033,.004),(-.21,.032,.052,.004),(-.133,.054,.077,.002),(-.048,.072,.103,0),(.037,.086,.115,0),(.118,.084,.116,.001),(.187,.073,.102,.002),(.246,.063,.080,-.004),(.308,.042,.047,-.022),(.349,.023,.019,-.034),(.356,.006,.006,-.036)]
+def shape(x):
+ for a,d in zip(stations,stations[1:]):
+  if x<=d[0]+1e-6:
+   t=(x-a[0])/(d[0]-a[0]);return tuple(u+(v-u)*t for u,v in zip(a[1:],d[1:]))
+def axial(x):
+ for joint,front,back in [(.18,"head","thorax"),(.014,"thorax","waist"),(-.09,"waist","peduncle"),(-.18,"peduncle","caudal"),(-.265,"caudal","fan")]:
+  if x>joint-.04:
+   t=min(1,(x-joint+.04)/.08);t=t*t*(3-2*t)
+   return {front:t,back:1-t}
+ return {"fan":1}
+def pattern(x,a):
+ # Broken asymmetric dorsal saddle markings, leaving the ventral area ivory.
+ y=cos(a);h=sin(a)
+ boundary=min(((x-u+.012*sin(13*y+u)+.009*cos(x*83)) /r)**2+((y-v)/w)**2 for u,r,v,w in [(.259,.061,-.11,.94),(.112,.09,.21,1.28),(-.038,.061,-.25,1.21),(-.147,.044,.06,.94)])
+ red=(boundary<1 and h>-.16+.11*sin(66*x+3*y)) or (.026<x<.08 and y>.62 and h>-.29)
+ return tint(vermilion if red else white,.92+.08*sin(3*a+19*x)+.055*cos(63*x))
+rings,n=(24,12) if far else (56,24) if not near else (122,56)
+xs=sorted(set([p[0] for p in stations]+[round(-.307+.663*i/rings,6) for i in range(rings+1)]))
+for x in xs:
+ r,d,z=shape(x)
+ for k in range(n+1):
+  a=2*pi*k/n
+  w=axial(x)
+  if x>.291 and sin(a)<-.22:w={"jaw":1}
+  point((x,r*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.31)*2.42,k/n))
+strip(0,n+1,len(xs))
+# Closed elliptical tubes for opercular arcs, barbels, lips, iris and fin rays.
+def tube(points,radii,color,weights,sides=6):
+ start=len(V)
+ for j,p in enumerate(points):
+  t=(Vector(points[min(j+1,len(points)-1)])-Vector(points[max(0,j-1)])).normalized()
+  u=t.cross(Vector((0,0,1)) if abs(t.z)<.85 else Vector((1,0,0))).normalized()
+  for k in range(sides+1):
+   a=k*2*pi/sides
+   point(Vector(p)+(u*cos(a)+t.cross(u)*sin(a))*radii[j],color,weights[j])
+ strip(start,sides+1,len(points))
+def band(points,r,color,bone):
+ tube(points,[r]*len(points),color,[{bone:1}]*len(points),4 if far else 7)
+for side in [-1,1]:
+ if not far:
+  for j in [0,1]:
+   pts=[]
+   for k in range(19):
+    a=-1.15+2.29*k/18;x=.195+.033*(1-cos(a*1.9))+.005*j
+    r,d,z=shape(x);pts.append((x,side*(r+.002)*cos(a)*(1+.06*sin(a)),z+d*sin(a)))
+   band(pts,.0025,(.29,.137,.064) if not j else white,"head")
+  pts=[(.336+.012*sin(t*pi),side*(.014+.045*t),-.04-.004*t-.027*t*t) for t in [k/9 for k in range(10)]]
+  tube(pts,[.0035*(1-k*.102) for k in range(10)],(.85,.62,.36),[{"head":1}]*10)
+ for offset,radius,c in [(0,.017,(.49,.28,.069)),(.005,.013,(.97,.74,.232)),(.009,.009,(.011,.012,.008)),(.011,.003,(1,.98,.84))]:
+  center=Vector((.273,side*(.055+offset),.008+(.005 if offset>.01 else 0)))
+  start=len(V);steps=6 if far else 18
+  for f in [1,.72,.01]:
+   for k in range(steps+1):
+    a=k*2*pi/steps
+    point(center+Vector((cos(a)*radius*f,side*(.005*(1-f)-.3*cos(a)*radius*f),sin(a)*radius*f)),c,{"head":1})
+  strip(start,steps+1,3,side>0)
+for j in [-1,1]:
+ pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
+ band(pts,.0038,(.73,.382,.18),"jaw" if j<0 else "head")
+# Parametric ruled fins. Fin rays follow the same bone weights as their web.
+def fin(fn,bone,red=False):
+ start=len(V);n=8 if far else 16 if not near else 32;rows=3 if far else 7
+ def wt(p):return axial(p[0]) if bone is None else {bone:1}
+ for j in range(rows+1):
+  for k in range(n+1):
+   u=k/n;t=j/rows;p=fn(u,t)
+   c=vermilion if red and t<.33 and .21<u<.77 else (.85,.69,.454)
+   point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p))
+ strip(start,n+1,rows+1)
+ if near:
+  for i in range(13):
+   pts=[fn(i/12,k/rows) for k in range(rows+1)]
+   tube(pts,[.0015*(1-.91*k/rows) for k in range(rows+1)],(.97,.85,.618),[wt(p) for p in pts],4)
+fin(lambda u,t:(-.27-t*(.093+.068*abs(2*u-1)**1.4),.009*sin(4*pi*u)*t,(u-.5)*(.045+.184*t)+.005),"fan",True)
+def crest(u,t):
+ x=.142-.306*u
+ return (x-.048*t,.004*t*sin(u*12),shape(x)[1]*.92+t*(.018+.069*sin(pi*u)**.5)*(1-.64*u))
+fin(crest,None,True)
+for side in [-1,1]:
+ fin(lambda u,t:(.16-.047*u-t*(.044+.075*u),side*(.066+t*(.051+.07*sin(pi*u))),-.034-.033*u-.026*t),"pectoral"+str(side),True)
+ fin(lambda u,t:(-.026-.042*u-t*.064,side*(.03+.052*t*sin(pi*u)),-.084-t*.044),"pelvic"+str(side))
+mesh=b.data.meshes.new("Kohaku");mesh.from_pydata(V,[],F);mesh.update()
+obj=b.data.objects.new("Koi",mesh);b.context.collection.objects.link(obj)
+attr=mesh.color_attributes.new(name="Color",type='FLOAT_COLOR',domain='POINT')
+for i,c in enumerate(C):attr.data[i].color=c
+uv=mesh.uv_layers.new(name="Scale")
+for l in mesh.loops:uv.data[l.index].uv=UV[l.vertex_index]
+for p in mesh.polygons:p.use_smooth=True
+mat=b.data.materials.new('Pearl');mat.use_nodes=True;mat.use_backface_culling=False
+nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=.32
+vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Color';nt.links.new(vc.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
+if not far:
+ def texture(suffix):
+  img=b.data.images.load(os.path.abspath('generated/koi-'+suffix+'.png'));img.colorspace_settings.name='Non-Color'
+  node=nt.nodes.new('ShaderNodeTexImage');node.image=img;return node.outputs['Color']
+ normal=nt.nodes.new('ShaderNodeNormalMap')
+ nt.links.new(texture('normal'),normal.inputs['Color']);nt.links.new(normal.outputs[0],sh.inputs['Normal'])
+ split=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(texture('orm'),split.inputs[0])
+ nt.links.new(split.outputs[1],sh.inputs['Roughness']);nt.links.new(split.outputs[2],sh.inputs['Metallic'])
+arm=b.data.armatures.new("Carp");rig=b.data.objects.new('Swimmer',arm);b.context.collection.objects.link(rig)
+b.context.view_layer.objects.active=rig;b.ops.object.mode_set(mode="EDIT")
+def add(name,p,q,parent=None):
+ a=arm.edit_bones.new(name);a.head=p;a.tail=q
+ if parent:a.parent=arm.edit_bones[parent]
+ obj.vertex_groups.new(name=name)
+add("thorax",(.014,0,0),(.18,0,0))
+add("head",(.18,0,0),(.34,0,0),"thorax")
+add("jaw",(.285,0,-.035),(.356,0,-.04),"head")
+for name,x,y,parent in [("waist",.014,-.09,"thorax"),("peduncle",-.09,-.18,"waist"),("caudal",-.18,-.265,"peduncle"),("fan",-.265,-.44,"caudal")]:
+ add(name,(x,0,0),(y,0,0),parent)
+for s in [-1,1]:
+ add("pectoral"+str(s),(.16,.06*s,-.04),(.08,.16*s,-.05),"thorax")
+ add("pelvic"+str(s),(-.026,.03*s,-.084),(-.09,.08*s,-.126),"waist")
+b.ops.object.mode_set(mode='OBJECT')
+for i,w in enumerate(W):
+ for name,k in w.items():obj.vertex_groups[name].add([i],k,'REPLACE')
+obj.parent=rig;obj.modifiers.new("Skin","ARMATURE").object=rig
+def key(name,axis,angle,frame):
+ local=arm.bones[name].matrix_local.to_quaternion()
+ p=rig.pose.bones[name];p.rotation_mode="QUATERNION"
+ p.rotation_quaternion=local.inverted()@Quaternion(axis,angle)@local
+ p.keyframe_insert(data_path="rotation_quaternion",frame=frame)
+for index,gain in enumerate([.96,1,.17,.37,.54]):
+ for k in range(0,49,2):
+  phase=k*pi/24;f=index*50+k+1
+  for n,(name,amp) in enumerate([("thorax",.095),("head",-.071),("waist",.18),("peduncle",.23),("caudal",.32),("fan",.43)]):
+   key(name,(0,0,1),gain*amp*sin(phase-n*.74),f)
+  key("jaw",(0,1,0),(.15 if index==3 else .045)*(1+sin(phase*2)),f)
+  for s in [-1,1]:
+   key("pectoral"+str(s),(1,0,0),s*.36*sin(phase+.3),f)
+   key("pelvic"+str(s),(1,0,0),s*.21*sin(phase-1),f)
+b.context.scene.frame_end=249
+b.ops.export_scene.gltf(filepath=os.path.abspath('public/koi'+('' if near else '-'+lod)+'.glb'),export_format='GLB',export_yup=True)
