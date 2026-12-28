@@ -66,3 +66,4 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 - 前版 a0daabf。地景選池塘或林木，靠近看岸坡和遮蔽。遠樹層級與近景共享種子。水面和地塊仍是點選的唯一來源。src/bank.ts、understory.ts、view.ts。29 項測試與建置通過，docs/forest-017.json 的實際跟拍速度仍有大幅波動。高幀間隔需再診斷。
 - 舊／新版本分別啟動本機 HTTP，URL 和 OUT 指定網址和影像輸出前綴，node tools/forest.mjs 取樣。OLD、NEW 指向兩站，TRACK=1 node tools/late.mjs 交錯量測。兩版模擬必須一致。
 - 影片重製時啟動建置版，指定 URL、OUT 到空資料夾，node tools/field-film.mjs 產出 300 幀 JPEG，再以 ffmpeg -framerate 20 -i "$OUT/f%04d.jpg" -an -c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart wildlife.mp4 編碼。SHOT 可個別重拍。勿與效能測試同時執行。
+- 程式 240fdae35d2a670702a7404d60b557834b97b592，29 個瀏覽器工作及後期交錯重播通過。詳見 QUALITY、docs/benchmark-0.1.7.json、memory-017.json。預覽與 ZIP 逐檔核對。未發布。正式物種仍為 0/8。後續優先處理岸坡水下明暗交界、岸邊飲水與取食對位、食臺擁塞時的待機姿態、動物皮膚與生物比例，量測實機 GPU。未證實整體跟拍提升，保留較慢的原始數據。
