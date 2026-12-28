@@ -321,15 +321,21 @@ export function tick(w: World) {
           pay(w, 35);
         }
   }
+  // A queue is shared by all cells of one connected pond for this tick.
+  // Paths that avoid moving bodies are still evaluated per swimmer.
+  let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
+  // Advance all hunger clocks before comparing swimmers in one queue.
   for (const a of w.animals) {
     a.hunger = Math.min(100, a.hunger + 0.09);
+  }
+  for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
     a.thirst = fish ? 0 : Math.min(100, a.thirst + 0.12);
     if (Math.max(a.hunger, a.thirst) > 90)
       a.health = Math.max(0, a.health - 0.1);
     if (a.timer > 0) {
       a.timer--;
-      continue;
+      if (!fish || a.action !== "進食" || a.timer > 0) continue;
     }
     delete a.mealSource;
     const landOnly = catalog[a.species].domain === "陸地";
@@ -378,14 +384,19 @@ export function tick(w: World) {
     }
     const before = a.p;
     if (move(a, catalog[a.species].speed / 10)) {
-      if (before !== a.p) a.arrivalFrom = before;
+      if (before !== a.p) {
+        a.arrivalFrom = before;
+        if (fish) queues?.clear();
+      }
       a.energy = Math.max(0, a.energy - 0.12);
-      continue;
+      if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
+        continue;
     }
     const c = w.land[a.p];
     const meal = food(a.p);
     if (a.hunger >= 45 && meal !== undefined) {
       w.land[meal].stock--;
+      queues?.clear();
       if (fish) a.mealSource = meal;
       a.hunger = 0;
       a.action = "進食";
@@ -399,40 +410,92 @@ export function tick(w: World) {
         allowed(w.land[p].type, p) && !occupied.has(p);
       const feeding = (p: number) => food(p) !== undefined;
       const next = route(w, a.p, true, feeding, allowed);
-      const lane = next?.at(-1);
+      const lane = meal !== undefined ? a.p : next?.at(-1);
       const swimmers = near(a.p).filter(clear);
-      if (
-        meal !== undefined ||
-        (lane !== undefined &&
-          near(a.p).includes(lane) &&
-          !near(lane).some(clear))
-      ) {
-        const away = swimmers.find((p) => !feeding(p));
-        if (away !== undefined) {
-          a.action = "讓出水道";
-          a.path = [away];
+      if (lane !== undefined && next) {
+        queues ??= new Map();
+        let bank = queues.get(a.p);
+        if (!bank) {
+          const pond = pondAccess(w, a.p);
+          // Allow four cells of travel before feeding becomes due.
+          const joinAt = Math.floor(
+            45 - 4 * Math.ceil(10 / catalog.錦鯉.speed) * 0.09,
+          );
+          const distances = new Map<number, number>();
+          const distance = (p: number) => {
+            if (!distances.has(p))
+              distances.set(
+                p,
+                route(w, p, true, feeding, allowed)?.length ?? Infinity,
+              );
+            return distances.get(p)!;
+          };
+          const members = w.animals.filter(
+            (b) =>
+              pond.cells.has(b.p) &&
+              catalog[b.species].domain === "水生" &&
+              b.hunger >= joinAt,
+          );
+          members.sort(
+            (u, v) =>
+              v.hunger - u.hunger ||
+              distance(u.p) - distance(v.p) ||
+              u.id - v.id,
+          );
+          bank = { capacity: pond.stations.size, queue: members };
+          for (const p of pond.cells) queues.set(p, bank);
+        }
+        const { queue, capacity } = bank;
+        const rank = queue.indexOf(a);
+        if (rank >= 0 && rank < capacity) {
+          const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
+          if (direct?.length) {
+            a.path = direct;
+            a.action = "覓食";
+          } else if (next.length > 1 && clear(next[0])) {
+            a.path = [next[0]];
+            a.action = "覓食";
+          } else {
+            a.action = "等候餵食";
+          }
           continue;
         }
-      }
-      if (a.hunger >= 45 && next?.length) {
-        const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
-        if (direct) {
-          a.path = direct;
-          a.action = "覓食";
-          continue;
+        if (meal !== undefined || queue.length) {
+          const leader = queue[0];
+          const block = leader
+            ? route(w, leader.p, true, feeding, allowed)
+            : [];
+          if (
+            rank >= 1 &&
+            next.length > 2 &&
+            clear(next[0]) &&
+            !block?.includes(next[0])
+          ) {
+            a.path = [next[0]];
+            a.action = "覓食";
+            continue;
+          }
+          const away =
+            swimmers.find(
+              (p) =>
+                !feeding(p) && !block?.includes(p) && !near(lane).includes(p),
+            ) ??
+            swimmers.find(
+              (p) => !feeding(p) && (!next.length || !block?.includes(p)),
+            );
+          if (
+            away !== undefined &&
+            (next.length <= 1 || block?.includes(a.p))
+          ) {
+            a.action = "讓出水道";
+            a.path = [away];
+            continue;
+          }
+          if (queue.length) {
+            a.action = "等候餵食";
+            continue;
+          }
         }
-        if (
-          next.length > 1 &&
-          clear(next[0]) &&
-          (next.length > 2 || near(lane!).filter(clear).length > 1)
-        ) {
-          a.action = "覓食";
-          a.path = [next[0]];
-          continue;
-        }
-        a.action = "等候餵食";
-        a.timer = 4;
-        continue;
       }
     }
     if (a.thirst >= 40 && drink(a.p)) {

@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.2
+# Goal 1 · 霧溪谷 0.1.3
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -29,3 +29,8 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 - 前一基準 602eff7。存檔 → 錦鯉池 → 追蹤，觀察三尾錦鯉和岸邊補給，按全園回正。空地引進錦鯉需至少兩格連通同高水面。舊檔沿用 v1。水路、抵達來源與取食關係經驗證後才載入。
 - 測試 HTTP 使用 URL 指定。node tools/pond.mjs，FILM=1 留錄影。KOI=1 node tools/play.mjs 從空地建池。node tools/stream.mjs 中斷中景下載，檢查遠景保留與近景載入。tools/measure.mjs 設 TRACK=1 量跟拍，DURATION=900000 量 15 分鐘。
 - 三尾共用一處角落食臺的單岸壓測有飢餓風險。先驗證餵食優先順序與離場水道，再推進幼體、自然轉身與接地、精細素材和真機量測。不得以三個試作替代八個正式物種。
+
+## 2026-12-29 第五輪
+- 0.1.3 以 79f4b16 的遊戲及 17f218b 的量測為基準。單角落食臺問題已在 3×3、三尾魚、兩側各三個種子下修復。其他池形、窄水道與超量飼養尚無相同保證。
+- node tools/single-bank.mjs 用正常觸控從錦鯉池拆掉一座食臺，切至四倍速，檢查三尾健康、飢餓、庫存與交易。詳見 QUALITY.md。
+- 目前優先改善近景繪製與跟拍遮擋，檢查動態轉向、魚鰭和四足接地，真機測試後才能評估正式通過。保留原本的健康、補給、速度與支出數值。

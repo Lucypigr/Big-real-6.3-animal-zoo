@@ -282,3 +282,36 @@ test("保留空水道，防止引進或拆除後全池無法移動", () => {
   assert.ok(edit(w, 82, "拆除"));
   assert.deepEqual(w, before);
 });
+test("單岸補給不因排隊挨餓，兩個角落各自連跑三組種子", () => {
+  for (const station of [5 + 5 * N, 9 + 7 * N]) {
+    for (const seed of [497, 20261228, 4294967295]) {
+      const w = demo("錦鯉");
+      w.seed = seed;
+      assert.equal(edit(w, station, "拆除"), "");
+      const meals = new Map(w.animals.map((a) => [a.id, 0]));
+      for (let i = 0; i < 18000; i++) {
+        tick(w);
+        const cells = new Set<number>();
+        for (const a of w.animals) {
+          assert.equal(
+            a.health,
+            100,
+            JSON.stringify([station, seed, i, a.id, a.hunger]),
+          );
+          for (const p of a.t > 0 ? [a.p, a.path[0]] : [a.p]) {
+            assert.ok(!cells.has(p));
+            cells.add(p);
+          }
+          if (a.action === "進食" && a.timer === 35) {
+            assert.ok(
+              a.mealSource !== undefined && near(a.p).includes(a.mealSource),
+            );
+            assert.equal(w.land[a.mealSource].type, "食臺");
+            meals.set(a.id, meals.get(a.id)! + 1);
+          }
+        }
+      }
+      for (const n of meals.values()) assert.ok(n >= 30);
+    }
+  }
+});
