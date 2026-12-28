@@ -52,3 +52,4 @@
 ### 靜態候選 0.1.0
 - [下載實際 build](docs/field-0.1.0.zip)，ZIP SHA256 e878547c44f405e9bb03b7da5034558481860d4e2e75544587aa1fce414170ef。已通過解壓完整性檢查與 dist 檔案比對。雲端私人預覽的 index.html、era.js、兩隻近景模型與地面貼圖已回讀一致。
 - 最終 tools/play.mjs，Chromium WebGL2 844×390 手機視窗與觸控事件，空地建園、茶屋及觀景臺、池塘、圍欄段、引進灣鱷、加速營運、存入甲、整頁重載、讀甲。tick 356，7 次觀賞，茶飲 72，餘額 5163，載入後完整 world 比對相同。[實景](docs/touch.jpg)
+- 程式提交 [1e070b0](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/1e070b01eb701938bd9936ba08a823bfa0a0923b)，tools/measure.mjs，Chromium 156.0.8078.79，800×500 平衡畫質，WebGL2 ANGLE SwiftShader，示範園 seed 497。導覽至第 4 次畫面更新 6323 ms。其後 60 秒 114 幀，1.90 FPS，P95 742.5 ms，結束時 JS heap 50,087,840 bytes、活動三角面 80,134，平均約 86.46 draw calls。嚴重低於目標，更新每幀以 500 ms 為上限，低 FPS 下遊戲時鐘落後。尚未跑實機 15 分鐘熱穩定。不能依這台主機判定 iPhone 真實表現。

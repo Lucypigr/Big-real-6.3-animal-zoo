@@ -11,3 +11,7 @@
 - 候選分支 [goal1](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/tree/goal1)。基準 f9d9f5e。新增二疊紀園、異齒龍岸邊飲水及物種分區。灣鱷與異齒龍均為試作，0/8 正式通過。
 - tools/river.py 新增兩段 IK 與分級曲面輸出。src/view.ts 合併地塊並修正水面取樣，陣雨、跟拍淡化和視距切換。src/world.ts 新增分區路徑、遮擋、排隊與混養保護。
 - npm test 8 項通過，型別與建置成功。資產清單與實景影片入庫。已提供靜態 ZIP 及雲端私人預覽。無 iPhone、實體 GPU 或美術核准，未合併與發布。其餘缺口詳見 QUALITY。
+
+### 驗收回填
+[遊戲與建置 1e070b0](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/1e070b01eb701938bd9936ba08a823bfa0a0923b) 已推送及回讀，main 仍為 b10aa22。Chromium 156.0.8078.79，844×390 觸控模擬。最終空地建園回歸在 tick 356 存入，7 次觀賞、茶飲收入 72、現金 5163，重載等值。靜態建置 10 檔符合 dist。未有 iPhone 實機、WebGPU、正式美術或公開部署驗收。待補足其餘物種與不同骨架、改善近景材質及效能。
+最終 60 秒軟體渲染 1.90 FPS、P95 742.5 ms，未達目標。完整環境與記憶體見 QUALITY。

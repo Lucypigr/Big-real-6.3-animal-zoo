@@ -11,3 +11,5 @@ Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自�
 前一候選 f9d9f5ebad7c6646d8527c19c2a1c7f00ea03a08。新候選產物 docs/field-0.1.0.zip，解壓以 HTTP 服務執行。主程式 era.js 的 SHA256 為 7ad9d871986fe22b52e0d6f06bf77d78a7310a8851a4802b179cea633cfd6679。私有雲端預覽僅服務 dist。未合併 main，未啟用 Pages、CI。未識別可寫入的專案 Notion 日誌，請保留 docs/DEVLOG.md 增量。
 
 存檔 → 二疊紀園可觀察推測復原的異齒龍。營運 → 陣雨與畫質、環境音。npm run lint:assets 驗證四個 GLB，node tools/permian.mjs 試玩史前園，node tools/gpu.mjs 驗證圖形 API。影像和測試證據見 QUALITY。8 個物種尚未驗收，2 個已接線。角色近景缺 PBR 紋理、年齡變化、足底滑步校正及獨立解剖查核。硬體與內容品質皆需改善。
+
+程式、素材、ZIP、動態紀錄基準為 [1e070b0](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/commit/1e070b01eb701938bd9936ba08a823bfa0a0923b)，已回讀遠端 goal1。後續純文件提交不影響此建置。ZIP 解開後 10 個檔案逐位元符合 dist。最終手機觸控模擬案例及效能記錄見 QUALITY。GitHub main 未動。Notion 以「萬物紀元」及「BIOSPHERE ERA」均未找到同名專案日誌。不得把本案寫入《池畔手記》。
