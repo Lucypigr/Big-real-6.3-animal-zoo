@@ -159,6 +159,7 @@ try {
     };
     console.log(result);
     if (social) {
+      if (species === "異齒龍") assert(result.min >= 0);
       assert.equal(a.memory?.at, start + 9);
       assert.equal(a.memory.count, 1);
       assert(result.swing > (fish ? 0.12 : 0.45));

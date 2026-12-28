@@ -1281,7 +1281,6 @@ export async function view(
             : pool
               ? 0.025
               : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
-        const dryRest = a.action === "休息" && !pool;
         const peer = a.contact && partners.get(a.contact.peer);
         let glance = 0;
         if (peer && a.contact) {
@@ -1415,7 +1414,7 @@ export async function view(
               aimHead(instance!.skeletons[0], yaw, pitch, glance);
           },
         );
-        if (dryRest) {
+        if (action === 2 && !pool && !aquatic) {
           visual.plant ??= contactRig(instance!.skeletons[0]);
           visual.plant!(
             visual.supports,
