@@ -1,0 +1,27 @@
+import { fares, tick, type World } from "./world.ts";
+
+// One snapshot, four independent copies. Include current queues, paid
+// admission budgets, stock, maintenance and every scheduled delivery.
+export function forecast(w: World) {
+  return fares.map((fee) => {
+    const trial = structuredClone(w);
+    trial.pricing.fee = fee;
+    trial.open = true;
+    let lowest = w.cash;
+    for (let i = 0; i < 600; i++) {
+      tick(trial);
+      lowest = Math.min(lowest, trial.cash);
+    }
+    const tickets = trial.tickets - w.tickets;
+    return {
+      fee,
+      tickets,
+      admissions: tickets / fee,
+      sales: trial.sales - w.sales,
+      spent: trial.spent - w.spent,
+      declined: trial.pricing.declined - w.pricing.declined,
+      net: trial.cash - w.cash,
+      lowest,
+    };
+  });
+}

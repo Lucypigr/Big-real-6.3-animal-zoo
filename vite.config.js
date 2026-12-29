@@ -17,6 +17,19 @@ export default {
           write: false,
           legalComments: "eof",
         });
+        const worker = await build({
+          entryPoints: ["src/forecast.worker.js"],
+          bundle: true,
+          format: "esm",
+          target: "es2022",
+          minify: true,
+          write: false,
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "forecast.worker.js",
+          source: worker.outputFiles[0].contents,
+        });
         this.emitFile({
           type: "asset",
           fileName: "era.js",

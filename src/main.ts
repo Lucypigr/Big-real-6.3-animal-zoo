@@ -1,3 +1,4 @@
+import { forecastPanel } from "./forecastPanel.ts";
 import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
@@ -7,7 +8,7 @@ import type { Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
 import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
-import { expand, nextPhase, phases } from "./blueprint.ts";
+import { budget, expand, nextPhase, phases } from "./blueprint.ts";
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
@@ -208,8 +209,11 @@ function read(slot: string) {
     note("找不到有效存檔，請試備份");
   }
 }
+let closeForecast: (() => void) | undefined;
 let refreshCare: (() => void) | undefined;
 function render() {
+  closeForecast?.();
+  closeForecast = undefined;
   refreshCare = undefined;
   section.classList.toggle("logbook", tab === "活動");
   const portrait = $("#portrait");
@@ -306,13 +310,29 @@ function render() {
       ? "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
       : "八區已建成";
     if (stage) {
+      const funds = document.createElement("p");
+      funds.id = "phaseFunds";
+      section.append(funds);
+      refreshCare = () => {
+        const { balance, cycle } = budget(w, stage);
+        const text =
+          (balance < 0 ? "還差 $" + -balance : "完工餘額 $" + balance) +
+          " · 每 10 秒支出 $" +
+          cycle +
+          "（完工後，不含送貨）" +
+          (balance >= 0 && balance < cycle + 35
+            ? "\n餘額不足一期維護與一次送貨"
+            : "");
+        if (funds.textContent !== text) funds.textContent = text;
+      };
+      refreshCare();
       const warning = document.createElement("p");
       section.append(warning);
       warning.hidden = true;
       action("興建第 " + (stage.index + 1) + " 期 · $" + stage.cost, () => {
         const result = expand(w, stage.index, juvenile);
         if (!result.world) {
-          warning.hidden = false;
+          warning.hidden = result.error.startsWith("資金不足");
           warning.textContent = result.error;
           section.scrollTop = 0;
           return;
@@ -355,13 +375,26 @@ function render() {
       }
       section.append(el);
     }
+    action("門票設定", () => {
+      tab = "票價";
+      render();
+    });
     action("返回建造", () => {
       tab = "建造";
+      render();
+    });
+  } else if (tab === "試算") {
+    closeForecast = forecastPanel(w, p, action, () => {
+      tab = "票價";
       render();
     });
   } else if (tab === "票價") {
     p.id = "pricing";
     updatePricing();
+    action("試算 60 秒收支", () => {
+      tab = "試算";
+      render();
+    });
     for (const fee of fares)
       action(
         "門票 $" + fee,

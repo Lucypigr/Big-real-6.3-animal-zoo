@@ -669,6 +669,9 @@ export function accessRules(w: World, a: Animal) {
       : w.land[p].type === "池塘";
   return { bird, fish, allowed, food, drink };
 }
+export function upkeep(w: World) {
+  return w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0);
+}
 export function tick(w: World) {
   w.time++;
   const occupied = new Map<number, number>();
@@ -679,7 +682,7 @@ export function tick(w: World) {
     else if (a.t > 0) occupied.set(a.path[0], a.id);
   }
   if (w.time % 100 === 0) {
-    pay(w, w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0));
+    pay(w, upkeep(w));
   }
   serviceTick(w, occupied);
   if (w.keeper) {

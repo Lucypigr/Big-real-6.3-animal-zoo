@@ -94,14 +94,34 @@ for (const mixed of [false, true]) {
     stations: [...stations],
   });
 }
-if (process.argv.includes("--write")) {
-  fs.writeFileSync("src/estate.json", JSON.stringify(parks) + "\n");
-  fs.writeFileSync(
-    "docs/estate-0131.json",
-    JSON.stringify(report, null, 2) + "\n",
-  );
-} else
+// The shipped 0.1.31 parks exercise migrations. Rebuilding them using
+// today's delivery timing would erase the historical play state.
+const legacy = JSON.parse(fs.readFileSync("src/estate.json", "utf8"));
+assert.equal(legacy.length, 2);
+for (const world of legacy) {
+  const migrated = decode(JSON.stringify({ world, date: "2026-12-29" })).world;
+  assert.equal(migrated.time, world.time);
+  assert.equal(migrated.cash, world.cash);
+  assert.deepEqual(migrated.animals, world.animals);
   assert.deepEqual(
-    JSON.parse(fs.readFileSync("src/estate.json", "utf8")),
-    parks,
+    decode(JSON.stringify({ world: migrated, date: "2026-12-29" })).world,
+    migrated,
   );
+}
+// Generated using the unmodified parent commit, before the upkeep refactor.
+assert.deepEqual(
+  JSON.parse(fs.readFileSync("test/fixtures/estate-f4eeffe.json", "utf8")),
+  parks,
+);
+assert.deepEqual(
+  JSON.parse(fs.readFileSync("docs/estate-0165.json", "utf8")),
+  report,
+);
+
+// Keep the export workflow separate from the shipped save and the test oracle.
+if (process.argv.includes("--write")) {
+  const dir = fs.mkdtempSync("/tmp/estate-");
+  fs.writeFileSync(dir + "/estate.json", JSON.stringify(parks) + "\n");
+  fs.writeFileSync(dir + "/report.json", JSON.stringify(report, null, 2) + "\n");
+  console.log(dir);
+}

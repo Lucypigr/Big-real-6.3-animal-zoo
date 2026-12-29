@@ -1,6 +1,7 @@
 import { extended } from "./perimeter.ts";
 import {
   N,
+  upkeep,
   edit,
   toolCost,
   catalog,
@@ -84,4 +85,14 @@ export function expand(w: World, expected: number, young = false) {
     if (reason) return { error: reason } as const;
   }
   return { world: copy } as const;
+}
+
+// New structures occupy previously empty land. Animals share those lots.
+export function budget(w: World, phase: (typeof phases)[number]) {
+  const added = phase.lots.filter(
+    ({ tool }) => !Object.hasOwn(catalog, tool),
+  ).length;
+  const balance = w.cash - phase.cost;
+  const cycle = upkeep(w) + added;
+  return { balance, cycle };
 }

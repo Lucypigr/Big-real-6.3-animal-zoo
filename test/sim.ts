@@ -3375,3 +3375,61 @@ test("猛禽橫向追蹤保留翼展，俯視時增加垂直空間", () => {
     }
   }
 });
+
+import { budget, phases } from "../src/blueprint.ts";
+import { upkeep, fares } from "../src/world.ts";
+import { forecast } from "../src/forecast.ts";
+
+test("各期餘額與每輪維護費符合施工後實際帳目", () => {
+  let w = fresh();
+  w.cash = 20000;
+  for (const [i, phase] of phases.entries()) {
+    if (i === 1) hire(w, true);
+    const plan = budget(w, phase);
+    w = expand(w, i).world!;
+    assert.deepEqual(plan, { balance: w.cash, cycle: upkeep(w) });
+    const before = w.spent;
+    for (let t = 0; t < 100; t++) tick(w);
+    assert.equal(w.spent - before, plan.cycle);
+  }
+});
+test("閉園試算不改快照，包含補給員、拒入與缺貨支出", () => {
+  const w = expand(fresh(), 0).world!;
+  hire(w, true);
+  const before = structuredClone(w);
+  const rows = forecast(w);
+  assert.deepEqual(w, before);
+  assert.deepEqual(
+    rows.map((r) => r.net),
+    [252, 342, -384, -384],
+  );
+  assert.equal(rows[1].admissions, 19);
+  assert.equal(rows[1].spent, 419);
+  assert.equal(rows[2].admissions, 0);
+});
+test("八景園讀檔試算與逐步開園 600 tick 的各項收入與低點相符", () => {
+  const w = unpack(estates[0]);
+  const before = structuredClone(w);
+  const rows = forecast(w);
+  assert.deepEqual(
+    rows.map((r) => r.fee),
+    fares,
+  );
+  for (const row of rows) {
+    const live = unpack(estates[0]);
+    live.pricing.fee = row.fee;
+    live.open = true;
+    let min = live.cash;
+    for (let i = 0; i < 600; i++) {
+      tick(live);
+      min = Math.min(min, live.cash);
+    }
+    assert.equal(row.lowest, min);
+    assert.equal(row.net, live.cash - before.cash);
+    assert.equal(row.tickets, live.tickets - before.tickets);
+    assert.equal(row.sales, live.sales - before.sales);
+    assert.equal(row.spent, live.spent - before.spent);
+    assert.equal(row.declined, live.pricing.declined - before.pricing.declined);
+  }
+  assert.deepEqual(w, before);
+});
