@@ -54,6 +54,8 @@ export function mark(
         (0.83 + grain * 0.31);
       return [k * 1.32, k * 0.84, k * 0.46];
     }
+    case "普氏野馬":
+      return [r * 1.11, g * 1.19, b * 1.38];
     case "錦鯉":
       return [r * 0.94, g * 0.86 + r * 0.09, b * 0.79 + g * 0.065];
   }

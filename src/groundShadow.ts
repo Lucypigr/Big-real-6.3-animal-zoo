@@ -19,6 +19,20 @@ const land: Lobe[] = [
     [leg + "Foot", leg + "Foot", 0, 1, 0.22, 0.89],
   ]),
 ];
+const horses: Lobe[] = [
+  ["hips", "spine_3", -0.88, 1.83, 0.49, 0.75],
+  ["spine_3", "head", -0.35, 1.43, 0.3, 0.68],
+  ["head", "nose", -0.45, 1.9, 0.22, 0.51],
+  ["tail_1", "tail_4", -0.31, 1.52, 0.17, 0.59],
+  ...["front", "back"].flatMap((end) =>
+    ["l", "r"]
+      .map((s): Lobe[] => {
+        const h = end + "_leg_leaf_" + s;
+        return [[h, h, 0, 1, 0.16, 0.93]];
+      })
+      .flat(),
+  ),
+];
 const birds: Lobe[] = [
   ["tail_3", "hips", -0.61, 1.61, 0.24, 0.64],
   ["hips", "head", -0.67, 1.58, 0.32, 0.75],
@@ -41,8 +55,9 @@ export function groundShadow(
 ) {
   const aquatic = domain === "水生",
     bird = domain === "飛行";
-  const unit = length / (aquatic ? 0.79 : bird ? 1.176 : 4);
-  const layout = aquatic ? fish : bird ? birds : land;
+  const horse = rig.bones.some((b) => b.name === "front_leg_leaf_l");
+  const unit = horse ? 1 : length / (aquatic ? 0.79 : bird ? 1.176 : 4);
+  const layout = horse ? horses : aquatic ? fish : bird ? birds : land;
   const joints = [...new Set(layout.flatMap(([a, b]) => [a, b]))].map(
     (name) => {
       const node = rig.bones.find((b) => b.name === name)?.getTransformNode();

@@ -63,11 +63,14 @@ export function eyelids(
   mesh.renderingGroupId = group;
   mesh.isPickable = false;
   const sail = species === "異齒龍";
-  const tint = bird
-    ? model.head
-    : sail
-      ? [0.222, 0.12, 0.051]
-      : [0.118, 0.121, 0.051];
+  const horse = species === "普氏野馬";
+  const tint = horse
+    ? [0.22, 0.101, 0.047]
+    : bird
+      ? model.head
+      : sail
+        ? [0.222, 0.12, 0.051]
+        : [0.118, 0.121, 0.051];
   const width = bird ? 0.028 : 0.038,
     height = bird ? 0.027 : 0.021;
   const unit = bird ? model.span / 3.5 : 1;
@@ -94,7 +97,13 @@ export function eyelids(
               rim *
               (lid * (1 - amount * f) - (bird ? 0.19 : 0.09) * amount * f);
             const bulge = Math.max(0, 1 - x * x - y * y);
-            if (bird) {
+            if (horse) {
+              point.set(
+                1.151 + 0.032 * x,
+                1.578 + 0.018 * y - 0.0068 * x,
+                side * (0.136 - 0.014 * x - 0.007 * y + 0.016 * bulge),
+              );
+            } else if (bird) {
               point
                 .set(
                   0.818 + width * x,

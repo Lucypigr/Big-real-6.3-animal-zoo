@@ -22,6 +22,9 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
+    with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
+    check(['takhi'])
+    shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
     school=project/'src/salmonids.json'
     fish=json.loads(school.read_text())
     fish['北極茴魚']['sail']['rays']=18
@@ -92,7 +95,7 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     spec["packages"]["node_modules/meshoptimizer"]["version"]="1.7.0"
     lock.write_text(json.dumps(spec))
-    check([p['asset'] for p in profiles.values()])
+    check(['takhi']+[p['asset'] for p in profiles.values()])
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi','rainbow','char','grayling','kite','sea-eagle','haast'])
+    check(['river','sail','koi','takhi','rainbow','char','grayling','kite','sea-eagle','haast'])

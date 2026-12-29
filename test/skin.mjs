@@ -52,3 +52,15 @@ test("量產一次列出跨骨架及同種不同 LOD 的錯誤，不輸出殘缺
     fs.rmSync(stage, { recursive: true, force: true });
   }
 });
+
+test("馬科腹部誤綁腿骨，即使權重總和正常也要攔截", () => {
+  for (const lod of ["", "-mid", "-far"]) {
+    const file = "public/takhi" + lod + ".glb";
+    const raw = fs.readFileSync(file);
+    const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+    checkSkin(raw, g, file);
+    // Simulate assigning the barrel to a limb without changing the weight buffer.
+    g.nodes.find((n) => n.name === "spine_2").name = "front_leg_upper_l";
+    assert.throws(() => checkSkin(raw, g, file), /Equid barrel/);
+  }
+});

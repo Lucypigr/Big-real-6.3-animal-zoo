@@ -24,6 +24,7 @@ function build(
   pellets: boolean,
   dynamic: boolean,
   bite = false,
+  hay = false,
 ) {
   const mesh = new Mesh("ration", scene);
   const positions: number[] = [],
@@ -60,7 +61,23 @@ function build(
           indices.push(a, b, a + n, b, b + n, a + n);
         }
     }
-    if (pellets) {
+    if (hay) {
+      for (let j = 0; j < 24; j++) {
+        const base = positions.length / 3,
+          h = 0.018 + rand() * 0.072,
+          w = (rand() - 0.5) * 0.132;
+        const tint: RGB =
+          rand() < 0.55 ? [0.57, 0.42, 0.092] : [0.31, 0.336, 0.076];
+        for (let k = -1; k <= 1; k++) {
+          const v = h * (1 - 0.32 * k * k),
+            z = w + k * 0.029 * rand();
+          point(0.114 * k, v, z - 0.008, tint);
+          point(0.114 * k, v + 0.012, z, tint, 1.18);
+          point(0.114 * k, v, z + 0.008, tint, 0.75);
+        }
+        join(base, 3, 3);
+      }
+    } else if (pellets) {
       for (let k = 0; k < 10; k++) {
         const start = positions.length / 3;
         const u = 0.066 * Math.cos(k * 2.4) * Math.sqrt(k / 10),
@@ -171,8 +188,9 @@ export function provisions(
   material: StandardMaterial,
   pellets: boolean,
   dynamic: boolean,
+  hay = false,
 ) {
-  return build(scene, parent, material, pellets, dynamic).serve;
+  return build(scene, parent, material, pellets, dynamic, false, hay).serve;
 }
 export function mouthful(
   scene: Scene,

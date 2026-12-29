@@ -1839,7 +1839,7 @@ test("猛禽直向側拍依投影縮短距離，旋轉和橫向仍保有翼展�
     }
   }
 });
-test("特寫焦點落在八物種各級 GLB 頭骨權重包圍盒內", () => {
+test("特寫焦點落在全物種各級 GLB 頭骨權重包圍盒內", () => {
   for (const name of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const shot = portrait(name);
     for (const suffix of ["", "-mid", "-far"]) {

@@ -1,9 +1,11 @@
-// Replay complete fixed ticks through the game's own camera, skin and water.
+// Replay complete fixed ticks through the game's own camera, skin and habitat.
 import { chromium } from "playwright";
 import { demo, tick } from "../src/world.ts";
-import profiles from "../src/salmonids.json" with { type: "json" };
+import fish from "../src/salmonids.json" with { type: "json" };
 import fs from "node:fs";
 import assert from "node:assert/strict";
+const profiles =
+  process.env.ONLY === "takhi" ? { 普氏野馬: { asset: "takhi" } } : fish;
 const out = process.env.OUT || "/tmp/swim66";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -48,8 +50,10 @@ try {
           v.reset();
           v.focus(w.animals[0].id);
           v.cam.alpha = -Math.PI / 2;
-          v.cam.beta = 1.05;
-          v.cam.radius = 0.78;
+          const horse = w.animals[0].species === "普氏野馬";
+          if (horse) v.cam.alpha = -1.04;
+          v.cam.beta = horse ? 1.37 : 1.05;
+          v.cam.radius = horse ? 4.32 : 0.78;
         }
         const render = () => {
           v.engine.beginFrame();

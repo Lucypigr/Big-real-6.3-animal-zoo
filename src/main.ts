@@ -999,6 +999,7 @@ function render() {
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
+      ["草原試養園", () => demo("普氏野馬", mixed)],
       ["二疊紀園", () => demo("異齒龍", mixed)],
       ...Object.keys(catalog)
         .filter((k) => catalog[k as keyof typeof catalog].domain === "飛行")

@@ -23,6 +23,7 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
+    yield "普氏野馬","takhi","equid",{}
     for title,family in [("salmonids","school"),("raptors","aviary")]:
         for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
             yield name,p["asset"],family,p
@@ -32,6 +33,8 @@ def output(key,lod):
 
 def plan():
     families = {
+        "equid":["equid.py","equid.mjs","rig-library.mjs","steppe.py","dun.py",
+                 *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "river":["river.py","hide.py","girdle.py"],
         "koi":["koi.py","salmon_skin.py"],
         "school":["koi.py","salmon_skin.py"],
@@ -73,6 +76,7 @@ def plan():
                 raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
+        if family=="equid":sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()
     return inputs
@@ -88,7 +92,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["river","koi","school","aviary"])
+    parser.add_argument("--family",choices=["river","koi","school","aviary","equid"])
     options=parser.parse_args()
     inputs=plan()
     last=json.loads(cache.read_text()) if cache.exists() else {}
@@ -105,6 +109,10 @@ def build():
     families={f for _,_,f in pending}
     if "river" in families:run(sys.executable,"tools/hide.py")
     if families & {"school","koi"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi"}])
+    if "equid" in families:
+        run("node","tools/equid.mjs")
+        run(*blender,"tools/equid.py")
+        run(sys.executable,"tools/dun.py")
     if "aviary" in families:
         run("node","tools/flight.mjs")
         run(*blender,"tools/flight.py")
@@ -114,7 +122,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"river":"river","koi":"koi","school":"koi","aviary":"raptor"}[family]
+            script={"equid":"steppe","river":"river","koi":"koi","school":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:

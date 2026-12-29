@@ -881,6 +881,7 @@ export async function view(
           rationMaterial,
           fishBanks.has(p),
           !!cache,
+          resident === "普氏野馬",
         );
         serve(stock);
         portions.set(p, serve);
@@ -1237,6 +1238,7 @@ export async function view(
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
+    const horse = asset === "takhi";
     const animal = !!asset;
     const bird = Object.values(catalog).some(
       (c) => c.asset === asset && c.domain === "飛行",
@@ -1286,7 +1288,7 @@ export async function view(
     }
     let bite: ReturnType<typeof bitePose> | undefined;
     if (bird) blob.scaling.set(0.2, 1, 0.29);
-    if (instance && !swimmer && !bird) {
+    if (instance && !swimmer && !horse && !bird) {
       const food = mouthful(scene, root, rationMaterial, !!cache);
       food.parent = null;
       root.onDisposeObservable.add(() => food.dispose());
@@ -1326,7 +1328,11 @@ export async function view(
         instance && !swimmer
           ? instance.skeletons[0].bones
               .filter((b) =>
-                bird ? /^Foot_[LR]$/.test(b.name) : b.name.endsWith("Foot"),
+                horse
+                  ? b.name.includes("_leg_leaf_")
+                  : bird
+                    ? /^Foot_[LR]$/.test(b.name)
+                    : b.name.endsWith("Foot"),
               )
               .map((b) => b.getTransformNode()!)
               .filter(Boolean)
@@ -1641,6 +1647,7 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
+      const horse = animal && a.species === "普氏野馬";
       const bird = animal && catalog[a.species].domain === "飛行";
       const age =
         animal && a.rearedSince !== undefined
@@ -1649,7 +1656,7 @@ export async function view(
       const size = age?.scale ?? 1,
         young = age?.young ?? 0;
       const reachTray =
-        (bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       let feedingDirection: V | undefined;
@@ -1683,7 +1690,7 @@ export async function view(
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = bird || a.species === "異齒龍";
+          const land = horse || bird || a.species === "異齒龍";
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
@@ -1703,9 +1710,11 @@ export async function view(
             const rise = w.land[bank].h - w.land[a.p].h;
             const edge = at.add(
               facing.scale(
-                bird
-                  ? 1.21 + 0.28 * (1 - size)
-                  : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
+                horse
+                  ? 1.01 + 0.8 * (1 - size)
+                  : bird
+                    ? 1.21 + 0.28 * (1 - size)
+                    : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
                       0.95 * (1 - size),
               ),
             );
@@ -1845,14 +1854,15 @@ export async function view(
             : 0;
         const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
         const pool = w.land[a.p].type === "池塘";
-        const drop =
-          rest *
-          size *
-          (aquatic
-            ? 0.39
-            : pool
-              ? 0.025
-              : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
+        const drop = horse
+          ? 0
+          : rest *
+            size *
+            (aquatic
+              ? 0.39
+              : pool
+                ? 0.025
+                : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
         const peer = a.contact && partners.get(a.contact.peer);
         let glance = 0;
         if (peer && a.contact) {
@@ -2279,9 +2289,11 @@ export async function view(
                 ? 0
                 : bird
                   ? 0.29
-                  : a.species === "異齒龍"
-                    ? 0.72
-                    : 0.36) * size;
+                  : horse
+                    ? 0.97
+                    : a.species === "異齒龍"
+                      ? 0.72
+                      : 0.36) * size;
           }
         }
         if (age) visual.blob.position.y /= size;
@@ -2320,9 +2332,11 @@ export async function view(
                   ? 0
                   : bird
                     ? 0.29
-                    : a.species === "異齒龍"
-                      ? 0.79
-                      : 0.38) *
+                    : horse
+                      ? 0.97
+                      : a.species === "異齒龍"
+                        ? 0.79
+                        : 0.38) *
                   size +
                   drop,
                 0,

@@ -175,3 +175,8 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 ## 0.1.67 · 2026-12-29 · 馬科動作工序
 - [Scott Petrovic 與 Mesh2Motion 貢獻者](https://github.com/scottpetrovic/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/horse)，[CC0 1.0](https://github.com/scottpetrovic/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD)，允許商用、修改與再散布。原始說明保留於 tools/equid/LICENSE-CC0.MD。
 - tools/equid/ 中 skeleton.glb 以及從 animations/ 移入的 idle、walk、trot、run、eating、sleep、lay-to-idle、turn-left、turn-right 各 GLB，逐檔核對該提交的 Git blob ID。無模型網格。tools/rig-library.mjs 離線解壓並重編索引，由 tools/equid.py 產生本機 Blender 動作庫。未引入 horse/model.glb 或任何 variations，無額外費用。玩家建置包不含馬科工序輸入。
+
+## 0.1.68 · 2026-12-29 · 普氏野馬
+- Takhi。專案原創體型截面、骨權重、蹄、耳、眼、鼻、鬃尾、沙色背線、幼體變化、短毛色彩與微法線、粗糙度及乾草食臺。tools/steppe.py、tools/dun.py、src/provisions.ts。輸出 public/takhi{,-mid,-far}.glb。
+- 取用前節固定版本 Mesh2Motion 馬科 CC0 骨架及 walk、trot、idle、eating。重取樣並混合進食及飲水，另有即時接地調整。無外部馬匹網格或貼圖。飲水為改編動作。
+- 外形觀察參考 Smithsonian’s National Zoo 的[物種說明](https://nationalzoo.si.edu/animals/przewalskis-horse)與[實拍](https://nationalzoo.si.edu/sites/default/files/animals/przewalskiswildhorse-001.jpg)，照片未隨附、未用作材質。

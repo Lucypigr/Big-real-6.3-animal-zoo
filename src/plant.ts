@@ -65,6 +65,55 @@ export function contactRig(skeleton: Skeleton) {
   const byName = new Map(
     skeleton.bones.map((b) => [b.name, b.getTransformNode()]),
   );
+  // Equid pasterns extend past the lower leg. Solve to the ankle and
+  // measure floor error at the hoof, preserving the distal chain orientation.
+  if (byName.has("front_leg_leaf_l")) {
+    const limbs = ["front", "back"].flatMap((end) =>
+      ["l", "r"].map((side) => {
+        const joint = (part: string) =>
+          byName.get(end + "_leg_" + part + "_" + side)!;
+        return {
+          name: end + side,
+          hip: joint("upper"),
+          knee: joint("lower"),
+          ankle: joint("ankle"),
+          hoof: joint("leaf"),
+        };
+      }),
+    );
+    return (
+      supports: Supports,
+      phase: number,
+      floor: number,
+      blending: boolean,
+      settle = false,
+      size = 1,
+    ) => {
+      if (blending || settle) supports.clear();
+      for (const { name, hip, knee, ankle, hoof } of limbs) {
+        const point = hoof.computeWorldMatrix(true).getTranslation();
+        const gap = (point.y - floor) / size;
+        const delta = V.Zero();
+        delta.y = Math.max(0, 0.014 - gap) * size;
+        const prior = supports.get(name);
+        if (gap > 0.066 || blending || settle) supports.delete(name);
+        else if (!prior || phase - prior.cycle > 0.75) {
+          if (gap < 0.032) supports.set(name, { point, cycle: phase });
+        } else {
+          const offset = prior.point.subtract(point);
+          offset.y = 0;
+          // Release through yaw changes before a planted leg would cross its partner.
+          if (offset.length() > 0.18 * size) supports.delete(name);
+          else
+            delta.addInPlace(
+              offset.scale((1 - ease((gap - 0.022) / 0.044)) * 0.82),
+            );
+        }
+        if (delta.lengthSquared() > 1e-6)
+          solve(hip, knee, ankle, ankle.getAbsolutePosition().add(delta));
+      }
+    };
+  }
   const legs = ["fore-1", "hind-1", "fore1", "hind1"].map((name) => ({
     name,
     hip: byName.get(name)!,

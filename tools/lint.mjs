@@ -27,9 +27,23 @@ function inspect(file, dir) {
   );
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
+  const horse = file.startsWith("takhi");
   const fish = !!p || file.startsWith("koi");
-  assert.equal(bones.length, bird ? 55 : fish ? 11 : 18);
-  if (bird) {
+  assert.equal(bones.length, horse ? 56 : bird ? 55 : fish ? 11 : 18);
+  if (horse) {
+    for (const joint of [
+      "tail_4",
+      "nose",
+      "front_leg_leaf_l",
+      "front_leg_leaf_r",
+      "back_leg_leaf_l",
+      "back_leg_leaf_r",
+    ])
+      assert.ok(bones.includes(joint));
+    assert.equal(clips.length, 1);
+    const t = g.accessors[g.animations[0].samplers[0].input];
+    assert.ok(Math.abs(t.max[0] - t.min[0] - 248 / 30) < 0.001);
+  } else if (bird) {
     assert.ok(bones.includes("wing_tip_R") && bones.includes("wing_tip_L"));
     assert.equal(g.animations.length, 2);
     assert.ok(
@@ -56,7 +70,12 @@ function inspect(file, dir) {
   for (const attr of ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"])
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   const pos = g.accessors[primitive.attributes.POSITION];
-  if (bird) {
+  if (horse)
+    assert.ok(
+      Math.abs(Math.max(...pos.max.map((v, i) => v - pos.min[i])) - 3.14) <
+        0.16,
+    );
+  else if (bird) {
     assert.ok(Math.abs(pos.max[2] - pos.min[2] - bird.span) < 0.2);
   } else
     assert.ok(
@@ -81,7 +100,7 @@ function inspect(file, dir) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          bird || fish
+          horse || bird || fish
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -91,12 +110,12 @@ function inspect(file, dir) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          bird || fish ? width / 2 : width,
+          horse || bird || fish ? width / 2 : width,
         );
       }
     }
   }
-  if (!fish && !bird)
+  if (!horse && !fish && !bird)
     for (const limb of ["fore1", "fore-1", "hind1", "hind-1"])
       assert.ok(bones.includes(limb + "Foot"));
   const triangles = g.accessors[primitive.indices].count / 3;
@@ -123,6 +142,7 @@ export function inspectBatch(dir) {
   for (const name of [
     "river",
     "sail",
+    "takhi",
     "koi",
     ...extra.map((e) => e.asset),
     ...birds.map((e) => e.asset),

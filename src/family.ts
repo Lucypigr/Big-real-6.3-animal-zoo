@@ -21,6 +21,7 @@ export const incubation: Record<Species, number> = {
   白腹海鵰: 36,
   哈斯特鷹: 40,
   灣鱷: 34,
+  普氏野馬: 46,
   異齒龍: 38,
 };
 export function sex(a: Animal): Sex {

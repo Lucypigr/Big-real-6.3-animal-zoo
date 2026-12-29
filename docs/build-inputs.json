@@ -70,5 +70,13 @@
       "sea-eagle.glb": "fa1d6bf9fd6aff324a19d61bfdaa4bda03a67eca5a14190904f3130350ee8b60"
     },
     "source": "ab5d772d0e7d6351f3b5ca92b51b13f413f7f09e5a682bdfa790258d1132acc0"
+  },
+  "takhi": {
+    "outputs": {
+      "takhi-far.glb": "585c640804feaf3152f95fe818e748c093ca3be5416161890a6fda8e06df95cb",
+      "takhi-mid.glb": "c753e5f92b601f6f52f7d571b433c0c92f67c65bb1f590d9b7b93f6a7e5113c6",
+      "takhi.glb": "ff0ab9a34cd41cdd4acc930c637d34c252c35f4897847ac92ead77ee3fc88091"
+    },
+    "source": "5e7471b49f103ff3c20d145e42623bb1228938470b5c2fcaa53fb2bc48038825"
   }
 }

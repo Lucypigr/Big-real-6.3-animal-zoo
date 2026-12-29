@@ -27,13 +27,16 @@ await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
   timeout: 90000,
 });
 console.log("4 frames wall ms", Date.now() - start);
-const subject = process.env.FISH || process.env.BIRD;
+const subject = process.env.FISH || process.env.BIRD || process.env.LAND;
 if (subject) {
   page.on("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "存檔", exact: true }).tap();
   await page
     .getByRole("button", {
-      name: subject + (process.env.FISH ? "池" : "園"),
+      name:
+        subject === "普氏野馬"
+          ? "草原試養園"
+          : subject + (process.env.FISH ? "池" : "園"),
       exact: true,
     })
     .tap();

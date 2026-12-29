@@ -26,6 +26,7 @@ export const targets: Record<Species, Plan> = {
   錦鯉: { area: 2, line: 2, pool: 0, social: true },
   ...stock("space"),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
+  普氏野馬: { area: 7, line: 0, pool: 0, social: true },
   異齒龍: { area: 6, line: 0, pool: 0, social: false },
   黑鳶: { area: 4, line: 3, pool: 0, social: false },
   白腹海鵰: { area: 5, line: 4, pool: 0, social: false },

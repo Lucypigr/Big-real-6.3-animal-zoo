@@ -44,7 +44,9 @@ export function familyPanel(
       const label = d
         ? d.brood!.laid === undefined
           ? "配對中"
-          : "孵育中"
+          : x.species === "普氏野馬"
+            ? "妊娠中"
+            : "孵育中"
         : growth(x, w.time).stage;
       action(title(x) + " · " + label, () => select(x)).className = "deck";
     }
@@ -62,6 +64,8 @@ export function familyPanel(
         select(undefined);
     };
   }
+  const gestation = a.species === "普氏野馬";
+  const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");
   summary.id = "brood";
@@ -73,7 +77,7 @@ export function familyPanel(
   action("追蹤個體", () => follow());
   section.append(summary);
   const bar = document.createElement("progress");
-  bar.setAttribute("aria-label", "孵育進度");
+  bar.setAttribute("aria-label", term + "進度");
   bar.max = incubation[a.species];
   bar.hidden = true;
   section.append(bar);
@@ -108,7 +112,8 @@ export function familyPanel(
   help.className = "key";
   help.textContent =
     (tendsYoung(a) ? "幼年優先尋找雙親互動。" : "") +
-    "互動滿 1 秒後產卵，孵育期間需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
+    (gestation ? "互動滿 1 秒後進入妊娠期，" : "互動滿 1 秒後產卵，孵育期間") +
+    "需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
   section.append(help);
   const subject = a;
   const label = pigmentLabel(w, a);
@@ -120,7 +125,8 @@ export function familyPanel(
       growth(subject, w.time).stage +
       "\n" +
       (subject.parents
-        ? "園內孵化 · 活力 " +
+        ? (gestation ? "園內出生" : "園內孵化") +
+          " · 活力 " +
           vigor(subject) +
           " · 行動耗能 " +
           (100 * energyCost(subject)).toFixed(1) +
@@ -151,7 +157,7 @@ export function familyPanel(
             ? "配對中 · 等待雙方實際靠近互動"
             : plan.elapsed === bar.max
               ? "請留出未占用的幼體落腳處"
-              : "孵育中 · 尚餘 " + (bar.max - plan.elapsed) + " 秒（1×）");
+              : term + "中 · 尚餘 " + (bar.max - plan.elapsed) + " 秒（1×）");
     } else {
       const reasons = [];
       for (const [mate, button] of buttons) {
@@ -165,7 +171,8 @@ export function familyPanel(
           ? "請從照護引進同種" +
             (sex(subject) === "雄" ? "雌" : "雄") +
             "性個體"
-          : reasons.join("\n") || "可安排配對 · 孵育 " + bar.max + " 秒（1×）";
+          : reasons.join("\n") ||
+            "可安排配對 · " + term + " " + bar.max + " 秒（1×）";
     }
   }
   update();

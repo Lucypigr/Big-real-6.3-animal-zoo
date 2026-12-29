@@ -53,6 +53,14 @@ export const catalog = {
     length: 0.79,
     speed: 0.235,
   },
+  普氏野馬: {
+    asset: "takhi",
+    stride: 1.296,
+    cost: 650,
+    domain: "陸地",
+    length: 2.4,
+    speed: 0.29,
+  },
   異齒龍: {
     asset: "sail",
     stride: 0.58,
@@ -1249,6 +1257,7 @@ export function demo(species: Species = "灣鱷", juvenile = false) {
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
+  if (species === "普氏野馬") edit(w, 8 + 5 * N, "食臺");
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
   edit(
     w,

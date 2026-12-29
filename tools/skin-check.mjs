@@ -6,6 +6,8 @@ export function checkSkin(raw, g, file) {
   const binary = 28 + raw.readUInt32LE(12);
   assert.equal(raw.readUInt32LE(binary - 4), 0x004e4942, file);
   const joints = g.skins[0].joints.length;
+  const names = g.skins[0].joints.map((id) => g.nodes[id].name);
+  const equid = names.includes("front_leg_leaf_l");
   let total = 0;
   for (const mesh of g.meshes)
     for (const { attributes } of mesh.primitives) {
@@ -59,6 +61,15 @@ export function checkSkin(raw, g, file) {
           if (joint(v, k) >= joints) fail("JOINTS_0", v);
           const w = weight(v, k);
           if (!(w >= 0 && w <= 1)) fail("WEIGHTS_0", v);
+          // A valid unit sum can still pull the low belly into the knee.
+          if (
+            equid &&
+            w > 0 &&
+            Math.abs(position(v, 0)) < 0.205 &&
+            position(v, 1) < 0.78 &&
+            names[joint(v, k)].includes("_leg_")
+          )
+            fail("Equid barrel", v);
           sum += w;
         }
         if (Math.abs(sum - 1) > 0.0001) fail("WEIGHTS_0 sum", v);

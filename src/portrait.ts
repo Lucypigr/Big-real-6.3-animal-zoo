@@ -5,6 +5,8 @@ import { catalog, type Species } from "./world.ts";
 // The orbit target sits between the eyes, slightly toward the muzzle.
 export function portrait(species: Species) {
   const model = catalog[species];
+  if (species === "普氏野馬")
+    return { point: new V(1.151, 1.578, 0), distance: 1.34, beta: 1.36 };
   if ("span" in model) {
     const unit = model.span / 3.5;
     return {
