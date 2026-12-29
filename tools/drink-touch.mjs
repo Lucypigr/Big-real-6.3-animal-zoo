@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+const feed = !!process.env.FEED;
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
@@ -24,7 +25,7 @@ try {
   const state = () => p.evaluate(() => lab.world());
   const shot = (name) => p.screenshot({ path: out + "/" + name + ".jpg" });
   await tap("存檔");
-  await tap("示範園");
+  await tap(feed ? "二疊紀園" : "示範園");
   const before = await state();
   await tap("地景");
   await tap("林木 $55");
@@ -48,16 +49,29 @@ try {
   await tap("追蹤");
   await tap("1×");
   await tap("2×");
-  await p.evaluate(() => {
+  await p.evaluate((feed) => {
     const frames = lab.v.scene.onAfterRenderObservable;
     const observer = frames.add(() => {
       const w = lab.world();
-      if (w.animals[0].action === "讓出飲水點") window.yielded = true;
-      if (!w.animals[1].journal?.some((e) => e.kind === "飲水")) return;
+      if (
+        feed
+          ? w.animals[1].action === "避讓" &&
+            w.animals[1].p === 96 &&
+            w.animals[0].path[0] === 96
+          : w.animals[0].action === "讓出飲水點"
+      )
+        window.yielded = true;
+      if (
+        !w.animals[feed ? 0 : 1].journal?.some(
+          (e) => e.kind === (feed ? "進食" : "飲水"),
+        ) ||
+        w.time <= 200
+      )
+        return;
       frames.remove(observer);
       document.querySelector("#pause").click();
     });
-  });
+  }, feed);
   await tap("繼續");
   await p.waitForFunction(
     () =>
@@ -70,12 +84,12 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await tap("營運");
   await tap("動物清單");
-  await tap("灣鱷 2");
+  await tap(feed ? "異齒龍 1" : "灣鱷 2");
   await tap("活動紀錄");
-  assert.match(await p.locator("#journal").innerText(), /飲水/);
-  await shot("drink");
+  assert.match(await p.locator("#journal").innerText(), feed ? /進食/ : /飲水/);
+  await shot(feed ? "feed" : "drink");
   assert.deepEqual(errors, []);
-  console.log(result.time, result.animals[1].journal);
+  console.log(result.time, result.animals[feed ? 0 : 1].journal);
 } finally {
   await browser.close();
 }

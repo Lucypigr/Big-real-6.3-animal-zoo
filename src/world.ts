@@ -19,7 +19,7 @@ import {
   type Observation,
 } from "./observation.ts";
 import { teaLoad, teaRoute } from "./tea.ts";
-import { provisionTrip } from "./forage.ts";
+import { provisionTrip, waitForLane } from "./forage.ts";
 import {
   energyCost,
   tendsYoung,
@@ -779,14 +779,20 @@ export function tick(w: World) {
   }
   expireShares(w, index);
   const visits = attendance(w, index);
+  const nesting = new Set<number>();
+
   let seeking: Map<number, Animal> | undefined;
-  for (const dam of w.animals)
-    if (dam.brood && dam.brood.laid === undefined) {
+  for (const dam of w.animals) {
+    if (!dam.brood) continue;
+    nesting.add(dam.id);
+    nesting.add(dam.brood.sire);
+    if (dam.brood.laid === undefined) {
       const sire = w.animals.find((b) => b.id === dam.brood!.sire)!;
       seeking ??= new Map();
       seeking.set(sire.id, dam);
       seeking.set(dam.id, sire);
     }
+  }
   // Advance all hunger clocks before comparing swimmers in one queue.
   for (const a of w.animals) {
     const stage = milestone(a, w.time);
@@ -851,6 +857,86 @@ export function tick(w: World) {
       )
     )
       a.path = [];
+    // A satiated animal must not start a social visit while occupying
+    // the next step of a neighbour's food or water route.
+    if (
+      !fish &&
+      !crowded &&
+      !nesting.has(a.id) &&
+      !visits.has(a.id) &&
+      a.t === 0 &&
+      !a.passage &&
+      a.energy >= 20 &&
+      (!a.path.length || a.action === "社交" || a.action === "巡遊") &&
+      a.hunger < 45 &&
+      a.thirst < 40
+    ) {
+      const waiting = near(a.path[0] ?? a.p)
+        .map((p) => index.get(occupied.get(p) ?? -1))
+        .find(
+          (b) =>
+            b &&
+            ((b.action === "覓食" && b.hunger >= 60) ||
+              (b.action === "找水" && (b.thirst >= 60 || b.energy < 20))) &&
+            b.path[b.t > 0 ? 1 : 0] === (a.path[0] ?? a.p) &&
+            (!a.path.length || b.path[b.t > 0 ? 2 : 1] === a.p),
+        );
+      // Leave ordinary departures alone on an open platform with
+      // all three other exits clear. Never send a detour onto a tray.
+      if (
+        waiting &&
+        !(
+          !a.path.length &&
+          w.land[a.p].type === "食臺" &&
+          links(w, a.p).filter(
+            (p) =>
+              allowed(w.land[p].type, p) &&
+              !occupied.has(p) &&
+              w.land[p].type !== "食臺",
+          ).length >= 3 &&
+          waiting.action === "覓食"
+        )
+      ) {
+        const exit = links(w, a.p).find(
+          (p) =>
+            allowed(w.land[p].type, p) &&
+            !occupied.has(p) &&
+            !waiting.path.includes(p) &&
+            w.land[p].type !== "食臺",
+        );
+        if (exit !== undefined) {
+          a.action = "避讓";
+          a.path = [exit];
+          continue;
+        }
+      }
+    }
+    // A detour around another animal can outlive its blocker. Only
+    // reconsider after a full step, and only if the route can get shorter.
+    if (
+      !fish &&
+      !crowded &&
+      !nesting.has(a.id) &&
+      !a.passage &&
+      a.t === 0 &&
+      a.path.length >= 3 &&
+      a.action === "覓食"
+    ) {
+      const end = a.path.at(-1)!;
+      if (
+        a.path.length >
+        Math.abs(x(end) - x(a.p)) + Math.abs(z(end) - z(a.p))
+      ) {
+        const shorter = route(
+          w,
+          a.p,
+          true,
+          (p) => food(p) !== undefined,
+          (t, p) => allowed(t, p) && !occupied.has(p),
+        );
+        if (shorter && shorter.length < a.path.length) a.path = shorter;
+      }
+    }
     if (a.path.length && a.t === 0 && !a.passage) {
       const dest = a.path[0];
       if (occupied.has(dest)) {
@@ -869,8 +955,17 @@ export function tick(w: World) {
             a.action === "找水" ? drink : (p) => food(p) !== undefined,
             (t, p) => allowed(t, p) && !occupied.has(p),
           );
-          // A drinking spot or feeding lane may be clearing already. Compare
-          // only committed motion, never assume a waiting animal will leave.
+          if (
+            !crowded &&
+            !nesting.has(a.id) &&
+            (a.action === "覓食" || a.thirst >= 60 || a.energy < 20)
+          ) {
+            const blocker = index.get(occupied.get(dest)!);
+            if (blocker && !nesting.has(blocker.id)) {
+              if (waitForLane(w, a, blocker, occupied, alternate)) continue;
+            }
+          }
+          // Also account for a departing animal’s last reserved cell.
           // Keep the existing group and courtship routing priorities.
           if (
             !crowded &&

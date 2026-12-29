@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.105
+# Goal 1 · 霧溪谷 0.1.106
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -384,3 +384,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ### 0.1.105 · 2026-12-29 台灣
 接續 d1376cf。地景升高一格草地，鄰格草地形成可通行坡道。沿用路徑與存檔。見 QUALITY 的 36 幀及 144 骨點結果，tools/grade.mjs 可重跑。npm run build、221 測試、四期經營存讀、觸控挖池與 46 檔 HTTP 核對通過。10 候選、0 正式。下一批優先處理多種子營運中動物健康下滑的成因，保留必要的近景美術、完整行為與實機缺口。未部署。
+
+### 0.1.106 · 2026-12-29 台灣
+接續 2cd87d7，src/world.ts、src/forage.ts 修正雙成體食水繞行、退讓與近路恢復。tools/feeding-lanes.mjs 六物種種樹情境共 192 組，10 分鐘內發生健康下滑的組數從 58 降至 0。詳 QUALITY.md 及 docs/feeding-01106.csv。223 測試、兩個手機觸控模擬、四期營運、建置及 46 檔 HTTP 核對通過。未改原 GDD、存檔或消耗。10 候選、0 正式。未部署，iPhone 待驗。接續優先跨家族的近景造型、材質和生命階段差異，按 docs/QUALITY_GAPS.md 批次處理，避免重跑已核對的動線情境。

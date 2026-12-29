@@ -4525,26 +4525,68 @@ test("灣鱷跟進食臺時前方同伴循序轉向草地，暫停及重載相�
   assert.equal(angle(0), 0);
 });
 test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋而回彈，幼體及其他骨架分開處理", () => {
-  const w = demo("異齒龍");
-  while (w.time < 835) tick(w);
-  const a = w.animals[1];
-  const angle = () =>
-    trayClearance(w, a, 0, new Set(a.t ? [a.path[0]] : []))?.angle ?? 0;
-  const initial = angle();
-  assert.ok(initial < -1);
-  tick(w);
-  assert.ok(a.t > 0);
-  assert.equal(angle(), initial);
-  a.rearedSince = w.time;
-  w.animals[0].rearedSince = w.time;
-  assert.equal(angle(), 0);
-  for (const species of Object.keys(catalog) as Species[]) {
-    if (["灣鱷", "異齒龍"].includes(species)) continue;
-    for (const b of w.animals) {
-      b.species = species;
-      delete b.rearedSince;
+  // Preserve the pre-routing-change queue at tick 835 (2cd87d7),
+  // then run the same checks at a real departure in the revised park.
+  for (const legacy of [true, false]) {
+    const w = demo("異齒龍");
+    if (legacy) {
+      w.time = 835;
+      Object.assign(w.animals[0], {
+        p: 111,
+        t: 0,
+        action: "覓食",
+        path: [96],
+        arrivalFrom: 110,
+        energy: 23.6,
+        hunger: 51.39,
+        thirst: 10.44,
+        timer: 0,
+      });
+      Object.assign(w.animals[1], {
+        p: 96,
+        t: 0,
+        action: "巡遊",
+        path: [95],
+        arrivalFrom: 111,
+        energy: 100,
+        hunger: 12.42,
+        thirst: 3.72,
+        timer: 0,
+      });
+    } else {
+      const [behind, leader] = w.animals;
+      while (
+        w.time < 2400 &&
+        !(
+          leader.p === 96 &&
+          leader.t === 0 &&
+          leader.path[0] === 95 &&
+          leader.arrivalFrom === 111 &&
+          behind.p === 111
+        )
+      )
+        tick(w);
+      assert.ok(w.time < 2400);
     }
+    const a = w.animals[1];
+    const angle = () =>
+      trayClearance(w, a, 0, new Set(a.t ? [a.path[0]] : []))?.angle ?? 0;
+    const initial = angle();
+    assert.ok(initial < -1);
+    tick(w);
+    assert.ok(a.t > 0);
+    assert.equal(angle(), initial);
+    a.rearedSince = w.time;
+    w.animals[0].rearedSince = w.time;
     assert.equal(angle(), 0);
+    for (const species of Object.keys(catalog) as Species[]) {
+      if (["灣鱷", "異齒龍"].includes(species)) continue;
+      for (const b of w.animals) {
+        b.species = species;
+        delete b.rearedSince;
+      }
+      assert.equal(angle(), 0);
+    }
   }
 });
 
@@ -5172,5 +5214,51 @@ test("不在換行、陡壁、池塘和設施之間生成通行坡", () => {
   for (const type of ["池塘", "食臺", "步道", "林木"] as const) {
     land[29].type = type;
     assert.equal(grade(land, 14, 29), false);
+  }
+});
+
+test("異齒龍在食臺讓出下一步，重載後仍須真正抵達才進食", () => {
+  const w = demo("異齒龍");
+  assert.equal(edit(w, 111, "林木"), "");
+  while (w.time < 200 && w.animals[1].action !== "避讓") tick(w);
+  const [a, b] = w.animals;
+  assert.equal(b.p, 96);
+  assert.equal(b.action, "避讓");
+  assert.equal(a.path[0], 96);
+  assert.ok(a.hunger >= 60);
+  const stock = w.land[96].stock;
+  const copy = roundTrip(w);
+  while (w.time < 240 && a.action !== "進食") {
+    assert.equal(w.land[96].stock, stock);
+    tick(w);
+    tick(copy);
+    assert.notEqual(a.p, b.p);
+  }
+  assert.equal(a.p, 96);
+  assert.equal(a.hunger, 0);
+  assert.equal(w.land[96].stock, stock - 1);
+  assert.deepEqual(w, copy);
+});
+test("晴雨雙獸園的覓食及飲水衝突不應耗盡健康", () => {
+  for (const [species, seed, rain, ticks] of [
+    ["灣鱷", 2, true, 2400],
+    ["灣鱷", 5, false, 2400],
+    ["灣鱷", 15, false, 4600],
+    ["異齒龍", 6, false, 2400],
+    ["普氏野馬", 3, true, 2400],
+    ["哈斯特鷹", 5, false, 3500],
+  ] as const) {
+    const w = demo(species);
+    w.seed = seed;
+    assert.equal(edit(w, 111, "林木"), "");
+    if (rain) w.rainUntil = 900;
+    for (let i = 0; i < ticks; i++) {
+      tick(w);
+      assert.notEqual(w.animals[0].p, w.animals[1].p);
+      assert.ok(
+        w.animals.every((a) => a.health === 100),
+        species + " " + seed + " " + w.time,
+      );
+    }
   }
 });

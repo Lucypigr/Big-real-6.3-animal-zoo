@@ -1,5 +1,5 @@
 import { shelfLife } from "./sharing.ts";
-import { route, accessRules, catalog, type World } from "./world.ts";
+import { links, route, accessRules, catalog, type World } from "./world.ts";
 import { nursery, youth } from "./growth.ts";
 type Animal = World["animals"][number];
 
@@ -88,4 +88,46 @@ export function provisionTrip(
       return choices[1];
   }
   return choices[0];
+}
+
+// Compare the extra walking time against a bounded activity plus the
+// step needed to leave. Recheck on every tick without reserving the cell.
+export function waitForLane(
+  w: World,
+  a: Animal,
+  blocker: Animal,
+  occupied: Map<number, number>,
+  alternate: number[] | null,
+) {
+  const extra = alternate ? alternate.length - a.path.length : Infinity;
+  // Chasing the same alternate as a yielding animal causes an
+  // endless exchange of neighbouring drinking spots.
+  if (
+    extra > 0 &&
+    blocker.action === "避讓" &&
+    blocker.path.length &&
+    blocker.path[0] !== a.p &&
+    (blocker.t > 0 || !occupied.has(blocker.path[0]))
+  )
+    return true;
+  if (extra <= 1) return false;
+  // A short detour is preferable to queuing with no urgent needs.
+  if (extra === 2 && a.hunger < 60 && a.thirst < 60 && a.energy >= 20)
+    return false;
+  const step = Math.ceil(10 / catalog[a.species].speed);
+  if (blocker.timer > 0) return blocker.timer + step < extra * step;
+  if (blocker.path[0] === a.p) {
+    // Let a nonessential trip yield first in a head-on encounter.
+    if (blocker.action !== "社交" && blocker.action !== "巡遊") return false;
+  } else {
+    if (blocker.t > 0) return true;
+    if (blocker.path.length) return !occupied.has(blocker.path[0]);
+  }
+  // The neighbour just landed or finished an activity. Give it a
+  // decision tick only when an unoccupied exit actually exists.
+  if (blocker.action === "受困") return false;
+  const { allowed } = accessRules(w, blocker);
+  return links(w, blocker.p).some(
+    (q) => !occupied.has(q) && allowed(w.land[q].type, q),
+  );
 }
