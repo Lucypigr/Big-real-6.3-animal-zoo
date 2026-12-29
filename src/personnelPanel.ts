@@ -1,3 +1,4 @@
+import { installed } from "./incidents.ts";
 import {assigned,resetWorkzone} from "./workzones.ts";
 import {workzonePanel} from "./workzonePanel.ts";
 import { crewRoute } from "./staffRoad.ts";
@@ -149,7 +150,7 @@ export function personnelPanel(
           brief() +
             (fences
               ? "\n巡檢 " + Object.keys(a.fences ?? {}).length + " 段 · 門閂加壓 +" + fencePressure(w) +
-                "\n每 10 秒磨損 +1，雨天、動物靠近各再 +1。8 起自動派工，12 嚴重受損。維修用 1 組零件，可外包。未通路段需接步道或員工道。" +
+                "\n每 10 秒磨損 +1，" + (installed(w,"圍欄") ? "已防水，動物靠近再 +1。" : "雨天、動物靠近各再 +1。") + "8 起派工，12 可能破裂。聘保全後會封園救援，支出 $110。未通路需接步道或員工道。" +
                 (rows.length ? "" : "\n園內尚無一般圍欄。")
               : "\n手動派工可跨區。8 次自動檢修，12 次故障改道。外包立即修好，不消耗零件。" +
             (rows.length ? "" : "\n請先建造茶屋、禮品店或驛站。")),
@@ -164,7 +165,11 @@ export function personnelPanel(
             enroll.disabled = !enabled && !reachable;
             order.hidden = !n;
           }
-          const text =
+          const emergency = w.watch?.incident?.door === i;
+          if (enroll && emergency) enroll.hidden = true;
+          order.disabled = emergency;
+          if (emergency) order.hidden = false;
+          const text = emergency ? label(w,i) + " 保全處置中" :
             label(w, i) +
             " " +
             n +
@@ -181,7 +186,7 @@ export function personnelPanel(
                     ? "指定檢修"
                     : "良好");
           if (text !== order.textContent) order.textContent = text;
-          vendor.hidden = !n || k.job === i;
+          vendor.hidden = emergency || !n || k.job === i;
         }
       };
     } else if (page === "排班") {

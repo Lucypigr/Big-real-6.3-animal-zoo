@@ -1,4 +1,4 @@
-import { fencePressure } from "./personnel.ts";
+import { fencePressure, sealFence, limit } from "./personnel.ts";
 import {validSluice, type Sluice} from "./sluice.ts";
 import {isAirBreather,pelagic,surfaceTicks} from "./ichthyosaurs.ts";
 import {logEvent} from "./journal.ts";
@@ -106,10 +106,11 @@ export function sensors(w: World) {
   s.risk = Math.max(0, s.risk - 25);
   return "";
 }
-function stations(w: World) {
-  const result: Station[] = w.watch?.sluice ? [w.watch.sluice] : [];
+function stations(w: World, fences = false) {
+  const result: Station[] = !fences && w.watch?.sluice ? [w.watch.sluice] : [];
   for (const [door, t] of w.land.entries()) {
-    if (t.type !== "工作門") continue;
+    if (fences ? t.type !== "圍欄" || door === w.watch?.sluice?.door ||
+      w.personnel?.fences?.[door] === undefined : t.type !== "工作門") continue;
     for (const outside of links(w, door)) {
       if (w.land[outside].type !== "步道") continue;
       const inside = 2 * door - outside;
@@ -118,6 +119,8 @@ function stations(w: World) {
         !["草地", "食臺"].includes(w.land[inside].type)
       )
         continue;
+      if (fences && (!clearAir(w, {door, inside, outside}) ||
+          !route(w, outside, false, p => p === gate))) continue;
       const path = crewRoute(w, gate, (p) => p === outside);
       if (!path?.length) continue;
       const post = path.at(-2) ?? gate;
@@ -128,11 +131,16 @@ function stations(w: World) {
 }
 // An emergency flight goes from level grass to a cleared path, over
 // the crossbar. Only the incident owns this exceptional two-cell transit.
-function clearAir(w:World,site:Station) {
+function clearAir(w:World,site:Omit<Station,"post">) {
  const {inside,door,outside}=site;
  return w.land[inside].type==="草地" && w.land[inside].h===w.land[door].h &&
    w.land[door].h===w.land[outside].h && !w.canopy?.sites[inside] &&
    !w.enrichment?.[inside] && !underBridge(w,inside);
+}
+export function openBreach(w: World) {
+  const e = w.watch?.incident;
+  return e && e.stage !== "返回" && w.land[e.door].type === "圍欄" &&
+    e.door !== w.watch?.sluice?.door ? e.door : undefined;
 }
 export function rescueFlight(w:World,a:Animal){
  const e=w.watch?.incident;
@@ -142,8 +150,10 @@ export function rescueFlight(w:World,a:Animal){
 function shore(w:World,site:Station) {
  return site.door===w.watch?.sluice?.door ? site.post : site.outside;
 }
-function candidate(w: World) {
-  const sites = stations(w);
+function candidate(w: World, fences: boolean) {
+  const sites = stations(w, fences).filter(({door}) => !fences ||
+    (w.personnel?.wear[door] === limit && w.personnel.staff.job !== door));
+  if (!sites.length) return;
   const k = w.keeper;
   for (const a of w.animals) {
     const domain = catalog[a.species].domain;
@@ -224,13 +234,20 @@ function clearVisitors(w: World) {
   reconcile(w);
 }
 export function alarm(w: World, drill = true) {
+  return trigger(w, drill, false);
+}
+function trigger(w: World, drill: boolean, fences: boolean) {
   const s = w.watch;
   if (!s || s.incident) return "請先聘任保全或完成現場處置";
   if (!drill && active(w, "安全門閂")) return "沙盒已啟用安全門閂";
-  const chosen = candidate(w);
+  const chosen = candidate(w, fences);
   if (!chosen)
     return "找不到可通行的成體。水生動物需接通水閘，飛行動物需等高草地與步道。請等動物或員工讓路。";
   const { a, site, path } = chosen;
+  if (fences) {
+    const crew = w.personnel!;
+    crew.queue = crew.queue.filter(p => p !== site.door);
+  }
   const g = s.officer;
   delete s.destination;
   g.path = g.t ? [g.path[0]] : [];
@@ -249,7 +266,7 @@ export function alarm(w: World, drill = true) {
   };
   if(w.mixing)w.mixing.alerts=[];
   a.path = path;
-  a.action = catalog[a.species].domain==="水生"?"游向故障水閘":"接近故障門";
+  a.action = fences ? "接近圍欄破口" : catalog[a.species].domain==="水生"?"游向故障水閘":"接近故障門";
   a.timer = 0;
   delete a.restEnergy;
   delete a.mealPortion;
@@ -329,6 +346,9 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
       s.risk = Math.min(100, s.risk + (s.monitor ? Math.ceil(rate / 2) : rate));
     }
   }
+  if (!s.incident && w.time % 10 === 0 && w.personnel?.fences &&
+      Object.keys(w.personnel.fences).some(k => w.personnel!.wear[+k] === limit))
+    trigger(w, false, true);
   if (!s.incident && s.risk === 100 && w.time % 10 === 0) alarm(w, false);
   beforeWork?.(w);
   const e = s.incident;
@@ -362,12 +382,12 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
       at: w.time,
       id: e.id,
       count: e.visitors,
-      cause: e.drill ? "模擬門閂鬆脫" : "門閂損耗達上限",
+      cause: w.land[e.door].type === "圍欄" && e.door !== s.sluice?.door ? "圍欄破裂" : e.drill ? "模擬門閂鬆脫" : "門閂損耗達上限",
       cost: e.cost,
       elapsed: w.time - e.since,
     };
     logCase(w,"gate");
-    s.risk = 0;
+    if (s.report.cause !== "圍欄破裂") s.risk = 0;
     delete s.incident;
     g.job = null;
     g.work = 0;
@@ -411,7 +431,7 @@ export function rescueTick(w: World, a: Animal) {
     if (w.guests.some(v=>!sheltered(w,v)) || g.p === e.outside || g.path.includes(e.outside))
       return true;
     e.stage = "越界";
-    a.action = fish ? "穿越水閘" : bird ? "飛越故障門" : "離開故障門";
+    a.action = fish ? "穿越水閘" : openBreach(w) !== undefined ? (bird ? "飛越破口" : "穿越破口") : bird ? "飛越故障門" : "離開故障門";
     a.path = [e.door, e.outside];
   } else if (e.stage === "越界") {
     e.stage = "隔離";
@@ -434,6 +454,7 @@ export function rescueTick(w: World, a: Animal) {
     g.job = e.door;
     g.work = Math.floor((e.work * 10) / rescueTicks(w));
     if (++e.work >= rescueTicks(w)) {
+      sealFence(w);
       charge(w, 65);
       e.cost += 65;
       e.work = 0;
@@ -486,7 +507,10 @@ export function validWatch(w: World) {
     )
   )
     return false;
-  if (g.job !== null && (!count(g.job) || (w.land[g.job]?.type !== "工作門"&&g.job!==s.sluice?.door)))
+  const breach = !!e && w.land[e.door]?.type === "圍欄" && e.door !== s.sluice?.door;
+  if (breach && (e.drill || w.personnel?.fences?.[e.door] === undefined ||
+      (e.stage !== "返回" && w.personnel.wear?.[e.door] !== limit))) return false;
+  if (g.job !== null && !(breach && e.stage === "檢修" && g.job === e.door) && (!count(g.job) || (w.land[g.job]?.type !== "工作門"&&g.job!==s.sluice?.door)))
     return false;
   if (
     s.destination !== undefined &&
@@ -508,7 +532,7 @@ export function validWatch(w: World) {
       r.elapsed > r.at ||
       r.count > 200 ||
       r.cost !== 110 ||
-      !["模擬門閂鬆脫", "門閂損耗達上限"].includes(r.cause))
+      !["模擬門閂鬆脫", "門閂損耗達上限", "圍欄破裂"].includes(r.cause))
   )
     return false;
   if (!e) return e === undefined;
@@ -541,7 +565,7 @@ export function validWatch(w: World) {
   )
     return false;
   if (
-    !stations(w).some(
+    !stations(w, breach).some(
       (v) =>
         v.door === e.door &&
         v.inside === e.inside &&
@@ -565,7 +589,7 @@ export function validWatch(w: World) {
     if(e.stage==="檢修" && (a.path.length || a.p!==e.inside))return false;
     if(e.stage==="隔離" && a.action!=="落地待援")return false;
     if(e.stage==="隔離" && a.path.length)return false;
-    if(e.stage==="越界"&&a.action!=="飛越故障門")return false;
+    if(e.stage==="越界"&&a.action!==(breach ? "飛越破口" : "飛越故障門"))return false;
     if(e.stage==="引導"&&a.action!=="誘導飛回")return false;
   }
   if (e.stage === "返回") return e.cost === 110;

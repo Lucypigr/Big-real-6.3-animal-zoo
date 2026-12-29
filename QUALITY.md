@@ -22,7 +22,7 @@
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
 展場與服務 | 13 | 觀賞、用餐、驛站休息、[公廁](docs/wc-g2.jpg)、[飲水站](docs/drink-g2.jpg)、[雙床旅宿](docs/inn-g2.jpg)、禮品銷售 | 建造 | sim、gift、inn、riverLodge、amenities、entrance | [禮品店](docs/gift-g2.jpg) | 進行中 | 正式套組及其餘服務
 交通與路線 | 14 | [觀光船](docs/boat-g2.jpg)、[繫留氣球](docs/balloon-g2.jpg)、雙站選線、[多站接駁](docs/multistop-g2.jpg)、排隊、收費、停駛維修、[纜車轉乘](docs/cable-g2.jpg) | 營運 → 遊園接駁、雲谷纜車、觀光船 | [雙岸營運](docs/water-0219.md)、transport、cable、drive、balloon | [手動放行](docs/drive-g2.jpg)、 [乘車](docs/shuttle-g2.jpg) | 進行中 | 多線聯營及其他載具
-逃逸撤離修復 | 15 | [水閘救援](docs/sluice-0224.md)、[飛行救援](docs/air-rescue-g2.jpg)、[分區避難](docs/shelter-g2.jpg)、[風險試算](docs/harbour-0220.md)、[事故調查](docs/incidents-g2.jpg)、巡檢、疏散、隔離、修門、復園、[防災](docs/storm-g2.jpg) | 營運 → 安全中心、園區氣象 | sluice、shelter、depot、incidents、safety、hazards | [演練](docs/safety-g2.jpg) | 進行中 | 大型水生動物淨空、多站調度、飛行障礙避讓、一般牆體破損、戶外避難動線
+逃逸撤離修復 | 15 | [圍欄破裂與改善](docs/breach-0228.md)、[水閘救援](docs/sluice-0224.md)、[飛行救援](docs/air-rescue-g2.jpg)、[分區避難](docs/shelter-g2.jpg)、[風險試算](docs/harbour-0220.md)、[事故調查](docs/incidents-g2.jpg)、巡檢、疏散、隔離、修門、復園、[防災](docs/storm-g2.jpg) | 營運 → 安全中心、園區氣象 | sluice、shelter、depot、incidents、safety、hazards | [演練](docs/safety-g2.jpg) | 進行中 | 大型水生動物淨空、多站調度、飛行障礙避讓、一般牆體破損、戶外避難動線
 供應財務 | 16 | [物種招客](docs/marketing-g2.jpg)、[倉儲與運費](docs/harbour-0222.json)、[跨園損益](docs/profits-g2.jpg)、房費、空運、補貨、門票試算、帳本、貸款、三種合約及捐款 | 營運 | finance、funding、marketing、profits | [結算](docs/funding-g2.jpg)、 [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | 管線、容量、備援、停機、修復、水質、[雨水排水](docs/drainage-g2.jpg)、[清運回收](docs/cleaning-g2.jpg) | 水電管網、環境清潔 | cleaning、utilities | utilities-touch | 進行中 | 多區清運、暖通
 季節與氣候 | 17 | [四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 落葉與積雪、連續水位與跨區排水網
@@ -1151,3 +1151,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 0.2.27 · 圍欄工單與追逐
 [重現、影片和截圖](docs/fence-0227.md)。15 個相關測試檔通過，另補雨天自動派工後 personnel 全 9 案通過。建置與靜態核對通過。一般圍欄採逐段加入，損壞增加門閂負擔。直接破洞、材質差異及多員分工仍待實作。四種大貓補齊平地追逐抽看，仍未正式驗收。未執行本版全庫與真機長測。
+
+## 0.2.28 · 一般圍欄事故
+[實景與批次](docs/breach-0228.md)。22 個相關測試檔通過，0 失敗及跳過。後續修正渲染朝向，再建置、核對靜態產物、執行 84 園批次及灣鱷觸控驗收。59 園完成越界、撤離、誘回和修補，25 水生園未錯走陸地。門閂、圍欄事故分開研究。仍須驗多人分工、多破口、大型動物淨空、真機效能與發行前全庫回歸。

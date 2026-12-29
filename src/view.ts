@@ -1,5 +1,5 @@
 import {sluiceDisplay} from "./sluiceView.ts";
-import {rescueFlight} from "./safety.ts";
+import {openBreach,rescueFlight} from "./safety.ts";
 import {isFelid,felineModels} from "./felids.ts";
 import {predatorPair} from "./mixing.ts";
 import { clinicDisplay } from "./clinicView.ts";
@@ -815,7 +815,11 @@ export async function view(
     groundShade.texture.getSize().width,
   );
   let refreshShade: () => void;
+  // Rails and their shadows are baked into static batches. Rebuild only on
+  // opening or sealing a breach, never for individual rescue steps.
+  let gap: number | undefined;
   function rebuild() {
+    gap = openBreach(world());
     if (school.length) focus(follow);
     doors.clear();
     localTrees.clear();
@@ -1048,7 +1052,7 @@ export async function view(
           [153, 79].includes(p)
         ) {
           const edge = near(p).find(
-            (i) => world().land[i].type === "圍欄" && world().land[i].h === h,
+            (i) => i !== gap && world().land[i].type === "圍欄" && world().land[i].h === h,
           );
           if (zones.has(p) && edge === undefined) return;
           const t = oak.createInstance("canopy");
@@ -1079,6 +1083,27 @@ export async function view(
           (x(p) > 0 && vertical(p - 1)) ||
           (x(p) < N - 1 && vertical(p + 1)) ||
           (!vertical(p - N) && !vertical(p + N));
+        if (gap === p) {
+          // Two snapped rail ends, exposed wood and striped safety posts.
+          const horizontal = Math.abs(world().watch!.incident!.outside - p) !== 1;
+          for (const side of [-1,1]) {
+            const rail = (color:string, offset:number, y:number, length:number, height:number, depth:number) =>
+              box(color, horizontal ? side*offset : 0, y, horizontal ? 0 : side*offset,
+                horizontal ? length : depth, height, horizontal ? depth : length);
+            rail("795238",1.32,.69,.14,1.38,.16);
+            for(const y of [.98,1.23]) rail("f4af42",1.32,y,.16,.12,.18);
+            for (let j=0;j<6;j++) {
+              const drop = .12 + ((j*7+side+1)%5)*.06;
+              const len = .55 + (j%3)*.08;
+              const y = .22+j*.23;
+              const angle = side*drop*(horizontal ? 1 : -1);
+              const axis = horizontal ? "z" : "x";
+              rail("554538",1.5-len/2,y-drop*.29,len,.05,.05).rotation[axis]=angle;
+              rail("ca9a63",1.5-len,y-drop*.6,.08,.048,.046).rotation[axis]=angle;
+            }
+          }
+          return;
+        }
         if (door) {
           const frame = new TransformNode("staff passage", scene);
           facilities.set(p, []);
@@ -2194,6 +2219,7 @@ export async function view(
   ) {
     const w = world(),
       seen = new Set<number>();
+    if (gap !== openBreach(w)) rebuild();
     season(w, fraction,reduced);
     drawRunoff(w);
     drawEnrichment(w, fraction);
@@ -2408,7 +2434,9 @@ export async function view(
       const prevTime = primate ? steer.snapshot()?.last : undefined;
       const jumped = prevTime !== undefined && (w.time + fraction - prevTime > 3 || w.time + fraction < prevTime);
       const crossing=bird ? rescueFlight(w,a) : undefined;
-      const through=aquatic && w.watch?.incident?.id===a.id && a.p===w.watch?.sluice?.door && a.path.length>0;
+      const through = animal && !bird && w.watch?.incident?.id === a.id &&
+        a.p === w.watch.incident.door && a.path.length === 1 &&
+        (w.watch.incident.stage === "越界" || w.watch.incident.stage === "引導");
       const alertPair = animal && (a.action==="伏低觀察" || a.action==="追逐" || a.action==="警戒")
         ? w.mixing?.alerts.find(e=>e.hunter===a.id || e.target===a.id) : undefined;
       const rival = alertPair && w.animals.find(b=>b.id===(alertPair.hunter===a.id?alertPair.target:alertPair.hunter));

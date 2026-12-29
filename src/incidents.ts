@@ -2,9 +2,10 @@ import { allocate, openLedger } from "./finance.ts";
 import { lifespan, supplied } from "./utilities.ts";
 import { gate, type World } from "./world.ts";
 
-export const causes = ["門閂", "風暴", "熱浪", "寒流"] as const;
+export const causes = ["門閂", "圍欄", "風暴", "熱浪", "寒流"] as const;
 export type Cause = (typeof causes)[number];
 export const upgrades = {
+  圍欄: ["防水護套", 120, "已巡檢圍欄免受降雨額外磨損，仍須定期維修。"],
   門閂: ["強化鎖舌", 120, "每 10 秒門閂損耗 −1，仍須巡查。"],
   風暴: [
     "電網防突波",
@@ -23,8 +24,8 @@ export const upgrades = {
   ],
 } as const;
 type RecordRow = { at: number; drill: boolean; people: number } & (
-  | { kind: "門閂"; animal: number; duration: number; cost: number }
-  | { kind: Exclude<Cause, "門閂">; protected: boolean; disrupted: boolean }
+  | { kind: "門閂" | "圍欄"; animal: number; duration: number; cost: number }
+  | { kind: Exclude<Cause, "門閂" | "圍欄">; protected: boolean; disrupted: boolean }
 );
 type Study = {
   row: RecordRow;
@@ -42,7 +43,7 @@ function lastGate(w: World): RecordRow | undefined {
   const r = w.watch?.report;
   if (r)
     return {
-      kind: "門閂",
+      kind: r.cause === "圍欄破裂" ? "圍欄" : "門閂",
       at: r.at,
       drill: r.cause === "模擬門閂鬆脫",
       people: r.count,
@@ -130,7 +131,7 @@ export function retrofit(w: World, k: Cause) {
   if (w.watch?.incident || w.hazards?.current) return "請等警報解除再施工";
   const fee = upgrades[k][1];
   if (w.cash < fee) return "資金不足，研究成果已保留";
-  charge(w, fee, k === "門閂" ? "safety" : "disaster");
+  charge(w, fee, k === "門閂" || k === "圍欄" ? "safety" : "disaster");
   s.installed = w.time;
   return "";
 }
@@ -157,8 +158,9 @@ export function validIncidents(w: World) {
       typeof r.drill !== "boolean"
     )
       return false;
-    if (r.kind === "門閂")
+    if (r.kind === "門閂" || r.kind === "圍欄")
       return (
+        !(r.kind === "圍欄" && r.drill) &&
         !!w.watch?.report &&
         r.at <= w.watch.report.at &&
         n(r.animal) &&
@@ -171,6 +173,7 @@ export function validIncidents(w: World) {
         (r.drill ? w.watch.drills : w.watch.accidents) > 0
       );
     return (
+      "protected" in r &&
       !!w.hazards?.last &&
       r.at >= 300 &&
       r.at <= w.hazards.last.start + 200 &&
@@ -191,7 +194,8 @@ export function validIncidents(w: World) {
         (!i ||
           rows[i - 1].at < r.at ||
           (rows[i - 1].at === r.at &&
-            r.kind === "門閂" &&
+            (r.kind === "門閂" || r.kind === "圍欄") &&
+            rows[i - 1].kind !== "圍欄" &&
             rows[i - 1].kind !== "門閂")),
     )
   )
@@ -204,7 +208,7 @@ export function validIncidents(w: World) {
     )
       return false;
   }
-  const gates = d.history.filter((r) => r.kind === "門閂");
+  const gates = d.history.filter((r) => r.kind === "門閂" || r.kind === "圍欄");
   if (
     gates.filter((r) => r.drill).length > (w.watch?.drills ?? 0) ||
     gates.filter((r) => !r.drill).length > (w.watch?.accidents ?? 0) ||
@@ -251,7 +255,7 @@ export function validIncidents(w: World) {
         s.installed > w.time
       )
         return false;
-      if (key === "門閂") safety += upgrades.門閂[1];
+      if (key === "門閂" || key === "圍欄") safety += upgrades[key][1];
       else disaster += upgrades[s.row.kind][1];
     }
   }

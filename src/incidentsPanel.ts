@@ -68,7 +68,7 @@ export function incidentsPanel(
         row.kind +
           (row.drill ? "演練" : "事故") +
           " · " +
-          (row.kind === "門閂"
+          ("animal" in row
             ? "動物 #" +
               row.animal +
               " · 疏散 " +

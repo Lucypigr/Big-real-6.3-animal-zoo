@@ -159,3 +159,91 @@ test("滾動保存 12 案，保留研究原案且拒絕竄改結案、偽造進�
   w.incidents!.history[1] = w.incidents!.history[0];
   assert.throws(() => load(w));
 });
+
+import { inspectFence, recruit, dispatch as order, outsource } from "../src/personnel.ts";
+import { openBreach } from "../src/safety.ts";
+import { newPark } from "../src/regions.ts";
+
+function exposed(fence=66) {
+  const w=demo();
+  assert.equal(recruit(w),"");
+  w.personnel!.shift="停班";
+  assert.equal(inspectFence(w,fence),"");
+  assert.equal(startWatch(w),"");
+  assert.equal(beginLog(w),"");
+  until(w,()=>w.personnel!.wear[fence]===12);
+  return w;
+}
+
+test("巡檢圍欄破裂，清場、越界與返程逐段重載，救援和調查不重複扣款",()=>{
+  let w=exposed();
+  assert.equal(order(w,66),"");
+  until(w,()=>!!w.watch!.incident);
+  assert.ok(w.guests.length>0);
+  assert.equal(openBreach(w),66);
+  assert.deepEqual(w.personnel!.queue,[]);
+  const risk=w.watch!.risk;
+  assert.equal(outsource(w,66),"破口由保全接手");
+  assert.ok(order(w,66));
+  const fake=structuredClone(w);
+  fake.personnel!.wear[66]=8;
+  assert.throws(()=>load(fake));
+  const seen=new Set<string>();
+  let crossings=0;
+  for(let i=0;i<1500 && w.watch!.incident;i++){
+    const e=w.watch!.incident;
+    const a=w.animals.find(b=>b.id===e.id)!;
+    assert.ok(inspectFence(w,66));
+    if(!seen.has(e.stage)||a.p===66&&a.t===0){
+      if(a.p===66){
+        assert.equal(w.guests.length,0);
+        crossings++;
+      }
+      seen.add(e.stage);
+      const saved=load(w);
+      assert.deepEqual(saved,w);
+      w=saved;
+    }
+    assert.equal(w.open,false);
+    assert.equal(openBreach(w),e.stage==="返回"?undefined:66);
+    tick(w);
+  }
+  assert.equal(crossings,2);
+  assert.deepEqual([...seen],["清場","越界","隔離","引導","檢修","返回"]);
+  assert.equal(w.watch!.risk,risk);
+  assert.equal(w.watch!.accidents,1);
+  assert.equal(w.watch!.report!.cost,110);
+  assert.equal(w.personnel!.stock,3);
+  assert.equal(w.personnel!.wear[66],undefined);
+  assert.equal(w.incidents!.history[0].kind,"圍欄");
+  assert.equal(investigate(w,"圍欄",w.watch!.report!.at),"");
+  run(w,100);
+  const wet=structuredClone(w);
+  const cash=w.cash;
+  assert.equal(retrofit(w,"圍欄"),"");
+  assert.ok(retrofit(w,"圍欄"));
+  assert.equal(w.cash,cash-120);
+  wet.rainUntil=w.rainUntil=w.time+200;
+  run(w,100);
+  run(wet,100);
+  assert.equal(wet.personnel!.wear[66],w.personnel!.wear[66]+1);
+  assert.deepEqual(load(w),w);
+});
+
+test("非外側步道、沙盒安全與已出勤維護員都不觸發破口",()=>{
+  const shop=exposed(65);
+  run(shop,50);
+  assert.equal(shop.watch!.incident,undefined);
+  const safe=exposed();
+  safe.expedition=newPark("沙盒",0,0,497,["安全門閂"]).expedition;
+  run(safe,50);
+  assert.equal(safe.watch!.incident,undefined);
+  const crew=exposed();
+  assert.equal(order(crew,66),"");
+  crew.personnel!.shift="全天";
+  tick(crew);
+  assert.equal(crew.personnel!.staff.job,66);
+  until(crew,()=>!crew.personnel!.wear[66]);
+  assert.equal(crew.watch!.incident,undefined);
+  assert.equal(crew.personnel!.stock,2);
+});

@@ -563,3 +563,6 @@ docs/supply-study-g2.jpg 為本專案 Chromium 操作截圖拼版。遊戲模型
 
 ## 0.2.27 · 園區工單和家族動作實景
 docs/fence-0227.jpg、fixed-0227.jpg 來自本專案 Chromium 模擬。gallop-0227.mp4 為既有四種大貓實景，以 tools/gallop-batch.sh 合成，標題使用 Noto Serif CJK（SIL OFL 1.1，未散布字型）。沒有新增外部模型、音樂或動畫。
+
+## 0.2.28 · 圍欄破口
+斷梁、木質斷面與警示柱沿用專案材質及 Babylon.js 組件，由 src/view.ts 程序建模。docs/breach-0228.jpg 與 breach-alert-0228.jpg 為本專案本機觸控實景。無新增外部素材。

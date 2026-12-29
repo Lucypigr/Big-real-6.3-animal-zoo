@@ -44,7 +44,7 @@ export function safetyPanel(
       rows.push(
         "安全中心 · 保全尚未到職",
         "聘任後開始計算門閂損耗，每 10 秒薪資 $8。保全從入口沿步道輪巡工作門。",
-        "損耗達 100 將觸發脫逃警報，暫停營業、疏散遊客，並派員引導動物回欄。",
+        "巡檢圍欄滿 12 點也可能破裂。門閂損耗達 100 將觸發脫逃警報，暫停營業、疏散遊客，並派員引導動物回欄。",
       );
     } else if (e) {
       const a = w.animals.find((a) => a.id === e.id)!;
@@ -56,7 +56,7 @@ export function safetyPanel(
           a.species +
           " #" +
           a.id,
-        (s.sluice?.door===e.door?"水閘 ":"工作門 ") + xy(e.door) + " · " + a.action,
+        (s.sluice?.door===e.door?"水閘 ":w.land[e.door].type==="圍欄"?"圍欄 ":"工作門 ") + xy(e.door) + " · " + a.action,
         "已離園 " +
           (e.visitors - w.guests.length) +
           " / " +
@@ -87,6 +87,7 @@ export function safetyPanel(
           (s.monitor ? " 監測器已減緩損耗。" : ""),
       );
       if (fencePressure(w)) rows.push("圍欄受損加壓 +" + fencePressure(w) + "（監測減免前），請到員工管理 → 圍欄巡檢。");
+      if (w.personnel?.fences) rows.push("滿 12 點且尚未出勤的圍欄可能破裂。保全疏散後救援 $45、修補 $65。");
       if (s.risk === 100)
         rows.push("損耗達上限，陸生、兩棲或飛行成體可到達故障門時將通報。");
       if (r)

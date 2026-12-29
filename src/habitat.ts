@@ -72,7 +72,8 @@ export function margins(
     return positions.length / 3 - 1;
   };
   for (const [p, cell] of w.land.entries()) {
-    if (cell.type !== "圍欄") continue;
+    if (cell.type !== "圍欄" || (w.watch?.incident?.door === p &&
+        w.watch.incident.stage !== "返回" && w.watch.sluice?.door !== p)) continue;
     for (const d of near(p)) {
       const species = map.get(d);
       if (!species || cell.h !== w.land[d].h || w.land[d].type === "食臺")

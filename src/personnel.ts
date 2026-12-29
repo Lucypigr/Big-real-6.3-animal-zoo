@@ -1,3 +1,4 @@
+import { installed } from "./incidents.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import { allocate, openLedger } from "./finance.ts";
@@ -53,6 +54,7 @@ export function inspectFence(w: World, p: number) {
   const a = w.personnel;
   if (!a || !Number.isInteger(p) || w.land[p]?.type !== "圍欄" || w.watch?.sluice?.door === p)
     return "請選一般圍欄並先招募維護員";
+  if (w.watch?.incident?.door === p) return "請先等保全返站";
   if (a.fences?.[p] !== undefined) {
     if (a.wear[p] || a.staff.job === p) return "請先完成檢修";
     delete a.fences[p];
@@ -74,7 +76,7 @@ function weatherFences(w: World, a: Personnel) {
   for (const [key, since] of Object.entries(a.fences)) {
     if (w.time <= since || (w.time - since) % 100) continue;
     const p = +key, adjacent = links(w, p);
-    const stress = 1 + Number(!!w.rainUntil) + Number(w.animals.some(b => adjacent.includes(b.p)));
+    const stress = 1 + Number(!!w.rainUntil && !installed(w, "圍欄")) + Number(w.animals.some(b => adjacent.includes(b.p)));
     a.wear[p] = Math.min(limit, (a.wear[p] ?? 0) + stress);
   }
 }
@@ -167,6 +169,7 @@ function path(w: World, from: number, p: number) {
 }
 export function dispatch(w: World, p: number) {
   const a = w.personnel;
+  if (w.watch?.incident?.door === p) return "破口由保全接手";
   if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
   if (a.queue.includes(p) || a.staff.job === p) return "已有工單";
   if (!path(w, gate, p)) return "入口不通，請接通步道";
@@ -175,6 +178,7 @@ export function dispatch(w: World, p: number) {
 }
 export function outsource(w: World, p: number) {
   const a = w.personnel;
+  if (w.watch?.incident?.door === p) return "破口由保全接手";
   if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
   if (a.staff.job === p) return "維護員已出發";
   if (!path(w, gate, p)) return "入口不通，請接通步道";
@@ -192,6 +196,11 @@ export function removeStation(w: World, p: number) {
     if (!Object.keys(a.fences).length) delete a.fences;
   }
   clearWork(w, a, p);
+}
+export function sealFence(w: World) {
+  const e = w.watch?.incident;
+  if (e?.stage === "檢修" && w.personnel?.fences?.[e.door] !== undefined)
+    clearWork(w, w.personnel, e.door);
 }
 function clearWork(w: World, a: Personnel, p: number) {
   if (a.fences?.[p] !== undefined) a.fences[p] = w.time;
@@ -212,6 +221,7 @@ export function candidates(w: World) {
     .map(Number)
     .filter(
       (p) =>
+        w.watch?.incident?.door !== p &&
         a.wear[p] >= 8 &&
         assigned(w,"維護員",p) &&
         a.staff.job !== p &&
@@ -383,7 +393,7 @@ export function validPersonnel(w: World) {
       return false;
   }
   const k = a.staff;
-  const valid = (p: number) => nat(p) && site(w, p) && !!a.wear[p];
+  const valid = (p: number) => nat(p) && site(w, p) && !!a.wear[p] && p !== w.watch?.incident?.door;
   const accessible = (p: number) =>
     nat(p) && !!w.land[p] && crewWay(w.land[p].type);
   if (

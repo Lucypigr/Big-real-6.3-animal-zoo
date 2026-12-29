@@ -1,0 +1,636 @@
+{
+  "counts": {
+    "雙向穿越並結案": 59,
+    "水生未穿越陸地": 25
+  },
+  "rows": [
+    {
+      "species": "黑鳶",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 377,
+      "evacuated": 7
+    },
+    {
+      "species": "白腹海鵰",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 377,
+      "evacuated": 7
+    },
+    {
+      "species": "哈斯特鷹",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 406,
+      "evacuated": 7
+    },
+    {
+      "species": "虹鱒",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "北極紅點鮭",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "北極茴魚",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "河鱸",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "黃鱸",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "玻璃梭鱸",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "錦鯉",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "赤狐",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 327,
+      "evacuated": 6
+    },
+    {
+      "species": "北極狐",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 335,
+      "evacuated": 7
+    },
+    {
+      "species": "普氏野馬",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 486,
+      "evacuated": 3
+    },
+    {
+      "species": "平原斑馬",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 347,
+      "evacuated": 5
+    },
+    {
+      "species": "格氏斑馬",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 343,
+      "evacuated": 7
+    },
+    {
+      "species": "山斑馬",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 359,
+      "evacuated": 7
+    },
+    {
+      "species": "楔齒龍",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 339,
+      "evacuated": 6
+    },
+    {
+      "species": "切齒龍",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 335,
+      "evacuated": 7
+    },
+    {
+      "species": "櫛椎龍",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 347,
+      "evacuated": 5
+    },
+    {
+      "species": "基龍",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 379,
+      "evacuated": 6
+    },
+    {
+      "species": "異齒龍",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 328,
+      "evacuated": 4
+    },
+    {
+      "species": "灣鱷",
+      "domain": "兩棲",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 359,
+      "evacuated": 7
+    },
+    {
+      "species": "小斑貓鯊",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "條紋貓鯊",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "豹紋貓鯊",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "梅花鹿",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 331,
+      "evacuated": 7
+    },
+    {
+      "species": "印度花鹿",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 327,
+      "evacuated": 6
+    },
+    {
+      "species": "白尾鹿",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 327,
+      "evacuated": 6
+    },
+    {
+      "species": "普通魚龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "狹翼魚龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "混魚龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "喙嘴翼龍",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 377,
+      "evacuated": 7
+    },
+    {
+      "species": "矛頜翼龍",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 406,
+      "evacuated": 7
+    },
+    {
+      "species": "真雙型齒翼龍",
+      "domain": "飛行",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 359,
+      "evacuated": 7
+    },
+    {
+      "species": "巴西龜",
+      "domain": "兩棲",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 485,
+      "evacuated": 6
+    },
+    {
+      "species": "錦龜",
+      "domain": "兩棲",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 414,
+      "evacuated": 7
+    },
+    {
+      "species": "鑽紋龜",
+      "domain": "兩棲",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 556,
+      "evacuated": 2
+    },
+    {
+      "species": "祖尼角龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 591,
+      "evacuated": 6
+    },
+    {
+      "species": "原角龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 601,
+      "evacuated": 0
+    },
+    {
+      "species": "纖角龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 393,
+      "evacuated": 6
+    },
+    {
+      "species": "迅猛龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 366,
+      "evacuated": 6
+    },
+    {
+      "species": "恐爪龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 452,
+      "evacuated": 8
+    },
+    {
+      "species": "振元龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 450,
+      "evacuated": 6
+    },
+    {
+      "species": "蛇頸龍",
+      "domain": "水生",
+      "loan": 600,
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "海洋龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "絲萊龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "硬椎龍",
+      "domain": "水生",
+      "loan": 600,
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "龍骨齒龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "磷酸鹽龍",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "港灣鼠海豚",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "黑白海豚",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "赫氏矮海豚",
+      "domain": "水生",
+      "p": 69,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "釘狀龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 591,
+      "evacuated": 6
+    },
+    {
+      "species": "華陽龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 399,
+      "evacuated": 6
+    },
+    {
+      "species": "重慶龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 399,
+      "evacuated": 6
+    },
+    {
+      "species": "棘背鰩",
+      "domain": "水生",
+      "p": 70,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "波紋鰩",
+      "domain": "水生",
+      "p": 70,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "斑點鰩",
+      "domain": "水生",
+      "p": 70,
+      "status": "水生未穿越陸地"
+    },
+    {
+      "species": "虎",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 331,
+      "evacuated": 7
+    },
+    {
+      "species": "花豹",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 303,
+      "evacuated": 6
+    },
+    {
+      "species": "美洲獅",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 331,
+      "evacuated": 7
+    },
+    {
+      "species": "獵豹",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 299,
+      "evacuated": 7
+    },
+    {
+      "species": "雪豹",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 319,
+      "evacuated": 6
+    },
+    {
+      "species": "南非劍羚",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 331,
+      "evacuated": 7
+    },
+    {
+      "species": "彎角劍羚",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 334,
+      "evacuated": 7
+    },
+    {
+      "species": "旋角羚",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 339,
+      "evacuated": 7
+    },
+    {
+      "species": "甲龍",
+      "domain": "陸地",
+      "loan": 600,
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 591,
+      "evacuated": 6
+    },
+    {
+      "species": "包頭龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 396,
+      "evacuated": 6
+    },
+    {
+      "species": "祖魯龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 396,
+      "evacuated": 6
+    },
+    {
+      "species": "棕熊",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 327,
+      "evacuated": 7
+    },
+    {
+      "species": "亞洲黑熊",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 385,
+      "evacuated": 6
+    },
+    {
+      "species": "洞熊",
+      "domain": "陸地",
+      "p": 66,
+      "status": "雙向穿越並結案",
+      "elapsed": 726,
+      "evacuated": 6
+    },
+    {
+      "species": "副櫛龍",
+      "domain": "陸地",
+      "loan": 600,
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 425,
+      "evacuated": 6
+    },
+    {
+      "species": "冠龍",
+      "domain": "陸地",
+      "loan": 600,
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 385,
+      "evacuated": 6
+    },
+    {
+      "species": "埃德蒙頓龍",
+      "domain": "陸地",
+      "loan": 600,
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 425,
+      "evacuated": 6
+    },
+    {
+      "species": "臺灣獼猴",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 330,
+      "evacuated": 6
+    },
+    {
+      "species": "日本獼猴",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 334,
+      "evacuated": 8
+    },
+    {
+      "species": "獅尾獼猴",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 330,
+      "evacuated": 6
+    },
+    {
+      "species": "歐羅巴龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 501,
+      "evacuated": 6
+    },
+    {
+      "species": "馬扎爾龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 483,
+      "evacuated": 7
+    },
+    {
+      "species": "阿馬加龍",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 384,
+      "evacuated": 7
+    },
+    {
+      "species": "非洲草原象",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 483,
+      "evacuated": 7
+    },
+    {
+      "species": "亞洲象",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 501,
+      "evacuated": 6
+    },
+    {
+      "species": "長毛象",
+      "domain": "陸地",
+      "p": 69,
+      "status": "雙向穿越並結案",
+      "elapsed": 380,
+      "evacuated": 6
+    }
+  ]
+}
