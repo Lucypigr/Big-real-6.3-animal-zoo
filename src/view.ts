@@ -1,3 +1,4 @@
+import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
 import { audience, notice, followGaze } from "./attention.ts";
@@ -112,6 +113,7 @@ export async function view(
     null,
     () => {
       scene.environmentTexture = probe;
+      water.reflectionTexture = probe;
     },
     (message) => console.warn("環境光載入失敗，保留直接光", message),
     undefined,
@@ -220,12 +222,19 @@ export async function view(
   const turf = mat("a8bb77");
   const setGroundDetail = groundCover(scene, turf, mat("857463"));
   const water = mat("276c68");
-  water.specularColor = new C(0.82, 0.94, 0.95);
+  water.specularColor = new C(0.23, 0.27, 0.29);
+  // The existing prefiltered valley probe costs no second scene pass.
+  const waterGlint = new FresnelParameters({
+    leftColor: new C(0.21, 0.26, 0.3),
+    rightColor: new C(0.012, 0.019, 0.022),
+    power: 0.55,
+  });
+  water.reflectionFresnelParameters = waterGlint;
   water.specularPower = 115;
   const normalMap = wind(scene);
   water.bumpTexture = normalMap;
   water.emissiveFresnelParameters = new FresnelParameters({
-    leftColor: new C(0.26, 0.36, 0.38),
+    leftColor: new C(0.07, 0.11, 0.12),
     rightColor: new C(0.009, 0.026, 0.028),
     power: 2.4,
   });
@@ -642,8 +651,8 @@ export async function view(
           coords[(i / 3) * 2 + 1] = wz / 22;
           const bank = Math.max(0, 1 - margin);
           shades.push(
-            0.75 + bank * 1.5,
-            0.92 + bank * 0.44,
+            0.75 + bank * 0.85,
+            0.92 + bank * 0.3,
             1 - bank * 0.19,
             1,
           );
@@ -922,8 +931,10 @@ export async function view(
       }
     });
     const plants = marsh(world().land);
+    const verge = littoral(world().land, plants);
     shapeCoast.warp(plants.positions);
     const { patches, distant } = margins(world(), zones, plants);
+    for (const [id, far] of verge.distant) distant.set(id, far);
     if (plants.indices.length) {
       const normals: number[] = [];
       VertexData.ComputeNormals(plants.positions, plants.indices, normals);
@@ -1486,6 +1497,9 @@ export async function view(
     lidMaterial.emissiveColor
       .set(dusk ? 0.83 : 1, dusk ? 0.65 : 1, dusk ? 0.53 : 1)
       .scaleInPlace(raining ? 0.77 : 1);
+    waterGlint.leftColor
+      .set(dusk ? 0.26 : 0.21, dusk ? 0.14 : 0.26, dusk ? 0.075 : 0.3)
+      .scaleInPlace(raining ? 0.62 : 1);
     scene.environmentIntensity = (dusk ? 0.21 : 0.44) * (raining ? 0.72 : 1);
   }
   function light() {

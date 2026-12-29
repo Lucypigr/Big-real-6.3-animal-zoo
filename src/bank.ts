@@ -160,7 +160,10 @@ export function banks(land: World["land"], natural = false) {
         if (existing !== undefined) return (grid[k] = existing);
         shared.set(key, positions.length / 3);
       }
-      const value = (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
+      // Dampen the exposed silt next to turf, preserving the deeper bed.
+      const wetBand = natural ? Math.min(1, 0.54 + d * 1.64) : 1;
+      const value =
+        wetBand * (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
       const moss = Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24));
       grid[k] = positions.length / 3;
       const [sx, sz] = natural

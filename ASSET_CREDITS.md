@@ -153,3 +153,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ### 2026-12-29 · 0.1.53
 園界坡地、帶根部的樹幹及枝條配置為本專案原創程序幾何，來源 src/terrain.ts、src/canopy.ts、src/view.ts。沿用既有地表貼圖、枝葉紋理生成與材質，無新增外部資產。canopy-0153.jpg、tracking-0153.jpg、canopy-touch-0153.jpg 為本專案渲染對照。
+
+### 2026-12-29 · 0.1.54
+src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕岸著色及 src/view.ts 水面反射調整為專案原創。沿用已列之 valley.env、礫石、土壤與程序紋理，無新增外部授權或費用。shore-0154、deck-0154、tide-0154、tide-light-0154 為遊戲渲染取樣。

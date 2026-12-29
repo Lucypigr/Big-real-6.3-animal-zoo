@@ -2884,3 +2884,57 @@ test("兩階樹幹跨越地面，枝條軸線由主幹延伸至指定分叉", ()
       }
   }
 });
+
+import { littoral } from "../src/littoral.ts";
+test("八景園岸帶避開通道、食臺和連池接縫，遠景只取本叢頂點", () => {
+  const w = unpack(estates[0]),
+    before = structuredClone(w);
+  const g = marsh(w.land),
+    n = g.indices.length;
+  const { roots, distant } = littoral(w.land, g);
+  assert.deepEqual(w, before);
+  assert.equal(
+    new Set(roots.map((r) => r.p)).size,
+    w.land.filter((c) => c.type === "池塘").length,
+  );
+  for (const { p, q, u, v } of roots) {
+    const s = inlet(w.land, p)(u, v);
+    assert.ok(near(p).includes(q) && w.land[p].h === w.land[q].h);
+    assert.ok(["圍欄", "草地"].includes(w.land[q].type));
+    assert.equal(s.height, 0);
+    assert.equal(s.d, 0);
+    assert.ok(
+      !s.access && !s.toe && Math.min(Math.abs(u), Math.abs(v)) >= 0.75,
+    );
+  }
+  let count = 0;
+  for (const [id, far] of distant) {
+    const ids = g.indices.slice(g.ends[id - 1] ?? 0, g.ends[id]);
+    assert.ok(
+      ids.length > 0 && ids.every((i) => i >= 0 && i < g.positions.length / 3),
+    );
+    assert.ok(far.every((i) => ids.includes(i)));
+    assert.equal(far.length % 3, 0);
+    count += far.length;
+  }
+  assert.ok(count > 0 && count < (g.indices.length - n) / 5);
+  assert.equal(g.ends.at(-1), g.indices.length);
+  assert.equal(g.positions.length / 3, g.colors.length / 4);
+  assert.ok(g.positions.every(Number.isFinite));
+});
+test("挖池、連池、升岸、工作門與拆池會重新判定岸帶，不殘留舊岸", () => {
+  const w = fresh(),
+    read = () => littoral(w.land, marsh(w.land)).roots;
+  assert.equal(edit(w, 112, "池塘"), "");
+  const original = read();
+  assert.deepEqual(new Set(original.map((o) => o.q)), new Set(near(112)));
+  assert.equal(edit(w, 111, "池塘"), "");
+  assert.equal(edit(w, 113, "升高"), "");
+  assert.equal(edit(w, 127, "工作門"), "");
+  assert.equal(edit(w, 97, "食臺"), "");
+  assert.ok(!read().some((o) => o.p === 112 || o.q === 112));
+  assert.equal(edit(w, 112, "拆除"), "");
+  assert.ok(read().some((o) => o.q === 112));
+  assert.equal(edit(w, 111, "拆除"), "");
+  assert.deepEqual(read(), []);
+});

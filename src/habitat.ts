@@ -152,15 +152,6 @@ export function margins(
         distant.set(ends.length, far);
         for (let k = 0; k < 10; k++) {
           const start = positions.length / 3;
-          if (k % 3 === 0)
-            far.push(
-              start,
-              start + 4,
-              start + 5,
-              start + 4,
-              start + 6,
-              start + 5,
-            );
           const angle = k * 2.4 + random() * 0.46,
             ax = Math.cos(angle),
             az = Math.sin(angle);
@@ -168,23 +159,46 @@ export function margins(
             reach = 0.25 + random() * 0.41;
           const width = (broad ? 0.113 : 0.047) * (0.5 + size * 0.62);
           const bend = 0.25 + random() * 0.47;
-          for (let l = 0; l <= 3; l++) {
-            const f = l / 3,
-              spread = reach * (0.18 + 0.82 * f * f);
-            const y = base - 0.034 + length * f * (1.68 - bend * 1.6 * f);
-            const w = width * [0.13, 0.85, 1, 0.01][l];
-            for (const side of [-1, 1]) {
-              const id = point(
+          // Eight folded leaves per clump. Retain all ten seed draws so
+          // subsequent rock and plant locations stay fixed in existing parks.
+          if (k >= 8) continue;
+          const tint = [
+            foliage[0] * 1.28,
+            foliage[1] * 1.14,
+            foliage[2] * 0.87,
+          ];
+          for (const f of [0, 0.38, 0.73, 1]) {
+            const spread = reach * (0.14 + 0.88 * f * f);
+            const y = base - 0.045 + length * f * (1.82 - bend * 1.95 * f);
+            const w = width * Math.pow(Math.sin(f * Math.PI), 0.67);
+            const twist = Math.sin(angle + f * 2) * 0.47;
+            for (const side of f === 0 || f === 1 ? [0] : [-1, 0, 1]) {
+              const midrib = side === 0;
+              point(
                 a + ax * spread + side * az * w,
-                y + side * w * 0.37,
+                y + w * (side * twist + (midrib ? 0.24 : 0)),
                 b + az * spread - side * ax * w,
-                foliage,
-                tone * (0.29 + 0.99 * f) * (side === 1 ? 1 : 0.78),
+                tint,
+                tone *
+                  (0.36 + 0.94 * f) *
+                  (midrib ? 1.34 : side === 1 ? 0.87 : 0.7),
               );
-              if (side === 1 && l)
-                indices.push(id - 3, id - 1, id - 2, id - 2, id - 1, id);
             }
           }
+          for (const i of [
+            0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 5, 2, 5, 3, 3, 5, 6, 4, 7, 5, 5, 7,
+            6,
+          ])
+            indices.push(start + i);
+          if (k % 2 === 0)
+            far.push(
+              start,
+              start + 4,
+              start + 6,
+              start + 4,
+              start + 7,
+              start + 6,
+            );
         }
         ends.push(indices.length);
       }

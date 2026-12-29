@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.53
+# Goal 1 · 霧溪谷 0.1.54
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -221,3 +221,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.53
 基準 30cb9ef。八景園追蹤與特寫可見新版園界林地。src/canopy.ts、terrain.ts 及 view.ts 改動外圈地形、共用樹幹與枝條配置。無模擬或存檔變動。npm test 124 項通過，已建置及檢查 19 個實景機位，直橫向觸控與景深見 QUALITY。後續優先整園批次檢視岸線、濱水植栽及水陸交界，避免再逐樹調整。正式美術 0/8，WebGPU、iPhone 與完整發布驗收待驗，未部署。Notion 專案頁仍未定位。
+
+## 2026-12-29 · 0.1.54
+基準 c0d22de。八景園 → 營運 → 展區客流 → 遊客視角，第 1、4、5 臺。src/littoral.ts 併入原濕地批次，src/habitat.ts 折面葉，src/view.ts 使用原有山谷探針，未改存檔和模擬。126 項通過，建置與觸控、水陸過渡、天候檢查見 QUALITY。未發布。下一批應回到八種動物整體驗收和正式品質缺口，保留玩家通道與營運閉環，避免調整局部亮度耗時。正式美術 0/8，實機及 WebGPU 待驗。未定位 Notion 專案頁。
