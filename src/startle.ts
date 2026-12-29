@@ -1,3 +1,4 @@
+import { isFox } from "./foxes.ts";
 import { isEquid } from "./equids.ts";
 import type { Skeleton } from "@babylonjs/core";
 import { angleDelta, ease } from "./motion.ts";
@@ -56,8 +57,12 @@ export function alertPose(
     rotate("spine_3", -0.19 * recoil + 0.11 * look, 0.35 * turn);
     rotate("head", -0.16 * recoil + 0.095 * look, 0.65 * turn - 0.13 * flick);
     rotate("tail_1", 0.18 * recoil, 0.12 * flick);
-  } else if (isEquid(species)) {
-    rotate("spine_6", 0.17 * recoil + 0.1 * look, 0.43 * turn);
+  } else if (isFox(species) || isEquid(species)) {
+    rotate(
+      isFox(species) ? "spine_5" : "spine_6",
+      0.17 * recoil + 0.1 * look,
+      0.43 * turn,
+    );
     rotate("head", 0.07 * recoil - 0.035 * look, 0.57 * turn);
     for (const sign of [-1, 1])
       rotate(

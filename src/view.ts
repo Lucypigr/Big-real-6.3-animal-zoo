@@ -1,3 +1,4 @@
+import { foxAsset, foxSize, isFox, burrows } from "./foxes.ts";
 import {
   synapsid,
   isPermian,
@@ -1415,7 +1416,8 @@ export async function view(
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
-    const horse = isEquidAsset(asset);
+    const horse = isEquidAsset(asset),
+      fox = foxAsset(asset);
     const animal = !!asset;
     const bird = Object.values(catalog).some(
       (c) => c.asset === asset && c.domain === "飛行",
@@ -1490,6 +1492,7 @@ export async function view(
         instance.skeletons[0],
         asset === "sail" || !!fossilAsset(asset),
         food,
+        fox ? burrows[fox].lip : undefined,
       );
     }
     blob.isPickable = false;
@@ -1529,11 +1532,13 @@ export async function view(
         instance && !swimmer
           ? instance.skeletons[0].bones
               .filter((b) =>
-                horse
-                  ? b.name.includes("_leg_leaf_")
-                  : bird
-                    ? /^Foot_[LR]$/.test(b.name)
-                    : b.name.endsWith("Foot"),
+                fox
+                  ? b.name.includes("_leg_tip_")
+                  : horse
+                    ? b.name.includes("_leg_leaf_")
+                    : bird
+                      ? /^Foot_[LR]$/.test(b.name)
+                      : b.name.endsWith("Foot"),
               )
               .map((b) => b.getTransformNode()!)
               .filter(Boolean)
@@ -1608,7 +1613,10 @@ export async function view(
     const framing = subject
       ? Math.sqrt(growth(subject, world().time).scale)
       : 1;
-    cam.lowerRadiusLimit = (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
+    cam.lowerRadiusLimit =
+      subject && isFox(subject.species)
+        ? 0.29 * framing
+        : (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
     // setTarget recomputes radius and angles from the old orbit. Clear
     // inertia first, then apply the canonical framing on every reset.
@@ -1641,7 +1649,7 @@ export async function view(
       close = true;
       cheek = contactOrbit(cam.alpha, world().time);
       const shot = portrait(subject.species);
-      cam.radius = shot.distance * framing;
+      cam.radius = shot.distance * framing * foxSize(subject.species);
       cam.lowerRadiusLimit = cam.radius * 0.64;
       cam.beta = shot.beta;
       autoRadius = undefined;
@@ -1903,13 +1911,16 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
-      const horse = animal && isEquid(a.species);
+      const horse = animal && isEquid(a.species),
+        fox = animal && isFox(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const age =
         animal && a.rearedSince !== undefined
           ? growth(a, w.time + fraction)
           : null;
-      const size = (age?.scale ?? 1) * (animal ? fossilSize(a.species) : 1),
+      const size =
+          (age?.scale ?? 1) *
+          (animal ? fossilSize(a.species) * foxSize(a.species) : 1),
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
@@ -1959,11 +1970,11 @@ export async function view(
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = horse || bird || synapsid(a.species);
+          const land = fox || horse || bird || synapsid(a.species);
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
-              Math.abs(w.land[p].h - w.land[a.p].h) <= (land ? 1 : 0),
+              Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox ? 1 : 0),
           );
           const bank =
             candidates.find((p) => w.land[p].h === w.land[a.p].h) ??
@@ -1989,14 +2000,16 @@ export async function view(
               );
             const edge = at.add(
               facing.scale(
-                terrace
-                  ? terrace.distance
-                  : horse
-                    ? 1.01 + 0.8 * (1 - size)
-                    : bird
-                      ? shoreStance(a.species, size)
-                      : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
-                        0.95 * (1 - size),
+                fox
+                  ? 1.81 - 1.26 * size
+                  : terrace
+                    ? terrace.distance
+                    : horse
+                      ? 1.01 + 0.8 * (1 - size)
+                      : bird
+                        ? shoreStance(a.species, size)
+                        : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
+                          0.95 * (1 - size),
               ),
             );
             const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
@@ -2086,6 +2099,7 @@ export async function view(
           young,
           synapsid(a.species),
           35 - a.timer + fraction,
+          fox,
         );
         current.x += meal.dx * meal.weight;
         current.z += meal.dz * meal.weight;
@@ -2135,7 +2149,22 @@ export async function view(
       if (single && autoRadius !== undefined) {
         if (Math.abs(cam.radius - autoRadius) > 0.001) autoRadius = undefined;
         else {
-          fitted = trackingRadius(a.species, size, aspect, cam.fov, cam.beta);
+          fitted = trackingRadius(
+            a.species,
+            fox ? (age?.scale ?? 1) : size,
+            aspect,
+            cam.fov,
+            cam.beta,
+          );
+          if (fox) {
+            // The fox uses a 3.65 m bind pose. Body fit uses actual metres,
+            // while the UI's standard orbit assumes a large land animal.
+            fitted = Math.max(
+              fitted * foxSize(a.species),
+              (3.65 * size * 0.6 * Math.max(1 / aspect, Math.cos(cam.beta))) /
+                Math.sin(cam.fov / 2),
+            );
+          }
           // Portrait genealogy shares the frame with the tool rail. Leave
           // room for the foal's muzzle and for head movement near the edges.
           if (portraitPanel && aspect < 1)
@@ -2221,7 +2250,7 @@ export async function view(
         const display = colors.get(a.id) ?? 0;
         visual.coat(age?.remaining ?? 0, display);
         visual.develop?.(young);
-        if (age || isPermian(a.species) || a.species === "北極茴魚") {
+        if (age || fox || isPermian(a.species) || a.species === "北極茴魚") {
           root.scaling.setAll(size);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
@@ -2232,15 +2261,16 @@ export async function view(
             : 0;
         const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
         const pool = w.land[a.p].type === "池塘";
-        const drop = horse
-          ? 0
-          : rest *
-            size *
-            (aquatic
-              ? 0.39
-              : pool
-                ? 0.025
-                : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
+        const drop =
+          horse || fox
+            ? 0
+            : rest *
+              size *
+              (aquatic
+                ? 0.39
+                : pool
+                  ? 0.025
+                  : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
         const peer = a.contact && partners.get(a.contact.peer);
         let greeting: ReturnType<typeof familyGaze> | undefined;
         let glance = 0,
@@ -2837,14 +2867,14 @@ export async function view(
                 ? 0
                 : bird
                   ? 0.29
-                  : horse
+                  : fox || horse
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
                       : 0.36) * size;
           }
         }
-        if (age || isPermian(a.species)) visual.blob.position.y /= size;
+        if (age || fox || isPermian(a.species)) visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
         if (bird && lod !== "" && (ground || visual.draped)) {
@@ -2910,7 +2940,7 @@ export async function view(
                   ? 0
                   : bird
                     ? 0.29
-                    : horse
+                    : fox || horse
                       ? 0.97
                       : synapsid(a.species)
                         ? 0.79
@@ -2934,7 +2964,7 @@ export async function view(
             visual.anchor(guidedEye);
             V.LerpToRef(cam.target, guidedEye, weight, cam.target);
           }
-          const distance = face.distance * Math.sqrt(size);
+          const distance = face.distance * (fox ? size : Math.sqrt(size));
           cam.lowerRadiusLimit = 0.64 * distance;
           cam.radius =
             cam.radius * (1 - weight) * (1 + 1.35 * (1 - shot.approach)) +

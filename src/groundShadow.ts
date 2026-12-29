@@ -56,8 +56,21 @@ export function groundShadow(
   const aquatic = domain === "水生",
     bird = domain === "飛行";
   const horse = rig.bones.some((b) => b.name === "front_leg_leaf_l");
-  const unit = horse ? 1 : length / (aquatic ? 0.79 : bird ? 1.176 : 4);
-  const layout = horse ? horses : aquatic ? fish : bird ? birds : land;
+  const fox = rig.bones.some((b) => b.name === "front_leg_tip_l");
+  const unit = horse || fox ? 1 : length / (aquatic ? 0.79 : bird ? 1.176 : 4);
+  const layout = fox
+    ? horses.map(([a, b, ...rest]): Lobe => [
+        a.replace("_leaf_", "_tip_"),
+        b.replace("_leaf_", "_tip_"),
+        ...rest,
+      ])
+    : horse
+      ? horses
+      : aquatic
+        ? fish
+        : bird
+          ? birds
+          : land;
   const joints = [...new Set(layout.flatMap(([a, b]) => [a, b]))].map(
     (name) => {
       const node = rig.bones.find((b) => b.name === name)?.getTransformNode();

@@ -23,6 +23,18 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
+    foxes=json.loads(Path("src/foxes.json").read_text())
+    coats=json.loads(Path("tools/fox/profiles.json").read_text())
+    if foxes["version"]!=1 or {p["asset"] for p in foxes["species"].values()}!=set(coats):
+        raise ValueError("Unmatched fox master")
+    for name,p in foxes["species"].items():
+        key=p["asset"]
+        profile=coats[key]
+        for field in ("bulk","ruff","cheek","ear","muzzle","brush","ankle","cadence"):
+            lo,hi=(-.035,.035) if field=="cadence" else (.5,1.42)
+            if type(profile.get(field)) not in (float,int) or not lo<=profile[field]<=hi:
+                raise ValueError(f"Invalid {key} {field}")
+        yield name,key,"fox",dict(profile,winter=p["winter"])
     from permian import stock
     yield from stock()
     herd=json.loads(Path("src/equids.json").read_text())
@@ -43,6 +55,8 @@ def output(key,lod):
 
 def plan():
     families = {
+        "fox":["fox.mjs","vulpes.py","rig-library.mjs","dun.py",
+               *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
         "equid":["equid.py","equid.mjs","rig-library.mjs","steppe.py","dun.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "permian":["river.py","hide.py","girdle.py","permian.py"],
@@ -118,7 +132,7 @@ def plan():
                 raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
-        if family=="equid":sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
+        if family in {"equid","fox"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()
     return inputs
@@ -134,7 +148,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     inputs=plan()
     last=json.loads(cache.read_text()) if cache.exists() else {}
@@ -151,6 +165,9 @@ def build():
     families={f for _,_,f in pending}
     if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
+    if "fox" in families:
+        run("node","tools/fox.mjs")
+        run(sys.executable,"tools/dun.py")
     if "equid" in families:
         run("node","tools/equid.mjs")
         run(*blender,"tools/equid.py")
@@ -165,7 +182,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -184,6 +201,8 @@ def build():
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
+        foxes=[key for _,key,family in pending if family=="fox"]
+        if foxes:run(*blender,"test/vulpes.py",MODEL_STAGE=folder,BATCH_FOXES=json.dumps(foxes))
         birds=[key for _,key,family in pending if family=="aviary"]
         if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))
         if inputs!=plan():sys.exit("Source changed during batch, discarding")

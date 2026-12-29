@@ -290,3 +290,8 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 ## 0.1.114 · 二疊紀合弓類
 - 楔齒龍 Sphenacodon ferox（sphenacodon）、切齒龍 Secodontosaurus obtusidens（secodontosaurus）、櫛椎龍 Ctenospondylus ninevehensis（ctenospondylus）、基龍 Edaphosaurus pogonias（edaphosaurus）。原創幾何、皮膚 PBR、骨架、權重與動作，來源 tools/river.py、girdle.py、hide.py、permian.py、permian.json。沿用異齒龍四足母版，改造頸椎、口鼻、牙、軀幹、棘突與步程，近中遠各一份。沒有引入外部模型、圖片或動作。
 - 形態參考維基百科各屬條目與其所列文獻線索。[楔齒龍](https://en.wikipedia.org/wiki/Sphenacodon) 的低脊、[切齒龍](https://en.wikipedia.org/wiki/Secodontosaurus) 的細長顎與近等大牙、[櫛椎龍](https://en.wikipedia.org/wiki/Ctenospondylus) 的深窄顱與棘突、[基龍](https://en.wikipedia.org/wiki/Edaphosaurus) 的小頭、寬軀與神經棘橫突。只作形態判讀，未複製內文或重建圖。皮色、軟組織、年齡差異、棘突數值、動作與社交均為推測。遊戲體長是代表個體設計值，並非化石標本實測。
+
+## 0.1.116 · 狐屬
+- 來源為 [Mesh2Motion 專案及貢獻者](https://github.com/Mesh2Motion/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/fox)。固定 342da14956893dab0d2a4687588c2ce09f423e01，逐檔核對 Git blob。tools/fox/ 內 skeleton.glb 及上游 animations 目錄的 walk、trot、idle、sneak、bite 五個同名 GLB，適用 [CC0 1.0](https://github.com/Mesh2Motion/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD)，允許商用、修改及再散布，保留 tools/fox/LICENSE-CC0.MD。未將上游模型或變體放入遊戲。工具重排動畫索引，混合低伏、咬合、步態，重新解算頸部及口部高度。
+- 赤狐 Vulpes vulpes、北極狐 Vulpes lagopus 各三階。tools/vulpes.py 與 tools/fox/profiles.json 原創體表、頭骨輪廓、四肢、襯毛、護毛、口鼻與眼耳。重用專案自製 tools/dun.py 毛流及粗糙度、法線生成。public/red-fox、public/arctic-fox 的近中遠 GLB 用於展區、追蹤與繁育。無付費服務。
+- 外形與食性參考 [Animal Diversity Web 赤狐](https://animaldiversity.org/accounts/Vulpes_vulpes/)、[北極狐](https://animaldiversity.org/accounts/Vulpes_lagopus/) 及 [阿拉斯加漁獵局北極狐資料](https://www.adfg.alaska.gov/index.cfm?adfg=arcticfox.main)。僅閱覽資料，未重製圖文。赤狐深色襪與白尾端、北極狐短耳、厚被毛、毛足為形態依據。北極狐採冬相。色型、體長與育成時程為遊戲設定。

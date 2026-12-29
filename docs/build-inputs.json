@@ -1,4 +1,12 @@
 {
+  "arctic-fox": {
+    "outputs": {
+      "arctic-fox-far.glb": "2cbba27d74d7ac1b1505766928c0c1032751de334b8d8272936299f00d42571b",
+      "arctic-fox-mid.glb": "ad938e66f38b61a480dec9621009379fbe58226de7c9e3e8f381f2e89639a83d",
+      "arctic-fox.glb": "a5130493da74adda97d3b5b96afe1e985d714abb7144c1cca98472c009994fc8"
+    },
+    "source": "71fa643be950b88fbecd57d9a9caa28d90ec0831dcf9b7a61e0acbbeca5edd97"
+  },
   "char": {
     "outputs": {
       "char-far.glb": "c86895e03aed73e09be5db31bf01eb8b0e518a1b00143a00e2f06355dea31bb2",
@@ -94,6 +102,14 @@
       "rainbow.glb": "f1eedd5e454a374fca6fefc918c06db9ae65e468b46e4aaacf0e9538dc03c381"
     },
     "source": "9d7afd0f99e8c5c989d2d7c573b5eaa9f169f63d2a87655c36315461d394abfd"
+  },
+  "red-fox": {
+    "outputs": {
+      "red-fox-far.glb": "8f74cc0a0eb0f3e3d590cead258d5058a17cde3d90ea22b854c9c9e47ee2609e",
+      "red-fox-mid.glb": "e8a532c49d51d5fbc7a4cc5b42266e0cc08cb15b2ad68086f4eb176e83695a2a",
+      "red-fox.glb": "27569b10a2c17a02df6967ca9e1b2c5dd4535ec304819c758e3a60d2b5f6fffd"
+    },
+    "source": "31d02f2bee604ab9bfd8b7ec5bb0fb928a1ce367bd15e127026e87eae16c4e6b"
   },
   "river": {
     "outputs": {

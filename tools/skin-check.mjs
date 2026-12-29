@@ -11,11 +11,12 @@ export function checkSkin(raw, g, file, profile) {
   const avian = names.includes("wing_tip_R");
   let neutral = 0,
     tips = 0;
+  const fox = names.includes("front_leg_tip_l");
   const equid = names.includes("front_leg_leaf_l");
   const fish = names.includes("fan") && names.includes("thorax");
   const sample = avian
     ? neutralUV.plumage
-    : equid
+    : equid || fox
       ? neutralUV.equid
       : fish
         ? neutralUV.fish
@@ -70,10 +71,10 @@ export function checkSkin(raw, g, file, profile) {
         if (uv) {
           const s = uv(v, 0),
             t = uv(v, 1);
-          // Horse fur tiles beyond 0..1. Fish and feather atlases do not.
+          // Horse and fox fur tiles beyond 0..1. Fish and feather atlases do not.
           if (!Number.isFinite(s) || !Number.isFinite(t))
             fail("nonfinite UV", v);
-          if (!equid && !(s >= 0 && s <= 1 && t >= 0 && t <= 1))
+          if (!equid && !fox && !(s >= 0 && s <= 1 && t >= 0 && t <= 1))
             fail(avian ? "Avian UV" : "Fish UV", v);
           if (neutralSample(sample, s, t)) neutral++;
           if (avian && s > 0.501 && t < 0.01) tips++;
@@ -146,7 +147,7 @@ export function checkSkin(raw, g, file, profile) {
       neutral > 100 && tips > 50,
       file + " missing neutral or distal vane UV",
     );
-  if (equid || fish)
+  if (equid || fox || fish)
     assert.ok(
       neutral > 300 && total - neutral > 300,
       file + " missing neutral or coat UV",

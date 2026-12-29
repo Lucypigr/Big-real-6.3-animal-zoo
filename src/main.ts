@@ -1,3 +1,4 @@
+import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import { tour } from "./documentary.ts";
@@ -27,7 +28,14 @@ import {
   healthText,
 } from "./journal.ts";
 import { care, levelShore } from "./care.ts";
-import { budget, expand, nextPhase, phases, coalForest } from "./blueprint.ts";
+import {
+  budget,
+  expand,
+  nextPhase,
+  phases,
+  coalForest,
+  foxDens,
+} from "./blueprint.ts";
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
@@ -398,6 +406,11 @@ function render() {
         tab = "古林";
         render();
       });
+    if (tab === "建造")
+      action("雙狐繁育園", () => {
+        tab = "狐園";
+        render();
+      });
     for (const t of choices[tab])
       action(
         t + " $" + toolCost(t),
@@ -412,17 +425,22 @@ function render() {
         },
         tool === t,
       );
-  } else if (tab === "藍圖" || tab === "古林") {
+  } else if (tab === "藍圖" || tab === "古林" || tab === "狐園") {
     const ancient = tab === "古林";
-    const route = ancient ? coalForest : phases;
+    const foxPark = tab === "狐園";
+    const route = foxPark ? foxDens : ancient ? coalForest : phases;
     const stage = nextPhase(w, route);
     p.textContent = stage
-      ? ancient
-        ? "二疊紀古林 · 兩期四區。從空地開始，與八區藍圖共用地塊。各區有工作門、飲水岸和食臺。"
-        : "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
-      : ancient
-        ? "二疊紀四區已建成"
-        : "八區已建成";
+      ? foxPark
+        ? "雙狐繁育園 · 從空地開始。赤狐與北極狐各一對，每區設兩座食臺和兩處水源。請先聘補給員、開園，再到營運的「繁育與家譜」配對。"
+        : ancient
+          ? "二疊紀古林 · 兩期四區。從空地開始，與八區藍圖共用地塊。各區有工作門、飲水岸和食臺。"
+          : "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
+      : foxPark
+        ? "雙狐繁育園已建成"
+        : ancient
+          ? "二疊紀四區已建成"
+          : "八區已建成";
     if (stage) {
       const funds = document.createElement("p");
       funds.id = "phaseFunds";
@@ -444,7 +462,7 @@ function render() {
       section.append(warning);
       warning.hidden = true;
       action("興建第 " + (stage.index + 1) + " 期 · $" + stage.cost, () => {
-        const result = expand(w, stage.index, juvenile, route);
+        const result = expand(w, stage.index, !foxPark && juvenile, route);
         if (!result.world) {
           warning.hidden = result.error.startsWith("資金不足");
           warning.textContent = result.error;
@@ -465,14 +483,15 @@ function render() {
             : "已建成 · 請到營運聘請補給員並開園",
         );
       });
-      action(
-        juvenile ? "左區首隻幼體" : "全成體",
-        () => {
-          juvenile = !juvenile;
-          render();
-        },
-        juvenile,
-      );
+      if (!foxPark)
+        action(
+          juvenile ? "左區首隻幼體" : "全成體",
+          () => {
+            juvenile = !juvenile;
+            render();
+          },
+          juvenile,
+        );
     }
     for (const row of route) {
       const el = document.createElement("div");
@@ -1229,6 +1248,7 @@ function render() {
       ["示範園", () => demo("灣鱷", mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
+      ...foxes.map((name) => [name + "園", () => demo(name, mixed)] as const),
       ...fossilNames.map(
         (name) => [name + "園", () => demo(name, mixed)] as const,
       ),

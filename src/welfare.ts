@@ -1,3 +1,4 @@
+import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
@@ -32,6 +33,7 @@ export const targets: Record<Species, Plan> = {
   ...stock("space"),
   ...percidMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
+  ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
   ...herd((n) => ({ area: pasture[n].area, line: 0, pool: 0, social: true })),
   異齒龍: { area: 6, line: 0, pool: 0, social: false },
   黑鳶: { area: 4, line: 3, pool: 0, social: false },

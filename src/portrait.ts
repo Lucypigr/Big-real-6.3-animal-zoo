@@ -1,3 +1,4 @@
+import { isFox } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
@@ -8,6 +9,8 @@ import { catalog, type Species } from "./world.ts";
 // The orbit target sits between the eyes, slightly toward the muzzle.
 export function portrait(species: Species) {
   const model = catalog[species];
+  if (isFox(species))
+    return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
   if (isEquid(species))
     return { point: new V(1.238, 1.546, 0), distance: 1.61, beta: 1.36 };
   if ("span" in model) {

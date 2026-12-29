@@ -67,7 +67,8 @@ export function contactRig(skeleton: Skeleton) {
   );
   // Equid pasterns extend past the lower leg. Solve to the ankle and
   // measure floor error at the hoof, preserving the distal chain orientation.
-  if (byName.has("front_leg_leaf_l")) {
+  const paw = byName.has("front_leg_tip_l");
+  if (paw || byName.has("front_leg_leaf_l")) {
     const limbs = ["front", "back"].flatMap((end) =>
       ["l", "r"].map((side) => {
         const joint = (part: string) =>
@@ -77,7 +78,7 @@ export function contactRig(skeleton: Skeleton) {
           hip: joint("upper"),
           knee: joint("lower"),
           ankle: joint("ankle"),
-          hoof: joint("leaf"),
+          hoof: joint(paw ? "tip" : "leaf"),
         };
       }),
     );
@@ -220,14 +221,18 @@ export type Blend = {
   shoreHip?: V;
 };
 export function poseRig(skeleton: Skeleton, bird = false) {
-  const hip = bird
-    ? skeleton.bones.find((b) => b.name === "hips")?.getTransformNode()
-    : undefined;
+  const fox = skeleton.bones.some((b) => b.name === "front_leg_tip_l");
+  const hip =
+    bird || fox
+      ? skeleton.bones.find((b) => b.name === "hips")?.getTransformNode()
+      : undefined;
   const nodes = skeleton.bones
     .map((b) => ({ key: b.name, node: b.getTransformNode()! }))
     .filter((b) => b.node);
-  const tail = nodes.filter(({ key }) =>
-    /^(tail[123]|waist|peduncle|caudal)$/.test(key),
+  const tail = nodes.filter(
+    ({ key }) =>
+      /^(tail[123]|waist|peduncle|caudal)$/.test(key) ||
+      (fox && /^tail_[1234]$/.test(key)),
   );
   return (
     state: Blend,
@@ -241,7 +246,8 @@ export function poseRig(skeleton: Skeleton, bird = false) {
       // Blend the translation with the leg rotations, even on a skipped frame.
       state.shoreHip =
         hip &&
-        ((state.action === 0 && action === 4) ||
+        ((fox && state.action !== -1) ||
+          (state.action === 0 && action === 4) ||
           (state.action === 4 && action === 0))
           ? hip.position.clone()
           : undefined;

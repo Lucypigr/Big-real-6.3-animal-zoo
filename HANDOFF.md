@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.115
+# Goal 1 · 霧溪谷 0.1.116
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -421,3 +421,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 飲水與岸坡共用修正見 src/feeding.ts、view.ts，選岸與整平見 world.ts、care.ts、main.ts。README 有入口。沿用草地升降費用與導航檢查。原高低岸能力保留。
 - Node 24.22.3，npm test 230+19 通過，0 失敗及跳過，npm run lint:assets、npm run build 通過，python3 tools/factory.py --plan 無待建。dist/era.js SHA256 e642d11d61b59bf97c180dc56595df5cdba6da6b9ac7720d400dec76d9a58a57。實景、CPU 比較與限制見 QUALITY，工具見 docs/FACTORY.md。未新增授權或資產檔，現有 60 GLB 原樣。未發布，Notion 專案頁未定位。
 - 下一批轉回新解剖家族與可玩代表，優先評估趾行食肉類可重用的合法骨架與步態。幼體及多方向水岸列入下一次家族驗收，避免重複同場錄影。仍為 Goal 1。
+
+## 2026-12-29 · 0.1.116 · 基準 5825689
+- 本批兩種狐狸、雙區繁育、補給門及育幼。入口見 README。9 組形態母版已有可玩代表，6 組多物種，詳見 docs/FACTORY.md。22 種候選，正式 0。保留 GDD、舊 ID、存檔及既有產物。
+- Node 24.22.3，npm test 233 + 19 全過，失敗及跳過皆 0，npm run lint:assets 和 npm run build 通過。dist/era.js SHA256 7c644d6064205d2c5864d7f5b9f29b5960f6c4f3cbf1c955dafc68f536697853。python3 tools/factory.py --family fox、python3 test/factory.py、python3 tools/factory.py --plan 最後 0/22 待建。FOX=1 node tools/herd.mjs 及 node tools/fox-park.mjs 的本機實景及限制見 QUALITY。未發布，無新版 ZIP。
+- 下一步集中檢查跨家族製作及執行端契約，讓已接通的母版持續支援更多物種。幼狐近景、變向、口鼻接觸、換毛和真機仍待驗。未進入 Goal 2。

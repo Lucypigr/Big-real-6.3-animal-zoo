@@ -1,3 +1,4 @@
+import { isFox } from "./foxes.ts";
 import { isEquid } from "./equids.ts";
 import { signals } from "./nuptial.ts";
 import { isSalmonid } from "./school.ts";
@@ -53,7 +54,7 @@ export function familyPanel(
       const label = d
         ? d.brood!.laid === undefined
           ? "配對中"
-          : isEquid(x.species)
+          : isFox(x.species) || isEquid(x.species)
             ? "妊娠中"
             : "孵育中"
         : growth(x, w.time).stage;
@@ -73,7 +74,7 @@ export function familyPanel(
         select(undefined);
     };
   }
-  const gestation = isEquid(a.species);
+  const gestation = isFox(a.species) || isEquid(a.species);
   const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");

@@ -1,10 +1,14 @@
+import { foxes } from "../src/foxes.ts";
+const fox = process.env.FOX === "1";
 import { fossilNames, isPermian } from "../src/permian.ts";
 const ancient = process.env.PERMIAN === "1";
 import { catalog, tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-const out = process.env.OUT || (ancient ? "/tmp/permian114" : "/tmp/herd112");
+const out =
+  process.env.OUT ||
+  (fox ? "/tmp/fox116" : ancient ? "/tmp/permian114" : "/tmp/herd112");
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -29,9 +33,11 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const species of ancient
-    ? fossilNames
-    : ["平原斑馬", "格氏斑馬", "山斑馬"]) {
+  for (const species of fox
+    ? foxes
+    : ancient
+      ? fossilNames
+      : ["平原斑馬", "格氏斑馬", "山斑馬"]) {
     await tap("存檔");
     await tap(species + "園");
     const w = await state();
@@ -54,13 +60,17 @@ try {
           ["進食", 17],
         ]) {
       for (let n = 0; n < 1000 && a.action !== action; n++) tick(w);
+      // On a fox shore approach, retain the first crouching tick so the
+      // walk-to-drink blend has elapsed at the capture instant.
+      const approach = fox && action === "飲水" ? 9 : 0;
+      for (let n = 0; n < approach; n++) tick(w);
       samples.push(structuredClone(w));
-      for (let n = 0; n < offset; n++) tick(w);
+      for (let n = approach; n < offset; n++) tick(w);
       assert.equal(a.action, action);
       samples.push(structuredClone(w));
     }
     const images = await p.evaluate(
-      async ({ samples, ancient, length }) => {
+      async ({ samples, ancient, length, fox }) => {
         const v = lab.v,
           out = [];
         const actor = () =>
@@ -86,7 +96,7 @@ try {
           const mesh = actor()
             .getChildMeshes()
             .find((m) => m.skeleton);
-          if (mesh.skeleton.bones.length !== (ancient ? 19 : 56))
+          if (mesh.skeleton.bones.length !== (fox ? 53 : ancient ? 19 : 56))
             throw Error("wrong skeleton");
           v.cam.alpha = Math.PI - actor().rotation.y + 1.42;
           v.cam.beta = 1.33;
@@ -98,7 +108,13 @@ try {
             )
               throw Error("rig or scale");
           }
-          v.cam.radius = ancient ? length * 1.14 : 3.8;
+          if (
+            fox &&
+            (Math.abs(actor().scaling.x - length / 3.65) > 0.001 ||
+              !mesh.skeleton.bones.some((b) => b.name === "ear_tip_l"))
+          )
+            throw Error("wrong fox adapter");
+          v.cam.radius = fox ? length * 1.36 : ancient ? length * 1.14 : 3.8;
           draw();
           out.push(
             v.engine
@@ -109,7 +125,12 @@ try {
         }
         return out;
       },
-      { samples, ancient: isPermian(species), length: catalog[species].length },
+      {
+        samples,
+        fox,
+        ancient: isPermian(species),
+        length: catalog[species].length,
+      },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(

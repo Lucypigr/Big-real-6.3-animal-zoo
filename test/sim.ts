@@ -5574,3 +5574,46 @@ test("岸邊整平拒絕資金不足、使用中、改動地點和重複付款",
   assert.ok(levelShore(w, a, site));
   assert.deepEqual(w, paid);
 });
+
+import { foxDens } from "../src/blueprint.ts";
+test("雙狐繁育園從空地引進兩對，兩區工作門補給、出生、成長與存讀後營收", () => {
+  const empty = fresh();
+  const placed = expand(empty, 0, false, foxDens);
+  assert.ok(placed.world);
+  let w = placed.world;
+  assert.equal(w.cash, empty.cash - foxDens[0].cost);
+  assert.equal(nextPhase(w, foxDens), undefined);
+  assert.equal(w.animals.length, 4);
+  hire(w, true);
+  w.open = true;
+  assert.equal(begin(w, 1, 2), "");
+  assert.equal(begin(w, 3, 4), "");
+  const served = new Set<number>();
+  for (let i = 0; i < 12000; i++) {
+    const job = w.keeper?.job;
+    const before = w.keeper!.delivered;
+    tick(w);
+    if (
+      job != null &&
+      w.land[job].type === "食臺" &&
+      w.keeper!.delivered > before
+    )
+      served.add(job);
+    if (i === 2999) w = roundTrip(w);
+    for (const animal of w.animals)
+      assert.equal(animal.health, 100, animal.species + " " + i);
+  }
+  assert.equal(served.size, 4);
+  assert.equal(w.animals.length, 6);
+  assert.deepEqual(
+    w.animals
+      .filter((a) => a.parents)
+      .map((a) => a.species)
+      .sort(),
+    ["赤狐", "北極狐"].sort(),
+  );
+  assert.ok(
+    w.sales > 0 && w.views > 0 && w.cash > empty.cash - foxDens[0].cost,
+  );
+  assert.deepEqual(roundTrip(w), w);
+});

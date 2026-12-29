@@ -1,3 +1,4 @@
+import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
@@ -28,6 +29,7 @@ export const incubation: Record<Species, number> = {
   哈斯特鷹: 40,
   灣鱷: 34,
   ...herd((n) => pasture[n].gestation),
+  ...den((n) => burrows[n].gestation),
   異齒龍: 38,
 };
 export function sex(a: Animal): Sex {
@@ -55,6 +57,7 @@ export function energyCost(a: Animal) {
 export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
+    isFox(a.species) ||
     isEquid(a.species) ||
     catalog[a.species].domain === "飛行"
   );

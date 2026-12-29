@@ -6,6 +6,9 @@ import { createHash } from "node:crypto";
 const permian = Object.values(
   JSON.parse(fs.readFileSync("src/permian.json", "utf8")).species,
 ).map((p) => p.asset);
+const foxes = Object.values(
+  JSON.parse(fs.readFileSync("src/foxes.json", "utf8")).species,
+).map((x) => x.asset);
 const herd = Object.values(
   JSON.parse(fs.readFileSync("src/equids.json", "utf8")).species,
 ).map((e) => e.asset);
@@ -39,20 +42,46 @@ function inspect(file, dir) {
   assert.ok(clips.length);
   const fossil = permian.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   if (fossil) assert.ok(bones.includes("cervical"));
+  const fox = foxes.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   const horse = herd.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   const fish = !!p || file.startsWith("koi");
   assert.equal(
     bones.length,
-    fossil ? 19 : horse ? 56 : bird ? 55 : p?.split ? 27 : fish ? 20 : 18,
+    fox
+      ? 53
+      : fossil
+        ? 19
+        : horse
+          ? 56
+          : bird
+            ? 55
+            : p?.split
+              ? 27
+              : fish
+                ? 20
+                : 18,
   );
-  if (horse) {
+  if (horse || fox) {
     for (const joint of [
       "tail_4",
       "nose",
-      "front_leg_leaf_l",
-      "front_leg_leaf_r",
-      "back_leg_leaf_l",
-      "back_leg_leaf_r",
+      ...(fox
+        ? [
+            "spine_5",
+            "ear_2_l",
+            "ear_2_r",
+            "mouth",
+            "front_leg_tip_l",
+            "front_leg_tip_r",
+            "back_leg_tip_l",
+            "back_leg_tip_r",
+          ]
+        : [
+            "front_leg_leaf_l",
+            "front_leg_leaf_r",
+            "back_leg_leaf_l",
+            "back_leg_leaf_r",
+          ]),
     ])
       assert.ok(bones.includes(joint));
     assert.equal(clips.length, 1);
@@ -103,7 +132,7 @@ function inspect(file, dir) {
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   // Unclamped Blender float colours can wrap modulo 65536 on normalized
   // export, turning warm shoulder highlights into saturated cyan or blue.
-  if (horse) {
+  if (horse || fox) {
     const color = g.accessors[primitive.attributes.COLOR_0];
     assert.equal(color.componentType, 5123, file);
     const view = g.bufferViews[color.bufferView];
@@ -123,7 +152,11 @@ function inspect(file, dir) {
     }
   }
   const pos = g.accessors[primitive.attributes.POSITION];
-  if (horse)
+  if (fox)
+    assert.ok(
+      Math.abs(pos.max[0] - pos.min[0] - 3.68) < 0.18 && pos.max[1] > 1.54,
+    );
+  else if (horse)
     assert.ok(
       Math.abs(Math.max(...pos.max.map((v, i) => v - pos.min[i])) - 3.14) <
         0.16,
@@ -153,7 +186,7 @@ function inspect(file, dir) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || bird || fish
+          horse || fox || bird || fish
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -163,12 +196,12 @@ function inspect(file, dir) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || bird || fish ? width / 2 : width,
+          horse || fox || bird || fish ? width / 2 : width,
         );
       }
     }
   }
-  if (!horse && !fish && !bird)
+  if (!fox && !horse && !fish && !bird)
     for (const limb of ["fore1", "fore-1", "hind1", "hind-1"])
       assert.ok(bones.includes(limb + "Foot"));
   const triangles = g.accessors[primitive.indices].count / 3;
@@ -197,6 +230,7 @@ export function inspectBatch(dir) {
     "sail",
     ...permian,
     ...herd,
+    ...foxes,
     "koi",
     ...extra.map((e) => e.asset),
     ...birds.map((e) => e.asset),

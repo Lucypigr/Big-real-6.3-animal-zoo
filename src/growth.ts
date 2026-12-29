@@ -1,3 +1,4 @@
+import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
@@ -19,6 +20,13 @@ type Profile = {
 };
 export const nursery = {
   灣鱷: { minutes: 24, size: 0.45, head: 0.17, tail: -0.09, appetite: 0.14 },
+  ...den((n) => ({
+    minutes: burrows[n].minutes,
+    size: burrows[n].size,
+    head: burrows[n].head,
+    tail: burrows[n].tail,
+    appetite: 0.16,
+  })),
   ...herd((n) => ({
     minutes: pasture[n].minutes,
     size: pasture[n].size,
@@ -125,7 +133,11 @@ export function proportions(rig: Skeleton, species: Species) {
   const p: Profile = nursery[species];
   const factors: Record<string, number> = {
     head: p.head,
-    [p.fin ? "fan" : p.wing || isEquid(species) ? "tail_1" : "tail1"]: p.tail,
+    [p.fin
+      ? "fan"
+      : p.wing || isFox(species) || isEquid(species)
+        ? "tail_1"
+        : "tail1"]: p.tail,
   };
   if (p.fin) for (const s of [1, -1]) factors["pectoral" + s] = p.fin;
   if (p.wing) for (const s of ["L", "R"]) factors["wing_1_" + s] = p.wing;

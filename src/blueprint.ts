@@ -11,7 +11,13 @@ import {
 } from "./world.ts";
 
 type Lot = { p: number; tool: Tile | Species };
-function plan(index: number, left: Species, right: Species, depth = 3) {
+function plan(
+  index: number,
+  left: Species,
+  right: Species,
+  depth = 3,
+  pairs = false,
+) {
   const start = 1 + index * depth;
   const lots: Lot[] = [];
   function add(x: number, z: number, tool: Tile | Species) {
@@ -32,7 +38,11 @@ function plan(index: number, left: Species, right: Species, depth = 3) {
       add(
         col(1),
         start + dz,
-        dz === 1 ? "工作門" : dz === 2 ? "觀景臺" : "圍欄",
+        dz === 1 || (pairs && dz === 3)
+          ? "工作門"
+          : dz === 2
+            ? "觀景臺"
+            : "圍欄",
       );
     }
     add(col(2), start + 1, "食臺");
@@ -45,6 +55,11 @@ function plan(index: number, left: Species, right: Species, depth = 3) {
       add(col(4), start + 1, "池塘");
     }
     add(col(2), start + 2, species);
+    if (pairs) {
+      add(col(2), start + 3, "食臺");
+      add(col(4), start + 4, "池塘");
+      add(col(4), start + 2, species);
+    }
     if (species === "錦鯉") add(col(3), start + 1, species);
   }
   const cost = lots.reduce((n, l) => n + toolCost(l.tool), 0);
@@ -62,6 +77,7 @@ export const coalForest = [
   plan(0, "楔齒龍", "基龍", 5),
   plan(1, "切齒龍", "櫛椎龍", 5),
 ];
+export const foxDens = [plan(0, "赤狐", "北極狐", 6, true)];
 export function nextPhase(w: World, route = phases) {
   for (const phase of route) {
     if (

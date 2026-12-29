@@ -1,3 +1,4 @@
+import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isEquid } from "./equids.ts";
@@ -79,6 +80,10 @@ export function mark(
   }
   if (isEquid(species) && species !== "普氏野馬")
     return [r * 1.08, g * 0.91, b * 0.74];
+  if (isFox(species))
+    return species === "赤狐"
+      ? [r * 0.56, g * 0.66, b * 0.89]
+      : [r * 0.52, g * 0.56, b * 0.61];
   if (isPermian(species)) {
     if (x > 0.88 || y < 0.08) return [r, g, b];
     const k =
@@ -204,7 +209,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const neutral =
     species in raptors
       ? neutralUV.plumage
-      : isEquid(species)
+      : isFox(species) || isEquid(species)
         ? neutralUV.equid
         : species === "錦鯉" || isSalmonid(species) || isPercid(species)
           ? neutralUV.fish

@@ -1,3 +1,4 @@
+import { isFox, burrows } from "./foxes.ts";
 import { synapsid, cranial, isPermian } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import {
@@ -66,13 +67,17 @@ export function eyelids(
   mesh.isPickable = false;
   const sail = synapsid(species);
   const horse = isEquid(species);
-  const tint = horse
-    ? [0.22, 0.101, 0.047]
-    : bird
-      ? model.head
-      : sail
-        ? [0.222, 0.12, 0.051]
-        : [0.118, 0.121, 0.051];
+  const tint = isFox(species)
+    ? species === "赤狐"
+      ? [0.46, 0.105, 0.025]
+      : [0.68, 0.69, 0.72]
+    : horse
+      ? [0.22, 0.101, 0.047]
+      : bird
+        ? model.head
+        : sail
+          ? [0.222, 0.12, 0.051]
+          : [0.118, 0.121, 0.051];
   const width = bird ? 0.028 : 0.038,
     height = bird ? 0.027 : 0.021;
   const unit = bird ? model.span / 3.5 : 1;
@@ -99,7 +104,16 @@ export function eyelids(
               rim *
               (lid * (1 - amount * f) - (bird ? 0.19 : 0.09) * amount * f);
             const bulge = Math.max(0, 1 - x * x - y * y);
-            if (horse) {
+            if (isFox(species)) {
+              point.set(
+                (species === "赤狐" ? 1.225 : 1.234) +
+                  0.02 * bulge -
+                  0.033 * x +
+                  0.003 * y,
+                1.351 + 0.022 * y + 0.008 * x,
+                side * (burrows[species].eye + 0.039 * x),
+              );
+            } else if (horse) {
               point.set(
                 1.151 + 0.032 * x,
                 1.578 + 0.018 * y - 0.0068 * x,

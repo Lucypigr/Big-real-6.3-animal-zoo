@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "species": {
+    "赤狐": {
+      "asset": "red-fox",
+      "latin": "Vulpes vulpes",
+      "cost": 530,
+      "speed": 0.38,
+      "stride": 1.08,
+      "length": 1.15,
+      "winter": false
+    },
+    "北極狐": {
+      "asset": "arctic-fox",
+      "latin": "Vulpes lagopus",
+      "cost": 640,
+      "speed": 0.35,
+      "stride": 1.02,
+      "length": 0.96,
+      "winter": true
+    }
+  }
+}

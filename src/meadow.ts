@@ -1,3 +1,4 @@
+import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
@@ -12,6 +13,7 @@ import type { Patch } from "./habitat.ts";
 const palette = {
   灣鱷: [112, 161, 68, 0.23, 0.09],
   ...herd((n) => pasture[n].grass),
+  ...den((n) => burrows[n].grass),
   異齒龍: [177, 156, 71, 0.16, 0.42],
   黑鳶: [166, 169, 78, 0.15, 0.31],
   白腹海鵰: [126, 161, 104, 0.14, 0.17],

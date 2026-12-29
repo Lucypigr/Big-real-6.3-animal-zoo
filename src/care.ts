@@ -1,3 +1,4 @@
+import { den, burrows } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
@@ -24,6 +25,7 @@ const notes = {
   ...percidMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   ...herd((n) => pasture[n].care),
+  ...den((n) => burrows[n].care),
   異齒龍: [
     "肉食 · 史前食性推定",
     "背帆高，留出開闊地。飲水岸與水面最多差一級。",

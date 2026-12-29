@@ -392,3 +392,9 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 - src/feeding.ts 的 terraceStance、terraceNeck 只適用於上批獨立頸椎的四米標準骨架。取樣當下顎端與頸椎世界座標，求抬頭角。低岸草坡以 src/terrain.ts 的 soil 取前後支撐高度，由 src/view.ts 校正俯仰，再用實際頸部高度解算低頭角。原異齒龍及灣鱷不走此鏈。
 - npm run build 後由本機 3000 埠提供 dist。執行 URL=http://127.0.0.1:3000 PERMIAN=1 ONE=1 OUT=/tmp/banks node tools/shore-contact.mjs。ONE 限 +N，去掉測四方向。RISE 可單選 -1、0、1。每案 30 步，使用獨立三角形取樣核對變形後的吻端、岸坡和水面。原版平地軀幹高度斷言不變，新增的低岸草坡則核對前後支撐面均高。此項不代表每個趾端都已通過 IK 驗收。
 - node tools/shore-care.mjs 在觸控介面以低池為初始條件，操作整平、定位、存讀。node tools/compare-park.mjs /path/to/baseline 使用本機基準 checkout 的 src 和 package.json，兩端均需相同依賴。測試二期完工的同高四區園，一輪暖機，交換先後次序測五輪，每輪 5000 步並逐輪對照完整狀態。只比較模擬，不含繪製。
+
+## 0.1.116 · 狐屬趾行母版
+- 路線圖中長吻犬科的第一個分支。九組形態母版已有代表，六組跨物種，26 組規劃仍包含其他犬科及獨立貓科。這條 53 骨肩胛、腕、跗、足趾與四節尾鏈適用於體型相近的狐狸。貓科肩胛活動、爪與脊柱步態需獨立驗證。不套用馬蹄落腳點。
+- 遊戲先讀 src/foxes.json v1 的穩定名稱和資產鍵，再由 src/foxes.ts 連接照護、植被、福利、妊娠、育成、體長和口鼻定位。每隻的狀態、基因、家譜、視角與導航沿用既有模組。個別物種的毛相與形態參數見 tools/fox/profiles.json。新增同類先核對 3.65 m 製作座標、嘴端與眼瞼。調整售價和移速不需要重烘 GLB。
+- tools/fox.mjs 核對 CC0 骨架與五段動畫，tools/vulpes.py 在休息姿勢按肢段截面構形，體素重建後依距離減面，重建蒙皮和附著點。加入虹膜、鼻翼、眼周、唇線、耳殼和沿表面生長的護毛。近中景使用 1024×512 及 256×128 PBR，遠景用頂點色。每兩格取樣，共 25 個姿勢構成動作窗。低伏與咬合合成進食及飲水。步行由實際位移驅動，另保留小跑窗，並未加入獨立衝刺玩法。
+- python3 tools/factory.py --family fox 只批次製作異動個體，通過共用 lint 與 test/vulpes.py 才提升到 public。python3 test/factory.py 檢查單種耳形與共用輸入失效。npm run build 可直接使用上一次通過的檔案。啟動 dist 於 3000 埠，FOX=1 node tools/herd.mjs 驗證兩種近景與狀態取樣，node tools/fox-park.mjs 走建造、營運、配對、重載、母幼同框。

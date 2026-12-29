@@ -1,3 +1,4 @@
+import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
 import { herd } from "./equids.ts";
@@ -106,6 +107,18 @@ const profiles: Record<Species, Section> = {
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
+  ...den<Section>(() => (x, y) => {
+    const belly =
+      ramp(-0.77, -0.33, x) *
+      ramp(0.71, 0.33, x) *
+      ramp(0.4, 0.67, y) *
+      ramp(1.28, 0.98, y);
+    const brush = ramp(-0.98, -1.74, x);
+    return [
+      y - 0.084 * belly - 0.27 * brush * (y - 1.08),
+      1 + 0.08 * belly - 0.27 * brush,
+    ];
+  }),
   灣鱷(x, y) {
     const trunk =
       ramp(-1.55, -0.56, x) * ramp(0.76, 0.34, x) * ramp(0.085, 0.25, y);

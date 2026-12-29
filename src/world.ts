@@ -1,3 +1,4 @@
+import { vulpines, isFox } from "./foxes.ts";
 import { isPermian, reconstructions } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isEquid, equidModels, pasture } from "./equids.ts";
@@ -88,6 +89,7 @@ export const catalog = {
     length: 0.79,
     speed: 0.235,
   },
+  ...vulpines,
   ...equidModels,
   ...reconstructions,
   異齒龍: {
@@ -744,7 +746,8 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && Math.abs(delta) === 1) steep ??= n;
+      if (!levelOnly && !bird && !isFox(a.species) && Math.abs(delta) === 1)
+        steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
       hasLevel ??=
@@ -1706,7 +1709,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species)) edit(w, 8 + 5 * N, "食臺");
+  if (isPermian(species) || isFox(species)) edit(w, 8 + 5 * N, "食臺");
   if (isEquid(species)) {
     edit(w, 8 + 5 * N, "食臺");
     if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");

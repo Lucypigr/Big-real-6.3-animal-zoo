@@ -1,0 +1,4 @@
+{
+ "red-fox":{"bulk":1,"cheek":1,"ear":1,"muzzle":1,"brush":1,"ankle":1,"ruff":1,"cadence":0.008},
+ "arctic-fox":{"bulk":1.22,"cheek":1.15,"ear":0.58,"muzzle":0.73,"brush":1.19,"ankle":1.32,"ruff":1.35,"cadence":-0.012}
+}

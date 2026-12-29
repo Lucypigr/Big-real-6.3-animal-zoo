@@ -18,6 +18,7 @@ export function biteStance(
   young: number,
   sail: boolean,
   t: number,
+  fox = false,
 ) {
   const { x, z } = traySlot(slot);
   const side = x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -29,16 +30,24 @@ export function biteStance(
     z - (size * 0.68 - reach) * Math.sin(yaw) - neck * Math.sin(yaw + turn);
   const weight = ease(t / 8) * ease((35 - t) / 9);
   // Food is always on the same board, even for a juvenile with shorter legs.
-  const pitch =
-    Math.atan2(0.098 * (1 - size) + young * 0.015, neck) *
-    ease((t - 2) / 5) *
-    ease((21 - t) / 6);
+  const pitch = fox
+    ? Math.atan2(0.105 - 0.26 * size, 0.56 * size) *
+      ease((t - 2) / 6) *
+      ease((30 - t) / 7)
+    : Math.atan2(0.098 * (1 - size) + young * 0.015, neck) *
+      ease((t - 2) / 5) *
+      ease((21 - t) / 6);
   return { dx, dz, weight, turn: turn * weight, pitch };
 }
 
 // The two lip landmarks are in GLB bind coordinates, not scene coordinates.
 // Sampling after the clip blend makes the bite follow the actual jaw at each LOD.
-export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
+export function bitePose(
+  rig: Skeleton,
+  sail: boolean,
+  fish: Mesh,
+  foxLip?: number,
+) {
   function lip(name: string) {
     const bone = rig.bones.find((b) => b.name === name)!;
     const joint = bone.getTransformNode()!;
@@ -50,13 +59,15 @@ export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
       );
   }
   const top = lip("head"),
-    bottom = lip("mandible");
+    bottom = lip(foxLip ? "mouth" : "mandible");
   const serve = (t: number, slot: number, tray: V, yaw: number) => {
     fish.setEnabled(t >= 0 && t < 0.81);
     if (!fish.isEnabled()) return;
     const pull = ease((t - 0.52) / 0.29);
     const x = 1.598 - 0.081 * ease((t - 0.27) / 0.16) - 0.46 * pull;
-    const bind = new V(x, sail ? 0.328 + 0.091 * pull : 0.321, 0);
+    const bind = foxLip
+      ? new V(foxLip - 0.2 * pull, 1.163 + 0.064 * pull, 0)
+      : new V(x, sail ? 0.328 + 0.091 * pull : 0.321, 0);
     const target = V.Lerp(top(bind), bottom(bind), 0.5);
     const start = traySlot(slot);
     const place = tray.add(new V(start.x, 0.105, start.z));
@@ -69,7 +80,13 @@ export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
       .set(start.length, 1, start.depth)
       .scaleInPlace(1 - 0.83 * pull);
   };
-  return { serve, tip: () => bottom(new V(1.598, sail ? 0.302 : 0.3, 0)) };
+  return {
+    serve,
+    tip: () =>
+      bottom(
+        foxLip ? new V(foxLip, 1.155, 0) : new V(1.598, sail ? 0.302 : 0.3, 0),
+      ),
+  };
 }
 
 // Rotate in the rig parent's coordinates, including GLB handedness.

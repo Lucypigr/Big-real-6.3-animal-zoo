@@ -1,3 +1,4 @@
+import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
@@ -33,6 +34,7 @@ const palettes: Record<Species, string[]> = {
   ...percidMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...herd((n) => pasture[n].coats),
+  ...den((n) => burrows[n].coats),
   異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
   黑鳶: ["褐羽", "栗羽", "暗褐羽"],
   白腹海鵰: ["灰翼", "淺灰翼", "深灰翼"],
@@ -79,6 +81,8 @@ export function tint(
       warm ? 0.94 : 0.98,
       warm ? 0.83 : 1.04,
     );
+  if (isFox(species))
+    return warm ? scale(0.76, 1, 0.86, 0.77) : scale(0.76, 0.59, 0.72, 0.87);
   if (isPermian(species))
     return warm
       ? scale(clamp((y - 0.1) * 3), 1.34, 0.85, 0.75)
