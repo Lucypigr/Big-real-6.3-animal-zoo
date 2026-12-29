@@ -13,7 +13,7 @@ near=lod=="near";far=lod=="far"
 V=[];C=[];F=[];W=[];UV=[]
 white=(.86,.79,.629);vermilion=(.83,.063,.012)
 def point(p,c,w,u=(0,0)):
- if profile and u==(0,0):u=(.985,.5)
+ if u==(0,0):u=(.985,.5)
  V.append(metric(p));C.append((*c,1));W.append(w);UV.append(u)
 def tint(c,k):return tuple(min(1,v*k) for v in c)
 def strip(start,n,rows,flip=False):
@@ -39,8 +39,8 @@ def axial(x):
    return {front:t,back:1-t}
  return {"fan":1}
 def pattern(x,a):
+ if not far:return (1,1,1)
  if profile:
-  if not far:return (1,1,1)
   c=profile["back" if sin(a)>.38 else "belly" if sin(a)<-.38 else "stripe" if abs(sin(a))<.16 else "flank"]
   return tuple((v/255)**2.2 for v in c)
  # Broken asymmetric dorsal saddle markings, leaving the ventral area ivory.
@@ -55,8 +55,11 @@ for x in xs:
  for k in range(n+1):
   a=2*pi*k/n
   w=axial(x)
-  if x>.291 and sin(a)<-.22:w={"jaw":1}
-  point((x,r*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,(((x+.307)*1.44+.004 if profile else (x+.31)*2.42),k/n))
+  if x>.266 and sin(a)<-.08:
+   # Deform a gradual hinge at the cheek, keep the upper lip on the skull.
+   opening=min(1,(x-.266)/.052)*min(1,(-sin(a)-.08)/.27)
+   w={"jaw":opening,"head":1-opening}
+  point((x,r*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.307)*1.44+.004,k/n))
 strip(0,n+1,len(xs))
 # Closed elliptical tubes for opercular arcs, barbels, lips, iris and fin rays.
 def tube(points,radii,color,weights,sides=6):
@@ -82,14 +85,31 @@ for side in [-1,1]:
    else:band(pts,.0025,(.29,.137,.064) if not j else white,"head")
   pts=[(.336+.012*sin(t*pi),side*(.014+.045*t),-.04-.004*t-.027*t*t) for t in [k/9 for k in range(10)]]
   if not profile:tube(pts,[.0035*(1-k*.102) for k in range(10)],(.85,.62,.36),[{"head":1}]*10)
- for offset,radius,c in [(0,.017,(.49,.28,.069)),(.005,.013,(.97,.74,.232)),(.009,.009,(.011,.012,.008)),(.011,.003,(1,.98,.84))]:
-  center=Vector((.273,side*((shape(.273)[0]*.92 if profile else .055)+offset),(.026 if profile else .008)+(.005 if offset>.01 else 0)))
-  start=len(V);steps=6 if far else 18
-  for f in [1,.72,.01]:
+ # Recessed orbit, iridescent iris and corneal highlight. Set the
+ # pupil on the same tilted plane as the iris on both sides.
+ radius=.0138 if profile else .0145
+ ex=.273;ez=.022 if profile else .008
+ r,d,z=shape(ex)
+ ey=r*math.sqrt(1-((ez-z)/d)**2)*(1+.06*(ez-z)/d)
+ for layer,(size,lift,c) in enumerate([(1.17,.0015,(.046,.029,.014)),(1,.003,(.59,.36,.12)),(.69,.0048,(.006,.012,.014)),(.15,.007,(1,.95,.8))]):
+  start=len(V);steps=8 if far else 20
+  for f in [1,.64,.004]:
    for k in range(steps+1):
     a=k*2*pi/steps
-    point(center+Vector((cos(a)*radius*f,side*(.005*(1-f)-.3*cos(a)*radius*f),sin(a)*radius*f)),c,{"head":1})
+    dx=cos(a)*radius*size*f+(.003 if layer==3 else 0)
+    dz=sin(a)*radius*size*f+(.004 if layer==3 else 0)
+    glint=.69+.31*sin(a)+.13*sin(7*a) if layer==1 else 1
+    point((ex+dx,side*(ey+lift+.002*(1-f*f)-.37*dx-.21*dz),ez+dz),tint(c,glint),{"head":1})
   strip(start,steps+1,3,side>0)
+ if not far:
+  # Paired nares, forward of the orbit.
+  pts=[]
+  for i in range(13):
+   a=i*pi/6
+   q=.313+.004*cos(a)
+   r,d,z=shape(q)
+   pts.append((q,side*(.80*r+.001),z+.62*d+.0018*sin(a)))
+  band(pts,.00115,(.07,.038,.022),"head")
 for j in [-1,1]:
  pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
  if profile:
@@ -104,10 +124,16 @@ def fin(fn,bone,red=False,leading=False):
  for j in range(rows+1):
   for k in range(n+1):
    u=k/n;t=j/rows;p=fn(u,t)
+   if not far:
+    # Faint scalloping between adjacent supporting rays.
+    p=fn(u,t-.018*t**3*sin(12*pi*u)**2)
    c=vermilion if red and t<.33 and .21<u<.77 else (.85,.69,.454)
    if profile:
     c=profile["leading"] if leading and u<.10 else profile["fin"]
-    if not leading:c=tint(c,.39+.34*(1+cos(31*u+13*t)*sin(19*t)))
+    if not leading:
+     c=tint(c,.65+.18*cos(31*u+13*t)*sin(19*t))
+     if asset=="rainbow" and cos(45*u+5*sin(t*7))*cos(t*19+7*u)>.59:c=tint(c,.24)
+   if not profile and not red:c=tint(c,.84+.16*u)
    point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p))
  strip(start,n+1,rows+1)
  if near:
@@ -126,7 +152,7 @@ if profile:
  median(-.164,.037,.012,.019)
  median(-.113,.078,.03,.044,-1)
  for side in [-1,1]:
-  fin(lambda u,t:(.167-.044*u-t*(.095-.041*u),side*(.045+t*(.098-.037*u)),-.021-.029*u-.019*t),"pectoral"+str(side),leading=True)
+  fin(lambda u,t:(.168-.045*u-t*(.117-.044*u+.021*sin(pi*u)),side*(.042+t*(.088-.046*u+.018*sin(pi*u))),-.015-.035*u-t*(.046+.027*sin(pi*u))+.012*t*t),"pectoral"+str(side),leading=True)
   fin(lambda u,t:(-.024-.042*u-t*(.064-.04*u),side*(.021+.048*t*(1-.6*u)),-.055-t*.042),"pelvic"+str(side),leading=True)
 else:
  fin(lambda u,t:(-.27-t*(.093+.068*abs(2*u-1)**1.4),.009*sin(4*pi*u)*t,(u-.5)*(.045+.184*t)+.005),"fan",True)
@@ -135,7 +161,7 @@ else:
   return (x-.048*t,.004*t*sin(u*12),shape(x)[1]*.92+t*(.018+.069*sin(pi*u)**.5)*(1-.64*u))
  fin(crest,None,True)
  for side in [-1,1]:
-  fin(lambda u,t:(.16-.047*u-t*(.044+.075*u),side*(.066+t*(.051+.07*sin(pi*u))),-.034-.033*u-.026*t),"pectoral"+str(side),True)
+  fin(lambda u,t:(.16-.047*u-t*(.045+.064*u+.022*sin(pi*u)),side*(.062+t*(.062+.058*sin(pi*u))),-.034-.033*u-t*(.015+.021*sin(pi*u))),"pectoral"+str(side),True)
   fin(lambda u,t:(-.026-.042*u-t*.064,side*(.03+.052*t*sin(pi*u)),-.084-t*.044),"pelvic"+str(side))
 mesh=b.data.meshes.new(asset if profile else "Kohaku");mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new(asset if profile else "Koi",mesh);b.context.collection.objects.link(obj)
@@ -153,12 +179,11 @@ nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].defau
 vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Color';nt.links.new(vc.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
 if not far:
  def texture(suffix):
-  img=b.data.images.load(os.path.abspath('generated/'+asset+('-mid-' if profile and not near else '-')+suffix+'.png'));img.colorspace_settings.name='Non-Color'
+  img=b.data.images.load(os.path.abspath('generated/'+asset+('-mid-' if not near else '-')+suffix+'.png'));img.colorspace_settings.name='Non-Color'
   node=nt.nodes.new('ShaderNodeTexImage');node.image=img;return node.outputs['Color']
- if profile:
-  pigment=texture('color')
-  pigment.node.image.colorspace_settings.name='sRGB'
-  nt.links.new(pigment,sh.inputs[0])
+ pigment=texture('color')
+ pigment.node.image.colorspace_settings.name='sRGB'
+ nt.links.new(pigment,sh.inputs[0])
  normal=nt.nodes.new('ShaderNodeNormalMap')
  nt.links.new(texture('normal'),normal.inputs['Color']);nt.links.new(normal.outputs[0],sh.inputs['Normal'])
  split=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(texture('orm'),split.inputs[0])
@@ -199,7 +224,7 @@ for index,gain in enumerate([.96,1,.17,.37,.54]):
    key(name,(0,0,1),gain*amp*sin(phase-n*.74),f)
   key("jaw",(0,1,0),(.15 if index==3 else .045)*(1+sin(phase*2)),f)
   for s in [-1,1]:
-   key("pectoral"+str(s),(1,0,0),s*.36*sin(phase+.3),f)
+   key("pectoral"+str(s),(1,0,0),s*(.25 if profile else .32)*sin(phase+.3),f)
    key("pelvic"+str(s),(1,0,0),s*.21*sin(phase-1),f)
 b.context.scene.frame_end=249
-b.ops.export_scene.gltf(filepath=os.path.abspath(os.path.join(os.getenv('ASSET_OUT','public'),asset)+('' if near else '-'+lod)+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE' if profile else 'MATERIAL')
+b.ops.export_scene.gltf(filepath=os.path.abspath(os.path.join(os.getenv('ASSET_OUT','public'),asset)+('' if near else '-'+lod)+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')

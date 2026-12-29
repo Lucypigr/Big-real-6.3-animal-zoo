@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.28
+# Goal 1 · 霧溪谷 0.1.29
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -146,3 +146,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.28
 基準 9b6da71，goal1。八種棲地草叢、全園減霧、客流號牌和點臺追蹤。存檔 → 八景園 → 全園。保留編輯工具只選地面、視線判定共用、既有樹位與舊存檔。npm test 73 通過，npm run build 通過。以 URL 指定預覽，OUT 指定各自輸出目錄，執行 node tools/lookouts.mjs 和 node tools/habitat.mjs，另用 node tools/play.mjs 重現空地建園。詳見 QUALITY.md。下一批應回到八種動物正式品質，依骨架家族核對近景、移動、幼體和分級缺口，集中修正，避免反覆拍攝相同畫面。遊客近景尚有重複造型，野外背景與岸線仍有直角。未公開部署，Notion 專案頁未定位，增量在 docs/DEVLOG.md。保留 Goal 1。
+
+## 2026-12-29 · 0.1.29
+基準 59931ed，goal1。營運 → 動物清單 → 選個體 → 照護檢查。三種魚新貼圖、胸鰭、顎部、取食及近岸鏡頭。保持 src/world.ts 的 accessRules 與模擬共用，浮料依 recipient 辨識。npm test 75 通過，建置 docs/field-0.1.29.zip，驗收指令在 docs/FACTORY.md。下一批應處理灣鱷及異齒龍共用四足外觀和全園動態，保留魚類本輪分項證據，不重錄不相關素材。正式數量、真機及完整回歸仍待驗。限 Goal 1。未公開發布，Notion 專案頁未定位，增量在 docs/DEVLOG.md。

@@ -1,3 +1,4 @@
+import { care } from "./care.ts";
 import { expand, nextPhase, phases } from "./blueprint.ts";
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
@@ -168,7 +169,9 @@ function read(slot: string) {
     note("找不到有效存檔，請試備份");
   }
 }
+let refreshCare: (() => void) | undefined;
 function render() {
+  refreshCare = undefined;
   section.replaceChildren();
   section.scrollTop = 0;
   section.hidden = !tab;
@@ -409,6 +412,63 @@ function render() {
       tab = "";
       render();
     });
+  } else if (tab === "檢查") {
+    const subject = w.animals[focusIndex];
+    if (!subject) {
+      tab = "個體";
+      render();
+      return;
+    }
+    const result = document.createElement("p");
+    result.setAttribute("role", "status");
+    result.hidden = true;
+    p.id = "care";
+    let station: number | undefined;
+    function apply(kind: "補料" | "治療" | "派工") {
+      const check = care(w, subject);
+      let message = "";
+      if (kind === "治療") {
+        message = edit(w, subject.p, kind) || "已治療";
+      } else if (station === undefined || check.tray !== station) {
+        message = "食臺已變動，請重新查看";
+      } else if (kind === "派工") {
+        message = supply(w, station) || "已指定補給員送貨";
+      } else {
+        message = edit(w, station, kind) || "已補充 10 份";
+      }
+      result.hidden = false;
+      result.textContent = message;
+      refreshCare?.();
+    }
+    const refill = action("補料 $" + toolCost("補料"), () => apply("補料"));
+    const assign = action("指定送貨", () => apply("派工"));
+    const heal = action("治療 $" + toolCost("治療"), () => apply("治療"));
+    section.append(result);
+    action("返回清單", () => {
+      tab = "個體";
+      render();
+    });
+    refreshCare = () => {
+      const info = care(w, subject);
+      station = info.tray;
+      const pending =
+        station !== undefined &&
+        (w.keeper?.job === station || w.keeper?.requested === station);
+      const text =
+        subject.species +
+        " " +
+        subject.id +
+        " · " +
+        growth(subject, w.time).stage +
+        "\n" +
+        info.summary +
+        (pending ? "\n補給已排程" : "");
+      if (p.textContent !== text) p.textContent = text;
+      refill.hidden = station === undefined || info.stock > 10;
+      assign.hidden = refill.hidden || !w.staff || pending;
+      heal.hidden = subject.health >= 100;
+    };
+    refreshCare();
   } else if (tab === "個體") {
     p.textContent = w.animals.length
       ? "選擇動物，查看體力與互動紀錄。"
@@ -418,6 +478,10 @@ function render() {
     agebar.hidden = true;
     agebar.setAttribute("aria-label", "育成進度");
     section.append(agebar);
+    const inspect = action("照護檢查", () => {
+      tab = "檢查";
+      render();
+    });
     const pair = action("雙隻同框", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -429,6 +493,7 @@ function render() {
     });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
+      inspect.hidden = !a;
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
@@ -440,6 +505,7 @@ function render() {
           v.focus(a.id);
           focusIndex = w.animals.indexOf(a);
           refreshPair();
+          section.scrollTop = 0;
           byId.forEach((btn, id) => btn.classList.toggle("on", id === a.id));
         },
         a.id === w.animals[focusIndex]?.id,
@@ -713,6 +779,7 @@ async function start() {
     if (tab === "營運") updateReport();
     if (tab === "票價") updatePricing();
     if (tab === "客流") updateTraffic();
+    refreshCare?.();
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {
         focusIndex = -1;

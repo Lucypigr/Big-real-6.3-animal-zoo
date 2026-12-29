@@ -45,6 +45,9 @@ with tempfile.TemporaryDirectory() as folder:
     (project/'public/char-mid.glb').unlink()
     check(['char'])
     (project/'public/char-mid.glb').symlink_to(root/'public/char-mid.glb')
+    with open(project/'tools/salmon_skin.py','a') as f:f.write('\n# modified\n')
+    check(['koi','rainbow','char'])
+    shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     lock = project/'package-lock.json'
     spec = json.loads(lock.read_text())
     spec["version"]="1.7.0"

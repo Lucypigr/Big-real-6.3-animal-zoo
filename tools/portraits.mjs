@@ -96,7 +96,7 @@ try {
     assert.equal(data.info.lod, "");
     assert.ok(data.info.normal && data.info.orm && data.info.ready);
     assert.ok(data.info.probe);
-    assert.equal(data.info.albedo, c.asset !== "koi");
+    assert.ok(data.info.albedo);
     fs.writeFileSync(
       out + "/" + c.asset + ".jpg",
       Buffer.from(data.day, "base64"),

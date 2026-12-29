@@ -60,15 +60,13 @@ function inspect(file) {
   if (near) {
     assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));
     for (const slot of [
-      ...(!file.startsWith("koi")
-        ? [mat.pbrMetallicRoughness.baseColorTexture]
-        : []),
+      mat.pbrMetallicRoughness.baseColorTexture,
       mat.normalTexture,
       mat.pbrMetallicRoughness.metallicRoughnessTexture,
     ]) {
       const image = g.images[g.textures[slot.index].source];
       assert.ok(g.bufferViews[image.bufferView].byteLength > 0);
-      if (bird) {
+      if (bird || fish) {
         const start =
           28 +
           raw.readUInt32LE(12) +

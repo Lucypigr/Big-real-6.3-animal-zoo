@@ -68,3 +68,15 @@ export function aimHead(rig: Skeleton, yaw: number, pitch: number, turn = 0) {
       .multiply(head.rotationQuaternion!);
   } else head.rotationQuaternion = tilt.multiply(head.rotationQuaternion!);
 }
+
+// One attachment per active rig. The reference mouth landmark is unscaled
+// and in bind space, so the current spine, head and juvenile scales apply.
+export function surfaceBite(rig: Skeleton, length: number, lip: number) {
+  const head = rig.bones.find((b) => b.name === "head")!;
+  const anchor = V.TransformCoordinates(
+    new V(0.356, lip, 0).scale(length / 0.789),
+    head.getAbsoluteInverseBindMatrix(),
+  );
+  const joint = head.getTransformNode()!;
+  return () => V.TransformCoordinates(anchor, joint.computeWorldMatrix(true));
+}

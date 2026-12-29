@@ -1482,3 +1482,49 @@ test("植被按格重建，水面、食臺及遊客道路不長草，地形升�
   );
   assert.deepEqual(second.colors.slice(-first.colors.length), first.colors);
 });
+
+import { care } from "../src/care.ts";
+test("八種個體檢查沿用取食規則，找出空臺且不改變世界，補料後實際進食", () => {
+  for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const w = demo(species),
+      a = w.animals[0];
+    w.staff = false;
+    for (const t of w.land) if (t.type === "食臺") t.stock = 0;
+    const snapshot = structuredClone(w);
+    const info = care(w, a);
+    assert.ok(info.tray !== undefined && info.water && info.peers > 0, species);
+    assert.match(info.summary, /食臺已空/);
+    assert.deepEqual(w, snapshot);
+    const before = w.cash;
+    assert.equal(edit(w, info.tray, "補料"), "");
+    assert.equal(w.cash, before - 35);
+    assert.equal(care(w, a).stock, 10);
+    while (w.time < 500 && a.action !== "進食") tick(w);
+    assert.equal(a.action, "進食", species);
+    assert.ok(w.land[info.tray].stock < 10);
+    assert.equal(a.hunger, 0);
+  }
+});
+test("不同移動域遵守岸邊高度與隔離，不能借用圍欄另一邊的飲水點或食臺", () => {
+  for (const species of ["黑鳶", "異齒龍", "灣鱷", "錦鯉"] as const) {
+    const w = demo(species),
+      a = w.animals[0];
+    w.animals = [a];
+    a.p = 112;
+    for (const c of w.land) {
+      c.type = "圍欄";
+      c.h = 0;
+      c.stock = 0;
+    }
+    const fish = species === "錦鯉";
+    w.land[112].type = fish ? "池塘" : "草地";
+    w.land[114].type = "食臺";
+    w.land[114].stock = 5;
+    w.land[111].type = "池塘";
+    w.land[111].h = 1;
+    assert.equal(care(w, a).water, species !== "黑鳶");
+    assert.equal(care(w, a).tray, undefined);
+    w.land[113].type = fish ? "池塘" : "草地";
+    assert.equal(care(w, a).tray, 114);
+  }
+});

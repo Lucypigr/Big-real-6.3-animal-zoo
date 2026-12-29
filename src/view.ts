@@ -18,7 +18,7 @@ import { banks, inlet, projectBank } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
-import { bitePose, aimHead } from "./feeding.ts";
+import { bitePose, aimHead, surfaceBite } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { marsh } from "./marsh.ts";
@@ -435,6 +435,7 @@ export async function view(
   bladeMaterial.emissiveColor = new C(0.019, 0.028, 0.008);
   // Static clumps share a vertex buffer. A tapered tip keeps close-ups free
   // of billboard-shaped ends while retaining every seeded blade.
+  let cutRush: ReturnType<typeof blocks> | undefined;
   function makeGrass(matrices: number[]) {
     if (!matrices.length) return;
     const count = matrices.length / 16;
@@ -474,6 +475,11 @@ export async function view(
     Object.assign(data, { positions, normals, colors, indices });
     const grass = new Mesh("rush", scene);
     data.applyToMesh(grass);
+    // Each rock contributes nine contiguous shoreline rush blades.
+    cutRush = blocks(
+      grass,
+      Array.from({ length: count / 9 }, (_, i) => (i + 1) * 27),
+    );
     grass.parent = details;
     grass.material = bladeMaterial;
     grass.isPickable = false;
@@ -501,6 +507,7 @@ export async function view(
     portions.clear();
     cutReeds = undefined;
     cutMeadow = undefined;
+    cutRush = undefined;
     waterMargins.clear();
     const shapeCoast = coast(world().land);
     const zones = habitats(world());
@@ -1094,6 +1101,7 @@ export async function view(
         scene,
       );
       ration.material = grains;
+      ration.metadata = { recipient: id };
       ration.alphaIndex = 12;
       ration.isPickable = false;
       if (cache) ration.renderingGroupId = 1;
@@ -1121,6 +1129,7 @@ export async function view(
       wake: undefined as Mesh | undefined,
       bow: undefined as ReturnType<typeof bow> | undefined,
       ration,
+      lip: undefined as ReturnType<typeof surfaceBite> | undefined,
       instance,
       pose,
       lod,
@@ -1545,6 +1554,7 @@ export async function view(
             rest *
             (pool ? 0.036 : w.land[a.p].type === "食臺" ? -0.093 : -0.196);
         root.rotation.y = yaw;
+        let rise = 0;
         if (aquatic) {
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
           const eating = a.mealSource !== undefined;
@@ -1581,7 +1591,8 @@ export async function view(
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
           root.rotation.x = 0.026 * Math.sin(wave * 1.4);
-          root.rotation.z = -0.15 * reach;
+          rise = reach;
+          root.rotation.z = -0.405 * reach;
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
@@ -1731,6 +1742,21 @@ export async function view(
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
             },
           );
+          if (rise > 0) {
+            const profile = catalog[a.species];
+            visual.lip ??= surfaceBite(
+              instance!.skeletons[0],
+              profile.length,
+              "hook" in profile ? 0.008 + profile.hook : -0.03,
+            );
+            const mouth = visual.lip();
+            const feed = visual.ration!.position;
+            const correction = (feed.y - mouth.y) * rise;
+            root.position.y += correction;
+            visual.blob.position.y -= correction;
+            feed.x += (mouth.x - feed.x) * rise;
+            feed.z += (mouth.z - feed.z) * rise;
+          }
           if (action === 2 && !pool && !aquatic) {
             visual.plant ??= contactRig(instance!.skeletons[0]);
             visual.plant!(
@@ -1944,7 +1970,7 @@ export async function view(
         Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
       );
     };
-    if (cutReeds || cutMeadow) {
+    if (cutReeds || cutMeadow || cutRush) {
       const tracked = actors.get(follow);
       const tip = tracked?.bite?.tip();
       const eye = cam.target.add(
@@ -1976,6 +2002,23 @@ export async function view(
         }
         return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
       };
+      if (
+        cutRush?.(
+          null,
+          false,
+          tracked
+            ? (lo, hi) =>
+                occluded(lo, hi) ||
+                (eye.x > lo.x - 0.27 &&
+                  eye.x < hi.x + 0.27 &&
+                  eye.y > lo.y - 0.27 &&
+                  eye.y < hi.y + 0.27 &&
+                  eye.z > lo.z - 0.27 &&
+                  eye.z < hi.z + 0.27)
+            : undefined,
+        )
+      )
+        cache?.invalidate();
       const range = [10, 14, 17, 7][setting];
       if (
         cutMeadow?.(null, false, (lo, hi) => {

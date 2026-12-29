@@ -33,7 +33,7 @@ def output(key,lod):
 def plan():
     families = {
         "river":["river.py","hide.py"],
-        "koi":["koi.py","hide.py"],
+        "koi":["koi.py","salmon_skin.py"],
         "school":["koi.py","salmon_skin.py"],
         "aviary":["raptor.py","perch.py","vane.py","flight.mjs","flight.py",
                   *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
@@ -80,8 +80,8 @@ def build():
     print("Rebuild:",[key for _,key,_ in pending],"of",len(inputs),flush=True)
     if options.plan:return
     families={f for _,_,f in pending}
-    if families & {"river","koi"}:run(sys.executable,"tools/hide.py")
-    if "school" in families:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f=="school"])
+    if "river" in families:run(sys.executable,"tools/hide.py")
+    if families & {"school","koi"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi"}])
     if "aviary" in families:
         run("node","tools/flight.mjs")
         run(*blender,"tools/flight.py")

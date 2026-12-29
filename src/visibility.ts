@@ -187,7 +187,7 @@ export function visibility(scene: Scene, cam: Camera) {
             !m.isPickable &&
             m.subMeshes.length === 1 &&
             m.getTotalIndices() >= 2400 &&
-            ["rush", "gravel bank", "round_merged"].includes(m.name) &&
+            ["gravel bank", "round_merged"].includes(m.name) &&
             m.getWorldMatrix().isIdentity() &&
             !m.skeleton,
         )

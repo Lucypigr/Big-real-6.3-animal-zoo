@@ -7,6 +7,14 @@ from scipy.ndimage import gaussian_filter
 
 out = Path("generated")
 out.mkdir(exist_ok=True)
+def save(asset,body,norm,orm):
+    for kind,bitmap,neutral in [('color',body,[255]*3),('normal',(norm+1)*127.5,[128,128,255]),('orm',orm*255,[255,80,0])]:
+        # Untextured fin and eye vertices use a padded neutral swatch.
+        bitmap[:,-32:]=neutral
+        img=Image.fromarray(np.clip(bitmap+.5,0,255).astype('uint8'))
+        img.save(out/(asset+'-'+kind+'.png'))
+        img.resize((256,128),Image.Resampling.LANCZOS).save(out/(asset+'-mid-'+kind+'.png'))
+
 for p in json.load(open("src/salmonids.json")).values():
     if len(sys.argv)>1 and p["asset"] not in sys.argv[1:]:continue
     rng = np.random.default_rng(p["seed"])
@@ -37,15 +45,42 @@ for p in json.load(open("src/salmonids.json")).values():
     col = (u*90+.5*(np.floor(rows)%2))%1
     margin = (col-.95*(rows%1-.5)**2)%1
     bump = gaussian_filter(margin**2,.78,mode='wrap')*np.clip((.86-u)*24,0,1)
-    body += (17*bump+rng.normal(0,4,(h,w)))[...,None]
+    # Light glances off the flanks, darkens along the lateral line and
+    # falls off towards the scaleless operculum.
+    gleam=14*np.exp(-((line-.18)/.23)**2)-21*np.exp(-((line-.03)/.014)**2)
+    body += (17*bump+gleam*np.clip((.78-u)*40,0,1)+rng.normal(0,2,(h,w)))[...,None]
     nx = np.roll(bump,1,1)-np.roll(bump,-1,1)
     ny = np.roll(bump,-1,0)-np.roll(bump,1,0)
     norm = np.stack((nx,ny,np.full_like(nx,1.8)),axis=2)
     norm /= np.linalg.norm(norm,axis=2,keepdims=True)
     orm = np.stack((np.ones_like(nx),.26+.12*bump,.06+.07*bump),axis=2)
-    for kind,bitmap,neutral in [('color',body,[255]*3),('normal',(norm+1)*127.5,[128,128,255]),('orm',orm*255,[255,80,0])]:
-        # Untextured fin and eye vertices use a padded neutral swatch.
-        bitmap[:,-32:]=neutral
-        img=Image.fromarray(np.clip(bitmap+.5,0,255).astype('uint8'))
-        img.save(out/(p['asset']+'-'+kind+'.png'))
-        img.resize((256,128),Image.Resampling.LANCZOS).save(out/(p['asset']+'-mid-'+kind+'.png'))
+    save(p['asset'],body,norm,orm)
+
+# Kohaku pigment is evaluated in continuous body coordinates. The low-detail
+# fallback uses the same four saddles in koi.py without sampling a texture.
+if len(sys.argv)==1 or 'koi' in sys.argv[1:]:
+    h,w=512,1024
+    y,x=np.indices((h,w))
+    u=x/w
+    angle=(1-y/h)*np.pi*2
+    side,z=np.cos(angle),np.sin(angle)
+    s=(u-.004)/1.44-.307
+    margin=np.minimum.reduce([((s-c+.012*np.sin(13*side+c)+.009*np.cos(s*83))/r)**2+
+        ((side-v)/span)**2 for c,r,v,span in
+        [(.259,.061,-.11,.94),(.112,.09,.21,1.28),(-.038,.061,-.25,1.21),(-.147,.044,.06,.94)]])
+    rows=(1-y/h)*24
+    col=(s*51+.5*(np.floor(rows)%2))%1
+    lip=(col-1.12*(rows%1-.5)**2)%1
+    scales=np.clip((.212-s)*28,0,1)*np.clip((s+.309)*23,0,1)
+    bump=gaussian_filter(lip**2,.94,mode='wrap')*scales
+    red=((margin<1+.12*bump)&(z>-.16+.11*np.sin(66*s+3*side)))|((s>.026)&(s<.08)&(side>.62)&(z>-.29))
+    mask=gaussian_filter(red.astype(float),1.65,mode=('wrap','nearest'))[...,None]
+    body=(1-mask)*[240,231,211]+mask*[220,67,30]
+    illumination=.91+.065*z+.09*bump+.035*np.cos(s*56+3*side)
+    body=body*illumination[...,None]
+    nx=np.roll(bump,1,1)-np.roll(bump,-1,1)
+    ny=np.roll(bump,-1,0)-np.roll(bump,1,0)
+    norm=np.stack((nx,ny,np.full_like(nx,1.48)),axis=2)
+    norm/=np.linalg.norm(norm,axis=2,keepdims=True)
+    orm=np.stack((np.ones_like(nx),.29+.12*bump,np.zeros_like(nx)),axis=2)
+    save('koi',body,norm,orm)

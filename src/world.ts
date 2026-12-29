@@ -549,6 +549,36 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   move(k, keeperSpeed);
 }
 
+// Both the inspector and live simulation must agree on reachable resources.
+export function accessRules(w: World, a: Animal) {
+  const fish = catalog[a.species].domain === "水生";
+  const bird = catalog[a.species].domain === "飛行";
+  const landOnly = bird || catalog[a.species].domain === "陸地";
+  const allowed = (t: Tile, p: number) =>
+    fish
+      ? t === "池塘" && w.land[p].h === w.land[a.p].h
+      : habitat(t) && (!landOnly || t !== "池塘");
+  const food = (p: number, empty = false) =>
+    fish
+      ? near(p).find(
+          (n) =>
+            w.land[n].h === w.land[p].h &&
+            w.land[n].type === "食臺" &&
+            (empty || w.land[n].stock > 0),
+        )
+      : w.land[p].type === "食臺" && (empty || w.land[p].stock > 0)
+        ? p
+        : undefined;
+  const drink = (p: number) =>
+    landOnly
+      ? near(p).some(
+          (n) =>
+            w.land[n].type === "池塘" &&
+            Math.abs(w.land[n].h - w.land[p].h) <= (bird ? 0 : 1),
+        )
+      : w.land[p].type === "池塘";
+  return { bird, fish, allowed, food, drink };
+}
 export function tick(w: World) {
   w.time++;
   const occupied = new Map<number, number>();
@@ -590,31 +620,7 @@ export function tick(w: World) {
     }
     delete a.mealSource;
     delete a.mealPortion;
-    const bird = catalog[a.species].domain === "飛行";
-    const landOnly = bird || catalog[a.species].domain === "陸地";
-    const allowed = (t: Tile, p: number) =>
-      fish
-        ? t === "池塘" && w.land[p].h === w.land[a.p].h
-        : habitat(t) && (!landOnly || t !== "池塘");
-    const food = (p: number) =>
-      fish
-        ? near(p).find(
-            (n) =>
-              w.land[n].h === w.land[p].h &&
-              w.land[n].type === "食臺" &&
-              w.land[n].stock > 0,
-          )
-        : w.land[p].type === "食臺" && w.land[p].stock > 0
-          ? p
-          : undefined;
-    const drink = (p: number) =>
-      landOnly
-        ? near(p).some(
-            (n) =>
-              w.land[n].type === "池塘" &&
-              Math.abs(w.land[n].h - w.land[p].h) <= (bird ? 0 : 1),
-          )
-        : w.land[p].type === "池塘";
+    const { bird, allowed, food, drink } = accessRules(w, a);
     if (a.path.length && a.t === 0 && !a.passage) {
       const dest = a.path[0];
       if (occupied.has(dest)) {

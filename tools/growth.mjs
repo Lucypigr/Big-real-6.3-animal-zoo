@@ -22,6 +22,8 @@ try {
   const out = process.env.OUT;
   fs.mkdirSync(out, { recursive: true });
   for (const [species, p] of Object.entries(catalog)) {
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(p.asset))
+      continue;
     const w = demo(species, true);
     const profile = nursery[species];
     const data = await page.evaluate(
@@ -62,7 +64,7 @@ try {
             if (actor(1)?.metadata.lod === lod) break;
             await new Promise((r) => setTimeout(r, 60));
           }
-          if (bird && lod === "-mid") {
+          if ((bird || fish) && lod === "-mid") {
             const material = actor(1)
               .getChildMeshes()
               .find((m) => m.skeleton).material;

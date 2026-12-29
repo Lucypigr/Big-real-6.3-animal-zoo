@@ -59,3 +59,8 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 - sh tools/export.sh --plan 檢查範圍。sh tools/export.sh 先在暫存區產生 GLB，通過結構檢查後由 test/mantle.py 同時播放骨架和 Mantle 形變，逐幀抽查收翼、滑翔寬度與各 LOD 落差。失敗時不替換 public。Blender 預設只會啟用其中一條動畫。
 - MANTLE_REPORT=/tmp/widths.json sh tools/export.sh --check --force --family aviary 可在改工廠時檢查重建一致性。一般造型調整只需增量匯出。REPORT=/tmp/stride.json blender -b -t 2 --python-exit-code 1 -P test/avian_stride.py 另查足底。
 - 設定 URL 為本機預覽。ONLY=kite,sea-eagle,haast OUT=/tmp/land node tools/portraits.mjs 取地面近景，加 SOAR=1 並換輸出目錄取飛行近景。node tools/wings.mjs 檢查玩家追蹤後的動作取樣。輪廓檢查無法判斷羽毛穿插和解剖可信度，仍需看實際畫面。
+
+## 0.1.29 魚類共用輸出
+- 使用 sh tools/export.sh --plan 與 sh tools/export.sh。tools/salmon_skin.py 現在也負責錦鯉，生成連續色彩、法線及金屬粗糙度圖集。tools/hide.py 只管兩種四足動物。個別重建可用 --family koi 或 --family school，共用腳本變動時請省略篩選，避免只更新其中一組。
+- 魚類近距離圖集 1024×512，中距離 256×128，最右 32/1024 保留中性取樣，眼睛、鰭條和口部由頂點色處理。遠距離為頂點色。tools/lint.mjs 檢查三張圖與尺寸，test/factory.py 核對改動魚類圖集只重建三種。新物種須同步 src/care.ts 的照護提示及 src/growth.ts 的育成資料。
+- URL 指向本機預覽，OUT 指定個別輸出目錄。ONLY=koi,rainbow,char node tools/portraits.mjs 及相同篩選的 node tools/growth.mjs。node tools/swim.mjs 依水生目錄逐種檢查擺尾、胸鰭、上浮和張口。每種取十二幀，其中三幀量測蒙皮後口部最近頂點與該個體浮料中心的距離。嘴型不同時同步檢查 src/feeding.ts 的定位與取樣範圍。node tools/care.mjs 跑橫直向照護及存讀流程。以上都沒有改變物種引進費用或取食扣庫存時機。
