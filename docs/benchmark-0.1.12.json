@@ -1,0 +1,452 @@
+{
+  "commit": "3741f43f29990bbc8a883db1e7b4d84e2f2e5c07",
+  "zipSha256": "dc12bd9a816f4d3b6b7dda63991fbe48ddf15b3f75e68177d596433ed9bf33c0",
+  "seed": 497,
+  "viewport": [
+    800,
+    500
+  ],
+  "quality": "平衡",
+  "chromium": "156.0.8078.79",
+  "firstFourFramesMs": 4185,
+  "overviewMinutes": [
+    {
+      "count": 2157,
+      "ms": 60045.699999999255,
+      "p95": 49,
+      "heap": 46301303,
+      "tick": 621,
+      "draws": 73649,
+      "tri": 21644,
+      "guests": 5,
+      "sales": 144,
+      "views": 10,
+      "cash": 1954
+    },
+    {
+      "count": 1703,
+      "ms": 59974,
+      "p95": 67.80000000074506,
+      "heap": 45778495,
+      "tick": 1221,
+      "draws": 131042,
+      "tri": 27440,
+      "guests": 11,
+      "sales": 288,
+      "views": 21,
+      "cash": 2038
+    },
+    {
+      "count": 1777,
+      "ms": 59998.39999999851,
+      "p95": 58.900000002235174,
+      "heap": 49723030,
+      "tick": 1821,
+      "draws": 201264,
+      "tri": 27032,
+      "guests": 11,
+      "sales": 480,
+      "views": 38,
+      "cash": 2160
+    },
+    {
+      "count": 1706,
+      "ms": 59991.60000000149,
+      "p95": 62,
+      "heap": 47494196,
+      "tick": 2421,
+      "draws": 268307,
+      "tri": 26696,
+      "guests": 11,
+      "sales": 660,
+      "views": 55,
+      "cash": 2280
+    },
+    {
+      "count": 1743,
+      "ms": 60011.39999999851,
+      "p95": 64.80000000074506,
+      "heap": 44230217,
+      "tick": 3021,
+      "draws": 336512,
+      "tri": 27968,
+      "guests": 11,
+      "sales": 804,
+      "views": 72,
+      "cash": 2329
+    },
+    {
+      "count": 1761,
+      "ms": 60009.699999999255,
+      "p95": 63.5,
+      "heap": 43681174,
+      "tick": 3621,
+      "draws": 403951,
+      "tri": 25660,
+      "guests": 9,
+      "sales": 984,
+      "views": 85,
+      "cash": 2389
+    },
+    {
+      "count": 1971,
+      "ms": 59946.5,
+      "p95": 49.80000000074506,
+      "heap": 46168855,
+      "tick": 4220,
+      "draws": 481824,
+      "tri": 26238,
+      "guests": 10,
+      "sales": 1176,
+      "views": 101,
+      "cash": 2521
+    },
+    {
+      "count": 1931,
+      "ms": 60049.70000000298,
+      "p95": 51.69999999925494,
+      "heap": 46660967,
+      "tick": 4821,
+      "draws": 557728,
+      "tri": 26960,
+      "guests": 11,
+      "sales": 1368,
+      "views": 117,
+      "cash": 2643
+    },
+    {
+      "count": 2076,
+      "ms": 60009.599999997765,
+      "p95": 49.80000000074506,
+      "heap": 48437206,
+      "tick": 5421,
+      "draws": 634340,
+      "tri": 27174,
+      "guests": 10,
+      "sales": 1548,
+      "views": 128,
+      "cash": 2703
+    },
+    {
+      "count": 1904,
+      "ms": 60011.199999999255,
+      "p95": 57.5,
+      "heap": 46018614,
+      "tick": 6021,
+      "draws": 707946,
+      "tri": 26910,
+      "guests": 10,
+      "sales": 1668,
+      "views": 143,
+      "cash": 2763
+    },
+    {
+      "count": 2044,
+      "ms": 59981.800000000745,
+      "p95": 51.5,
+      "heap": 47764912,
+      "tick": 6621,
+      "draws": 788319,
+      "tri": 25660,
+      "guests": 9,
+      "sales": 1848,
+      "views": 159,
+      "cash": 2823
+    },
+    {
+      "count": 2761,
+      "ms": 60000.300000000745,
+      "p95": 37.099999997764826,
+      "heap": 46045682,
+      "tick": 7221,
+      "draws": 890775,
+      "tri": 27296,
+      "guests": 11,
+      "sales": 2040,
+      "views": 172,
+      "cash": 2980
+    },
+    {
+      "count": 2273,
+      "ms": 59998,
+      "p95": 43.80000000074506,
+      "heap": 52568673,
+      "tick": 7821,
+      "draws": 980390,
+      "tri": 26960,
+      "guests": 11,
+      "sales": 2220,
+      "views": 189,
+      "cash": 3065
+    },
+    {
+      "count": 2032,
+      "ms": 59999.39999999851,
+      "p95": 53.100000001490116,
+      "heap": 51140967,
+      "tick": 8421,
+      "draws": 1059333,
+      "tri": 26116,
+      "guests": 9,
+      "sales": 2400,
+      "views": 205,
+      "cash": 3125
+    },
+    {
+      "count": 2114,
+      "ms": 60006,
+      "p95": 45.5,
+      "heap": 48941871,
+      "tick": 9021,
+      "draws": 1141222,
+      "tri": 25708,
+      "guests": 9,
+      "sales": 2532,
+      "views": 222,
+      "cash": 3187
+    }
+  ],
+  "overview": {
+    "api": "WebGL",
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 29954,
+    "fps": 33.279522883143926,
+    "p95": 54.19999999925494,
+    "heap": 54192819,
+    "tri": 25708,
+    "meanDraws": 38.100420644988986,
+    "sim": 9021,
+    "cache": {
+      "captures": 1,
+      "reuses": 29956,
+      "disabled": false
+    }
+  },
+  "tracking30s": {
+    "api": "WebGL",
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 296,
+    "fps": 9.805577916247714,
+    "p95": 216.69999999925494,
+    "heap": 50165225,
+    "tri": 60151,
+    "meanDraws": 14.388513513513514,
+    "sim": 331,
+    "cache": {
+      "captures": 3,
+      "reuses": 186,
+      "disabled": false
+    }
+  },
+  "synthetic": [
+    {
+      "animals": 8,
+      "guests": 40,
+      "report": {
+        "n": 311,
+        "fps": 20.65539364796629,
+        "p95": 77.69999999925494,
+        "ticks": 150,
+        "remaining": 18,
+        "tri": 65940,
+        "meanDraws": 79.79421221864952,
+        "heap": 52065383
+      },
+      "errors": []
+    },
+    {
+      "animals": 24,
+      "guests": 150,
+      "report": {
+        "n": 130,
+        "fps": 8.55814933312309,
+        "p95": 188.39999999850988,
+        "ticks": 152,
+        "remaining": 11,
+        "tri": 141902,
+        "meanDraws": 174.23076923076923,
+        "heap": 69711729
+      },
+      "errors": []
+    }
+  ],
+  "interleaved": {
+    "old": "09a361333240acb06db41d2d0f3b925b62a782ea",
+    "new": "3741f43f29990bbc8a883db1e7b4d84e2f2e5c07",
+    "light": "new, reduced resolution",
+    "tracking20to320": [
+      {
+        "tag": "OLD",
+        "n": 341,
+        "width": 551,
+        "height": 344,
+        "fps": 11.468777011323294,
+        "p95": 155.90000000223517,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 5,
+          "reuses": 289,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "NEW",
+        "n": 368,
+        "width": 551,
+        "height": 344,
+        "fps": 12.347791657859416,
+        "p95": 142,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 5,
+          "reuses": 304,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "LIGHT",
+        "n": 559,
+        "width": 380,
+        "height": 238,
+        "fps": 18.721574353786583,
+        "p95": 100.5,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 6,
+          "reuses": 460,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "LIGHT",
+        "n": 495,
+        "width": 380,
+        "height": 238,
+        "fps": 16.607115897539128,
+        "p95": 93.19999999925494,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 6,
+          "reuses": 384,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "NEW",
+        "n": 357,
+        "width": 551,
+        "height": 344,
+        "fps": 12.010132918866603,
+        "p95": 149.70000000298023,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 5,
+          "reuses": 298,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "OLD",
+        "n": 392,
+        "width": 551,
+        "height": 344,
+        "fps": 13.112253601688863,
+        "p95": 134.40000000223517,
+        "tick": 320,
+        "sales": 60,
+        "views": 6,
+        "cash": 1980,
+        "cache": {
+          "captures": 5,
+          "reuses": 318,
+          "disabled": false
+        }
+      }
+    ],
+    "overview8400to9000": [
+      {
+        "tag": "OLD",
+        "n": 2729,
+        "width": 551,
+        "height": 344,
+        "fps": 45.500851161028635,
+        "p95": 34.29999999701977,
+        "tick": 9000,
+        "sales": 2520,
+        "views": 221,
+        "cash": 3175,
+        "cache": {
+          "captures": 2,
+          "reuses": 2838,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "NEW",
+        "n": 2733,
+        "width": 551,
+        "height": 344,
+        "fps": 45.59605201253379,
+        "p95": 35.600000001490116,
+        "tick": 9000,
+        "sales": 2520,
+        "views": 221,
+        "cash": 3175,
+        "cache": {
+          "captures": 2,
+          "reuses": 2870,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "NEW",
+        "n": 2825,
+        "width": 551,
+        "height": 344,
+        "fps": 47.12739744995021,
+        "p95": 31.300000000745058,
+        "tick": 9000,
+        "sales": 2520,
+        "views": 221,
+        "cash": 3175,
+        "cache": {
+          "captures": 2,
+          "reuses": 2952,
+          "disabled": false
+        }
+      },
+      {
+        "tag": "OLD",
+        "n": 2711,
+        "width": 551,
+        "height": 344,
+        "fps": 45.228033706647295,
+        "p95": 31.300000000745058,
+        "tick": 9000,
+        "sales": 2520,
+        "views": 221,
+        "cash": 3175,
+        "cache": {
+          "captures": 2,
+          "reuses": 2834,
+          "disabled": false
+        }
+      }
+    ]
+  }
+}
