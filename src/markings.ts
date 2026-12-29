@@ -1,3 +1,4 @@
+import { isEquid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
 import { isSalmonid, stock } from "./school.ts";
@@ -64,6 +65,8 @@ export function mark(
     const shade = parrShade(species, x, y, z);
     return [r * (1 - shade), g * (1 - shade * 0.84), b * (1 - shade * 0.57)];
   }
+  if (isEquid(species) && species !== "普氏野馬")
+    return [r * 1.08, g * 0.91, b * 0.74];
   switch (species) {
     case "灣鱷": {
       if (x > 0.88 || y < 0.11) return [r, g, b];
@@ -181,7 +184,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const neutral =
     species in raptors
       ? neutralUV.plumage
-      : species === "普氏野馬"
+      : isEquid(species)
         ? neutralUV.equid
         : species === "錦鯉" || isSalmonid(species)
           ? neutralUV.fish

@@ -278,3 +278,7 @@ docs/ridge-01110.jpg 由 tools/ridge.mjs 擷取三座遊戲示範園的短飛取
 
 ### 0.1.111
 docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三組遊戲實景。新坡岸為本專案原創網格與法線計算，沿用原草地和礫石貼圖，未增加外部素材。
+
+## 0.1.112 · 三種斑馬
+- 平原斑馬 Equus quagga（plains）、格氏斑馬 Equus grevyi（grevy）、山斑馬 Equus zebra（mountain）。public 同名近、中、遠 GLB。延用 0.1.67 鎖定的 Mesh2Motion 馬科 CC0 1.0 骨架與四段動作，作者、版本與授權連結見該節。調整步態相位及混合，網格、局部體型變形、條紋、鬃尾與 PBR 圖集為專案原創，製作來源見 tools/steppe.py、dun.py、zebra.py 及 equid/zebras.json。
+- 外觀資料參考 [San Diego Zoo Wildlife Alliance 三種斑馬比較](https://animals.sandiegozoo.org/animals/zebra)、Animal Diversity Web 的[格氏斑馬](https://animaldiversity.org/accounts/Equus_grevyi/)與[山斑馬](https://animaldiversity.org/accounts/Equus_zebra/)。僅供形態判讀，不散布圖文，未使用其影像作為貼圖。

@@ -1,3 +1,4 @@
+import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import type { Species } from "./world.ts";
 import type { Skeleton } from "@babylonjs/core";
@@ -16,13 +17,13 @@ type Profile = {
 };
 export const nursery = {
   灣鱷: { minutes: 24, size: 0.45, head: 0.17, tail: -0.09, appetite: 0.14 },
-  普氏野馬: {
-    minutes: 24,
-    size: 0.59,
-    head: 0.17,
-    tail: -0.29,
+  ...herd((n) => ({
+    minutes: pasture[n].minutes,
+    size: pasture[n].size,
+    head: pasture[n].head,
+    tail: pasture[n].tail,
     appetite: 0.16,
-  },
+  })),
   異齒龍: { minutes: 20, size: 0.51, head: 0.13, tail: -0.12, appetite: 0.12 },
   錦鯉: {
     minutes: 12,
@@ -114,8 +115,7 @@ export function proportions(rig: Skeleton, species: Species) {
   const p: Profile = nursery[species];
   const factors: Record<string, number> = {
     head: p.head,
-    [p.fin ? "fan" : p.wing || species === "普氏野馬" ? "tail_1" : "tail1"]:
-      p.tail,
+    [p.fin ? "fan" : p.wing || isEquid(species) ? "tail_1" : "tail1"]: p.tail,
   };
   if (p.fin) for (const s of [1, -1]) factors["pectoral" + s] = p.fin;
   if (p.wing) for (const s of ["L", "R"]) factors["wing_1_" + s] = p.wing;

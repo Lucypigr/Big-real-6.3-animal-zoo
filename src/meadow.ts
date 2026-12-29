@@ -1,3 +1,4 @@
+import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { x, z, type World, type Species } from "./world.ts";
 import { center, soil } from "./terrain.ts";
@@ -8,7 +9,7 @@ import type { Patch } from "./habitat.ts";
 // share the same seed so the ground keeps its pattern beyond grass range.
 const palette = {
   灣鱷: [112, 161, 68, 0.23, 0.09],
-  普氏野馬: [181, 159, 77, 0.31, 0.53],
+  ...herd((n) => pasture[n].grass),
   異齒龍: [177, 156, 71, 0.16, 0.42],
   黑鳶: [166, 169, 78, 0.15, 0.31],
   白腹海鵰: [126, 161, 104, 0.14, 0.17],

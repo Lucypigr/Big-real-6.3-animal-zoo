@@ -1,3 +1,4 @@
+import { isEquid } from "./equids.ts";
 import { tour } from "./documentary.ts";
 import { stopRain, showerTicks } from "./rain.ts";
 import { feedback } from "./reviews.ts";
@@ -1166,7 +1167,11 @@ function render() {
       ["草原試養園", () => demo("普氏野馬", mixed)],
       ["二疊紀園", () => demo("異齒龍", mixed)],
       ...Object.keys(catalog)
-        .filter((k) => catalog[k as keyof typeof catalog].domain === "飛行")
+        .filter(
+          (k) =>
+            (isEquid(k) && k !== "普氏野馬") ||
+            catalog[k as keyof typeof catalog].domain === "飛行",
+        )
         .map(
           (k) =>
             [k + "園", () => demo(k as keyof typeof catalog, mixed)] as const,

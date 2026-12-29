@@ -1,3 +1,4 @@
+import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, catalog, type World, type Species, introduce } from "./world.ts";
 import { growth } from "./growth.ts";
@@ -22,7 +23,7 @@ export const incubation: Record<Species, number> = {
   白腹海鵰: 36,
   哈斯特鷹: 40,
   灣鱷: 34,
-  普氏野馬: 46,
+  ...herd((n) => pasture[n].gestation),
   異齒龍: 38,
 };
 export function sex(a: Animal): Sex {
@@ -50,7 +51,7 @@ export function energyCost(a: Animal) {
 export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
-    a.species === "普氏野馬" ||
+    isEquid(a.species) ||
     catalog[a.species].domain === "飛行"
   );
 }

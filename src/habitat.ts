@@ -1,3 +1,4 @@
+import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, x, z, type World, type Species } from "./world.ts";
 import { center, step } from "./terrain.ts";
@@ -7,7 +8,7 @@ import type { marsh } from "./marsh.ts";
 const profiles = {
   錦鯉: ["#578444", "#706958", 0.85, 0.33],
   ...stock("bank"),
-  普氏野馬: ["#939843", "#a68454", 0.66, 0.66],
+  ...herd((n) => pasture[n].bank),
   異齒龍: ["#90913c", "#aa704c", 0.55, 0.85],
   灣鱷: ["#347543", "#544d37", 1.15, 0.39],
   黑鳶: ["#9c9c51", "#86715b", 0.65, 0.44],
@@ -213,7 +214,7 @@ export function margins(
 const soil = {
   錦鯉: ["152,209,96", "235,205,111"],
   ...stock("soil"),
-  普氏野馬: ["255,209,134", "209,163,64"],
+  ...herd((n) => pasture[n].soil),
   異齒龍: ["255,170,83", "239,119,62"],
   灣鱷: ["91,190,92", "100,140,92"],
   黑鳶: ["249,221,93", "200,187,72"],

@@ -1,3 +1,4 @@
+import { isEquid, isEquidAsset } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
 import { alertable, disturbance } from "./journal.ts";
@@ -1023,12 +1024,10 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || resident === "普氏野馬"
-            ? dryFeed
-            : rationMaterial,
+          fishBanks.has(p) || isEquid(resident) ? dryFeed : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          resident === "普氏野馬",
+          isEquid(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1400,7 +1399,7 @@ export async function view(
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
-    const horse = asset === "takhi";
+    const horse = isEquidAsset(asset);
     const animal = !!asset;
     const bird = Object.values(catalog).some(
       (c) => c.asset === asset && c.domain === "飛行",
@@ -1877,7 +1876,7 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
-      const horse = animal && a.species === "普氏野馬";
+      const horse = animal && isEquid(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const age =
         animal && a.rearedSince !== undefined

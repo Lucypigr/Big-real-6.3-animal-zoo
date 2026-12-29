@@ -1,9 +1,12 @@
 """Przewalski's horse. Metre-scale rest sculpture around the Equid armature."""
+import json
 import bpy as b, math, os, random
 from math import pi,cos,sin,exp,sqrt
 from mathutils import Vector,Quaternion
 from pathlib import Path
 b.ops.wm.open_mainfile(filepath=str(Path("generated/equid.blend").resolve()))
+key=os.getenv("SPECIES","takhi")
+breed=json.loads(Path("tools/equid/zebras.json").read_text())[key] if key!="takhi" else None
 scene=b.context.scene
 rig=b.data.objects["Equid"]
 clips={a.name.split('_')[0]:a for a in b.data.actions}
@@ -122,7 +125,22 @@ for v in sculpt.data.vertices:
     if z>1.32 and u<1:
         col=mix(col,(.049,.022,.012),ease((z-1.32)/.12)*bell(x/.032))
     shade=1-.29*groove+.11*shoulder+.085*inside-.14*crestLine-.15*chest
-    vert((x,y,z),tuple(q*shade for q in col),skin(x,y,z),True)
+    weights=skin(x,y,z)
+    if breed:
+        # Preserve bind weights through local changes to muscle and tissue.
+        barrel=ease((z-.73)/.24)
+        neckmask=ease((u-.46)/.36)*ease((z-1.1)/.29)
+        head=ease((u-1.02)/.17)
+        width=breed["rib"]+(breed["quarter"]-breed["rib"])*ease((-u-.16)/.32)
+        width+=(breed["neck"]-width)*neckmask
+        width+=(breed["cheek"]-width)*head
+        x*=1+(width-1)*barrel+(breed["stock"]-1)*(1-barrel)*ease((z-.12)/.26)
+        z+=breed["tuck"]*bell((u+.13)/.33)*bell((z-.87)/.23)
+        z-=breed["dewlap"]*bell(x/.081)*bell((u-.91)/.137)*bell((z-1.33)/.144)
+        spine=bell(x/.039)*ease((z-1.29)/.135)*ease((.91-u)/.43)
+        col=mix((.99,.985,.98),(.019,.016,.015),spine)
+    vert((x,y,z),tuple(clamp(q*shade) if breed else q*shade for q in col),weights,True)
+bodyEnd=len(V)
 b.data.objects.remove(sculpt,do_unlink=True)
 from mathutils.bvhtree import BVHTree
 surface=BVHTree.FromPolygons(V,F)
@@ -134,8 +152,11 @@ for s in [-1,1]:
             lambda i,a,p: (mix((.014,.008,.005),(.093,.063,.039),(.44+.22*cos(18*a)) if i in [1,2,3] else .09),{bone+end:1},True))
     def ear(i,a,p):
         lining=clamp((-sin(a)+s*.26*cos(a)-.58)*4)*[0,.65,1,.78,0][i]
+        if breed:
+            tone=mix((.84,.78,.66),dark,[.42,.05,.08,.63,1][i])
+            return mix(tone,(.23,.141,.116),lining),chain(1.857+(p[2]-1.857)/breed["ear"],[(1.9,'ear_1'+end),(1.99,'ear_2'+end)]),True
         return (mix(mix((.41,.22,.096),dark,i*i/16),(.12,.066,.041),lining),chain(p[2],[(1.9,'ear_1'+end),(1.99,'ear_2'+end)]),True)
-    loft([(s*x,-y,z,r,d) for x,y,z,r,d in [(.067,1.172,1.857,.042,.043),(.079,1.189,1.934,.04,.027),(.094,1.207,1.995,.041,.021),(.105,1.222,2.044,.027,.017),(.11,1.24,2.068,.004,.006)]],2,16,ear)
+    loft([(s*x*(1+.54*(breed["ear"]-1)),-y,1.857+(z-1.857)*breed["ear"],r*(1+(breed["round"]-1)*ease((z-1.857)/.102)),d) if breed else (s*x,-y,z,r,d) for x,y,z,r,d in [(.067,1.172,1.857,.042,.043),(.079,1.189,1.934,.04,.027),(.094,1.207,1.995,.041,.021),(.105,1.222,2.044,.027,.017),(.11,1.24,2.068,.004,.006)]],2,16,ear)
     # Project raised lids, cornea, pupil and recessed nostril on the same surface as the LOD.
     def patch(y,z,ry,rz,slope,rings):
         n=[28,16,10][level]
@@ -166,6 +187,7 @@ def mane(u):
     # Keep the lower continuous ridge behind the exposed clumps. Use
     # the same crest field at all distances, even with fewer guard hairs.
     height=(.091+.037*sin((u-.4)*4))*ease((u-.39)/.17)*ease((1.18-u)/.16)
+    if breed:height*=breed["crest"]
     bundle=sin(83*u+.91*cos(30*u))
     return height*(.96+.081*bundle+.044*cos(154*u)),bundle
 count=[64,38,24][level]
@@ -179,6 +201,7 @@ for side in [-1,1]:
             x=side*width*min(1,h/.058)
             base=mix(dark,(.083,.047,.025),.14+.12*rng.random()+.13*t+.11*bundle)
             tone=mix(base,(.244,.111,.042),.64*ease((.33-t+.12*bundle)/.65))
+            if breed:tone=mix(dark,(.68,.61,.49),ease(.5-1.5*cos(2*pi*breed["bands"]*.94*(u+.61*(z-1.55)))))
             vert((x,-u+(.032+.008*bundle)*t,z+t*h*.79),tone,neck(u),True)
             if j and k:
                 v=len(V)-1
@@ -191,6 +214,7 @@ for j in range([364,126,46][level]):
     z=crest(u)
     sun=rng.random()
     col=mix(dark,(.166,.09,.045),.12+.56*sun**3+.094*bundle)
+    if breed:col=mix(dark,(.82,.73,.61),sun*ease(.5-1.5*cos(2*pi*breed["bands"]*.94*(u+.61*(z-1.55)))))
     lean=rng.uniform(.019,.048)+.019*cos(54*u)+.012*bundle
     tip=rng.uniform(.83,1.18)+.067*sin(109*u)-.21*(abs(x)/.055)**2
     # Tangential fibres break up the seam over the sides of the neck.
@@ -209,15 +233,28 @@ for j in range([96,39,14][level]):
     col=mix(dark,(.148,.066,.024),rng.random()**2)
     flyaway = j%3==0
     curl=.025+.035*d
+    if breed:curl*=.39;length=.96+.44*(length-1)
     rows=[]
     for i,r in enumerate([.043,.037,.028,.032,.037,.035,.028,.018,.001]):
         t=i/8
         w=d*(.05+.04*t+.02*sin(t*11+a))
         w*=1+t*(.56 if flyaway else -.04)
         r*= (.4 if flyaway else .86)*(1-.24*t)
+        if breed:
+            tuft=ease((t-.54)/.21)
+            w*=.24+.46*tuft
+            r*=.5+.46*tuft
         rows.append((w*cos(a)+curl*t*sin(a+6*t),.733+length*t,1.382+w*sin(a)+curl*t*cos(a+9*t),r,r))
-    loft(rows[::-1],1,6,lambda i,a,p:(mix(col,(.267,.126,.05),ease((1.16-p[1])/.36)),chain(p[1],[(.74,"tail_1"),(1.05,"tail_2"),(1.39,"tail_3"),(1.74,"tail_4")]),True))
-obj=make("Takhi")
+    loft(rows[::-1],1,6,lambda i,a,p:(mix(col,(.54,.49,.4) if breed else (.267,.126,.05),ease((1.16-p[1])/.36)),chain(p[1],[(.74,"tail_1"),(1.05,"tail_2"),(1.39,"tail_3"),(1.74,"tail_4")]),True))
+obj=make(key.title())
+def project(y,z):return ((1.13-y)/2.9,z/2.32)
+if breed and level==2:
+    atlas=b.data.images.load(str(Path(f"generated/{key}-color.png").resolve()))
+    pixels=atlas.pixels[:]
+    for i,(x,y,z) in enumerate(V[:bodyEnd]):
+        a,d=project(y,z)
+        k=4*(int(a*1024)+1024*int(d*512))
+        C[i]=tuple(c*j for c,j in zip(C[i],pixels[k:k+3]))
 mesh=obj.data
 attr=mesh.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="POINT")
 for i,c in enumerate(C):attr.data[i].color=(*c,1)
@@ -233,6 +270,7 @@ for l in mesh.loops:
         coords=(z*1.8,y*3.2+x*.81)
     else:
         coords=(y*1.34+x*.68+slope*z*.63,(z-flow)*2.65+x*.83+slope*y*1.7)
+    if breed:coords=project(y,z) if i<bodyEnd else (.045+.01*sin(13*y),.1+.32*z)
     uv.data[l.index].uv=coords if textured[i] else (.015,.97)
 for p in mesh.polygons:p.use_smooth=True
 mat=b.data.materials.new('Dun');mat.use_nodes=True
@@ -243,7 +281,7 @@ near=not level
 asset='dun'
 if level<2:
  def texture(suffix):
-  img=b.data.images.load(os.path.abspath('generated/'+asset+('-mid-' if not near else '-')+suffix+'.png'));img.colorspace_settings.name='Non-Color'
+  img=b.data.images.load(os.path.abspath('generated/'+(key if breed and suffix=='color' else asset)+('-mid-' if not near else '-')+suffix+'.png'));img.colorspace_settings.name='Non-Color'
   node=nt.nodes.new('ShaderNodeTexImage');node.image=img;return node.outputs['Color']
  pigment=texture('color')
  pigment.node.image.colorspace_settings.name='sRGB'
@@ -275,6 +313,7 @@ frames={}
 for i,name in enumerate(["walk","trot","idle","eating","eating"]):
     for k in range(0,49,2):
         t=k/48
+        if breed and i<2:t+=breed["cadence"]*sin(4*pi*t)
         pose=sample(name,t%1)
         if i>=3:
             idle=sample("idle",t%1)
@@ -294,5 +333,5 @@ for frame,pose in frames.items():
         p.keyframe_insert("location",frame=frame)
         p.keyframe_insert("rotation_quaternion",frame=frame)
 scene.frame_set(1)
-asset='takhi'
+asset=key
 b.ops.export_scene.gltf(filepath=os.path.abspath(os.path.join(os.getenv('ASSET_OUT','public'),asset)+('' if near else '-'+lod)+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')

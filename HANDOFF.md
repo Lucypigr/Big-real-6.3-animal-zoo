@@ -1,12 +1,12 @@
-# Goal 1 · 霧溪谷 0.1.111
-新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
+# Goal 1 · 霧溪谷 0.1.112
+新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
 首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員由入口步行到設施旁卸貨。
 
-下一步按骨架族群批量驗收八物種近景、動作與園區負載，集中處理肉眼可見問題。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
+目前接續位置見末尾，優先推進新家族、遊戲接入與批次驗收。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
 
 ## 第二輪 2026-12-29
 前一候選 f9d9f5ebad7c6646d8527c19c2a1c7f00ea03a08。新候選產物 docs/field-0.1.0.zip，解壓以 HTTP 服務執行。主程式 era.js 的 SHA256 為 7ad9d871986fe22b52e0d6f06bf77d78a7310a8851a4802b179cea633cfd6679。私有雲端預覽僅服務 dist。未合併 main，未啟用 Pages、CI。未識別可寫入的專案 Notion 日誌，請保留 docs/DEVLOG.md 增量。
@@ -403,3 +403,7 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ### 0.1.111 · 2026-12-29 台灣
 接續 7f834a4。黑鳶園第 83 格升高，朝池塘及圍欄收坡。src/terrain.ts 共用地表取樣、轉角與坡頂法線，src/understory.ts 不再把緩坡當成高牆。保留格子、點選、池深與存檔。235 項測試、三園越坡、錦鯉取食、觸控建造存讀及 46 檔 HTTP 比對通過。見 QUALITY.md。下一批回到獨立的動物家族或管理功能，優先改善玩家看得到的共通問題。10 候選、0 正式，未部署，iPhone 待驗。
+
+### 0.1.112 · 2026-12-29 台灣
+基準 3f28600。目標仍在 Goal 1，13 種可玩候選，0 種正式。存檔 → 三座斑馬園，照護可另引進。馬科由一種擴至四種，新增三種，同族量產已接入。工廠與 24 組規劃見 docs/FACTORY.md 末段，未建立的家族不可計數。npm test 238/238、npm run build、python3 test/factory.py、node tools/herd.mjs 及平原斑馬 tools/play.mjs 通過。python3 tools/package.py --preview 比對本機 55 檔，非部署。docs/field-0.1.112.zip SHA256 f30db341ca432c9d283963976484aabf6382c725c1da1a2ec6ace466bc31da57。
+下一批優先增加水域新家族，驗證泳姿、攝食、幼體、照護與正式遊戲入口，並同步改善遊戲本體。馬科抽樣尚未證明岸邊吻端觸水。各自缺口見 QUALITY.md 與 docs/QUALITY_GAPS.md。未測 iPhone，未發佈，未辨識可寫入的 Notion 專案頁。原企劃、舊檔與 main 保留。

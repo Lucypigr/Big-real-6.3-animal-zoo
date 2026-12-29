@@ -1,3 +1,4 @@
+import { herd } from "./equids.ts";
 // Rest-space development. Local +X points toward the snout, +Y is up.
 // Both the surface and attached details see the same continuous field.
 import {
@@ -53,45 +54,42 @@ function fledgling(span: number, keel: number, breadth: number): Section {
     ];
   };
 }
+const foal: Section = (x, y) => {
+  // Shorter rib depth leaves more leg exposed. Mask out hooves, muzzle,
+  // eyes and ear roots. Shorten the foal’s upright fringe at its crest.
+  const trunk =
+    ramp(-0.84, -0.48, x) *
+    ramp(0.94, 0.52, x) *
+    ramp(0.37, 0.7, y) *
+    ramp(1.44, 1.19, y);
+  const flank =
+    ramp(-0.68, -0.24, x) *
+    ramp(0.62, 0.29, x) *
+    ramp(0.43, 0.61, y) *
+    ramp(1.23, 0.64, y);
+  // Approximate the steppe.py neck profile after the Equid 0.9 scale.
+  // Fade out before the poll, where ear and fringe overlap in X.
+  const crest = 1.575 + 0.64 * (x - 0.68) - 0.58 * (x - 0.68) ** 2;
+  const hair = ramp(0.39, 0.53, x) * ramp(0.94, 0.83, x);
+  const shortening =
+    0.39 * hair * Math.max(0, y - crest) * ramp(crest, crest + 0.045, y);
+  // Taper the distal tail brush around its bind axis, leaving the dock
+  // and the four articulated segments intact. Refine the young muzzle
+  // without displacing the bite plane or the orbital patches.
+  const brush = ramp(-0.88, -1.44, x);
+  const bridge = ramp(1.21, 1.34, x) * ramp(1.46, 1.38, x);
+  return [
+    y + 0.138 * flank + 0.033 * trunk - shortening - 0.25 * brush * (y - 1.244),
+    1 - 0.176 * trunk - 0.37 * brush - 0.105 * bridge,
+  ];
+};
 const profiles: Record<Species, Section> = {
   黑鳶: fledgling(raptors.黑鳶.span, 0.043, 0.115),
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
   錦鯉: fry(1, 0.32, 0.255, 0.119),
-  普氏野馬(x, y) {
-    // Shorter rib depth leaves more leg exposed. Mask out hooves, muzzle,
-    // eyes and ear roots. Shorten the foal’s upright fringe at its crest.
-    const trunk =
-      ramp(-0.84, -0.48, x) *
-      ramp(0.94, 0.52, x) *
-      ramp(0.37, 0.7, y) *
-      ramp(1.44, 1.19, y);
-    const flank =
-      ramp(-0.68, -0.24, x) *
-      ramp(0.62, 0.29, x) *
-      ramp(0.43, 0.61, y) *
-      ramp(1.23, 0.64, y);
-    // Approximate the steppe.py neck profile after the Equid 0.9 scale.
-    // Fade out before the poll, where ear and fringe overlap in X.
-    const crest = 1.575 + 0.64 * (x - 0.68) - 0.58 * (x - 0.68) ** 2;
-    const hair = ramp(0.39, 0.53, x) * ramp(0.94, 0.83, x);
-    const shortening =
-      0.39 * hair * Math.max(0, y - crest) * ramp(crest, crest + 0.045, y);
-    // Taper the distal tail brush around its bind axis, leaving the dock
-    // and the four articulated segments intact. Refine the young muzzle
-    // without displacing the bite plane or the orbital patches.
-    const brush = ramp(-0.88, -1.44, x);
-    const bridge = ramp(1.21, 1.34, x) * ramp(1.46, 1.38, x);
-    return [
-      y +
-        0.138 * flank +
-        0.033 * trunk -
-        shortening -
-        0.25 * brush * (y - 1.244),
-      1 - 0.176 * trunk - 0.37 * brush - 0.105 * bridge,
-    ];
-  },
+  ...herd(() => foal),
   灣鱷(x, y) {
     const trunk =
       ramp(-1.55, -0.56, x) * ramp(0.76, 0.34, x) * ramp(0.085, 0.25, y);

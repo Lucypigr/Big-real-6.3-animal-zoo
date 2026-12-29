@@ -1,3 +1,4 @@
+import { isEquid, herd, pasture } from "./equids.ts";
 import { stock, isSalmonid } from "./school.ts";
 import type { World, Species } from "./world.ts";
 type Animal = World["animals"][number];
@@ -27,7 +28,7 @@ const palettes: Record<Species, string[]> = {
   錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
   ...stock("coats"),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
-  普氏野馬: ["沙黃", "麥褐", "淡沙黃"],
+  ...herd((n) => pasture[n].coats),
   異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
   黑鳶: ["褐羽", "栗羽", "暗褐羽"],
   白腹海鵰: ["灰翼", "淺灰翼", "深灰翼"],
@@ -65,6 +66,13 @@ export function tint(
         : scale(body, 1.42, 0.82, 0.56);
     return scale(body * (1 - 0.76 * belly), 0.45, 0.84, 1.22);
   }
+  if (isEquid(species) && species !== "普氏野馬")
+    return scale(
+      clamp((y - 0.32) * 3),
+      warm ? 1.03 : 0.93,
+      warm ? 0.94 : 0.98,
+      warm ? 0.83 : 1.04,
+    );
   switch (species) {
     case "普氏野馬":
       return scale(

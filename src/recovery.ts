@@ -1,3 +1,4 @@
+import { isEquid } from "./equids.ts";
 import { ease } from "./motion.ts";
 import { catalog, type World } from "./world.ts";
 import { aimHead } from "./feeding.ts";
@@ -62,7 +63,7 @@ export function recoverPose(
     rotate("spine_3", -0.16 * weak + 0.105 * lift, 0.25 * scan);
     rotate("head", -0.19 * weak + 0.13 * lift, 0.57 * scan + 0.12 * flick);
     rotate("tail_1", 0.08 * weak, 0.085 * flick);
-  } else if (a.species === "普氏野馬") {
+  } else if (isEquid(a.species)) {
     rotate("spine_6", -0.18 * weak + 0.12 * lift, 0.14 * scan);
     rotate("head", -0.13 * weak + 0.084 * lift, 0.22 * scan);
     for (const [side, sign] of [

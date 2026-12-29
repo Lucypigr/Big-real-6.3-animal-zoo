@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -23,8 +23,19 @@ with tempfile.TemporaryDirectory() as folder:
         print(result.strip())
     check([])
     with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
-    check(['takhi'])
+    herd=['takhi','plains','grevy','mountain']
+    check(herd)
     shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
+    profile=project/'tools/equid/zebras.json'
+    zebras=json.loads(profile.read_text())
+    zebras["grevy"]["ear"]=1.55
+    profile.write_text(json.dumps(zebras))
+    check(["grevy"])
+    zebras["grevy"]["ear"]=-1
+    profile.write_text(json.dumps(zebras))
+    bad=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
+    assert bad.returncode and "Invalid grevy ear" in bad.stderr
+    shutil.copyfile(root/'tools/equid/zebras.json',profile)
     school=project/'src/salmonids.json'
     fish=json.loads(school.read_text())
     face=fish["北極紅點鮭"]["cranium"]
@@ -121,7 +132,7 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     spec["packages"]["node_modules/meshoptimizer"]["version"]="1.7.0"
     lock.write_text(json.dumps(spec))
-    check(['takhi']+[p['asset'] for p in profiles.values()])
+    check(herd+[p['asset'] for p in profiles.values()])
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi','takhi','rainbow','char','grayling','kite','sea-eagle','haast'])
+    check(['river','sail','koi']+herd+['rainbow','char','grayling','kite','sea-eagle','haast'])

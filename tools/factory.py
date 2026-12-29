@@ -23,7 +23,13 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
-    yield "普氏野馬","takhi","equid",{}
+    herd=json.loads(Path("src/equids.json").read_text())
+    zebras=json.loads(Path("tools/equid/zebras.json").read_text())
+    if herd["version"]!=1 or {v["asset"] for v in herd["species"].values()}!=set(zebras)|{"takhi"}:
+        raise ValueError("Unmatched equid master")
+    for name,model in herd["species"].items():
+        key=model["asset"]
+        yield name,key,"equid",zebras.get(key,{})
     for title,family in [("salmonids","school"),("raptors","aviary")]:
         for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
             yield name,p["asset"],family,p
@@ -50,6 +56,11 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="equid" and key!="takhi":
+            sources["zebra.py"]=digest("tools/zebra.py")
+            for field,lo,hi in [("bands",4,16),("ear",1,1.65),("round",1,1.8),("dewlap",0,.13),("tuck",0,.09),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","quarter","neck","cheek","crest","stock"))]:
+                if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:
+                    raise ValueError(f"Invalid {key} {field}")
         if family=="school":
             face=p.get("cranium")
             limits={"eye":(.26,.30),"height":(.014,.024),"radius":(.009,.016),
@@ -132,6 +143,7 @@ def build():
         run("node","tools/equid.mjs")
         run(*blender,"tools/equid.py")
         run(sys.executable,"tools/dun.py")
+        run(sys.executable,"tools/zebra.py",*[k for _,k,f in pending if f=="equid" and k!="takhi"])
     if "aviary" in families:
         run("node","tools/flight.mjs")
         run(*blender,"tools/flight.py")

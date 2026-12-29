@@ -1,3 +1,4 @@
+import { isEquid } from "./equids.ts";
 import {
   Mesh,
   Vector3 as V,
@@ -63,7 +64,7 @@ export function eyelids(
   mesh.renderingGroupId = group;
   mesh.isPickable = false;
   const sail = species === "異齒龍";
-  const horse = species === "普氏野馬";
+  const horse = isEquid(species);
   const tint = horse
     ? [0.22, 0.101, 0.047]
     : bird

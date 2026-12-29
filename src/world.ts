@@ -1,3 +1,4 @@
+import { isEquid, equidModels, pasture } from "./equids.ts";
 import { rainCost, rainTick, seekCover } from "./rain.ts";
 import {
   startVisit,
@@ -84,14 +85,7 @@ export const catalog = {
     length: 0.79,
     speed: 0.235,
   },
-  普氏野馬: {
-    asset: "takhi",
-    stride: 1.296,
-    cost: 650,
-    domain: "陸地",
-    length: 2.4,
-    speed: 0.29,
-  },
+  ...equidModels,
   異齒龍: {
     asset: "sail",
     stride: 0.58,
@@ -1654,9 +1648,15 @@ export function demo(
   breeding = false,
 ) {
   const w = fresh();
+  // The base enclosure leaves 26 pasture cells. Reserve adult space for a foal.
+  const south =
+    11 +
+    (isEquid(species)
+      ? Math.max(0, Math.ceil((3 * pasture[species].area - 26) / 7))
+      : 0);
   for (let i = 3; i <= 11; i++)
-    for (let j = 4; j <= 11; j++)
-      if (i === 3 || i === 11 || j === 4 || j === 11)
+    for (let j = 4; j <= south; j++)
+      if (i === 3 || i === 11 || j === 4 || j === south)
         edit(w, i + j * N, i === 4 && j === 4 ? "工作門" : "圍欄");
   for (let j = 1; j <= 3; j++) edit(w, 7 + j * N, j === 3 ? "觀景臺" : "步道");
   for (let i = 4; i <= 10; i++)
@@ -1682,7 +1682,10 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (species === "普氏野馬") edit(w, 8 + 5 * N, "食臺");
+  if (isEquid(species)) {
+    edit(w, 8 + 5 * N, "食臺");
+    if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");
+  }
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
   edit(
     w,

@@ -3,6 +3,9 @@ import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+const herd = Object.values(
+  JSON.parse(fs.readFileSync("src/equids.json", "utf8")).species,
+).map((e) => e.asset);
 const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
 const extra = Object.values(stock);
 const birds = Object.values(
@@ -27,7 +30,7 @@ function inspect(file, dir) {
   );
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
-  const horse = file.startsWith("takhi");
+  const horse = herd.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   const fish = !!p || file.startsWith("koi");
   assert.equal(bones.length, horse ? 56 : bird ? 55 : fish ? 20 : 18);
   if (horse) {
@@ -85,6 +88,27 @@ function inspect(file, dir) {
   const primitive = g.meshes[0].primitives[0];
   for (const attr of ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"])
     assert.ok(Number.isInteger(primitive.attributes[attr]));
+  // Unclamped Blender float colours can wrap modulo 65536 on normalized
+  // export, turning warm shoulder highlights into saturated cyan or blue.
+  if (horse) {
+    const color = g.accessors[primitive.attributes.COLOR_0];
+    assert.equal(color.componentType, 5123, file);
+    const view = g.bufferViews[color.bufferView];
+    const base =
+      28 +
+      raw.readUInt32LE(12) +
+      (view.byteOffset ?? 0) +
+      (color.byteOffset ?? 0);
+    const stride = view.byteStride ?? (color.type === "VEC4" ? 8 : 6);
+    for (let i = 0; i < color.count; i++) {
+      const address = base + i * stride;
+      if (
+        raw.readUInt16LE(address) < 4096 &&
+        raw.readUInt16LE(address + 4) > 61440
+      )
+        throw Error(file + " wrapped coat pigment at " + i);
+    }
+  }
   const pos = g.accessors[primitive.attributes.POSITION];
   if (horse)
     assert.ok(
@@ -158,7 +182,7 @@ export function inspectBatch(dir) {
   for (const name of [
     "river",
     "sail",
-    "takhi",
+    ...herd,
     "koi",
     ...extra.map((e) => e.asset),
     ...birds.map((e) => e.asset),

@@ -1,0 +1,5 @@
+{
+ "plains":{"rib":1.03,"quarter":1.04,"neck":0.94,"cheek":0.97,"tuck":0.015,"ear":1.09,"round":1.12,"crest":0.89,"dewlap":0,"bands":6.4,"cadence":0.009,"stock":1.03},
+ "grevy":{"rib":0.94,"quarter":0.95,"neck":1.13,"cheek":0.91,"tuck":0.067,"ear":1.54,"round":1.64,"crest":1.22,"dewlap":0,"bands":12.4,"cadence":-0.012,"stock":0.9},
+ "mountain":{"rib":0.97,"quarter":1.08,"neck":0.91,"cheek":0.95,"tuck":0.039,"ear":1.26,"round":1.21,"crest":0.98,"dewlap":0.104,"bands":8.8,"cadence":0.019,"stock":1.08}
+}
