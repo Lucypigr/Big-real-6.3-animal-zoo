@@ -1,3 +1,4 @@
+import { eligible, shelfLife, familySlot } from "./sharing.ts";
 import { validObservation } from "./observation.ts";
 import { validFamilies } from "./family.ts";
 import { validJournal } from "./journal.ts";
@@ -153,6 +154,16 @@ export function decode(raw: string): {
   }
   const byId = new Map(w.animals.map((a) => [a.id, a]));
   for (const a of w.animals) {
+    for (const e of a.journal ?? []) {
+      if (e.kind !== "分食給" && e.kind !== "取用留食") continue;
+      const other = byId.get(e.value);
+      requireValue(
+        !!other &&
+          (e.kind === "分食給"
+            ? eligible(a, other, e.at)
+            : eligible(other, a, e.at)),
+      );
+    }
     if (a.contact !== undefined) {
       const b = byId.get(a.contact?.peer);
       requireValue(
@@ -196,7 +207,27 @@ export function decode(raw: string): {
     );
   const queued = new Set<number>();
   let recordedSales = 0;
+  const heldFor = new Set<number>();
   w.land.forEach((c, p) => {
+    if (c.share !== undefined) {
+      const s = c.share,
+        parent = byId.get(s?.parent),
+        child = byId.get(s?.child);
+      requireValue(
+        c.type === "食臺" &&
+          c.stock > 0 &&
+          c.stock <= familySlot &&
+          !!parent &&
+          !!child &&
+          int(s.at) &&
+          s.at <= w.time &&
+          w.time - s.at < shelfLife &&
+          eligible(parent, child, s.at) &&
+          eligible(parent, child, w.time) &&
+          !heldFor.has(s.child),
+      );
+      heldFor.add(s.child);
+    }
     requireValue(
       Object.hasOwn(price, c.type) &&
         (p === gate || c.type !== "入口") &&

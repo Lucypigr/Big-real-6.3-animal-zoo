@@ -18,19 +18,32 @@ for (const species of ["普氏野馬", "灣鱷", "黑鳶", "白腹海鵰", "哈�
       birth: child?.rearedSince ?? null,
       dam: 0,
       sire: 0,
+      shares: 0,
       minimumHealth: 100,
       juvenileHealth: null,
     };
     while (child && growth(child, w.time).stage === "幼年") {
       tick(w);
       assert.equal(new Set(w.animals.map((a) => a.p)).size, w.animals.length);
+      row.minimumHealth = Math.min(
+        row.minimumHealth,
+        ...w.animals.map((a) => a.health),
+      );
+      if (
+        child.journal?.some((e) => e.at === w.time && e.kind === "取用留食")
+      ) {
+        row.shares++;
+        assert.equal(child.hunger, 0);
+        assert.equal(child.action, "進食");
+        assert.equal(w.land[child.p].type, "食臺");
+      }
       if (child.memory?.at === w.time) {
         const other = w.animals.find((a) => a.id === child.memory.peer);
         if (familyContact(child, other, w.time))
           row[other.id === 1 ? "dam" : "sire"]++;
       }
     }
-    row.minimumHealth = +Math.min(...w.animals.map((a) => a.health)).toFixed(1);
+    row.minimumHealth = +row.minimumHealth.toFixed(1);
     row.juvenileHealth = child ? +child.health.toFixed(1) : null;
     rows.push(row);
   }

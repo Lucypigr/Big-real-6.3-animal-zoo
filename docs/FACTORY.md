@@ -233,3 +233,6 @@ node tools/nursery-audit.mjs 比較五種三種子至幼年結束的接觸與健
 1. 在專案根目錄執行 MANTLE_REPORT=$PWD/docs/mantle-0181.json python3 tools/factory.py --family aviary。後續批次請換報告檔名。以 node tools/batch-index.mjs 核對名冊與實際輸出，再建置與供應 dist。
 2. URL=http://127.0.0.1:3000 WING_PAIR=1 OUT=/tmp/wing-review node tools/portraits.mjs。在同一個瀏覽器依名冊擷取所有飛行物種，或用 ONLY=kite,haast 縮小範圍。不與 SHADOW、PATTERNS 或 SOAR 混用。
 3. 核對預覽 GLB 與 public 相同、近距離 PBR 貼圖與收翅權重。透過遊戲 tick 找出滑翔動作第 96 幀附近的世界狀態，找不到或模型未展開時停止。依 wings.json 記錄逐種目視兩種姿勢。這組比較只涵蓋兩個時點，動態仍依 tools/wings.mjs 及近景序列驗收。
+
+### 0.1.82 猛禽育幼取食
+三種猛禽共用現有啄食骨架、魚餌及食臺。留魚位於 traySlot(19)，存量包含留魚，獨立魚模型只在首次留食時初始化，取食後隱藏。後續物種若不同食性或育幼方式，先核實適用性。node tools/nursery-audit.mjs 逐步記錄健康最低值、親子接觸及幼鳥取食成功次數。建置、在 3000 供應 dist 後執行 OUT=/tmp/share82 node tools/share.mjs 驗證家譜入口、倒數、取用、重載及啄食。

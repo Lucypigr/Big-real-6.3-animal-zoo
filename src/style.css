@@ -286,7 +286,7 @@ section hr {
 #needs {
   font-variant-numeric: tabular-nums;
 }
-section .deck {
+section .deck:not([hidden]) {
   display: block;
   text-align: left;
   white-space: pre-line;

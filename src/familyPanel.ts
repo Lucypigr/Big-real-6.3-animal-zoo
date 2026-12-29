@@ -1,3 +1,6 @@
+import { catalog } from "./world.ts";
+import { describe } from "./journal.ts";
+import { shelfLife } from "./sharing.ts";
 import { pigmentLabel } from "./pigment.ts";
 import {
   begin,
@@ -118,13 +121,26 @@ export function familyPanel(
         })
       : undefined;
   if (last) last.className = "deck";
+  const shared = () =>
+    a.journal
+      ?.slice()
+      .reverse()
+      .find((e) => e.kind === "分食給" || e.kind === "取用留食");
+  const meal =
+    last && catalog[a.species].domain === "飛行"
+      ? action("近期分食", () => {
+          const record = shared();
+          if (record) follow(record.value);
+        })
+      : undefined;
+  if (meal) meal.className = "deck";
   const help = document.createElement("p");
   help.className = "key";
   help.textContent =
     (tendsYoung(a)
       ? gestation || a.species === "灣鱷"
         ? "幼年由母親照看。"
-        : "雙親可輪流照看幼鳥。"
+        : "雙親可在食臺為幼鳥留魚，缺糧時同伴可取用。"
       : "") +
     (gestation ? "互動滿 1 秒後進入妊娠期，" : "互動滿 1 秒後產卵，孵育期間") +
     "需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
@@ -167,6 +183,31 @@ export function familyPanel(
           visit.peer +
           " · 即時同框";
         if (last.textContent !== text) last.textContent = text;
+      }
+    }
+    if (meal) {
+      const pending = w.land.find(
+        (c) => c.share?.child === subject.id || c.share?.parent === subject.id,
+      )?.share;
+      if (pending)
+        p.textContent +=
+          "\n親鳥 " +
+          pending.parent +
+          " 為幼鳥 " +
+          pending.child +
+          " 留魚 · 剩 " +
+          Math.ceil((shelfLife - w.time + pending.at) / 10) +
+          " 秒";
+      const e = shared();
+      meal.hidden = !e;
+      if (e) {
+        const text =
+          "近期分食 · " +
+          Math.floor((w.time - e.at) / 10) +
+          " 秒前\n" +
+          describe(e) +
+          " · 即時同框";
+        if (meal.textContent !== text) meal.textContent = text;
       }
     }
     if (subject.contact) {

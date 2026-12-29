@@ -4080,3 +4080,121 @@ test("親鳥先低頭，幼鳥延遲抬頭，後方不反折，暫停不繼續�
   assert.deepEqual(follow(1, adult, true), held);
   assert.equal(follow(10, undefined, true), undefined);
 });
+
+import {
+  familySlot,
+  shelfLife,
+  takePortion,
+  expireShares,
+} from "../src/sharing.ts";
+
+function pendingShare() {
+  const w = eagleFamily();
+  while (w.time < 4400 && !w.land.some((c) => c.share)) tick(w);
+  const p = w.land.findIndex((c) => c.share);
+  assert.ok(p >= 0);
+  return { w, p };
+}
+test("親鳥留魚不扣料，實際取食才交接，留食中及取食後重載不重複派發", () => {
+  const w = eagleFamily(),
+    child = w.animals[2];
+  let before: typeof w | undefined;
+  for (; w.time < 4500;) {
+    const p = w.land.findIndex((c) => c.share);
+    const prev = p >= 0 ? w.land[p].stock : 0,
+      share = w.land[p]?.share;
+    if (share && child.p === p && child.hunger >= 44 && !child.t)
+      before = roundTrip(w);
+    tick(w);
+    if (!child.journal?.some((e) => e.at === w.time && e.kind === "取用留食"))
+      continue;
+    assert.ok(before && share);
+    tick(before);
+    assert.deepEqual(before, w);
+    assert.equal(child.p, p);
+    assert.equal(w.land[p].stock, prev - 1);
+    assert.equal(w.land[p].share, undefined);
+    assert.equal(child.hunger, 0);
+    assert.equal(child.mealPortion, familySlot);
+    const adult = w.animals.find((a) => a.id === share.parent)!;
+    assert.equal(adult.journal?.at(-1)?.kind, "分食給");
+    const after = roundTrip(w);
+    for (let i = 0; i < 34; i++) {
+      tick(w);
+      tick(after);
+    }
+    assert.deepEqual(after, w);
+    assert.equal(child.journal.filter((e) => e.kind === "取用留食").length, 1);
+    return;
+  }
+  assert.fail("未取食");
+});
+test("留魚到期、其他鳥先吃、缺糧、補滿食臺均不產生假分食", () => {
+  const { w, p } = pendingShare(),
+    c = w.land[p],
+    s = c.share!,
+    index = new Map(w.animals.map((a) => [a.id, a]));
+  const a = index.get(s.parent)!,
+    b = index.get(s.child)!;
+  assert.equal(a.timer, 4);
+  assert.equal(a.mealPortion, c.stock);
+  assert.deepEqual(roundTrip(w), w);
+  const other = w.animals.find((x) => x !== a && x !== b)!;
+  const tray = { ...c, stock: 2 };
+  assert.equal(takePortion(tray, other, index, w.time), 0);
+  assert.equal(tray.share, s);
+  assert.equal(takePortion(tray, other, index, w.time), familySlot);
+  assert.equal(tray.stock, 0);
+  assert.equal(tray.share, undefined);
+  assert.throws(() => takePortion(tray, b, index, w.time));
+  assert.ok(!b.journal?.some((e) => e.kind === "取用留食"));
+  const copy = structuredClone(w);
+  copy.land[p].stock = 10;
+  assert.equal(edit(copy, p, "補料"), "");
+  assert.equal(copy.land[p].stock, 20);
+  assert.equal(copy.land[p].share, undefined);
+  const stock = c.stock;
+  w.time = s.at + shelfLife;
+  expireShares(w, index);
+  assert.equal(c.share, undefined);
+  assert.equal(c.stock, stock);
+});
+test("存檔拒絕假親鳥、同一隻幼鳥重複留食和不合理的分食紀錄", () => {
+  const { w, p } = pendingShare(),
+    s = w.land[p].share!;
+  for (const bad of [
+    null,
+    { ...s, parent: s.child },
+    { ...s, at: w.time + 1 },
+    { ...s, child: 9999 },
+  ]) {
+    const v = structuredClone(w);
+    v.land[p].share = bad as typeof s;
+    assert.throws(() => roundTrip(v), /存檔格式/);
+  }
+  const other = w.land.find((c, i) => i !== p && c.type === "食臺")!;
+  other.share = s;
+  assert.throws(() => roundTrip(w));
+  delete other.share;
+  w.animals[0].journal = [{ at: w.time, kind: "取用留食", value: 2 }];
+  assert.throws(() => roundTrip(w));
+});
+
+import { provisionTrip } from "../src/forage.ts";
+test("幼鳥在等距空食臺間優先選留魚的位置，不繞往被佔用或到達前過期的那一份", () => {
+  const w = eagleFamily(),
+    a = w.animals[2];
+  const p = 6 * N + 5;
+  Object.assign(a, { p, hunger: 50, thirst: 0, t: 0, path: [] });
+  w.land[p].type = "草地";
+  for (const n of [p - 1, p + 1])
+    Object.assign(w.land[n], { type: "食臺", stock: 3 });
+  const first = provisionTrip(w, a, new Map())!.path[0];
+  const other = 2 * p - first;
+  assert.ok(Math.abs(first - p) === 1);
+  w.land[other].share = { child: a.id, parent: 1, at: w.time };
+  assert.deepEqual(provisionTrip(w, a, new Map())!.path, [other]);
+  assert.deepEqual(provisionTrip(w, a, new Map([[other, 1]]))!.path, [first]);
+  w.time += shelfLife - 1;
+  assert.deepEqual(provisionTrip(w, a, new Map())!.path, [first]);
+});

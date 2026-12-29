@@ -1671,7 +1671,8 @@ export async function view(
       reserved.add(w.keeper.p);
       if (w.keeper.t > 0) reserved.add(w.keeper.path[0]);
     }
-    for (const [p, serve] of portions) serve(w.land[p].stock);
+    for (const [p, serve] of portions)
+      serve(w.land[p].stock, !!w.land[p].share);
     for (const [p, panel] of doors) {
       const k = w.keeper;
       const t = k?.path.length ? Math.min(1, k.t + fraction * keeperSpeed) : 0;

@@ -1,3 +1,9 @@
+import {
+  leaveShare,
+  expireShares,
+  takePortion,
+  type Share,
+} from "./sharing.ts";
 import { channel, channelPlan } from "./channel.ts";
 import { observe, subject, type Observation } from "./observation.ts";
 import { teaLoad, teaRoute } from "./tea.ts";
@@ -123,6 +129,7 @@ type Cell = {
   type: Tile;
   h: number;
   stock: number;
+  share?: Share;
   queue: number[];
   service: number;
   sightings?: number;
@@ -305,6 +312,7 @@ export function edit(
     if (w.keeper) removeOrder(w.keeper, p);
     if (w.keeper?.job === p) recall(w.keeper);
     c.stock += 10;
+    if (c.stock === 20) delete c.share;
   } else if (tool === "治療") {
     const a = w.animals.find((a) => a.p === p);
     if (!a || a.health >= 100) return "請選健康受損的動物";
@@ -334,6 +342,7 @@ export function edit(
       delete c.sightings;
       delete c.lastView;
       delete c.cups;
+      delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
     }
@@ -624,6 +633,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
     if (++k.work >= 10) {
       pay(w, 35);
       w.land[k.job].stock += 10;
+      if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
       recall(k);
     }
@@ -745,6 +755,7 @@ export function tick(w: World) {
     groups.set(b.species, (groups.get(b.species) ?? 0) + 1);
     index.set(b.id, b);
   }
+  expireShares(w, index);
   const visits = attendance(w, index);
   let seeking: Map<number, Animal> | undefined;
   for (const dam of w.animals)
@@ -779,6 +790,7 @@ export function tick(w: World) {
         if (a.timer === 1) delete a.restEnergy;
       }
       a.timer--;
+      if (a.timer === 4) leaveShare(w, a);
       if (!fish || a.action !== "進食" || a.timer > 0) continue;
     }
     delete a.mealSource;
@@ -897,10 +909,13 @@ export function tick(w: World) {
     const c = w.land[a.p];
     const meal = food(a.p);
     if (a.hunger >= 45 && meal !== undefined) {
-      w.land[meal].stock--;
+      const portion = takePortion(w.land[meal], a, index, w.time);
+      if (bird && a.parents)
+        for (const tray of w.land)
+          if (tray.share?.child === a.id) delete tray.share;
       queues?.clear();
       if (fish) a.mealSource = meal;
-      else a.mealPortion = w.land[meal].stock;
+      else a.mealPortion = portion;
       logEvent(a, w.time, "進食", a.hunger);
       a.hunger = 0;
       a.action = "進食";

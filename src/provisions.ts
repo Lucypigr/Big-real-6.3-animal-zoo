@@ -1,3 +1,4 @@
+import { familySlot } from "./sharing.ts";
 import {
   Mesh,
   VertexData,
@@ -190,7 +191,18 @@ export function provisions(
   dynamic: boolean,
   hay = false,
 ) {
-  return build(scene, parent, material, pellets, dynamic, false, hay).serve;
+  const tray = build(scene, parent, material, pellets, dynamic, false, hay);
+  let held: Mesh | undefined;
+  return (stock: number, shared = false) => {
+    tray.serve(stock - Number(shared));
+    if (shared && !held) {
+      held = mouthful(scene, parent, material, dynamic);
+      held.name = "family portion";
+      const slot = traySlot(familySlot);
+      held.position.set(slot.x, 0.105, slot.z);
+    }
+    held?.setEnabled(shared);
+  };
 }
 export function mouthful(
   scene: Scene,

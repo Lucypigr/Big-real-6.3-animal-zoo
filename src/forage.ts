@@ -1,3 +1,4 @@
+import { shelfLife } from "./sharing.ts";
 import { route, accessRules, catalog, type World } from "./world.ts";
 import { nursery, youth } from "./growth.ts";
 type Animal = World["animals"][number];
@@ -33,7 +34,27 @@ export function provisionTrip(
       match,
       (t, p) => allowed(t, p) && !occupied.has(p),
     );
-    const path = clear && clear.length <= direct.length + 1 ? clear : direct;
+    let path = clear && clear.length <= direct.length + 1 ? clear : direct;
+    // A fledgling prefers the family tray only when equally close, free,
+    // and still stocked on arrival. Never delay a more urgent water stop.
+    if (kind === "覓食" && a.parents && catalog[a.species].domain === "飛行") {
+      const reserved = w.land.findIndex((c) => c.share?.child === a.id);
+      if (reserved >= 0 && path.at(-1) !== reserved) {
+        const option = route(
+          w,
+          a.p,
+          true,
+          (p) => p === reserved,
+          (t, p) => allowed(t, p) && !occupied.has(p),
+        );
+        if (
+          option?.length &&
+          option.length === path.length &&
+          w.time + step * option.length < w.land[reserved].share!.at + shelfLife
+        )
+          path = option;
+      }
+    }
     const travel = step * path.length;
     if (need + travel * rate < due) continue;
     const slack = (90 - need) / rate - travel;
