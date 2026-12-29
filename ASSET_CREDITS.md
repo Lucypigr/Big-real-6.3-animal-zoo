@@ -123,3 +123,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ## 0.1.30 灣鱷與異齒龍
 專案原創 tools/river.py、tools/hide.py 產生 public/river 和 public/sail 三段 GLB。沿原骨架調整甲片、色斑、帆紋、中距法線與材質貼圖。異齒龍軟組織及顏色為藝術推定。未引入外部模型、貼圖、生成服務或額外授權。
+
+## 0.1.33 林地與建築
+沿用已收錄的 Aerial Grass Rock（public/grass.jpg）及原創木紋。src/understory.ts 依外層樹木位置生成 256×256 林下遮蔽圖，src/view.ts 使用第二組 UV 疊加。設施在同一張木紋貼圖上使用頂點染色，另保留金屬、招牌及半透明材質的獨立處理。無新增外部素材或費用。

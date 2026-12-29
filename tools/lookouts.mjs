@@ -29,6 +29,27 @@ try {
   const shot = async (name) =>
     page.screenshot({ path: out + "/" + name + ".jpg" });
   await page.waitForFunction(() => lab.v.scene.isReady());
+  const built = await page.evaluate(() => {
+    const meshes = lab.v.scene.meshes;
+    const decks = meshes.filter(
+      (m) =>
+        m.metadata?.deck !== undefined && m.material?.name === "cedar joinery",
+    );
+    return decks.map((m) => {
+      const colors = m.getVerticesData("color");
+      return {
+        id: m.metadata.deck,
+        distinct: new Set(colors.filter((_, i) => i % 4 === 0)).size,
+        grain: m.material.diffuseTexture.name,
+        complete: colors.length === 4 * m.getTotalVertices(),
+      };
+    });
+  });
+  assert.equal(new Set(built.map((d) => d.id)).size, 8);
+  assert.equal(built.length, 8);
+  assert.ok(
+    built.every((d) => d.distinct >= 3 && d.grain === "cedar" && d.complete),
+  );
   await shot("all");
   for (const [id, label] of [
     [51, "錦鯉"],

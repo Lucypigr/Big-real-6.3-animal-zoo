@@ -71,3 +71,8 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 
 ## 0.1.32 靜態封包
 先 npm run build，再 python3 tools/package.py。讀取 package.json 版本，在 docs 產生完整 field-版本.zip。若 dist 已由本機 3000 埠提供，追加 --preview 逐檔比對回應。封裝前檢查所有分級 GLB 與 public 一致。固定檔案時間和順序，靜態素材放在經常變動的程式之前，同版建置可在相同環境重製比對。失敗時不替換既有 ZIP。
+
+## 0.1.33 渲染回歸
+- URL=http://localhost:4173 OUT=/tmp/park node tools/estate-cost.mjs 以暫停八景園、全園與兩個固定個體檢查完整渲染。每幀 draw calls 採 Babylon 前後計數差。groups 為可見 mesh 索引估計，含實例與 LOD 來源，不能直接相加作為實際提交數。
+- URL=http://localhost:4173 OUT=/tmp/paired node tools/pass-pair.mjs 在同一 Chromium 交錯跑 0.1.32 和本次 dist。兩份靜態包除 era.js 外須相同。每個鏡位分別暖機，按 ABBA BAAB 跑，每組 5 幀，剔除第一幀。每次完整繪製後讀回 1 像素，同步等待該幀渲染完成。此為單幀渲染診斷，不能推算真機 FPS。
+- URL=http://localhost:4173 OUT=/tmp/decks node tools/lookouts.mjs 驗證八座觀景臺各自保留一批木構、多色頂點、木紋和編號點選。使用軟體渲染時另可跑 tools/scenery.mjs 核對固定鏡位快取。

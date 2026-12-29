@@ -1621,3 +1621,40 @@ test("治療失敗不寫入，保留最近十二筆，拒絕歷史倒序與偽�
   a.journal.push(a.journal.at(-1));
   assert.throws(() => roundTrip(w));
 });
+
+import { NullEngine, Scene, Mesh, Plane, VertexData } from "@babylonjs/core";
+import { blocks } from "../src/visibility.ts";
+test("植栽批次依鏡頭切換，橫跨邊界者保留，陰影模式還原鏡頭外葉叢", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const mesh = new Mesh("marsh", scene);
+    const geometry = new VertexData();
+    geometry.positions = [
+      -3, 0, 0, -2, 0, 0, -2, 1, 0, -1, 0, 0, 1, 0, 0, 1, 1, 0, 2, 0, 0, 3, 0,
+      0, 3, 1, 0,
+    ];
+    geometry.indices = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    geometry.applyToMesh(mesh);
+    const trim = blocks(mesh, [3, 6, 9]);
+    const count = () => mesh.subMeshes[0].indexCount;
+    const right = [new Plane(1, 0, 0, 0)],
+      left = [new Plane(-1, 0, 0, 0)];
+    assert.ok(trim(right, false));
+    assert.equal(count(), 6);
+    assert.equal(trim(right, false), undefined);
+    assert.ok(trim(left, false));
+    assert.equal(count(), 6);
+    trim(left, false, (lo, hi) => hi.x > 0);
+    assert.equal(count(), 3);
+    trim(null, false);
+    assert.equal(count(), 9);
+    trim([new Plane(1, 0, 0, -4)], false);
+    assert.equal(count(), 0);
+    trim(null, true);
+    assert.equal(count(), 9);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

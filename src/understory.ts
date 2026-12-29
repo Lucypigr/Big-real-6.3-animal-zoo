@@ -122,3 +122,34 @@ export function understory(scene: Scene) {
   }
   return { texture, update };
 }
+
+// Static perimeter trees live outside the editable grid. Bake their canopy
+// footprints only once and use the forest floor's unscaled second UV set.
+export function forestShade(
+  scene: Scene,
+  trees: readonly {
+    position: { x: number; z: number };
+    scaling: { y: number };
+  }[],
+) {
+  const size = 256;
+  const texture = new DynamicTexture("forest occlusion", size, scene, true);
+  texture.coordinatesIndex = 1;
+  texture.wrapU = texture.wrapV = Texture.CLAMP_ADDRESSMODE;
+  const c = texture.getContext() as CanvasRenderingContext2D;
+  c.setTransform(size / 100, 0, 0, size / 100, size / 2, size / 2);
+  c.fillStyle = "#fff";
+  c.fillRect(-50, -50, 100, 100);
+  for (const tree of trees) {
+    const { x, z } = tree.position;
+    const radius = 3.5 * tree.scaling.y;
+    const g = c.createRadialGradient(x, z, 0, x, z, radius);
+    g.addColorStop(0, "rgba(9,19,27,.78)");
+    g.addColorStop(0.53, "rgba(18,36,48,.49)");
+    g.addColorStop(1, "rgba(18,36,48,0)");
+    c.fillStyle = g;
+    c.fillRect(x - radius, z - radius, radius * 2, radius * 2);
+  }
+  texture.update();
+  return texture;
+}

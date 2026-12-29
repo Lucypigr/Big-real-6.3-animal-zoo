@@ -15,7 +15,7 @@ import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, inlet, projectBank } from "./bank.ts";
-import { shadeUV, understory } from "./understory.ts";
+import { forestShade, shadeUV, understory } from "./understory.ts";
 import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { bitePose, aimHead, surfaceBite } from "./feeding.ts";
@@ -173,6 +173,38 @@ export async function view(
   }
   const sign = finishes(scene, mat);
   const lookout = lookouts(scene, mat);
+  // Retain separate meshes for picking, fading and hiding individual sites.
+  // Uniform wood grain and specular response let tints live in vertex colors.
+  const cedar = new StandardMaterial("cedar joinery", scene);
+  cedar.diffuseTexture = mat("694630").diffuseTexture;
+  cedar.specularColor = mat("694630").specularColor;
+  const paint = new StandardMaterial("painted joinery", scene);
+  paint.specularColor = cedar.specularColor;
+  const finishesByCode = new Map<StandardMaterial, StandardMaterial>();
+  for (const tint of ["694630", "875b3d", "966944", "68482d"])
+    finishesByCode.set(mat(tint), cedar);
+  for (const tint of [
+    "75513a",
+    "d9ad61",
+    "366252",
+    "a25434",
+    "314e47",
+    "b6ad8a",
+    "a48762",
+  ])
+    finishesByCode.set(mat(tint), paint);
+  // StandardMaterial clamps lighting before vertex tint. Normalize each
+  // channel to the palette peak to keep sunlit cedar and brass readable.
+  for (const finish of [cedar, paint]) {
+    const peak = (finish.diffuseColor = C.Black());
+    for (const [original, batch] of finishesByCode)
+      if (batch === finish) {
+        const tint = original.diffuseColor;
+        peak.r = Math.max(peak.r, tint.r);
+        peak.g = Math.max(peak.g, tint.g);
+        peak.b = Math.max(peak.b, tint.b);
+      }
+  }
   const groundShade = understory(scene);
   const turf = mat("a8bb77");
   const setGroundDetail = groundCover(scene, turf, mat("857463"));
@@ -411,7 +443,10 @@ export async function view(
     t.rotation.y = a;
   }
   const field = new Mesh("forest floor", scene);
-  Object.assign(new VertexData(), forestFloor()).applyToMesh(field);
+  const floor = forestFloor();
+  Object.assign(new VertexData(), floor, {
+    uvs2: floor.uvs.map((v) => 2 * v - 0.5),
+  }).applyToMesh(field);
   // Draw the nearby opaque land before the overlapping distant layers.
   const order = new Map([
     ["forest floor", 1],
@@ -427,6 +462,8 @@ export async function view(
   const floorTexture = new Texture("./grass.jpg", scene);
   floorTexture.uScale = floorTexture.vScale = 12;
   earth.diffuseTexture = floorTexture;
+  earth.ambientTexture = forestShade(scene, [oak, ...oak.instances]);
+  earth.diffuseColor = new C(0.323, 0.406, 0.309);
   field.material = earth;
   field.isPickable = false;
   const bladeMaterial = mat("738641");
@@ -913,7 +950,11 @@ export async function view(
     const groups = new Map<string, Mesh[]>();
     for (const m of details.getChildMeshes() as Mesh[])
       if (m.name === "part") {
-        const key = m.material!.name + "-" + (m.parent?.metadata ?? "");
+        const material = m.material as StandardMaterial;
+        const key =
+          (finishesByCode.get(material) ?? material).name +
+          "-" +
+          (m.parent?.metadata ?? "");
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key)!.push(m);
       }
@@ -923,7 +964,27 @@ export async function view(
     for (const ms of groups.values()) {
       const tile = ms[0].parent?.metadata;
       const facility = facilities.get(tile);
+      const finish = finishesByCode.get(ms[0].material as StandardMaterial);
+      const spans = finish
+        ? ms.map((part) => ({
+            count: part.getTotalVertices(),
+            tone: (part.material as StandardMaterial).diffuseColor,
+          }))
+        : undefined;
       const m = Mesh.MergeMeshes(ms, true, true)!;
+      if (finish && spans) {
+        const colors = new Float32Array(m.getTotalVertices() * 4);
+        let i = 0;
+        for (const { count, tone } of spans)
+          for (let j = 0; j < count; j++) {
+            colors[i++] = tone.r / finish.diffuseColor.r;
+            colors[i++] = tone.g / finish.diffuseColor.g;
+            colors[i++] = tone.b / finish.diffuseColor.b;
+            colors[i++] = 1;
+          }
+        m.setVerticesData("color", colors);
+        m.material = finish;
+      }
       m.parent = details;
       m.isPickable = false;
       m.receiveShadows = true;
@@ -1286,6 +1347,16 @@ export async function view(
     scene.fogColor = dusk ? new C(0.98, 0.61, 0.42) : new C(0.78, 0.86, 0.84);
     scene.clearColor = Color4.FromColor3(scene.fogColor);
   }
+  // Run with the camera’s current frustum, before software scenery can be reused.
+  // Shadow casters outside the viewport still matter in high quality modes.
+  let trimPlants: (() => void) | undefined;
+  scene.onBeforeCameraRenderObservable.add(
+    (camera) => {
+      if (camera === cam) trimPlants?.();
+    },
+    -1,
+    true,
+  );
   function draw(rate: number, fraction: number) {
     const w = world(),
       seen = new Set<number>();
@@ -2002,36 +2073,39 @@ export async function view(
         }
         return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
       };
-      if (
-        cutRush?.(
-          null,
-          false,
-          tracked
-            ? (lo, hi) =>
-                occluded(lo, hi) ||
-                (eye.x > lo.x - 0.27 &&
-                  eye.x < hi.x + 0.27 &&
-                  eye.y > lo.y - 0.27 &&
-                  eye.y < hi.y + 0.27 &&
-                  eye.z > lo.z - 0.27 &&
-                  eye.z < hi.z + 0.27)
-            : undefined,
+      trimPlants = () => {
+        const planes = scene.shadowsEnabled ? null : scene.frustumPlanes;
+        if (
+          cutRush?.(
+            planes,
+            false,
+            tracked
+              ? (lo, hi) =>
+                  occluded(lo, hi) ||
+                  (eye.x > lo.x - 0.27 &&
+                    eye.x < hi.x + 0.27 &&
+                    eye.y > lo.y - 0.27 &&
+                    eye.y < hi.y + 0.27 &&
+                    eye.z > lo.z - 0.27 &&
+                    eye.z < hi.z + 0.27)
+              : undefined,
+          )
         )
-      )
-        cache?.invalidate();
-      const range = [10, 14, 17, 7][setting];
-      if (
-        cutMeadow?.(null, false, (lo, hi) => {
-          const dx = Math.max(0, lo.x - eye.x, eye.x - hi.x);
-          const dy = Math.max(0, lo.y - eye.y, eye.y - hi.y);
-          const dz = Math.max(0, lo.z - eye.z, eye.z - hi.z);
-          return dx * dx + dy * dy + dz * dz > range * range;
-        })
-      )
-        cache?.invalidate();
-      if (cutReeds?.(null, false, tracked ? occluded : undefined, eye))
-        cache?.invalidate();
-    }
+          cache?.invalidate();
+        const range = [10, 14, 17, 7][setting];
+        if (
+          cutMeadow?.(planes, false, (lo, hi) => {
+            const dx = Math.max(0, lo.x - eye.x, eye.x - hi.x);
+            const dy = Math.max(0, lo.y - eye.y, eye.y - hi.y);
+            const dz = Math.max(0, lo.z - eye.z, eye.z - hi.z);
+            return dx * dx + dy * dy + dz * dz > range * range;
+          })
+        )
+          cache?.invalidate();
+        if (cutReeds?.(planes, false, tracked ? occluded : undefined, eye))
+          cache?.invalidate();
+      };
+    } else trimPlants = undefined;
     if (w.keeper) {
       const worker = actors.get(-1)!.root;
       worker.setEnabled(
