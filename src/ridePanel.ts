@@ -114,7 +114,7 @@ export function ridePanel(
     for (const b of controls) b.disabled = active;
     service.disabled = active || !line.wear;
     p.textContent =
-      (weatherHold(w)?"風暴停駛":line.mode) +
+      (line.driver ? "手動發車 · " : "") + (weatherHold(w)?"風暴停駛":line.mode) +
       " · A " +
       coord(line.track[0]) +
       " 等候 " +

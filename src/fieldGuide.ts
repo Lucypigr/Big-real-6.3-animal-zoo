@@ -7,6 +7,18 @@ const wiki = "https://en.wikipedia.org/wiki/";
 // Sources are optional external reading. The game never fetches images or
 // requires a connection for the original short descriptions.
 const plates: Record<string, [string, string, string?]> = {
+  velociraptor: [
+    "迅猛龍的顱骨低而狹長，吻端微微上翹。尺骨上曾發現附著羽毛的痕跡。",
+    wiki + "Velociraptor",
+  ],
+  deinonychus: [
+    "恐爪龍後足第二趾有大型彎爪。行走時主要由另外兩趾承重，長尾協助維持平衡。",
+    wiki + "Deinonychus",
+  ],
+  zhenyuanlong: [
+    "振元龍前肢較短，化石卻保留大型翼羽及長尾羽。牠的飛行能力仍不確定，園內採陸行復原。",
+    wiki + "Zhenyuanlong",
+  ],
   zuniceratops: [
     "祖尼角龍出土於美國新墨西哥州。牠有一對突出的眉角，沒有大型鼻角。",
     wiki + "Zuniceratops",

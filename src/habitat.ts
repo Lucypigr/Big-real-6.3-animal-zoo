@@ -1,3 +1,4 @@
+import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
@@ -22,6 +23,7 @@ const profiles = {
   ...cliffMap((p) => p.bank),
   ...shoalsMap((p) => p.bank),
   ...scrubMap((p) => p.bank),
+  ...talonMap((p) => p.bank),
   ...pelagicMap((p) => p.bank),
   ...grazers((n) => pasture[n].bank),
   ...den((n) => burrows[n].bank),
@@ -236,6 +238,7 @@ const soil = {
   ...cliffMap((p) => p.soil),
   ...shoalsMap((p) => p.soil),
   ...scrubMap((p) => p.soil),
+  ...talonMap((p) => p.soil),
   ...pelagicMap((p) => p.soil),
   ...grazers((n) => pasture[n].soil),
   ...den((n) => burrows[n].soil),

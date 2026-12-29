@@ -1,3 +1,4 @@
+import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
 import { shoalsMap } from "./terrapins.ts";
@@ -42,6 +43,7 @@ export const targets: Record<Species, Plan> = {
   ...cliffMap((p) => p.space),
   ...shoalsMap((p) => p.space),
   ...scrubMap((p) => p.space),
+  ...talonMap((p) => p.space),
   ...pelagicMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
@@ -290,7 +292,7 @@ function safe(w: World, plan: Proposal) {
   if (kind === "食臺" && !deliveryPath(copy, gate, tile)) return false;
   for (const [i, t] of w.land.entries()) {
     if (
-      (t.type === "食臺" || t.type === "茶屋") &&
+      (t.type === "食臺" || t.type === "茶屋" || t.type === "禮品店") &&
       deliveryPath(w, gate, i) &&
       !deliveryPath(copy, gate, i)
     )

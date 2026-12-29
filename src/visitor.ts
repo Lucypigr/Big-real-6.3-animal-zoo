@@ -14,8 +14,14 @@ export function visitors(scene: Scene, dynamic: boolean) {
   const fabric = new StandardMaterial("field clothes", scene);
   fabric.specularColor = new Color3(0.065, 0.062, 0.058);
   const sources = new Map<string, Mesh>();
-  function source(style: number, kind: string, near: boolean) {
-    const key = style + ":" + kind + (near ? "-near" : "-far");
+  function source(
+    style: number,
+    kind: string,
+    near: boolean,
+    distant: boolean,
+  ) {
+    const key =
+      style + ":" + kind + (near ? "-near" : distant ? "-vista" : "-far");
     const existing = sources.get(key);
     if (existing) return existing;
     const clothes = [
@@ -82,7 +88,127 @@ export function visitors(scene: Scene, dynamic: boolean) {
         }
       }
     }
-    if (kind === "body") {
+    if (distant && kind !== "slicker") {
+      // Same limb pivots, stride, bend and wrist reach as the close meshes.
+      // Keep separate colour boundaries and the extrema of each silhouette.
+      if (kind === "body") {
+        loft(
+          pants,
+          [
+            [0.75, 0.1, 0.07],
+            [0.82, 0.18, 0.135],
+            [0.95, 0.16, 0.11],
+          ],
+          5,
+        );
+        loft(
+          clothes,
+          [
+            [0.9, 0.187, 0.14],
+            [1.06, 0.16, 0.124],
+            [1.34, 0.218, 0.132],
+            [1.422, 0.072, 0.065],
+          ],
+          6,
+        );
+        loft(
+          skin,
+          [
+            [1.39, 0.065, 0.07],
+            [1.51, 0.082, 0.095, 0.028],
+            [1.64, 0.1, 0.112],
+          ],
+          5,
+        );
+        loft(
+          hair,
+          [
+            [1.586, 0.1, 0.096, -0.017],
+            [1.699, 0.102, 0.114],
+            [1.75, 0.005, 0.005],
+          ],
+          5,
+        );
+        if (style === 0 || style === 2)
+          loft(
+            trim,
+            [
+              [1.62, 0.1, 0.12],
+              [1.64, 0.165, 0.2, 0.018],
+              [1.66, 0.11, 0.13],
+              [1.758, 0.062, 0.074],
+            ],
+            6,
+          );
+        if (style !== 1)
+          loft(
+            "665141",
+            [
+              [0.99, 0.115, 0.073, -0.142],
+              [1.25, 0.168, 0.099, -0.155],
+              [1.38, 0.08, 0.05, -0.12],
+            ],
+            5,
+          );
+        if (style >= 4)
+          loft(
+            trim,
+            [
+              [1.16, 0.189, 0.139],
+              [1.21, 0.195, 0.14],
+            ],
+            6,
+          );
+      } else if (kind === "arm") {
+        loft(
+          style === 6 ? "68c1bf" : skin,
+          [
+            [-0.748, 0.035, 0.046, 0.093],
+            [-0.45, 0.05, 0.055, 0.02],
+            [-0.2, 0.058, 0.056],
+          ],
+          5,
+        );
+        loft(
+          clothes,
+          [
+            [-0.236, 0.08, 0.08],
+            [0, 0.084, 0.095],
+            [0.062, 0.012, 0.015],
+          ],
+          5,
+        );
+      } else if (kind === "thigh") {
+        loft(
+          pants,
+          [
+            [-0.455, 0.071, 0.082],
+            [-0.11, 0.098, 0.111],
+            [0.049, 0.079, 0.073],
+          ],
+          5,
+        );
+      } else {
+        loft(
+          pants,
+          [
+            [-0.367, 0.068, 0.07],
+            [-0.23, 0.058, 0.071, -0.012],
+            [0.049, 0.07, 0.08],
+          ],
+          5,
+        );
+        loft(
+          boot,
+          [
+            [-0.448, 0.077, 0.147, 0.053],
+            [-0.386, 0.074, 0.142, 0.05],
+            [-0.322, 0.056, 0.057],
+          ],
+          5,
+        );
+      }
+    } else if (kind === "body") {
       loft(pants, [
         [0.75, 0.1, 0.07],
         [0.81, 0.18, 0.135],
@@ -351,7 +477,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
         "b69145",
         "d9a12c",
         "148c84",
-      "e57435",
+        "e57435",
       ][style];
       loft(coat, [
         [1.196, 0.337, 0.295, -0.049],
@@ -454,12 +580,18 @@ export function visitors(scene: Scene, dynamic: boolean) {
     sources.set(key, mesh);
     return mesh;
   }
-  return function create(root: TransformNode, id: number, near: boolean) {
+  return function create(
+    root: TransformNode,
+    id: number,
+    near: boolean,
+    distant = false,
+  ) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
       const item = source(
         id === -7 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
         kind,
         near,
+        distant,
       ).createInstance("visitor-" + kind);
       item.parent = parent;
       item.position.set(x, y, 0);

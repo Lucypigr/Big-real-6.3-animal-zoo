@@ -1,3 +1,4 @@
+import {issue} from "./gift.ts";
 import { closedForRepair } from "./personnel.ts";
 import {
   N,
@@ -25,7 +26,7 @@ export function sites(w: World) {
   return w.land.flatMap(({ type }, p) => {
     if (
       type !== "食臺" &&
-      type !== "茶屋" &&
+      type !== "茶屋" && type !== "禮品店" &&
       type !== "驛站" &&
       type !== "觀景臺"
     )
@@ -57,7 +58,7 @@ export function readSite(
   const stock = stocked ? `庫存 ${c.stock}` : "";
   const warning = !connected
     ? "道路未通"
-    : closedForRepair(w, p) ? "故障 · 請至員工管理" : !access
+    : c.gift && issue(w,p) ? issue(w,p) : closedForRepair(w, p) ? "故障 · 請至員工管理" : !access
       ? "補給路阻斷"
       : stocked && !c.stock
         ? "缺貨"
@@ -145,7 +146,7 @@ export function serviceMap(
   function refresh() {
     const k = w.keeper;
     const heading =
-      "● 觀景臺隊伍　▲ 茶屋隊伍　◆ 驛站隊伍　■ 食臺庫存\n紅色需留意 · 藍色已排程\n" +
+      "● 觀景臺隊伍　▲ 茶屋及禮品店隊伍　◆ 驛站隊伍　■ 食臺庫存\n紅色需留意 · 藍色已排程\n" +
       (k ? "橘點 補給員 · " + k.status : "尚未聘請補給員");
     if (head.textContent !== heading) head.textContent = heading;
     svg.style.display = k ? "" : "none";
@@ -163,7 +164,7 @@ export function serviceMap(
         ].join(" "),
       );
     }
-    let caption = "請先建茶屋、食臺、驛站或觀景臺";
+    let caption = "請先建茶屋、禮品店、食臺、驛站或觀景臺";
     let enabled = false;
     stops.forEach((s, i) => {
       const b = buttons[i],

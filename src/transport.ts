@@ -1,3 +1,5 @@
+import {prices} from "./gift.ts";
+import { authorized,demand,travelStep,travelTime,validDriver,type Driver } from "./drive.ts";
 import { cableBooked } from "./cable.ts";
 import { weatherHold } from "./hazards.ts";
 import { slowTransit } from "./climate.ts";
@@ -16,6 +18,7 @@ export const capacity = 4,
 export const ridePrices = [4, 8, 12],
   headways = [6, 12, 24];
 export type RideLine = {
+  driver?: Driver;
   track: number[];
   // One unit per tick, exactly travelTicks units per cell. No accumulated float drift.
   at: number;
@@ -126,6 +129,7 @@ export function running(l: RideLine) {
 }
 function unload(t: Transport) {
   const l = t.line!;
+  delete l.driver;
   t.released += l.onboard.length + l.queue[0].length + l.queue[1].length;
   l.queue = [[], []];
   l.onboard = [];
@@ -192,17 +196,17 @@ function along(l: RideLine, g: Guest, i: number) {
     if (g.path[k - 1] !== l.track[start + (i ? -k : k)]) return false;
   return true;
 }
-function wants(l: RideLine, g: Guest, i: number) {
+function wants(w: World, l: RideLine, g: Guest, i: number) {
   // Compare departure time and fare against walking the same path. Tea money
   // is reserved when the next stop is a shop.
   if (
     l.queue[i].length >= waitingLimit ||
-    g.budget < l.fare + (g.phase === 1 ? 12 : 0) ||
+    g.budget < l.fare + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0) ||
     !along(l, g, i)
   )
     return false;
-  const duration = end(l),
-    dist = i ? duration - l.at : l.at;
+  const duration = travelTime(l, end(l)),
+    dist = travelTime(l, i ? end(l) - l.at : l.at);
   const toward = (l.direction > 0 ? 1 : 0) === i;
   const eta =
     l.mode === "停靠"
@@ -244,7 +248,7 @@ export function shuttleTick(w: World) {
   const released = new Set<number>();
   const guests = new Map(w.guests.map((g) => [g.id, g]));
   if (l.mode === "行駛") {
-    const delayed = slowTransit(w);
+    const delayed = slowTransit(w) || !travelStep(l);
     if (!delayed) l.at += l.direction;
     for (const id of l.onboard) {
       const g = guests.get(id)!;
@@ -289,11 +293,12 @@ export function shuttleTick(w: World) {
       return true;
     });
   }
+  if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
     if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
     if (w.cable?.line && cableBooked(w.cable.line,g.id)) continue;
     const i = stop(l, g);
-    if (i === undefined || !wants(l, g, i)) continue;
+    if (i === undefined || !wants(w, l, g, i)) continue;
     if (
       !l.queue[i].length &&
       l.at === (i ? end(l) : 0) &&
@@ -306,7 +311,7 @@ export function shuttleTick(w: World) {
   }
   if (l.mode === "停靠") {
     if (l.wait > 0) l.wait--;
-    if (l.wait === 0) depart(w, l, t);
+    if (l.wait === 0 && demand(l) && authorized(l)) depart(w, l, t);
   }
   return held;
 }
@@ -432,5 +437,5 @@ export function validTransport(w: World) {
       if ((j === index ? g.p : g.path[j - index - 1]) !== p) return false;
     }
   }
-  return true;
+  return validDriver(l);
 }

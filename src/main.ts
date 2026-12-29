@@ -1,3 +1,8 @@
+import {giftPanel} from "./giftPanel.ts";
+import { dromaeosaurs } from "./dromaeosaurs.ts";
+import { surveyPanel } from "./surveyPanel.ts";
+import { drivePanel } from "./drivePanel.ts";
+import type { Vehicle } from "./drive.ts";
 import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
 import { ceratopsians } from "./ceratopsians.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
@@ -290,7 +295,7 @@ function pick(p: number) {
       c.type +
         " · 高度 " +
         c.h +
-        (c.type === "驛站" || c.type === "茶屋" || c.type === "食臺"
+        (c.type === "禮品店" || c.type === "驛站" || c.type === "茶屋" || c.type === "食臺"
           ? " · 庫存 " + c.stock
           : "") +
         " · 排隊 " +
@@ -431,7 +436,11 @@ function direct(dt: number) {
   $("#shade").style.opacity = String(shot.fade);
   return shot;
 }
+let driveVehicle: Vehicle = "接駁";
+let leaveDrive: (() => void) | undefined;
 function render() {
+  leaveDrive?.();
+  leaveDrive = undefined;
   if (tool === "車站") tool = null;
   stationPick = undefined;
   brush.leave();
@@ -469,7 +478,7 @@ function render() {
   section.append(p);
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
-    建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "驛站", "拆除"],
+    建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "禮品店", "驛站", "拆除"],
     照護: [
       ...(Object.keys(catalog).reverse() as Tool[]),
       "食臺",
@@ -784,7 +793,19 @@ function render() {
         render();
       },
     );
+  } else if (tab === "隨車觀景") {
+    const active = drivePanel(w, driveVehicle, v, access.reduced(), p, action, () => {
+      tab = driveVehicle;
+      render();
+    }, note, () => edits.clear());
+    leaveDrive = active.leave;
+    refreshCare = active.update;
   } else if (tab === "纜車") {
+    if (w.cable?.line) action("纜車駕駛", () => {
+      driveVehicle = "纜車";
+      tab = "隨車觀景";
+      render();
+    });
     refreshCare = cablePanel(
       w,
       p,
@@ -815,6 +836,11 @@ function render() {
       note,
     );
   } else if (tab === "接駁") {
+    if (w.transport?.line) action("接駁駕駛", () => {
+      driveVehicle = "接駁";
+      tab = "隨車觀景";
+      render();
+    });
     refreshCare = ridePanel(
       w,
       p,
@@ -1062,7 +1088,22 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "園區熱圖") {
+    refreshCare = surveyPanel(w,p,action,(next,id)=>{
+      if(id!==undefined){
+        focusIndex=w.animals.findIndex(a=>a.id===id);
+        if(focusIndex>=0)v.focus(id);
+      }
+      tab=next;
+      render();
+    },(tile)=>{
+      focusIndex=-1;
+      v.visitSite(tile);
+      tab="";
+      render();
+    },()=>edits.clear());
   } else if (tab === "營運") {
+    action("園區熱圖",()=>{tab="園區熱圖";render()});
     action("混養管理", () => {
       tab = "混養";
       render();
@@ -1149,6 +1190,10 @@ function render() {
       tab = "離園回饋";
       render();
     });
+    action("禮品店營運", () => {
+      tab = "禮品店營運";
+      render();
+    });
     action("茶屋調度", () => {
       tab = "茶屋調度";
       render();
@@ -1226,7 +1271,7 @@ function render() {
         tab = "";
         tool = "派工";
         section.hidden = true;
-        note("點食臺或茶屋，送達扣 $35");
+        note("點食臺、驛站、茶屋或禮品店，送達扣 $35");
       });
       action("跟拍補給員", () => {
         tab = "";
@@ -1346,6 +1391,27 @@ function render() {
       audio.build();
       v.rebuild();
     });
+  } else if (tab === "禮品店營運") {
+    refreshCare = giftPanel(
+      w, p, action, () => { tab = "營運"; render(); },
+      (i) => {
+        const before = paused ? JSON.stringify(w) : undefined;
+        const err = edit(w, i, "禮品店");
+        if (err) return err;
+        if (before) edits.record(w, before, w);
+        else edits.clear();
+        audio.build();
+        v.rebuild();
+        return "";
+      },
+      (i, front) => {
+        v.visitSite(i, front);
+        focusIndex = -1;
+        tab = "";
+        render();
+        note("森谷禮舖 · " + (front ? "門面" : "櫃檯"));
+      },
+    );
   } else if (tab === "茶屋調度") {
     p.id = "teaReport";
     const sites = w.land.flatMap((c, i) => (c.type === "茶屋" ? [i] : []));
@@ -1460,6 +1526,12 @@ function render() {
       },
       () => {
         tab = "";
+        render();
+      },
+      (next)=>{
+        tool=null;
+        if(next==="圖鑑")field={filter:"全錄"};
+        tab=next;
         render();
       },
     );
@@ -1884,6 +1956,7 @@ function render() {
       ],
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
+      ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
@@ -2060,7 +2133,7 @@ function updatePricing() {
     Math.min(55, base) +
     "～$" +
     Math.min(55, base + 10) +
-    "。每人共 $70，購票後餘額可買茶飲。新票價只影響下一批遊客。";
+    "。每人共 $70，購票後餘額可買茶飲和禮品。新票價只影響下一批遊客。";
 }
 function updateReport() {
   $("#report").textContent =
@@ -2073,10 +2146,12 @@ function updateReport() {
     w.tickets +
     "　茶飲 $" +
     w.sales +
+    (w.retail ? "　禮品 $" + w.retail.income : "") +
     "\n總支出 $" +
     w.spent +
     "　淨額 $" +
     (w.tickets +
+      (w.retail?.income ?? 0) +
       w.sales +
       (w.cable?.income ?? 0) +
       (w.transport?.income ?? 0) +
@@ -2159,9 +2234,17 @@ async function start() {
   });
   window.addEventListener("keydown", (e) => {
     if (screening && e.key === "Escape") finishTour();
+    else if (e.key === "Escape" && tab === "隨車觀景") {
+      tab = driveVehicle;
+      render();
+    }
   });
   bind("#home", () => {
     const scope = !!v.scope;
+    if (tab === "隨車觀景") {
+      leaveDrive = undefined;
+      tab = "";
+    }
     v.focus();
     focusIndex = -1;
     if (

@@ -1,3 +1,4 @@
+import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
@@ -62,6 +63,7 @@ export const nursery = {
   ...cliffMap((p) => p.nursery),
   ...shoalsMap((p) => p.nursery),
   ...scrubMap((p) => p.nursery),
+  ...talonMap((p) => p.nursery),
   ...pelagicMap((p) => p.nursery),
   黑鳶: {
     minutes: 8,

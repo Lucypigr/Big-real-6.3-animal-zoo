@@ -1,3 +1,4 @@
+import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isFox, burrows } from "./foxes.ts";
@@ -106,7 +107,9 @@ export function eyelids(
               rim *
               (lid * (1 - amount * f) - (bird ? 0.19 : 0.09) * amount * f);
             const bulge = Math.max(0, 1 - x * x - y * y);
-            if(isCeratopsian(species)){
+            if(isDromaeosaur(species)){
+              point.set(.335+.01*x,.367+.009*y,side*(.893*dromaeosaurModels[species].orbit+.004+.006*bulge)).scaleInPlace(model.length);
+            } else if(isCeratopsian(species)){
               point.set(.345+.015*x,.276+.013*y,side*(.888*ceratopsianModels[species].orbit+.008+.008*bulge)).scaleInPlace(model.length);
             } else if(isTerrapin(species)){
               const radius=species==="巴西龜"?.066:species==="鑽紋龜"?.076:.056;

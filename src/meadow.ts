@@ -1,3 +1,4 @@
+import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
@@ -31,6 +32,7 @@ const palette = {
   ...cliffMap((p) => p.grass),
   ...shoalsMap((p) => p.grass),
   ...scrubMap((p) => p.grass),
+  ...talonMap((p) => p.grass),
   ...pelagicMap((p) => p.grass),
 } satisfies Record<Species, number[]>;
 

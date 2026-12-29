@@ -1,0 +1,210 @@
+import { N, x, z, publicWay, visibleAnimals, type World } from "./world.ts";
+import { network } from "./utilities.ts";
+import { assess } from "./welfare.ts";
+import { disturbance } from "./journal.ts";
+import { skyAt } from "./climate.ts";
+import { submerged, extreme } from "./hazards.ts";
+import { closedForRepair } from "./personnel.ts";
+
+export const layers = [
+  "福利",
+  "擁塞",
+  "視野",
+  "水質",
+  "水電",
+  "安全",
+  "干擾",
+  "氣候",
+  "補給",
+] as const;
+export type Layer = (typeof layers)[number];
+export type Reading = {
+  p: number;
+  level: number;
+  detail: string;
+  animal?: number;
+  destination: string;
+};
+export function survey(w: World, layer: Layer) {
+  const spots = new Map<number, Reading>();
+  function add(
+    p: number,
+    level: number,
+    detail: string,
+    destination: string,
+    animal?: number,
+  ) {
+    const before = spots.get(p);
+    if (!before || before.level < level)
+      spots.set(p, { p, level, detail, destination, animal });
+  }
+  switch (layer) {
+    case "福利":
+      for (const a of w.animals) {
+        const r = assess(w, a);
+        add(
+          a.p,
+          r.priority === 2 ? 3 : r.priority,
+          a.species + " " + a.id + " · " + (r.issues[0] ?? "需求穩定"),
+          "評估",
+          a.id,
+        );
+      }
+      break;
+    case "擁塞": {
+      const counts = new Map<number, number>();
+      const passengers = new Set([
+        ...(w.transport?.line?.onboard ?? []),
+        ...(w.cable?.line?.riders.flat() ?? []),
+      ]);
+      for (const g of w.guests)
+        if (!passengers.has(g.id)) {
+          const p = g.t >= 0.5 ? (g.path[0] ?? g.p) : g.p;
+          counts.set(p, (counts.get(p) ?? 0) + 1);
+        }
+      for (const [p, c] of w.land.entries())
+        if (publicWay(c.type)) {
+          const people = counts.get(p) ?? 0;
+          add(
+            p,
+            people >= 6 ? 3 : people >= 4 ? 2 : people >= 2 ? 1 : 0,
+            people + " 位行人 · 排隊 " + c.queue.length + " 人",
+            "團客",
+          );
+        }
+      break;
+    }
+    case "視野":
+      for (const [p, c] of w.land.entries())
+        if (c.type === "觀景臺") {
+          const seen = visibleAnimals(w, p);
+          add(
+            p,
+            seen.length ? 0 : 2,
+            seen.length
+              ? "可見 " + [...new Set(seen.map((a) => a.species))].join("、")
+              : "目前無動物可見，請查看距離及遮擋",
+            "客流",
+          );
+        }
+      break;
+    case "水質":
+      for (const [p, c] of w.land.entries())
+        if (c.type === "池塘") {
+          const loss = w.utilities?.waterLoss[p] ?? 0;
+          add(
+            p,
+            loss > 50 ? 3 : loss ? 1 : 0,
+            w.utilities
+              ? "過濾缺損 " +
+                  loss +
+                  " / 100" +
+                  (loss > 50 ? " · 有健康風險" : "")
+              : "未啟用水電模擬",
+            "水電",
+          );
+        }
+      break;
+    case "水電":
+      for (const s of network(w)?.sites ?? [])
+        for (const p of s.cells)
+          add(
+            p,
+            s.issue ? 3 : 0,
+            s.kind +
+              " · " +
+              (s.issue || "運作中") +
+              " · 水 " +
+              s.water +
+              " / 電 " +
+              s.power,
+            "水電",
+          );
+      break;
+    case "安全": {
+      const watch = w.watch;
+      for (const [p, c] of w.land.entries())
+        if (c.type === "工作門") {
+          const incident = watch?.incident;
+          add(
+            p,
+            incident?.door === p ? 3 : watch && watch.risk > 0 ? 1 : 0,
+            incident?.door === p
+              ? incident.stage
+              : watch
+                ? "全園風險 " + watch.risk.toFixed(1)
+                : "未啟用保全",
+            "安全中心",
+          );
+        }
+      for (const pair of w.mixing?.alerts ?? [])
+        for (const a of w.animals)
+          if (a.id === pair.hunter || a.id === pair.target)
+            add(a.p, 3, a.species + " " + a.id + " · 混養追逐", "混養");
+      break;
+    }
+    case "干擾":
+      for (const a of w.animals) {
+        const event = disturbance(a, w.time, 80);
+        add(
+          a.p,
+          event ? 2 : 0,
+          a.species +
+            " " +
+            a.id +
+            (event
+              ? " · " + ((w.time - event.at) / 10).toFixed(1) + " 秒前施工警戒"
+              : " · 近 8 秒無施工警戒"),
+          "評估",
+          a.id,
+        );
+      }
+      break;
+    case "氣候": {
+      const sky = w.climate && skyAt(w.climate, w.time);
+      const hazard = extreme(w);
+      for (const [p, c] of w.land.entries())
+        if (submerged(w, p) || publicWay(c.type) || c.type === "池塘")
+          add(
+            p,
+            submerged(w, p) ? 3 : hazard ? 2 : 0,
+            submerged(w, p)
+              ? "積水 · 通行減速"
+              : sky
+                ? (hazard ?? sky.weather) +
+                  " · 全園 " +
+                  sky.temp +
+                  "°C 相對濕度 " +
+                  sky.rh +
+                  "%"
+                : "未啟用氣候",
+            "氣象",
+          );
+      break;
+    }
+    case "補給":
+      for (const [p, c] of w.land.entries())
+        if (["茶屋", "驛站", "食臺", "禮品店"].includes(c.type)) {
+          const fault = closedForRepair(w, p);
+          add(
+            p,
+            fault || c.stock === 0
+              ? 3
+              : c.stock <= 2
+                ? 2
+                : c.stock <= 5
+                  ? 1
+                  : 0,
+            (fault ? "停業待修 · " : "") + "剩餘 " + c.stock + " 份",
+            fault ? "員工管理" : "補給排程",
+          );
+        }
+      break;
+  }
+  return [...spots.values()].sort((a, b) => b.level - a.level || a.p - b.p);
+}
+export const coord = (p: number) => x(p) + 1 + "・" + (z(p) + 1);
+export const cellAt = (u: number, v: number) =>
+  u >= 0 && v >= 0 && u < 1 && v < 1
+    ? Math.floor(u * N) + N * Math.floor(v * N)
+    : undefined;

@@ -44,6 +44,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     mat(color).diffuseTexture = timber;
   for (const [code, title, sub] of [
     ["b6bc9e", "霧 溪 谷", "M I S T   V A L L E Y"],
+    ["e7bf7b", "森 谷 禮 舖", "P A R K    •    G I F T S"],
     ["ada185", "溪 畔 茶 屋", "T E A    •    $ 1 2"],
   ]) {
     mat(code).diffuseTexture = fabric(title, 1024, 256, (c) => {
@@ -83,7 +84,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
       }
     });
   }
-  return (root: TransformNode, tea: boolean) => {
+  return (root: TransformNode, tea: boolean | "gift") => {
     const sign = MeshBuilder.CreatePlane(
       "nameboard",
       { width: 2.28, height: 0.57 },
@@ -91,7 +92,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     );
     sign.parent = root;
     sign.position.set(0, 2.55, -1.34);
-    sign.material = mat(tea ? "ada185" : "b6bc9e");
+    sign.material = mat(tea === "gift" ? "e7bf7b" : tea ? "ada185" : "b6bc9e");
     sign.isPickable = false;
   };
 }

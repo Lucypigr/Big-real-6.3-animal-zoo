@@ -13,7 +13,7 @@ import {
 
 export const shifts = ["全天", "早班", "晚班", "停班"] as const;
 export const districts = ["全園", "西區", "東區"] as const;
-export const priorities = ["緊急優先", "茶屋優先", "驛站優先"] as const;
+export const priorities = ["緊急優先", "茶屋優先", "驛站優先", "禮品店優先"] as const;
 export const limit = 12;
 export type Personnel = {
   version: 1;
@@ -45,7 +45,7 @@ export type Personnel = {
   outsourced: number;
 };
 const site = (w: World, p: number) =>
-  ["茶屋", "驛站"].includes(w.land[p]?.type);
+  ["茶屋", "驛站", "禮品店"].includes(w.land[p]?.type);
 export const label = (w: World, p: number) =>
   w.land[p].type + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
 export function closedForRepair(w: World, p: number) {
@@ -87,6 +87,11 @@ export function recruit(w: World) {
     repairs: 0,
     outsourced: 0,
   };
+  for(const p of w.retail?.sites ?? []) {
+    const g=w.land[p].gift!;
+    if (g.wear) w.personnel.wear[p]=g.wear;
+    g.wear=0;
+  }
   return "";
 }
 export function working(w: World) {
@@ -323,7 +328,7 @@ export function validPersonnel(w: World) {
       !nat(n) ||
       !n ||
       n > limit ||
-      n > (c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0))
+      n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0))
     )
       return false;
   }

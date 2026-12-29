@@ -1,3 +1,6 @@
+import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { giftDisplay } from "./giftView.ts";
+import { travelPhase } from "./drive.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { enrichmentView } from "./enrichmentView.ts";
 import { playAction } from "./enrichment.ts";
@@ -117,7 +120,7 @@ import {
 } from "./terrain.ts";
 import { marsh } from "./marsh.ts";
 import { gravel, wind } from "./pond.ts";
-import { level, ownMorphs, type Level } from "./detail.ts";
+import { level, pedestrianLevel, ownMorphs, type Level } from "./detail.ts";
 import { finishes, lookouts } from "./finishes.ts";
 import { visitors } from "./visitor.ts";
 import { bindTouch } from "./touch.ts";
@@ -757,6 +760,8 @@ export async function view(
   const interiors = new Map<Mesh, number>();
   let inspected: number | undefined;
   const facilities = new Map<number, Mesh[]>();
+  const visitor = visitors(scene, !!cache);
+  const tills = new Map<number, ReturnType<typeof giftDisplay>>();
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
@@ -773,6 +778,7 @@ export async function view(
     doors.clear();
     localTrees.clear();
     facilities.clear();
+    tills.clear();
     interiors.clear();
     inspected = undefined;
     cache?.invalidate();
@@ -819,7 +825,7 @@ export async function view(
         if (
           b > 0.12 &&
           Math.max(u, v, w) >= 0.6 &&
-          ["茶屋", "入口", "觀景臺", "圍欄", "工作門"].includes(type)
+          ["禮品店", "茶屋", "入口", "觀景臺", "圍欄", "工作門"].includes(type)
         )
           beams.push([base.x + a, b, base.z + d, u, v, w]);
         return piece(part, c, [a, b, d], [u, v, w]);
@@ -1067,7 +1073,7 @@ export async function view(
         serve(stock);
         portions.set(p, serve);
       }
-      if (type === "茶屋" || type === "入口" || type === "觀景臺") {
+      if (type === "禮品店" || type === "茶屋" || type === "入口" || type === "觀景臺") {
         facilities.set(p, []);
         part.metadata = p;
         const design = world().land[p].house;
@@ -1082,6 +1088,11 @@ export async function view(
             box("694630", i * 1.24, 1.46, j * 1.2, 0.16, 2.92, 0.16);
         if (type !== "觀景臺") {
           box("694630", 0, 2.55, -1.25, 2.38, 0.65, 0.14);
+          if (type === "禮品店") {
+            sign(part, "gift");
+            tills.set(p, giftDisplay(part, p, piece, visitor));
+            return;
+          }
           sign(part, type === "茶屋");
           if (type === "茶屋") {
             box("875b3d", 0, 0.5, 0.77, 2.82, 1, 1.26);
@@ -1272,9 +1283,10 @@ export async function view(
       const facility = facilities.get(tile);
       const kind = world().land[tile]?.type;
       let lower: number | undefined;
-      if (kind === "茶屋" || kind === "觀景臺") {
+      if (kind === "禮品店" || kind === "茶屋" || kind === "觀景臺") {
         const overhead = (part: Mesh) =>
-          Number(part.position.y > 2.42 || part.scaling.y > 2.8);
+          Number(part.position.y > 2.42 || part.scaling.y > 2.8 ||
+            (kind === "禮品店" && part.position.z < -1 && part.position.y > 2));
         ms.sort((a, b) => overhead(a) - overhead(b));
         if (overhead(ms[ms.length - 1]))
           lower = ms.reduce(
@@ -1450,7 +1462,6 @@ export async function view(
   foot.isVisible = false;
   foot.isPickable = false;
   if (cache) foot.renderingGroupId = 1;
-  const visitor = visitors(scene, !!cache);
   const drawShuttle = shuttleView(scene, !!cache, position);
   const drawCable = cableView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
@@ -1473,7 +1484,7 @@ export async function view(
       }
     }
     root.metadata = { lod, id };
-    const pose = instance ? null : visitor(root, id, lod === "");
+    const pose = instance ? null : visitor(root, id, lod === "", lod === "-far");
     const bodyShadow = animal ? M.CreateGround("contact", {
       width: 4.6, height: 1.65, updatable: bird && lod !== "",
     }, scene) : undefined;
@@ -1508,6 +1519,7 @@ export async function view(
       blob.visibility = 0.5;
     }
     let bite: ReturnType<typeof bitePose> | undefined;
+    const runnerLength = isDromaeosaur(binding?.species) ? catalog[binding.species].length : 0;
     const crownLength = isCeratopsian(binding?.species) ? catalog[binding.species].length : 0;
     const shellLength = isTerrapin(binding?.species) ? catalog[binding.species].length : 0;
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
@@ -1530,6 +1542,7 @@ export async function view(
         fox ? burrows[fox].lip : undefined,
         shellLength,
         crownLength,
+        runnerLength,
       );
     }
     blob.isPickable = false;
@@ -1597,6 +1610,26 @@ export async function view(
   const actors = new Map<number, ReturnType<typeof actor>>();
   let scope: ReturnType<typeof deckScope> | undefined;
   cam.onAfterCheckInputsObservable.add(() => scope?.update());
+  let windowEnd: 0 | -1 | 1 = 0;
+  function board(end: -1 | 1) {
+    windowEnd = end;
+    cam.lowerRadiusLimit = 0.08;
+    cam.panningSensibility = 0;
+  }
+  function carWindow(base: V, yaw: number, lift: boolean) {
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const beta = lift ? 1.03 : 1.39;
+    const forward = windowEnd * (lift ? 0.83 : 1.03);
+    const right = lift ? 0.27 : 0.35;
+    cam.alpha = -Math.PI / 2 - yaw + (windowEnd < 0 ? Math.PI : 0);
+    cam.beta = beta;
+    cam.radius = 0.25;
+    cam.target.set(
+      base.x + sin * forward + cos * right - Math.cos(cam.alpha) * 0.25 * Math.sin(beta),
+      base.y + (lift ? 1.31 : 1.54) - 0.25 * Math.cos(beta),
+      base.z + cos * forward - sin * right - Math.sin(cam.alpha) * 0.25 * Math.sin(beta),
+    );
+  }
   let follow = 0;
   let guidedYaw: number | undefined,
     side = 1;
@@ -1610,6 +1643,7 @@ export async function view(
   let close = false;
   let cheek: ReturnType<typeof contactOrbit> | undefined;
   function focus(id = 0, peer = 0, face = false, group = false) {
+    windowEnd = 0;
     lens.stop();
     guidedYaw = undefined;
     overviewAspect = 0;
@@ -1764,11 +1798,17 @@ export async function view(
     cam.alpha = -Math.PI / 2 - (house.turn * Math.PI) / 2 + 0.48;
     cam.beta = 1.27;
   }
-  function visitSite(tile: number) {
+  function visitSite(tile: number, front = false) {
     focus();
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
-    if (type === "茶屋" || type === "觀景臺") {
+    if (type === "禮品店") {
+      if (!front) inspected = tile;
+      cam.target.y += front ? 1.55 : 1.05;
+      cam.radius = engine!.getAspectRatio(cam) < .8 ? 11.5 : 5.6;
+      cam.beta = front ? 1.31 : .86;
+      cam.alpha = front ? -1.84 : -1.02;
+    } else if (type === "茶屋" || type === "觀景臺") {
       inspected = tile;
       cam.radius = engine!.getAspectRatio(cam) < 0.8 ? 9 : 6.6;
       cam.beta = 0.59;
@@ -1987,15 +2027,21 @@ export async function view(
     const line = w.transport?.line;
     const bus = drawShuttle(
       line,
-      line && slowTransit(w, w.time + 1) ? 0 : fraction,
+      line ? travelPhase(line, fraction, slowTransit(w, w.time + 1)) : fraction,
     );
-    const lift=drawCable(w.cable?.line,fraction);
+    const gondola = w.cable?.line;
+    const lift = drawCable(gondola, gondola ? travelPhase(gondola, fraction) : fraction);
     if (follow===-5||follow===-6){
-      if(lift)cam.target.copyFrom(lift.cars[follow===-5?0:1].position.add(new V(0,1.05,0)));
+      if (lift && gondola) {
+        const seat = lift.cars[follow === -5 ? 0 : 1].position;
+        if (windowEnd) carWindow(seat, cableYaw(gondola, position), true);
+        else cam.target.copyFrom(seat.add(new V(0,1.05,0)));
+      }
       else focus();
     }
     if (follow === -3) {
-      if (bus) cam.target.copyFrom(bus.position.add(new V(0, 1, 0)));
+      if (bus && windowEnd) carWindow(bus.position, bus.yaw, false);
+      else if (bus) cam.target.copyFrom(bus.position.add(new V(0, 1, 0)));
       else focus();
     }
     if (shot && !shot.id) {
@@ -2105,6 +2151,7 @@ export async function view(
       const horse = animal && isGrazer(a.species),
         fox = animal && isFox(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
+      const runner=animal && isDromaeosaur(a.species) ? catalog[a.species].length : 0;
       const crown=animal && isCeratopsian(a.species) ? catalog[a.species].length : 0;
       const shell=animal && isTerrapin(a.species) ? catalog[a.species].length : 0;
       const age =
@@ -2120,7 +2167,7 @@ export async function view(
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
       const reachTray =
-        (crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       let clearance: ReturnType<typeof trayClearance>;
@@ -2167,7 +2214,7 @@ export async function view(
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = crown || fox || horse || bird || synapsid(a.species);
+          const land = runner || crown || fox || horse || bird || synapsid(a.species);
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
@@ -2197,7 +2244,7 @@ export async function view(
               );
             const edge = at.add(
               facing.scale(
-                crown ? 1.79-.367*crown*size : fox
+                runner ? 1.79-.34*runner*size : crown ? 1.79-.367*crown*size : fox
                   ? 1.81 - 1.26 * size
                   : terrace
                     ? terrace.distance
@@ -2299,6 +2346,7 @@ export async function view(
           fox,
           shell,
           crown,
+          runner,
         );
         yaw += meal.bodyTurn ?? 0;
         current.x += meal.dx * meal.weight;
@@ -2398,7 +2446,13 @@ export async function view(
         (single && (close || shot?.id === a.id)) ||
         (animal && scope?.id === a.id)
           ? ""
-          : level(detailDistance, previous?.lod, animal);
+          : animal
+            ? level(detailDistance, previous?.lod, true)
+            : pedestrianLevel(
+                detailDistance,
+                previous?.lod,
+                cam.radius < 22 ? Infinity : engine!.getRenderHeight() / (2 * Math.tan(cam.fov / 2)),
+              );
       let lod = wanted;
       if (animal) {
         const asset = catalog[a.species].asset;
@@ -3129,7 +3183,7 @@ export async function view(
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
-                      : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
+                      : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
         if (age || fox || isCervid(a.species) || isPermian(a.species))
@@ -3203,7 +3257,7 @@ export async function view(
                       ? 0.97
                       : synapsid(a.species)
                         ? 0.79
-                        : crown ? .225*crown : shell ? .16*shell : 0.38) *
+                        : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.38) *
                   size +
                   drop,
                 0,
@@ -3527,6 +3581,7 @@ export async function view(
           : scope
             ? p !== scope.tile
             : !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
+      tills.get(p)?.(w,visible,fraction);
       for (const m of parts) {
         const inside = p === inspected;
         const low = interiors.get(m);
@@ -3715,6 +3770,8 @@ export async function view(
     scene,
     rebuild,
     focus,
+    board,
+    get following() { return follow; },
     light,
     cam,
     position,

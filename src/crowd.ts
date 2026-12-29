@@ -34,7 +34,7 @@ function aim(w: World, g: Guest) {
   if (k >= 0) {
     // Fold the second row back: advancing a place never crosses the line.
     u = (k < 3 ? k - 1 : 4 - k) * 0.65;
-    v = (cell.type === "茶屋" ? -0.32 : 0.45) - Math.floor(k / 3) * 0.68;
+    v = ((cell.type === "茶屋" || cell.type === "禮品店") ? -0.32 : 0.45) - Math.floor(k / 3) * 0.68;
   } else if (g.path.length > 1 && g.t > 0.55) {
     const next = g.path[1],
       f = (g.t - 0.55) / 0.45;
@@ -47,8 +47,8 @@ function aim(w: World, g: Guest) {
     u = k ? 0.7 - (k - 1) * 0.7 : 0.58;
     v = k ? -0.74 : 0.77;
   }
-  if (cell.type === "茶屋" && dx && !cell.house) v = -0.97;
-  if (w.land[q].type === "茶屋" && dx && !w.land[q].house) v = -0.25;
+  if ((cell.type === "茶屋" || cell.type === "禮品店") && dx && !cell.house) v = -0.97;
+  if ((w.land[q].type === "茶屋" || w.land[q].type === "禮品店") && dx && !w.land[q].house) v = -0.25;
   const house = cell.house ?? w.land[q].house;
   if (house) {
     const c = [1, 0, -1, 0][house.turn],
@@ -58,7 +58,7 @@ function aim(w: World, g: Guest) {
     const depth = k >= 0 ? v : sideways && cell.house ? -0.97 : -0.25;
     u = c * along + s * depth;
     v = c * depth - s * along;
-  } else if (cell.type === "茶屋") {
+  } else if ((cell.type === "茶屋" || cell.type === "禮品店")) {
     v = Math.min(v, -0.25); // Put the head of the line next to the open side of the counter.
     if (k >= 0) u *= -teaSide(w, p);
   }

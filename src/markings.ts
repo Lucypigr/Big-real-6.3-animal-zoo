@@ -1,3 +1,4 @@
+import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin, terrapinModels } from "./terrapins.ts";
 import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
@@ -69,6 +70,11 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isDromaeosaur(species)) {
+    const L=dromaeosaurModels[species].length;
+    const fleck=.88+.14*Math.sin((x*94+y*21+z*27)/L)*blend(.12,.25,y/L);
+    return [r*(fleck+.063),g*fleck,b*fleck];
+  }
   if (isCeratopsian(species)) {
     const L=ceratopsianModels[species].length;
     const stripe=.81+.179*Math.sin((x*94+y*15+z*17)/L)*blend(.15,.28,y/L);
@@ -260,7 +266,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   // Neutral atlas samples carry anatomy, not fleece or flank pigment.
   // Fin display during breeding is applied separately below.
   const neutral =
-    species in raptors || isPterosaur(species) || isTerrapin(species) || isCeratopsian(species)
+    species in raptors || isPterosaur(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species)
       ? neutralUV.plumage
       : isFox(species) || isGrazer(species)
         ? neutralUV.equid

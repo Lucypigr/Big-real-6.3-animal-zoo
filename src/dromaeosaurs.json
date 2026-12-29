@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "species": {
+    "迅猛龍": {
+      "asset": "velociraptor",
+      "latin": "Velociraptor mongoliensis",
+      "length": 2.035,
+      "speed": 0.372,
+      "stride": 0.583,
+      "cost": 855,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.035
+    },
+    "恐爪龍": {
+      "asset": "deinonychus",
+      "latin": "Deinonychus antirrhopus",
+      "length": 3.064,
+      "speed": 0.329,
+      "stride": 0.824,
+      "cost": 985,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.043
+    },
+    "振元龍": {
+      "asset": "zhenyuanlong",
+      "latin": "Zhenyuanlong suni",
+      "length": 1.786,
+      "speed": 0.352,
+      "stride": 0.463,
+      "cost": 792,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.038
+    }
+  }
+}

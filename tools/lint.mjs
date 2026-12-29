@@ -13,6 +13,7 @@ const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/dromaeosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/ceratopsians.json", "utf8")).species),
   ...Object.values(
     JSON.parse(fs.readFileSync("src/terrapins.json", "utf8")).species,
@@ -78,6 +79,14 @@ function inspect(file, dir) {
     const a=g.animations[0];
     assert.ok(Math.abs(g.accessors[a.samplers[0].input].max[0]-248/30)<.001,file);
     for(const name of ["nape","atlas","squamosal_L","squamosal_R","tail4","mandible",...["fore1","fore-1","hind1","hind-1"].map(n=>n+"Digits")]){
+      const id=g.skins[0].joints[bones.indexOf(name)];
+      assert.ok(id!==undefined && a.channels.some(c=>c.target.node===id),file+" missing "+name);
+    }
+  }
+  if (contract.family === "dromaeosaur") {
+    const a=g.animations[0];
+    assert.ok(Math.abs(g.accessors[a.samplers[0].input].max[0]-248/30)<.001,file);
+    for(const name of ["nape","atlas","axis","thorax","quills_L","quills_R","tail5","mandible",...["hind1","hind-1"].flatMap(n=>[n+"Digits",n+"Foot",n+"Metatarsus",n+"Sickle"])]){
       const id=g.skins[0].joints[bones.indexOf(name)];
       assert.ok(id!==undefined && a.channels.some(c=>c.target.node===id),file+" missing "+name);
     }
@@ -285,7 +294,7 @@ function inspect(file, dir) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -295,14 +304,14 @@ function inspect(file, dir) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? width / 2
             : width,
         );
       }
     }
   }
-  if (!fox && !horse && !fish && !bird)
+  if (!fox && !horse && !fish && !bird && contract.family !== "dromaeosaur")
     for (const limb of ["fore1", "fore-1", "hind1", "hind-1"])
       assert.ok(bones.includes(limb + "Foot"));
   const triangles = g.accessors[primitive.indices].count / 3;

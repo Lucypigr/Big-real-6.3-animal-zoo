@@ -200,7 +200,7 @@ export function terrain(land: World["land"]) {
     const g =
       type === "池塘"
         ? groups.bed
-        : ["步道","驛站", "茶屋", "入口", "觀景臺"].includes(type)
+        : ["步道","驛站", "禮品店", "茶屋", "入口", "觀景臺"].includes(type)
           ? groups.path
           : groups.turf;
     const a = center(x(p)),

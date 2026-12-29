@@ -117,12 +117,15 @@ export function contactRig(skeleton: Skeleton) {
       }
     };
   }
+  const biped = byName.has("hind1Metatarsus");
   const shell = byName.has("neck2");
-  const pad = shell ? Math.abs(skeleton.bones.find(b=>b.name==="fore1Foot")!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation().y) : .052;
-  const legs = ["fore-1", "hind-1", "fore1", "hind1"].map((name) => ({
+  const pad = biped ? Math.abs(skeleton.bones.find(b=>b.name==="hind1Foot")!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation().y) : shell ? Math.abs(skeleton.bones.find(b=>b.name==="fore1Foot")!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation().y) : .052;
+  // The shin and metatarsus form the last two segments in the biped.
+  // The femur drives the planted stride from the authored motion.
+  const legs = (biped ? ["hind-1","hind1"] : ["fore-1", "hind-1", "fore1", "hind1"]).map((name) => ({
     name,
-    hip: byName.get(name)!,
-    knee: byName.get(name + "L")!,
+    hip: byName.get(biped ? name+"L" : name)!,
+    knee: byName.get(name + (biped ? "Metatarsus" : "L"))!,
     ankle: byName.get(name + "Foot")!,
     start: name.startsWith("fore") === name.includes("-") ? 0.75 : 0.25,
   }));

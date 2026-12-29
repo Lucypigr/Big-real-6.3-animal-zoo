@@ -26,7 +26,7 @@ export function acoustic(w: World, p: number, cam: Ear) {
     prev = q;
     const t = w.land[q].type;
     if (t === "林木" || t === "圍欄") gain *= 0.78;
-    if (t === "茶屋" || t === "觀景臺") gain *= 0.5;
+    if (t === "茶屋" || t === "禮品店" || t === "觀景臺") gain *= 0.5;
   }
   return { pan: Math.max(-1, Math.min(1, pan)), gain };
 }
@@ -65,16 +65,16 @@ export function soundEvents() {
     }
     for (let i = 0; i < w.land.length; i++) {
       const cell = w.land[i];
-      if (cell.type !== "茶屋") {
+      if (cell.type !== "茶屋" && !cell.gift) {
         stock.delete(i);
         continue;
       }
-      if (continuous && w.sales > sales && (stock.get(i) ?? 0) > cell.stock)
+      if (continuous && w.sales + (w.retail?.income ?? 0) > sales && (stock.get(i) ?? 0) > cell.stock)
         emit("cup", i);
       stock.set(i, cell.stock);
     }
     previous = w;
     time = w.time;
-    sales = w.sales;
+    sales = w.sales + (w.retail?.income ?? 0);
   };
 }

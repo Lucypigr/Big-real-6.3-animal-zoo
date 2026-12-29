@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { begin, advancePage, progress } from "../src/tutorial.ts";
+import { begin, advancePage, practice, progress } from "../src/tutorial.ts";
 import { fresh, tick, hire, edit, type World } from "../src/world.ts";
 import { expand, foxDens } from "../src/blueprint.ts";
 import { begin as breed } from "../src/family.ts";
@@ -66,4 +66,18 @@ test("空地 → 繁育、檢疫、營收、保育與救援，清除前不通過
     true,
     true,
   ]);
+});
+test("實習捷徑依現金調整，導覽和讀檔不代替完成", () => {
+  const w = fresh();
+  begin(w);
+  w.training!.page = 1;
+  assert.equal(practice(w)[1], "狐園");
+  w.training!.page = 4;
+  assert.equal(practice(reload(w))[1], "圖鑑");
+  w.cash = 479;
+  assert.equal(practice(w)[1], "營運");
+  w.cash++;
+  assert.equal(practice(w)[1], "圖鑑");
+  assert.equal(progress(w)[4], false);
+  assert.equal(advancePage(w), false);
 });

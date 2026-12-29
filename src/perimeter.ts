@@ -81,7 +81,7 @@ function safe(w: World, p: Extension) {
   }
   return w.land.every(
     (t, i) =>
-      !["茶屋", "食臺"].includes(t.type) ||
+      !["茶屋", "禮品店", "食臺"].includes(t.type) ||
       !deliveryPath(w, gate, i) ||
       !!deliveryPath(copy, gate, i),
   );

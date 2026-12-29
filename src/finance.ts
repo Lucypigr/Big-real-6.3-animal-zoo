@@ -48,6 +48,7 @@ type Snapshot = Counters & {
   salvage: number;
   tickets: number;
   sales: number;
+  gifts?: number;
   spent: number;
 };
 export type Finance = {
@@ -69,6 +70,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
     sales: w.sales,
+    ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
   };
 }
@@ -165,11 +167,12 @@ export function statement(w: World, monthly = false, ago = 0) {
   if (!from) return;
   const to = history[i + 1] ?? snapshot(w, f.totals);
   const delta = (key: Exclude<keyof Snapshot, "cups" | "deliveries">) =>
-    to[key] - from[key];
+    (to[key] ?? 0) - (from[key] ?? 0);
   const spent = delta("spent");
   const income =
     delta("tickets") +
     delta("sales") +
+    delta("gifts") +
     delta("fares") +
     delta("salvage") +
     delta("cable");
@@ -181,6 +184,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     (f.totals.received - from.received) +
     (f.totals.sent - from.sent) -
     (w.tickets - from.tickets) -
+    ((w.retail?.income ?? 0) - (from.gifts ?? 0)) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
     (f.totals.draws - from.draws) +
@@ -330,6 +334,8 @@ export function validFinance(w: World) {
         ![s.cable, s.salvage, s.fares, s.tickets, s.sales, s.spent].every(
           nat,
         ) ||
+        (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
+        (s.gifts ?? 0) > (next.gifts ?? 0) ||
         !validTotals(s, w, s.sales, s.spent)
       )
         return false;
@@ -337,7 +343,7 @@ export function validFinance(w: World) {
         if (key === "cups" || key === "deliveries") {
           if (Object.entries(s[key]).some(([p, n]) => n > (next[key][+p] ?? 0)))
             return false;
-        } else if (s[key] > next[key]) return false;
+        } else if ((s[key] ?? 0) > (next[key] ?? 0)) return false;
       }
       next = s;
     }

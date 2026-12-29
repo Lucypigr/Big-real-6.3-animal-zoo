@@ -1,3 +1,5 @@
+import { isDromaeosaur } from "./dromaeosaurs.ts";
+import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
@@ -125,6 +127,7 @@ export const price = {
   食臺: 90,
   觀景臺: 150,
   茶屋: 280,
+  禮品店: 320,
   驛站: 240,
   入口: 0,
   林木: 55,
@@ -132,6 +135,7 @@ export const price = {
 export type Tile = keyof typeof price;
 export const guestSpeed = 0.065;
 export const serviceRules = {
+  禮品店: { limit: 3, ticks: 26, fee: 15, requiresStock: true },
   驛站: { limit: 4, ticks: 30, fee: 0, requiresStock: true },
   觀景臺: { limit: 6, ticks: 36, fee: 0, requiresStock: false },
   茶屋: { limit: 6, ticks: 36, fee: 12, requiresStock: true },
@@ -183,6 +187,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  gift?: Gift;
   house?: House;
   rested?: number;
   naturalPond?: true;
@@ -241,6 +246,7 @@ function initialWorld() {
 }
 export type World = ReturnType<typeof initialWorld> & {
   personnel?: Personnel;
+  retail?: Retail;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
@@ -276,7 +282,7 @@ export function near(p: number) {
   );
 }
 export const publicWay = (t: Tile) =>
-  ["入口", "步道", "茶屋", "觀景臺", "驛站"].includes(t);
+  ["入口", "步道", "禮品店", "茶屋", "觀景臺", "驛站"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
 // Each 5 x 5 region owns its outgoing arcs. A height or building change
 // can affect only the edited cell and the neighbouring regions touching it.
@@ -412,8 +418,8 @@ export function edit(
     const a = introduce(w, p, tool, juvenile);
     if (preference) a.sex = preference;
   } else if (tool === "補料") {
-    if (!["食臺", "茶屋", "驛站"].includes(c.type) || c.stock > 10)
-      return "請點庫存不超過 10 的食臺、茶屋或驛站";
+    if (!["食臺", "茶屋", "驛站", "禮品店"].includes(c.type) || c.stock > 10)
+      return "請點庫存不超過 10 的食臺、茶屋、禮品店或驛站";
     if (w.keeper) removeOrder(w.keeper, p);
     if (w.keeper?.job === p) recall(w.keeper);
     if (w.training && c.type === "食臺") w.training.feed = true;
@@ -474,7 +480,7 @@ export function edit(
       delete c.rested;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
-      c.stock = ["食臺", "茶屋", "驛站"].includes(c.type) ? 10 : 0;
+      c.stock = ["食臺", "茶屋", "驛站", "禮品店"].includes(c.type) ? 10 : 0;
     }
     invalidate(w, p);
     if (
@@ -543,6 +549,8 @@ export function edit(
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
+    if (tool === "禮品店") openShop(w,p);
+    if (old.gift && tool === "拆除") closeShop(w,p);
     if (w.personnel && tool === "拆除") removeStation(w, p);
     if (old.house && tool === "拆除") {
       salvage(w, bill(undefined, old.house).refund);
@@ -659,8 +667,8 @@ export function supply(w: World, p: number) {
   const k = w.keeper;
   if (!w.staff || !k) return "請先聘請補給員";
   const c = w.land[p];
-  if (!c || !["茶屋", "食臺", "驛站"].includes(c.type))
-    return "請選食臺、茶屋或驛站";
+  if (!c || !["茶屋", "食臺", "驛站", "禮品店"].includes(c.type))
+    return "請選食臺、茶屋、禮品店或驛站";
   if (c.stock > 10) return "庫存超過 10，暫不需補給";
   if (scheduled(w, p)) return "此處已排程";
   if (w.cash < 35) return "補貨需 $35";
@@ -672,7 +680,7 @@ export function supply(w: World, p: number) {
 // Group selectable stations by need, then use a stable map order.
 export function supplySites(w: World) {
   return w.land
-    .flatMap((c, p) => (["食臺", "茶屋", "驛站"].includes(c.type) ? [p] : []))
+    .flatMap((c, p) => (["食臺", "茶屋", "驛站", "禮品店"].includes(c.type) ? [p] : []))
     .sort((a, b) => w.land[a].stock - w.land[b].stock || a - b);
 }
 export function supplyAll(w: World) {
@@ -731,7 +739,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   }
   if (
     k.job !== null &&
-    (!["茶屋", "食臺", "驛站"].includes(w.land[k.job].type) ||
+    (!["茶屋", "食臺", "驛站", "禮品店"].includes(w.land[k.job].type) ||
       w.land[k.job].stock > 10)
   )
     recall(k);
@@ -750,7 +758,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       next !== undefined
         ? [next]
         : w.land.flatMap((c, p) =>
-            ["茶屋", "食臺", "驛站"].includes(c.type) &&
+            ["茶屋", "食臺", "驛站", "禮品店"].includes(c.type) &&
             (c.stock <= 2 ||
               // Forecast only while open. Keep one delivery fee in reserve for care.
               (c.type === "茶屋" &&
@@ -920,6 +928,7 @@ export function tick(w: World) {
   if (w.research?.current) studyTick(w);
   if (w.watch) watchTick(w);
   if (w.personnel) personnelTick(w);
+  if (w.retail) payroll(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1593,7 +1602,7 @@ export function tick(w: World) {
     // and access to the feeding lane take precedence.
     if (
       (fish ||
-        ((isPermian(a.species) || isCeratopsian(a.species)) &&
+        ((isPermian(a.species) || isCeratopsian(a.species) || isDromaeosaur(a.species)) &&
           a.hunger < 45 &&
           a.thirst < 40 &&
           !drink(a.p))) &&
@@ -1676,7 +1685,7 @@ export function tick(w: World) {
         // Replan courtship at each landing so a slow pair will not trade
         // places on opposite sides of the pond chasing stale positions.
         a.path = mate && (isCatshark(a.species) ||
-          (isCeratopsian(a.species) && label === "社交"))
+          ((isCeratopsian(a.species) || isDromaeosaur(a.species)) && label === "社交"))
           ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
         break;
@@ -1831,6 +1840,10 @@ export function tick(w: World) {
       continue;
     }
     const c = w.land[g.p];
+    if (c.gift && g.phase === 1) {
+      checkout(w,g);
+      continue;
+    }
     const rules = service(c.type);
     if (g.phase === 1 && (!supplied(w, g.p) || closedForRepair(w, g.p))) {
       // Complete no sale on interrupted service. Guests already walking to
@@ -1930,7 +1943,11 @@ export function tick(w: World) {
     }
     if (!path) {
       g.phase++;
-      path = target(g.p, g.phase);
+      if (g.phase === 1) path = target(g.p, 1);
+      if (!path && w.retail) {
+        path = shopRoute(w, g) ?? null;
+        if (path) g.phase = 1;
+      }
     }
     if (!path) {
       g.phase = 2;
@@ -1971,6 +1988,7 @@ export function clearSight(w: World, p: number, d: number) {
       ((w.land[d].h * 0.52 + 0.35) * k) / steps;
     if (
       tile.type === "林木" ||
+      tile.type === "禮品店" ||
       tile.type === "茶屋" ||
       tile.type === "驛站" ||
       tile.h * 0.52 > eye
@@ -2001,7 +2019,7 @@ export function demo(
           i + j * N,
           i === 4 && j === 4
             ? "工作門"
-            : isCeratopsian(species) && j === 4 && i === 6
+            : (isCeratopsian(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2037,7 +2055,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isFox(species) || isTerrapin(species) || isCeratopsian(species))
+  if (isPermian(species) || isFox(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
@@ -2049,7 +2067,7 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (isCeratopsian(species)) edit(w, 4 + 9 * N, "池塘");
+  if (isCeratopsian(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
   if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍")
     edit(w, 4 + 8 * N, "食臺");
   edit(

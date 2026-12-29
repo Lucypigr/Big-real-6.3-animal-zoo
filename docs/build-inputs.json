@@ -31,6 +31,14 @@
     },
     "source": "dcf979a6cfeabdb49a626aed07d2ac05578aedb2557af5bdba21ad73723625cb"
   },
+  "deinonychus": {
+    "outputs": {
+      "deinonychus-far.glb": "17ab5f887cd9e17c500db2a570b251e43fd352f50729b35a360a6386c90958f2",
+      "deinonychus-mid.glb": "0c25e2c30858b72b8fc59378dd1860b1554793b0482ff53b60169d0757e14c69",
+      "deinonychus.glb": "1fc800db6667d20d749015f6964ff05ae4f9f9e4ee6e8b66dec23ea0bfb52849"
+    },
+    "source": "032d873611884b8549ea906fc1c6c97a038fef215e3bf1703e4c590f3b101bdd"
+  },
   "diamondback": {
     "outputs": {
       "diamondback-far.glb": "1a28bbaea622d2de7da985586cb6affbbf2ceabcd277ca5614c4aa66e5b68a72",
@@ -287,6 +295,14 @@
     },
     "source": "20b82edb06a2d8bdd4f9fbea626c644869974e94325bc14c8b8dece54a0ebd5b"
   },
+  "velociraptor": {
+    "outputs": {
+      "velociraptor-far.glb": "b9279cc657bd3cae42d71c5e31909a550d2f64ed77bfac966fe06b5d77638f2b",
+      "velociraptor-mid.glb": "98cc8b403cfab2087c0918638e02c98ca4693a40cda7f10562feca6100026699",
+      "velociraptor.glb": "34e9846991865c8babca8455739fe7c16de7df01665e1655f3bab5a6f25175a9"
+    },
+    "source": "5c3cc2a18b173477b2f944665e5e8c82afff75a0f57296639e93d74c0052ccec"
+  },
   "walleye": {
     "outputs": {
       "walleye-far.glb": "ec26cb03149cf4ff00d68ebb1b50f5726f570a7c47eeab528909941184d3f7bd",
@@ -310,6 +326,14 @@
       "yellowperch.glb": "77dff19b66be7ff11bf43c794a60ed27787e43c6c936de78abcbb0c95f8e2418"
     },
     "source": "27c0aa21f014ec78d74928c1b1bb6489a6d1962d831e8900422b7cbdf0fba94c"
+  },
+  "zhenyuanlong": {
+    "outputs": {
+      "zhenyuanlong-far.glb": "bada1824d5e08449cee1fb405ddf71889ec62e459596b7bd42de58a997d21c2e",
+      "zhenyuanlong-mid.glb": "0e1399786478c21ea398db13f317e2deb03c8965a81bcc06be7da0c49c9e82a7",
+      "zhenyuanlong.glb": "44f79ccdfccd447fc283b56571ba27713d27896423b8301ee7a418039415c2f4"
+    },
+    "source": "c2255cb9f0a0f3be4f0e61a317f7d2ae0d6e748a9611a62e91ae53e9c7b5a763"
   },
   "zuniceratops": {
     "outputs": {

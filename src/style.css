@@ -1,3 +1,5 @@
+@import "./survey.css";
+@import "./drive.css";
 @import "./brush.css";
 @import "./workshop.css";
 @import "./draft.css";
@@ -560,11 +562,11 @@ section:has(#operations) > button {
 #siteMap button[data-kind="觀景臺"] {
   border-radius: 50%;
 }
-#siteMap button[data-kind="茶屋"] {
+#siteMap button:is([data-kind="茶屋"],[data-kind="禮品店"]) {
   position: relative;
   border-radius: 1px;
 }
-#siteMap button[data-kind="茶屋"]::before {
+#siteMap button:is([data-kind="茶屋"],[data-kind="禮品店"])::before {
   content: "";
   position: absolute;
   left: 0;

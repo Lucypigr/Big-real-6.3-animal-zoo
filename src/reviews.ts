@@ -1,5 +1,7 @@
 // Only visits observed from admission through departure enter the rolling sample.
 export type Visit = {
+  gift?: import('./gift.ts').Product;
+  giftWait?: number;
   rested?: true;
   discomfort?: boolean;
   evacuated?: boolean;
@@ -40,10 +42,12 @@ export function validVisit(v: Visit, at: number) {
     (v.learned === undefined || (v.learned === true && v.views > 0)) &&
     typeof v.favorite === "boolean" &&
     (!v.favorite || v.views > 0) &&
+    (v.gift === undefined || (v.views > 0 && ["棲地明信片","動物木雕"].includes(v.gift))) &&
+    (v.giftWait === undefined || count(v.giftWait)) &&
     typeof v.tea === "boolean" &&
     count(v.deckWait) &&
     count(v.teaWait) &&
-    v.deckWait + v.teaWait <= at - v.entered
+    v.deckWait + v.teaWait + (v.giftWait ?? 0) <= at - v.entered
   );
 }
 export function validReviews(rows: Review[], now: number) {
@@ -68,8 +72,8 @@ export function stars(v: Visit) {
     1 +
     Number(v.views > 0) +
     Number(v.favorite || v.learned === true) +
-    Number(v.tea) +
-    Number(v.deckWait + v.teaWait <= 100 && !v.discomfort)
+    Number(v.tea || !!v.gift) +
+    Number(v.deckWait + v.teaWait + (v.giftWait ?? 0) <= 100 && !v.discomfort)
   );
 }
 export function feedback(rows: Review[]) {
@@ -111,7 +115,7 @@ export function feedback(rows: Review[]) {
     "最近 " + n + " 人 · 口碑 " + (total / n).toFixed(1) + " / 5",
     "有回訪意願 " + repeat + " 人（評價至少 4 星）",
     "看到偏好物種 " + favorites + " 人 · 未見動物 " + missed + " 人",
-    "買茶 " + cups + " 人 · 平均停留 " + seconds(duration) + " 秒",
+    (rows.some(v=>v.gift) ? "選購禮品 " + rows.filter(v=>v.gift).length + " 人 · " : "") + "買茶 " + cups + " 人 · 平均停留 " + seconds(duration) + " 秒",
     "平均排隊（不含服務）觀景 " +
       seconds(decks) +
       " 秒 · 茶屋 " +

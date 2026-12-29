@@ -1,3 +1,5 @@
+import {prices} from "./gift.ts";
+import { authorized,demand,travelStep,travelTime,validDriver,type Driver } from "./drive.ts";
 import { allocate } from "./finance.ts";
 import { weatherHold } from "./hazards.ts";
 import { evacuating } from "./safety.ts";
@@ -16,6 +18,7 @@ export const cabinSeats = 3,
 export const cableFares = [6, 10, 14],
   dwellTimes = [8, 16, 28];
 export type CableLine = {
+  driver?: Driver;
   stops: Pair<number>;
   fare: number;
   dwell: number;
@@ -119,6 +122,7 @@ function abandon(t: Cable, reason: CableLine["mode"]) {
     l.queue[i] = [];
     l.riders[i] = [];
   }
+  delete l.driver;
   l.mode = reason;
   l.wait = l.elapsed = 0;
 }
@@ -128,6 +132,7 @@ export function suspendCable(w: World) {
   if (!t || !l || !live(l)) return;
   // No fare is collected on an interrupted journey. At any instant a
   // passenger's fallback walking itinerary remains anchored at the origin.
+  delete l.driver;
   if (!l.elapsed) {
     abandon(t, weatherHold(w) ? "風停" : "停駛");
     return;
@@ -187,18 +192,19 @@ function approach(w: World, l: CableLine, i: Station, g: Guest) {
     g.outing?.regroup ||
     g.path.length < 3 ||
     g.p !== l.stops[i] ||
-    g.budget < l.fare + (g.phase === 1 ? 12 : 0)
+    g.budget < l.fare + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0)
   )
     return;
   const lastLeg = route(w, l.stops[other(i)], false, (p) => p === g.goal);
   if (!lastLeg) return;
   // Compare the existing trip to a direct aerial cut plus its last-mile walk.
   const saved = (g.path.length - lastLeg.length) / guestSpeed;
+  const span = travelTime(l, duration(l));
   const wait =
-    l.mode === "運行" ? duration(l) - l.elapsed + l.dwell : l.wait || l.dwell;
-  const next = l.queue[i].length >= cabinSeats ? duration(l) + l.dwell : 0;
+    l.mode === "運行" ? travelTime(l, duration(l) - l.elapsed) + l.dwell : l.wait || l.dwell;
+  const next = l.queue[i].length >= cabinSeats ? span + l.dwell : 0;
   const scenic = g.outing?.kind === "探險" ? 18 : 0;
-  return saved + scenic > duration(l) + wait + next + l.fare * (1 + (g.id % 4));
+  return saved + scenic > span + wait + next + l.fare * (1 + (g.id % 4));
 }
 export function cableTick(w: World, shuttle?: Set<number>) {
   const t = w.cable!,
@@ -217,7 +223,7 @@ export function cableTick(w: World, shuttle?: Set<number>) {
       );
     return reserved;
   }
-  if (l.mode === "運行" && ++l.elapsed === duration(l)) {
+  if (l.mode === "運行" && travelStep(l) && ++l.elapsed === duration(l)) {
     for (const i of both) {
       const dest = l.stops[other(i)];
       for (const id of l.riders[i]) {
@@ -255,6 +261,7 @@ export function cableTick(w: World, shuttle?: Set<number>) {
       reserved.add(q.id);
       return true;
     });
+  if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
     if (shuttle?.has(g.id) || reserved.has(g.id) || released.has(g.id))
       continue;
@@ -267,6 +274,7 @@ export function cableTick(w: World, shuttle?: Set<number>) {
   }
   if (l.mode === "候車" && (l.queue[0].length || l.queue[1].length)) {
     if (!l.wait) l.wait = l.dwell;
+    if (l.wait === 1 && !authorized(l)) return reserved;
     if (--l.wait === 0) {
       if (w.cash < runCost) {
         abandon(t, "欠費");
@@ -384,6 +392,7 @@ export function validCable(w: World) {
     seats += r.length;
   }
   return (
+    validDriver(l) &&
     (l.mode === "運行" || l.mode === "折返") === !!seats &&
     t.completed + seats <= 2 * cabinSeats * t.trips
   );

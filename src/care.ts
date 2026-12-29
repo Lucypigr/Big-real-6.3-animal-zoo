@@ -1,3 +1,4 @@
+import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
@@ -33,6 +34,7 @@ export const notes = {
   ...cliffMap((p) => p.care),
   ...shoalsMap((p) => p.care),
   ...scrubMap((p) => p.care),
+  ...talonMap((p) => p.care),
   ...pelagicMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   ...grazers((n) => pasture[n].care),

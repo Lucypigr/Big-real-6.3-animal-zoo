@@ -56,7 +56,7 @@ export function personnelPanel(
         update(
           "設施維護員　／　現金 $" +
             w.cash +
-            "\n招募後啟用茶屋、驛站耗損。每服務 1 人增加 1 點，8 點派工，12 點停業改道。內含 3 組零件，每在班 10 秒付 $16，停班仍需處理耗損，可外包維修。",
+            "\n招募後接管禮品店並啟用茶屋、驛站耗損。每服務 1 人增加 1 點，8 點派工，12 點停業改道。內含 3 組零件，每在班 10 秒付 $16，停班仍需處理耗損，可外包維修。",
         );
       action(
         "招募維護員 $90",
@@ -82,7 +82,7 @@ export function personnelPanel(
       ].join("\n");
     if (page === "工單") {
       const rows = w.land.flatMap((c, i) => {
-        if (c.type !== "茶屋" && c.type !== "驛站") return [];
+        if (c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店") return [];
         const reachable = !!route(w, gate, false, (p) => p === i);
         const order = action("", () => {
           if (a.queue.includes(i)) {
@@ -101,7 +101,7 @@ export function personnelPanel(
         update(
           brief() +
             "\n手動派工可跨區。8 次自動檢修，12 次故障改道。外包立即修好，不消耗零件。" +
-            (rows.length ? "" : "\n請先建造茶屋或驛站。"),
+            (rows.length ? "" : "\n請先建造茶屋、禮品店或驛站。"),
         );
         for (const { i, order, vendor, reachable } of rows) {
           const n = a.wear[i] ?? 0;

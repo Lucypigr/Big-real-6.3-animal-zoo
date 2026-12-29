@@ -134,7 +134,7 @@ export function understory(scene: Scene) {
         v = center(z(p));
       if (type === "食臺") shade(u, v, 1.26, 0.88, 0.85);
       if (type === "圍欄" || type === "工作門") shade(u, v, 0.61, 0.61, 0.51);
-      if (["茶屋", "入口", "觀景臺"].includes(type)) {
+      if (["茶屋", "禮品店", "入口", "觀景臺"].includes(type)) {
         shade(u, v, 2.94, 2.6, type === "觀景臺" ? 0.34 : 0.57);
         for (const i of [-1, 1])
           for (const j of [-1, 1])

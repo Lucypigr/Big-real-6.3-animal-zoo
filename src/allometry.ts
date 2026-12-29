@@ -1,3 +1,4 @@
+import { talonMap, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { scrubMap, ceratopsianModels } from "./ceratopsians.ts";
 import { shoalsMap, terrapinModels } from "./terrapins.ts";
 import { cliffMap, pterosaurModels } from "./pterosaurs.ts";
@@ -109,6 +110,11 @@ const profiles: Record<Species, Section> = {
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
+  ...talonMap<Section>((_,n)=>(x,y)=>{
+    const L=dromaeosaurModels[n].length;
+    const chest=ramp(-.16,.02,x/L)*ramp(.235,.18,x/L)*ramp(.17,.245,y/L);
+    return [y+.011*L*chest,1+.135*chest];
+  }),
   ...scrubMap<Section>((_,n)=>(x,y)=>{
     const L=ceratopsianModels[n].length;
     const crest=ramp(.09,.24,x/L)*ramp(.308,.413,y/L);

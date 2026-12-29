@@ -1,0 +1,20 @@
+section:has(#drive) {
+  width: min(276px, 71vw);
+  padding: 6px;
+  font-variant-numeric: tabular-nums;
+}
+section #drive {
+  line-height: 1.38;
+  margin: 2px 5px 6px;
+  white-space: pre-line;
+  font-weight: 650;
+}
+section:has(#drive) button {
+  padding-inline: 7px;
+  margin: 2px;
+  min-height: 44px;
+}
+section:has(#drive) button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

@@ -20,7 +20,7 @@ export function overview(w: World, aspect: number, beta: number, fov: number) {
     front = Math.min(front, cz);
     back = Math.max(back, cz);
     const roof =
-      c.type === "茶屋" || c.type === "觀景臺" || c.type === "入口" ? 3.6 : 1.5;
+      c.type === "禮品店" || c.type === "茶屋" || c.type === "觀景臺" || c.type === "入口" ? 3.6 : 1.5;
     for (const dz of [-pitch / 2, pitch / 2])
       for (const h of [0, roof])
         points.push({ x: cx, z: cz + dz, y: c.h * step + h });

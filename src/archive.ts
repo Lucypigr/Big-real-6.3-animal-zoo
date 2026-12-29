@@ -1,3 +1,4 @@
+import {validRetail} from "./gift.ts";
 import { validDay } from "./openDay.ts";
 import { validPersonnel } from "./personnel.ts";
 import { validEnrichment } from "./enrichment.ts";
@@ -96,6 +97,7 @@ function parse(
           (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
+          (w.retail?.income ?? 0) +
           w.sales +
           w.tickets -
           w.spent +
@@ -355,7 +357,7 @@ function parse(
   if (k !== null) {
     const station = (p: number | null) =>
       p === null ||
-      (cell(p) && ["食臺", "茶屋", "驛站"].includes(w.land[p].type));
+      (cell(p) && ["食臺", "茶屋", "驛站", "禮品店"].includes(w.land[p].type));
     if (Object.hasOwn(k, "backlog")) {
       const rest = k.backlog;
       requireValue(
@@ -410,6 +412,7 @@ function parse(
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
+  requireValue(validRetail(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validWorkshop(w));

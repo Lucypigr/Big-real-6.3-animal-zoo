@@ -354,3 +354,14 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 - [纖角龍 Leptoceratops gracilis](https://en.wikipedia.org/wiki/Leptoceratops) 深厚下頜、縮短的頸盾與無角顱骨，採慢行四足姿態。leptoceratops.glb、leptoceratops-mid.glb、leptoceratops-far.glb。
 
 0.2.5 富化設施、維護員服色、遊客陰影實例由專案程式建構。docs/enrichment-g2.jpg、personnel-g2.jpg、letters-g2.jpg、open-day-g2.jpg、festival-g2.jpg 為專案遊戲畫面，沿用既有資產和授權。
+
+### 0.2.6 · 有羽馳龍類
+
+專案原創頭顱、連續體表、閉合羽翼、尾羽、後肢及獨立鐮爪，幾何和動作未匯入任何影視或遊戲素材。tools/dromaeosaurs.py、tools/dromaeosaurs.json、tools/dromaeosaur.py、tools/pennon.py 以 Blender 4.3.2、SciPy、Pillow、NumPy 製作，採專案授權。以下資料只用於核對化石特徵，未複製圖文、造型資產或動作。體色、復原羽被範圍、捕食和育成屬遊戲推測。從各園示範或研究所復育進入，遊戲載入 public/ 的三階成品。
+
+- [迅猛龍 Velociraptor mongoliensis](https://en.wikipedia.org/wiki/Velociraptor) 低長顱骨、微上翹的吻端與尺骨羽毛附著記錄。velociraptor.glb、velociraptor-mid.glb、velociraptor-far.glb。
+- [恐爪龍 Deinonychus antirrhopus](https://en.wikipedia.org/wiki/Deinonychus) 較粗壯軀幹與顱部、大型第二趾爪和長尾。deinonychus.glb、deinonychus-mid.glb、deinonychus-far.glb。
+- [振元龍 Zhenyuanlong suni](https://en.wikipedia.org/wiki/Zhenyuanlong) 較短前肢保留大型翼羽，並有長尾羽印痕。zhenyuanlong.glb、zhenyuanlong-mid.glb、zhenyuanlong-far.glb。
+
+### 0.2.6 · 園內設施與介面
+本專案原創。禮品店屋舍、貨架與商品陳列由 src/giftView.ts 繪製。遊客遠景沿用 src/visitor.ts 的服裝、動作及自製幾何。熱圖使用 src/surveyPanel.ts 即時繪製。docs 下的 gift、drive、survey、training、dromaeosaurs 系列 g2 圖與 crowd-026.jpg 取自本專案 Chromium 遊戲實景，拼接供比較，未新增第三方素材或費用。

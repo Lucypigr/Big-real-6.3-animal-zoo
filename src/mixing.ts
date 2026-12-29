@@ -1,3 +1,4 @@
+import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
 import { active } from "./expedition.ts";
@@ -23,7 +24,7 @@ export type Mixing = {
   injuries: number;
   last?: Pair & { at: number };
 };
-const hunters = new Set<Species>(["異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
+const hunters = new Set<Species>([...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
   isGrazer(s) || isCeratopsian(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export function shares(w: World, a: Species, b: Species) {
@@ -234,7 +235,7 @@ export function mixingText(w: World) {
           : "，已恢復") +
         "\n"
       : "") +
-    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。先分區並保持供食，緊急分流暫停追逐 30 秒。"
+    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。先分區並保持供食，緊急分流暫停追逐 30 秒。"
   );
 }
 export function validMixing(w: World) {

@@ -11,7 +11,7 @@ export function rainCost(w: World, path: number[]) {
   if (!w.rainUntil) return 0;
   let exposed = 0;
   for (const p of path)
-    if (w.land[p].type !== "茶屋" && !sheltered(w, p)) exposed++;
+    if (w.land[p].type !== "茶屋" && w.land[p].type !== "禮品店" && !sheltered(w, p)) exposed++;
   return 10 * exposed;
 }
 function refuge(w: World, a: Animal, p: number) {

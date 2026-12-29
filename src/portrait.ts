@@ -1,3 +1,4 @@
+import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isIchthyosaur, pelagic } from "./ichthyosaurs.ts";
@@ -15,6 +16,7 @@ export function portrait(species: Species) {
   const model = catalog[species];
   if (isTerrapin(species)) return {point:new V(.462,.222,0).scaleInPlace(model.length),distance:.672*model.length,beta:1.25};
   if (isCeratopsian(species)) return {point:new V(.345,.272,0).scaleInPlace(model.length),distance:.602*model.length,beta:1.3};
+  if (isDromaeosaur(species)) return {point:new V(.338,.362,0).scaleInPlace(model.length),distance:.434*model.length,beta:1.3};
   if (isFox(species))
     return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
   if (isGrazer(species))
@@ -103,7 +105,7 @@ export function trackingRadius(
   if (aspect <= 1) return narrow;
   // When looking down the body axis, the screen height must also fit
   // its projected length. Avoid zooming back and forth during turns.
-  const minimum = isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
+  const minimum = isDromaeosaur(species) ? length*1.38 : isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
   const extent = Math.max(1 / aspect, Math.cos(beta));
   const wide = Math.max(
     minimum * Math.sqrt(size),

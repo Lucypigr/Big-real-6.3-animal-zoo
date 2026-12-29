@@ -66,7 +66,7 @@ export function progress(w: World) {
     !!w.watch?.report,
   ];
 }
-function hint(w: World, i: number) {
+export function hint(w: World, i: number) {
   const c = w.institute?.current;
   switch (i) {
     case 0:
@@ -78,6 +78,8 @@ function hint(w: World, i: number) {
     case 3:
       return "照護 → 補料，點庫存不超過 10 份的食臺。若動物仍挨餓，在福利巡查檢查水岸和通路。";
     case 4:
+      if (!w.institute && w.cash < 480)
+        return "先開園並恢復計時，等門票與茶屋收入累積到 $480，再設研究站、救援赤狐並完成檢疫。可先聘補給員，留意食臺庫存。";
       return !w.institute
         ? "營運 → 圖鑑與研究 → 設置研究站。點選赤狐，委託救援。"
         : "圖鑑與研究 → " +
@@ -104,12 +106,41 @@ export function advancePage(w: World, skip = false) {
   if (t.page < topics.length - 1) t.page++;
   return true;
 }
+// Shortcuts only navigate. Completion is always derived from the park.
+export function practice(w: World): [string, string] {
+  switch (w.training!.page) {
+    case 0:
+      return ["練習鏡頭", ""];
+    case 1:
+      return w.animals.length || w.land.some((c) => c.type === "步道")
+        ? ["前往建造", "建造"]
+        : ["預覽雙狐繁育園", "狐園"];
+    case 2:
+      return ["前往引進", "照護"];
+    case 3:
+      return ["前往補料", "照護"];
+    case 4:
+      if (!w.institute && w.cash < 480) return ["前往營運", "營運"];
+      return ["前往研究站", "圖鑑"];
+    case 5:
+      return ["前往營運", "營運"];
+    case 6:
+      return ["檢視茶屋", "茶屋調度"];
+    case 7:
+      return ["前往配對", "家譜"];
+    case 8:
+      return ["前往研究站", "圖鑑"];
+    default:
+      return ["前往安全中心", "安全中心"];
+  }
+}
 export function handbook(
   w: World,
   p: HTMLElement,
   action: (s: string, fn: () => void) => HTMLButtonElement,
   back: () => void,
   close: () => void,
+  navigate: (tab: string) => void,
 ) {
   const t = w.training!;
   t.hidden = false;
@@ -117,6 +148,7 @@ export function handbook(
   function show() {
     section.replaceChildren(p);
     section.scrollTop = 0;
+    const jump = action("", () => navigate(practice(w)[1]));
     const previous = action("前一課", () => {
       if (t.page > 0) t.page--;
       show();
@@ -166,6 +198,9 @@ export function handbook(
             " 課　待完成 " +
             topics.filter((_, j) => !pass[j]).join("、"));
       if (p.textContent !== text) p.textContent = text;
+      const [label] = practice(w);
+      if (jump.textContent !== label) jump.textContent = label;
+      jump.hidden = pass[i];
       next.disabled = !pass[i] || i === topics.length - 1;
       skip.disabled = pass[i] || i === topics.length - 1;
     };

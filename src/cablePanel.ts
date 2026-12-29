@@ -22,7 +22,7 @@ import type { ridePanel } from "./ridePanel.ts";
 
 export function cableStatus(w: World, l: CableLine) {
   return (
-    (weatherHold(w) ? "風暴 · " : "") +
+    (l.driver ? "手動發車 · " : "") + (weatherHold(w) ? "風暴 · " : "") +
     l.mode +
     " · 青艙 " +
     l.riders[l.side].length +
