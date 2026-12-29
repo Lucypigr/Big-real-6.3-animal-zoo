@@ -25,7 +25,7 @@ export function guide(w: World) {
   const dry = needs.find((a) => !a.water);
   const hungry = needs.find((a) => !a.stock);
   const steps: [boolean, string][] = [
-    [deck, "建造 → 從南側入口鋪步道，接上觀景臺。"],
+    [deck, "建造 → 從入口鋪步道，接上觀景臺。"],
     [tea, "在連通入口的路旁蓋茶屋。"],
     [
       w.animals.length > 0 &&

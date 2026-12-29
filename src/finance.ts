@@ -51,6 +51,7 @@ type Snapshot = Counters & {
   tickets: number;
   sales: number;
   gifts?: number;
+  education?: number;
   float?: number;
   sponsored?: number;
   management?: number;
@@ -85,6 +86,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
       donations: w.funding.donations,
       outreach: w.funding.outreach,
     } : {}),
+    ...(w.docent ? { education:w.docent.income } : {}),
     ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
   };
@@ -190,6 +192,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("tickets") +
     delta("sales") +
     delta("gifts") +
+    delta("education") +
     delta("management") +
     delta("grants") +
     delta("donations") +
@@ -207,6 +210,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     (w.tickets - from.tickets) -
     (supportIncome(w) - (from.management ?? 0) - (from.grants ?? 0) - (from.donations ?? 0)) -
     ((w.retail?.income ?? 0) - (from.gifts ?? 0)) -
+    ((w.docent?.income ?? 0) - (from.education ?? 0)) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
     (f.totals.draws - from.draws) +
@@ -362,6 +366,7 @@ export function validFinance(w: World) {
         ((s.float !== undefined || s.sponsored !== undefined) &&
           (!w.expedition?.backing || !nat(s.float!) || !nat(s.sponsored!) || s.sponsored! > s.spent ||
             (s.float !== 0 && (s.float! < 1000000 || s.float! > 1000000 + s.spent)))) ||
+        (s.education !== undefined && (!w.docent || !nat(s.education) || s.education%6!==0 || s.education>(next.education??0))) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
         (s.gifts ?? 0) > (next.gifts ?? 0) ||
         (["management", "grants", "donations", "outreach"] as const).some(

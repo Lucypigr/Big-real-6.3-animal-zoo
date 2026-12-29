@@ -19,6 +19,9 @@ const plates: Record<string, [string, string, string?]> = {
     "振元龍前肢較短，化石卻保留大型翼羽及長尾羽。牠的飛行能力仍不確定，園內採陸行復原。",
     wiki + "Zhenyuanlong",
   ],
+  kentrosaurus: ["釘狀龍的頸背小板往後逐漸變成尖刺。肩刺與尾刺的方向是依化石推測。",wiki+"Kentrosaurus"],
+  huayangosaurus: ["華陽龍的前後肢長度差異較小，頸背有成對骨板，尾端長出兩對長刺。",wiki+"Huayangosaurus"],
+  chungkingosaurus: ["重慶龍背板中央較厚。尾刺參照歸入此屬的 CV 00208 標本，最末一對長刺後伸。",wiki+"Chungkingosaurus"],
   zuniceratops: [
     "祖尼角龍出土於美國新墨西哥州。牠有一對突出的眉角，沒有大型鼻角。",
     wiki + "Zuniceratops",

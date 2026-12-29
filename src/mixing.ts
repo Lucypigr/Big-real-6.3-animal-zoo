@@ -1,6 +1,6 @@
 import { felids } from "./felids.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
-import { isCeratopsian } from "./ceratopsians.ts";
+import { isBeakedGrazer } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
 import { active } from "./expedition.ts";
 import {
@@ -27,12 +27,12 @@ export type Mixing = {
 };
 const hunters = new Set<Species>([...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
-  isGrazer(s) || isCeratopsian(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
+  isGrazer(s) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export function shares(w: World, a: Species, b: Species) {
   if (a === b) return true;
   const mode = w.mixing?.mode;
   if (!mode || mode === "分隔") return false;
-  if ((isGrazer(a) || isCeratopsian(a)) && (isGrazer(b) || isCeratopsian(b))) return true;
+  if ((isGrazer(a) || isBeakedGrazer(a)) && (isGrazer(b) || isBeakedGrazer(b))) return true;
   return (
     mode === "風險管理" &&
     ((hunters.has(a) && prey(b)) || (hunters.has(b) && prey(a)))

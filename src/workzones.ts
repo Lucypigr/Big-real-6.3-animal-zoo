@@ -1,0 +1,109 @@
+import { deliveryPath, gate, links, N, x, z, type World } from "./world.ts";
+import { crewRoute } from "./staffRoad.ts";
+export const crews = ["補給員", "維護員", "清潔員"] as const;
+export type Crew = (typeof crews)[number];
+export type Area = [number, number];
+export type Workzones = Partial<Record<Crew, Area[]>>;
+export function rectangle(a: number, b: number): Area {
+  return [
+    Math.min(x(a), x(b)) + N * Math.min(z(a), z(b)),
+    Math.max(x(a), x(b)) + N * Math.max(z(a), z(b)),
+  ];
+}
+export const within = (areas: Area[] | undefined, p: number) =>
+  !areas?.length ||
+  areas.some(
+    ([a, b]) => x(a) <= x(p) && x(p) <= x(b) && z(a) <= z(p) && z(p) <= z(b),
+  );
+export function assigned(w: World, r: Crew, p: number) {
+  const a = w.workzones?.[r];
+  if (a) return within(a, p);
+  if (r !== "維護員" || !w.personnel) return true;
+  const zone = w.personnel.zone;
+  return zone === "全園" || (zone === "西區" ? x(p) < 7 : x(p) >= 7);
+}
+export function regions(w: World, r: Crew): Area[] {
+  const a = w.workzones?.[r];
+  if (a) return structuredClone(a);
+  if (r === "維護員" && w.personnel?.zone === "西區")
+    return [[0, N * (N - 1) + 6]];
+  if (r === "維護員" && w.personnel?.zone === "東區") return [[7, N * N - 1]];
+  return [];
+}
+export function hired(w: World, r: Crew) {
+  return r === "補給員"
+    ? w.staff
+    : r === "維護員"
+      ? !!w.personnel
+      : !!w.cleaning?.staff;
+}
+const valid = (areas: Area[]) =>
+  Array.isArray(areas) &&
+  areas.length <= 4 &&
+  areas.every(
+    (a, i) =>
+      Array.isArray(a) &&
+      a.length === 2 &&
+      a.every((p) => Number.isSafeInteger(p) && p >= 0 && p < N * N) &&
+      x(a[0]) <= x(a[1]) &&
+      z(a[0]) <= z(a[1]) &&
+      !areas.slice(0, i).some((q) => q[0] === a[0] && q[1] === a[1]),
+  );
+export function validWorkzones(w: World) {
+  const v = w.workzones;
+  if (v === undefined) return true;
+  if (!v || Array.isArray(v) || typeof v !== "object" || !Object.keys(v).length)
+    return false;
+  return Object.keys(v).every((key) => {
+    const r = key as Crew,
+      a = v[r];
+    return (
+      crews.includes(r) &&
+      !!a?.length &&
+      valid(a) &&
+      (r === "補給員" || hired(w, r)) &&
+      (r !== "維護員" || w.personnel?.zone === "全園")
+    );
+  });
+}
+export function targets(w: World, r: Crew) {
+  return w.land.flatMap((c, p) => {
+    if (
+      c.type !== "茶屋" &&
+      c.type !== "禮品店" &&
+      !(c.type === "驛站" && r !== "清潔員") &&
+      !(c.type === "食臺" && r === "補給員")
+    )
+      return [];
+    const edges = links(w, p);
+    const access =
+      r === "補給員"
+        ? deliveryPath(w, gate, p)
+        : crewRoute(w, gate, (q) =>
+            r === "維護員" ? edges.includes(q) : q === p,
+          );
+    return [{ p, reachable: !!access }];
+  });
+}
+export function resetWorkzone(w: World, r: Crew) {
+  if (w.workzones) {
+    delete w.workzones[r];
+    if (!Object.keys(w.workzones).length) delete w.workzones;
+  }
+  if (r === "維護員" && w.personnel) w.personnel.zone = "全園";
+}
+export function assign(w: World, r: Crew, areas: Area[]) {
+  if (!crews.includes(r) || !hired(w, r)) return "請先聘請" + r;
+  if (!valid(areas)) return "請選一至四個不同範圍";
+  if (!areas.length) {
+    resetWorkzone(w, r);
+    return "";
+  }
+  const sites = targets(w, r).filter((t) => within(areas, t.p));
+  if (!sites.length) return "區內沒有適用站點，請重新選區";
+  if (!sites.some((t) => t.reachable))
+    return "區內站點均無法抵達，請先接通道路";
+  if (r === "維護員") w.personnel!.zone = "全園";
+  (w.workzones ??= {})[r] = structuredClone(areas);
+  return "";
+}

@@ -1,3 +1,4 @@
+import { evidence } from "./evidence.mjs";
 import { isBenthos } from "../src/catsharks.ts";
 import { isSkate } from "../src/skates.ts";
 // Replays the normal paired nursery flow, including paid pond extensions.
@@ -68,7 +69,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.env.OUT || "docs/breeding-0213.json",
+  process.env.OUT || evidence("breeding"),
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((r) => r.issue).length);

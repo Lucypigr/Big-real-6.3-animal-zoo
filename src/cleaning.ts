@@ -1,3 +1,4 @@
+import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
   gate,
@@ -187,7 +188,7 @@ export function cleaningTick(w: World) {
   if (!k.duty || (w.time % 10 && s.priority === undefined)) return;
   const items = Object.keys(s.sites)
     .map(Number)
-    .filter((p) => s.sites[p].loose || s.sites[p].sorted >= 4);
+    .filter((p) => assigned(w,"清潔員",p) && (s.sites[p].loose || s.sites[p].sorted >= 4));
   const score = (p: number) => s.sites[p].loose * 10 + s.sites[p].sorted;
   const p = s.priority ?? items.sort((a, b) => score(b) - score(a) || a - b)[0];
   if (p === undefined) return;

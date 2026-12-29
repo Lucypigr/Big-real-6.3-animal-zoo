@@ -1,9 +1,11 @@
+import {validWorkzones} from "./workzones.ts";
 import { validLife } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
 import { validPassports } from "./passport.ts";
 import { unloadTicks, validSkills } from "./staffSkill.ts";
 import { validCart } from "./circuit.ts";
 import { validDrainage } from "./drainage.ts";
+import { validGuide } from "./docent.ts";
 import { validCleaning } from "./cleaning.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
@@ -109,6 +111,7 @@ function parse(
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
           supportIncome(w) +
+          (w.docent?.income ?? 0) +
           (w.retail?.income ?? 0) +
           w.sales +
           w.tickets -
@@ -427,9 +430,11 @@ function parse(
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
+  requireValue(validWorkzones(w));
   requireValue(validSkills(w));
   requireValue(validRetail(w));
   requireValue(validCleaning(w));
+  requireValue(validGuide(w));
   requireValue(validDrainage(w));
   requireValue(crewExit(w));
   requireValue(validFunding(w));

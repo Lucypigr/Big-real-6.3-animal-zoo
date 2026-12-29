@@ -1,5 +1,6 @@
 import { talonMap, dromaeosaurModels } from "./dromaeosaurs.ts";
-import { scrubMap, ceratopsianModels } from "./ceratopsians.ts";
+import { isStegosaur } from "./stegosaurs.ts";
+import { scrubMap, grazerModels } from "./ceratopsians.ts";
 import { shoalsMap, terrapinModels } from "./terrapins.ts";
 import { cliffMap, pterosaurModels } from "./pterosaurs.ts";
 import { pelagicMap, marineModels } from "./ichthyosaurs.ts";
@@ -116,7 +117,12 @@ const profiles: Record<Species, Section> = {
     return [y+.011*L*chest,1+.135*chest];
   }),
   ...scrubMap<Section>((_,n)=>(x,y)=>{
-    const L=ceratopsianModels[n].length;
+    const L=grazerModels[n].length;
+    if(isStegosaur(n)){
+      const plates=ramp(.298,.476,y/L)*ramp(.34,.14,x/L);
+      const spines=ramp(-.24,-.414,x/L);
+      return [y-.071*L*plates,1-.158*plates-.27*spines];
+    }
     const crest=ramp(.09,.24,x/L)*ramp(.308,.413,y/L);
     return [y-.065*L*crest,1-.194*crest];
   }),

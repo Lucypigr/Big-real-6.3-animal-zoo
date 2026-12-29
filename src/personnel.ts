@@ -1,3 +1,4 @@
+import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import { allocate, openLedger } from "./finance.ts";
 import {
@@ -161,8 +162,6 @@ export function inUse(w: World, p: number) {
   const k = w.personnel?.staff;
   return !!k && (k.p === p || k.path.includes(p) || k.job === p);
 }
-const inZone = (a: Personnel, p: number) =>
-  a.zone === "全園" || (a.zone === "西區" ? x(p) < 7 : x(p) >= 7);
 export function candidates(w: World) {
   const a = w.personnel!;
   const score = (p: number) =>
@@ -174,7 +173,7 @@ export function candidates(w: World) {
     .filter(
       (p) =>
         a.wear[p] >= 8 &&
-        inZone(a, p) &&
+        assigned(w,"維護員",p) &&
         a.staff.job !== p &&
         !a.queue.includes(p),
     );

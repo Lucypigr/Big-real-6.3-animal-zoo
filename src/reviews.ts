@@ -1,6 +1,7 @@
 // Only visits observed from admission through departure enter the rolling sample.
 export type Visit = {
   fieldCourse?: true;
+  guided?: import("./world.ts").Species;
   gift?: import('./gift.ts').Product;
   giftWait?: number;
   donation?: 3 | 8;
@@ -43,6 +44,7 @@ export function validVisit(v: Visit, at: number) {
     v.entered <= at &&
     count(v.views) &&
     v.views <= 2 &&
+    (v.guided === undefined || (typeof v.guided === "string" && v.learned === true && v.views > 0)) &&
     (v.fieldCourse === undefined || (v.fieldCourse === true && v.learned === true && v.views === 2)) &&
     (v.learned === undefined || (v.learned === true && v.views > 0)) &&
     typeof v.favorite === "boolean" &&
@@ -151,6 +153,7 @@ export function feedback(rows: Review[]) {
             " 人。需求過高會失去等候加分，請加設驛站並補貨。",
         ]
       : []),
+    ...(rows.some(v=>v.guided) ? ["參加現場導覽 " + rows.filter(v=>v.guided).length + " 人"] : []),
     "解說學習 " + rows.filter((v) => v.learned).length + " 人 · 兩站結業 " + rows.filter((v) => v.fieldCourse).length + " 人",
     "起評 1 星。觀賞、看到偏好物種或聽取解說、買茶、排隊合計 10 秒內各加 1 星。",
   ].join("\n");

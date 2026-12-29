@@ -141,6 +141,7 @@ export function handbook(
   back: () => void,
   close: () => void,
   navigate: (tab: string) => void,
+  locate: () => void,
 ) {
   const t = w.training!;
   t.hidden = false;
@@ -149,6 +150,7 @@ export function handbook(
     section.replaceChildren(p);
     section.scrollTop = 0;
     const jump = action("", () => navigate(practice(w)[1]));
+    action("現地指引", locate);
     const previous = action("前一課", () => {
       if (t.page > 0) t.page--;
       show();

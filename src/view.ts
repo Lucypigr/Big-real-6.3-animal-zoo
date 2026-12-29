@@ -4,7 +4,8 @@ import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { giftDisplay } from "./giftView.ts";
 import { travelPhase } from "./drive.ts";
-import { isCeratopsian } from "./ceratopsians.ts";
+import { isStegosaur } from "./stegosaurs.ts";
+import { isBeakedGrazer } from "./ceratopsians.ts";
 import { enrichmentView } from "./enrichmentView.ts";
 import { playAction } from "./enrichment.ts";
 import { workTicks } from "./cleaning.ts";
@@ -1078,12 +1079,12 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || isGrazer(resident) || herbivore(resident) || isCeratopsian(resident)
+          fishBanks.has(p) || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident)
             ? dryFeed
             : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          isGrazer(resident) || herbivore(resident) || isCeratopsian(resident),
+          isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1536,7 +1537,7 @@ export async function view(
     }
     let bite: ReturnType<typeof bitePose> | undefined;
     const runnerLength = isDromaeosaur(binding?.species) ? catalog[binding.species].length : 0;
-    const crownLength = isCeratopsian(binding?.species) ? catalog[binding.species].length : 0;
+    const crownLength = isBeakedGrazer(binding?.species) ? catalog[binding.species].length : 0;
     const shellLength = isTerrapin(binding?.species) ? catalog[binding.species].length : 0;
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
@@ -1725,7 +1726,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -7 || id === -8) {
+    if (id === -7 || id === -8 || id===-9) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2136,6 +2137,7 @@ export async function view(
       ...(w.vet ? [w.vet.staff] : []),
       ...(w.personnel ? [w.personnel.staff] : []),
       ...(w.cleaning?.staff ? [w.cleaning.staff] : []),
+      ...(w.docent ? [w.docent.staff] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -2170,7 +2172,7 @@ export async function view(
         fox = animal && isDigitigrade(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const runner=animal && isDromaeosaur(a.species) ? catalog[a.species].length : 0;
-      const crown=animal && isCeratopsian(a.species) ? catalog[a.species].length : 0;
+      const crown=animal && isBeakedGrazer(a.species) ? catalog[a.species].length : 0;
       const shell=animal && isTerrapin(a.species) ? catalog[a.species].length : 0;
       const age =
         animal && a.rearedSince !== undefined
@@ -2450,6 +2452,10 @@ export async function view(
       // A two-metre ichthyosaur occupies the same screen width farther
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
+        // Keep a tracked long-bodied stegosaur at the same projected detail as a 2.84 m grazer.
+        animal && a.id === follow && isStegosaur(a.species)
+          ? 2.84 / catalog[a.species].length
+          :
         animal && isAirBreather(a.species)
           ? (2.8 * 0.789) / catalog[a.species].length
           : aquatic
@@ -3313,6 +3319,19 @@ export async function view(
           root.position.y+=.14*side;
           root.position.x+=.59*side;
         }
+        let teaching = 0;
+        if (a.id === -9) {
+          const rise=ease((progress-.42)/.16);
+          const stage=(w.land[a.p].type==="觀景臺"?1-rise:0)+(w.land[to].type==="觀景臺"?rise:0);
+          root.position.y+=.14*stage;
+          root.position.x-=.83;
+          root.position.z+=.48*(1-stage);
+          if (a.job===a.p&&!a.path.length){
+            root.rotation.y=1.25;
+            const t=w.land[a.p].service;
+            if(t)teaching=.36+.45*Math.sin(Math.PI*(t+fraction)/36);
+          }
+        }
         if (a.id === -8) root.position.z -= .72 * (1 - unload);
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
@@ -3338,7 +3357,7 @@ export async function view(
           !!a.path.length,
           false,
           unload,
-          0,
+          teaching,
           !!w.rainUntil,
         );
         if (a.id === follow && !companion) {
@@ -3770,6 +3789,10 @@ export async function view(
     },
     get school() {
       return school as readonly number[];
+    },
+    lessonPoint(tile:number) {
+      return V.Project(position(tile), Matrix.IdentityReadOnly, scene.getTransformMatrix(),
+        cam.viewport.toGlobal(innerWidth,innerHeight));
     },
     schoolPoints(width: number, height: number) {
       const viewport = cam.viewport.toGlobal(width, height);

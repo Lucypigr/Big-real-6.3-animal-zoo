@@ -1,0 +1,50 @@
+#lessonCard {
+  position: fixed;
+  top: calc(var(--top) + 62px);
+  left: var(--left);
+  display: flex;
+  align-items: center;
+  max-width: min(390px, calc(100vw - 120px));
+  padding: 3px;
+  background: #173e36;
+  border: 1px solid #e5c892;
+  color: #fff9e8;
+  border-radius: 14px;
+  box-shadow: 0 3px 14px #1729194d;
+}
+#lessonCard span {
+  padding: 3px 7px;
+  line-height: 1.4;
+}
+#lessonCard button {
+  background: #ffefc4;
+  color: #203e31;
+  flex-shrink: 0;
+}
+#lessonMark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: #fff3c8;
+  color: #173e36;
+  font-weight: 700;
+  line-height: 28px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 2px solid #244737;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px #15291180);
+}
+#lessonMark::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 9px);
+  border: 9px solid transparent;
+  border-top: 14px solid #fff3c8;
+}
+#lessonMark[hidden],
+#lessonCard[hidden] {
+  display: none;
+}

@@ -31,6 +31,14 @@
     },
     "source": "d8602d20ccdd18e77abc9ea808a53d9ec8cd8d639846074c492a04a6e4fa0c99"
   },
+  "chungkingosaurus": {
+    "outputs": {
+      "chungkingosaurus-far.glb": "a7d8fbc166f3efd26516878a52c6881e353dd7d2dd9d3df4c1279401d9b3b105",
+      "chungkingosaurus-mid.glb": "37138c7dd6b5034387ea5da7c170a9e5b7f49f0e29d8187c2574833ff28fe78b",
+      "chungkingosaurus.glb": "a74dc2a5472a1ada225482bc753206b905353994d7cf8e3a2548d7a5a97ef054"
+    },
+    "source": "487985acedf30f375d06d86900ca301e7a7537fe6bd15734a7ac4608c7db911a"
+  },
   "clavata": {
     "outputs": {
       "clavata-far.glb": "b43441748badf3856bd7e01361b238bc8ca9f588ca4cff935b05eff76198a57c",
@@ -143,6 +151,14 @@
     },
     "source": "47738afe71498aaf97350d668e58c51d5ee463e726d0bec5589c414c358eb5d8"
   },
+  "huayangosaurus": {
+    "outputs": {
+      "huayangosaurus-far.glb": "ee874d2239ffe20d17403fc09ccc3dc6ad6732cac7efc535239282a739142cf3",
+      "huayangosaurus-mid.glb": "61480894bd228e3f128359e034869c734c7c8ba5d26cb155003868daa793892d",
+      "huayangosaurus.glb": "a02adc9e0948e7cf9d086539f6e02f6c0a0d655cccb53ed05d7657f8bab8d52a"
+    },
+    "source": "247c589696502aa4392d44829d0905507b52e8240fd9b477cdb43b9814e21bbf"
+  },
   "ichthyosaurus": {
     "outputs": {
       "ichthyosaurus-far.glb": "85bf05cc3f85b15ab7c87b8444e605e81e783f573f404fe63f88ae30fb1e13ae",
@@ -150,6 +166,14 @@
       "ichthyosaurus.glb": "01981daa10058243f3d939ad8d98783eef8fa81bbfc7c80ad01028c012182e53"
     },
     "source": "b7459b637a4ba8f1f0568827bf0c71c6d7d6b35dc158aae0fe93cac1b6216dd5"
+  },
+  "kentrosaurus": {
+    "outputs": {
+      "kentrosaurus-far.glb": "78a529d66d24b0f35431178bd694a14fd530dfeaddf9fcb89019a67585cde4d2",
+      "kentrosaurus-mid.glb": "28a1ef069bea75bf7fa8526752aed60b7163362e9f0272677437e56a07f5793f",
+      "kentrosaurus.glb": "80e95baab8b91d9917a5ba3b5d6600a034e03cb5f54c3d3485d9cd97bd39d1ba"
+    },
+    "source": "499f499264013e6f10e41ffbe733bce8efdae0999077759d18e7f9ec178c5b47"
   },
   "kite": {
     "outputs": {

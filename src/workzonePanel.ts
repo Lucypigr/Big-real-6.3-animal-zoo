@@ -1,0 +1,212 @@
+import { N, gate, x, z, type World } from "./world.ts";
+import {
+  crews,
+  type Crew,
+  type Area,
+  assigned,
+  assign,
+  hired,
+  rectangle,
+  regions,
+  within,
+  targets,
+} from "./workzones.ts";
+const point = (p: number) => "(" + (x(p) + 1) + "," + (z(p) + 1) + ")";
+type Action = (name: string, fn: () => void, on?: boolean) => HTMLButtonElement;
+export function workzonePanel(
+  w: World,
+  p: HTMLElement,
+  action: Action,
+  back: () => void,
+) {
+  const root = p.parentElement!;
+  let r: Crew = crews.find((c) => hired(w, c)) ?? crews[0],
+    areas = regions(w, r),
+    first: number | undefined,
+    info = "",
+    dirty = false,
+    since = -1;
+  let deck = !!w.keeper?.cart;
+  const roles = crews.map((role) =>
+    action(role, () => {
+      if (r === role) return;
+      if (dirty && !confirm("捨棄未套用的分區？")) return;
+      r = role;
+      areas = regions(w, r);
+      first = undefined;
+      dirty = false;
+      info = "";
+      update();
+    }),
+  );
+  const grid = document.createElement("div");
+  grid.id = "workzone-grid";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "工作區地圖，選兩個對角");
+  root.append(grid);
+  const cells = w.land.map((c, i) => {
+    const el = document.createElement("button");
+    el.dataset.area = String(i);
+    el.setAttribute("aria-label", c.type + point(i));
+    el.style.gridColumn = String(x(i) + 1);
+    el.style.gridRow = String(N - z(i));
+    el.onclick = () => {
+      info = "";
+      if (first === undefined) {
+        if (areas.length >= 4) info = "最多四區，請先刪除末區";
+        else first = i;
+      } else {
+        const next = rectangle(first, i);
+        if (areas.some((a) => a[0] === next[0] && a[1] === next[1]))
+          info = "已選過此區";
+        else {
+          areas.push(next);
+          dirty = true;
+        }
+        first = undefined;
+      }
+      update();
+    };
+    grid.append(el);
+    return el;
+  });
+  const rows = document.createElement("div");
+  rows.id = "workzone-info";
+  root.append(rows);
+  const undo = action("撤回末區", () => {
+    if (first !== undefined) first = undefined;
+    else {
+      areas.pop();
+      dirty = true;
+    }
+    info = "";
+    update();
+  });
+  action("改為全園", () => {
+    areas = [];
+    first = undefined;
+    dirty = true;
+    info = "";
+    update();
+  });
+  const save = action("套用分區", () => {
+    const skipped = active.filter(({ p }) => !within(areas, p)).length;
+    if (
+      skipped &&
+      skipped !== active.length &&
+      !confirm(
+        r + "將略過區外 " + skipped + " 站，已接單與手動派工不受限。確認？",
+      )
+    )
+      return;
+    const error = assign(w, r, areas);
+    if (!error) dirty = false;
+    info =
+      error || r + "已套用" + (areas.length ? areas.length + " 區" : "全園");
+    update();
+  });
+  action("返回值勤", () => {
+    if (!dirty || confirm("捨棄未套用的分區？")) back();
+  });
+  const hint = document.createElement("small");
+  hint.textContent =
+    "點兩個對角新增矩形，同格連點只選一格。每人最多四區，可重疊。綠色為預覽，灰色區外，× 為路斷。只限制自動派工，手動急件與在途工作照常。";
+  root.append(hint);
+  const list = crews.map((role) => targets(w, role));
+  let active = list[0];
+  function update() {
+    since = w.time;
+    const index = crews.indexOf(r);
+    if (deck !== !!w.keeper?.cart) {
+      deck = !!w.keeper?.cart;
+      list[0] = targets(w, "補給員");
+    }
+    active = list[index];
+    const selected = active.filter((t) => within(areas, t.p));
+    const reachable = selected.filter((t) => t.reachable).length;
+    const live = active.filter((t) => assigned(w, r, t.p)).length;
+    const urgent = (i: number) =>
+      r === "補給員"
+        ? w.land[i].stock <= 2
+        : r === "維護員"
+          ? (w.personnel?.wear[i] ?? 0) >= 8
+          : !!w.cleaning?.sites[i]?.loose ||
+            (w.cleaning?.sites[i]?.sorted ?? 0) >= 4;
+    const waiting = active.filter(
+      (t) => !within(areas, t.p) && urgent(t.p),
+    ).length;
+    for (const [i, b] of roles.entries()) {
+      b.classList.toggle("on", index === i);
+      b.setAttribute("aria-pressed", String(index === i));
+    }
+    p.textContent =
+      "分區派工　" +
+      r +
+      (hired(w, r) ? "" : " · 未到職") +
+      "\n" +
+      (info ||
+        (first !== undefined
+          ? "起點 " + point(first) + " · 請點對角"
+          : dirty
+            ? "預覽尚未套用"
+            : "目前 " + live + "/" + active.length + " 站"));
+    undo.disabled = first === undefined && !areas.length;
+    save.disabled = !hired(w, r) || first !== undefined;
+    rows.textContent =
+      (areas.length
+        ? areas
+            .map(([a, b]) => (a === b ? point(a) : point(a) + "–" + point(b)))
+            .join("、")
+        : "全園") +
+      "\n選取 " +
+      selected.length +
+      "/" +
+      active.length +
+      " · 可達 " +
+      reachable +
+      " · 區外急件 " +
+      waiting;
+    const worker =
+      r === "補給員"
+        ? w.keeper
+        : r === "清潔員"
+          ? w.cleaning?.staff
+          : w.personnel?.staff;
+    for (const [i, c] of cells.entries()) {
+      const t = w.land[i].type,
+        site = active.find((q) => q.p === i),
+        inside = within(areas, i);
+      const icon =
+        i === first
+          ? "＋"
+          : site
+            ? site.reachable
+              ? t.slice(0, 1)
+              : "×"
+            : i === gate
+              ? "入"
+              : t === "觀景臺"
+                ? "觀"
+                : "";
+      if (c.textContent !== icon) c.textContent = icon;
+      const cls =
+        (t === "池塘"
+          ? "water"
+          : t === "步道" || t === "員工道"
+            ? "road"
+            : t === "圍欄"
+              ? "wall"
+              : "grass") +
+        (inside ? " inside" : "") +
+        (site ? " site" : "") +
+        (site && urgent(i) ? " urgent" : "") +
+        (i === first ? " origin" : "") +
+        (worker?.p === i ? " here" : "");
+      if (c.className !== cls) c.className = cls;
+    }
+  }
+  update();
+  return () => {
+    if (w.time !== since && w.time % 5 === 0) update();
+  };
+}

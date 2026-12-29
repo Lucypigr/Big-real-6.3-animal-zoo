@@ -22,6 +22,7 @@ export function forecast(w: World) {
         awards: trial.funding!.grants + trial.funding!.management - w.funding.grants - w.funding.management,
         donations: trial.funding!.donations - w.funding.donations,
       } : {}),
+      ...(w.docent ? { education: trial.docent!.income-w.docent.income } : {}),
       ...(w.retail ? { gifts: trial.retail!.income - w.retail.income } : {}),
       ...(w.cable
         ? { cable: (trial.cable?.income ?? 0) - w.cable.income }

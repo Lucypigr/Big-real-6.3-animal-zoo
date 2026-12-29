@@ -430,3 +430,15 @@ docs/felids-g2.jpg 由本專案三個示範園的 Chromium 實景拼接。
 docs/skates-g2.jpg 為本專案遊戲內三個池區的 Chromium 畫面組圖。
 
 0.2.13 營運。src/staffRoad.ts 的員工道標誌、src/grates.ts 的截水溝與泵、src/runoff.ts 積水呈現均由本專案程式製作，沿用園區既有材質。docs/lifetime-g2.jpg、staff-road-g2.jpg、drainage-g2.jpg 為專案實際遊戲截圖拼版，無新增外部素材。
+
+## 0.2.14 · 雙列骨板劍龍類 · 2026-12-30
+
+本專案使用 Blender 4.3.2、NumPy、SciPy 和 Pillow，以 tools/stegosaur.py、tools/stegosaurs.json、tools/stegosaurs.py 生成原創 31 骨模型、蒙皮、動作與材質。重用專案 tools/ceratopsian.py 的四足支撐與啃食數學、tools/pebble.py 的鱗片和 tools/cavity.py 的表面陰影。未匯入第三方模型、動畫、影像或轉貼文字。下列物種資料用於參考體型及化石特徵。骨板數及排列、肩棘與尾刺形狀、膚色、步態、社交性與成長時程為遊戲推測重建。
+
+- [釘狀龍 Kentrosaurus aethiopicus](https://en.wikipedia.org/wiki/Kentrosaurus) · 頸背小板向後轉成長棘，左右肩刺突出。public/kentrosaurus.glb、kentrosaurus-mid.glb、kentrosaurus-far.glb。
+- [華陽龍 Huayangosaurus taibaii](https://en.wikipedia.org/wiki/Huayangosaurus) · 前後肢長差距較小，雙列窄板與兩對長尾刺。public/huayangosaurus.glb、huayangosaurus-mid.glb、huayangosaurus-far.glb。
+- [重慶龍 Chungkingosaurus jiangbeiensis](https://en.wikipedia.org/wiki/Chungkingosaurus) · 中脊增厚的背板，採用 CV 00208 歸屬假說的三對尾刺，最後一對近水平向外後方伸。public/chungkingosaurus.glb、chungkingosaurus-mid.glb、chungkingosaurus-far.glb。
+
+docs/stegosaurs-g2.jpg 取自本專案三座示範園實景。無額外支出。
+
+0.2.14 的 lesson、lineage、workzones、docent 四張 -g2.jpg 為本專案遊戲實景紀錄，標記與介面以原創程式、CSS 及既有園區資源繪製，未引進外部字型、圖片或付費服務。

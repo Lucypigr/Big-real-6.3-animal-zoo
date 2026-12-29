@@ -1,4 +1,4 @@
-import { due, pedigree, toggleLife } from "./lifetime.ts";
+import { lastJournal, due, pedigree, toggleLife } from "./lifetime.ts";
 import { describe } from "./journal.ts";
 import { describeTraits, profile } from "./traits.ts";
 import { pigmentLabel } from "./pigment.ts";
@@ -19,13 +19,20 @@ export function memorialPanel(
   const records = w.life?.records ?? [];
   const entry = records.find((r) => r.animal.id === id);
   if (entry) {
-    const { animal: a, at, reason } = entry;
+    const { animal: a, reason, origin } = entry;
+    const at = origin?.at ?? entry.at;
     const children = pedigree(w).filter(
       (b) => b.parents?.dam === a.id || b.parents?.sire === a.id,
     );
     p.textContent = [
       a.species + " #" + a.id + " · " + sex(a) + " · 生命紀念",
-      "於園區第 " +
+      (origin
+        ? "於" +
+          (origin.park ? "分園 " + origin.park : "本園") +
+          " #" +
+          origin.id +
+          " 第 "
+        : "於園區第 ") +
         Math.floor(at / 600) +
         " 分 " +
         Math.floor((at % 600) / 10) +
@@ -33,7 +40,7 @@ export function memorialPanel(
         reason,
       a.passport
         ? "來自園區 " +
-          (a.passport.park + 1) +
+          (a.passport.park || "本園") +
           " · 原編號 #" +
           a.passport.number
         : "",
@@ -57,7 +64,7 @@ export function memorialPanel(
     const journal = document.createElement("p");
     journal.textContent = [
       "在園足跡",
-      ...(a.journal ?? []).map(
+      ...(lastJournal(w, entry) ?? []).map(
         (e) => Math.floor((at - e.at) / 10) + " 秒前 · " + describe(e),
       ),
     ].join("\n");
@@ -70,7 +77,7 @@ export function memorialPanel(
     records.length +
     " 隻\n本園自然壽命" +
     (active ? "已開啟" : "已關閉") +
-    "。壽命依物種成長期與活力推算，僅供遊戲。\n開啟後至少有 120 秒緩衝。健康歸零連續 120 秒也會離世，請立即治療。配對及救援中延後判定。離世後保留家譜及足跡，有紀念親屬的家系目前需留園。";
+    "。壽命依物種成長期與活力推算，僅供遊戲。\n開啟後至少有 120 秒緩衝。健康歸零連續 120 秒也會離世，請立即治療。配對及救援中延後判定。離世後保留家譜及足跡，紀念紀錄可隨家系遷園，原園保留遷園日誌。";
   action("家譜清單", back);
   const switcher = action(active ? "關閉自然壽命" : "開啟自然壽命", () => {
     if (!active && switcher.textContent === "開啟自然壽命") {

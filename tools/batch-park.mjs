@@ -1,3 +1,4 @@
+import { evidence } from "./evidence.mjs";
 import { jointTree } from "./rig-tree.mjs";
 // Join the build manifest to the same starter parks a player can load.
 // Simulation evidence is deliberately separate from visual acceptance.
@@ -133,7 +134,7 @@ const issues = rows
   .map(({ species, issues }) => [species, issues]);
 console.log(counts, issues);
 fs.writeFileSync(
-  process.env.OUT || "docs/park-batch-0213.json",
+  process.env.OUT || evidence("park-batch"),
   JSON.stringify(
     { counts, sameNamedTree: [...trees.values()], rows },
     null,

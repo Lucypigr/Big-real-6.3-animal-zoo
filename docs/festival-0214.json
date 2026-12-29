@@ -1,0 +1,51 @@
+{
+  "version": "0.2.14",
+  "eraJS": "6f49cdcc84a1211d41e56e476171ebba508b990d9e171c05419443d27be0a52e",
+  "fixture": "5e1f18386e58a7711e739496f95b2a7cab7edb936586e7afd32f51c15f87a68f",
+  "viewport": [
+    800,
+    500
+  ],
+  "quality": "平衡",
+  "webgl": 2,
+  "warmupMs": 12452,
+  "durationMs": 60000,
+  "parallelCPU": true,
+  "initial": {
+    "animals": 20,
+    "guests": 198,
+    "time": 15273,
+    "seed": 295392557
+  },
+  "intervals": [
+    {
+      "count": 274,
+      "ms": 60125.20000000298,
+      "p95": 409.5,
+      "heap": 115059868,
+      "tick": 15876,
+      "draws": 25473,
+      "tri": 135856,
+      "guests": 151,
+      "sales": 4848,
+      "views": 2096,
+      "cash": 8899
+    }
+  ],
+  "result": {
+    "api": "WebGL",
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 275,
+    "fps": 4.557734060360972,
+    "p95": 409.5,
+    "heap": 116229736,
+    "tri": 135502,
+    "meanDraws": 92.96363636363637,
+    "sim": 15878,
+    "cache": {
+      "captures": 2,
+      "reuses": 318,
+      "disabled": false
+    }
+  }
+}

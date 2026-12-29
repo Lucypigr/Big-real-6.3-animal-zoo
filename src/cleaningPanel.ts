@@ -1,3 +1,4 @@
+import {assigned} from "./workzones.ts";
 import {
   capacity,
   dispatch,
@@ -110,7 +111,7 @@ export function cleaningPanel(
           const d = w.cleaning!.sites[i],
             title =
               label(w, i) +
-              " · 地面 " +
+              (assigned(w,"清潔員",i)?" · 地面 ":" · 區外 · 地面 ") +
               (d?.loose ?? 0) +
               (d?.bin ? " · 桶 " + d.sorted + "/" + capacity : "");
           if (b.textContent !== title) b.textContent = title;

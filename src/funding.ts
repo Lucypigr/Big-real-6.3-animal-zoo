@@ -107,10 +107,10 @@ export function eligible(w: World, t: Tender) {
   if (t !== "園務評鑑" && !w.institute) return "請先到圖鑑與研究設置研究站";
   if (
     t === "科普調查" &&
-    ((!w.institute?.exhibition && !w.institute?.course?.active) ||
+    ((!w.institute?.exhibition && !w.institute?.course?.active && !(w.docent?.duty && w.docent.books)) ||
       w.institute!.materials < 2)
   )
-    return "請先開設解說或兩站觀察課並備妥 2 份耗材";
+    return "請先開設解說、現場導覽或兩站觀察課並備妥 2 份耗材";
   if (t === "救護安置" && w.institute?.current)
     return "請先結束既有委託，簽約後再開始救護";
   if (w.cash < tenders[t].cost) return "準備費不足";

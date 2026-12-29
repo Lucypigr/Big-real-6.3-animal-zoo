@@ -1,3 +1,5 @@
+import {assigned,resetWorkzone} from "./workzones.ts";
+import {workzonePanel} from "./workzonePanel.ts";
 import { crewRoute } from "./staffRoad.ts";
 import { lessonPanel } from "./staffSkill.ts";
 import { type World, gate,links } from "./world.ts";
@@ -53,6 +55,10 @@ export function personnelPanel(
   function show() {
     clear();
     const a = w.personnel;
+    if (page === "分區") {
+      render = workzonePanel(w,p,action,()=>open("值勤"));
+      return;
+    }
     if (page === "技能") {
       const lesson = lessonPanel(w, action, (s) => {
         message = s;
@@ -93,6 +99,7 @@ export function personnelPanel(
         () => run(recruit(w), "已報到 · 全天值勤"),
         true,
       );
+      action("分區派工", () => open("分區"));
       action("技能訓練", () => open("技能"));
       action("返回營運", back);
       render();
@@ -101,7 +108,7 @@ export function personnelPanel(
     const k = a.staff;
     const brief = () =>
       [
-        a.shift + " · " + a.zone + " · " + a.priority + "　$" + w.cash,
+        a.shift + " · " + (w.workzones?.維護員?"自訂分區":a.zone) + " · " + a.priority + "　$" + w.cash,
         a.status + (k.job === null ? "" : " · " + label(w, k.job)),
         (a.rest ? "已排休 " + a.rest / 10 + " 秒 · " : "") +
           (a.course ? "培訓剩 " + a.course / 10 + " 秒 · " : "") +
@@ -141,7 +148,7 @@ export function personnelPanel(
             label(w, i) +
             " " +
             n +
-            "/12" +
+            "/12" + (!assigned(w,"維護員",i)?" · 區外":"") +
             (n === 12 ? " 故障" : "") +
             " · " +
             (!reachable
@@ -180,11 +187,13 @@ export function personnelPanel(
         action(
           zone,
           () => {
+            resetWorkzone(w,"維護員");
             a.zone = zone;
             run("", "派駐" + zone);
           },
-          a.zone === zone,
+          !w.workzones?.維護員 && a.zone === zone,
         );
+      action("分區派工", () => open("分區"),!!w.workzones?.維護員);
       for (const priority of priorities)
         action(
           priority,
@@ -210,6 +219,7 @@ export function personnelPanel(
             a.paid +
             "\n入口培訓 10 秒，檢修縮短 1 秒。疲勞滿回站休 6 秒，士氣低於 40 多需 1 秒。",
         );
+      action("分區派工", () => open("分區"));
       action("技能訓練", () => open("技能"));
       action("檢修工單", () => open("工單"));
       action("排班與工作區", () => open("排班"));

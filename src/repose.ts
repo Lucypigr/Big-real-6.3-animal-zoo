@@ -1,4 +1,5 @@
 import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
+import { isStegosaur,stegosaurModels } from "./stegosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isDigitigrade, burrows } from "./foxes.ts";
@@ -109,6 +110,8 @@ export function eyelids(
             const bulge = Math.max(0, 1 - x * x - y * y);
             if(isDromaeosaur(species)){
               point.set(.335+.01*x,.367+.009*y,side*(.893*dromaeosaurModels[species].orbit+.004+.006*bulge)).scaleInPlace(model.length);
+            } else if(isStegosaur(species)){
+              point.set(.397+.008*x,.227+.007*y,side*(.894*stegosaurModels[species].orbit+.004+.005*bulge)).scaleInPlace(model.length);
             } else if(isCeratopsian(species)){
               point.set(.345+.015*x,.276+.013*y,side*(.888*ceratopsianModels[species].orbit+.008+.008*bulge)).scaleInPlace(model.length);
             } else if(isTerrapin(species)){

@@ -108,6 +108,7 @@ export function groupPanel(
                 "\n共享研究 · " +
                 (records || "無") +
                 "\n" +
+                (a.life?.records??[]).map(({animal:r,origin})=>"#"+r.id+" "+r.species+" · 紀念"+(origin?" · 初存園 "+origin.park+" #"+origin.id:"")+"\n").join("")+
                 (a.animals
                   .map(
                     (x) =>
@@ -325,7 +326,7 @@ export function groupPanel(
         title(w) +
         " → " +
         title(to) +
-        " · 已暫停\n選擇個體。父母、子代及共同血親會一起移動。先試算現有棲地，確認後才會扣款並切園巡診。\n運輸 $100 加每隻 $40，接收園另付全區休養費。",
+        " · 已暫停\n選擇個體。父母、子代及共同血親會一起移動。先試算現有棲地，確認後才會扣款並切園巡診。\n運輸 $100 加每隻 $40，接收園另付全區休養費。已故親屬的紀錄一同轉存，免運費、不占名額。",
     );
     const seen = new Set<number>();
     for (const a of w.animals) {
@@ -362,6 +363,7 @@ export function groupPanel(
         title(to) +
         " · 遷園預覽\n" +
         names +
+        (result.memorialCount?"\n隨行紀念 "+result.memorialCount+" 筆 · 免運費":"") +
         "\n" +
         (result.error ||
           "來源 $" +
@@ -407,7 +409,7 @@ export function groupPanel(
                 " · " +
                 r.at / 10 +
                 " 秒\n" +
-                r.species +
+                (r.memorial?"紀念轉存 · ":"")+r.species +
                 " #" +
                 r.id +
                 " → 園 " +

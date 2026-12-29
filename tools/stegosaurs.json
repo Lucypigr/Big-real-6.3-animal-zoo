@@ -1,0 +1,89 @@
+{
+  "kentrosaurus": {
+    "ankle": 0.283,
+    "girth": 0.892,
+    "shoulder": 0.161,
+    "plate": 0.16,
+    "pairs": 14,
+    "spines": 7,
+    "terminal": 2,
+    "coat": [
+      0.223,
+      0.136,
+      0.083
+    ],
+    "rim": [
+      0.861,
+      0.564,
+      0.326
+    ],
+    "face": [
+      0.141,
+      0.081,
+      0.062
+    ],
+    "band": 9,
+    "seed": 556,
+    "fore": 0.217,
+    "blade": 0.027,
+    "sweep": 0.928
+  },
+  "huayangosaurus": {
+    "ankle": 0.255,
+    "girth": 1.013,
+    "shoulder": 0.114,
+    "plate": 0.103,
+    "pairs": 16,
+    "spines": 12,
+    "terminal": 2,
+    "coat": [
+      0.129,
+      0.223,
+      0.197
+    ],
+    "rim": [
+      0.752,
+      0.238,
+      0.083
+    ],
+    "face": [
+      0.141,
+      0.10200000000000001,
+      0.062
+    ],
+    "band": 12,
+    "seed": 557,
+    "fore": 0.24,
+    "blade": 0.021,
+    "sweep": 0.677
+  },
+  "chungkingosaurus": {
+    "ankle": 0.27,
+    "girth": 0.968,
+    "shoulder": 0.0,
+    "plate": 0.145,
+    "pairs": 14,
+    "spines": 13,
+    "terminal": 3,
+    "coat": [
+      0.342,
+      0.253,
+      0.083
+    ],
+    "rim": [
+      0.567,
+      0.134,
+      0.107
+    ],
+    "face": [
+      0.141,
+      0.123,
+      0.062
+    ],
+    "band": 15,
+    "seed": 558,
+    "fore": 0.226,
+    "blade": 0.031,
+    "sweep": 1.067
+  }
+}

@@ -50,7 +50,7 @@ export const incubation: Record<Species, number> = {
 export function sex(a: Animal): Sex {
   return a.sex ?? (a.id % 2 ? "雌" : "雄");
 }
-export function vigor(a: Animal) {
+export function vigor(a: Pick<Animal,"parents"|"passport"|"id">) {
   return a.parents?.vigor ?? 40 + ((Math.imul(a.passport?.number ?? a.id, 13) >>> 0) % 21);
 }
 export function inherited(dam: Animal, sire: Animal, time: number) {

@@ -1,3 +1,4 @@
+import {assigned} from "./workzones.ts";
 import {
   deliveryPath,
   gate,
@@ -44,7 +45,7 @@ export function planCart(w: World, k: Keeper, occupied: Map<number, number>) {
     const c = w.land[p];
     if (c.stock > 10) continue;
     const manual = pending.indexOf(p);
-    if (manual < 0 && cart.deferred?.[p]) continue;
+    if (manual < 0 && (!assigned(w,"補給員",p) || cart.deferred?.[p])) continue;
     if (
       manual < 0 &&
       c.type !== "食臺" &&

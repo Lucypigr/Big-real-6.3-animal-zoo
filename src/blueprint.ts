@@ -127,3 +127,14 @@ export function budget(w: World, phase: (typeof phases)[number]) {
   const cycle = upkeep(w) + added;
   return { balance, cycle };
 }
+
+// Quoting unfinished lessons uses the same lots and costs as full construction.
+// Matching structures are kept in place, not demolished or billed a second time.
+export function remainingDens(w:World){
+ const full=foxDens[0];
+ if(w.animals.length||full.lots.some(({p,tool})=>w.land[p].h!==0||
+    (w.land[p].type!=="草地"&&w.land[p].type!==tool)))return foxDens;
+ const lots=full.lots.filter(({p,tool})=>w.land[p].type!==tool);
+ if(lots.length===full.lots.length)return foxDens;
+ return [{...full,lots,cost:lots.reduce((s,l)=>s+toolCost(l.tool),0)}];
+}

@@ -1,0 +1,3395 @@
+{
+  "counts": {
+    "species": 61,
+    "extinct": 27,
+    "glbs": 183,
+    "namedTrees": 23,
+    "families": 22,
+    "shared": 19
+  },
+  "sameNamedTree": [
+    [
+      "黑鳶",
+      "白腹海鵰",
+      "哈斯特鷹"
+    ],
+    [
+      "虹鱒",
+      "北極紅點鮭"
+    ],
+    [
+      "北極茴魚"
+    ],
+    [
+      "河鱸",
+      "黃鱸",
+      "玻璃梭鱸"
+    ],
+    [
+      "錦鯉"
+    ],
+    [
+      "赤狐",
+      "北極狐"
+    ],
+    [
+      "普氏野馬",
+      "平原斑馬",
+      "格氏斑馬",
+      "山斑馬"
+    ],
+    [
+      "楔齒龍",
+      "切齒龍",
+      "櫛椎龍",
+      "基龍"
+    ],
+    [
+      "異齒龍",
+      "灣鱷"
+    ],
+    [
+      "小斑貓鯊",
+      "條紋貓鯊",
+      "豹紋貓鯊"
+    ],
+    [
+      "梅花鹿",
+      "印度花鹿",
+      "白尾鹿"
+    ],
+    [
+      "普通魚龍",
+      "混魚龍"
+    ],
+    [
+      "狹翼魚龍"
+    ],
+    [
+      "喙嘴翼龍",
+      "矛頜翼龍",
+      "真雙型齒翼龍"
+    ],
+    [
+      "巴西龜",
+      "錦龜",
+      "鑽紋龜"
+    ],
+    [
+      "祖尼角龍",
+      "原角龍",
+      "纖角龍"
+    ],
+    [
+      "迅猛龍",
+      "恐爪龍",
+      "振元龍"
+    ],
+    [
+      "蛇頸龍",
+      "海洋龍",
+      "絲萊龍"
+    ],
+    [
+      "硬椎龍",
+      "龍骨齒龍",
+      "磷酸鹽龍"
+    ],
+    [
+      "港灣鼠海豚",
+      "黑白海豚",
+      "赫氏矮海豚"
+    ],
+    [
+      "釘狀龍",
+      "華陽龍",
+      "重慶龍"
+    ],
+    [
+      "棘背鰩",
+      "波紋鰩",
+      "斑點鰩"
+    ],
+    [
+      "虎",
+      "花豹",
+      "美洲獅"
+    ]
+  ],
+  "rows": [
+    {
+      "family": "aviary",
+      "species": "黑鳶",
+      "latin": "Milvus migrans",
+      "source": "https://animaldiversity.org/accounts/Milvus_migrans/",
+      "domain": "飛行",
+      "era": "現代",
+      "triangles": [
+        38444,
+        10120,
+        2534
+      ],
+      "bones": [
+        55,
+        55,
+        55
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 84
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 48,
+      "cash": 2071,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "aviary",
+      "species": "白腹海鵰",
+      "latin": "Icthyophaga leucogaster",
+      "source": "https://australian.museum/learn/animals/birds/white-bellied-sea-eagle/",
+      "domain": "飛行",
+      "era": "現代",
+      "triangles": [
+        38444,
+        10120,
+        2534
+      ],
+      "bones": [
+        55,
+        55,
+        55
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 84
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 48,
+      "cash": 1851,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "aviary",
+      "species": "哈斯特鷹",
+      "latin": "Hieraaetus moorei",
+      "source": "https://www.nzbirdsonline.org.nz/species/haasts-eagle",
+      "domain": "飛行",
+      "era": "史前",
+      "triangles": [
+        38444,
+        10120,
+        2534
+      ],
+      "bones": [
+        55,
+        55,
+        55
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 43,
+      "cash": 1436,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "school",
+      "species": "虹鱒",
+      "latin": "Oncorhynchus mykiss",
+      "source": "https://www.adfg.alaska.gov/index.cfm?adfg=steelhead.main",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        26984,
+        6418,
+        1638
+      ],
+      "bones": [
+        20,
+        20,
+        20
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 28,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 26,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 112
+        }
+      ],
+      "views": 49,
+      "cash": 3071,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息",
+        "受困"
+      ],
+      "issues": []
+    },
+    {
+      "family": "school",
+      "species": "北極紅點鮭",
+      "latin": "Salvelinus alpinus",
+      "source": "https://www.adfg.alaska.gov/index.cfm?adfg=arcticchar.main",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        26984,
+        6418,
+        1638
+      ],
+      "bones": [
+        20,
+        20,
+        20
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 81
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 29,
+          "lowest": 100,
+          "previous": 97
+        }
+      ],
+      "views": 49,
+      "cash": 2981,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "school",
+      "species": "北極茴魚",
+      "latin": "Thymallus arcticus",
+      "source": "https://www.adfg.alaska.gov/index.cfm?adfg=arcticgrayling.main",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        30104,
+        6914,
+        1734
+      ],
+      "bones": [
+        20,
+        20,
+        20
+      ],
+      "parentChanges": [
+        {
+          "joint": "dorsal_6",
+          "from": "waist",
+          "parent": "peduncle"
+        }
+      ],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 29,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 27,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 112
+        }
+      ],
+      "views": 49,
+      "cash": 3011,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "percid",
+      "species": "河鱸",
+      "latin": "Perca fluviatilis",
+      "source": "https://canalrivertrust.org.uk/things-to-do/fishing/caring-for-our-fish/freshwater-fish-species/perch",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        28248,
+        6512,
+        1632
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 23,
+          "lowest": 100,
+          "previous": 112
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 49,
+      "cash": 2966,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "percid",
+      "species": "黃鱸",
+      "latin": "Perca flavescens",
+      "source": "https://animaldiversity.org/accounts/Perca_flavescens/",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        27888,
+        6512,
+        1632
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 49,
+      "cash": 3026,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "percid",
+      "species": "玻璃梭鱸",
+      "latin": "Sander vitreus",
+      "source": "https://animaldiversity.org/accounts/Sander_vitreus/",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        28848,
+        6512,
+        1632
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 27,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 49,
+      "cash": 2681,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "koi",
+      "species": "錦鯉",
+      "latin": "Cyprinus spp. · 觀賞品系",
+      "source": "https://en.wikipedia.org/wiki/Koi",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        25424,
+        6152,
+        1616
+      ],
+      "bones": [
+        20,
+        20,
+        20
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 27,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 22,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 49,
+      "cash": 3161,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "fox",
+      "species": "赤狐",
+      "latin": "Vulpes vulpes",
+      "source": "https://animaldiversity.org/accounts/Vulpes_vulpes/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        35487,
+        15377,
+        6064
+      ],
+      "bones": [
+        53,
+        53,
+        53
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 47,
+      "cash": 2089,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "fox",
+      "species": "北極狐",
+      "latin": "Vulpes lagopus",
+      "source": "https://animaldiversity.org/accounts/Vulpes_lagopus/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        35460,
+        15363,
+        6064
+      ],
+      "bones": [
+        53,
+        53,
+        53
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 41,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 85
+        }
+      ],
+      "views": 42,
+      "cash": 1758,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息",
+        "受困"
+      ],
+      "issues": []
+    },
+    {
+      "family": "equid",
+      "species": "普氏野馬",
+      "latin": "Equus ferus przewalskii",
+      "source": "https://nationalzoo.si.edu/animals/przewalskis-horse",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        48952,
+        20356,
+        8436
+      ],
+      "bones": [
+        56,
+        56,
+        56
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 141
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 4,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 37,
+      "cash": 1627,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "equid",
+      "species": "平原斑馬",
+      "latin": "Equus quagga",
+      "source": "https://animals.sandiegozoo.org/animals/zebra",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        48952,
+        20356,
+        8436
+      ],
+      "bones": [
+        56,
+        56,
+        56
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 37,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 33,
+          "lowest": 100,
+          "previous": 85
+        }
+      ],
+      "views": 42,
+      "cash": 1806,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "equid",
+      "species": "格氏斑馬",
+      "latin": "Equus grevyi",
+      "source": "https://animals.sandiegozoo.org/animals/zebra",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        48952,
+        20356,
+        8436
+      ],
+      "bones": [
+        56,
+        56,
+        56
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 41,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 43,
+      "cash": 1480,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "equid",
+      "species": "山斑馬",
+      "latin": "Equus zebra",
+      "source": "https://animals.sandiegozoo.org/animals/zebra",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        48952,
+        20356,
+        8436
+      ],
+      "bones": [
+        56,
+        56,
+        56
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 80
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 44,
+      "cash": 1638,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "permian",
+      "species": "楔齒龍",
+      "latin": "Sphenacodon ferox",
+      "source": "https://en.wikipedia.org/wiki/Sphenacodon",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        45968,
+        12490,
+        5614
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 44,
+      "cash": 1740,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "permian",
+      "species": "切齒龍",
+      "latin": "Secodontosaurus obtusidens",
+      "source": "https://en.wikipedia.org/wiki/Secodontosaurus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        46136,
+        12586,
+        5614
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 41,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 85
+        }
+      ],
+      "views": 42,
+      "cash": 1598,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息",
+        "受困"
+      ],
+      "issues": []
+    },
+    {
+      "family": "permian",
+      "species": "櫛椎龍",
+      "latin": "Ctenospondylus ninevehensis",
+      "source": "https://en.wikipedia.org/wiki/Ctenospondylus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        45968,
+        12490,
+        5614
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 37,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 33,
+          "lowest": 100,
+          "previous": 85
+        }
+      ],
+      "views": 42,
+      "cash": 1526,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "permian",
+      "species": "基龍",
+      "latin": "Edaphosaurus pogonias",
+      "source": "https://en.wikipedia.org/wiki/Edaphosaurus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        50136,
+        15458,
+        7990
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 110
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 49,
+      "cash": 1796,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "sail",
+      "species": "異齒龍",
+      "latin": "Dimetrodon sp.",
+      "source": "https://www.britannica.com/animal/Dimetrodon",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        45968,
+        12490,
+        5614
+      ],
+      "bones": [
+        18,
+        18,
+        18
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 40,
+          "lowest": 100,
+          "previous": 126
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 157
+        }
+      ],
+      "views": 47,
+      "cash": 1749,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "避讓",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "river",
+      "species": "灣鱷",
+      "latin": "Crocodylus porosus",
+      "source": "https://animaldiversity.org/accounts/Crocodylus_porosus/",
+      "domain": "兩棲",
+      "era": "現代",
+      "triangles": [
+        40326,
+        12766,
+        5232
+      ],
+      "bones": [
+        18,
+        18,
+        18
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 31,
+          "lowest": 99.80000000000001,
+          "previous": 127
+        }
+      ],
+      "views": 39,
+      "cash": 2134,
+      "actions": [
+        "覓食",
+        "進食",
+        "找水",
+        "飲水",
+        "社交",
+        "巡遊",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "catshark",
+      "species": "小斑貓鯊",
+      "latin": "Scyliorhinus canicula",
+      "source": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        39256,
+        12493,
+        4230
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 25,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 22,
+          "lowest": 100,
+          "previous": 113
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 19,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 49,
+      "cash": 2237,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "catshark",
+      "species": "條紋貓鯊",
+      "latin": "Poroderma africanum",
+      "source": "https://www.aquarium.co.za/animals/pyjama-catshark",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        39592,
+        12733,
+        4422
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 27,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 22,
+          "lowest": 100,
+          "previous": 127
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 49,
+      "cash": 2072,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "catshark",
+      "species": "豹紋貓鯊",
+      "latin": "Poroderma pantherinum",
+      "source": "https://www.aquarium.co.za/animals/leopard-catshark",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        39592,
+        12733,
+        4422
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 23,
+          "lowest": 100,
+          "previous": 127
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 19,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 49,
+      "cash": 2132,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cervid",
+      "species": "梅花鹿",
+      "latin": "Cervus nippon",
+      "source": "https://animaldiversity.org/accounts/Cervus_nippon/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        32260,
+        14304,
+        6420
+      ],
+      "bones": [
+        66,
+        66,
+        66
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 80
+        }
+      ],
+      "views": 44,
+      "cash": 2146,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息",
+        "受困"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cervid",
+      "species": "印度花鹿",
+      "latin": "Axis axis",
+      "source": "https://animaldiversity.org/accounts/Axis_axis/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        32292,
+        14328,
+        6438
+      ],
+      "bones": [
+        66,
+        66,
+        66
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 141
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 35,
+      "cash": 1846,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cervid",
+      "species": "白尾鹿",
+      "latin": "Odocoileus virginianus",
+      "source": "https://animaldiversity.org/accounts/Odocoileus_virginianus/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        32452,
+        14440,
+        6514
+      ],
+      "bones": [
+        66,
+        66,
+        66
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 47,
+          "lowest": 100,
+          "previous": 141
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 35,
+      "cash": 1660,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "普通魚龍",
+      "latin": "Ichthyosaurus communis",
+      "source": "https://en.wikipedia.org/wiki/Ichthyosaurus",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        38396,
+        14003,
+        4994
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 44,
+          "lowest": 100,
+          "previous": 112
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 97
+        }
+      ],
+      "views": 48,
+      "cash": 841,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "狹翼魚龍",
+      "latin": "Stenopterygius quadriscissus",
+      "source": "https://en.wikipedia.org/wiki/Stenopterygius",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        38396,
+        14003,
+        4994
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [
+        {
+          "joint": "pelvic-1",
+          "from": "lumbar",
+          "parent": "peduncle"
+        },
+        {
+          "joint": "pelvic1",
+          "from": "lumbar",
+          "parent": "peduncle"
+        }
+      ],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 37,
+          "lowest": 100,
+          "previous": 142
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 49,
+          "lowest": 100,
+          "previous": 97
+        }
+      ],
+      "views": 45,
+      "cash": 729,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "浮升換氣",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "混魚龍",
+      "latin": "Mixosaurus cornalianus",
+      "source": "https://en.wikipedia.org/wiki/Mixosaurus",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        38396,
+        14003,
+        4994
+      ],
+      "bones": [
+        19,
+        19,
+        19
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 28,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 28,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 26,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 49,
+      "cash": 1056,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "pterosaur",
+      "species": "喙嘴翼龍",
+      "latin": "Rhamphorhynchus muensteri",
+      "source": "https://en.wikipedia.org/wiki/Rhamphorhynchus",
+      "domain": "飛行",
+      "era": "史前",
+      "triangles": [
+        39380,
+        17184,
+        7132
+      ],
+      "bones": [
+        49,
+        49,
+        49
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 126
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 4,
+          "arrivals": 33,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 38,
+      "cash": 1658,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "pterosaur",
+      "species": "矛頜翼龍",
+      "latin": "Dorygnathus banthensis",
+      "source": "https://en.wikipedia.org/wiki/Dorygnathus",
+      "domain": "飛行",
+      "era": "史前",
+      "triangles": [
+        39908,
+        17568,
+        7372
+      ],
+      "bones": [
+        49,
+        49,
+        49
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 43,
+      "cash": 1976,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "pterosaur",
+      "species": "真雙型齒翼龍",
+      "latin": "Eudimorphodon ranzii",
+      "source": "https://en.wikipedia.org/wiki/Eudimorphodon",
+      "domain": "飛行",
+      "era": "史前",
+      "triangles": [
+        43236,
+        20464,
+        9740
+      ],
+      "bones": [
+        49,
+        49,
+        49
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 37,
+          "lowest": 100,
+          "previous": 125
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 47,
+      "cash": 2103,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "找水",
+        "社交",
+        "巡遊",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "terrapin",
+      "species": "巴西龜",
+      "latin": "Trachemys scripta elegans",
+      "source": "https://animaldiversity.org/accounts/Trachemys_scripta/",
+      "domain": "兩棲",
+      "era": "現代",
+      "triangles": [
+        32792,
+        13748,
+        5930
+      ],
+      "bones": [
+        29,
+        29,
+        29
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 30,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 37,
+      "cash": 2615,
+      "actions": [
+        "覓食",
+        "進食",
+        "找水",
+        "飲水",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "terrapin",
+      "species": "錦龜",
+      "latin": "Chrysemys picta",
+      "source": "https://animaldiversity.org/accounts/Chrysemys_picta/",
+      "domain": "兩棲",
+      "era": "現代",
+      "triangles": [
+        32792,
+        13748,
+        5930
+      ],
+      "bones": [
+        29,
+        29,
+        29
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 81
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 112
+        }
+      ],
+      "views": 41,
+      "cash": 2553,
+      "actions": [
+        "覓食",
+        "進食",
+        "找水",
+        "飲水",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "terrapin",
+      "species": "鑽紋龜",
+      "latin": "Malaclemys terrapin",
+      "source": "https://animaldiversity.org/accounts/Malaclemys_terrapin/",
+      "domain": "兩棲",
+      "era": "現代",
+      "triangles": [
+        32792,
+        13748,
+        5930
+      ],
+      "bones": [
+        29,
+        29,
+        29
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 33,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 34,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 19,
+      "cash": 1684,
+      "actions": [
+        "覓食",
+        "進食",
+        "找水",
+        "飲水",
+        "巡遊",
+        "社交",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ceratopsian",
+      "species": "祖尼角龍",
+      "latin": "Zuniceratops christopheri",
+      "source": "https://en.wikipedia.org/wiki/Zuniceratops",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        32144,
+        14310,
+        6704
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 124
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 39,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 54,
+      "cash": 1378,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ceratopsian",
+      "species": "原角龍",
+      "latin": "Protoceratops andrewsi",
+      "source": "https://en.wikipedia.org/wiki/Protoceratops",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        31210,
+        13658,
+        6288
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 125
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 4,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 80
+        }
+      ],
+      "views": 40,
+      "cash": 1217,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "ceratopsian",
+      "species": "纖角龍",
+      "latin": "Leptoceratops gracilis",
+      "source": "https://en.wikipedia.org/wiki/Leptoceratops",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        31112,
+        13590,
+        6244
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 81
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 38,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 63,
+      "cash": 1958,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "迅猛龍",
+      "latin": "Velociraptor mongoliensis",
+      "source": "https://en.wikipedia.org/wiki/Velociraptor",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        36780,
+        17416,
+        7734
+      ],
+      "bones": [
+        34,
+        34,
+        34
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 79
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 83
+        }
+      ],
+      "views": 65,
+      "cash": 1601,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "恐爪龍",
+      "latin": "Deinonychus antirrhopus",
+      "source": "https://en.wikipedia.org/wiki/Deinonychus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        36780,
+        17416,
+        7734
+      ],
+      "bones": [
+        34,
+        34,
+        34
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 40,
+          "lowest": 100,
+          "previous": 126
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 28,
+          "lowest": 100,
+          "previous": 110
+        }
+      ],
+      "views": 54,
+      "cash": 1191,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "振元龍",
+      "latin": "Zhenyuanlong suni",
+      "source": "https://en.wikipedia.org/wiki/Zhenyuanlong",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        36780,
+        17416,
+        7734
+      ],
+      "bones": [
+        34,
+        34,
+        34
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 94
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 124
+        }
+      ],
+      "views": 56,
+      "cash": 1627,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "plesiosaur",
+      "species": "蛇頸龍",
+      "latin": "Plesiosaurus dolichodeirus",
+      "source": "https://en.wikipedia.org/wiki/Plesiosaurus",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        37428,
+        14784,
+        6012
+      ],
+      "bones": [
+        25,
+        25,
+        25
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 127
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 47,
+          "lowest": 100,
+          "previous": 141
+        }
+      ],
+      "views": 47,
+      "cash": 356,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "浮升換氣",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "plesiosaur",
+      "species": "海洋龍",
+      "latin": "Thalassiodracon hawkinsii",
+      "source": "https://en.wikipedia.org/wiki/Thalassiodracon",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        37312,
+        14784,
+        5968
+      ],
+      "bones": [
+        25,
+        25,
+        25
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 38,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 98
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 37,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 48,
+      "cash": 916,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "plesiosaur",
+      "species": "絲萊龍",
+      "latin": "Seeleyosaurus guilelmiimperatoris",
+      "source": "https://en.wikipedia.org/wiki/Seeleyosaurus",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        37428,
+        14784,
+        6012
+      ],
+      "bones": [
+        25,
+        25,
+        25
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 127
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 33,
+          "lowest": 100,
+          "previous": 98
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 97
+        }
+      ],
+      "views": 46,
+      "cash": 501,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "浮升換氣",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "mosasaur",
+      "species": "硬椎龍",
+      "latin": "Clidastes liodontus",
+      "source": "https://en.wikipedia.org/wiki/Clidastes",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        41900,
+        16112,
+        6308
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 44,
+          "lowest": 100,
+          "previous": 110
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 43,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 50,
+          "lowest": 100,
+          "previous": 126
+        }
+      ],
+      "views": 47,
+      "cash": 439,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "浮升換氣",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "mosasaur",
+      "species": "龍骨齒龍",
+      "latin": "Carinodens belgicus",
+      "source": "https://en.wikipedia.org/wiki/Carinodens",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        41388,
+        16112,
+        6308
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 31,
+          "lowest": 100,
+          "previous": 140
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 49,
+      "cash": 590,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "mosasaur",
+      "species": "磷酸鹽龍",
+      "latin": "Phosphorosaurus ponpetelegans",
+      "source": "https://en.wikipedia.org/wiki/Phosphorosaurus",
+      "domain": "水生",
+      "era": "史前",
+      "triangles": [
+        41644,
+        16112,
+        6308
+      ],
+      "bones": [
+        27,
+        27,
+        27
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 44,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 40,
+          "lowest": 100,
+          "previous": 98
+        }
+      ],
+      "views": 47,
+      "cash": 562,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "避讓",
+        "浮升換氣",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cetacean",
+      "species": "港灣鼠海豚",
+      "latin": "Phocoena phocoena",
+      "source": "https://en.wikipedia.org/wiki/Harbour_porpoise",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        44430,
+        15417,
+        5982
+      ],
+      "bones": [
+        21,
+        21,
+        21
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 126
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 140
+        }
+      ],
+      "views": 49,
+      "cash": 837,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cetacean",
+      "species": "黑白海豚",
+      "latin": "Cephalorhynchus commersonii",
+      "source": "https://en.wikipedia.org/wiki/Commerson%27s_dolphin",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        44430,
+        15417,
+        5982
+      ],
+      "bones": [
+        21,
+        21,
+        21
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 44,
+          "lowest": 100,
+          "previous": 112
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 42,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 38,
+          "lowest": 100,
+          "previous": 126
+        }
+      ],
+      "views": 47,
+      "cash": 796,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "cetacean",
+      "species": "赫氏矮海豚",
+      "latin": "Cephalorhynchus hectori",
+      "source": "https://en.wikipedia.org/wiki/Hector%27s_dolphin",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        44430,
+        15417,
+        5982
+      ],
+      "bones": [
+        21,
+        21,
+        21
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 110
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 32,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 35,
+          "lowest": 100,
+          "previous": 97
+        }
+      ],
+      "views": 49,
+      "cash": 661,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "浮升換氣",
+        "避讓",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "stegosaur",
+      "species": "釘狀龍",
+      "latin": "Kentrosaurus aethiopicus",
+      "source": "https://en.wikipedia.org/wiki/Kentrosaurus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        56964,
+        21848,
+        9380
+      ],
+      "bones": [
+        31,
+        31,
+        31
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 36,
+          "lowest": 100,
+          "previous": 124
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 39,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 54,
+      "cash": 958,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "stegosaur",
+      "species": "華陽龍",
+      "latin": "Huayangosaurus taibaii",
+      "source": "https://en.wikipedia.org/wiki/Huayangosaurus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        58996,
+        22632,
+        9652
+      ],
+      "bones": [
+        31,
+        31,
+        31
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 40,
+          "lowest": 100,
+          "previous": 110
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 38,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 64,
+      "cash": 1188,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "stegosaur",
+      "species": "重慶龍",
+      "latin": "Chungkingosaurus jiangbeiensis",
+      "source": "https://en.wikipedia.org/wiki/Chungkingosaurus",
+      "domain": "陸地",
+      "era": "史前",
+      "triangles": [
+        58016,
+        22152,
+        9420
+      ],
+      "bones": [
+        31,
+        31,
+        31
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 40,
+          "lowest": 100,
+          "previous": 110
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 38,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 64,
+      "cash": 1268,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "巡遊",
+        "找水",
+        "休息",
+        "避讓"
+      ],
+      "issues": []
+    },
+    {
+      "family": "skate",
+      "species": "棘背鰩",
+      "latin": "Raja clavata",
+      "source": "https://en.wikipedia.org/wiki/Raja_clavata",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        72508,
+        25412,
+        8415
+      ],
+      "bones": [
+        43,
+        43,
+        43
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 17,
+          "lowest": 100,
+          "previous": 97
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 0,
+          "arrivals": 17,
+          "lowest": 100,
+          "previous": 98
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 20,
+          "lowest": 100,
+          "previous": 82
+        }
+      ],
+      "views": 49,
+      "cash": 1922,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "skate",
+      "species": "波紋鰩",
+      "latin": "Raja undulata",
+      "source": "https://en.wikipedia.org/wiki/Raja_undulata",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        69648,
+        23592,
+        7375
+      ],
+      "bones": [
+        43,
+        43,
+        43
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 96
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 19,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 23,
+          "lowest": 100,
+          "previous": 111
+        }
+      ],
+      "views": 49,
+      "cash": 1682,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "skate",
+      "species": "斑點鰩",
+      "latin": "Raja montagui",
+      "source": "https://en.wikipedia.org/wiki/Raja_montagui",
+      "domain": "水生",
+      "era": "現代",
+      "triangles": [
+        69472,
+        23480,
+        7311
+      ],
+      "bones": [
+        43,
+        43,
+        43
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 23,
+          "lowest": 100,
+          "previous": 127
+        },
+        {
+          "id": 2,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 19,
+          "lowest": 100,
+          "previous": 82
+        },
+        {
+          "id": 3,
+          "ate": 4,
+          "drank": 0,
+          "arrivals": 24,
+          "lowest": 100,
+          "previous": 96
+        }
+      ],
+      "views": 49,
+      "cash": 2147,
+      "actions": [
+        "覓食",
+        "等候餵食",
+        "進食",
+        "讓出水道",
+        "巡遊",
+        "社交",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "felid",
+      "species": "虎",
+      "latin": "Panthera tigris",
+      "source": "https://animaldiversity.org/accounts/Panthera_tigris/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        63844,
+        26234,
+        9160
+      ],
+      "bones": [
+        59,
+        59,
+        59
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 49,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 48,
+          "lowest": 100,
+          "previous": 84
+        }
+      ],
+      "views": 39,
+      "cash": 1367,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "felid",
+      "species": "花豹",
+      "latin": "Panthera pardus",
+      "source": "https://animaldiversity.org/accounts/Panthera_pardus/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        64045,
+        26237,
+        9160
+      ],
+      "bones": [
+        59,
+        59,
+        59
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 6,
+          "arrivals": 57,
+          "lowest": 100,
+          "previous": 111
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 45,
+          "lowest": 100,
+          "previous": 95
+        }
+      ],
+      "views": 40,
+      "cash": 1563,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    },
+    {
+      "family": "felid",
+      "species": "美洲獅",
+      "latin": "Puma concolor",
+      "source": "https://animaldiversity.org/accounts/Puma_concolor/",
+      "domain": "陸地",
+      "era": "現代",
+      "triangles": [
+        63935,
+        26273,
+        9160
+      ],
+      "bones": [
+        59,
+        59,
+        59
+      ],
+      "parentChanges": [],
+      "subjects": [
+        {
+          "id": 1,
+          "ate": 4,
+          "drank": 5,
+          "arrivals": 49,
+          "lowest": 100,
+          "previous": 83
+        },
+        {
+          "id": 2,
+          "ate": 3,
+          "drank": 5,
+          "arrivals": 48,
+          "lowest": 100,
+          "previous": 84
+        }
+      ],
+      "views": 39,
+      "cash": 1623,
+      "actions": [
+        "飲水",
+        "覓食",
+        "進食",
+        "社交",
+        "避讓",
+        "巡遊",
+        "找水",
+        "休息"
+      ],
+      "issues": []
+    }
+  ]
+}

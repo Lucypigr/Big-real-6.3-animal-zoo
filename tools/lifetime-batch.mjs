@@ -1,3 +1,4 @@
+import { evidence } from "./evidence.mjs";
 // Replay a real nursery through both parents' deaths, without changing clocks.
 // Health emergencies trigger the game's paid treatment action if affordable.
 import { demo, tick, edit } from "../src/world.ts";
@@ -60,6 +61,6 @@ for (const species of ["赤狐", "棘背鰩", "黑鳶"]) {
   console.log(species, end, rows.checks, rows.health, w.cash);
 }
 fs.writeFileSync(
-  process.argv[2] ?? "docs/lifetime-0213.json",
+  process.argv[2] ?? evidence("lifetime"),
   JSON.stringify(out, null, 2) + "\n",
 );

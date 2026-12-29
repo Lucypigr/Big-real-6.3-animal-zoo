@@ -4,7 +4,7 @@ export type Ceratopsian = keyof typeof ceratopsianModels;
 export const ceratopsians = Object.keys(ceratopsianModels) as Ceratopsian[];
 export const isCeratopsian = (species: unknown): species is Ceratopsian =>
   typeof species === "string" && Object.hasOwn(ceratopsianModels, species);
-type Life = {
+export type Life = {
   grass: number[];
   bank: [string, string, number, number];
   soil: [string, string];
@@ -20,7 +20,12 @@ type Life = {
     appetite: number;
   };
 };
-export const scrub: Record<Ceratopsian, Life> = {
+import {bracken,stegosaurModels,type Stegosaur} from "./stegosaurs.ts";
+type BeakedGrazer=Stegosaur|Ceratopsian;
+export const grazerModels={...ceratopsianModels,...stegosaurModels};
+export const isBeakedGrazer=(name:unknown):name is BeakedGrazer=>typeof name==="string" && Object.hasOwn(grazerModels,name);
+export const scrub: Record<BeakedGrazer, Life> = {
+  ...bracken,
   祖尼角龍: {
     grass: [154, 152, 86, 0.16, 0.38],
     bank: ["#768355", "#a1744b", 0.73, 0.59],
@@ -76,8 +81,8 @@ export const scrub: Record<Ceratopsian, Life> = {
     },
   },
 };
-export function scrubMap<T>(f: (p: Life, s: Ceratopsian) => T) {
+export function scrubMap<T>(f: (p: Life, s: BeakedGrazer) => T) {
   return Object.fromEntries(
-    ceratopsians.map((n) => [n, f(scrub[n], n)]),
-  ) as Record<Ceratopsian, T>;
+    (Object.keys(grazerModels) as BeakedGrazer[]).map((n) => [n, f(scrub[n], n)]),
+  ) as Record<BeakedGrazer, T>;
 }

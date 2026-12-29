@@ -1,3 +1,4 @@
+import { assigned,type Workzones } from "./workzones.ts";
 import { lifeTick, type Lifetime } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
 import { practice, studying, unloadTicks, type Skills } from "./staffSkill.ts";
@@ -6,11 +7,13 @@ import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { guideTick, guided, lockGuide, liveGuide, type GuideService } from "./docent.ts";
 import { drainTick, type Drainage } from "./drainage.ts";
 import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
-import { isCeratopsian } from "./ceratopsians.ts";
+import { isStegosaur } from "./stegosaurs.ts";
+import { isBeakedGrazer } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
 import { choosePlay, finishPlay } from "./enrichment.ts";
 import {
@@ -259,10 +262,12 @@ function initialWorld() {
 export type World = ReturnType<typeof initialWorld> & {
   life?: Lifetime;
   personnel?: Personnel;
+  workzones?: Workzones;
   skills?: Skills;
   retail?: Retail;
   funding?: Funding;
   cleaning?: Cleaning;
+  docent?: GuideService;
   drainage?: Drainage;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
@@ -403,6 +408,8 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (w.docent && tool !== "治療" && tool !== "補料" && lockGuide(w,p))
+    return "導覽路線使用中，請等返程並移除排定的站點";
   if (w.personnel && tool !== "治療" && tool !== "補料" && repairInUse(w, p))
     return "維護員正在通行或檢修";
   if (w.watch && tool !== "治療" && tool !== "補料" && safetyLock(w, p))
@@ -831,6 +838,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
         ? [next]
         : w.land.flatMap((c, p) =>
             ["茶屋", "食臺", "驛站", "禮品店"].includes(c.type) &&
+            assigned(w,"補給員",p) &&
             (c.stock <= 2 ||
               // Forecast only while open. Keep one delivery fee in reserve for care.
               (c.type === "茶屋" &&
@@ -1013,6 +1021,7 @@ export function tick(w: World) {
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
   if (w.cleaning?.staff) cleaningTick(w);
+  if (w.docent) guideTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1689,7 +1698,7 @@ export function tick(w: World) {
     // and access to the feeding lane take precedence.
     if (
       (fish ||
-        ((isPermian(a.species) || isCeratopsian(a.species) || isDromaeosaur(a.species)) &&
+        ((isPermian(a.species) || isBeakedGrazer(a.species) || isDromaeosaur(a.species)) &&
           a.hunger < 45 &&
           a.thirst < 40 &&
           !drink(a.p))) &&
@@ -1772,7 +1781,7 @@ export function tick(w: World) {
         // Replan courtship at each landing so a slow pair will not trade
         // places on opposite sides of the pond chasing stale positions.
         a.path = mate && (isBenthos(a.species) ||
-          ((isCeratopsian(a.species) || isDromaeosaur(a.species)) && label === "社交"))
+          ((isBeakedGrazer(a.species) || isDromaeosaur(a.species)) && label === "社交"))
           ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
         break;
@@ -1843,6 +1852,7 @@ export function tick(w: World) {
         options.some((n) => covered(w, n))
           ? 180
           : 0) -
+        (w.docent && liveGuide(w,d) ? (kind==="研習" ? 130 : 40) : 0) -
         (interest && options.includes(interest) ? 120 : 0) -
         (inviteCourse?.available ? courseBonus(inviteCourse,d,firstDeck,seen,options) : 0);
       if (score < cost) {
@@ -2010,7 +2020,8 @@ export function tick(w: World) {
           }
           w.views++;
           if (course) graduate(w,g,watched.species);
-          if (lesson(w, watched.species) && g.visit) g.visit.learned = true;
+          const taught = w.docent && guided(w,g,watched.species);
+          if (!taught && lesson(w, watched.species) && g.visit) g.visit.learned = true;
           c.sightings = (c.sightings ?? 0) + 1;
           recordView(c, g.glimpse);
           if (g.firstDeck === undefined) g.seen = watched.species;
@@ -2127,7 +2138,7 @@ export function demo(
           // Let keepers reach the eastern feeding ledge after expanding the pool.
           j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
-            : (isCeratopsian(species) || isDromaeosaur(species)) && j === 4 && i === 6
+            : (isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2165,7 +2176,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isDigitigrade(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species))
+  if (isPermian(species) || isDigitigrade(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
@@ -2177,8 +2188,8 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (isCeratopsian(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
-  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍")
+  if (isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,

@@ -1,4 +1,5 @@
 import { dromaeosaurModels } from "./dromaeosaurs.ts";
+import { stegosaurModels } from "./stegosaurs.ts";
 import { ceratopsianModels } from "./ceratopsians.ts";
 import { terrapinModels } from "./terrapins.ts";
 import { pterosaurModels } from "./pterosaurs.ts";
@@ -63,6 +64,7 @@ const masters = {
   plesiosaur: [paddleModels, "水生", 25, "HydrofoilAction"],
   mosasaur: [scullingModels, "水生", 27, "ScullingAction"],
   cetacean: [cetaceanModels, "水生", 21, "FlukingAction"],
+  stegosaur: [stegosaurModels, "陸地", 31, "ArmorAction"],
   skate: [skateModels, "水生", 43, "RajiformAction"],
   felid: [felineModels, "陸地", 59, "Stalk"],
 } as const;

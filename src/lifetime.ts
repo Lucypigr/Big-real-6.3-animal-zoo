@@ -6,7 +6,17 @@ import { vigor } from "./family.ts";
 
 type Animal = World["animals"][number];
 type Reason = "高齡" | "病危";
+// The original park clock and journal stay at the first archived departure.
+// A transferred record's local at is the time its index reached this park.
+export type Origin = {
+  park: number;
+  id: number;
+  at: number;
+  reason: Reason;
+  criticalSince?: number;
+};
 export type Memorial = {
+  origin?: Origin;
   at: number;
   reason: Reason;
   animal: Animal;
@@ -18,6 +28,14 @@ export type Lifetime = {
   records: Memorial[];
 };
 export const windowTicks = 1200;
+export function lastJournal(w: World, r: Memorial) {
+  const origin = r.origin;
+  if (!origin) return r.animal.journal;
+  const home = [w, ...(w.peers ?? [])].find(
+    (park) => park.district?.id === origin.park,
+  );
+  return home?.district?.departures?.find((d) => d.id === origin.id)?.journal;
+}
 export function toggleLife(w: World) {
   const l = (w.life ??= { critical: {}, records: [] });
   if (l.started === undefined) l.started = w.time;
@@ -28,7 +46,12 @@ export function toggleLife(w: World) {
 }
 // Fictional longevity uses the existing maturity scale and inherited vigor.
 // Unknown import ages remain unknown. Old parks always get time to respond.
-export function lifespan(a: Animal) {
+export function lifespan(
+  a: Pick<
+    Animal,
+    "id" | "species" | "passport" | "parents" | "rearedSince" | "adultSince"
+  >,
+) {
   return (
     seniorAt(a) +
     Math.round(nursery[a.species].minutes * 600 * (1 + vigor(a) / 100))
@@ -154,7 +177,7 @@ export function validLife(w: World, ids: Set<number>) {
       !a ||
       !date(r.at) ||
       r.at < prev ||
-      r.at < windowTicks ||
+      (!r.origin && r.at < windowTicks) ||
       !Number.isSafeInteger(a.id) ||
       a.id < 1 ||
       a.id >= w.next ||
@@ -183,7 +206,18 @@ export function validLife(w: World, ids: Set<number>) {
       return false;
     if (!validJournal(a, r.at, catalog[a.species].domain === "水生"))
       return false;
-    if (r.reason === "高齡") {
+    if (r.origin !== undefined) {
+      if (
+        !r.origin ||
+        !a.passport ||
+        !w.district ||
+        r.reason !== r.origin.reason ||
+        r.criticalSince !== undefined ||
+        a.journal !== undefined ||
+        (r.reason === "病危" && a.health !== 0)
+      )
+        return false;
+    } else if (r.reason === "高齡") {
       if (r.at < lifespan(a) || r.criticalSince !== undefined) return false;
     } else if (
       r.reason !== "病危" ||

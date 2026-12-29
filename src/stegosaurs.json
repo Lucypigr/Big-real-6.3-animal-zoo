@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "species": {
+    "釘狀龍": {
+      "asset": "kentrosaurus",
+      "latin": "Kentrosaurus aethiopicus",
+      "length": 4.11,
+      "speed": 0.302,
+      "stride": 0.742,
+      "orbit": 0.033,
+      "cost": 1035,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "華陽龍": {
+      "asset": "huayangosaurus",
+      "latin": "Huayangosaurus taibaii",
+      "length": 3.93,
+      "speed": 0.321,
+      "stride": 0.693,
+      "orbit": 0.041,
+      "cost": 995,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "重慶龍": {
+      "asset": "chungkingosaurus",
+      "latin": "Chungkingosaurus jiangbeiensis",
+      "length": 3.78,
+      "speed": 0.315,
+      "stride": 0.641,
+      "orbit": 0.037,
+      "cost": 955,
+      "domain": "陸地",
+      "extinct": true
+    }
+  }
+}

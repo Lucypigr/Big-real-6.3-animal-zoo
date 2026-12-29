@@ -1,3 +1,4 @@
+import { evidence, version } from "./evidence.mjs";
 // Join the three independently generated park runs against live registration.
 // Existing footage is evidence of inspection, never automatic art approval.
 import { readFileSync, writeFileSync, statSync } from "node:fs";
@@ -5,10 +6,8 @@ import { rigContracts } from "../src/fauna.ts";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const read = (file) => readFileSync(file, "utf8");
-const version = JSON.parse(read("package.json")).version;
 const suffix = version.replaceAll(".", "");
-const load = (name) =>
-  JSON.parse(read("docs/" + name + "-" + suffix + ".json"));
+const load = (name) => JSON.parse(read(evidence(name)));
 const data = load("park-batch");
 const roster = new Map(
   [...rigContracts].map(([asset, r]) => [r.species, { asset, ...r }]),

@@ -1,5 +1,5 @@
 import { talonMap, isDromaeosaur } from "./dromaeosaurs.ts";
-import { scrubMap, isCeratopsian } from "./ceratopsians.ts";
+import { scrubMap, isBeakedGrazer } from "./ceratopsians.ts";
 import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isAirBreather } from "./ichthyosaurs.ts";
@@ -76,7 +76,7 @@ export function tint(
   ];
   if (!variant) return [r, g, b];
   if (isDromaeosaur(species)) return warm ? scale(.81,1.19,.82,.68) : scale(.87,.81,.97,1.36);
-  if (isCeratopsian(species)) return warm ? scale(.78,1.31,.85,.8) : scale(.71,.73,.96,1.23);
+  if (isBeakedGrazer(species)) return warm ? scale(.78,1.31,.85,.8) : scale(.71,.73,.96,1.23);
   if (isTerrapin(species)) return warm ? scale(.67,1.28,1.16,.77) : scale(.79,.79,.93,1.07);
   if (isPterosaur(species))
     return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);

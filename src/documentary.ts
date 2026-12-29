@@ -1,5 +1,5 @@
 import { isDromaeosaur } from "./dromaeosaurs.ts";
-import { isCeratopsian } from "./ceratopsians.ts";
+import { isBeakedGrazer } from "./ceratopsians.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { synapsid } from "./permian.ts";
 import { catalog, type World, type Species } from "./world.ts";
@@ -7,7 +7,7 @@ import { ease, angleDelta } from "./motion.ts";
 
 type Animal = World["animals"][number];
 function chapter(species: Species) {
-  if (synapsid(species) || isDromaeosaur(species) || isCeratopsian(species) || species === "哈斯特鷹" || isPterosaur(species)) return "史前復育";
+  if (synapsid(species) || isDromaeosaur(species) || isBeakedGrazer(species) || species === "哈斯特鷹" || isPterosaur(species)) return "史前復育";
   switch (catalog[species].domain) {
     case "水生":
       return "水下世界";

@@ -1,3 +1,5 @@
+import { remainingDens } from "./blueprint.ts";
+import {site,type Spot} from "./lessonSite.ts";
 import { memorialPanel } from "./memorial.ts";
 import { accessPanel } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
@@ -12,6 +14,7 @@ import { drivePanel } from "./drivePanel.ts";
 import type { Vehicle } from "./drive.ts";
 import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
 import { ceratopsians } from "./ceratopsians.ts";
+import { stegosaurs } from "./stegosaurs.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
 import { setMixing, divert, mixingText } from "./mixing.ts";
@@ -31,6 +34,7 @@ import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { docentPanel, guideStatus } from "./docentPanel.ts";
 import { drainagePanel } from "./drainagePanel.ts";
 import { cleaningPanel } from "./cleaningPanel.ts";
 import { status as cleaningStatus } from "./cleaning.ts";
@@ -259,6 +263,7 @@ function visitDeck(i: number, index: number) {
 }
 let stationPick: ((p: number) => void) | undefined;
 function pick(p: number) {
+  if (lessonSpot?.tool && p!==lessonSpot.p) return note("請點指引標記，或按回手冊離開");
   if (tool === "車站") {
     tool = null;
     section.hidden = false;
@@ -291,12 +296,20 @@ function pick(p: number) {
   }
   if (tool) {
     const before = paused && isEdit(tool) ? JSON.stringify(w) : undefined;
-    const error = edit(w, p, tool, juvenile, preference);
+    const error = lessonSpot?.tool ? edit(w,p,tool) : edit(w, p, tool, juvenile, preference);
     if (error) return note(error);
     if (before) edits.record(w, before, w);
     else edits.clear();
     audio.build();
     v.rebuild();
+    if (lessonSpot?.tool) {
+      const completed=tool;
+      leaveLesson();
+      tab="實習";
+      render();
+      note(completed+" ✓ · 已更新實習進度");
+      return;
+    }
     note(
       tool +
         (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
@@ -481,7 +494,37 @@ function showMemorial(id?:number){
   tab="生命紀念簿";
   render();
 }
+const lessonCard=document.createElement("div"), lessonMark=document.createElement("div");
+lessonCard.id="lessonCard";
+lessonMark.id="lessonMark";
+lessonCard.hidden=lessonMark.hidden=true;
+document.querySelector("canvas")!.after(lessonMark,lessonCard);
+let lessonSpot:Spot|undefined;
+function leaveLesson(){
+  if(!lessonSpot)return;
+  if(tool===lessonSpot.tool)tool=null;
+  lessonSpot=undefined;
+  lessonCard.hidden=lessonMark.hidden=true;
+}
+function fieldLesson(){
+  tool=null;
+  tab="";
+  focusIndex=-1;
+  render();
+  const target=lessonSpot=site(w);
+  v.visitSite(target.p);
+  if(target.tool)tool=target.tool;
+  const title=document.createElement("span"),back=document.createElement("button");
+  title.textContent=(target.tool?"點標記 · ":"")+target.label;
+  back.textContent="回手冊";
+  back.onclick=()=>{tab="實習";render()};
+  lessonCard.replaceChildren(title,back);
+  lessonCard.hidden=false;
+  lessonMark.textContent=(x(target.p)+1)+" · "+(z(target.p)+1);
+  note(target.tool?"只在點選標記格後扣款":"已定位 · 可調整視角查看");
+}
 function render() {
+  leaveLesson();
   leaveDrive?.();
   leaveDrive = undefined;
   if (tool === "車站") tool = null;
@@ -664,7 +707,7 @@ function render() {
   } else if (tab === "藍圖" || tab === "古林" || tab === "狐園") {
     const ancient = tab === "古林";
     const foxPark = tab === "狐園";
-    const route = foxPark ? foxDens : ancient ? coalForest : phases;
+    const route = foxPark ? remainingDens(w) : ancient ? coalForest : phases;
     const stage = nextPhase(w, route);
     p.textContent = stage
       ? foxPark
@@ -677,6 +720,7 @@ function render() {
         : ancient
           ? "二疊紀四區已建成"
           : "八區已建成";
+    if (foxPark && route !== foxDens) p.textContent = "續建雙狐繁育園 · 保留已完成的相符設施，只收取缺少的部分。將引進赤狐與北極狐各一對。";
     if (stage) {
       const funds = document.createElement("p");
       funds.id = "phaseFunds";
@@ -1169,6 +1213,10 @@ function render() {
       tab="";
       render();
     },()=>{tab="營運";render()});
+  } else if (tab === "現場導覽") {
+    refreshCare=docentPanel(w,p,action,()=>{tab="營運";render()},()=>{
+      tab="";tool=null;v.focus(-9);focusIndex=-9;render();
+    },()=>edits.clear());
   } else if (tab === "兩站觀察課") {
     refreshCare=coursePanel(w,p,action,()=>{tab="營運";render()},(tile)=>{
       focusIndex=-1;
@@ -1200,6 +1248,7 @@ function render() {
       tab="補給通道檢查";
       render();
     });
+    action("現場導覽",()=>{tab="現場導覽";render()});
     action("兩站觀察課",()=>{tab="兩站觀察課";render()});
     action("自訂鏡頭",()=>{tab="自訂鏡頭";render()});
     action("園區熱圖",()=>{tab="園區熱圖";render()});
@@ -1656,6 +1705,7 @@ function render() {
         tab=next;
         render();
       },
+      fieldLesson,
     );
   } else if (tab === "指引") {
     p.id = "guide";
@@ -2084,6 +2134,7 @@ function render() {
       ["示範園", () => demo("灣鱷", mixed)],
       ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
+      ...stegosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
@@ -2273,6 +2324,7 @@ function updateReport() {
     w.tickets +
     "　茶飲 $" +
     w.sales +
+    (w.docent ? "　導覽 $" + w.docent.income : "") +
     (w.retail ? "　禮品 $" + w.retail.income : "") +
     (w.funding ? "\n合約 $" + w.funding.management + "　資助 $" + w.funding.grants +
       "　捐款 $" + w.funding.donations : "") +
@@ -2281,6 +2333,7 @@ function updateReport() {
     "　淨額 $" +
     (w.tickets +
       supportIncome(w) +
+      (w.docent?.income ?? 0) +
       (w.retail?.income ?? 0) +
       w.sales +
       (w.cable?.income ?? 0) +
@@ -2606,6 +2659,12 @@ async function start() {
         direct(dt),
       );
       updateSchool();
+      if (lessonSpot) {
+        const point=v.lessonPoint(lessonSpot.p);
+        lessonMark.hidden=point.z<0||point.z>1||point.y<64||point.y>innerHeight-56||point.x<20||point.x>innerWidth-20;
+        lessonMark.style.left=Math.round(point.x)+"px";
+        lessonMark.style.top=Math.round(point.y-14)+"px";
+      }
       if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {
         boot.remove();
         boot = null;
@@ -2677,6 +2736,8 @@ async function start() {
         );
       else focusIndex = -1;
     }
+    if (focusIndex === -9 && !tool && !tab && w.docent)
+      note("導覽員 · "+guideStatus(w)+" · 教材 "+w.docent.books);
     if (focusIndex === -8 && !tool && !tab && w.cleaning)
       note("清潔員 · "+cleaningStatus(w.cleaning)+" · 已交運 "+w.cleaning.trips+" 趟");
     if (focusIndex === -7 && !tool && !tab && w.personnel)

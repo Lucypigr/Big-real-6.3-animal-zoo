@@ -1,3 +1,4 @@
+import { pedigree } from "./lifetime.ts";
 import { edit, gate, links, route, catalog, type World } from "./world.ts";
 import { sex } from "./family.ts";
 import { assess, targets } from "./welfare.ts";
@@ -8,12 +9,13 @@ import { allocate, openLedger } from "./finance.ts";
 import { decode } from "./archive.ts";
 import { visit } from "./federation.ts";
 type Animal = World["animals"][number];
-export function kin(w: World, id: number) {
+function familyTree(w: World, id: number) {
+  const family = pedigree(w);
   const ids = new Set([id]);
   // Move parents, siblings and descendants together. Never leave a pointer
   // to a different park's local ID in an active pedigree.
   for (const key of ids)
-    for (const a of w.animals) {
+    for (const a of family) {
       const p = a.parents;
       if (p && (a.id === key || p.dam === key || p.sire === key)) {
         ids.add(a.id);
@@ -21,12 +23,14 @@ export function kin(w: World, id: number) {
         ids.add(p.sire);
       }
     }
-  return w.animals.filter((a) => ids.has(a.id)).sort((a, b) => a.id - b.id);
+  return family.filter((a) => ids.has(a.id)).sort((a, b) => a.id - b.id);
+}
+export function kin(w: World, id: number) {
+  const live = new Set(w.animals);
+  return familyTree(w, id).filter((a) => live.has(a));
 }
 function blocked(w: World, members: Animal[]) {
   const ids = new Set(members.map((a) => a.id));
-  if (w.life?.records.some(({animal:a})=>members.some(b=>b.parents?.dam===a.id||b.parents?.sire===a.id||a.parents?.dam===b.id||a.parents?.sire===b.id)))
-    return "此家系有本園紀念紀錄，暫不支援跨園";
   if (w.watch?.incident) return "救援中";
   if (w.mixing?.alerts.some((p) => ids.has(p.hunter) || ids.has(p.target)))
     return "請先解除追逐";
@@ -67,19 +71,34 @@ function departure(
   members: Animal[],
   positions: number[],
 ) {
-  const ids = new Map(members.map((a, i) => [a.id, to.next + i]));
+  const family = familyTree(w, members[0].id);
+  const memorials = new Map(w.life?.records.map((r) => [r.animal.id, r]));
+  const ids = new Map(family.map((a, i) => [a.id, to.next + i]));
   const d = w.district!,
     delta = to.time - w.time;
   const moved: Animal[] = [];
-  for (const [i, a] of members.entries()) {
+  for (const a of family) {
     const { species, id, parents, journal, passport, adultSince, rearedSince } =
       a;
     const key = identity(a, d.id);
+    const record = memorials.get(id);
+    const origin =
+      record &&
+      (record.origin ?? {
+        park: d.id,
+        id,
+        at: record.at,
+        reason: record.reason,
+        ...(record.criticalSince === undefined
+          ? {}
+          : { criticalSince: record.criticalSince }),
+      });
     (d.departures ??= []).push({
       id,
       at: w.time,
       to: to.district!.id,
       next: ids.get(id)!,
+      ...(origin ? { memorial: origin } : {}),
       arrival: to.time,
       species,
       sex: sex(a),
@@ -92,7 +111,7 @@ function departure(
     const b: Animal = {
       id: to.next++,
       species,
-      p: positions[i],
+      p: record ? a.p : positions[moved.length],
       sex: sex(a),
       passport: { ...key, hop: key.hop + 1 },
       health: a.health,
@@ -114,8 +133,20 @@ function departure(
         dam: ids.get(parents.dam)!,
         sire: ids.get(parents.sire)!,
       };
-    moved.push(b);
+    if (record && origin) {
+      b.action = "紀念";
+      delete b.lastAir;
+      const life = (to.life ??= { critical: {}, records: [] });
+      life.records.push({
+        animal: b,
+        reason: record.reason,
+        at: to.time,
+        origin,
+      });
+    } else moved.push(b);
   }
+  if (w.life)
+    w.life.records = w.life.records.filter((r) => !ids.has(r.animal.id));
   w.animals = w.animals.filter((a) => !ids.has(a.id));
   for (const a of w.animals) {
     if (a.memory && ids.has(a.memory.peer)) delete a.memory;
@@ -149,6 +180,7 @@ type Offer = {
   care?: number;
   positions?: number[];
   numbers?: number[];
+  memorialCount?: number;
 };
 const fail = (error: string): Offer => ({ error });
 export function relocate(
@@ -240,6 +272,7 @@ export function relocate(
         fare,
         care: to.cash - target.cash,
         positions,
+        memorialCount: familyTree(w, id).length - members.length,
         numbers: moved.map((a) => a.id),
       };
     } catch {

@@ -115,9 +115,9 @@ export function covered(w: World, n: Species) {
       (applied(w, "生態") && catalog[subject].domain === catalog[n].domain))
   );
 }
-export function lesson(w: World, n: Species) {
+export function lesson(w: World, n: Species, printed = false) {
   const s = w.institute;
-  if (!s || !covered(w, n) || !supplied(w, gate)) return false;
+  if (!s || (!printed && (!covered(w, n) || !supplied(w, gate)))) return false;
   const log = entry(s, n);
   if (++log.lessons % 5 === 0) s.points++;
   return true;

@@ -1,3 +1,4 @@
+import {assigned} from "./workzones.ts";
 import { cartCapacity, cartPrice } from "./circuit.ts";
 import {
   cancelSupply,
@@ -114,7 +115,7 @@ export function supplyPanel(
         (z(p) + 1) +
         ")　" +
         c.stock +
-        " / 20\n" +
+        " / 20\n" + (!assigned(w,"補給員",p)?"區外 · ":"") +
         status +
         (pending ? "　撤單" : ready && w.cash >= 35 ? "　加入排程" : "");
       if (button.textContent !== label) button.textContent = label;

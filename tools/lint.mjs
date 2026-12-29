@@ -19,6 +19,7 @@ const extra = [
   ...Object.values(JSON.parse(fs.readFileSync("src/mosasaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/plesiosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/dromaeosaurs.json", "utf8")).species),
+  ...Object.values(JSON.parse(fs.readFileSync("src/stegosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/ceratopsians.json", "utf8")).species),
   ...Object.values(
     JSON.parse(fs.readFileSync("src/terrapins.json", "utf8")).species,
@@ -79,6 +80,14 @@ function inspect(file, dir, trees) {
         id !== undefined && a.channels.some((c) => c.target.node === id),
         file + " missing " + name,
       );
+    }
+  }
+  if (contract.family === "stegosaur") {
+    const a=g.animations[0];
+    assert.ok(Math.abs(g.accessors[a.samplers[0].input].max[0]-248/30)<.001,file);
+    for(const name of ["cervical","nape","atlas","scapula_L","scapula_R","tail7","mandible",...["fore1","fore-1","hind1","hind-1"].map(n=>n+"Digits")]){
+      const id=g.skins[0].joints[bones.indexOf(name)];
+      assert.ok(id!==undefined && a.channels.some(c=>c.target.node===id),file+" missing "+name);
     }
   }
   if (contract.family === "ceratopsian") {
@@ -300,11 +309,14 @@ function inspect(file, dir, trees) {
     );
   else if (bird) {
     assert.ok(Math.abs(pos.max[2] - pos.min[2] - bird.span) < 0.2);
-  } else
+  } else {
+    const length = pos.max[0] - pos.min[0];
+    const expected = p?.length ?? (fish ? 0.79 : 4);
     assert.ok(
-      Math.abs(pos.max[0] - pos.min[0] - (p?.length ?? (fish ? 0.79 : 4))) <
-        0.15,
+      Math.abs(length - expected) < 0.15,
+      file + " axial length " + length.toFixed(4) + " m, expected " + expected + " m ± 0.15 m",
     );
+  }
   const near = !file.endsWith("-far.glb");
   const mat = g.materials[primitive.material];
   if (near) {
@@ -323,7 +335,7 @@ function inspect(file, dir, trees) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -333,7 +345,7 @@ function inspect(file, dir, trees) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? width / 2
             : width,
         );

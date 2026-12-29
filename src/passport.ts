@@ -1,4 +1,4 @@
-import { pedigree } from "./lifetime.ts";
+import { lifespan, pedigree, windowTicks, type Origin } from "./lifetime.ts";
 import { matches } from "./traits.ts";
 import type { World, Species } from "./world.ts";
 import { catalog } from "./fauna.ts";
@@ -15,6 +15,7 @@ export type Passport = {
 };
 export type Departure = {
   id: number;
+  memorial?: Origin;
   to: number;
   next: number;
   at: number;
@@ -38,6 +39,35 @@ export function identity(a: Animal, park: number): Passport {
   );
 }
 const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+function sameRecord(a: Origin, b: Origin) {
+  return (
+    a.park === b.park &&
+    a.id === b.id &&
+    a.at === b.at &&
+    a.reason === b.reason &&
+    a.criticalSince === b.criticalSince
+  );
+}
+function original(r: Departure, park: number) {
+  const m = r.memorial!;
+  if (
+    m.id !== r.id ||
+    m.park !== park ||
+    !nat(m.at) ||
+    m.at < windowTicks ||
+    m.at > r.at ||
+    (r.adultSince ?? r.rearedSince ?? 0) > m.at ||
+    !validJournal(r, m.at, catalog[r.species].domain === "水生")
+  )
+    return false;
+  if (m.reason === "病危")
+    return nat(m.criticalSince!) && m.criticalSince! + windowTicks <= m.at;
+  return (
+    m.reason === "高齡" &&
+    m.criticalSince === undefined &&
+    lifespan(r) <= m.at
+  );
+}
 export function validPassports(parks: World[]) {
   // Match both ends of every move, including subsequent moves and returns.
   const arrivals = new Map<string, Departure>();
@@ -94,14 +124,39 @@ export function validPassports(parks: World[]) {
     }
   }
   for (const [k, a] of registry) {
+    const local = +k.split("/")[0];
+    const owner = parks.find((w) => w.district?.id === local)!;
+    const outbound = "arrival" in a;
+    const record = outbound
+      ? undefined
+      : owner.life?.records.find((m) => m.animal.id === a.id);
+    const link = outbound ? a.memorial : record?.origin;
     const r = arrivals.get(k),
       tag = a.passport;
+    // A memorial chain must begin at the original record, can only continue
+    // as a memorial, and ends at exactly one current family registry.
+    if (r?.memorial !== undefined) {
+      if (
+        !r.memorial ||
+        !link ||
+        !sameRecord(r.memorial, link) ||
+        a.journal !== undefined ||
+        (!outbound && record?.at !== r.arrival)
+      )
+        return false;
+    } else if (link !== undefined) {
+      if (
+        !outbound ||
+        !link ||
+        !original(a, local) ||
+        (r && link.at < r.arrival)
+      )
+        return false;
+    }
     if (!r) {
       if (tag !== undefined) return false;
       continue;
     }
-    const local = +k.split("/")[0];
-    const owner = parks.find((w) => w.district?.id === local)!;
     if (
       !tag ||
       !nat(tag.hop) ||
@@ -111,7 +166,7 @@ export function validPassports(parks: World[]) {
       !tag.number ||
       tag.park >= parks.length ||
       tag.hop !== (r.passport?.hop ?? 0) + 1 ||
-      r.arrival > ("arrival" in a ? a.at : owner.life?.records.find(m=>m.animal.id===a.id)?.at ?? owner.time) ||
+      r.arrival > ("arrival" in a ? a.at : (record?.at ?? owner.time)) ||
       r.species !== a.species ||
       r.sex !== sex(a as Animal)
     )

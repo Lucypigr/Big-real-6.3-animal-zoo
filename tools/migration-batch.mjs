@@ -1,3 +1,4 @@
+import { evidence } from "./evidence.mjs";
 import { demo, tick } from "../src/world.ts";
 import { rigContracts } from "../src/fauna.ts";
 import { found } from "../src/federation.ts";
@@ -49,7 +50,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.argv[2] ?? "docs/migration-0213.json",
+  process.argv[2] ?? evidence("migration"),
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((s) => s.error).length);
