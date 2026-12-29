@@ -1,3 +1,4 @@
+import { stock } from "./school.ts";
 import { feedingArea } from "./nurserySite.ts";
 import { care } from "./care.ts";
 import {
@@ -23,8 +24,7 @@ type Animal = World["animals"][number];
 type Plan = { area: number; line: number; pool: number; social: boolean };
 export const targets: Record<Species, Plan> = {
   錦鯉: { area: 2, line: 2, pool: 0, social: true },
-  虹鱒: { area: 3, line: 3, pool: 0, social: false },
-  北極紅點鮭: { area: 4, line: 3, pool: 0, social: false },
+  ...stock("space"),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   異齒龍: { area: 6, line: 0, pool: 0, social: false },
   黑鳶: { area: 4, line: 3, pool: 0, social: false },

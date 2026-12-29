@@ -46,5 +46,35 @@
     "fin": [0.59, 0.096, 0.024],
     "leading": [1, 0.92, 0.8],
     "seed": 718
+  },
+  "北極茴魚": {
+    "asset": "grayling",
+    "latin": "Thymallus arcticus",
+    "domain": "水生",
+    "stride": 0.62,
+    "length": 0.56,
+    "cost": 230,
+    "speed": 0.272,
+    "depth": 0.84,
+    "width": 0.69,
+    "hook": 0.001,
+    "fork": 0.073,
+    "dorsal": 0.127,
+    "gain": 0.94,
+    "back": [33, 53, 62],
+    "flank": [168, 167, 151],
+    "belly": [245, 237, 216],
+    "stripe": [170, 136, 72],
+    "spots": [23, 27, 36],
+    "density": 31,
+    "fin": [0.18, 0.21, 0.185],
+    "leading": [0.38, 0.31, 0.24],
+    "seed": 822,
+    "sail": {
+      "front": 0.126,
+      "base": 0.233,
+      "sweep": 0.079,
+      "rays": 19
+    }
   }
 }

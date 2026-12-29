@@ -147,3 +147,12 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 
 ### 0.1.64 · 量測追蹤構圖
 建立輸出目錄，執行 URL=http://127.0.0.1:3000 OUT=/tmp/roster node tools/roster.mjs。橫向八景園會寫出 bounds.json，各個體一張代表圖（同種重複個體只拍首隻）。取骨架變形後的模型頂點，以當幀觀察及投影矩陣換算正規化座標，l、r、b、t 超出 ±1 表示有頂點出框。width、height 是螢幕寬高占比，不含遮擋或 UI 判斷，仍須看圖。新增猛禽另用 OUT=/tmp/flight WIDE=1 node tools/flight-fit.mjs 驗證橫向展翼，拿掉 WIDE 可查直向。
+
+### 0.1.66 · 鮭科接入與帆形背鰭
+同骨架新物種的製作資料集中在 src/salmonids.json，生活史與棲地在 src/school.ts。Name 直接取自 JSON，Record<Name, Entry> 要求每個物種提供成長、食性與提示、岸邊植物、土壤、孵化時間、福利空間、草葉和三組遺傳配色。型別檢查可抓漏欄。markings、pigment、配對測試與 cohorts 由家族辨識，不再逐個添加 switch 標籤。沿用 catalog 的動物引進、示範池與 GLB 載入。僅生活史調整不重建模型。既有 ID 不改名。新骨架、特殊解剖或運動仍要獨立製作和驗收。
+
+北極茴魚的 sail 區塊供具帆形背鰭的形態使用。front、base、sweep 為未縮放魚體上的起點、基底長和後掠距離，rays 為鰭條數。tools/dorsal.py 依截面生成鰭膜、扇形鰭條與點紋。沿背線插值軀幹權重，沒有獨立收帆動作。tools/salmon_skin.py 生成體側金帶、細紋和前軀斑點。形態與色彩為代表個體的原創設計，不是測量值。只改 dorsal.py 時僅採用 sail 的魚體失效。
+
+1. python3 tools/factory.py --plan，確認受影響物種。python3 tools/factory.py --family school 在暫存區匯出，若更動錦鯉共用程式則跑無過濾的 python3 tools/factory.py。
+2. python3 test/factory.py 驗證依賴與範圍，npm test 與 npm run build 核對資料、舊檔及跨物種玩法。此批重建四種共 12 GLB，實際只增加北極茴魚三級。下次只改 sail.rays 時測得只需重建 grayling。
+3. 設 URL 為本機建置網址，node tools/shoal.mjs 批次從存檔選單查看鮭科。FISH=北極茴魚 YOUNG=1 node tools/play.mjs 走空地建園。ONLY=grayling OUT=/tmp/swim66 node tools/swim-cycle.mjs 逐 tick 取樣 0–105，每秒十格，移除 ONLY 可跑全鮭科。這是固定模擬時間重播，速度不代表裝置幀率。FISH=北極茴魚 TRACK=1 DURATION=10000 node tools/measure.mjs 另測實時顯示。每次加種仍需核對來源、近景、動作及品質缺口。

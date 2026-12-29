@@ -47,6 +47,13 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="school" and "sail" in p:
+            sail=p["sail"]
+            bounds={"front":(.10,.14),"base":(.20,.25),"sweep":(.05,.09)}
+            if not isinstance(sail,dict) or type(sail.get("rays"))!=int or not 16<=sail["rays"]<=23 or any(
+                    type(sail.get(k)) not in (float,int) or not lo<=sail[k]<=hi for k,(lo,hi) in bounds.items()):
+                raise ValueError(f"Invalid display fin for {key}")
+            sources["dorsal.py"]=digest("tools/dorsal.py")
         if family=="aviary":
             # Ten shaft tips in rig coordinates, from the inner hand outward.
             # Declining rearward offset keeps adjacent rays from crossing.

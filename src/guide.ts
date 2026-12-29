@@ -1,3 +1,4 @@
+import { care } from "./care.ts";
 import {
   catalog,
   pondAccess,
@@ -17,6 +18,12 @@ export function guide(w: World) {
     tea = service("茶屋");
   const fish = w.animals.filter((a) => catalog[a.species].domain === "水生");
   const ponds = fish.map((a) => pondAccess(w, a.p));
+  const needs = w.animals.map((a) => ({
+    name: a.species + " " + a.id,
+    ...care(w, a),
+  }));
+  const dry = needs.find((a) => !a.water);
+  const hungry = needs.find((a) => !a.stock);
   const steps: [boolean, string][] = [
     [deck, "建造 → 從南側入口鋪步道，接上觀景臺。"],
     [tea, "在連通入口的路旁蓋茶屋。"],
@@ -35,13 +42,24 @@ export function guide(w: World) {
         ),
       "圍好棲地。引進後檢查動物能否走到地圖邊界。",
     ],
-    [w.land.some((l) => l.type === "池塘"), "地景 → 棲地內挖池塘。"],
     [
-      w.land.some((l) => l.type === "食臺" && l.stock > 0) &&
+      !dry && w.land.some((l) => l.type === "池塘"),
+      dry
+        ? dry.name + " 無法飲水，請接通池岸並檢查高差。"
+        : "地景 → 棲地內挖池塘。",
+    ],
+    [
+      !hungry &&
+        w.land.some((l) => l.type === "食臺" && l.stock > 0) &&
         ponds.every((p) => p.stations.size > 0),
-      fish.length
-        ? "照護 → 各池岸邊放同高食臺，缺糧請補料。"
-        : "照護 → 設食臺，缺糧時點補料。",
+      hungry
+        ? hungry.name +
+          (hungry.tray === undefined
+            ? " 無可達食臺，請檢查路徑與池岸高差。"
+            : " 食臺已空，請補料。")
+        : fish.length
+          ? "照護 → 各池岸邊放同高食臺，缺糧請補料。"
+          : "照護 → 設食臺，缺糧時點補料。",
     ],
     [w.animals.length > 0, "照護 → 在觀景臺前三格內引進動物。"],
     [w.open, "營運 → 開園，記得讓時間繼續。"],

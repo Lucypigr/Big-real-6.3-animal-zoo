@@ -372,6 +372,72 @@
     ]
   },
   {
+    "file": "grayling.glb",
+    "sha256": "55f157c24e5c2390115d4ddaf56e441481b50caabe4660e75f87c70942cd9a9b",
+    "size": 2423200,
+    "triangles": 33072,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "grayling-mid.glb",
+    "sha256": "abdf77f3fa6f741c9ea3f3bad4a786482ead39bea00f83d69eea57ebe167d19b",
+    "size": 442344,
+    "triangles": 6880,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "grayling-far.glb",
+    "sha256": "0e7fa7f7a2f6480b959b83b1ea945f6e7313c3be401804eb9227177946243472",
+    "size": 144012,
+    "triangles": 1808,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
     "file": "kite.glb",
     "sha256": "896fcc55ce21d44a179b8b7052f6eadd4b8fc86f2e6ff4c02d03e5aed5541e18",
     "size": 3478372,

@@ -1,3 +1,4 @@
+import { stock } from "./school.ts";
 import { near, x, z, type World, type Species } from "./world.ts";
 import { center, step } from "./terrain.ts";
 import type { marsh } from "./marsh.ts";
@@ -5,8 +6,7 @@ import type { marsh } from "./marsh.ts";
 // Art direction for the enclosure margins. No gameplay habitat modifiers.
 const profiles = {
   錦鯉: ["#578444", "#706958", 0.85, 0.33],
-  虹鱒: ["#568259", "#787975", 0.47, 0.7],
-  北極紅點鮭: ["#739281", "#818994", 0.33, 0.96],
+  ...stock("bank"),
   異齒龍: ["#90913c", "#aa704c", 0.55, 0.85],
   灣鱷: ["#347543", "#544d37", 1.15, 0.39],
   黑鳶: ["#9c9c51", "#86715b", 0.65, 0.44],
@@ -211,8 +211,7 @@ export function margins(
 // narrower deposits, leaving the ground's fine normals and litter intact.
 const soil = {
   錦鯉: ["152,209,96", "235,205,111"],
-  虹鱒: ["169,213,173", "175,191,218"],
-  北極紅點鮭: ["167,205,235", "184,213,167"],
+  ...stock("soil"),
   異齒龍: ["255,170,83", "239,119,62"],
   灣鱷: ["91,190,92", "100,140,92"],
   黑鳶: ["249,221,93", "200,187,72"],

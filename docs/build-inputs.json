@@ -5,7 +5,15 @@
       "char-mid.glb": "7ba5dee26fcd5855429b177104fb1fa72fd073562d39e983e74038731422572e",
       "char.glb": "7a52b8fa477c0e8a4219eebed475e9876226234fc0458db0d87c78b293124334"
     },
-    "source": "f9209aac4653abda4b4998fc342e3200889e3044bdf99957e0410990ee83e121"
+    "source": "7610af6ad97120510c0361c32cb77ef4ad42a8fc335810d8c6b8f36d81f87cb4"
+  },
+  "grayling": {
+    "outputs": {
+      "grayling-far.glb": "0e7fa7f7a2f6480b959b83b1ea945f6e7313c3be401804eb9227177946243472",
+      "grayling-mid.glb": "abdf77f3fa6f741c9ea3f3bad4a786482ead39bea00f83d69eea57ebe167d19b",
+      "grayling.glb": "55f157c24e5c2390115d4ddaf56e441481b50caabe4660e75f87c70942cd9a9b"
+    },
+    "source": "ac86737fb6f3f523a197702312c480a9c429a1936f6a81054f509b80c409b75c"
   },
   "haast": {
     "outputs": {
@@ -29,7 +37,7 @@
       "koi-mid.glb": "bc493906dd1f5dc8dc76af5d5704b86d0099af7fafd73663016621d5b8b22c5d",
       "koi.glb": "0fd59c396dd0939b0568ab9f6906b32357c6eddaef07d7c33901a9e26e0f0502"
     },
-    "source": "7dce30061c46851e600b974d0fe8219d301813c88a15a652ab91e5e7ac2a3246"
+    "source": "c6a10eb8d76dedc8543033c3736f9ebf468245a7e1f510a5f7b686bb63a39449"
   },
   "rainbow": {
     "outputs": {
@@ -37,7 +45,7 @@
       "rainbow-mid.glb": "0f1290a434cad6e83c17c71584c495f9693eaf48e2ad240e3f498fc1ff538dd5",
       "rainbow.glb": "96c4e844abb8c88aac754a65c28154362800547f5c669b25f66f7526c7128020"
     },
-    "source": "a8cac74253d73232b18154a237c2a95136f6ea3651067021bbd54653e4fdb2fd"
+    "source": "5a1746f79a9c24438daff71713c23088940100e846115f5af9c88bebbc3e2bb3"
   },
   "river": {
     "outputs": {

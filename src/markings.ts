@@ -1,3 +1,4 @@
+import { isSalmonid } from "./school.ts";
 import { tint, type Pattern } from "./pigment.ts";
 import { Geometry, VertexBuffer, type Mesh } from "@babylonjs/core";
 import type { Species } from "./world.ts";
@@ -15,6 +16,17 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isSalmonid(species)) {
+    // Parr marks stay on the flanks and do not repeat on the face or caudal fin.
+    if (x < -0.24 || x > 0.17) return [r, g, b];
+    const t = Math.sin(63 * x + 0.32 * Math.sin(40 * y));
+    const shade = Math.min(1, Math.max(0, 1.6 - 1.8 * t * t - 285 * y * y));
+    return [
+      r * (0.87 - 0.58 * shade),
+      g * (0.98 - 0.58 * shade),
+      b * (0.81 - 0.31 * shade),
+    ];
+  }
   switch (species) {
     case "灣鱷": {
       if (x > 0.88 || y < 0.11) return [r, g, b];
@@ -44,18 +56,6 @@ export function mark(
     }
     case "錦鯉":
       return [r * 0.94, g * 0.86 + r * 0.09, b * 0.79 + g * 0.065];
-    case "虹鱒":
-    case "北極紅點鮭": {
-      // Parr marks stay on the flanks and do not repeat on the face or caudal fin.
-      if (x < -0.24 || x > 0.17) return [r, g, b];
-      const t = Math.sin(63 * x + 0.32 * Math.sin(40 * y));
-      const shade = Math.min(1, Math.max(0, 1.6 - 1.8 * t * t - 285 * y * y));
-      return [
-        r * (0.87 - 0.58 * shade),
-        g * (0.98 - 0.58 * shade),
-        b * (0.81 - 0.31 * shade),
-      ];
-    }
   }
 }
 

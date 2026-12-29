@@ -1509,7 +1509,7 @@ test("植被按格重建，水面、食臺及遊客道路不長草，地形升�
 });
 
 import { care } from "../src/care.ts";
-test("八種個體檢查沿用取食規則，找出空臺且不改變世界，補料後實際進食", () => {
+test("全物種個體檢查沿用取食規則，找出空臺且不改變世界，補料後實際進食", () => {
   for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(species),
       a = w.animals[0];
@@ -1554,7 +1554,7 @@ test("不同移動域遵守岸邊高度與隔離，不能借用圍欄另一邊�
   }
 });
 
-test("舊園不補造歷史，八種進食與扣料逐筆相符，水生無飲水紀錄", () => {
+test("舊園不補造歷史，全物種進食與扣料逐筆相符，水生無飲水紀錄", () => {
   const legacy = structuredClone(estates[0]);
   for (const a of legacy.animals) {
     delete a.journal;
@@ -1906,11 +1906,11 @@ import {
   energyCost,
 } from "../src/family.ts";
 
-test("八物種實際配對、孵育重載及幼體獨立進食至成年，無重複孵化", () => {
+test("全物種實際配對、孵育重載及幼體獨立進食至成年，無重複孵化", () => {
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(sp),
       n = w.animals.length;
-    if (sp === "北極紅點鮭" || sp === "虹鱒") {
+    if (Object.hasOwn(salmonids, sp)) {
       assert.match(begin(w, 1, 2), /擴充/);
       // Leave one tray cut off from the keeper to exercise second-row yielding.
       for (const p of [99, 100, 115, 126, 127, 128, 129])
@@ -2619,7 +2619,7 @@ test("觀景臺共用視線，僅隊首引起注意，遮擋及第二站已看�
   w.animals.length = 1;
   assert.equal(audience(w).subjects.size, 0);
 });
-test("八種回望限角，休息、攝食、飲水或同伴交流不受干擾", () => {
+test("全物種回望限角，休息、攝食、飲水或同伴交流不受干擾", () => {
   const w = demo(),
     a = w.animals[0];
   const g = {
@@ -2732,7 +2732,7 @@ test("八物種各級共用動物亮部曲線，不變更環境或一般材質",
   assert.equal(base.toneMappingEnabled, false);
   engine.dispose();
 });
-test("八種棲地的草葉從窄根展至葉腹，固定頂點預算與單位法線", () => {
+test("全物種棲地的草葉從窄根展至葉腹，固定頂點預算與單位法線", () => {
   const w = fresh();
   for (const c of w.land) c.type = "步道";
   w.land[112].type = "草地";
@@ -3325,7 +3325,7 @@ test("游魚俯仰時陰影貼住池底，擺尾只改尾影，光向隨雨天�
 });
 
 import { trackingRadius } from "../src/portrait.ts";
-test("八種自動追蹤橫向拉近，直向保留原距離，俯視保留身長", () => {
+test("全物種自動追蹤橫向拉近，直向保留原距離，俯視保留身長", () => {
   const fov = 0.8;
   for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const m = catalog[species];
@@ -3432,4 +3432,18 @@ test("八景園讀檔試算與逐步開園 600 tick 的各項收入與低點相�
     assert.equal(row.declined, live.pricing.declined - before.pricing.declined);
   }
   assert.deepEqual(w, before);
+});
+test("混合園其他區的池水及食臺不能掩蓋本區缺水或空臺", () => {
+  const w = expand(fresh(), 0).world!;
+  const bird = w.animals.find((a) => a.species === "黑鳶")!;
+  const tray = care(w, bird).tray!;
+  w.land[tray].stock = 0;
+  assert.match(guide(w)[4][1], /黑鳶.*已空/);
+  assert.equal(guide(w)[4][0], false);
+  w.land[tray].stock = 3;
+  assert.equal(guide(w)[4][0], true);
+  const pool = w.land.findIndex((c, i) => c.type === "池塘" && i % N > 7);
+  w.land[pool].type = "草地";
+  assert.equal(guide(w)[3][0], false);
+  assert.match(guide(w)[3][1], /黑鳶.*飲水/);
 });

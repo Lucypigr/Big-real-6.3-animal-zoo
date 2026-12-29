@@ -24,10 +24,14 @@ def strip(start,n,rows,flip=False):
    F.append(f[::-1] if flip else f)
 # Each station has body radius, depth and the offset of its centre line.
 stations=[(-.307,.008,.030,.006),(-.256,.017,.033,.004),(-.21,.032,.052,.004),(-.133,.054,.077,.002),(-.048,.072,.103,0),(.037,.086,.115,0),(.118,.084,.116,.001),(.187,.073,.102,.002),(.246,.063,.080,-.004),(.308,.042,.047,-.022),(.349,.023,.019,-.034),(.356,.006,.006,-.036)]
+sail=profile and profile.get("sail")
 if profile:
  # Straight terminal jaw, narrow peduncle, lower dorsal line than a carp.
  stations=[(x,r*profile["width"],d*profile["depth"]*(.91 if -.095<x<.14 else 1),
             .002+profile["hook"]*max(0,(x-.285)/.071)**2) for x,r,d,z in stations]
+if sail:
+ # Shorter, deeper cheek, longer flattened flank and narrow caudal wrist.
+ stations=[(x,r*(1-.10*cos(8*x)),d*(1+.14*sin(9*(.11-x))),z) for x,r,d,z in stations]
 def shape(x):
  for a,d in zip(stations,stations[1:]):
   if x<=d[0]+1e-6:
@@ -129,6 +133,8 @@ def fin(fn,bone,red=False,leading=False):
     if not leading:
      c=tint(c,.65+.18*cos(31*u+13*t)*sin(19*t))
      if asset=="rainbow" and cos(45*u+5*sin(t*7))*cos(t*19+7*u)>.59:c=tint(c,.24)
+   if sail and bone and bone.startswith("pelvic"):
+    c=tint((.73,.20,.072),.62+.36*cos(24*pi*u))
    if not profile and not red:c=tint(c,.84+.16*u)
    point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p))
  strip(start,n+1,rows+1)
@@ -144,7 +150,12 @@ if profile:
    r,d,z=shape(q)
    return (q-sweep*t,.002*t*sin(8*u),z+side*(d*.89+t*height*(.26+.74*(1-u)**.77)*min(1,u*12+.53)))
   fin(curve,None,leading=side<0)
- median(.063,.122,.039,profile["dorsal"])
+ if sail:
+  import sys
+  sys.path.insert(0,os.path.abspath("tools"))
+  from dorsal import pennant
+  pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,tube,axial,tint)
+ else:median(.063,.122,.039,profile["dorsal"])
  median(-.164,.037,.012,.019)
  median(-.113,.078,.03,.044,-1)
  for side in [-1,1]:

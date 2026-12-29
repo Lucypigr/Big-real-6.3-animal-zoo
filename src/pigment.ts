@@ -1,3 +1,4 @@
+import { stock, isSalmonid } from "./school.ts";
 import type { World, Species } from "./world.ts";
 type Animal = World["animals"][number];
 export type Pattern = 0 | 1 | 2;
@@ -24,8 +25,7 @@ export function pattern(w: World, a: Animal): Pattern {
 }
 const palettes: Record<Species, string[]> = {
   錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
-  虹鱒: ["銀粉", "赤銅", "青背"],
-  北極紅點鮭: ["灰藍", "橙腹", "深海藍"],
+  ...stock("coats"),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
   黑鳶: ["褐羽", "栗羽", "暗褐羽"],
@@ -55,6 +55,15 @@ export function tint(
     b * (1 + k * (blue - 1)),
   ];
   if (!variant) return [r, g, b];
+  if (isSalmonid(species)) {
+    const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);
+    const belly = clamp((0.03 - y) * 18);
+    if (warm)
+      return species === "北極紅點鮭"
+        ? scale(body * belly, 1.58, 0.51, 0.23)
+        : scale(body, 1.42, 0.82, 0.56);
+    return scale(body * (1 - 0.76 * belly), 0.45, 0.84, 1.22);
+  }
   switch (species) {
     case "錦鯉": {
       const flank = clamp((0.236 - x) * 32) * clamp((x + 0.3) * 35);
@@ -67,16 +76,7 @@ export function tint(
         clamp((y + 0.027 + 0.013 * Math.cos(x * 64 + z * 45)) * 46);
       return scale(mask, 0.021, 0.027, 0.046);
     }
-    case "虹鱒":
-    case "北極紅點鮭": {
-      const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);
-      const belly = clamp((0.03 - y) * 18);
-      if (warm)
-        return species === "北極紅點鮭"
-          ? scale(body * belly, 1.58, 0.51, 0.23)
-          : scale(body, 1.42, 0.82, 0.56);
-      return scale(body * (1 - 0.76 * belly), 0.45, 0.84, 1.22);
-    }
+
     case "灣鱷":
     case "異齒龍": {
       const body = clamp((0.98 - x) * 5) * clamp((y - 0.086) * 9);

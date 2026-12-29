@@ -60,6 +60,11 @@ for p in json.load(open("src/salmonids.json")).values():
     body = blend(body,p['belly'],(-z-.14)*1.43)
     line = z+.07+.043*np.sin(8*u)
     body = blend(body,p['stripe'],.79*np.exp(-(line/.22)**2))
+    grayling="sail" in p
+    if grayling:
+        body=blend(body,p["flank"],.62*np.exp(-(line/.21)**2))
+        body=blend(body,p["stripe"],.87*np.exp(-((line+.39)/.105)**2))
+        body+=np.clip((.74-u)*16,0,1)[...,None]*np.cos(32*np.arcsin(z)+1.7*np.sin(u*5))[...,None]*[10,12,14]
     # Spots wrap around the seam and taper towards the operculum.
     mask = Image.new('L',(w,h))
     pen = ImageDraw.Draw(mask)
@@ -68,6 +73,9 @@ for p in json.load(open("src/salmonids.json")).values():
         v = (t if rng.random()<.5 else np.pi-t)/(2*np.pi)
         cx = rng.uniform(5,.96*w)
         r = rng.uniform(1.6,4.3)*(510/p['density'])**.44
+        if grayling:
+            cx=rng.uniform(.43,.77)*w
+            r=rng.uniform(2.6,5.6)
         for cy in ((1-v)%1*h, -v*h, (2-v)*h):
             pen.ellipse((cx-r,cy-r*.85,cx+r,cy+r*.85),fill=int(rng.uniform(165,255)))
     body = blend(body,p['spots'],gaussian_filter(np.asarray(mask).astype(float),.7)/255)

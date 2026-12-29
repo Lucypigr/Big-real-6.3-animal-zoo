@@ -1,3 +1,4 @@
+import { stock } from "./school.ts";
 import { x, z, type World, type Species } from "./world.ts";
 import { center, step } from "./terrain.ts";
 import type { coast } from "./coast.ts";
@@ -12,8 +13,7 @@ const palette = {
   白腹海鵰: [126, 161, 104, 0.14, 0.17],
   哈斯特鷹: [97, 148, 79, 0.19, 0.14],
   錦鯉: [119, 162, 66, 0.22, 0.17],
-  虹鱒: [131, 160, 95, 0.2, 0.23],
-  北極紅點鮭: [139, 173, 127, 0.16, 0.28],
+  ...stock("grass"),
 } satisfies Record<Species, number[]>;
 
 export function meadow(

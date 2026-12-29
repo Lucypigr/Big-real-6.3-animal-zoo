@@ -1,3 +1,4 @@
+import salmonids from "../src/salmonids.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { demo, catalog, tick, edit } from "../src/world.ts";
 import { begin } from "../src/family.ts";
@@ -8,7 +9,7 @@ for (const species in catalog) {
   for (const seed of seeds) {
     const w = demo(species);
     w.seed = seed;
-    if (["虹鱒", "北極紅點鮭"].includes(species))
+    if (Object.hasOwn(salmonids, species))
       for (const p of [99, 100, 115, 126, 127, 128, 129])
         assert.equal(edit(w, p, "池塘"), "");
     assert.equal(begin(w, 1, 2), "");

@@ -1,3 +1,4 @@
+import { stock } from "./school.ts";
 import type { Species } from "./world.ts";
 import type { Skeleton } from "@babylonjs/core";
 
@@ -23,22 +24,7 @@ export const nursery = {
     appetite: 0.18,
     fin: 0.13,
   },
-  虹鱒: {
-    minutes: 10,
-    size: 0.51,
-    head: 0.14,
-    tail: -0.07,
-    appetite: 0.16,
-    fin: 0.1,
-  },
-  北極紅點鮭: {
-    minutes: 14,
-    size: 0.48,
-    head: 0.16,
-    tail: -0.1,
-    appetite: 0.15,
-    fin: 0.11,
-  },
+  ...stock("nursery"),
   黑鳶: {
     minutes: 8,
     size: 0.81,

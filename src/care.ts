@@ -1,11 +1,11 @@
+import { stock } from "./school.ts";
 import { accessRules, links, x, z, type Species, type World } from "./world.ts";
 
 // Diet descriptions give context to a shared inventory unit. Gameplay
 // checks use the same paths, shoreline heights and stock as the animals.
 const notes = {
   錦鯉: ["雜食 · 水草與小型無脊椎動物", "留一格空水道，讓同池個體輪流靠岸。"],
-  虹鱒: ["肉食 · 水生昆蟲與小魚", "食臺要貼著同高度池岸，避免魚群繞遠路。"],
-  北極紅點鮭: ["肉食 · 甲殼類與小魚", "連通水面，讓魚群能從休息區游回食臺。"],
+  ...stock("care"),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   異齒龍: [
     "肉食 · 史前食性推定",

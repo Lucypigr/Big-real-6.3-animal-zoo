@@ -22,6 +22,16 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
+    school=project/'src/salmonids.json'
+    fish=json.loads(school.read_text())
+    fish['北極茴魚']['sail']['rays']=18
+    school.write_text(json.dumps(fish))
+    check(['grayling'])
+    fish['北極茴魚']['sail']['rays']=0
+    school.write_text(json.dumps(fish))
+    result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
+    assert result.returncode and "Invalid display fin for grayling" in result.stderr
+    shutil.copyfile(root/'src/salmonids.json',school)
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
     contour=profiles['黑鳶']['contour']
@@ -67,7 +77,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(['char'])
     (project/'public/char-mid.glb').symlink_to(root/'public/char-mid.glb')
     with open(project/'tools/salmon_skin.py','a') as f:f.write('\n# modified\n')
-    check(['koi','rainbow','char'])
+    check(['koi','rainbow','char','grayling'])
     shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
     check(['river','sail'])
@@ -85,4 +95,4 @@ with tempfile.TemporaryDirectory() as folder:
     check([p['asset'] for p in profiles.values()])
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi','rainbow','char','kite','sea-eagle','haast'])
+    check(['river','sail','koi','rainbow','char','grayling','kite','sea-eagle','haast'])

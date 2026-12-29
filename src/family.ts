@@ -1,3 +1,4 @@
+import { stock } from "./school.ts";
 import { catalog, type World, type Species, introduce } from "./world.ts";
 import { growth } from "./growth.ts";
 import { assess, targets } from "./welfare.ts";
@@ -15,8 +16,7 @@ export type Pedigree = { dam: number; sire: number; vigor: number };
 // Game seconds of incubation. One independent juvenile represents a clutch.
 export const incubation: Record<Species, number> = {
   錦鯉: 18,
-  虹鱒: 24,
-  北極紅點鮭: 26,
+  ...stock("incubation"),
   黑鳶: 30,
   白腹海鵰: 36,
   哈斯特鷹: 40,

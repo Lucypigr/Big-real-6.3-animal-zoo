@@ -167,3 +167,7 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 0.1.62 · 2026-12-29 · 本專案原創的隊列轉向、單臂伸手動作與設施剖視，沿用 src/visitor.ts、view.ts 和 pavilion.ts 的人體、杯具及建物。無新增外部素材或費用。
 
 0.1.63 · 2026-12-29 · src/groundShadow.ts 依既有骨架與體長原創投影參數，沿用園區內建徑向遮蔽圖。沒有新增外部素材、授權或費用。
+
+## 0.1.66 · 2026-12-29 · 北極茴魚
+- Thymallus arcticus。原創網格、鰭條、鱗紋、頂點色與 PBR 圖集，沿用專案 11 骨魚類模板、動作與材質流程。tools/dorsal.py、koi.py、salmon_skin.py，src/salmonids.json，Blender 4.3.2。public/grayling.glb、grayling-mid.glb、grayling-far.glb 用於追蹤、引進與池景。無新增授權義務和費用。
+- 外形參考 [Alaska Department of Fish and Game · Arctic Grayling](https://www.adfg.alaska.gov/index.cfm?adfg=arcticgrayling.main) 的物種描述與[實拍](https://www.adfg.alaska.gov/static/species/speciesinfo/arcticgrayling/images/arctic_grayling1_gryska.jpg)，查閱於 2026-12-29。僅觀察形態與色斑分布。未收錄或取樣相片、未複製第三方模型。截圖及 MP4 出自本專案實際渲染。
