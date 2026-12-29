@@ -94,7 +94,13 @@ export function groundShadow(
   mesh.hasVertexAlpha = true;
   const inv = Matrix.Identity(),
     local = new V();
-  return (floor: number, size: number, sun: V, cast: boolean) => {
+  return (
+    floor: number,
+    size: number,
+    sun: V,
+    cast: boolean,
+    ground?: (x: number, z: number) => number,
+  ) => {
     // Retain the existing contact mesh, material and parent disposal. Invert
     // the final world transform so even a pitching fish casts onto a flat bed.
     mesh.computeWorldMatrix(true).invertToRef(inv);
@@ -102,7 +108,10 @@ export function groundShadow(
     const drift = cast ? Math.min(1.6, -0.72 / sun.y) : 0;
     for (const j of joints) {
       j.node.computeWorldMatrix(true).getTranslationToRef(j.point);
-      const h = Math.max(0, j.point.y - floor);
+      const h = Math.max(
+        0,
+        j.point.y - (ground?.(j.point.x, j.point.z) ?? floor),
+      );
       const offset = h * drift * (aquatic ? 0.54 : 1);
       j.point.x += offset * sun.x;
       j.point.z += offset * sun.z;
@@ -123,10 +132,12 @@ export function groundShadow(
       for (let i = 0; i < 4; i++) {
         const along = i % 2 ? end * d + pad : start * d - pad;
         const cross = i < 2 ? radius : -radius;
+        const x = a.x + along * ux - cross * uz,
+          z = a.z + along * uz + cross * ux;
         V.TransformCoordinatesFromFloatsToRef(
-          a.x + along * ux - cross * uz,
-          floor,
-          a.z + along * uz + cross * ux,
+          x,
+          ground ? ground(x, z) + 0.018 : floor,
+          z,
           inv,
           local,
         );

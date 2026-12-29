@@ -1,6 +1,6 @@
 import { stock } from "./school.ts";
 import { x, z, type World, type Species } from "./world.ts";
-import { center, step } from "./terrain.ts";
+import { center, soil } from "./terrain.ts";
 import type { coast } from "./coast.ts";
 import type { Patch } from "./habitat.ts";
 
@@ -57,7 +57,7 @@ export function meadow(
     const [r, g, b, size, dry] = species
       ? palette[species]
       : [144, 172, 70, 0.21, 0.2];
-    const base = h * step;
+
     for (let i = 0; i < (species ? 18 : 5); i++) {
       const a = rnd() * 6.283,
         radius = 0.38 + rnd() * 0.89;
@@ -102,6 +102,7 @@ export function meadow(
           center(x(p)) + Math.max(-1.42, Math.min(1.42, dx + sx * scatter)),
           center(z(p)) + Math.max(-1.42, Math.min(1.42, dz + sz * scatter)),
         );
+        const base = soil(land, px, pz);
         const length = height * (0.55 + rnd() * 0.6);
         const width =
           Math.min(length * 0.072, 0.0055 + rnd() * 0.0055) *

@@ -94,10 +94,9 @@ export function contour(
       out.uvs.push(interp(source.uvs, b, 2), interp(source.uvs, b + 1, 2));
     }
     if (!changed) {
-      add(0, 0);
-      add(1, 0);
-      add(1, 1);
-      add(0, 1);
+      out.positions.push(...source.positions.slice(a, a + 12));
+      out.normals.push(...source.normals.slice(a, a + 12));
+      out.uvs.push(...source.uvs.slice(b, b + 8));
       out.indices.push(
         origin,
         origin + 1,
@@ -118,13 +117,20 @@ export function contour(
         }
       }
     } else {
+      // Graded tiles already have four equal strips per side.
+      const segments =
+        source.positions[a + 3] - source.positions[a] < pitch ? 3 : 12;
       add(0.5, 0.5);
-      for (let j = 0; j < 12; j++) add(j / 12, 0);
-      for (let j = 0; j < 12; j++) add(1, j / 12);
-      for (let j = 0; j < 12; j++) add(1 - j / 12, 1);
-      for (let j = 0; j < 12; j++) add(0, 1 - j / 12);
-      for (let j = 0; j < 48; j++) {
-        out.indices.push(origin, origin + 1 + j, origin + 1 + ((j + 1) % 48));
+      for (let j = 0; j < segments; j++) add(j / segments, 0);
+      for (let j = 0; j < segments; j++) add(1, j / segments);
+      for (let j = 0; j < segments; j++) add(1 - j / segments, 1);
+      for (let j = 0; j < segments; j++) add(0, 1 - j / segments);
+      for (let j = 0; j < 4 * segments; j++) {
+        out.indices.push(
+          origin,
+          origin + 1 + j,
+          origin + 1 + ((j + 1) % (4 * segments)),
+        );
         if (j % 2) out.cells.push(p);
       }
     }

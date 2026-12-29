@@ -120,6 +120,35 @@ export function forestFloor() {
     }
   return g;
 }
+const band = pitch / 4;
+export function grade(land: World["land"], p: number, q: number) {
+  return (
+    land[p]?.type === "草地" &&
+    land[q]?.type === "草地" &&
+    Math.abs(x(p) - x(q)) + Math.abs(z(p) - z(q)) === 1 &&
+    Math.abs(land[p].h - land[q].h) === 1
+  );
+}
+// Match the two indexed triangles at the tapered ends of a ramp.
+function offset(land: World["land"], p: number, u: number, v: number) {
+  const dx = Math.max(0, Math.min(1, Math.abs(u) / band - 1)),
+    dz = Math.max(0, Math.min(1, Math.abs(v) / band - 1));
+  const change = (q: number) =>
+    grade(land, p, q) ? ((land[q].h - land[p].h) * step) / 2 : 0;
+  const a = dx ? change(p + Math.sign(u)) : 0,
+    b = dz ? change(p + N * Math.sign(v)) : 0;
+  if (!dx || !dz) return dx * a + dz * b;
+  if (u * v > 0) return Math.max(0, dx - dz) * a + Math.max(0, dz - dx) * b;
+  return Math.min(dx, 1 - dz) * a + Math.min(dz, 1 - dx) * b;
+}
+export function soil(land: World["land"], u: number, v: number) {
+  const index = (t: number) =>
+    Math.min(N - 1, Math.max(0, Math.round((t - center(0)) / pitch)));
+  const i = index(u),
+    j = index(v),
+    p = i + j * N;
+  return land[p].h * step + offset(land, p, u - center(i), v - center(j));
+}
 export function terrain(land: World["land"]) {
   const heights = land.map((t) => t.h * step - (t.type === "池塘" ? 1.32 : 0));
   const groups = { turf: surface(), bed: surface(), path: surface() };
@@ -133,19 +162,45 @@ export function terrain(land: World["land"]) {
     const a = center(x(p)),
       c = center(z(p)),
       h = heights[p];
-    quad(
-      g,
-      p,
-      a - half,
-      h,
-      c - half,
-      pitch,
-      pitch,
-      (a - half) / 15,
-      (c - half) / 15,
-      pitch / 15,
-      pitch / 15,
-    );
+
+    const n = [1, -1, N, -N].some((d) => grade(land, p, p + d)) ? 4 : 1;
+    const width = pitch / n;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const u = a - half + i * width,
+          v = c - half + j * width;
+        quad(
+          g,
+          p,
+          u,
+          h,
+          v,
+          width,
+          width,
+          u / 15,
+          v / 15,
+          width / 15,
+          width / 15,
+        );
+        if (n === 1) continue;
+        const k = g.positions.length - 12;
+        for (let r = k; r < k + 12; r += 3)
+          g.positions[r + 1] += offset(
+            land,
+            p,
+            g.positions[r] - a,
+            g.positions[r + 2] - c,
+          );
+        const [ha, hb, hc, hd] = [1, 4, 7, 10].map((r) => g.positions[k + r]);
+        const du = ha + hd - hb - hc,
+          dv = ha + hb - hc - hd,
+          len = Math.hypot(du, 2 * width, dv);
+        for (let r = k; r < k + 12; r += 3) {
+          g.normals[r] = du / len;
+          g.normals[r + 1] = (2 * width) / len;
+          g.normals[r + 2] = dv / len;
+        }
+      }
     for (const [i, j] of [
       [1, 0],
       [-1, 0],
@@ -161,6 +216,41 @@ export function terrain(land: World["land"]) {
       const nx = h > y ? i : -i,
         nz = h > y ? j : -j;
       const depth = Math.abs(h - y);
+
+      if (!out && grade(land, p, p + i + j * N)) {
+        // Two end gussets. Split each triangle at the outer vertical edge
+        // to keep both pick faces mapped to the uphill cell.
+        for (const side of [-1, 1]) {
+          const u = a + half * (i + side * nz),
+            v = c + half * (j - side * nx);
+          const apex = [
+            u - side * band * nz,
+            (h + y) / 2,
+            v + side * band * nx,
+          ];
+          const mid = [u, (h + y) / 2, v],
+            top = [u, h, v],
+            bottom = [u, y, v];
+          quad(g, p, u, h, v, 0, 0, 0, 0, band / 15, depth / 15, nx, nz, depth);
+          g.positions.splice(
+            g.positions.length - 12,
+            12,
+            ...(side < 0
+              ? [mid, top, apex, bottom]
+              : [apex, top, mid, bottom]
+            ).flat(),
+          );
+          g.uvs.splice(
+            g.uvs.length - 8,
+            8,
+            ...(side < 0
+              ? [0, 0.5, 0, 0, 1, 0.5, 0, 1]
+              : [0, 0.5, 1, 0, 1, 0.5, 1, 1]
+            ).map((t, k) => (t * (k % 2 ? depth : band)) / 15),
+          );
+        }
+        continue;
+      }
       quad(
         g,
         p,

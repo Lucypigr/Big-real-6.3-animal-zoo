@@ -5118,3 +5118,59 @@ test("一至四格短飛只在空中前進，格界連續且起落不滑行", ()
     assert.equal(phase, 1);
   }
 });
+
+import { grade, soil } from "../src/terrain.ts";
+test("四向草坡在格界連續，地表三角形與腳掌取樣共用高度，坡肩不漏面", () => {
+  const { land } = fresh(),
+    p = 112;
+  land[p].h = 1;
+  for (const d of [1, -1, N, -N]) {
+    assert.ok(grade(land, p, p + d));
+    const u = d % N,
+      v = Math.trunc(d / N);
+    for (const [t, h] of [
+      [0, 1],
+      [0.75, 1],
+      [1.5, 0.5],
+      [2.25, 0],
+      [3, 0],
+    ])
+      assert.ok(Math.abs(soil(land, t * u, t * v) - step * h) < 1e-8);
+  }
+  const mesh = contour(terrain(land).turf, coast(land).shift);
+  assert.equal(mesh.cells.length * 6, mesh.indices.length);
+  let shoulders = 0;
+  for (let k = 0; k < mesh.indices.length; k += 3) {
+    if (mesh.cells[Math.floor(k / 6)] !== p) continue;
+    const [a, b, c] = mesh.indices
+      .slice(k, k + 3)
+      .map((i) => mesh.positions.slice(i * 3, i * 3 + 3));
+    const u = b.map((s, i) => s - a[i]),
+      v = c.map((s, i) => s - a[i]);
+    const normal = [
+      v[1] * u[2] - v[2] * u[1],
+      v[2] * u[0] - v[0] * u[2],
+      v[0] * u[1] - v[1] * u[0],
+    ];
+    const idx = mesh.indices[k] * 3;
+    assert.ok(normal.reduce((s, n, i) => s + n * mesh.normals[idx + i], 0) > 0);
+    if (!normal[1]) {
+      shoulders++;
+      continue;
+    }
+    const [x, y, z] = a.map((n, i) => (n + b[i] + c[i]) / 3);
+    assert.ok(Math.abs(soil(land, x, z) - y) < 1e-8);
+  }
+  assert.equal(shoulders, 16);
+});
+test("不在換行、陡壁、池塘和設施之間生成通行坡", () => {
+  const { land } = fresh();
+  land[14].h = 1;
+  assert.equal(grade(land, 14, 15), false);
+  land[13].h = -1;
+  assert.equal(grade(land, 14, 13), false);
+  for (const type of ["池塘", "食臺", "步道", "林木"] as const) {
+    land[29].type = type;
+    assert.equal(grade(land, 14, 29), false);
+  }
+});

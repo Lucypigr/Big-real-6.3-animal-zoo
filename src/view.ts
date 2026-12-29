@@ -72,7 +72,15 @@ import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { biteStance, bitePose, aimHead, surfaceBite } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { bole, fork } from "./canopy.ts";
-import { forestHeight, forestFloor, terrain, center, step } from "./terrain.ts";
+import {
+  forestHeight,
+  forestFloor,
+  terrain,
+  center,
+  step,
+  grade,
+  soil as soilHeight,
+} from "./terrain.ts";
 import { marsh } from "./marsh.ts";
 import { gravel, wind } from "./pond.ts";
 import { level, ownMorphs, type Level } from "./detail.ts";
@@ -1966,6 +1974,22 @@ export async function view(
         a.path.length ? destination : origin,
         arc?.travel ?? progress,
       );
+
+      const slope = animal && !bird && !aquatic && grade(w.land, a.p, to);
+      const ground = slope
+        ? (x: number, z: number) => soilHeight(w.land, x, z)
+        : undefined;
+      let incline = 0;
+      if (ground) {
+        // The forward axis of the imported terrestrial rigs is local -X.
+        const span = (horse ? 0.64 : 0.52) * size;
+        const dx = span * Math.cos(yaw),
+          dz = -span * Math.sin(yaw);
+        const front = ground(current.x - dx, current.z - dz),
+          back = ground(current.x + dx, current.z + dz);
+        current.y = (front + back) / 2;
+        incline = Math.atan2(back - front, 2 * span);
+      }
       let meal: ReturnType<typeof biteStance> | undefined;
       if (
         animal &&
@@ -2189,6 +2213,7 @@ export async function view(
             rest *
             (pool ? 0.036 : w.land[a.p].type === "食臺" ? -0.093 : -0.196);
         root.rotation.y = yaw;
+        if (!aquatic && !bird) root.rotation.z = incline;
         let rise = 0;
         if (aquatic) {
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
@@ -2551,7 +2576,7 @@ export async function view(
             (action === 0 ||
               (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
             visual.plant &&
-            w.land[a.p].h === w.land[to].h
+            (slope || w.land[a.p].h === w.land[to].h)
           )
             visual.plant(
               visual.supports,
@@ -2560,6 +2585,8 @@ export async function view(
               !!visual.blend.source.size,
               false,
               size,
+              undefined,
+              ground,
             );
           else visual.supports.clear();
           if (visual.bite)
@@ -2721,6 +2748,7 @@ export async function view(
             size,
             sun.direction,
             !scene.shadowsEnabled && !raining,
+            ground,
           );
         }
         if (single && close) {

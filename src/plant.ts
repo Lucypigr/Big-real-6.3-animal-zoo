@@ -88,11 +88,13 @@ export function contactRig(skeleton: Skeleton) {
       blending: boolean,
       settle = false,
       size = 1,
+      _meal?: unknown,
+      ground?: (x: number, z: number) => number,
     ) => {
       if (blending || settle) supports.clear();
       for (const { name, hip, knee, ankle, hoof } of limbs) {
         const point = hoof.computeWorldMatrix(true).getTranslation();
-        const gap = (point.y - floor) / size;
+        const gap = (point.y - (ground?.(point.x, point.z) ?? floor)) / size;
         const delta = V.Zero();
         delta.y = Math.max(0, 0.014 - gap) * size;
         const prior = supports.get(name);
@@ -130,6 +132,7 @@ export function contactRig(skeleton: Skeleton) {
     settle = false,
     size = 1,
     meal?: { dx: number; dz: number; weight: number; board: V },
+    ground?: (x: number, z: number) => number,
   ) => {
     if (blending || settle || meal) supports.clear();
     for (const { name, hip, knee, ankle, start } of legs) {
@@ -167,7 +170,7 @@ export function contactRig(skeleton: Skeleton) {
         // Guard the sole against the flat surface during the blend.
         const point = ankle.computeWorldMatrix(true).getTranslation();
         // The pad and digit contact planes share the same 52 mm ankle datum.
-        const min = floor + 0.052 * size;
+        const min = (ground?.(point.x, point.z) ?? floor) + 0.052 * size;
         if (point.y < min - 0.0001) {
           point.y = min;
           solve(hip, knee, ankle, point);
@@ -179,13 +182,15 @@ export function contactRig(skeleton: Skeleton) {
       const cycle = Math.floor(phase - start + 0.02),
         t = phase - start - cycle;
       const previous = supports.get(name);
-      if (t > 0.73) {
-        supports.delete(name);
-        continue;
-      }
       const point = ankle.computeWorldMatrix(true).getTranslation();
-      if (!previous || cycle !== previous.cycle) {
-        if (t <= 0.5) supports.set(name, { point, cycle });
+      if (t > 0.73 || !previous || cycle !== previous.cycle) {
+        if (t > 0.73) supports.delete(name);
+        else if (t <= 0.5) supports.set(name, { point, cycle });
+        if (ground) {
+          const y = ground(point.x, point.z) + 0.052 * size;
+          if (t <= 0.5 || point.y < y)
+            solve(hip, knee, ankle, new V(point.x, y, point.z));
+        }
         continue;
       }
       // Begin horizontal release only after the foot starts to lift.
@@ -195,6 +200,11 @@ export function contactRig(skeleton: Skeleton) {
         .subtract(point)
         .scale(1 - ease((t - 0.52) / 0.21));
       delta.y = 0;
+      if (ground) {
+        const dy =
+          ground(point.x + delta.x, point.z + delta.z) + 0.052 * size - point.y;
+        delta.y = dy >= 0 ? dy : dy * (1 - ease((t - 0.52) / 0.21));
+      }
       if (delta.lengthSquared() > 0.00000025)
         solve(hip, knee, ankle, point.add(delta));
     }
