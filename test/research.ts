@@ -1,3 +1,4 @@
+import {quoteWard} from "../src/ward.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decode } from "../src/archive.ts";
@@ -166,7 +167,9 @@ test("醫療與遺傳須有現場診察及交接，委託只縮短時間，檢�
   assert.equal(request(w, 1), "");
   for (let i = 0; i < 1200 && !w.vet!.checks; i++) tick(w);
   assert.ok(w.vet!.checks);
+  assert.equal(quoteWard(w,1).duration,200);
   complete(w, "醫療");
+  assert.equal(quoteWard(w,1).duration,150);
   supplies(w);
   assert.match(launch(w, "遺傳"), /交接/);
   const task = (t: "救援" | "檢疫" | "康復") => {

@@ -194,7 +194,7 @@ export function estimateRoad(w: World, b: Road): Estimate {
     (s) => s.issue && s.issue !== before?.byCell.get(s.p)?.issue,
   );
   if (issues?.length) q.warning = issues.length + " 處新增水電異常，請檢查管網";
-  if (next.cash !== w.cash - q.price || next.spent !== w.spent + q.price)
+  if (next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) || next.spent !== w.spent + q.price)
     throw Error("路線報價與施工不一致");
   q.world = next;
   return q;

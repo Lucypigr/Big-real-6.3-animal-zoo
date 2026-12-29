@@ -1,3 +1,10 @@
+import {
+  protectedContact,
+  wardTick,
+  validWard,
+  type Ward,
+  type Clearance,
+} from "./ward.ts";
 import { illnessCost } from "./traits.ts";
 import { allocate } from "./finance.ts";
 import { logEvent } from "./journal.ts";
@@ -52,6 +59,8 @@ type RecordRow = {
 };
 type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
+  ward?: Ward;
+  clearance?: Clearance;
   version: 1;
   duty: boolean;
   auto: boolean;
@@ -172,26 +181,41 @@ export function revoke(w: World, id: number) {
 }
 export function isolate(w: World, id: number) {
   const c = w.vet?.cases[id];
+  if (w.vet?.ward?.ids.includes(id)) return "休養區已實施接觸防護";
   if (!c || c.isolated) return "目前無需接觸防護";
   if (!pay(w, 15)) return "防護用品需要 $15";
   c.isolated = true;
   return "";
 }
+export function contactSources(w: World) {
+  const v = w.vet;
+  return !v || active(w, "預防疾病")
+    ? []
+    : w.animals.filter(
+        (a) =>
+          v.cases[a.id] &&
+          !v.cases[a.id].isolated &&
+          !protectedContact(w, a.id),
+      );
+}
+export function exposure(w: World, a: Animal, sources: Animal[]) {
+  return !protectedContact(w, a.id)
+    ? sources.find(
+        (b) => b.species === a.species && links(w, b.p).includes(a.p),
+      )
+    : undefined;
+}
 // A fictional contact condition in the park simulation. Sample neighbours
 // simultaneously so one evaluation cannot propagate through a whole group.
 function healthTick(w: World, v: Vet) {
   if (w.time % 100 || active(w, "預防疾病")) return;
-  const sources = w.animals.filter(
-    (a) => v.cases[a.id] && !v.cases[a.id].isolated,
-  );
+  const sources = contactSources(w);
   for (const a of w.animals) {
     if (v.cases[a.id]) {
       a.health = Math.max(0, a.health - illnessCost(a));
       continue;
     }
-    const contact = sources.find(
-      (b) => b.species === a.species && links(w, b.p).includes(a.p),
-    );
+    const contact = exposure(w, a, sources);
     if (contact || (a.health < 95 && Math.max(a.hunger, a.thirst) > 90)) {
       v.cases[a.id] = {
         since: w.time,
@@ -232,6 +256,12 @@ function finish(w: World, v: Vet, a: Animal) {
     condition === "健檢正常" ? "正常" : v.stock ? "已治療" : "缺藥";
   record(w, v, a, outcome);
   v.checks++;
+  if (
+    v.ward?.ids.includes(a.id) &&
+    outcome !== "缺藥" &&
+    !v.ward.examined.includes(a.id)
+  )
+    v.ward.examined.push(a.id);
   v.wear++;
   if (outcome === "已治療") {
     v.stock--;
@@ -288,6 +318,7 @@ export function vetTick(w: World, occupied: Map<number, number>) {
   const v = w.vet!,
     s = v.staff;
   healthTick(w, v);
+  if (v.ward || v.clearance) wardTick(w);
   if (w.time % 100 === 0 && v.duty) expense(w, 16);
   if (
     v.target !== undefined &&
@@ -392,6 +423,7 @@ export function validVet(w: World) {
     v.status.length > 60
   )
     return false;
+  if (!validWard(w)) return false;
   const byId = new Map(w.animals.map((a) => [a.id, a]));
   const s = v.staff;
   if (

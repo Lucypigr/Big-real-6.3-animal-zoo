@@ -1,4 +1,4 @@
-import { discovered } from "./research.ts";
+import { applied } from "./research.ts";
 import { skyAt } from "./climate.ts";
 import { active } from "./expedition.ts";
 import { allocate } from "./finance.ts";
@@ -74,7 +74,7 @@ function buildGrid(w: World, u: Utilities): Grid {
   }
   // Keep quarantined animals first, then pond life support, then retail.
   if (w.institute) {
-    const delta=w.research ? discovered(w,"環保")?-1:1:0;
+    const delta=w.research ? applied(w,"環保")?-1:1:0;
     add("研究站", gate, [gate], 2+delta, 4+delta);
   }
   const visited = new Set<number>();

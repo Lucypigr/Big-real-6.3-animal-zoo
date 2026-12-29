@@ -133,7 +133,7 @@ const issues = rows
   .map(({ species, issues }) => [species, issues]);
 console.log(counts, issues);
 fs.writeFileSync(
-  process.env.OUT || "docs/park-batch-0210.json",
+  process.env.OUT || "docs/park-batch-0211.json",
   JSON.stringify(
     { counts, sameNamedTree: [...trees.values()], rows },
     null,

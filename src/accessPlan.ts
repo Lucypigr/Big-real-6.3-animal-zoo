@@ -70,7 +70,7 @@ export function gatePlan(source: World) {
     changes,
     blocked,
     reason,
-    cost: source.cash - draft.cash,
+    cost: draft.spent - source.spent,
     draft,
   };
 }
@@ -123,7 +123,7 @@ export function detourPlan(source: World) {
       }
     }
   }
-  return { draft, changes, cost: source.cash - draft.cash };
+  return { draft, changes, cost: draft.spent - source.spent };
 }
 export function accessPanel(
   w: World,

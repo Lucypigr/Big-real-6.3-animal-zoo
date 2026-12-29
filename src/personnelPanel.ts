@@ -1,3 +1,4 @@
+import { lessonPanel } from "./staffSkill.ts";
 import { type World, gate, route } from "./world.ts";
 import {
   label,
@@ -51,6 +52,34 @@ export function personnelPanel(
   function show() {
     clear();
     const a = w.personnel;
+    if (page === "技能") {
+      const lesson = lessonPanel(w, action, (s) => {
+        message = s;
+        render();
+      });
+      if (a && !a.trained && !a.course)
+        action("在職培訓 $90", () => run(course(w), "維護員已排課"));
+      action("返回值勤", () => open("值勤"));
+      action("返回營運", back);
+      render = () =>
+        update(
+          [
+            "員工技能訓練　現金 $" + w.cash,
+            lesson(),
+            "維護員 " +
+              (!a
+                ? "尚未到職"
+                : a.course
+                  ? "上課剩 " + a.course / 10 + " 秒"
+                  : a.trained
+                    ? "檢修 1 秒 · 已結訓"
+                    : "檢修 2 → 1 秒 · 上課 10 秒"),
+            "入口上課，保留工單。停聘保留學程，警報優先救援。初訓後完成 3 站卸貨或 1 次巡查／救援可進階。",
+          ].join("\n"),
+        );
+      render();
+      return;
+    }
     if (!a) {
       render = () =>
         update(
@@ -63,6 +92,7 @@ export function personnelPanel(
         () => run(recruit(w), "已報到 · 全天值勤"),
         true,
       );
+      action("技能訓練", () => open("技能"));
       action("返回營運", back);
       render();
       return;
@@ -82,7 +112,8 @@ export function personnelPanel(
       ].join("\n");
     if (page === "工單") {
       const rows = w.land.flatMap((c, i) => {
-        if (c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店") return [];
+        if (c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店")
+          return [];
         const reachable = !!route(w, gate, false, (p) => p === i);
         const order = action("", () => {
           if (a.queue.includes(i)) {
@@ -178,6 +209,7 @@ export function personnelPanel(
             a.paid +
             "\n入口培訓 10 秒，檢修縮短 1 秒。疲勞滿回站休 6 秒，士氣低於 40 多需 1 秒。",
         );
+      action("技能訓練", () => open("技能"));
       action("檢修工單", () => open("工單"));
       action("排班與工作區", () => open("排班"));
       action("跟拍維護員", focus);

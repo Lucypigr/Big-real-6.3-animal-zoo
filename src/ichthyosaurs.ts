@@ -106,14 +106,19 @@ const torpedo: Record<Ichthyosaur, MarineLife> = {
 };
 import { scullers, scullingModels } from "./mosasaurs.ts";
 import { paddlers, paddleModels } from "./plesiosaurs.ts";
-export const marineModels = { ...pelagicModels, ...paddleModels, ...scullingModels };
-export type MarineReptile = keyof typeof marineModels;
-export const pelagic = { ...torpedo, ...paddlers, ...scullers };
+import { pods, cetaceanModels } from "./cetaceans.ts";
+const reptiles = { ...pelagicModels, ...paddleModels, ...scullingModels };
+export type MarineReptile = keyof typeof reptiles;
 export const isMarineReptile = (name: unknown): name is MarineReptile =>
+  typeof name === "string" && Object.hasOwn(reptiles, name);
+export const marineModels = { ...reptiles, ...cetaceanModels };
+export type AirBreather = keyof typeof marineModels;
+export const pelagic = { ...torpedo, ...paddlers, ...scullers, ...pods };
+export const isAirBreather = (name: unknown): name is AirBreather =>
   typeof name === "string" && Object.hasOwn(marineModels, name);
-export function pelagicMap<T>(map: (p: MarineLife, n: MarineReptile) => T) {
+export function pelagicMap<T>(map: (p: MarineLife, n: AirBreather) => T) {
   return Object.fromEntries(
-    (Object.keys(pelagic) as MarineReptile[]).map((n) => [n, map(pelagic[n], n)]),
-  ) as Record<MarineReptile, T>;
+    (Object.keys(pelagic) as AirBreather[]).map((n) => [n, map(pelagic[n], n)]),
+  ) as Record<AirBreather, T>;
 }
 export const surfaceTicks = 28;

@@ -2,7 +2,8 @@ import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin, terrapinModels } from "./terrapins.ts";
 import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
-import { marineModels, isMarineReptile } from "./ichthyosaurs.ts";
+import { isCetacean } from "./cetaceans.ts";
+import { marineModels, isAirBreather } from "./ichthyosaurs.ts";
 import { catsharkModels, isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
@@ -89,7 +90,14 @@ export function mark(
     const dapple = .79 + .12 * Math.cos(25 * u + 19 * x);
     return [r * dapple, g * dapple, b * (dapple + .127)];
   }
-  if (isMarineReptile(species)) {
+  if (isCetacean(species)) {
+    // Calves have a softer contrast and faint transient fetal folds.
+    const u = x / marineModels[species].length;
+    const flank = blend(-.34,-.16,u)*blend(.19,.05,u);
+    const fold = .043*flank*blend(.81,.99,Math.cos(93*u));
+    return [r*(.746+fold),g*(.807+fold),b*(.883+fold)];
+  }
+  if (isAirBreather(species)) {
     const h = y / marineModels[species].length;
     const u = x / marineModels[species].length;
     const band = blend(-.045,.01,h)*blend(-.4,.76,Math.cos(u*67+h*19));
@@ -273,7 +281,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
         : species === "錦鯉" ||
             isSalmonid(species) ||
             isPercid(species) ||
-            isMarineReptile(species) ||
+            isAirBreather(species) ||
             isCatshark(species)
           ? neutralUV.fish
           : null;

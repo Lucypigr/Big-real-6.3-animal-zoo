@@ -123,7 +123,7 @@ export function budget(w: World, phase: (typeof phases)[number]) {
   const added = phase.lots.filter(
     ({ tool }) => !Object.hasOwn(catalog, tool),
   ).length;
-  const balance = w.cash - phase.cost;
+  const balance = w.cash - (w.expedition?.backing?.float ? 0 : phase.cost);
   const cycle = upkeep(w) + added;
   return { balance, cycle };
 }

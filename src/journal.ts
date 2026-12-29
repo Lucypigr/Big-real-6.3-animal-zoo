@@ -1,4 +1,4 @@
-import { isMarineReptile } from "./ichthyosaurs.ts";
+import { isAirBreather } from "./ichthyosaurs.ts";
 import { milestone } from "./growth.ts";
 import { N, x, z, catalog, type World } from "./world.ts";
 
@@ -51,7 +51,7 @@ export function validJournal(a: Animal, now: number, aquatic: boolean) {
         return false;
       prev = e.at;
       if (e.kind === "浮升換氣")
-        return isMarineReptile(a.species) && e.value === 0;
+        return isAirBreather(a.species) && e.value === 0;
       if (e.kind === "雨中潛伏" || e.kind === "林緣避雨")
         return (
           !aquatic &&

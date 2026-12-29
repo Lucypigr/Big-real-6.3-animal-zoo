@@ -43,6 +43,18 @@ const plates: Record<string, [string, string, string?]> = {
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",
   ],
+  phocoena: [
+    "港灣鼠海豚常在北半球的沿岸淺海出現。牠吻部短鈍，背鰭近三角形，靠頭頂單一呼吸孔換氣。",
+    wiki + "Harbour_porpoise",
+  ],
+  commerson: [
+    "黑白海豚的黑頭、白色軀幹和暗色尾部形成鮮明對比。南美洲南端與凱爾蓋朗群島各有分隔的族群。",
+    wiki + "Commerson%27s_dolphin",
+  ],
+  hector: [
+    "赫氏矮海豚是紐西蘭特有種，背鰭頂端呈圓弧。沿岸漁網纏繞是牠們面臨的威脅之一。",
+    wiki + "Hector%27s_dolphin",
+  ],
   clidastes: [
     "硬椎龍有長吻、細長軀幹與發達的尾部。白堊紀晚期的北美內海曾是牠的棲地。",
     wiki + "Clidastes",

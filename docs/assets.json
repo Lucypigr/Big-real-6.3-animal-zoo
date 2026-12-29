@@ -6655,5 +6655,293 @@
     "clips": [
       "ScullingAction"
     ]
+  },
+  {
+    "file": "phocoena.glb",
+    "sha256": "ce0ea4db1eb7c4e07fd4b5e3f52fef4259a9f7c779bd47c6fbccc1cfd2964da7",
+    "size": 2591564,
+    "triangles": 44430,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "phocoena-mid.glb",
+    "sha256": "ac66e6890a94c396b153482e5e20051197bac6acd56176108b979c90f624d711",
+    "size": 770304,
+    "triangles": 15417,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "phocoena-far.glb",
+    "sha256": "6a33a0db35fb6672732cab9f3b849fb1596e87888f76c78c04b55dd79c996c25",
+    "size": 357996,
+    "triangles": 5982,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "commerson.glb",
+    "sha256": "ac42ace6b3ef811e7ee10576ea2db46dcd4204dc698ffcc4f6034a73f264a74b",
+    "size": 2533672,
+    "triangles": 44430,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "commerson-mid.glb",
+    "sha256": "11ac899cd655f2e12d48e91e03c1262932fcd112be40bc4308276287139aeaeb",
+    "size": 769148,
+    "triangles": 15417,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "commerson-far.glb",
+    "sha256": "f3ac5f635258464946867f2b66d3ecea12b17f887d9d22b62f578506bfb4263a",
+    "size": 358108,
+    "triangles": 5982,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "hector.glb",
+    "sha256": "ac449a4d2c7e2f734a511efacd46e48c80e1731d6a0c342c53aba21eb8f80cd2",
+    "size": 2527116,
+    "triangles": 44430,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "hector-mid.glb",
+    "sha256": "35e9783ef993fa375d0d8ab604d87502acd01f936acad815f76aa7bc18845291",
+    "size": 767988,
+    "triangles": 15417,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
+  },
+  {
+    "file": "hector-far.glb",
+    "sha256": "b334f0d10c1ea1a0b8588ce1481040083394c38096f589bedc9c979be66abb17",
+    "size": 358184,
+    "triangles": 5982,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "caudalRoot",
+      "peduncle",
+      "caudal",
+      "fan",
+      "fluke-1",
+      "fluke-1_tip",
+      "fluke1",
+      "fluke1_tip",
+      "sail",
+      "head",
+      "dentary",
+      "spiracle",
+      "pectoral-1",
+      "pectoral-1_wrist",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_wrist",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "FlukingAction"
+    ]
   }
 ]

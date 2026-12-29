@@ -1,3 +1,4 @@
+import { practice, studying, unloadTicks, type Skills } from "./staffSkill.ts";
 import { cartPrice, cartSpeed, deferCart, planCart, type Cart } from "./circuit.ts";
 import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
@@ -18,7 +19,7 @@ import {
 import { isTerrapin } from "./terrapins.ts";
 import { grantTick } from "./alliance.ts";
 import { cableBooked, cableTick, type Cable } from "./cable.ts";
-import { isMarineReptile, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import { isAirBreather, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import {
   outing,
   arriving,
@@ -56,7 +57,7 @@ import {
 } from "./utilities.ts";
 import { active, judge, type Expedition } from "./expedition.ts";
 import { isCatshark } from "./catsharks.ts";
-import { discovered, studyTick, type Research } from "./research.ts";
+import { applied, studyTick, type Research } from "./research.ts";
 import { covered, fieldTick, lesson, type Institute } from "./institute.ts";
 import {
   allocate,
@@ -250,6 +251,7 @@ function initialWorld() {
 }
 export type World = ReturnType<typeof initialWorld> & {
   personnel?: Personnel;
+  skills?: Skills;
   retail?: Retail;
   funding?: Funding;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
@@ -364,7 +366,7 @@ export function introduce(
     id: w.next++,
     species: tool,
     ...(juvenile ? { rearedSince: w.time } : { adultSince: w.time }),
-    ...(isMarineReptile(tool) ? { lastAir: w.time } : {}),
+    ...(isAirBreather(tool) ? { lastAir: w.time } : {}),
     p,
     path: [],
     t: 0,
@@ -780,6 +782,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   )
     recall(k);
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
+  if (w.skills?.補給員?.remaining && studying(w,"補給員")) return;
   if (k.cart && w.staff && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
     for(const p of orders(k)) if(w.land[p].stock>10)removeOrder(k,p);
     if(k.p===gate&&(k.requested===null||k.status==="等待動物讓路")&&w.time%10!==0)return;
@@ -850,12 +853,13 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       return;
     }
     k.status = "卸貨中";
-    if (++k.work >= 10) {
+    if (++k.work >= unloadTicks(w)) {
       pay(w, 35);
       allocate(w, "supplies", 35, k.job);
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
+      if (w.skills) practice(w,"補給員");
       if(k.cart){ k.cart.load--; k.cart.drops++; }
       recall(k);
       if(k.cart?.load)k.status="巡迴選站";
@@ -966,7 +970,7 @@ export function upkeep(w: World) {
   const base = w.land.filter((l) => l.type !== "草地").length;
   return (
     base -
-    (discovered(w, "設施") ? Math.floor(base / 10) : 0) +
+    (applied(w, "設施") ? Math.floor(base / 10) : 0) +
     (w.staff ? 20 : 0)
   );
 }
@@ -1431,7 +1435,7 @@ export function tick(w: World) {
           // Otherwise the same idle exit can strand the swimmer in a loop.
           if (meal !== undefined && w.enrichment && !queue.length &&
               !visits.has(a.id) && !nesting.has(a.id) &&
-              !isMarineReptile(a.species) &&
+              !isAirBreather(a.species) &&
               choosePlay(w, a, occupied, allowed, true)) continue;
           if (meal !== undefined || queue.length) {
             const leader = queue[0];
@@ -1503,7 +1507,7 @@ export function tick(w: World) {
     }
     // Breathe between trips, never interrupt a reserved feeding approach.
     if (
-      isMarineReptile(a.species) &&
+      isAirBreather(a.species) &&
       !a.path.length &&
       !a.contact &&
       w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive
@@ -2036,6 +2040,7 @@ export function tick(w: World) {
 export function visibleAnimals(w: World, p: number) {
   return w.animals.filter(
     (a) =>
+      !w.vet?.ward?.ids.includes(a.id) &&
       (x(a.p) - x(p)) ** 2 + (z(a.p) - z(p)) ** 2 <= 10 &&
       clearSight(w, p, a.p),
   );
@@ -2102,7 +2107,7 @@ export function demo(
     if (!breeding && isCatshark(species))
       for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
     const wide =
-      isMarineReptile(species) ||
+      isAirBreather(species) ||
       (breeding &&
         (species in salmonids || isPercid(species) || isCatshark(species)));
     if (wide) {
@@ -2111,7 +2116,7 @@ export function demo(
       for (let j = 6; j <= 9; j++) edit(w, 5 + j * N, "池塘");
     }
     // Keep both feeding ledges clear of the prescribed five-cell water run.
-    if (breeding && isMarineReptile(species)) edit(w, 9 + 8 * N, "池塘");
+    if (breeding && isAirBreather(species)) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])

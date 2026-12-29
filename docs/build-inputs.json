@@ -39,6 +39,14 @@
     },
     "source": "fca831f82a712acfc562287412a3b89602ff90cb0bef75e66cf0d0d70d94e43e"
   },
+  "commerson": {
+    "outputs": {
+      "commerson-far.glb": "f3ac5f635258464946867f2b66d3ecea12b17f887d9d22b62f578506bfb4263a",
+      "commerson-mid.glb": "11ac899cd655f2e12d48e91e03c1262932fcd112be40bc4308276287139aeaeb",
+      "commerson.glb": "ac42ace6b3ef811e7ee10576ea2db46dcd4204dc698ffcc4f6034a73f264a74b"
+    },
+    "source": "f78d74199900f18eb2b38f668320f8b341f9ae20f1e8b4c7e4cdb4cd8f9947c8"
+  },
   "ctenospondylus": {
     "outputs": {
       "ctenospondylus-far.glb": "ad9f0a63536fe31e25758941ff7522093aa4bc52696fc507d9ad1cc944fc7d25",
@@ -111,6 +119,14 @@
     },
     "source": "635ed3c89165c6bd454ae8b87976039c8a2aa7eb495ec94f3211692a2f0f400f"
   },
+  "hector": {
+    "outputs": {
+      "hector-far.glb": "b334f0d10c1ea1a0b8588ce1481040083394c38096f589bedc9c979be66abb17",
+      "hector-mid.glb": "35e9783ef993fa375d0d8ab604d87502acd01f936acad815f76aa7bc18845291",
+      "hector.glb": "ac449a4d2c7e2f734a511efacd46e48c80e1731d6a0c342c53aba21eb8f80cd2"
+    },
+    "source": "47738afe71498aaf97350d668e58c51d5ee463e726d0bec5589c414c358eb5d8"
+  },
   "ichthyosaurus": {
     "outputs": {
       "ichthyosaurus-far.glb": "85bf05cc3f85b15ab7c87b8444e605e81e783f573f404fe63f88ae30fb1e13ae",
@@ -182,6 +198,14 @@
       "perch.glb": "ec99be491b9b09012e8d1fc1589559c72a96bf8c63695bd1a32a87fa82bb0fad"
     },
     "source": "d97a69d9d5cc0f2b600ba4cfc49bfa3abe0eda4e6afe74fbdeffd7118ac023fc"
+  },
+  "phocoena": {
+    "outputs": {
+      "phocoena-far.glb": "6a33a0db35fb6672732cab9f3b849fb1596e87888f76c78c04b55dd79c996c25",
+      "phocoena-mid.glb": "ac66e6890a94c396b153482e5e20051197bac6acd56176108b979c90f624d711",
+      "phocoena.glb": "ce0ea4db1eb7c4e07fd4b5e3f52fef4259a9f7c779bd47c6fbccc1cfd2964da7"
+    },
+    "source": "0e8742ce46b35df0ae9ddc34f83159ca1ac09ca3ab6fa256b93f4e4d045bb820"
   },
   "phosphorosaurus": {
     "outputs": {

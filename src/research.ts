@@ -50,7 +50,7 @@ export const researchTree: Record<Discipline, Topic> = {
     fund: 125,
     ticks: 200,
     points: 0,
-    impact: "研究站新委託的檢疫與康復工時縮短 25%。仍需完成檢疫。",
+    impact: "新設休養區觀察、研究站新委託的檢疫與康復工時縮短 25%。仍需完成檢疫。",
   },
   安全: {
     title: "門閂預警",
@@ -83,6 +83,7 @@ export const researchTree: Record<Discipline, Topic> = {
   },
 };
 type RecordBase = {
+  accelerated?: boolean;
   topic: Discipline;
   started: number;
   duration: number;
@@ -108,6 +109,8 @@ export const equipment = 120,
   training = 65;
 export const discovered = (w: World, topic: Discipline) =>
   !!w.research?.completed.some((r) => r.topic === topic);
+export const applied = (w: World, topic: Discipline) =>
+  active(w,"成果試用") || discovered(w,topic);
 export function studyTime(w: World, topic: Discipline) {
   return researchTree[topic].ticks / (active(w, "快速研究") ? 2 : 1);
 }
@@ -225,6 +228,7 @@ export function launch(w: World, topic: Discipline, source?: number) {
         ? evidence(w, topic).count
         : publication(w, topic, source)!.sample,
     ...(source === undefined ? {} : { source }),
+    ...(w.expedition?.mode === "沙盒" ? { accelerated: active(w,"快速研究") } : {}),
     started: w.time,
     duration: studyTime(w, topic) / (source === undefined ? 1 : 2),
     progress: 0,
@@ -263,6 +267,7 @@ export function studyTick(w: World) {
     topic: c.topic,
     sample: c.sample,
     ...(c.source === undefined ? {} : { source: c.source }),
+    ...(c.accelerated === undefined ? {} : { accelerated: c.accelerated }),
     started: c.started,
     duration: c.duration,
     at: w.time,
@@ -305,7 +310,9 @@ export function validResearch(w: World) {
       d.started > w.time ||
       (d.source !== undefined &&
         (!w.district || !nat(d.source) || d.source === w.district.id)) ||
-      d.duration !== studyTime(w, d.topic) / (d.source === undefined ? 1 : 2)
+      (d.accelerated !== undefined && (w.expedition?.mode !== "沙盒" || typeof d.accelerated !== "boolean")) ||
+      d.duration !== (d.accelerated === undefined ? studyTime(w,d.topic) :
+        researchTree[d.topic].ticks / (d.accelerated ? 2 : 1)) / (d.source === undefined ? 1 : 2)
     )
       return false;
     // A retired keeper takes their delivery count with them. Other

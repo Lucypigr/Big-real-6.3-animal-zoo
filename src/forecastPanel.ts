@@ -73,6 +73,7 @@ export function forecastPanel(
               rides,
               cable,
               spent,
+              sponsored,
               grant,
               repayments,
               net,
@@ -89,6 +90,7 @@ export function forecastPanel(
               "$" +
               fee +
               "　" +
+              (sponsored === undefined ? "" : "含沙盒補貼 $" + sponsored + " · ") +
               (net < 0 ? "淨損 $" + -net : "淨增 $" + net) +
               (net === best ? " · 最高淨額" : "") +
               "\n入園 " +

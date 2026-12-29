@@ -1,3 +1,4 @@
+import { rescueTicks } from "./staffSkill.ts";
 import { alarm, dispatch, riskRate, sensors, startWatch } from "./safety.ts";
 import { x, z, type World } from "./world.ts";
 type Action = (
@@ -59,7 +60,7 @@ export function safetyPanel(
               xy(s.officer.p) +
               " · " +
               (e.work
-                ? "處理 " + Math.floor((e.work / 40) * 100) + "%"
+                ? "處理 " + Math.floor((e.work / rescueTicks(w)) * 100) + "%"
                 : "已派遣")
           : "請立即派員 · " +
               Math.ceil((e.since + 300 - w.time) / 10) +

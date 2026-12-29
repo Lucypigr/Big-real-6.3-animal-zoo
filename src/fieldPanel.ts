@@ -1,3 +1,4 @@
+import { respond, signs, stopSurvey, support } from "./monitor.ts";
 import { acceptLetter, paths, progress, reply } from "./letters.ts";
 import { supplied } from "./utilities.ts";
 import { researchPanel, researchStatus } from "./researchPanel.ts";
@@ -30,6 +31,7 @@ type Action = (
 export type FieldState = {
   research?: boolean;
   mail?: boolean;
+  tracking?: boolean;
   species?: Species;
   filter: "全錄" | "園內" | "現代" | "史前";
   message?: string;
@@ -92,6 +94,69 @@ export function fieldPanel(
   p.id = "fieldStation";
   p.setAttribute("aria-live", "polite");
   p.textContent = header();
+  if (s && state.tracking) {
+    const book = s.monitor;
+    const m = book?.live;
+    const previous = book?.last;
+    const summary = add("p", "");
+    const waiting = !!m?.remaining;
+    if (m) {
+      if (!waiting)
+        for (const step of support)
+          action(step + " $25", () =>
+            run(() => respond(w, step), "已記入追蹤報告"),
+          );
+      action("結束追蹤", () => {
+        if (confirm("提早結束將交回合作單位，無結案保育點。"))
+          run(() => stopSurvey(w), "已結束");
+      });
+    }
+    action("回到研究站", () => {
+      state.tracking = false;
+      state.message = "";
+      refresh();
+    });
+    if (s.materials <= 10)
+      action("補充 5 份 $" + shipment, () =>
+        run(() => supplies(w), "已補充耗材"),
+      );
+    add(
+      "small",
+      "每 30 秒一次觀察，天候會延長調查，停電時暫停。依跡象選擇行動，每次 $25 和耗材 1。吻合 +20，偏離 −10。至少 3 次且穩定度達 80 得 1 保育點，最多 6 次。",
+    );
+    for (const r of [...((m ?? previous)?.records ?? [])].reverse())
+      add("p", r.at / 10 + " 秒 · " + r.measure + " · 穩定度 " + r.score);
+    const update = () => {
+      if (waiting !== !!m?.remaining) {
+        refresh();
+        return;
+      }
+      p.textContent = header();
+      summary.textContent =
+        "追蹤完成 " +
+        (book?.completed ?? 0) +
+        " 次 · 未完成 " +
+        (book?.aborted ?? 0) +
+        " 次\n" +
+        (m
+          ? m.species +
+            " · " +
+            (canRelease(m.species) ? "原棲地" : "保護區") +
+            " · 穩定度 " +
+            m.score +
+            " · 第 " +
+            (m.records.length + 1) +
+            " 次\n" +
+            (waiting
+              ? "現場觀察剩 " + Math.ceil(m.remaining / 10) + " 秒"
+              : signs(m))
+          : previous
+            ? "上次交接 · " + previous.species + " · 穩定度 " + previous.score
+            : "通過檢疫後，交接時可加選長期追蹤。");
+    };
+    update();
+    return update;
+  }
   if (s && state.mail) {
     action("回到研究站", () => {
       state.mail = false;
@@ -185,6 +250,12 @@ export function fieldPanel(
   if (s && !n)
     action("河谷來信", () => {
       state.mail = true;
+      state.message = "";
+      refresh();
+    });
+  if (s)
+    action("保育追蹤", () => {
+      state.tracking = true;
       state.message = "";
       refresh();
     });
@@ -304,6 +375,15 @@ export function fieldPanel(
           if (confirm("確認交由合作單位接手？完成後無法取回。"))
             run(() => reserve(w, mode), "已完成交接");
         });
+        if (!s.monitor?.live)
+          action(mode + "並追蹤 $60", () => {
+            if (!confirm("確認交接並使用 1 份耗材啟動追蹤？交接後無法取回。"))
+              return;
+            const msg = reserve(w, mode, true);
+            if (!msg) state.tracking = true;
+            state.message = msg || "已交接並啟動追蹤";
+            refresh();
+          });
       } else add("p", "委託進行中。若已暫停，請按上方「繼續」。");
     }
     if (resident) {

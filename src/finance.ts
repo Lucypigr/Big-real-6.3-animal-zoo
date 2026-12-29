@@ -1,3 +1,4 @@
+import { underwrite, cashSupport } from "./sandboxCash.ts";
 import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
 
@@ -50,6 +51,8 @@ type Snapshot = Counters & {
   tickets: number;
   sales: number;
   gifts?: number;
+  float?: number;
+  sponsored?: number;
   management?: number;
   grants?: number;
   donations?: number;
@@ -75,6 +78,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
     sales: w.sales,
+    ...(w.expedition?.backing ? { float: w.expedition.backing.float, sponsored: w.expedition.backing.paid } : {}),
     ...(w.funding ? {
       management: w.funding.management,
       grants: w.funding.grants,
@@ -103,6 +107,7 @@ export function allocate(w: World, kind: Costs, amount: number, p?: number) {
   const t = w.finance?.totals;
   if (!t) return;
   t[kind] += amount;
+  underwrite(w, amount);
   if (kind === "supplies" && p !== undefined)
     t.deliveries[p] = (t.deliveries[p] ?? 0) + amount;
 }
@@ -145,6 +150,7 @@ export function repay(w: World, all = false) {
   w.cash -= total;
   w.spent += interest;
   f.totals.interest += interest;
+  underwrite(w, interest);
   f.totals.repayments += principal;
   l.balance -= principal;
   if (!l.balance) delete f.loan;
@@ -192,6 +198,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("cable");
   const opening =
     w.cash -
+    (cashSupport(w) - (from.float ?? 0) - (from.sponsored ?? 0)) -
     ((w.transport?.income ?? 0) - from.fares) -
     ((w.cable?.income ?? 0) - from.cable) -
     ((w.salvage ?? 0) - from.salvage) -
@@ -207,6 +214,8 @@ export function statement(w: World, monthly = false, ago = 0) {
   const net = income - spent;
   const change =
     net +
+    delta("sponsored") +
+    delta("float") +
     delta("received") -
     delta("sent") +
     delta("draws") -
@@ -350,6 +359,9 @@ export function validFinance(w: World) {
         ![s.cable, s.salvage, s.fares, s.tickets, s.sales, s.spent].every(
           nat,
         ) ||
+        ((s.float !== undefined || s.sponsored !== undefined) &&
+          (!w.expedition?.backing || !nat(s.float!) || !nat(s.sponsored!) || s.sponsored! > s.spent ||
+            (s.float !== 0 && (s.float! < 1000000 || s.float! > 1000000 + s.spent)))) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
         (s.gifts ?? 0) > (next.gifts ?? 0) ||
         (["management", "grants", "donations", "outreach"] as const).some(
@@ -359,6 +371,7 @@ export function validFinance(w: World) {
       )
         return false;
       for (const key of Object.keys(next) as (keyof Snapshot)[]) {
+        if (key === "float") continue;
         if (key === "cups" || key === "deliveries") {
           if (Object.entries(s[key]).some(([p, n]) => n > (next[key][+p] ?? 0)))
             return false;

@@ -1,3 +1,4 @@
+import { unloadTicks, validSkills } from "./staffSkill.ts";
 import { validCart } from "./circuit.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
@@ -6,7 +7,7 @@ import { validPersonnel } from "./personnel.ts";
 import { validEnrichment } from "./enrichment.ts";
 import { validMixing } from "./mixing.ts";
 import { validCable } from "./cable.ts";
-import { isMarineReptile, surfaceTicks } from "./ichthyosaurs.ts";
+import { isAirBreather, surfaceTicks } from "./ichthyosaurs.ts";
 import { validOutings } from "./outing.ts";
 import { validWorkshop } from "./workshop.ts";
 import { validTraining } from "./tutorial.ts";
@@ -17,6 +18,7 @@ import { validGroup } from "./federation.ts";
 import { validVet } from "./vet.ts";
 import { validWatch } from "./safety.ts";
 import { validUtilities } from "./utilities.ts";
+import { cashSupport, validBacking } from "./sandboxCash.ts";
 import { validExpedition, capital } from "./expedition.ts";
 import { validResearch } from "./research.ts";
 import { validInstitute } from "./institute.ts";
@@ -93,8 +95,10 @@ function parse(
       Number.isSafeInteger(w.cash) &&
       validFinance(w) &&
       validExpedition(w) &&
+      validBacking(w) &&
       w.cash ===
         capital(w.expedition) +
+          cashSupport(w) +
           transfers(w) +
           (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
@@ -139,11 +143,11 @@ function parse(
       Object.hasOwn(catalog, a.species) &&
         validJournal(a, w.time, catalog[a.species].domain === "水生") &&
         (a.lastAir === undefined ||
-          (isMarineReptile(a.species) &&
+          (isAirBreather(a.species) &&
             int(a.lastAir) &&
             a.lastAir <= w.time)) &&
         (a.action !== "浮升換氣" ||
-          (isMarineReptile(a.species) &&
+          (isAirBreather(a.species) &&
             a.lastAir !== undefined &&
             int(a.timer) &&
             a.timer <= surfaceTicks &&
@@ -396,7 +400,7 @@ function parse(
         (w.staff || (k.job === null && k.requested === null)) &&
         int(k.delivered) &&
         int(k.work) &&
-        k.work < 10 &&
+        k.work < unloadTicks(w) &&
         (!k.work ||
           (k.job !== null &&
             receivingEdges(w, k.job).includes(k.p) &&
@@ -416,6 +420,7 @@ function parse(
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
+  requireValue(validSkills(w));
   requireValue(validRetail(w));
   requireValue(validFunding(w));
   requireValue(validTransport(w));

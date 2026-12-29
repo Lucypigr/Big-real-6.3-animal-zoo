@@ -1,3 +1,4 @@
+import { underwrite } from "./sandboxCash.ts";
 import { dayTicks, openLedger } from "./finance.ts";
 import { stars } from "./reviews.ts";
 import type { World } from "./world.ts";
@@ -74,6 +75,7 @@ function charge(w: World, n: number) {
   w.cash -= n;
   w.spent += n;
   w.funding!.outreach += n;
+  underwrite(w,n);
 }
 export function box(w: World, amount: 0 | 3 | 8) {
   if (![0, 3, 8].includes(amount)) return "找不到捐款方式";

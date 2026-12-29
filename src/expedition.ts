@@ -46,6 +46,8 @@ export const chapters = [
 export type Mode = "生涯" | "挑戰" | "沙盒";
 export const aides = [
   "創作資金",
+  "無限資金",
+  "成果試用",
   "福利保護",
   "快速研究",
   "自然陣雨",
@@ -63,6 +65,7 @@ export type Expedition = {
   region: number;
   seed: number;
   rules: Aid[];
+  backing?: import("./sandboxCash.ts").Backing;
   result?: "過關" | "逾時";
   finished?: number;
   score?: number;

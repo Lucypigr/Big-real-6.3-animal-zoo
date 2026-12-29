@@ -2,6 +2,7 @@ import { dromaeosaurModels } from "./dromaeosaurs.ts";
 import { ceratopsianModels } from "./ceratopsians.ts";
 import { terrapinModels } from "./terrapins.ts";
 import { pterosaurModels } from "./pterosaurs.ts";
+import { cetaceanModels } from "./cetaceans.ts";
 import { scullingModels } from "./mosasaurs.ts";
 import { paddleModels } from "./plesiosaurs.ts";
 import { pelagicModels } from "./ichthyosaurs.ts";
@@ -59,6 +60,7 @@ const masters = {
   dromaeosaur: [dromaeosaurModels, "陸地", 34, "PlumeAction"],
   plesiosaur: [paddleModels, "水生", 25, "HydrofoilAction"],
   mosasaur: [scullingModels, "水生", 27, "ScullingAction"],
+  cetacean: [cetaceanModels, "水生", 21, "FlukingAction"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

@@ -7,6 +7,7 @@ import {
   type Mode,
   type Aid,
 } from "./expedition.ts";
+import { controls, options, toggle } from "./sandbox.ts";
 import { newPark, campaignRegions, replay, terrainText } from "./regions.ts";
 import type { World } from "./world.ts";
 type Action = (
@@ -91,7 +92,7 @@ export function journeyPanel(
     }
     if (d.mode === "沙盒") {
       line(
-        "創作資金起始 $1,000,000。福利保護免除飢渴扣血，需求仍會增加。快速研究工時減半。自然陣雨每三分鐘開始，節育禁止新配對。預防疾病避免園內發病，安全門閂防自然逃逸，仍可手動演練。四季和團客可於營運切換。",
+        "創作資金為一次性 $1,000,000 開局。無限資金另借週轉金，補貼全部費用。成果試用套用六科效果，不計入正式研究。快速研究工時減半，節育阻止新配對，安全門閂防自然逃逸，預防疾病限新病例。自然陣雨每三分鐘一次。開園後在營運 → 旅程目標調整。",
       );
       for (const aid of aides)
         action(
@@ -189,11 +190,34 @@ export function journeyPanel(
     );
     const body =
       e.mode === "沙盒"
-        ? "啟用選項 · " + (e.rules.join("、") || "無")
+        ? "沙盒獨立營運，不累積生涯或挑戰分數。\n" +
+          "現金 $" + w.cash.toLocaleString() + " · 補貼累計 $" + (e.backing?.paid ?? 0).toLocaleString() +
+          (e.backing?.float ? "\n含週轉金 $" + e.backing.float.toLocaleString() + "，關閉後收回" : "") +
+          (e.rules.includes("創作資金") ? "\n創作資金開局" : "")
         : rows.join("\n");
     if (progress.textContent !== body) progress.textContent = body;
   };
   update();
+  if (e.mode === "沙盒") {
+    const detail = line("即時設定 · 點選切換並查看影響。\n四季及團客請至營運調整。");
+    detail.setAttribute("aria-live","polite");
+    for (const aid of controls) {
+      const b = action(aid, () => {
+        const reason=toggle(w,aid);
+        sync();
+        detail.textContent = reason || aid + (e.rules.includes(aid) ? "已開啟 · " : "已關閉 · ") + options[aid];
+        update();
+      });
+      function sync(){
+        const on=e!.rules.includes(aid);
+        b.textContent=(on?"✓ ":"")+aid;
+        b.classList.toggle("on",on);
+        b.setAttribute("aria-pressed", String(on));
+      }
+      sync();
+    }
+    line("存檔 → 回到沙盒前，可取回進入沙盒前的園區。");
+  }
   if (e.mode === "生涯" && e.result === "過關") {
     if (e.stage + 1 < chapters.length)
       action("前往下一站", () => start(replay(w, true)), true);

@@ -1,3 +1,4 @@
+import { budgetMode } from "./sandbox.ts";
 import { enableClimate } from "./climate.ts";
 import { fresh, gate, N, x, z, near, links, type World } from "./world.ts";
 import {
@@ -44,6 +45,7 @@ export function newPark(
   w.expedition = e;
   if (!validExpedition(w)) throw Error("無效的任務或地圖");
   w.cash = capital(e);
+  if (rules.includes("無限資金")) budgetMode(w, true);
   w.seed = seed;
   if (rules.includes("四季開局")) enableClimate(w);
   if (rules.includes("開放團客")) w.parties = true;

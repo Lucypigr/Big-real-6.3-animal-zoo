@@ -1,3 +1,10 @@
+import {
+  closeWard,
+  openWard,
+  quoteWard,
+  obstacle,
+  protection,
+} from "./ward.ts";
 import { active } from "./expedition.ts";
 import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
@@ -79,12 +86,15 @@ export function vetPanel(
   action: Action,
   back: () => void,
   focus: (id: number) => void,
+  initial = 0,
 ) {
   const section = p.parentElement!;
-  let page = "值班",
+  let page = initial && w.vet ? "個體" : "值班",
     message = "",
     key = "",
-    selected = 0;
+    selected = initial;
+  let lastCheck = -1,
+    warning = "";
   function set(next: string, info = "") {
     page = next;
     key = "";
@@ -104,6 +114,31 @@ export function vetPanel(
       rows.push("沙盒 · 已預防棲熱。請繼續留意飲食與水質。");
     const a = w.animals.find((a) => a.id === selected);
     const c = v?.cases[selected];
+    const q = v?.ward;
+    if (v && page === "休養區" && q) {
+      if (lastCheck !== w.time || !key) {
+        warning = obstacle(w);
+        lastCheck = w.time;
+      }
+      const issue = warning;
+      rows.push(
+        "全區休養 · 暫停觀賞與配對，阻斷棲熱接觸。原地照護，仍需補足食水。",
+        "診察 " +
+          q.examined.length +
+          " / " +
+          q.ids.length +
+          " 隻 · 穩定 " +
+          q.stable / 10 +
+          " / " +
+          q.duration / 10 +
+          " 秒",
+        issue ||
+          (q.stable === q.duration
+            ? "已達標，可解除休養並取得 120 秒接觸防護。"
+            : "每秒確認健康、食水及水質。異常時重新計時。"),
+        "取消不退款，已出診的獸醫繼續工作。",
+      );
+    }
     if (v && page === "值班") {
       const last = v.history.at(-1);
       if (last)
@@ -152,6 +187,25 @@ export function vetPanel(
           " · 健康 " +
           healthText(a.health),
       );
+      if (v.clearance?.[a.id] !== undefined)
+        rows.push(
+          "結案接觸防護剩 " +
+            Math.max(
+              0,
+              Math.ceil((protection + v.clearance[a.id] - w.time) / 10),
+            ) +
+            " 秒",
+        );
+      if (!q) {
+        const offer = quoteWard(w, a.id);
+        rows.push(
+          "全區休養會暫停觀賞、配對並預約全區 " +
+            offer.members.length +
+            " 隻巡診。健康穩定 " +
+            offer.duration / 10 +
+            " 秒可結案，提供 120 秒接觸防護。",
+        );
+      }
       if (c)
         rows.push(
           "棲熱 · " +
@@ -182,6 +236,9 @@ export function vetPanel(
         ? w.animals.map((b) => [b.id, b.health < 100]).join()
         : "",
       c?.isolated,
+      q?.started,
+      q?.examined.join(),
+      q && q.stable === q.duration,
     ].join();
     if (key === mode) return;
     key = mode;
@@ -189,6 +246,7 @@ export function vetPanel(
     section.scrollTop = 0;
     if (!v) action("聘請獸醫 $120", () => set(page, recruit(w)), true);
     else if (page === "值班") {
+      if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
       action("追蹤獸醫", () => focus(-4));
       action("藥箱整備", () => set("整備"));
@@ -200,6 +258,24 @@ export function vetPanel(
       action("工作區 · " + v.zone, () => {
         w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
         set(page, "現有出診結束後按新工作區派工");
+      });
+    } else if (page === "休養區" && q) {
+      action(
+        "確認結案",
+        () => {
+          const msg = closeWard(w);
+          set(msg ? page : "值班", msg || "休養完成，已恢復觀賞");
+        },
+        true,
+      );
+      for (const id of q.ids)
+        action("#" + id + (q.examined.includes(id) ? " 已診" : " 待診"), () => {
+          selected = id;
+          set("個體");
+        });
+      action("取消休養", () => {
+        if (confirm("取消本區休養？不退費，不取得結案防護。"))
+          set("值班", closeWard(w, true));
       });
     } else if (page === "整備") {
       action("補 3 份藥 $60", () => set(page, provision(w, "補藥")));
@@ -231,7 +307,13 @@ export function vetPanel(
             set(page, request(w, selected) || "已加入預約，請確認當班與工作區"),
           true,
         );
-      if (c && !c.isolated)
+      if (q) action("休養區進度", () => set("休養區"));
+      else
+        action("全區休養 $" + quoteWard(w, a.id).cost, () => {
+          const msg = openWard(w, a.id);
+          set(msg ? page : "休養區", msg);
+        });
+      if (c && !c.isolated && !q?.ids.includes(a.id))
         action("接觸防護 $15", () => set(page, isolate(w, selected)));
       action("追蹤個體", () => focus(selected));
       action("個體名單", () => set("名單"));

@@ -1,0 +1,65 @@
+{
+  "version": "0.2.11",
+  "eraJS": "3e7a421768528487a5bf7e1781326fe2ce446a818fa01bdc0a6aae78450b8ded",
+  "fixture": "5e1f18386e58a7711e739496f95b2a7cab7edb936586e7afd32f51c15f87a68f",
+  "viewport": [
+    800,
+    500
+  ],
+  "quality": "平衡",
+  "webgl": 2,
+  "warmupMs": 15260,
+  "durationMs": 60000,
+  "parallelCPU": true,
+  "initial": {
+    "animals": 20,
+    "guests": 200,
+    "time": 15266,
+    "seed": 295392557
+  },
+  "intervals": [
+    {
+      "count": 280,
+      "ms": 60175.5,
+      "p95": 441.20000000298023,
+      "heap": 119228739,
+      "tick": 15870,
+      "draws": 26040,
+      "tri": 136154,
+      "guests": 152,
+      "sales": 4848,
+      "views": 2094,
+      "cash": 8899
+    }
+  ],
+  "result": {
+    "api": "WebGL",
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 281,
+    "fps": 4.6602186488355715,
+    "p95": 429.5,
+    "heap": 120072655,
+    "tri": 135856,
+    "meanDraws": 92.99644128113879,
+    "sim": 15871,
+    "cache": {
+      "captures": 2,
+      "reuses": 324,
+      "disabled": false
+    }
+  },
+  "gc": {
+    "before": {
+      "usedSize": 105092652,
+      "totalSize": 175775744,
+      "embedderHeapUsedSize": 2489448,
+      "backingStorageSize": 15720243
+    },
+    "after": {
+      "usedSize": 87192212,
+      "totalSize": 90087424,
+      "embedderHeapUsedSize": 2090104,
+      "backingStorageSize": 15720220
+    }
+  }
+}

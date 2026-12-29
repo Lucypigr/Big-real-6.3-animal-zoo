@@ -1,3 +1,4 @@
+import { isCetacean } from "../src/cetaceans.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, edit, tick, fresh, N, type World } from "../src/world.ts";
@@ -5,7 +6,7 @@ import { offspring } from "../src/traits.ts";
 import {
   pelagic,
   surfaceTicks,
-  type MarineReptile,
+  type AirBreather,
 } from "../src/ichthyosaurs.ts";
 import { begin, cancel, incubation } from "../src/family.ts";
 import { growth } from "../src/growth.ts";
@@ -25,7 +26,7 @@ import {
 import { receive } from "../src/transfer.ts";
 const reload = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
-export function verifyDivingSpecies(name: MarineReptile) {
+export function verifyDivingSpecies(name: AirBreather) {
   test(name + "：入水、攝食、浮升換氣、保存中的倒數與後續潛游", () => {
     const w = demo(name);
     const a = w.animals[0],
@@ -88,6 +89,7 @@ export function verifyDivingSpecies(name: MarineReptile) {
     assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
     assert.deepEqual(reload(w), w);
   });
+  if (isCetacean(name)) return;
   test(name + "：從空地完成發掘、考證、復育、檢疫與安置，禁止放歸", () => {
     let w = fresh();
     assert.ok(extinct(name));

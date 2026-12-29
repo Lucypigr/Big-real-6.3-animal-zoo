@@ -1,3 +1,5 @@
+import { contactSources, exposure } from "./vet.ts";
+import { protectedContact, sheltered } from "./ward.ts";
 import {
   deliveryPath,
   gate,
@@ -25,6 +27,7 @@ export const layers = [
   "干擾",
   "氣候",
   "補給",
+  "檢疫",
 ] as const;
 export type Layer = (typeof layers)[number];
 export type Reading = {
@@ -48,6 +51,36 @@ export function survey(w: World, layer: Layer) {
       spots.set(p, { p, level, detail, destination, animal });
   }
   switch (layer) {
+    case "檢疫": {
+      const sources = contactSources(w);
+      for (const a of w.animals) {
+        const c = w.vet?.cases[a.id],
+          from = exposure(w, a, sources);
+        const ward = sheltered(w, a.id);
+        const status = c
+          ? "棲熱" + (c.source ? " · 接觸 #" + c.source : " · 飲食失衡")
+          : from
+            ? "鄰近病例 #" + from.id
+            : a.health < 100
+              ? "健康受損"
+              : "健康穩定";
+        const note = ward
+          ? w.vet!.ward!.examined.includes(a.id)
+            ? " · 休養已診"
+            : " · 休養待診"
+          : protectedContact(w, a.id) || c?.isolated
+            ? " · 已防護"
+            : "";
+        add(
+          a.p,
+          c ? 3 : from || a.health < 100 ? 2 : ward ? 1 : 0,
+          a.species + " #" + a.id + " · " + status + note,
+          "獸醫",
+          a.id,
+        );
+      }
+      break;
+    }
     case "福利":
       for (const a of w.animals) {
         const r = assess(w, a);

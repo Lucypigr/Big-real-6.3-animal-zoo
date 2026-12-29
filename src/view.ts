@@ -1,3 +1,4 @@
+import { unloadTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { giftDisplay } from "./giftView.ts";
@@ -12,7 +13,8 @@ import { cableView,cableYaw } from "./cableView.ts";
 import {runoffView} from "./runoff.ts";
 import { teaHouse } from "./teaHouse.ts";
 import type { House } from "./workshop.ts";
-import { isMarineReptile, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import { isCetacean } from "./cetaceans.ts";
+import { isAirBreather, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import { lodge } from "./lodge.ts";
 import { skyAt } from "./climate.ts";
 import { shuttleView } from "./shuttleView.ts";
@@ -2440,7 +2442,7 @@ export async function view(
       // A two-metre ichthyosaur occupies the same screen width farther
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
-        animal && isMarineReptile(a.species)
+        animal && isAirBreather(a.species)
           ? (2.8 * 0.789) / catalog[a.species].length
           : aquatic
             ? 2.8
@@ -2624,7 +2626,7 @@ export async function view(
         let rise = 0;
         if (aquatic) {
           const bottom = isCatshark(a.species) ? benthic[a.species] : undefined;
-          const marine = isMarineReptile(a.species)
+          const marine = isAirBreather(a.species)
             ? pelagic[a.species]
             : undefined;
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
@@ -2672,7 +2674,7 @@ export async function view(
             const nose =
               size *
               catalog[a.species].length *
-              (0.017 + (0.45 - marine.naris) * 0.067);
+              ((isCetacean(a.species) ? .087 : .017) + (0.45 - marine.naris) * 0.067);
             root.position.y +=
               (surface + 0.013 - nose - root.position.y) * rise;
             root.rotation.z = -0.067 * rise;
@@ -2981,14 +2983,14 @@ export async function view(
             visual.lip ??= surfaceBite(
               instance!.skeletons[0],
               profile.length,
-              isMarineReptile(a.species)
+              isAirBreather(a.species)
                 ? 0.0013
                 : bottom
                   ? bottom.lip * 0.789
                   : "hook" in profile
                     ? 0.008 + profile.hook
                     : -0.03,
-              isMarineReptile(a.species)
+              isAirBreather(a.species)
                 ? 0.435 * 0.789
                 : bottom
                   ? 0.394 * 0.789
@@ -3295,7 +3297,7 @@ export async function view(
         }
       } else if ("job" in a) {
         const unload = Math.sin(
-          (Math.PI * a.work) / (a.id === -7 ? workTime(w.personnel!) : 10),
+          (Math.PI * a.work) / (a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
           const rise=ease((progress-.42)/.16);

@@ -30,6 +30,7 @@ import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
@@ -389,7 +390,7 @@ function read(slot: string) {
           " 的進度？目前進度將先備份。",
       )
     ) {
-      if (save("切換前")) replace(data.world, data.motion);
+      if (protectSwitch(w, data.world, save)) replace(data.world, data.motion);
     }
   } catch {
     note("找不到有效存檔，請試備份");
@@ -468,6 +469,7 @@ function showShot(i:number) {
   render();
   note("機位"+slots[i]);
 }
+let vetSelection: number | undefined;
 function render() {
   leaveDrive?.();
   leaveDrive = undefined;
@@ -945,7 +947,9 @@ function render() {
         render();
         if (id === -4) note("獸醫 · 巡診與治療");
       },
+      vetSelection,
     );
+    vetSelection = undefined;
   } else if (tab === "安全中心") {
     refreshCare = safetyPanel(
       w,
@@ -1157,6 +1161,7 @@ function render() {
         focusIndex=w.animals.findIndex(a=>a.id===id);
         if(focusIndex>=0)v.focus(id);
       }
+      if(next==="獸醫")vetSelection=id;
       if(next==="補給通道檢查"&&!paused)$("#pause").click();
       tab=next;
       render();
@@ -1919,9 +1924,11 @@ function render() {
       (park) => {
         if (
           !confirm(
-            "備份目前進度到「切換前」並進入新園？先前的切換備份會輪替。",
+            park.expedition?.mode === "沙盒" && w.expedition?.mode !== "沙盒"
+              ? "另存「沙盒前」與「切換前」後進入沙盒？各保留上一版，甲乙槽不變。"
+              : "備份目前進度到「切換前」並進入新園？先前的切換備份會輪替。",
           ) ||
-          !save("切換前")
+          !protectSwitch(w, park, save)
         )
           return;
         replace(park);
@@ -1940,7 +1947,7 @@ function render() {
       p,
       action,
       (next) => {
-        if (!save("切換前")) return;
+        if (!protectSwitch(w, next, save)) return;
         replace(next);
         paused = true;
         $("#pause").textContent = "繼續";
@@ -2000,7 +2007,7 @@ function render() {
         try {
           if (data.size > fileLimit) throw Error();
           const next = decode(await data.text());
-          if (confirm("匯入園區並備份目前進度？") && save("切換前"))
+          if (confirm("匯入園區並備份目前進度？") && protectSwitch(w, next.world, save))
             replace(next.world, next.motion);
         } catch {
           note("無法讀取，請確認存檔大小、格式與版本");
@@ -2011,6 +2018,8 @@ function render() {
     action("讀自動檔", () => read("自動"));
     action("自動備份", () => read("自動.bak"));
     action("切換前", () => read("切換前"));
+    action("回到沙盒前", () => read("沙盒前"));
+    action("沙盒前備份", () => read("沙盒前.bak"));
     section.append(document.createElement("hr"));
     for (const young of [false, true]) {
       action(
@@ -2585,7 +2594,7 @@ async function start() {
       if (warning.textContent !== label) warning.textContent = label;
     }
     $("#info").textContent =
-      "$" +
+      (w.expedition?.backing?.float ? "∞ $" : "$") +
       w.cash.toLocaleString() +
       "　遊客 " +
       w.guests.length +

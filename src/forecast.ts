@@ -35,6 +35,7 @@ export function forecast(w: World) {
               (trial.finance?.totals.sent ?? 0) - (w.finance?.totals.sent ?? 0),
           }
         : {}),
+      ...(w.expedition?.backing?.float ? { sponsored: trial.expedition!.backing!.paid - w.expedition.backing.paid } : {}),
       spent: trial.spent - w.spent,
       ...(w.finance?.loan
         ? {

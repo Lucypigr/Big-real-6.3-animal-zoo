@@ -235,7 +235,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
           location(site.p) + " " + site.kind + " · " + site.issue,
         );
   }
-  if (next.cash !== w.cash - q.price || next.spent !== w.spent + q.price)
+  if (next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) || next.spent !== w.spent + q.price)
     throw Error("地景計價與施工不一致");
   q.world = next;
   return q;

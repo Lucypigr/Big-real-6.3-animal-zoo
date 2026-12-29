@@ -1,7 +1,13 @@
+import {
+  fieldSurvey,
+  monitor,
+  validMonitor,
+  type Monitoring,
+} from "./monitor.ts";
 import { validCourse, type Course } from "./course.ts";
 import { validLetters, paths, type Letters } from "./letters.ts";
 import { premium, completePledge } from "./alliance.ts";
-import { discovered } from "./research.ts";
+import { applied } from "./research.ts";
 import { shared } from "./federation.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
 import { active } from "./expedition.ts";
@@ -40,6 +46,7 @@ type Note = {
 };
 export type Institute = {
   course?: Course;
+  monitor?: Monitoring;
   letters?: Letters;
   version: 1;
   seed: number;
@@ -105,7 +112,7 @@ export function covered(w: World, n: Species) {
   return (
     !!subject &&
     (subject === n ||
-      (discovered(w, "生態") && catalog[subject].domain === catalog[n].domain))
+      (applied(w, "生態") && catalog[subject].domain === catalog[n].domain))
   );
 }
 export function lesson(w: World, n: Species) {
@@ -150,8 +157,8 @@ export function duration(w: World, n: Species, t: Task) {
   return Math.ceil(
     projects[t].ticks *
       (premium(w, t) ? 0.75 : 1) *
-      (((t === "檢疫" || t === "康復") && discovered(w, "醫療")) ||
-      (t === "培育" && discovered(w, "遺傳"))
+      (((t === "檢疫" || t === "康復") && applied(w, "醫療")) ||
+      (t === "培育" && applied(w, "遺傳"))
         ? 0.75
         : 1) *
       (active(w, "快速研究")
@@ -196,6 +203,7 @@ function roll(c: Case, seed: number) {
   return ((x ^ (x >>> 16)) >>> 0) % 100;
 }
 export function fieldTick(w: World) {
+  if (w.institute?.monitor?.live) fieldSurvey(w);
   const c = w.institute?.current;
   if (!c || c.due === undefined) return;
   if (!supplied(w, gate)) {
@@ -212,16 +220,22 @@ export function fieldTick(w: World) {
   if (w.training && c.phase === "可安置") w.training.clear = true;
   delete c.due;
 }
-export function reserve(w: World, mode: "放歸" | "保護區") {
+export function reserve(w: World, mode: "放歸" | "保護區", track = false) {
   const s = w.institute,
     c = s?.current;
   if (!s || !c || c.phase !== "可安置") return "尚未完成檢疫";
   if ((mode === "放歸") !== canRelease(c.species))
     return "不適合野放，請轉交保護區";
+  if (track) {
+    if (s.monitor?.live) return "請先結束進行中的追蹤";
+    if (w.cash < 60 || !s.materials) return "追蹤需要 $60 和 1 份耗材";
+    if (!supplied(w, gate)) return "研究站水電中斷";
+  }
   const joint = c.sponsor !== undefined;
   if (c.sponsor !== undefined && !completePledge(w, c.sponsor, c.species))
     return "缺少聯合保育委託，請確認聯營存檔";
   entry(s, c.species).restored++;
+  if (track) monitor(w, c.species);
   s.points += joint ? 1 : 2;
   s.last =
     c.species +
@@ -297,7 +311,8 @@ export function validInstitute(w: World) {
     credit += w.district.pointsIn - w.district.pointsOut;
     total += w.district.workOut - w.district.workIn;
   }
-  if (!validCourse(w)) return false;
+  if (!validMonitor(w) || !validCourse(w)) return false;
+  credit += s.monitor?.completed ?? 0;
   credit += Math.floor((s.course?.completed ?? 0) / 4);
   if (!validLetters(s, w.time)) return false;
   for (const item of s.letters?.history ?? [])

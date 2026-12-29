@@ -1,4 +1,4 @@
-import { isMarineReptile, pelagic } from "../src/ichthyosaurs.ts";
+import { isAirBreather, pelagic } from "../src/ichthyosaurs.ts";
 import { isCatshark } from "../src/catsharks.ts";
 import { isPercid } from "../src/school.ts";
 import { test } from "node:test";
@@ -1920,7 +1920,7 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(sp),
       n = w.animals.length;
-    if (isMarineReptile(sp) && pelagic[sp].space.area * (n + 1) > 19) {
+    if (isAirBreather(sp) && pelagic[sp].space.area * (n + 1) > 19) {
       // The tour pool holds three adults. Add the adjoining nursery cell.
       assert.match(begin(w, 1, 2), /擴充 1 格/);
       assert.equal(edit(w, 9 + 8 * N, "池塘"), "");

@@ -102,6 +102,7 @@ export function care(w: World, a: World["animals"][number]) {
     if (ponds.some((p) => (w.utilities!.waterLoss[p] ?? 0) > 50))
       issues.push("水質不佳，請復供過濾，並治療受損個體");
   }
+  const waterFault = issues.length > 0;
   if (!water) issues.push("缺水，請接通可飲水的池岸");
   if (cutOff)
     issues.push(
@@ -153,6 +154,7 @@ export function care(w: World, a: World["animals"][number]) {
     space: cells.size,
     cells,
     issues,
+    waterFault,
     diet,
   };
 }

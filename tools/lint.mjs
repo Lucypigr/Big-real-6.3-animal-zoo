@@ -14,6 +14,7 @@ const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/cetaceans.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/mosasaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/plesiosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/dromaeosaurs.json", "utf8")).species),
@@ -174,7 +175,12 @@ function inspect(file, dir, trees) {
     const marine = contract.family === "ichthyosaur";
     const paddle = contract.family === "plesiosaur";
     const mosasaur = contract.family === "mosasaur";
-    const motion = mosasaur
+    const cetacean = contract.family === "cetacean";
+    const motion = cetacean
+      ? ["dentary","spiracle","sail","lumbar","caudalRoot","peduncle","caudal","fan",
+          ...["pectoral1","pectoral-1"].flatMap(b=>[b,b+"_wrist",b+"_tip"]),
+          "fluke1","fluke-1","fluke1_tip","fluke-1_tip"]
+      : mosasaur
       ? ["dentary","atlas","neckBase","lumbar","caudalRoot","caudalMid","peduncle","caudal","fan","keel","downturn","flukeTip",
           ...["pectoral1","pectoral-1","pelvic1","pelvic-1"].flatMap(b=>[b,b+"_wrist",b+"_tip"])]
       : paddle
@@ -232,7 +238,7 @@ function inspect(file, dir, trees) {
     }
     for (const joint of [
       "head",
-      shark || marine || paddle || mosasaur ? "dentary" : "jaw",
+      shark || marine || paddle || mosasaur || cetacean ? "dentary" : "jaw",
       "caudal",
       "fan",
       "pectoral-1",

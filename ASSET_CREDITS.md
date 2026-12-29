@@ -393,3 +393,14 @@ docs/plesiosaurs-g2.jpg 由本專案三池 Chromium 遊戲實景拼接。
 docs/mosasaurs-g2.jpg 取自本專案三池 Chromium 遊戲實景，按物種拼接。
 
 - src/circuitView.ts 的卸貨推車、車輪和貨箱由本專案以 Babylon.js 程序建模，沿用專案材質。docs/circuit-g2.jpg、docs/access-plan-g2.jpg 取自本專案 Chromium 軟體渲染畫面。test/fixtures/outer-ring.json 為專案模擬產生的壓測存檔。無新增外部資源或費用。
+
+### 0.2.11 · 現代小型齒鯨 · 2026-12-30
+
+本專案原創，使用 Blender 4.3.2、Python、NumPy、SciPy 與 Pillow。tools/cetaceans.json 紀錄逐種參數，tools/cetacean.py 生成網格、骨架、蒙皮和動作，tools/cetaceans.py 生成濕潤皮膚和色帶，tools/cavity.py 烘焙局部遮蔽。外部條目只用於外型、生態、物種命名核對與延伸閱讀。未取用外部影像、模型、文字、動畫或聲音，無新增費用或第三方素材授權義務。體長為遊戲代表值，換氣週期、同伴需求和育成時間屬模擬設定。
+
+- [港灣鼠海豚 Phocoena phocoena](https://en.wikipedia.org/wiki/Harbour_porpoise) 參考短鈍吻、三角形背鰭、深背與灰色細斑。public/phocoena.glb、phocoena-mid.glb、phocoena-far.glb。
+- [黑白海豚 Cephalorhynchus commersonii](https://en.wikipedia.org/wiki/Commerson%27s_dolphin) 參考南美亞種黑色頭尾、白色軀幹和後彎背鰭。public/commerson.glb、commerson-mid.glb、commerson-far.glb。
+- [赫氏矮海豚 Cephalorhynchus hectori](https://en.wikipedia.org/wiki/Hector%27s_dolphin) 參考紐西蘭族群的圓背鰭、短身、灰背、白腹及暗色側帶。public/hector.glb、hector-mid.glb、hector-far.glb。
+
+docs/cetaceans-g2.jpg 由本專案三池的 Chromium 遊戲實景拼接。
+- docs/ward-g2.jpg、ward-map-g2.jpg、monitor-g2.jpg、training-staff-g2.jpg、sandbox-g2.jpg 均為本專案 Chromium 觸控模擬截圖或排列組圖。無額外素材費用。

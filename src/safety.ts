@@ -1,7 +1,8 @@
+import { practice, studying, rescueTicks } from "./staffSkill.ts";
 import { reconcile } from "./course.ts";
 import { suspendCable } from "./cable.ts";
 import { active } from "./expedition.ts";
-import { discovered } from "./research.ts";
+import { applied } from "./research.ts";
 import { growth } from "./growth.ts";
 import { allocate } from "./finance.ts";
 import { evacuateRide } from "./transport.ts";
@@ -240,7 +241,7 @@ export function riskRate(w: World) {
     (w.animals.length ? 2 : 0) +
     (tired ? 3 : 0) +
     (exposed ? 4 : 0) +
-    (w.guests.length > 15 ? 1 : 0) - Number(discovered(w,"安全"))
+    (w.guests.length > 15 ? 1 : 0) - Number(applied(w,"安全"))
   );
 }
 function move(a: { path: number[]; p: number; t: number }, speed: number) {
@@ -262,6 +263,7 @@ function patrol(w: World, s: Watch) {
     if (g.p === goal && w.land[goal].type === "步道") {
       if (++g.work < 10) return;
       s.rounds++;
+      practice(w, "保全");
       s.risk = Math.max(0, s.risk - 16);
     }
     g.job = null;
@@ -293,7 +295,7 @@ export function watchTick(w: World) {
   if (!s.incident && s.risk === 100 && w.time % 10 === 0) alarm(w, false);
   const e = s.incident;
   if (!e) {
-    patrol(w, s);
+    if (!studying(w, "保全")) patrol(w, s);
     return;
   }
   w.open = false;
@@ -315,6 +317,7 @@ export function watchTick(w: World) {
   if (e.stage === "返回" && g.p === gate && !g.path.length) {
     if (e.drill) s.drills++;
     else s.accidents++;
+    practice(w, "保全");
     s.evacuated += e.visitors;
     s.report = {
       at: w.time,
@@ -361,7 +364,7 @@ export function rescueTick(w: World, a: Animal) {
   } else if (e.stage === "隔離" && arrived && e.responding) {
     // Care and repair are mandatory emergency expenses. Allow a deficit
     // instead of locking a distressed park out of its only recovery route.
-    if (++e.work >= 40) {
+    if (++e.work >= rescueTicks(w)) {
       charge(w, 45);
       e.cost += 45;
       e.work = 0;
@@ -374,8 +377,8 @@ export function rescueTick(w: World, a: Animal) {
     a.action = "隔離觀察";
   } else if (e.stage === "檢修" && g.p === e.outside && !g.path.length) {
     g.job = e.door;
-    g.work = Math.floor(e.work / 4);
-    if (++e.work >= 40) {
+    g.work = Math.floor((e.work * 10) / rescueTicks(w));
+    if (++e.work >= rescueTicks(w)) {
       charge(w, 65);
       e.cost += 65;
       e.work = 0;
@@ -477,7 +480,7 @@ export function validWatch(w: World) {
     typeof e.drill !== "boolean" ||
     typeof e.responding !== "boolean" ||
     !count(e.work) ||
-    e.work >= 40
+    e.work >= rescueTicks(w)
   )
     return false;
   if (

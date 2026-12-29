@@ -253,6 +253,7 @@ export function familyPolicy(w: World, a: Animal) {
   return "";
 }
 export function condition(w: World, a: Animal, b: Animal) {
+  if (w.vet?.ward?.ids.some(id=>id===a.id||id===b.id)) return "休養區觀察中，暫停配對";
   if (a.species !== b.species || a === b || sex(a) === sex(b))
     return "請選同種雌雄各一隻";
   if (growth(a, w.time).remaining || growth(b, w.time).remaining)

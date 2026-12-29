@@ -23,7 +23,7 @@ for (const { species, family } of rigContracts.values()) {
       assert.match(reason, /擴充/);
       assert.equal(begin(w, 1, 2), reason);
       const pond =
-        ["ichthyosaur","plesiosaur","mosasaur"].includes(family)
+        ["ichthyosaur","plesiosaur","mosasaur","cetacean"].includes(family)
           ? [84]
           : family === "catshark"
             ? [141, 142, 143, 95, 110, 125, 140]
@@ -62,7 +62,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.env.OUT || "docs/breeding-0210.json",
+  process.env.OUT || "docs/breeding-0211.json",
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((r) => r.issue).length);

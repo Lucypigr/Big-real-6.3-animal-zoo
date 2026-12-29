@@ -2,7 +2,7 @@ import { talonMap, isDromaeosaur } from "./dromaeosaurs.ts";
 import { scrubMap, isCeratopsian } from "./ceratopsians.ts";
 import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
-import { pelagicMap, isMarineReptile } from "./ichthyosaurs.ts";
+import { pelagicMap, isAirBreather } from "./ichthyosaurs.ts";
 import { reefMap, isCatshark } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
@@ -80,7 +80,7 @@ export function tint(
   if (isTerrapin(species)) return warm ? scale(.67,1.28,1.16,.77) : scale(.79,.79,.93,1.07);
   if (isPterosaur(species))
     return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);
-  if (isPercid(species) || isCatshark(species) || isMarineReptile(species))
+  if (isPercid(species) || isCatshark(species) || isAirBreather(species))
     return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {
     const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);

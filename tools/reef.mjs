@@ -1,9 +1,11 @@
 import { ichthyosaurs, pelagicModels } from "../src/ichthyosaurs.ts";
 import { plesiosaurs, paddleModels } from "../src/plesiosaurs.ts";
 import { mosasaurs, scullingModels } from "../src/mosasaurs.ts";
+import { cetaceans, cetaceanModels } from "../src/cetaceans.ts";
+const pods = process.env.CETACEAN === "1";
 const mosas = process.env.MOSA === "1";
 const paddles = process.env.PADDLE === "1";
-const fossil = mosas || paddles || process.env.FOSSIL === "1";
+const fossil = pods || mosas || paddles || process.env.FOSSIL === "1";
 import { catsharks, catsharkModels } from "../src/catsharks.ts";
 import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
@@ -36,9 +38,9 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of mosas ? mosasaurs : paddles ? plesiosaurs : fossil ? ichthyosaurs : catsharks) {
+  for (const name of pods ? cetaceans : mosas ? mosasaurs : paddles ? plesiosaurs : fossil ? ichthyosaurs : catsharks) {
     if (process.env.FISH && name !== process.env.FISH) continue;
-    const { asset, length } = mosas ? scullingModels[name] : paddles ? paddleModels[name] : fossil
+    const { asset, length } = pods ? cetaceanModels[name] : mosas ? scullingModels[name] : paddles ? paddleModels[name] : fossil
       ? pelagicModels[name]
       : catsharkModels[name];
     await tap("存檔");
@@ -67,7 +69,7 @@ try {
             ? a.action === "進食"
             : a.t > 0,
       );
-      if ((paddles || mosas) && i >= 3) {
+      if ((pods || paddles || mosas) && i >= 3) {
         // Enter the feeding/breathing action before sampling the settled pose.
         arrivals[i] = structuredClone(world);
         for (let j=0; j<4; j++) tick(world);
@@ -75,7 +77,7 @@ try {
       samples.push(structuredClone(world));
     }
     const images = await p.evaluate(
-      async ({ samples, length, fossil, paddles, mosas, arrivals }) => {
+      async ({ samples, length, fossil, paddles, mosas, pods, arrivals }) => {
         const v = lab.v;
         const current = () =>
           v.scene.transformNodes.find(
@@ -105,7 +107,7 @@ try {
           if (
             root.metadata.lod !== "" ||
             !m?.skeleton.bones.some(
-              (b) => b.name === (mosas ? "flukeTip" : paddles ? "cervical5" : fossil ? "hypocaudal" : "branchial_1_4"),
+              (b) => b.name === (pods ? "spiracle" : mosas ? "flukeTip" : paddles ? "cervical5" : fossil ? "hypocaudal" : "branchial_1_4"),
             )
           )
             throw Error("wrong swimmer");
@@ -121,12 +123,19 @@ try {
             throw Error("no surfacing");
           v.cam.alpha = Math.PI - root.rotation.y + 1.47;
           v.cam.beta = i === 0 ? 0.53 : fossil && i < 3 ? 0.735 : 1.045;
-          if (paddles || mosas) {
+          if (pods || paddles || mosas) {
             v.cam.alpha = Math.PI - root.rotation.y + [1.47, 1.04, 1.78, 1.26, 1.47][i];
             v.cam.beta = [.44,.81,.68,1.04,.79][i];
           }
-          v.cam.radius = length * (paddles || mosas ? 1.17 : 1.31);
+          v.cam.radius = length * (pods || paddles || mosas ? 1.17 : 1.31);
           draw();
+          if (pods && i<3) {
+            const tip = m.skeleton.bones.find(b=>b.name==="fluke1_tip").getTransformNode();
+            const local = tip.computeWorldMatrix(true).multiply(root.computeWorldMatrix(true).clone().invert());
+            strokes.push(local.getTranslation().y);
+            if (i===2 && Math.max(...strokes)-Math.min(...strokes)<length*.012)
+              throw Error("immobile flukes "+strokes);
+          }
           if (mosas && i<3) {
             const tip = m.skeleton.bones.find(b=>b.name==="flukeTip").getTransformNode();
             const local = tip.computeWorldMatrix(true).multiply(root.computeWorldMatrix(true).clone().invert());
@@ -150,7 +159,7 @@ try {
         }
         return images;
       },
-      { samples, length, fossil, paddles, mosas, arrivals },
+      { samples, length, fossil, paddles, mosas, pods, arrivals },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(

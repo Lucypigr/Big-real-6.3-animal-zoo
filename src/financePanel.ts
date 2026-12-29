@@ -95,6 +95,7 @@ export function financePanel(
           "\n" +
           (w.funding ? line("管理合約", d("management")) + "　" +
             line("研究資助", d("grants")) + "　" + line("捐款", d("donations")) + "\n" : "") +
+          (w.expedition?.backing ? line("沙盒補貼", d("sponsored")) + "　" + line("週轉異動", d("float")) + "\n" : "") +
           line("撥入", d("received")) +
           "　" +
           line("撥出", d("sent")) +
@@ -204,7 +205,7 @@ export function financePanel(
           "　" +
           line("本期利息", interest) +
           "\n" +
-          line("餘款", w.cash - total) +
+          line("餘款", w.cash - total + (w.expedition?.backing?.float ? interest : 0)) +
           "　" +
           line("剩餘本金", initial - principal) +
           (w.cash < total

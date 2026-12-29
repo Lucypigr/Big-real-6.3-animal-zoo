@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "港灣鼠海豚": {
+      "asset": "phocoena",
+      "latin": "Phocoena phocoena",
+      "length": 1.61,
+      "cost": 608,
+      "stride": 1.18,
+      "speed": 0.415,
+      "domain": "水生"
+    },
+    "黑白海豚": {
+      "asset": "commerson",
+      "latin": "Cephalorhynchus commersonii",
+      "length": 1.49,
+      "cost": 625,
+      "stride": 1.152,
+      "speed": 0.45,
+      "domain": "水生"
+    },
+    "赫氏矮海豚": {
+      "asset": "hector",
+      "latin": "Cephalorhynchus hectori",
+      "length": 1.36,
+      "cost": 675,
+      "stride": 1.029,
+      "speed": 0.393,
+      "domain": "水生"
+    }
+  }
+}

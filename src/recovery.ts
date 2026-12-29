@@ -1,3 +1,4 @@
+import { isCetacean } from "./cetaceans.ts";
 import { isPlesiosaur } from "./plesiosaurs.ts";
 import { isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
@@ -55,7 +56,11 @@ export function recoverPose(
   const rotate = (bone: string, pitch: number, turn: number) =>
     aimHead(rig, yaw, pitch, turn, bone);
   const domain = catalog[a.species].domain;
-  if (isPlesiosaur(a.species)) {
+  if (isCetacean(a.species)) {
+    rotate("head", -.06*weak+.067*lift, .117*scan);
+    rotate("lumbar", .096*flick, .052*scan);
+    rotate("caudal", -.19*flick, -.07*scan);
+  } else if (isPlesiosaur(a.species)) {
     for (let i=0;i<6;i++) rotate("cervical"+i, -.011*weak+.009*lift, .056*scan);
     rotate("head", -.036*weak+.031*lift, .067*flick);
     rotate("caudal", 0, -.105*scan+.096*flick);
