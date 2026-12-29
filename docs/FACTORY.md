@@ -108,3 +108,8 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - src/peck.ts 依翼展、bill、skull 及成長比例計算上喙鉤端與口腔定位，依照 tools/raptor.py 的 GLB 綁定座標，使用 mouth_upper、mouth_lower、spine_0。新增鳥種若改喙型或骨架，需要重新核對定位。三種 LOD 均用同一套取樣。魚類及四足有各自的取食方式。
 - 進食共 35 tick，從已扣除的 mealPortion 盤位取走動態餌魚。轉身、低頭、銜取、抬起、吞嚥、歸位都用進食倒數，讀檔不需新增欄位。盤位角度以步距、轉身量以及臺面邊界選擇。實際生效、補貨及扣料一律由 world.ts 處理。
 - URL=http://127.0.0.1:3000 OUT=/tmp/peck46c node tools/talon.mjs 逐一檢查三種猛禽及幼鳥的足端高度、食物位置、喙端接觸和吞嚥後清除。PECK=1 node tools/repose-touch.mjs 透過匯入與甲槽重載進食中的哈斯特鷹園。
+
+## 0.1.49 · 觀景臺回望
+- src/attention.ts 在同一幀重用每臺可見名單。沿用遊客已看過的物種及興趣判斷，僅隊首觸發回望。巡遊或適應時依遊客站位、地勢與頭部方向計算，開始及結束依觀景臺服務進度。動物照護、同伴、購票、視線計次及存檔均沿用模擬結果。
+- 沿用 head 關節與 GLB 軸向轉換。三種猛禽以 spine_3 及 head 分攤轉動，移動中限幅。水生動物只小幅側偏及抬頭，四足限制頸部扭轉。未增添資產、額外網格或外部授權。新骨架需核對頸椎及前向軸。
+- OUT=/tmp/eyes49 URL=http://127.0.0.1:3000 node tools/attention.mjs 逐種從示範園前 2400 tick 找出有明顯轉動的樣本，對照組只將該臺服務時鐘歸零，檢查同姿勢頭骨轉角、暫停重繪、狀態不變與後續 6、12、18 tick。node tools/attention-touch.mjs 匯入黑鳶園第 264 tick 並從正常入口追蹤第二隻黑鳶，存甲、重載比對與繼續。畫面見 QUALITY.md。

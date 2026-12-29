@@ -1,0 +1,92 @@
+import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
+import { angleDelta, ease } from "./motion.ts";
+import { initialWalk } from "./crowd.ts";
+import { step } from "./terrain.ts";
+
+type Guest = World["guests"][number];
+type Animal = World["animals"][number];
+
+// Animal and visitor use the same subject. Query each occupied deck once,
+// even when all six places are filled.
+export function audience(w: World) {
+  const decks = new Map<number, Animal[]>();
+  const subjects = new Map<number, Animal>();
+  const watchers = new Map<number, Guest>();
+  for (const g of w.guests) {
+    const c = w.land[g.p];
+    if (c.type !== "觀景臺" || !c.queue.includes(g.id)) continue;
+    let options = decks.get(g.p);
+    if (!options) {
+      options = visibleAnimals(w, g.p);
+      decks.set(g.p, options);
+    }
+    const a =
+      options.find((b) => b.species !== g.seen && b.species === g.interest) ??
+      options.find((b) => b.species !== g.seen);
+    if (!a) continue;
+    subjects.set(g.id, a);
+    if (c.queue[0] !== g.id || !c.service) continue;
+    const other = watchers.get(a.id);
+    // Finish the earlier visit before acknowledging a second platform.
+    if (!other || c.service > w.land[other.p].service) watchers.set(a.id, g);
+  }
+  return { subjects, watchers };
+}
+
+// Presentation only. The service clock survives pause, reload and LOD changes.
+export function notice(
+  w: World,
+  a: Animal,
+  g: Guest,
+  pos: { x: number; y: number; z: number },
+  yaw: number,
+  fraction: number,
+) {
+  if (a.contact || (a.action !== "巡遊" && a.action !== "適應")) return;
+  const c = w.land[g.p];
+  const t = c.service + fraction;
+  const walk = g.walk ?? initialWalk(w, g);
+  const dx = walk.px + (walk.x - walk.px) * fraction - pos.x;
+  const dz = walk.pz + (walk.z - walk.pz) * fraction - pos.z;
+  const angle = angleDelta(yaw, Math.atan2(-dz, dx) + Math.PI);
+  const domain = catalog[a.species].domain;
+  const bird = domain === "飛行",
+    fish = domain === "水生";
+  const delay = 3 + ((g.id + a.id) % 6);
+  const envelope =
+    ease((t - delay) / (bird ? 3 : 6)) *
+    ease((serviceRules.觀景臺.ticks - 4 - t) / 8);
+  // Fade behind the shoulder instead of snapping at the +/- pi seam.
+  const weight =
+    envelope * ease(((bird ? 2.68 : 2.08) - Math.abs(angle)) / 0.7);
+  if (!weight) return;
+  const cap = bird ? (a.path.length ? 0.36 : 0.88) : fish ? 0.115 : 0.32;
+  const height = c.h * step + 1.8 - pos.y - (bird ? 0.54 : fish ? 0 : 0.39);
+  const pitch = Math.atan2(height, Math.hypot(dx, dz));
+  const limit = fish ? 0.068 : bird ? 0.22 : 0.128;
+  return {
+    turn: cap * Math.tanh(angle / cap) * weight,
+    pitch: limit * Math.tanh(pitch / limit) * weight,
+  };
+}
+
+// A moving subject can leave the line of sight mid-visit. Limit that
+// transition in simulation time, including jumps between adjacent decks.
+export function followGaze() {
+  let last = -Infinity,
+    turn = 0,
+    pitch = 0;
+  return (now: number, desired: ReturnType<typeof notice>, free: boolean) => {
+    const dt = now < last ? Infinity : now - last;
+    last = now;
+    if (!free) {
+      turn = pitch = 0;
+      return;
+    }
+    const approach = (v: number, goal: number, rate: number) =>
+      v + Math.max(-dt * rate, Math.min(dt * rate, goal - v));
+    turn = approach(turn, desired?.turn ?? 0, 0.24);
+    pitch = approach(pitch, desired?.pitch ?? 0, 0.075);
+    if (turn || pitch) return { turn, pitch };
+  };
+}

@@ -2556,3 +2556,106 @@ test("提前補茶不搶低庫存食臺，閉園、餘款不足或需求不足�
     assert.equal(w.keeper!.job, mode === "食臺" ? 52 : null, mode);
   }
 });
+
+import { audience, notice, followGaze } from "../src/attention.ts";
+test("觀景臺共用視線，僅隊首引起注意，遮擋及第二站已看過的物種不計", () => {
+  const w = demo("錦鯉");
+  const deck = w.land[52];
+  const guest = (id: number) => ({
+    id,
+    p: 52,
+    path: [],
+    t: 0,
+    phase: 0,
+    goal: 52,
+    budget: 45,
+    wait: 10,
+  });
+  w.guests = [guest(77), guest(76)];
+  deck.queue = [76, 77];
+  deck.service = 14;
+  const first = w.animals[0];
+  const before = structuredClone(w);
+  const { subjects, watchers } = audience(w);
+  assert.equal(subjects.size, 2);
+  assert.equal(watchers.get(first.id)?.id, 76);
+  const pos = { x: center(7), y: -0.4, z: center(5) };
+  const gaze = notice(w, first, w.guests[1], pos, 0, 0);
+  assert.ok(gaze && gaze.turn < 0 && gaze.pitch > 0);
+  assert.deepEqual(w, before);
+  w.guests[1].seen = "錦鯉";
+  assert.equal(audience(w).watchers.size, 0);
+  w.land[67].type = "林木";
+  w.animals.length = 1;
+  assert.equal(audience(w).subjects.size, 0);
+});
+test("八種回望限角，休息、攝食、飲水或同伴交流不受干擾", () => {
+  const w = demo(),
+    a = w.animals[0];
+  const g = {
+    id: 76,
+    p: 52,
+    path: [],
+    t: 0,
+    phase: 0,
+    goal: 52,
+    budget: 45,
+    wait: 10,
+  };
+  const sample = () =>
+    notice(w, a, g, { x: center(7), y: 0, z: center(5) }, 0, 0);
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    a.species = sp;
+    a.action = "巡遊";
+    w.land[52].service = 14;
+    const r = sample();
+    assert.ok(r && r.turn < 0 && r.pitch > 0);
+    assert.ok(
+      Math.abs(r.turn) <=
+        (catalog[sp].domain === "飛行"
+          ? 0.88
+          : catalog[sp].domain === "水生"
+            ? 0.115
+            : 0.32),
+    );
+    a.contact = { peer: 77, since: 0 };
+    assert.equal(sample(), undefined);
+    delete a.contact;
+    for (const act of ["休息", "進食", "飲水", "社交"]) {
+      a.action = act;
+      assert.equal(sample(), undefined);
+    }
+    a.action = "巡遊";
+    w.land[52].service = 35;
+    assert.equal(sample(), undefined);
+  }
+});
+test("視線中斷平順復位，暫停不累加，進食前解除", () => {
+  const gaze = followGaze(),
+    desired = { turn: 0.8, pitch: 0.21 };
+  assert.deepEqual(gaze(5, desired, true), desired);
+  assert.deepEqual(gaze(5, undefined, true), desired);
+  assert.ok(Math.abs(gaze(6, undefined, true)!.turn - 0.56) < 1e-6);
+  assert.equal(gaze(9, undefined, true), undefined);
+  assert.equal(gaze(10, desired, false), undefined);
+});
+import { overview } from "../src/overview.ts";
+test("四期全園構圖保留入口與邊界，直橫向不超過鏡頭上限", () => {
+  let w = fresh();
+  assert.equal(overview(demo(), 2, 0.67, 0.8), undefined);
+  for (let phase = 0; phase < 4; phase++) {
+    w.cash = 6000;
+    w = expand(w, phase).world!;
+    for (const aspect of [390 / 844, 844 / 390, 1, 16 / 9]) {
+      const f = overview(w, aspect, 0.67, 0.8)!;
+      assert.ok(f.radius <= 76 && f.fov < 1.65);
+      for (const [p, c] of w.land.entries()) {
+        if (c.type === "草地") continue;
+        const dz = center(Math.floor(p / N)) - f.tz;
+        const h = (f.radius + dz * Math.sin(0.67)) * Math.tan(f.fov / 2);
+        assert.ok(Math.abs(center(p % N) - f.tx) / h / aspect < 0.82);
+        assert.ok(Math.abs(dz * Math.cos(0.67)) / h < 0.71);
+      }
+    }
+  }
+});

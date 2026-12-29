@@ -1,3 +1,5 @@
+import { overview } from "./overview.ts";
+import { audience, notice, followGaze } from "./attention.ts";
 import { peckRig, stance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
@@ -62,7 +64,6 @@ import {
 import "@babylonjs/loaders/glTF";
 import {
   keeperSpeed,
-  visibleAnimals,
   catalog,
   pondAccess,
   near,
@@ -1248,6 +1249,7 @@ export async function view(
       lod,
       phase: (id * 0.37) % 1,
       steer: steering(),
+      gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
       playback: instance ? poseRig(instance.skeletons[0]) : undefined,
       chest: bird
@@ -1348,10 +1350,19 @@ export async function view(
       cam.beta = shot.beta;
       autoRadius = undefined;
     }
-    if (!id && world().land.filter((c) => c.type === "觀景臺").length >= 6) {
-      cam.alpha = -Math.PI / 2;
-      cam.target.set(0, 0, -2);
-      cam.radius = Math.min(76, 57 / Math.min(1, engine!.getAspectRatio(cam)));
+    if (!id) {
+      const fit = overview(
+        world(),
+        engine!.getAspectRatio(cam),
+        cam.beta,
+        normalFov,
+      );
+      if (fit) {
+        cam.alpha = -Math.PI / 2;
+        cam.target.set(fit.tx, 0, fit.tz);
+        cam.radius = fit.radius;
+        cam.fov = fit.fov;
+      }
     }
   }
   function atDeck(tile: number) {
@@ -1472,6 +1483,7 @@ export async function view(
     const w = world(),
       seen = new Set<number>();
     scope?.sync(w);
+    const { subjects, watchers } = audience(w);
     const reserved = new Set<number>();
     const partners = new Map<number, World["animals"][number]>();
     for (const a of w.animals) {
@@ -1685,6 +1697,7 @@ export async function view(
         next.steer = steer;
         if (previous) {
           next.supports = previous.supports;
+          next.gaze = previous.gaze;
           next.blend = previous.blend;
           next.root.rotation.copyFrom(previous.root.rotation);
           next.root.position.copyFrom(previous.root.position);
@@ -1862,6 +1875,16 @@ export async function view(
               ? ((restTicks - remaining) / 49) % 1
               : 0.5
             : phase;
+        const watcher = watchers.get(a.id);
+        const look = visual.gaze!(
+          now,
+          watcher && notice(w, a, watcher, root.position, yaw, fraction),
+          !a.contact && (a.action === "巡遊" || a.action === "適應"),
+        );
+        if (look && !bird) {
+          pitch += look.pitch;
+          glance += look.turn;
+        }
         if (bird) {
           const fly =
             action === 0 &&
@@ -1937,6 +1960,17 @@ export async function view(
                   group.from + ((group.to - group.from) * frame) / 172,
                 );
               visual.fit?.(young);
+              if (look) {
+                const rig = instance!.skeletons[0];
+                aimHead(
+                  rig,
+                  yaw,
+                  look.pitch * 0.4,
+                  look.turn * 0.38,
+                  "spine_3",
+                );
+                aimHead(rig, yaw, look.pitch * 0.6, look.turn * 0.62);
+              }
               if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
               settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
               if (action === 3)
@@ -2194,11 +2228,7 @@ export async function view(
         root.position.y +=
           0.14 * ((deck ? 1 - rise : 0) + (nextDeck ? rise : 0));
         if (k >= 0) {
-          const onView = deck
-            ? visibleAnimals(w, a.p).filter((b) => b.species !== a.seen)
-            : [];
-          const watching =
-            onView.find((b) => b.species === a.interest) ?? onView[0];
+          const watching = subjects.get(a.id);
           if (watching) {
             const aim = V.Lerp(
               position(watching.p),
@@ -2431,7 +2461,21 @@ export async function view(
     normalMap.uOffset = (w.time + fraction) * 0.00034;
     scene.render();
   }
-  window.addEventListener("resize", () => engine.resize());
+  window.addEventListener("resize", () => {
+    const prior =
+      !follow &&
+      !scope &&
+      overview(world(), engine!.getAspectRatio(cam), cam.beta, normalFov);
+    const automatic =
+      prior &&
+      Math.abs(cam.alpha + Math.PI / 2) < 0.0001 &&
+      Math.abs(cam.beta - 0.67) < 0.0001 &&
+      Math.abs(cam.radius - prior.radius) < 0.01 &&
+      Math.abs(cam.target.x - prior.tx) < 0.01 &&
+      Math.abs(cam.target.z - prior.tz) < 0.01;
+    engine.resize();
+    if (automatic) focus();
+  });
   let setting = initialQuality(innerWidth);
   // Keep animal skin and normal map sampling intact in all four modes.
   const sceneryMaps = [
