@@ -228,3 +228,8 @@ src/conifer.ts 的 stand 使用世界座標和林層分配外圍樹種，spray �
 
 ### 0.1.80 親子批次驗收
 node tools/nursery-audit.mjs 比較五種三種子至幼年結束的接觸與健康。建置並供應 dist 後執行 ONLY=白腹海鵰 SEED=2917 HISTORY=1 OUT=/tmp/kin80 node tools/parent-care.mjs，驗證家譜、同框、重載和連續十步注視。新猛禽沿用 spine_3 與 head 的分段轉向，須另外實看頭頸朝向。
+
+### 0.1.81 猛禽成對取景
+1. 在專案根目錄執行 MANTLE_REPORT=$PWD/docs/mantle-0181.json python3 tools/factory.py --family aviary。後續批次請換報告檔名。以 node tools/batch-index.mjs 核對名冊與實際輸出，再建置與供應 dist。
+2. URL=http://127.0.0.1:3000 WING_PAIR=1 OUT=/tmp/wing-review node tools/portraits.mjs。在同一個瀏覽器依名冊擷取所有飛行物種，或用 ONLY=kite,haast 縮小範圍。不與 SHADOW、PATTERNS 或 SOAR 混用。
+3. 核對預覽 GLB 與 public 相同、近距離 PBR 貼圖與收翅權重。透過遊戲 tick 找出滑翔動作第 96 幀附近的世界狀態，找不到或模型未展開時停止。依 wings.json 記錄逐種目視兩種姿勢。這組比較只涵蓋兩個時點，動態仍依 tools/wings.mjs 及近景序列驗收。

@@ -1,0 +1,23 @@
+[
+  {
+    "species": "黑鳶",
+    "asset": "kite",
+    "sha256": "a0439dfa117badbef2b659f5ce3515c3532b69593d477d26cea9a71a7ec368ce",
+    "tick": 63,
+    "frame": 95.79645833333333
+  },
+  {
+    "species": "白腹海鵰",
+    "asset": "sea-eagle",
+    "sha256": "c4fc69fd7cbb8d6ca58d3f37ae8695df3bf2f577d99e2dc3f4cf5bc54599d060",
+    "tick": 63,
+    "frame": 95.79645833333333
+  },
+  {
+    "species": "哈斯特鷹",
+    "asset": "haast",
+    "sha256": "6b2424ebf364cd1d732dc31729e6bfbe77b32f62b70f61e4bb73e97e5e4c287f",
+    "tick": 66,
+    "frame": 95.73958333333333
+  }
+]

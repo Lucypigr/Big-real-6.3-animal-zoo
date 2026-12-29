@@ -700,3 +700,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - npm test 通過 166 個模擬及 8 個資產檢查，失敗及跳過均 0。含接觸中重載、優先活動不被打斷、注視姿態。npm run build 成功，python3 tools/package.py --preview 核對 46 檔。
 - [五種各三個種子](docs/nursery-0180.json) 幼年期間有親子接觸從 14/15 至 15/15，最低健康 100。白腹海鵰 2917 於 3546 步相鄰，第 3555 步完成互動。樣本僅代表這些模擬條件。
 - Chromium WebGL2 SwiftShader 預置自然模擬存檔後，390×844 家譜觸控、844×390 同框、存甲、新園、重載甲與活動紀錄通過。[介面](docs/kin-0180.jpg) · [相鄰十步](docs/gaze-0180.jpg)。逐步檢視母鳥轉頭，雙方骨架有變化，俯視下幼鳥抬頭幅度難辨。未驗 iPhone。
+
+## 0.1.81 · 2026-12-29 · 三種猛禽共用收翅曲面
+- Blender 4.3.2 增量匯出 3 種 × 3 LOD，其餘 21 檔保持不變。[回讀](docs/mantle-0181.json) 檢查收展、著地、翼尖分岔、適用層級的羽根貼合及足部後收。[名冊](docs/batch-0181.json) 由實際產物核對，三種近中遠各 37,196／9,704／2,374 三角形，均沿用 55 骨。全批檔案合計增加 8 bytes。未新增即時運算。
+- npm test 166+8 通過，test/factory.py 失效範圍驗證通過。後續只改離線收翅曲面，重跑工廠、node test/skin.mjs 8/8、名冊、npm run build。python3 tools/factory.py --plan 剩餘 0/10。Blender 提醒無 Draco 外掛，沿用既有匯出設定。
+- Chromium WebGL2 SwiftShader 832×496 [左為 0.1.80，中為 0.1.81，右為滑翔](docs/shoulders-0181.jpg)。首次收翅修正使海鵰肩部有階梯狀缺口，調整曲率後消除明顯缺口。舊固定時間拍到拍翅，改讀飛行進度。滑翔首次直向構圖裁切翼尖，驗收工具改橫向取景並檢查每個變形頂點的投影範圍。三種六張均通過，見[模型及動作時間](docs/poses-0181.json)。打包及 HTTP 核對 46 檔。未重測長跑或 iPhone。

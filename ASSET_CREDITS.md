@@ -208,3 +208,5 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 src/conifer.ts 的針葉筆觸、輪生分枝和群落位置函式為本專案原創。src/view.ts 沿用 src/canopy.ts 樹幹及 src/grain.ts 紋理，src/understory.ts 將既有林下遮蔽延伸至園界。沒有外部模型、生成服務或新增授權。枝葉為景觀用的概括造型，未指定植物物種。mixed-0179.jpg、fringe-0179.jpg 取自本專案 Chromium 遊戲畫面。
 
 0.1.80 的猛禽親子注視由專案原創程式 attention.ts、view.ts 驅動現有骨架，未新增第三方素材。kin-0180、gaze-0180 為遊戲實景。
+
+0.1.81 黑鳶、白腹海鵰和哈斯特鷹的肩部收摺、羽緣磨色與遮蔽調整由 tools/raptor.py 原創生成，沿用原有動作來源和授權。哈斯特鷹羽色屬推測。對照圖取自專案 WebGL2 實景。

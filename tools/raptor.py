@@ -183,6 +183,7 @@ for sign,side in [(1,'L'),(-1,'R')]:
 # Each primary stores its shaft position and cross section for folding.
 # Folding the entire fan as a single wing chord crushed the outer primaries.
 remiges={}
+coverts={}
 def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
@@ -221,10 +222,17 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None)
    light=value*(1.16 if u==0 else 1-.24*u*u)*(1-.32*bars)
    c=shade(pigment,light*(1+.18*edge-.2*t**15))
    if layer:
+    coverts[len(V)]=(layer,t)
     loft=.013*(1-u*u)*sin(t*pi)+.009*t*t*(.5+.5*sin(phase))
     pt=(pt[0],pt[1],pt[2]+loft)
     fringe=math.exp(-((t-.912+.027*side**2)/.055)**2)
-    c=shade(mix(c,profile['breast'],.14*fringe*profile["fringe"]),.94+.065*side+.043*sin(phase+6*t))
+    # Weathered margins remain pigment, independent of breast colour.
+    # Streaked inner coverts turn paler at their tips, dark at the shaft.
+    wear=profile["fringe"]*(.72+.24*sin(phase))
+    margin=abs(side)**3*math.sin(t*pi)**.6
+    rachis=math.exp(-side*side*22)*profile['contour']['shaft']
+    c=shade(c,(1.06+.078*side+.073*sin(phase+6*t))*
+      (1+wear*(1.28*fringe+1.12*margin)-.36*rachis*(1-t)))
    vertex(pt,c,bone(pt,t) if callable(bone) else bone,.75+.248*u,.002+.996*t)
  grid(start,cols,rows,rev)
 def wing(x,s):
@@ -309,6 +317,10 @@ bake(mesh,attr,0.060, 0.85)
 for i in range(skinEnd+len(plumeNormals)):
  factor=.46 if i<skinEnd else .34
  attr.data[i].color=mix(attr.data[i].color,C[i],factor)
+# Closed wings expose parts of the coverts that were shadowed in
+# the spread bind pose. Preserve occlusion primarily at their roots.
+for i,(layer,t) in coverts.items():
+ attr.data[i].color=mix(attr.data[i].color,C[i],.17+.44*t)
 uv=mesh.uv_layers.new(name='Vane')
 for loop in mesh.loops:uv.data[loop.index].uv=UV[loop.vertex_index]
 for poly in mesh.polygons:poly.use_smooth=True
@@ -352,6 +364,12 @@ for i,(x,y,z) in enumerate(V):
  phi=.91-1.58*t
  offset=(z-(.65-.043*u+.054*sin(pi*u)-.082*t*t-.097*max(0,1-u*6)))
  aft=-.382+1.15*u+t*(.445-.33*u)
+ # Wrap the inner wing over the shoulder rather than shearing its
+ # chord into a flat diagonal. Fade out before the carpal joint.
+ shoulder=max(0,1-u/.48)**2
+ arc=sin(pi*max(0,min(1,t)))
+ aft+=shoulder*(.028-.140*arc)
+ r+=shoulder*(.006+.012*arc)
  taper=max(.03,1-u**1.5)
  q=Vector((sign*(r*cos(phi)+offset*.66),aft,
            .493+.236*sin(phi)*taper-.059*u+.028*sin(5*u)))
