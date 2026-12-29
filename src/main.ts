@@ -5,7 +5,7 @@ import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
-import { familyContact, type Sex } from "./family.ts";
+import { familyContact, familyEvent, type Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
 import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
@@ -798,12 +798,13 @@ function render() {
         .slice()
         .reverse()
         .map((e) => {
+          const visit = familyEvent(a, e, w.animals);
           const seconds = Math.floor((w.time - e.at) / 10);
           return [
             seconds < 60
               ? seconds + " 秒前"
               : Math.floor(seconds / 60) + " 分前",
-            describe(e),
+            visit ? visit.kind + " " + visit.peer : describe(e),
           ];
         });
       if (!rows.length) rows.push(["", "尚無紀錄，繼續模擬即可累積"]);

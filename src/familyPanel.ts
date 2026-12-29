@@ -4,6 +4,7 @@ import {
   energyCost,
   tendsYoung,
   familyContact,
+  recentFamily,
   cancel,
   condition,
   incubation,
@@ -109,6 +110,14 @@ export function familyPanel(
   }
   for (const child of children)
     action("子代 " + child.id + " · " + sex(child), () => select(child));
+  const last =
+    tendsYoung(a) && (a.parents || children.length)
+      ? action("最近親子互動", () => {
+          const visit = recentFamily(a, w.animals);
+          if (visit) follow(visit.peer);
+        })
+      : undefined;
+  if (last) last.className = "deck";
   const help = document.createElement("p");
   help.className = "key";
   help.textContent =
@@ -142,6 +151,24 @@ export function familyPanel(
       " · 子代 " +
       children.length +
       " 隻";
+    if (last) {
+      const visit = recentFamily(subject, w.animals);
+      last.hidden = !visit;
+      if (visit) {
+        const seconds = Math.floor((w.time - visit.at) / 10);
+        const when =
+          seconds < 60 ? seconds + " 秒前" : Math.floor(seconds / 60) + " 分前";
+        const text =
+          "近期親子互動 · " +
+          when +
+          "\n" +
+          visit.kind +
+          " " +
+          visit.peer +
+          " · 即時同框";
+        if (last.textContent !== text) last.textContent = text;
+      }
+    }
     if (subject.contact) {
       const peer = lookup(subject.contact.peer);
       const kind = familyContact(subject, peer, w.time);

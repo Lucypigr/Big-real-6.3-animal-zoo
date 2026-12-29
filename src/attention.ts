@@ -69,6 +69,26 @@ export function notice(
   };
 }
 
+// Perched raptors can look sideways without pivoting their talons.
+// The adult initiates the dip and the fledgling looks up a little later.
+export function familyGaze(
+  delta: number,
+  age: number,
+  guarding: boolean,
+  young: number,
+) {
+  const t = age - (guarding ? 0 : 1.6);
+  const weight = ease(t / 5) * ease((Math.PI - Math.abs(delta)) / 0.46);
+  return {
+    turn: weight * Math.max(-1.34, Math.min(1.34, delta)),
+    pitch:
+      weight *
+      young *
+      (guarding ? -0.28 : 0.21) *
+      (0.76 + 0.24 * Math.sin(t * 0.62)),
+  };
+}
+
 // A moving subject can leave the line of sight mid-visit. Limit that
 // transition in simulation time, including jumps between adjacent decks.
 export function followGaze() {

@@ -6,6 +6,7 @@ import {
   energyCost,
   tendsYoung,
   attendance,
+  waitForFamily,
   greet,
   caregiver,
   hatch,
@@ -762,6 +763,7 @@ export function tick(w: World) {
       a.hunger + 0.09 * (1 + nursery[a.species].appetite * youth(a, w.time)),
     );
   }
+  waitForFamily(w, visits, seeking);
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
     a.thirst = fish ? 0 : Math.min(100, a.thirst + 0.12);

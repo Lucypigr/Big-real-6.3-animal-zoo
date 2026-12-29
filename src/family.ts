@@ -1,8 +1,9 @@
 import { stock } from "./school.ts";
-import { catalog, type World, type Species, introduce } from "./world.ts";
+import { near, catalog, type World, type Species, introduce } from "./world.ts";
 import { growth } from "./growth.ts";
 import { assess, targets } from "./welfare.ts";
 import { nurserySite } from "./nurserySite.ts";
+import type { EventEntry } from "./journal.ts";
 import { recognitionTicks } from "./encounters.ts";
 type Animal = World["animals"][number];
 export type Sex = "雌" | "雄";
@@ -71,6 +72,25 @@ export function familyContact(a: Animal, b: Animal, time: number) {
   if (caregiver(b, a, time)) return "守護幼體";
 }
 
+// Read the age at the encounter, not the current life stage. Old saves
+// without the journal never acquire inferred interactions.
+export function familyEvent(a: Animal, e: EventEntry, animals: Animal[]) {
+  if (e.kind !== "互動") return;
+  const b = animals.find((other) => other.id === e.value);
+  if (!b || b.species !== a.species) return;
+  const kind = familyContact(a, b, e.at);
+  if (!kind || e.at < (a.rearedSince ?? 0) || e.at < (b.rearedSince ?? 0))
+    return;
+  return { kind, peer: b.id, at: e.at };
+}
+export function recentFamily(a: Animal, animals: Animal[]) {
+  const events = a.journal ?? [];
+  for (let i = events.length - 1; i >= 0; i--) {
+    const visit = familyEvent(a, events[i], animals);
+    if (visit) return visit;
+  }
+}
+
 // Schedule one short rendezvous at a time. Never interrupt an in-flight
 // reservation or advance the encounter clock before both bodies arrive.
 export function attendance(w: World, index: Map<number, Animal>) {
@@ -97,6 +117,49 @@ export function attendance(w: World, index: Map<number, Animal>) {
     }
   }
   return pairs;
+}
+// A parent can finish drinking one tick before its young and already
+// have a patrol queued. Resolve both intentions before either starts a step.
+// Only encounters() can establish contact and record a completed greeting.
+export function waitForFamily(
+  w: World,
+  visits: Map<number, Animal>,
+  seeking?: Map<number, Animal>,
+) {
+  for (const child of visits.values()) {
+    if (!child.parents) continue;
+    const parent = visits.get(child.id)!;
+    if (
+      !caregiver(child, parent, w.time) ||
+      (!parent.path.length && !child.path.length) ||
+      !near(child.p).includes(parent.p) ||
+      w.land[child.p].h !== w.land[parent.p].h
+    )
+      continue;
+    const pair = [child, parent];
+    if (
+      pair.some(
+        (a) =>
+          a.t > 0 ||
+          a.passage ||
+          a.contact ||
+          a.timer ||
+          a.brood ||
+          seeking?.has(a.id) ||
+          w.land[a.p].type === "食臺" ||
+          (a.path.length && a.action !== "巡遊" && a.action !== "社交") ||
+          a.hunger >= 42 ||
+          a.thirst >= 37 ||
+          a.energy < 20,
+      )
+    )
+      continue;
+    for (const a of pair) {
+      a.path = [];
+      a.action = "社交";
+      a.timer = 1;
+    }
+  }
 }
 // If both have actually reached neighbouring cells, allow time to
 // acknowledge each other before choosing the next discretionary move.

@@ -225,3 +225,6 @@ node tools/channel-batch.mjs 自動選取 catalog 的水生物種。輸出各物
 src/conifer.ts 的 stand 使用世界座標和林層分配外圍樹種，spray 使用獨立亂數產生一張 512² 透明針葉貼圖。whorls 依十個高度帶配置 56 枝，近遠共用分枝起訖，樹幹沿用 bole。src/view.ts 將兩種樹各分近遠兩個網格，以實例共用材質和陰影，22 m 切換。第一個針葉樹位直接放置來源模型。玩家種植的林木仍是原闊葉樹。外圈樹位、地面遮蔽、鏡頭剔除和場景重繪要一起核對。
 - tools/forest.mjs 設定 URL 及 OUT 檔名前綴。以灣鱷示範園 tick 100、半徑 6 m、俯仰參數 1.31 檢查四個方位及全園。SHORT=1 每角暖機四幀、取樣四幀。同步讀回會阻塞，不當作實際遊玩 FPS。
 - tools/sightline.mjs 設定 OUT 資料夾與 IDS=0,1,3 檢查全園、錦鯉、黑鳶和兩組樹冠。tools/horizon.mjs 對照四組天候與還原。tools/scope.mjs 從營運進入八座觀景臺，需可用 Chromium。
+
+### 0.1.80 親子批次驗收
+node tools/nursery-audit.mjs 比較五種三種子至幼年結束的接觸與健康。建置並供應 dist 後執行 ONLY=白腹海鵰 SEED=2917 HISTORY=1 OUT=/tmp/kin80 node tools/parent-care.mjs，驗證家譜、同框、重載和連續十步注視。新猛禽沿用 spine_3 與 head 的分段轉向，須另外實看頭頸朝向。

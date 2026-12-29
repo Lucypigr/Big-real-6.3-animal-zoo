@@ -1,0 +1,137 @@
+[
+  {
+    "species": "普氏野馬",
+    "seed": 497,
+    "birth": 680,
+    "dam": 5,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "普氏野馬",
+    "seed": 2917,
+    "birth": 680,
+    "dam": 2,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "普氏野馬",
+    "seed": 8103,
+    "birth": 680,
+    "dam": 10,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "灣鱷",
+    "seed": 497,
+    "birth": 1713,
+    "dam": 3,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "灣鱷",
+    "seed": 2917,
+    "birth": 1713,
+    "dam": 1,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "灣鱷",
+    "seed": 8103,
+    "birth": 1713,
+    "dam": 5,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "黑鳶",
+    "seed": 497,
+    "birth": 1026,
+    "dam": 1,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "黑鳶",
+    "seed": 2917,
+    "birth": 1026,
+    "dam": 0,
+    "sire": 1,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "黑鳶",
+    "seed": 8103,
+    "birth": 1026,
+    "dam": 1,
+    "sire": 2,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 497,
+    "birth": 1086,
+    "dam": 0,
+    "sire": 2,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 2917,
+    "birth": 1086,
+    "dam": 1,
+    "sire": 0,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 8103,
+    "birth": 1086,
+    "dam": 1,
+    "sire": 3,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 497,
+    "birth": 1700,
+    "dam": 2,
+    "sire": 1,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 2917,
+    "birth": 1700,
+    "dam": 1,
+    "sire": 1,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 8103,
+    "birth": 1700,
+    "dam": 1,
+    "sire": 1,
+    "minimumHealth": 100,
+    "juvenileHealth": 100
+  }
+]

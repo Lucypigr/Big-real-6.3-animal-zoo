@@ -6,7 +6,13 @@ import { groundShadow } from "./groundShadow.ts";
 import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
-import { counterPose, audience, notice, followGaze } from "./attention.ts";
+import {
+  counterPose,
+  audience,
+  notice,
+  followGaze,
+  familyGaze,
+} from "./attention.ts";
 import { peckRig, stance, sipRig, shoreStance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
@@ -1934,6 +1940,7 @@ export async function view(
                 ? 0.025
                 : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
         const peer = a.contact && partners.get(a.contact.peer);
+        let greeting: ReturnType<typeof familyGaze> | undefined;
         let glance = 0,
           carePitch = 0;
         if (peer && a.contact) {
@@ -1966,6 +1973,16 @@ export async function view(
               weight *
               (guarding ? -0.26 : 0.19) *
               (0.82 + 0.18 * Math.sin(age * 0.32 + (guarding ? 1 : 0)));
+            if (
+              bird &&
+              !a.t &&
+              !peer.t &&
+              !a.path.length &&
+              !peer.path.length
+            ) {
+              greeting = familyGaze(delta, age, guarding, weight);
+              glance = carePitch = 0;
+            }
             pitch += carePitch;
           } else
             pitch +=
@@ -2085,8 +2102,13 @@ export async function view(
         const watcher = watchers.get(a.id);
         const look = visual.gaze!(
           now,
-          watcher && notice(w, a, watcher, root.position, yaw, fraction),
-          !a.contact && (a.action === "巡遊" || a.action === "適應"),
+          greeting ??
+            (watcher && notice(w, a, watcher, root.position, yaw, fraction)),
+          !!greeting ||
+            (!a.contact &&
+              (a.action === "巡遊" ||
+                a.action === "適應" ||
+                (bird && a.action === "社交"))),
         );
         if (look && !bird) {
           pitch += look.pitch;

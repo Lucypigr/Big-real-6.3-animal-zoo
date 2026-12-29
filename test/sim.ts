@@ -3949,3 +3949,134 @@ test("針葉樹兩階分枝中心接樹幹，遠景保留枝梢與折面輪廓",
     }
   }
 });
+
+import { familyEvent, recentFamily, waitForFamily } from "../src/family.ts";
+import { familyGaze } from "../src/attention.ts";
+
+function eagleFamily() {
+  const w = demo("白腹海鵰");
+  w.seed = 2917;
+  assert.equal(begin(w, 1, 2), "");
+  while (w.time < 4000 && w.animals.length === 2) tick(w);
+  assert.ok(w.animals[2]);
+  return w;
+}
+test("飲水後親鳥尚未起步，母幼相鄰滿一秒才各記一次，途中存讀與事件年齡一致", () => {
+  const w = eagleFamily(),
+    [dam, sire, child] = w.animals;
+  while (!child.contact && growth(child, w.time).stage === "幼年") tick(w);
+  assert.equal(child.contact?.peer, dam.id);
+  assert.equal(dam.contact?.peer, child.id);
+  for (let i = 1; i < recognitionTicks; i++) {
+    assert.equal(recentFamily(child, w.animals), undefined);
+    assert.ok(near(child.p).includes(dam.p));
+    assert.ok(child.t === 0 && dam.t === 0);
+    if (i < recognitionTicks - 1) tick(w);
+  }
+  const saved = roundTrip(w);
+  for (let i = 0; i < 3; i++) {
+    tick(w);
+    tick(saved);
+  }
+  assert.deepEqual(saved, w);
+  const visit = recentFamily(child, w.animals)!;
+  assert.equal(visit.kind, "靠近母親");
+  assert.equal(visit.at, child.contact!.since + recognitionTicks - 1);
+  assert.equal(recentFamily(dam, w.animals)?.kind, "守護幼體");
+  assert.equal(recentFamily(sire, w.animals), undefined);
+  assert.equal(
+    child.journal?.filter((e) => e.kind === "互動" && e.value === dam.id)
+      .length,
+    1,
+  );
+  const grown = child.rearedSince! + nursery[child.species].minutes * 600;
+  assert.equal(familyContact(child, dam, grown), undefined);
+  assert.equal(
+    familyEvent(child, { kind: "互動", value: dam.id, at: grown }, w.animals),
+    undefined,
+  );
+  assert.equal(
+    familyEvent(
+      child,
+      { kind: "互動", value: dam.id, at: child.rearedSince! - 1 },
+      w.animals,
+    ),
+    undefined,
+  );
+  assert.deepEqual(
+    recentFamily({ ...child, journal: undefined }, w.animals),
+    undefined,
+  );
+  assert.deepEqual(recentFamily(child, w.animals), visit);
+});
+test("親子禮讓不打斷已出發的飛行、資源行程或配對，也不能跨高差和食臺", () => {
+  const w = eagleFamily(),
+    [mother, , child] = w.animals;
+  Object.assign(mother, {
+    p: 126,
+    t: 0,
+    timer: 0,
+    path: [141],
+    action: "巡遊",
+    hunger: 12,
+    thirst: 13,
+    energy: 80,
+    contact: undefined,
+    passage: undefined,
+  });
+  Object.assign(child, {
+    p: 111,
+    t: 0,
+    timer: 0,
+    path: [],
+    action: "飲水",
+    hunger: 12,
+    thirst: 13,
+    energy: 80,
+  });
+  const pair = new Map([
+    [mother.id, child],
+    [child.id, mother],
+  ]);
+  for (const change of [
+    { t: 0.2 },
+    { passage: { length: 2, crossed: 0 } },
+    { action: "覓食" },
+    { action: "找水" },
+    { timer: 1 },
+    { energy: 19 },
+    { hunger: 43 },
+    { thirst: 38 },
+  ]) {
+    const old = { ...mother };
+    Object.assign(mother, change);
+    const before = structuredClone(w);
+    waitForFamily(w, pair);
+    assert.deepEqual(w, before);
+    Object.assign(mother, old);
+  }
+  waitForFamily(w, pair, new Map([[mother.id, w.animals[1]]]));
+  assert.deepEqual(mother.path, [141]);
+  w.land[111].h++;
+  waitForFamily(w, pair);
+  assert.deepEqual(mother.path, [141]);
+  w.land[111].h--;
+  w.land[111].type = "食臺";
+  waitForFamily(w, pair);
+  assert.deepEqual(mother.path, [141]);
+});
+test("親鳥先低頭，幼鳥延遲抬頭，後方不反折，暫停不繼續轉動", () => {
+  const adult = familyGaze(Math.PI / 2, 1, true, 0.8);
+  const child = familyGaze(-Math.PI / 2, 1, false, 0.8);
+  assert.ok(adult.pitch < 0 && adult.turn > 0);
+  assert.equal(Math.abs(child.pitch), 0);
+  const reply = familyGaze(-Math.PI / 2, 8, false, 0.8);
+  assert.ok(reply.pitch > 0 && reply.turn < 0 && reply.turn >= -1.34);
+  assert.equal(Math.abs(familyGaze(Math.PI, 8, true, 0.8).turn), 0);
+  const follow = followGaze();
+  follow(0, undefined, true);
+  const held = follow(1, reply, true)!;
+  assert.ok(Math.abs(held.turn) <= 0.24);
+  assert.deepEqual(follow(1, adult, true), held);
+  assert.equal(follow(10, undefined, true), undefined);
+});
