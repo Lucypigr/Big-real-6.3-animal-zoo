@@ -3685,3 +3685,58 @@ test("窄道迎面受阻時補給員退讓，途中讀檔保留訂單，馬群�
   while (w.time < 8200) tick(w);
   assert.ok(w.animals.every((a) => a.health === 100));
 });
+
+import { observe, lastView } from "../src/observation.ts";
+test("觀景完成才留下最後目擊，視線外親代不入鏡，重載保留當時動作而非現在狀態", () => {
+  const w = demo("普氏野馬");
+  assert.equal(begin(w, 1, 2), "");
+  const deck = w.land[52];
+  while (!w.views && w.time < 1000) {
+    assert.equal(deck.lastView, undefined);
+    tick(w);
+  }
+  assert.equal(deck.sightings, 1);
+  const getView = () => w.land[52].lastView;
+  while (w.time < 8000 && getView()?.action !== "親子互動") tick(w);
+  const o = getView()!;
+  assert.equal(o.action, "親子互動");
+  const a = w.animals.find((a) => a.id === o.subject)!;
+  assert.equal(a.contact?.peer, o.peer);
+  assert.equal(observe(w.time, a, [a]).peer, undefined);
+  assert.equal(o.at, w.time);
+  const saved = roundTrip(w);
+  assert.deepEqual(saved, w);
+  for (let t = 0; t < 15; t++) tick(saved);
+  assert.match(lastView(saved, o), /1 秒前.*親子互動/);
+  assert.deepEqual(saved.land[52].lastView, o);
+  for (const bad of [
+    { subject: -1 },
+    { peer: o.subject },
+    { at: w.time + 1 },
+    { action: "進食" },
+  ]) {
+    deck.lastView = { ...o, ...bad } as typeof o;
+    assert.throws(() => roundTrip(w));
+  }
+  delete deck.lastView;
+  assert.deepEqual(roundTrip(w), w);
+});
+test("三組壅塞案例從孵化至亞成年，親代和幼體均能及時進食飲水", () => {
+  for (const [sp, seed] of [
+    ["黑鳶", 497],
+    ["黑鳶", 8103],
+    ["灣鱷", 8103],
+  ] as const) {
+    const w = demo(sp);
+    w.seed = seed;
+    assert.equal(begin(w, 1, 2), "");
+    while (w.time < 4000 && w.animals.length === 2) tick(w);
+    const child = w.animals[2];
+    assert.ok(child);
+    while (growth(child, w.time).stage === "幼年") tick(w);
+    assert.deepEqual(
+      w.animals.map((a) => a.health),
+      [100, 100, 100],
+    );
+  }
+});

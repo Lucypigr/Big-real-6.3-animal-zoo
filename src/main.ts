@@ -1,3 +1,4 @@
+import { lastView } from "./observation.ts";
 import { forecastPanel } from "./forecastPanel.ts";
 import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
@@ -59,7 +60,7 @@ let w = demo(),
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
-let fromDeck = false;
+let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" = "追蹤動物";
 function behaviour(a: (typeof w.animals)[number]) {
   if (a.contact) {
     const b = w.animals.find((b) => b.id === a.contact!.peer);
@@ -183,7 +184,7 @@ function save(slot: string) {
 function replace(next: World, motion?: unknown) {
   audio.clear();
   w = next;
-  fromDeck = false;
+  deckMode = "追蹤動物";
   preference = undefined;
   juvenile = false;
   mixed = false;
@@ -690,26 +691,33 @@ function render() {
     updateTea();
   } else if (tab === "客流") {
     p.id = "traffic";
-    for (const [label, value] of [
-      ["追蹤動物", false],
-      ["遊客視角", true],
-    ] as const) {
+    for (const label of ["追蹤動物", "遊客視角", "目擊追蹤"] as const) {
       const mode = action(
         label,
         () => {
-          fromDeck = value;
+          deckMode = label;
           render();
         },
-        fromDeck === value,
+        deckMode === label,
       );
-      mode.setAttribute("aria-pressed", String(fromDeck === value));
+      mode.setAttribute("aria-pressed", String(deckMode === label));
     }
     let n = 0;
     for (const [i, c] of w.land.entries())
       if (c.type === "觀景臺") {
         const index = ++n;
         const button = action("觀景臺 " + index, () => {
-          if (!fromDeck) return visitDeck(i, index);
+          if (deckMode === "追蹤動物") return visitDeck(i, index);
+          if (deckMode === "目擊追蹤") {
+            const sight = c.lastView;
+            if (!sight) return;
+            focusIndex = w.animals.findIndex((a) => a.id === sight.subject);
+            v.focus(sight.subject, sight.peer);
+            tab = "";
+            render();
+            note("即時追蹤 · " + lastView(w, sight));
+            return;
+          }
           focusIndex = -1;
           tab = "";
           v.atDeck(i);
@@ -1087,15 +1095,20 @@ function updateTea() {
 function updateTraffic() {
   const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
   $("#traffic").textContent = decks.length
-    ? fromDeck
-      ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
-      : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
+    ? deckMode === "目擊追蹤"
+      ? "選擇觀景臺，追蹤上次目擊的個體。鏡頭顯示現在的位置與動作。"
+      : deckMode === "遊客視角"
+        ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
+        : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
     : "從入口鋪步道，接上觀景臺。";
   decks.forEach((button, index) => {
     const i = Number(button.dataset.deck),
       c = w.land[i];
     const connected = route(w, gate, false, (d) => d === i);
-    if (fromDeck) button.disabled = !connected;
+    button.disabled =
+      deckMode === "遊客視角"
+        ? !connected
+        : deckMode === "目擊追蹤" && !c.lastView;
     const species = sightings(w, i);
     const inbound = w.guests.filter(
       (g) => g.phase === 0 && g.goal === i && !c.queue.includes(g.id),
@@ -1111,7 +1124,8 @@ function updateTraffic() {
       c.queue.length +
       "　累計 " +
       (c.sightings ?? 0) +
-      " 次";
+      " 次" +
+      (c.lastView ? "\n最近目擊 · " + lastView(w, c.lastView) : "");
     if (button.textContent !== label) button.textContent = label;
   });
 }

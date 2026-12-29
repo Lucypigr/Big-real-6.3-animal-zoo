@@ -13,7 +13,13 @@ export function provisionTrip(
   const { allowed, food, drink } = accessRules(w, a);
   const hungerRate =
     0.09 * (1 + nursery[a.species].appetite * youth(a, w.time));
-  const choices = [];
+  const choices: {
+    kind: string;
+    path: number[];
+    slack: number;
+    match: (p: number) => boolean;
+    travel: number;
+  }[] = [];
   for (const [kind, need, due, rate, match] of [
     ["覓食", a.hunger, 45, hungerRate, (p: number) => food(p) !== undefined],
     ["找水", a.thirst, 40, 0.12, drink],
@@ -31,7 +37,34 @@ export function provisionTrip(
     const travel = step * path.length;
     if (need + travel * rate < due) continue;
     const slack = (90 - need) / rate - travel;
-    choices.push({ kind, path, slack });
+    choices.push({ kind, path, slack, match, travel });
   }
-  return choices.sort((a, b) => a.slack - b.slack)[0];
+  choices.sort((a, b) => a.slack - b.slack);
+  // At simultaneous deadlines compare the full trip, including handling
+  // time and the return from the first site to the second one.
+  if (choices.length === 2 && a.hunger >= 45 && a.thirst >= 40) {
+    const margin = (
+      first: (typeof choices)[number],
+      second: (typeof choices)[number],
+    ) => {
+      const end = first.path.at(-1)!;
+      const onward =
+        route(
+          w,
+          end,
+          true,
+          second.match,
+          (t, p) => allowed(t, p) && (p === a.p || !occupied.has(p)),
+        ) ?? route(w, end, true, second.match, allowed);
+      const cost =
+        first.travel +
+        (first.kind === "覓食" ? 35 : 30) +
+        step * (onward?.length ?? Infinity);
+      return Math.min(first.slack, second.slack + second.travel - cost);
+    };
+    const here = margin(choices[0], choices[1]);
+    if (here < 2 * step && margin(choices[1], choices[0]) > here)
+      return choices[1];
+  }
+  return choices[0];
 }

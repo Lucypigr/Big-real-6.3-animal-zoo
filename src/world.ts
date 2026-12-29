@@ -1,9 +1,11 @@
+import { observe, subject, type Observation } from "./observation.ts";
 import { teaLoad, teaRoute } from "./tea.ts";
 import { provisionTrip } from "./forage.ts";
 import {
   energyCost,
   tendsYoung,
   attendance,
+  greet,
   caregiver,
   hatch,
   type Sex,
@@ -122,6 +124,7 @@ type Cell = {
   queue: number[];
   service: number;
   sightings?: number;
+  lastView?: Observation;
   cups?: number;
 };
 export const fares = [25, 35, 45, 55] as const;
@@ -327,6 +330,7 @@ export function edit(
         return "請先拆除原設施";
       if (tool === "拆除" && c.type === "草地") return "此處沒有設施";
       delete c.sightings;
+      delete c.lastView;
       delete c.cups;
       c.type = tool === "拆除" ? "草地" : tool;
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
@@ -769,6 +773,20 @@ export function tick(w: World) {
     delete a.mealPortion;
     const { bird, allowed, food, drink } = accessRules(w, a);
     const crowded = !fish && groups.get(a.species)! >= 3;
+    // Use a reachable water stop along a feeding trip before queuing or
+    // exhausting the last stamina. Never interrupt a step or a flight.
+    if (
+      crowded &&
+      a.t === 0 &&
+      !a.passage &&
+      a.action === "覓食" &&
+      a.path.length &&
+      a.thirst >= 60 &&
+      a.hunger < 75 &&
+      drink(a.p) &&
+      (occupied.has(a.path[0]) || a.energy < 20)
+    )
+      a.path = [];
     if (
       crowded &&
       a.t === 0 &&
@@ -1012,6 +1030,23 @@ export function tick(w: World) {
       a.energy < 20 &&
       (fish || (a.hunger < 45 && a.thirst < 40) || a.energy === 0)
     ) {
+      // Do not sleep on the only serving point with another animal
+      // waiting. A spent animal must still be able to rest in place.
+      if (
+        crowded &&
+        a.energy > 0 &&
+        c.type === "食臺" &&
+        w.animals.some((b) => b.action === "覓食" && b.path[0] === a.p)
+      ) {
+        const spare = links(w, a.p).find(
+          (p) => w.land[p].type === "草地" && !occupied.has(p),
+        );
+        if (spare !== undefined) {
+          a.action = "避讓";
+          a.path = [spare];
+          continue;
+        }
+      }
       a.restEnergy = a.energy;
       a.timer = restTicks;
       a.action = "休息";
@@ -1111,12 +1146,19 @@ export function tick(w: World) {
     }
   }
   encounters(w);
+  greet(w, index);
   hatch(w);
   // Lazily share sight lines across admissions and service completions this tick.
   let decks: number[] | undefined;
+  const animalsByDeck = new Map<number, Animal[]>();
+  function audienceAt(p: number) {
+    if (!animalsByDeck.has(p)) animalsByDeck.set(p, visibleAnimals(w, p));
+    return animalsByDeck.get(p)!;
+  }
   const visible = new Map<number, Species[]>();
   function subjects(p: number) {
-    if (!visible.has(p)) visible.set(p, sightings(w, p));
+    if (!visible.has(p))
+      visible.set(p, [...new Set(audienceAt(p).map((a) => a.species))]);
     return visible.get(p)!;
   }
   function target(
@@ -1214,13 +1256,13 @@ export function tick(w: World) {
     if (c.queue.includes(g.id) && ++g.wait < 400) {
       if (c.queue[0] !== g.id || ++c.service < rules.ticks) continue;
       if (!g.phase) {
-        const options = subjects(g.p).filter((s) => s !== g.seen);
-        const watched =
-          g.interest && options.includes(g.interest) ? g.interest : options[0];
+        const options = audienceAt(g.p);
+        const watched = subject(options, g);
         if (watched) {
           w.views++;
           c.sightings = (c.sightings ?? 0) + 1;
-          if (g.firstDeck === undefined) g.seen = watched;
+          c.lastView = observe(w.time, watched, options);
+          if (g.firstDeck === undefined) g.seen = watched.species;
         }
       }
       if (

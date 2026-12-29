@@ -1,3 +1,4 @@
+import { subject } from "./observation.ts";
 import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
 import { angleDelta, ease } from "./motion.ts";
 import { initialWalk, teaSide } from "./crowd.ts";
@@ -20,9 +21,7 @@ export function audience(w: World) {
       options = visibleAnimals(w, g.p);
       decks.set(g.p, options);
     }
-    const a =
-      options.find((b) => b.species !== g.seen && b.species === g.interest) ??
-      options.find((b) => b.species !== g.seen);
+    const a = subject(options, g);
     if (!a) continue;
     subjects.set(g.id, a);
     if (c.queue[0] !== g.id || !c.service) continue;

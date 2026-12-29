@@ -98,6 +98,33 @@ export function attendance(w: World, index: Map<number, Animal>) {
   }
   return pairs;
 }
+// If both have actually reached neighbouring cells, allow time to
+// acknowledge each other before choosing the next discretionary move.
+export function greet(w: World, index: Map<number, Animal>) {
+  for (const child of w.animals) {
+    if (!child.parents || child.contact?.since !== w.time) continue;
+    const adult = index.get(child.contact.peer)!;
+    if (!caregiver(child, adult, w.time)) continue;
+    const pair = [adult, child];
+    if (
+      pair.some(
+        (a) =>
+          a.t > 0 ||
+          a.passage ||
+          a.brood ||
+          a.hunger >= 42 ||
+          a.thirst >= 37 ||
+          a.energy < 20,
+      )
+    )
+      continue;
+    for (const a of pair) {
+      a.path = [];
+      a.action = "社交";
+      a.timer = Math.max(a.timer, recognitionTicks);
+    }
+  }
+}
 export function related(w: World, a: Animal, b: Animal) {
   const index = new Map(w.animals.map((x) => [x.id, x]));
   function ancestry(id: number) {

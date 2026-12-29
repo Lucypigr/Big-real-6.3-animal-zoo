@@ -1,3 +1,4 @@
+import { validObservation } from "./observation.ts";
 import { validFamilies } from "./family.ts";
 import { validJournal } from "./journal.ts";
 import { validWalk } from "./crowd.ts";
@@ -206,6 +207,8 @@ export function decode(raw: string): {
           (c.type === "觀景臺" &&
             int(c.sightings) &&
             c.sightings <= w.views)) &&
+        (c.lastView === undefined ||
+          (!!c.sightings && validObservation(c.lastView, w.time, byId))) &&
         (c.cups === undefined || (c.type === "茶屋" && int(c.cups))) &&
         int(c.stock) &&
         c.stock <= 20 &&

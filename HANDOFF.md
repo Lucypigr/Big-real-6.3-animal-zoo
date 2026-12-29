@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.72
+# Goal 1 · 霧溪谷 0.1.73
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -284,3 +284,7 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 ## 0.1.72 · 2026-12-29 · 親代回應及補給讓路
 基準 33ab93c。營運 → 繁育與家譜 → 幼體 → 與母同框／與父同框。src/family.ts 決定照看，world.ts 沿用社交和補給預約，view.ts 使用頭骨回應。無存檔欄位變更。工具與證據見 QUALITY.md 和 docs/FACTORY.md。154 + 7 測試、建置及 44 檔核對成功。10 種可玩候選，正式驗收 0。未部署，Notion 專案頁未確認。
 接續時以 docs/nursery-0172.json 核對三組健康下降，並推進遊客觀察回饋與同園環境品質。不要以單格共處當成動作合格。保留 GDD、既有來源及 iPhone 實測要求。
+
+## 0.1.73 · 2026-12-29 · 目擊與補給
+基準 0b35c41。營運 → 展區客流 → 目擊追蹤。src/observation.ts、world.ts、archive.ts 在原 v1 每座觀景臺保存選填 lastView。src/forage.ts、world.ts、family.ts 優化三隻以上同種非水生動物的補給和親子停留。15 組健康滿值，白腹海鵰 2917 尚無長接觸。詳見 QUALITY.md，npm test 156 + 7 全過，44 檔建置核對，尚未部署，Notion 專案頁未確認。
+10 種候選，正式合格 0。接續優先針對代表動物近景和園區環境畫質，檢查全身與幼體的材質、動作、落足及自然光，不再重複錄製已驗證的操作。保留跨裝置與正式美術要求。
