@@ -68,3 +68,6 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 ## 0.1.30 四足批次
 改 tools/hide.py 僅重建 river、sail。REPORT=/tmp/soles.json sh tools/export.sh --check --force --family river 可重建比對並輸出分級數據。tools/factory.py 在替換前用 Blender 回讀三段 GLB。test/tetrapod.py 採 24 fps 的 48 幀步態，每兩幀取樣四足剛性掌底頂點，依物種步幅補償前進。支撐期中心包圍盒對角須小於 20 mm，全組最低點落在 −2 至 3 mm，四足各自最高抬升中的最小值落在 60 至 150 mm。進食幀 162 相對 150 的吻端垂直跨度增幅須在 80 至 160 mm，13 個姿勢三段外框最大差低於 15 mm。尺度為模型空間，非真實化石測量或遊戲地形 IK。以上時序與界限限此二種。
 瀏覽器另跑 ONLY=river,sail URL=http://localhost:4173 OUT=/tmp/walk node tools/steps.mjs，同樣環境分別執行 portraits.mjs 與 growth.mjs，分開輸出目錄。
+
+## 0.1.32 靜態封包
+先 npm run build，再 python3 tools/package.py。讀取 package.json 版本，在 docs 產生完整 field-版本.zip。若 dist 已由本機 3000 埠提供，追加 --preview 逐檔比對回應。封裝前檢查所有分級 GLB 與 public 一致。固定檔案時間和順序，靜態素材放在經常變動的程式之前，同版建置可在相同環境重製比對。失敗時不替換既有 ZIP。

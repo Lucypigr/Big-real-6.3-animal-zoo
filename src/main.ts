@@ -175,6 +175,7 @@ function read(slot: string) {
 let refreshCare: (() => void) | undefined;
 function render() {
   refreshCare = undefined;
+  section.classList.toggle("logbook", tab === "活動");
   section.replaceChildren();
   section.scrollTop = 0;
   section.hidden = !tab;
@@ -428,6 +429,10 @@ function render() {
     });
     action("返回清單", () => {
       tab = "個體";
+      render();
+    });
+    action("收起", () => {
+      tab = "";
       render();
     });
     const list = document.createElement("ol");

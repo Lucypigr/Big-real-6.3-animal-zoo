@@ -329,3 +329,35 @@ section .deck::first-line {
 #journal small:not(:empty) {
   min-width: 4.5em;
 }
+section.logbook {
+  width: min(284px, 76vw);
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.logbook p,
+#journal {
+  grid-column: 1 / -1;
+}
+.logbook button {
+  padding: 0 5px;
+}
+#journal {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin-bottom: 0;
+}
+@media (orientation: portrait) {
+  section.logbook {
+    max-height: 36dvh;
+  }
+}
+@media (max-height: 360px) {
+  .logbook p {
+    font-size: 13px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+}

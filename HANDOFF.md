@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.31
+# Goal 1 · 霧溪谷 0.1.32
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -155,3 +155,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.31
 基準 1a7403e，goal1。src/journal.ts 收錄完成事件，src/world.ts、encounters.ts 負責寫入，archive.ts 驗證。存檔 → 八景園 → 營運 → 動物清單 → 選個體 → 活動紀錄。可選陣列與休息起始值，保留 v1 舊存檔。限 12 筆，新紀錄從實際事件開始。npm test 77 通過，node tools/estate.mjs 重建與 30 分鐘營運一致。URL=http://localhost:4173 OUT=/tmp/care node tools/care.mjs。建置 docs/field-0.1.31.zip。下一批優先解決直向追蹤時面板遮擋、全園視覺及手機幀時間瓶頸，仍需動物正式驗收、實機與重大版本回歸。限 Goal 1，未公開發布。Notion 專案頁未定位，增量在 docs/DEVLOG.md。
+
+## 2026-12-29 · 0.1.32
+基準 ba517f5，goal1。已處理活動紀錄直向遮擋，可上下捲動，按收起保留追蹤。tools/care.mjs、npm run build、python3 tools/package.py --preview 通過。見 QUALITY.md 及 docs/field-0.1.32.zip。下一步集中核對全園視覺與行動端主要幀時間瓶頸，動物近景接合與正式驗收持續，真機及 WebGPU 待驗。未發布，Notion 專案頁未定位，增量在 docs/DEVLOG.md。僅 Goal 1。

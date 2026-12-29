@@ -126,8 +126,31 @@ try {
   await tap("活動紀錄");
   assert.doesNotMatch(await p.locator("#journal").innerText(), /治療/);
   assert.equal(await p.locator("#journal li").count(), 12);
+  const bounds = await p.locator("section").boundingBox();
+  assert.ok(bounds.y > 844 * 0.52);
+  const rect = await p.locator("#journal").boundingBox();
+  const touch = await p.context().newCDPSession(p);
+  for (const delta of [0, 20, 60, 90, 120, null]) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type:
+        delta === 0 ? "touchStart" : delta === null ? "touchEnd" : "touchMove",
+      touchPoints:
+        delta === null
+          ? []
+          : [{ x: rect.x + 80, y: rect.y + rect.height - 8 - delta, id: 0 }],
+    });
+  }
+  await p.waitForFunction(
+    () => document.querySelector("#journal").scrollTop > 40,
+  );
   await p.locator("#journal li").last().scrollIntoViewIfNeeded();
   await shot("kite-log");
+  await tap("收起");
+  assert.equal(await p.locator("section").isVisible(), false);
+  await p.waitForFunction(() =>
+    document.querySelector("output").textContent.includes("黑鳶"),
+  );
+  await shot("collapsed");
   assert.deepEqual(await state(), healed);
   assert.deepEqual(errors, []);
   console.log(
