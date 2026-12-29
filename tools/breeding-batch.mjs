@@ -1,0 +1,69 @@
+// Replays the normal paired nursery flow, including paid pond extensions.
+import { demo, tick, edit } from "../src/world.ts";
+import { rigContracts } from "../src/fauna.ts";
+import { begin, condition, sex } from "../src/family.ts";
+import { midpoint, offspring } from "../src/traits.ts";
+import { decode } from "../src/archive.ts";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const rows = [];
+function reload(world) {
+  const restored = decode(JSON.stringify({ world, date: "2026-12-30" })).world;
+  assert.deepEqual(restored, world);
+  return restored;
+}
+for (const { species, family } of rigContracts.values()) {
+  const r = { species, family, expanded: [] };
+  rows.push(r);
+  try {
+    let w = demo(species);
+    const initial = w.animals.length;
+    const reason = condition(w, w.animals[0], w.animals[1]);
+    if (reason) {
+      assert.match(reason, /擴充/);
+      assert.equal(begin(w, 1, 2), reason);
+      const pond =
+        family === "ichthyosaur"
+          ? [84]
+          : family === "catshark"
+            ? [141, 142, 143, 95, 110, 125, 140]
+            : [99, 100, 115, 126, 127, 128, 129];
+      for (const p of pond) {
+        assert.equal(edit(w, p, "池塘"), "");
+        r.expanded.push(p);
+      }
+    }
+    assert.equal(begin(w, 1, 2), "");
+    while (!w.animals[0].brood?.laid && w.time < 3000) tick(w);
+    assert.ok(w.animals[0].brood?.laid, "未進入孕育期");
+    r.laid = w.time;
+    w = reload(w);
+    while (w.animals.length === initial && w.time < 5000) tick(w);
+    const a = w.animals[initial];
+    assert.ok(a?.parents, "未出生");
+    const [dam, sire] = w.animals;
+    assert.equal(a.parents.dam, dam.id);
+    assert.equal(a.parents.sire, sire.id);
+    r.born = w.time;
+    r.estimate = midpoint(dam, sire);
+    r.actual = a.parents.traits;
+    assert.deepEqual(r.actual, offspring(dam, sire, w.time));
+    assert.ok(begin(w, a.id, sex(a) === "雄" ? dam.id : sire.id));
+    w = reload(w);
+    for (let i = 0; i < 900; i++) tick(w);
+    const young = w.animals[initial];
+    r.health = young.health;
+    r.meals = (young.journal ?? []).filter((e) => e.kind === "進食").length;
+    assert.equal(r.health, 100);
+    assert.ok(r.meals, "幼體無進食紀錄");
+  } catch (error) {
+    r.issue = error.message;
+    console.log(species, error.message.slice(0, 130));
+  }
+}
+fs.writeFileSync(
+  process.env.OUT || "docs/breeding-028.json",
+  JSON.stringify(rows, null, 2) + "\n",
+);
+console.log(rows.length, rows.filter((r) => r.issue).length);
+assert.ok(rows.every((r) => !r.issue));

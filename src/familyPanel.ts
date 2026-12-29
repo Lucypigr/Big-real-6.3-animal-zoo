@@ -1,3 +1,4 @@
+import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { isIchthyosaur } from "./ichthyosaurs.ts";
 import { isFox } from "./foxes.ts";
@@ -17,6 +18,7 @@ import {
   familyContact,
   familySpace,
   recentFamily,
+  related,
   cancel,
   condition,
   incubation,
@@ -93,7 +95,7 @@ export function familyPanel(
   section.append(summary);
   const bar = document.createElement("progress");
   bar.setAttribute("aria-label", term + "進度");
-  bar.max = incubation[a.species];
+  bar.max = dam ? broodTime(incubation[a.species], dam, lookup(dam.brood!.sire)) : incubation[a.species];
   bar.hidden = true;
   section.append(bar);
   const buttons = new Map<Animal, HTMLButtonElement>();
@@ -114,6 +116,35 @@ export function familyPanel(
       buttons.set(mate, button);
     }
   }
+  const genetics = document.createElement("p");
+  genetics.className = "key";
+  genetics.id = "genetics";
+  genetics.hidden = true;
+  const details = action("選育分析", () => {
+    genetics.hidden = !genetics.hidden;
+    details.textContent = genetics.hidden ? "選育分析" : "收起分析";
+  });
+  const eligible = [...buttons.keys()].filter((mate) => !related(w, a, mate));
+  const percent = (value: number) => (value * 100).toFixed(1) + "%";
+  const lines = [
+    (a.parents?.traits ? "遺傳表現" : "傳代估值 · 自身維持原需求") + "（0–100）",
+    describeTraits(profile(a)),
+    "體重影響成年食量，生育影響繁育期，抗病減輕患病損失，適應降低冷熱負擔。",
+    "成年食量 " + percent(appetite(a)) + " · 病中損失 " + percent(illnessCost(a)) +
+      " · 冷熱額外消耗 " + percent(climateLoad(a)),
+  ];
+  if (eligible.length) {
+    lines.push("非血親子代中值，出生時各項可變動 ±6。配對須成年並通過照護檢查。");
+    for (const mate of eligible) {
+      lines.push(
+        "與 " + sex(mate) + " " + mate.id + " · " + term + " " +
+          broodTime(incubation[a.species], a, mate) + " 秒",
+        describeTraits(midpoint(a, mate)),
+      );
+    }
+  } else if (buttons.size) lines.push("排除血親後無其他對象，可引進不同血系。");
+  genetics.textContent = lines.join("\n");
+  section.append(genetics);
   if (a.parents) {
     const { sire, dam } = a.parents;
     action("與母同框", () => follow(dam));
@@ -290,7 +321,7 @@ export function familyPanel(
             (sex(subject) === "雄" ? "雌" : "雄") +
             "性個體"
           : reasons.join("\n") ||
-            "可安排配對 · " + term + " " + bar.max + " 秒（1×）";
+            "可安排配對 · " + term + "時間見選育分析（1×）";
     }
     summary.textContent +=
       "\n" +

@@ -367,3 +367,5 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 本專案原創。禮品店屋舍、貨架與商品陳列由 src/giftView.ts 繪製。遊客遠景沿用 src/visitor.ts 的服裝、動作及自製幾何。熱圖使用 src/surveyPanel.ts 即時繪製。docs 下的 gift、drive、survey、training、dromaeosaurs 系列 g2 圖與 crowd-026.jpg 取自本專案 Chromium 遊戲實景，拼接供比較，未新增第三方素材或費用。
 
 0.2.7 docs/bookmarks-g2.jpg 為本專案 Chromium 直橫向遊戲畫面截圖拼接，未引入外部素材。
+
+0.2.8 docs/traits-g2.jpg 取自本專案異齒龍園，Chromium 直向選育分析與橫向親子追蹤畫面拼接。未引入新資產。

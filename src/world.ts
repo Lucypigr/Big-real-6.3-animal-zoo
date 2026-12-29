@@ -1,3 +1,4 @@
+import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
@@ -996,11 +997,14 @@ export function tick(w: World) {
   for (const a of w.animals) {
     const stage = milestone(a, w.time);
     if (stage) logEvent(a, w.time, stage);
+    const young = youth(a, w.time);
+    const cold = danger === "寒流" ? 0.11 : sky && sky.temp < 5 ? 0.02 : 0;
     a.hunger = Math.min(
       100,
       a.hunger +
-        (danger === "寒流" ? 0.2 : sky && sky.temp < 5 ? 0.11 : 0.09) *
-          (1 + nursery[a.species].appetite * youth(a, w.time)),
+        (cold ? 0.09 + cold * climateLoad(a) : 0.09) *
+          (1 + nursery[a.species].appetite * young) *
+          (young ? 1 : appetite(a)),
     );
   }
   waitForFamily(w, visits, seeking);
@@ -1011,7 +1015,7 @@ export function tick(w: World) {
       : Math.min(
           100,
           a.thirst +
-            (danger === "熱浪" ? 0.3 : sky && sky.temp >= 30 ? 0.16 : 0.12),
+            (danger === "熱浪" ? 0.12 + 0.18 * climateLoad(a) : sky && sky.temp >= 30 ? 0.12 + 0.04 * climateLoad(a) : 0.12),
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);

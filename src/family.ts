@@ -1,3 +1,4 @@
+import { type Traits, broodTime, offspring, matches } from "./traits.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
@@ -24,7 +25,7 @@ export type Brood = {
   laid?: number;
   elapsed: number;
 };
-export type Pedigree = { dam: number; sire: number; vigor: number };
+export type Pedigree = { dam: number; sire: number; vigor: number; traits?: Traits };
 // Game seconds of incubation. One independent juvenile represents a clutch.
 export const incubation: Record<Species, number> = {
   錦鯉: 18,
@@ -317,7 +318,7 @@ export function hatch(w: World) {
     }
     // Re-evaluate welfare every simulated second, including the release check.
     if ((w.time - plan.laid) % 10 || condition(w, dam, sire)) continue;
-    const total = incubation[dam.species];
+    const total = broodTime(incubation[dam.species],dam,sire);
     plan.elapsed = Math.min(total, plan.elapsed + 1);
     if (plan.elapsed < total) continue;
     const p = nurserySite(w, dam);
@@ -327,6 +328,7 @@ export function hatch(w: World) {
       dam: dam.id,
       sire: sire.id,
       vigor: inherited(dam, sire, w.time),
+      traits: offspring(dam, sire, w.time),
     };
     delete dam.brood;
   }
@@ -366,7 +368,8 @@ export function validFamilies(w: World) {
         growth(d, at).remaining ||
         growth(s, at).remaining ||
         related(w, d, s) ||
-        inherited(d, s, at) !== a.parents.vigor
+        inherited(d, s, at) !== a.parents.vigor ||
+        (a.parents.traits !== undefined && !matches(a.parents.traits, offspring(d,s,at)))
       )
         return false;
     }
@@ -385,7 +388,7 @@ export function validFamilies(w: World) {
         related(w, a, b) ||
         !Number.isSafeInteger(p.elapsed) ||
         p.elapsed < 0 ||
-        p.elapsed > incubation[a.species]
+        p.elapsed > broodTime(incubation[a.species],a,b)
       )
         return false;
       if (

@@ -478,3 +478,8 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 
 ### 0.2.7 匯出前的父骨核對
 tools/rig-tree.mjs 讀取 GLB 的單一蒙皮骨架，檢查具名關節、唯一父骨、單根及脫離主樹的循環。tools/lint.mjs 在工廠提升暫存檔之前逐種比對近、中、遠景的父骨映射。test/skin.mjs 將北極茴魚中景副本的 dorsal_6 從 peduncle 改接 waist，確認批次退回並同列其他出錯檔案。不同物種不強制相同附著點，三階共同出錯仍需解剖與動作驗收。
+
+### 0.2.8 物種接入後的繁育回歸
+在專案根目錄執行 `OUT=/tmp/births.json node tools/breeding-batch.mjs`。依 rigContracts 逐種進入示範園。原有配對需擴池時先驗證拒絕，再用 edit 支付各次地形施工。從實際接觸判定開始孕育，重新載入，在出生時計算雙親中值及每項變異，核對父母與性狀，讀回再推進 900 tick。測試保留逐種異常並以非零狀態結束。
+
+[結果](breeding-028.json)的 expanded 為付費改成水域的格號，laid 和 born 為相對於開園的模擬 tick。estimate 是雙親平均，actual 為出生值，health 為觀測終點，meals 只計當時活動日誌內的進食紀錄。覆蓋有三階成品的 43 種候選，包含 11 園擴池。此證據屬模擬與資料相容性，動態與幼體品質仍需逐種驗收。

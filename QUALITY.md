@@ -13,7 +13,7 @@
 棲地混養 | 06 | 隔離、草食共棲、追逐、逃避與分流 | 福利巡查、混養管理 | extension、mixing | [追逐](docs/mixing-g2.jpg) | 進行中 | 完整圍護安全性、跨域混養與長期關係
 福利與獸醫 | 07 | 補給、[巡診](docs/vet-g2.jpg)、治療與追蹤 | 照護檢查 | vet、sim、recovery-touch | [姿勢](docs/recovery-0196.jpg) | 進行中 | 檢疫、診斷、壽命
 救援放歸 | 07 | 委託救援、檢疫、康復、安置或送返 | 圖鑑與研究 | institute | [救援](docs/research-g2.jpg) | 進行中 | 運輸路線與長期追蹤
-繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護 | 照護與營運 | family、growth、senior | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、多性狀及族群管理
+繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護、[選育分析](docs/traits-g2.jpg) | 照護與營運 | family、growth、senior、[43 園傳代](docs/breeding-028.json) | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、個體體型外觀與族群管理
 科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
 工作調度 | 11 | [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、工作門、到站卸貨 | 營運、建造 | personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 多員工與分區、專業技能、倉儲、輪班和疲勞
@@ -984,3 +984,10 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - npm run build 通過。tools/bookmarks-touch.mjs 在 Chromium WebGL2 844×390 記錄、取消覆寫、追蹤鎖定、重新整理鍵盤召回，390×844 直向觸控召回。目標座標、半徑、角度與視野一致。test/bookmarks.ts 1 項、test/sim.ts 相關焦點及追蹤 2 項通過。
 - tools/rig-tree.mjs 將單根、父骨、循環與跨 LOD 檢查接入量產匯出。test/skin.mjs 通過 22 項，另加強其中的批次測試並單獨重跑通過。129 份資產記錄與原清冊一致，43 個示範園重播與 docs/park-batch-026.json 相同。16 組形態母版，13 組量產，43 種候選、0 種正式。未增加物種或重建資產。
 - 本輪按影響範圍測試，未作發布回歸、長時效能或 iPhone 實機驗收。維持既有 Pages 與 main。後續持續擴充不同解剖的母版和園區系統。
+
+## 2026-12-30 · 0.2.8 · goal2 自 51cc74b 接續
+- 營運 → 繁育與家譜 → 個體 → 選育分析。非血親比較、出生時變異、子代需求。以雙親平均四捨五入後各自變異 ±6，限制 0–100。遊戲數值與亂數由物種、雙親編號及出生時刻決定，查看預估不消耗模擬亂數。
+- src/traits.ts、family.ts、world.ts、vet.ts。體重影響成年食量，生育改變雙親孕育秒數，抗病降低患病造成的健康扣減，適應調整高溫額外飲水與寒冷額外食量。原活力仍影響行動耗能。引進與舊版個體只作傳代估值，不改既有個體需求。舊欄位缺省以合成樣本測試。體重尚未驅動個體模型外觀，非真實育種預測。
+- tools/breeding-batch.mjs 實際模擬 43 種各一園。11 園拒絕後擴池，43 園均成功傳代並重載，出生後 900 tick 各幼體活動紀錄保有 2–3 次進食，健康 100。test/traits.ts 另驗證非血親引進後的三代赤狐，妊娠中讀檔，空間不足時拒絕再配對。16 組形態、13 組多物種、43 種候選與 0 種正式均未變。
+- npm run build 成功，npm test 共 43 組命令、506 項通過，0 失敗、0 跳過。回歸期間另修家譜面板排除血親比較並顯示倍率，重新建置後以 tools/family.mjs 驗證。Chromium WebGL2 390×844 異齒龍取消重配、孵育讀檔、tick 699 孵化，幼體 26 的體重 49、生育 58、抗病 39、適應 71。成年食量 99.6%、病中損失 108.8%、冷熱額外消耗 83.2%。見 docs/traits-g2.jpg 與 docs/breeding-028.json。
+- 候選 era.js SHA256 63b0c2667ad8717d33a3445036e800dbfab92bf6f760258fb5c2a728481c5a09。未發佈，未執行本版長時與 iPhone 測試。接續新骨架家族、幼體與高齡外觀、族群管理及其他矩陣缺口。

@@ -1,3 +1,4 @@
+import { illnessCost } from "./traits.ts";
 import { allocate } from "./finance.ts";
 import { logEvent } from "./journal.ts";
 import { active } from "./expedition.ts";
@@ -185,7 +186,7 @@ function healthTick(w: World, v: Vet) {
   );
   for (const a of w.animals) {
     if (v.cases[a.id]) {
-      a.health = Math.max(0, a.health - 1);
+      a.health = Math.max(0, a.health - illnessCost(a));
       continue;
     }
     const contact = sources.find(
@@ -197,7 +198,7 @@ function healthTick(w: World, v: Vet) {
         source: contact?.id ?? 0,
         isolated: false,
       };
-      a.health = Math.max(0, a.health - 1);
+      a.health = Math.max(0, a.health - illnessCost(a));
     }
   }
 }
