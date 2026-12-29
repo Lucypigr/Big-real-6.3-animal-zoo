@@ -55,13 +55,18 @@ for x in xs:
  for k in range(n+1):
   a=2*pi*k/n
   w=axial(x)
+  # Round the gill plate into the flank and recess its trailing margin.
+  theta=math.asin(sin(a))
+  arc=x-.195-.033*(1-cos(theta*1.9))
+  window=max(0,min(1,(1.2-abs(theta))*5))
+  relief=window*(.0031*math.exp(-((arc-.016)/.016)**2)-.0016*math.exp(-(arc/.0045)**2)) if not far else 0
   if x>.266 and sin(a)<-.08:
    # Deform a gradual hinge at the cheek, keep the upper lip on the skull.
    opening=min(1,(x-.266)/.052)*min(1,(-sin(a)-.08)/.27)
    w={"jaw":opening,"head":1-opening}
-  point((x,r*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.307)*1.44+.004,k/n))
+  point((x,(r+relief)*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.307)*1.44+.004,k/n))
 strip(0,n+1,len(xs))
-# Closed elliptical tubes for opercular arcs, barbels, lips, iris and fin rays.
+# Closed elliptical tubes for barbels, lips, iris and fin rays.
 def tube(points,radii,color,weights,sides=6):
  start=len(V)
  for j,p in enumerate(points):
@@ -75,14 +80,7 @@ def band(points,r,color,bone):
  tube(points,[r]*len(points),color,[{bone:1}]*len(points),4 if far else 7)
 for side in [-1,1]:
  if not far:
-  for j in [0,1]:
-   pts=[]
-   for k in range(19):
-    a=-1.15+2.29*k/18;x=.195+.033*(1-cos(a*1.9))+.005*j
-    r,d,z=shape(x);pts.append((x,side*(r+.002)*cos(a)*(1+.06*sin(a)),z+d*sin(a)))
-   if profile:
-    band(pts,.00145,(.036,.019,.016) if not j else (.16,.136,.09),"head")
-   else:band(pts,.0025,(.29,.137,.064) if not j else white,"head")
+  # Operculum and cheek follow the skinned surface atlas. No rigid piping.
   pts=[(.336+.012*sin(t*pi),side*(.014+.045*t),-.04-.004*t-.027*t*t) for t in [k/9 for k in range(10)]]
   if not profile:tube(pts,[.0035*(1-k*.102) for k in range(10)],(.85,.62,.36),[{"head":1}]*10)
  # Recessed orbit, iridescent iris and corneal highlight. Set the
@@ -114,8 +112,6 @@ for j in [-1,1]:
  pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
  if profile:
   pts=[(x,y*profile["width"],z+.038+profile["hook"]) for x,y,z in pts]
-  for side in [-1,1]:
-   band([(.35-.091*t,side*shape(.35-.091*t)[0],.002+profile["hook"]*(1-t)-.016*t+j*.003) for t in [i/14 for i in range(15)]],.0024,(.11,.065,.034) if j<0 else (.52,.32,.18),"jaw" if j<0 else "head")
  band(pts,.0026 if profile else .0038,(.22,.112,.063) if profile else (.73,.382,.18),"jaw" if j<0 else "head")
 # Parametric ruled fins. Fin rays follow the same bone weights as their web.
 def fin(fn,bone,red=False,leading=False):

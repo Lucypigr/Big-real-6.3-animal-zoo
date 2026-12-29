@@ -148,8 +148,8 @@ function replace(next: World) {
   v.reset();
   tool = null;
   tab = "";
-  render();
   focusIndex = -1;
+  render();
   note(
     !w.animals.length
       ? "空地新園 · 營運可查看建園指引"
@@ -178,6 +178,9 @@ let refreshCare: (() => void) | undefined;
 function render() {
   refreshCare = undefined;
   section.classList.toggle("logbook", tab === "活動");
+  const portrait = $("#portrait");
+  portrait.hidden = !w.animals[focusIndex] || !!v.companion || !!tab;
+  portrait.textContent = v.close ? "全身" : "特寫";
   section.replaceChildren();
   section.scrollTop = 0;
   section.hidden = !tab;
@@ -658,6 +661,13 @@ function render() {
       tab = "活動";
       render();
     });
+    const close = action("頭部特寫", () => {
+      const a = w.animals[focusIndex];
+      if (!a) return;
+      v.focus(a.id, 0, true);
+      tab = "";
+      render();
+    });
     const pair = action("雙隻同框", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -669,7 +679,7 @@ function render() {
     });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
-      habitat.hidden = journal.hidden = inspect.hidden = !a;
+      close.hidden = habitat.hidden = journal.hidden = inspect.hidden = !a;
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
@@ -889,6 +899,12 @@ async function start() {
     v.focus(w.animals[focusIndex].id);
     tab = "";
     tool = null;
+    render();
+  });
+  bind("#portrait", () => {
+    const subject = w.animals[focusIndex];
+    if (!subject) return;
+    v.focus(subject.id, 0, !v.close);
     render();
   });
   bind("#dusk", () => v.light());

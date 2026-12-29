@@ -132,3 +132,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ## 0.1.36 · 園區聲景
 專案原創 src/foley.ts、src/sound.ts、src/soundscape.ts。以濾波雜訊、短脈衝與衰減共振製作風、雨、腳步、振翅、水花、飲水、咬食、杯具及木槌，使用 Web Audio 合成。docs/sound-0136.m4a 為本遊戲 Chromium 輸出轉 AAC。無外部音訊、音樂、動物實錄、付費服務或新增署名義務。
+
+## 0.1.37 · 魚類頭部
+錦鯉、虹鱒及北極紅點鮭沿用原創骨架與動作。tools/koi.py、tools/salmon_skin.py 新增原創鰓蓋起伏與凹槽、鮭科嘴角貼圖，輸出至 public/koi、rainbow、char 的 GLB。src/portrait.ts 使用各模型綁定姿勢。猛禽沿用前述授權與原創表皮。本次未新增外部資產或費用。

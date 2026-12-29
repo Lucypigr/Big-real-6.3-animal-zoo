@@ -17,6 +17,11 @@ function inspect(file) {
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
+  const head = bones.indexOf("head");
+  assert.ok(
+    head >= 0 && bones.lastIndexOf("head") === head,
+    file + " needs one head anchor",
+  );
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
   const fish = !!p || file.startsWith("koi");

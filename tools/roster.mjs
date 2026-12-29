@@ -22,6 +22,7 @@ try {
   await tap("存檔");
   await tap("八景園");
   const start = await state();
+  const portraits = process.env.FACE === "1";
   const checked = new Set();
   for (const { id, species } of start.animals) {
     await tap("追蹤");
@@ -54,9 +55,31 @@ try {
       species,
       await p.evaluate(() => lab.v.scene.getActiveIndices()),
     );
-    await p.screenshot({ path: process.env.OUT + "/" + id + ".jpg" });
+    if (portraits) {
+      const normal = await p.evaluate(() => lab.v.cam.fov);
+      await tap("特寫");
+      await p.waitForFunction(() => lab.v.close && lab.v.cam.fov < 0.7);
+      await p.screenshot({ path: process.env.OUT + "/" + id + ".jpg" });
+      await tap("全身");
+      assert.equal(await p.evaluate(() => lab.v.cam.fov), normal);
+    } else await p.screenshot({ path: process.env.OUT + "/" + id + ".jpg" });
   }
   assert.equal(checked.size, 8);
+  if (portraits) {
+    await tap("營運");
+    await tap("動物清單");
+    await tap("黑鳶 3");
+    await tap("頭部特寫");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForFunction(() => lab.v.close && lab.v.cam.fov > 1);
+    await p.screenshot({ path: process.env.OUT + "/phone.jpg" });
+    await p.setViewportSize({ width: 844, height: 390 });
+    await p.waitForFunction(() => lab.v.cam.fov < 0.7);
+    await tap("放大");
+    const zoom = await p.evaluate(() => lab.v.cam.radius);
+    await tap("縮小");
+    assert.ok((await p.evaluate(() => lab.v.cam.radius)) > zoom);
+  }
   const initial = await p.evaluate(() => lab.v.cam.alpha);
   const cdp = await p.context().newCDPSession(p);
   for (const x of [600, 525, 410, 305, 220, 0]) {

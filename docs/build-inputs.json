@@ -1,11 +1,11 @@
 {
   "char": {
     "outputs": {
-      "char-far.glb": "44d50124031a47d3a29a69baaa3b2a548b80e95ecdb744deae6955ff2274e8fe",
-      "char-mid.glb": "4e3e820bd3b4fc9a32aa513b0818a55f90ce3b701a283fc7a784f95b1d7ed87c",
-      "char.glb": "14983ca77df35a52ef2a53c7fc7a7ec165aba61e2d75c95eda032a4f42eb5661"
+      "char-far.glb": "f3053f50c7f82277a9876aff6652b35254163a1f677c94b54cccc551850c45e7",
+      "char-mid.glb": "7ba5dee26fcd5855429b177104fb1fa72fd073562d39e983e74038731422572e",
+      "char.glb": "7a52b8fa477c0e8a4219eebed475e9876226234fc0458db0d87c78b293124334"
     },
-    "source": "4eb18d04398d5457830752013a3607de53548731fe7e0a6e2ac7d3f17d09b254"
+    "source": "f9209aac4653abda4b4998fc342e3200889e3044bdf99957e0410990ee83e121"
   },
   "haast": {
     "outputs": {
@@ -26,18 +26,18 @@
   "koi": {
     "outputs": {
       "koi-far.glb": "197d09bca6ada8f0ccc02cae9b4482b8a59d663de4244ad88cc21bcf85b56ac8",
-      "koi-mid.glb": "7c2d5551ee8be9b2212f193598979e8f629585ff684508987e859e0d73f41d75",
-      "koi.glb": "307afd574b6cf9290458ed4fecf5e67406a8c27b9ed81c047f0f4b015ccae529"
+      "koi-mid.glb": "bc493906dd1f5dc8dc76af5d5704b86d0099af7fafd73663016621d5b8b22c5d",
+      "koi.glb": "0fd59c396dd0939b0568ab9f6906b32357c6eddaef07d7c33901a9e26e0f0502"
     },
-    "source": "5c667da3318e8b8d3686af3df98f87d0d4849b16a642fc96c314235440ad0382"
+    "source": "7dce30061c46851e600b974d0fe8219d301813c88a15a652ab91e5e7ac2a3246"
   },
   "rainbow": {
     "outputs": {
-      "rainbow-far.glb": "63fc65f022b01d71bf96507a74e8265c85d339efa0e02a16adfcc20ba87ab602",
-      "rainbow-mid.glb": "6ce2ef4561962d18ff371625d4b446795af96de397452227b6d884a55e7986cd",
-      "rainbow.glb": "7d8463cd47bb545040dd95860573790839c1cf4ca0b3a16852ebfa87ea6530b8"
+      "rainbow-far.glb": "dcdb30aac0fd260ca755c4fd2272adceeb9962d0c05d3b4fc0dc14f8990321c1",
+      "rainbow-mid.glb": "0f1290a434cad6e83c17c71584c495f9693eaf48e2ad240e3f498fc1ff538dd5",
+      "rainbow.glb": "96c4e844abb8c88aac754a65c28154362800547f5c669b25f66f7526c7128020"
     },
-    "source": "022074f805e6c17e16b5e16de38866e0d5d2707319f0944b92458e68617f68a5"
+    "source": "a8cac74253d73232b18154a237c2a95136f6ea3651067021bbd54653e4fdb2fd"
   },
   "river": {
     "outputs": {

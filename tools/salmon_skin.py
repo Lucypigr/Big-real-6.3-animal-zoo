@@ -8,6 +8,36 @@ from scipy.ndimage import gaussian_filter
 out = Path("generated")
 out.mkdir(exist_ok=True)
 def save(asset,body,norm,orm):
+    # Work in the same cylindrical bind coordinates as koi.py. Keep the
+    # crease, silvery leading edge and pigment continuous across the UV seam.
+    carp=asset=='koi'
+    h,w=body.shape[:2]
+    row,col=np.indices((h,w))
+    theta=np.arcsin(np.sin((1-row/h)*2*np.pi))
+    axial=(col/w-.004)/1.44-.307
+    arc=axial-.195-.033*(1-np.cos(1.9*theta))
+    fade=np.clip((1.2-np.abs(theta))*5,0,1)
+    fold=fade*np.exp(-(arc/.0024)**2)
+    rim=fade*np.exp(-((arc-.004)/.0032)**2)
+    plate=fade*np.exp(-((arc-.02)/.019)**2)
+    body*=1+(-.58*fold+.08*rim)[...,None]
+    body+=plate[...,None]*([8,2,1] if carp else [25,8,12])
+    relief=-1.4*fold+.76*rim+.54*plate
+    if not carp:
+        # Salmonid maxilla narrows at the rear hinge. The surface
+        # stretches with the jaw instead of exposing a pair of rods.
+        t=np.clip((.353-axial)/.094,0,1)
+        mask=np.clip((axial-.259)*160,0,1)
+        d=theta+.21*t+.025
+        seam=mask*np.exp(-(d/(.065+.05*(1-t)))**2)
+        lip=mask*np.exp(-((d-.112)/.084)**2)
+        body*=1-.84*seam[...,None]
+        body+=lip[...,None]*[55,30,11]
+        relief+=.56*lip-1.32*seam
+    norm[:,:,0]+=.36*(np.roll(relief,1,1)-np.roll(relief,-1,1))
+    norm[:,:,1]+=.36*(np.roll(relief,-1,0)-np.roll(relief,1,0))
+    norm/=np.linalg.norm(norm,axis=2,keepdims=True)
+    orm[:,:,1]=np.clip(orm[:,:,1]+.14*fold-.07*plate,.16,.7)
     for kind,bitmap,neutral in [('color',body,[255]*3),('normal',(norm+1)*127.5,[128,128,255]),('orm',orm*255,[255,80,0])]:
         # Untextured fin and eye vertices use a padded neutral swatch.
         bitmap[:,-32:]=neutral

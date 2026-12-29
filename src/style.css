@@ -422,3 +422,8 @@ section .key {
   flex: 1;
   accent-color: #215f4c;
 }
+@media (max-height: 405px) {
+  aside:has(#portrait:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

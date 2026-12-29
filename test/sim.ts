@@ -1806,3 +1806,62 @@ test("九種音效雙取樣率振幅有效且無削波，風雨循環兩端歸�
     }
   }
 });
+
+import { portrait, portraitFov } from "../src/portrait.ts";
+import { readFileSync } from "node:fs";
+test("特寫焦點落在八物種各級 GLB 頭骨權重包圍盒內", () => {
+  for (const name of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const shot = portrait(name);
+    for (const suffix of ["", "-mid", "-far"]) {
+      const file = catalog[name].asset + suffix + ".glb";
+      const data = readFileSync(new URL("../public/" + file, import.meta.url));
+      const size = data.readUInt32LE(12);
+      const g = JSON.parse(data.subarray(20, 20 + size).toString());
+      const head = g.skins[0].joints.findIndex(
+        (i: number) => g.nodes[i].name === "head",
+      );
+      assert.ok(head >= 0, file);
+      const attr = g.meshes[0].primitives[0].attributes;
+      function field(key: string, channels: number) {
+        const a = g.accessors[attr[key]],
+          v = g.bufferViews[a.bufferView];
+        const offset = 28 + size + (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
+        const bytes = key === "JOINTS_0" ? 1 : 4;
+        assert.equal(a.componentType, bytes === 1 ? 5121 : 5126);
+        return (i: number, j: number) => {
+          const start =
+            offset + i * (v.byteStride ?? channels * bytes) + j * bytes;
+          return bytes === 1 ? data.readUInt8(start) : data.readFloatLE(start);
+        };
+      }
+      const joint = field("JOINTS_0", 4),
+        weight = field("WEIGHTS_0", 4),
+        pos = field("POSITION", 3);
+      const lo = [Infinity, Infinity, Infinity],
+        hi = lo.map((x) => -x);
+      for (let i = 0; i < g.accessors[attr.POSITION].count; i++)
+        for (let j = 0; j < 4; j++) {
+          if (joint(i, j) !== head || weight(i, j) < 0.75) continue;
+          for (let k = 0; k < 3; k++) {
+            const v = pos(i, k);
+            lo[k] = Math.min(lo[k], v);
+            hi[k] = Math.max(hi[k], v);
+          }
+        }
+      for (const [i, value] of shot.point.asArray().entries()) {
+        assert.ok(
+          value > lo[i] && value < hi[i],
+          file + " axis " + i + " " + [lo[i], value, hi[i]],
+        );
+      }
+    }
+  }
+});
+test("直向特寫保留相同的短邊取景範圍", () => {
+  const baseline = Math.tan(portraitFov(844 / 390) / 2);
+  for (const aspect of [390 / 844, 0.6, 0.8, 1]) {
+    assert.ok(
+      Math.abs(aspect * Math.tan(portraitFov(aspect) / 2) - baseline) < 0.00001,
+    );
+  }
+});

@@ -1,3 +1,4 @@
+import { portrait, headAnchor, portraitFov } from "./portrait.ts";
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
@@ -1187,6 +1188,7 @@ export async function view(
       root,
       blob,
       bite,
+      anchor: undefined as ReturnType<typeof headAnchor> | undefined,
       wake: undefined as Mesh | undefined,
       bow: undefined as ReturnType<typeof bow> | undefined,
       ration,
@@ -1213,7 +1215,11 @@ export async function view(
   let autoRadius: number | undefined;
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
-  function focus(id = 0, peer = 0) {
+  const normalFov = cam.fov;
+  let close = false;
+  function focus(id = 0, peer = 0, face = false) {
+    cam.fov = normalFov;
+    close = false;
     const subject = world().animals.find((a) => a.id === id);
     companion =
       subject &&
@@ -1264,6 +1270,14 @@ export async function view(
         selected.position.x,
         selected.position.z,
       );
+    }
+    if (face && subject && !companion) {
+      close = true;
+      const shot = portrait(subject.species);
+      cam.radius = shot.distance * framing;
+      cam.lowerRadiusLimit = cam.radius * 0.64;
+      cam.beta = shot.beta;
+      autoRadius = undefined;
     }
     if (!id && world().land.filter((c) => c.type === "觀景臺").length >= 6) {
       cam.alpha = -Math.PI / 2;
@@ -1537,7 +1551,8 @@ export async function view(
           ? Math.min(4.4, dist * shortAxis * (aquatic ? 2.8 : 1))
           : dist * (aquatic ? 2.8 : 1)) *
         (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
-      const wanted = level(detailDistance, previous?.lod, animal);
+      const wanted =
+        single && close ? "" : level(detailDistance, previous?.lod, animal);
       let lod = wanted;
       if (animal) {
         const asset = catalog[a.species].asset;
@@ -1923,7 +1938,11 @@ export async function view(
           }
         }
         if (age) visual.blob.position.y /= size;
-        if (a.id === follow && !companion)
+        if (single && close) {
+          visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
+          visual.anchor(cam.target);
+          cam.fov = portraitFov(engine!.getAspectRatio(cam));
+        } else if (a.id === follow && !companion)
           cam.target.copyFrom(
             root.position.add(
               new V(
@@ -2185,6 +2204,9 @@ export async function view(
   return {
     get setting() {
       return setting;
+    },
+    get close() {
+      return close;
     },
     get companion() {
       return companion;

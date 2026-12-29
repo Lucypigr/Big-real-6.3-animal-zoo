@@ -80,3 +80,8 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 ## 0.1.34 · 共用四足接合
 tools/girdle.py 使用身軀截面站位、物種輪廓及左右側挖出四個開口。沿周長對齊不同密度的四肢截面，選擇距離平方和最小的起點，插值皮色與骨權重，僅對接合帶平滑。輸出前逐邊驗證反向配對。適用沿 +X、角度零在 +Y、前後肢各一對的河谷模板。其他科別需依體態重設開口位置、骨架標誌及觸地資料。
 test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點（五位小數），由一條小腿沿實際邊遍歷，檢查四條小腿的高權重點是否在同一連通分量。未檢查眼、爪、足墊等獨立構件整體水密性。檢查範例沿用 0.1.30 指令。另以 URL=http://localhost:4173 SWIM=1 SAMPLE=1 OUT=/tmp/wet node tools/limbs.mjs 檢查灣鱷水中姿態。
+
+## 0.1.37 · 頭骨定位與魚類材質
+- tools/koi.py 和 tools/salmon_skin.py 共用沿身長的鰓蓋弧線。改輪廓須同步檢查 UV 軸向、鰓蓋後緣與眼睛位置。魚類近／中景採幾何起伏、法線、色彩及粗糙度，鮭科嘴角位於臉部貼圖內。遠景移除側唇細管，保留前端上下唇與顎骨。
+- 每個 GLB 的 skin 需有唯一 head，src/portrait.ts 以公尺為單位指定綁定姿勢頭部焦點，套用逆綁定矩陣、頭骨節點世界矩陣。新增家族須核對原點、軸向、尺寸和視角。npm test 逐級讀回 POSITION、JOINTS_0、WEIGHTS_0 確認焦點在頭部權重 ≥ 0.75 的頂點包圍盒內。現有匯出使用 8 位關節索引及 32 位浮點權重。
+- npm run build 後指向候選靜態站。FACE=1 URL=http://127.0.0.1:3000 OUT=/tmp/faces node tools/roster.mjs 走八景園觸控與方向切換。先建立 OUT 目錄。FACE=1 URL=http://127.0.0.1:3000 OUT=/tmp/swim node tools/swim.mjs 檢查三種魚游動與取食。省略 FACE 可重用全身流程。

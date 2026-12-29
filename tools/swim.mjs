@@ -36,14 +36,17 @@ try {
         frames.push(structuredClone(w));
       tick(w);
     }
-    const samples = await p.evaluate(async (frames) => {
+    const input = { frames, face: process.env.FACE === "1" };
+    const samples = await p.evaluate(async ({ frames, face }) => {
       const v = lab.v;
       Object.assign(lab.world(), frames[0]);
       v.reset();
-      v.focus(1);
+      v.focus(1, 0, face);
       v.cam.alpha = -Math.PI / 2;
-      v.cam.radius = 1.15;
-      v.cam.beta = 1.15;
+      if (!face) {
+        v.cam.radius = 1.15;
+        v.cam.beta = 1.15;
+      }
       const draw = (rate) => {
         v.engine.beginFrame();
         v.draw(rate, 0);
@@ -112,7 +115,7 @@ try {
           throw Error("render changed state");
       }
       return photos;
-    }, frames);
+    }, input);
     const travel = (key, part) =>
       Math.max(
         ...part.map(
