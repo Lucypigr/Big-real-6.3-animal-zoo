@@ -398,3 +398,9 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 - 遊戲先讀 src/foxes.json v1 的穩定名稱和資產鍵，再由 src/foxes.ts 連接照護、植被、福利、妊娠、育成、體長和口鼻定位。每隻的狀態、基因、家譜、視角與導航沿用既有模組。個別物種的毛相與形態參數見 tools/fox/profiles.json。新增同類先核對 3.65 m 製作座標、嘴端與眼瞼。調整售價和移速不需要重烘 GLB。
 - tools/fox.mjs 核對 CC0 骨架與五段動畫，tools/vulpes.py 在休息姿勢按肢段截面構形，體素重建後依距離減面，重建蒙皮和附著點。加入虹膜、鼻翼、眼周、唇線、耳殼和沿表面生長的護毛。近中景使用 1024×512 及 256×128 PBR，遠景用頂點色。每兩格取樣，共 25 個姿勢構成動作窗。低伏與咬合合成進食及飲水。步行由實際位移驅動，另保留小跑窗，並未加入獨立衝刺玩法。
 - python3 tools/factory.py --family fox 只批次製作異動個體，通過共用 lint 與 test/vulpes.py 才提升到 public。python3 test/factory.py 檢查單種耳形與共用輸入失效。npm run build 可直接使用上一次通過的檔案。啟動 dist 於 3000 埠，FOX=1 node tools/herd.mjs 驗證兩種近景與狀態取樣，node tools/fox-park.mjs 走建造、營運、配對、重載、母幼同框。
+
+## 0.1.117 · 製作與執行端共用登錄
+- src/fauna.ts 將九組形態母版映射到物種、模型鍵、移動域、骨數與動畫順序。動物及存檔仍用原物種名稱，檔名保留近景原名和 -mid、-far。此處的九組包含共用骨鏈，骨數有七個級別。依實際關節名稱和父子關係分組，共九種組合，其中 20 骨魚有三種變體。異齒龍採 sail 母版，由 river 腳本製作。照護、成長、碰撞與姿勢演算仍在遊戲模組，沒有將 Blender、原始動作或離線材質資料包進前端。
+- python3 tools/factory.py --plan 在建立快取計畫前交由 tools/contract.mjs 雙向比較，拒絕漏登、重複、錯掛和物種對調。tools/lint.mjs 由遊戲登錄列舉三階模型，保留蒙皮、形態、三階一致性及各族專屬條件。報表現在按遊戲選單排序，逐檔與先前清單比對完全相同，本次保留原報表順序。
+- src/view.ts 載入時驗證動作順序再交付 RigPool，錯誤資產會釋放並顯示可用精度。URL=http://127.0.0.1:3000 WRONG_CLIP=1 node tools/stream.mjs 只在測試瀏覽器更換中景檔的動作名，不改 public。省略 WRONG_CLIP 則為既有 404 測試。
+- 生產端依家族調用專用腳本，遊戲端獨立 npm run build。新增不同解剖仍須適配專用動作、接觸和行為。註冊通過只證明資料一致，逐種審查見 QUALITY_GAPS。

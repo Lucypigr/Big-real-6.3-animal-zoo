@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -16,9 +17,20 @@ try {
     const file = r.url().split("/").at(-1);
     if (file.endsWith(".glb")) requests.push(file);
   });
-  await page.route("**/river-mid.glb", (r) =>
-    r.fulfill({ status: 404, body: "Missing" }),
-  );
+  if (process.env.WRONG_CLIP === "1") {
+    // Keep geometry and joint weights intact so the file still imports.
+    const body = fs.readFileSync("public/river-mid.glb");
+    const offset = body.indexOf('"SpineAction"');
+    assert.ok(offset >= 20 && offset < 20 + body.readUInt32LE(12));
+    body.write('"OtherAction"', offset);
+    await page.route("**/river-mid.glb", (r) =>
+      r.fulfill({ contentType: "model/gltf-binary", body }),
+    );
+  } else {
+    await page.route("**/river-mid.glb", (r) =>
+      r.fulfill({ status: 404, body: "Missing" }),
+    );
+  }
   page.setDefaultTimeout(90000);
   await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length >= 4);

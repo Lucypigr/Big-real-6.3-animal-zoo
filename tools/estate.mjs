@@ -98,7 +98,26 @@ for (const mixed of [false, true]) {
 // today's delivery timing would erase the historical play state.
 const legacy = JSON.parse(fs.readFileSync("src/estate.json", "utf8"));
 assert.equal(legacy.length, 2);
-for (const world of legacy) {
+const historic = JSON.parse(
+  fs.readFileSync("test/fixtures/estate-f4eeffe.json", "utf8"),
+);
+const earlierReport = JSON.parse(
+  fs.readFileSync("docs/estate-0165.json", "utf8"),
+);
+assert.equal(historic.length, 2);
+for (const [i, world] of historic.entries()) {
+  const { tick, cash, views, decks } = earlierReport[i].snapshot;
+  assert.deepEqual(
+    [
+      world.time,
+      world.cash,
+      world.views,
+      world.land.filter((c) => c.type === "觀景臺").map((c) => c.sightings),
+    ],
+    [tick, cash, views, decks],
+  );
+}
+for (const world of [...legacy, ...historic]) {
   const migrated = decode(JSON.stringify({ world, date: "2026-12-29" })).world;
   assert.equal(migrated.time, world.time);
   assert.equal(migrated.cash, world.cash);
@@ -108,13 +127,13 @@ for (const world of legacy) {
     migrated,
   );
 }
-// Generated using the unmodified parent commit, before the upkeep refactor.
+// 0adafff includes guest visits, full-stay observation and construction reactions.
 assert.deepEqual(
-  JSON.parse(fs.readFileSync("test/fixtures/estate-f4eeffe.json", "utf8")),
+  JSON.parse(fs.readFileSync("test/fixtures/estate-0adafff.json", "utf8")),
   parks,
 );
 assert.deepEqual(
-  JSON.parse(fs.readFileSync("docs/estate-0165.json", "utf8")),
+  JSON.parse(fs.readFileSync("docs/estate-01116.json", "utf8")),
   report,
 );
 
@@ -122,6 +141,9 @@ assert.deepEqual(
 if (process.argv.includes("--write")) {
   const dir = fs.mkdtempSync("/tmp/estate-");
   fs.writeFileSync(dir + "/estate.json", JSON.stringify(parks) + "\n");
-  fs.writeFileSync(dir + "/report.json", JSON.stringify(report, null, 2) + "\n");
+  fs.writeFileSync(
+    dir + "/report.json",
+    JSON.stringify(report, null, 2) + "\n",
+  );
   console.log(dir);
 }

@@ -2,10 +2,6 @@ import data from "./equids.json" with { type: "json" };
 const models = data.species;
 export type Equid = keyof typeof models;
 export const equids = Object.keys(models) as Equid[];
-const assets = new Set(equids.map((name) => models[name].asset));
-export function isEquidAsset(key: string) {
-  return assets.has(key);
-}
 export function isEquid(name: unknown): name is Equid {
   return typeof name === "string" && Object.hasOwn(models, name);
 }

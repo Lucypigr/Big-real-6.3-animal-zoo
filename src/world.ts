@@ -1,7 +1,7 @@
-import { vulpines, isFox } from "./foxes.ts";
-import { isPermian, reconstructions } from "./permian.ts";
-import { isPercid, percidModels } from "./school.ts";
-import { isEquid, equidModels, pasture } from "./equids.ts";
+import { isFox } from "./foxes.ts";
+import { isPermian } from "./permian.ts";
+import { isPercid } from "./school.ts";
+import { isEquid, pasture } from "./equids.ts";
 import { rainCost, rainTick, seekCover } from "./rain.ts";
 import {
   startVisit,
@@ -76,40 +76,8 @@ export const serviceRules = {
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 import salmonids from "./salmonids.json" with { type: "json" };
-import raptors from "./raptors.json" with { type: "json" };
-export const catalog = {
-  ...raptors,
-  ...salmonids,
-  ...percidModels,
-  錦鯉: {
-    asset: "koi",
-    stride: 0.69,
-    cost: 180,
-    domain: "水生",
-    length: 0.79,
-    speed: 0.235,
-  },
-  ...vulpines,
-  ...equidModels,
-  ...reconstructions,
-  異齒龍: {
-    asset: "sail",
-    stride: 0.58,
-    cost: 760,
-    domain: "陸地",
-    length: 4,
-    speed: 0.37,
-  },
-  灣鱷: {
-    asset: "river",
-    stride: 0.5,
-    cost: 500,
-    domain: "兩棲",
-    length: 4,
-    speed: 0.28,
-  },
-};
-export type Species = keyof typeof catalog;
+import { catalog, type Species } from "./fauna.ts";
+export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {

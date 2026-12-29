@@ -1,0 +1,107 @@
+import { vulpines } from "./foxes.ts";
+import { reconstructions } from "./permian.ts";
+import { percidModels } from "./school.ts";
+import { equidModels } from "./equids.ts";
+import salmonids from "./salmonids.json" with { type: "json" };
+import raptors from "./raptors.json" with { type: "json" };
+const singletons = {
+  錦鯉: {
+    asset: "koi",
+    stride: 0.69,
+    cost: 180,
+    domain: "水生",
+    length: 0.79,
+    speed: 0.235,
+  },
+  異齒龍: {
+    asset: "sail",
+    stride: 0.58,
+    cost: 760,
+    domain: "陸地",
+    length: 4,
+    speed: 0.37,
+  },
+  灣鱷: {
+    asset: "river",
+    stride: 0.5,
+    cost: 500,
+    domain: "兩棲",
+    length: 4,
+    speed: 0.28,
+  },
+};
+
+// The order also determines the order of the adoption menu in existing parks.
+const masters = {
+  aviary: [raptors, "飛行", 55, "Avian"],
+  school: [salmonids, "水生", 20, "SwimmerAction"],
+  percid: [percidModels, "水生", 27, "SwimmerAction"],
+  koi: [{ 錦鯉: singletons.錦鯉 }, "水生", 20, "SwimmerAction"],
+  fox: [vulpines, "陸地", 53, "Brush"],
+  equid: [equidModels, "陸地", 56, "Steppe"],
+  permian: [reconstructions, "陸地", 19, "SpineAction"],
+  sail: [{ 異齒龍: singletons.異齒龍 }, "陸地", 18, "SpineAction"],
+  river: [{ 灣鱷: singletons.灣鱷 }, "兩棲", 18, "SpineAction"],
+} as const;
+type Family = keyof typeof masters;
+type Stock = (typeof masters)[Family][0];
+type Combined<T> = (T extends unknown ? (v: T) => void : never) extends (
+  v: infer I,
+) => void
+  ? I
+  : never;
+export const catalog = Object.create(null) as Combined<Stock>;
+export type Species = keyof typeof catalog;
+export const rigContracts = new Map<
+  string,
+  {
+    species: Species;
+    family: Family;
+    domain: string;
+    bones: number;
+    clips: string[];
+  }
+>();
+for (const family of Object.keys(masters) as Family[]) {
+  const [members, domain, bones, clip] = masters[family];
+  for (const [name, model] of Object.entries(members)) {
+    const { asset } = model;
+    if (
+      Object.hasOwn(catalog, name) ||
+      rigContracts.has(asset) ||
+      !/^[a-z][a-z0-9-]*$/.test(asset) ||
+      /-(mid|far)$/.test(asset) ||
+      model.domain !== domain
+    )
+      throw Error("物種或資產登錄衝突 " + name + " " + asset);
+    Object.assign(catalog, { [name]: model });
+    rigContracts.set(asset, {
+      species: name as Species,
+      family,
+      domain,
+      bones,
+      clips: family === "aviary" ? [clip, asset] : [clip],
+    });
+  }
+}
+export function rigContract(file: string) {
+  const key = file.replace(/-(mid|far)$/, "");
+  const contract = rigContracts.get(key);
+  if (!contract) throw Error("未登錄的動物模型 " + file);
+  return contract;
+}
+export function verifyClips(file: string, names: string[]) {
+  const expected = rigContract(file).clips;
+  if (
+    names.length !== expected.length ||
+    expected.some((name, i) => names[i] !== name)
+  )
+    throw Error(
+      "動作映射錯誤 " +
+        file +
+        " " +
+        names.join(",") +
+        " / " +
+        expected.join(","),
+    );
+}

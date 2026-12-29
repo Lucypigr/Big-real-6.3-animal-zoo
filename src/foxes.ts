@@ -12,9 +12,6 @@ export const vulpines = den((n) => ({ ...stock[n], domain: "陸地" as const }))
 export function foxSize(n: unknown) {
   return isFox(n) ? stock[n].length / 3.65 : 1;
 }
-export function foxAsset(k: string) {
-  return foxes.find((n) => stock[n].asset === k);
-}
 type Adaptation = {
   care: [string, string];
   grass: number[];

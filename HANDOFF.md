@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.116
+# Goal 1 · 霧溪谷 0.1.117
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -426,3 +426,9 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 本批兩種狐狸、雙區繁育、補給門及育幼。入口見 README。9 組形態母版已有可玩代表，6 組多物種，詳見 docs/FACTORY.md。22 種候選，正式 0。保留 GDD、舊 ID、存檔及既有產物。
 - Node 24.22.3，npm test 233 + 19 全過，失敗及跳過皆 0，npm run lint:assets 和 npm run build 通過。dist/era.js SHA256 7c644d6064205d2c5864d7f5b9f29b5960f6c4f3cbf1c955dafc68f536697853。python3 tools/factory.py --family fox、python3 test/factory.py、python3 tools/factory.py --plan 最後 0/22 待建。FOX=1 node tools/herd.mjs 及 node tools/fox-park.mjs 的本機實景及限制見 QUALITY。未發布，無新版 ZIP。
 - 下一步集中檢查跨家族製作及執行端契約，讓已接通的母版持續支援更多物種。幼狐近景、變向、口鼻接觸、換毛和真機仍待驗。未進入 Goal 2。
+
+## 2026-12-29 · 0.1.117 · Goal 1 量產與可玩園區交接
+- 以 0adafffd9695e3afaa5333b13d5e2eb99acf0a32 為本版基準。3f28600 之後四批新增 12 種，8ab8a8f 三種斑馬、96ab3b7 三種鱸魚、c0ea169 四種二疊紀合弓類、0adafff 兩種狐狸。5825689 修正不同水岸。現有 22 種可玩候選，正式驗收 0。九組母版中的馬科、鮭形、猛禽、雙背鰭、具頸椎合弓類及狐屬已有多物種。26 組是路線圖，最終約 120 種目標保留。
+- 本版共用登錄見 src/fauna.ts、tools/contract.mjs、tools/lint.mjs、src/view.ts。單獨 npm ci、npm run build 可建置遊戲，無須執行 Blender。製作端、資產來源與家族限制見 docs/FACTORY.md 及 ASSET_CREDITS.md。開發需保留 catalog 中文鍵、既有模型鍵和選單順序。
+- [測試包](docs/field-0.1.117.zip) 由 python3 tools/package.py --preview 產出，82 檔逐項核對，ZIP SHA256 833fc348b75933e7c9d3a330a98352330e5aa708a6532ab8d25e35288d17f7ea，dist/era.js SHA256 3e3b469272718c118a39a037af07c89303b72998bb9c1bf74aa93404f0757622。未部署，未變更 main。沒有 GitHub Actions 工作流程。
+- [實景](docs/representatives-01117.jpg)與[八區經營](docs/estate-01117.jpg)入口見 README，驗收命令、歷史快照差異、254 項回歸、長測與軟體基準見 QUALITY.md 末段。已完成本階段工程交接，未啟動 Goal 2。下一階段沿用本分支成果，保留個別美術驗收、手機實機與完整企劃功能缺口。先依 docs/QUALITY_GAPS.md 補接觸、生命階段與動態細節，同步擴展未覆蓋的解剖及經營系統。未證明 iPhone 流暢或達到正式發布條件。

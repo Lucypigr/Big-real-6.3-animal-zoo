@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as folder:
     shutil.copytree(root/'tools',project/'tools')
     for file in ['src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
+    for file in ['fauna','equids','foxes','permian','school']:
+        shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
     total=len(json.loads((project/"docs/build-inputs.json").read_text()))

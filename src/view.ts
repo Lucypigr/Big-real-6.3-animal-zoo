@@ -1,4 +1,5 @@
-import { foxAsset, foxSize, isFox, burrows } from "./foxes.ts";
+import { rigContract, verifyClips } from "./fauna.ts";
+import { foxSize, isFox, burrows } from "./foxes.ts";
 import {
   synapsid,
   isPermian,
@@ -6,7 +7,7 @@ import {
   fossilSize,
   herbivore,
 } from "./permian.ts";
-import { isEquid, isEquidAsset } from "./equids.ts";
+import { isEquid } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
 import { alertable, disturbance } from "./journal.ts";
@@ -1389,6 +1390,10 @@ export async function view(
     try {
       if (!rig.animationGroups[0] || !rig.skeletons.length)
         throw Error("動物骨架載入失敗 " + file);
+      verifyClips(
+        file,
+        rig.animationGroups.map((g) => g.name),
+      );
       lightRig(rig.materials);
       return rig;
     } catch (e) {
@@ -1416,15 +1421,12 @@ export async function view(
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
-    const horse = isEquidAsset(asset),
-      fox = foxAsset(asset);
+    const binding = asset ? rigContract(asset) : undefined;
+    const horse = binding?.family === "equid",
+      fox = isFox(binding?.species) ? binding.species : undefined;
     const animal = !!asset;
-    const bird = Object.values(catalog).some(
-      (c) => c.asset === asset && c.domain === "飛行",
-    );
-    const swimmer = Object.values(catalog).some(
-      (c) => c.asset === asset && c.domain === "水生",
-    );
+    const bird = binding?.domain === "飛行",
+      swimmer = binding?.domain === "水生";
     const root = new TransformNode("actor", scene);
     const instance = animal
       ? libraries.get(asset + lod)!.instantiateModelsToScene()

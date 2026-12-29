@@ -381,6 +381,10 @@ test("量產骨架實載三階 LOD，警戒關節有動作、暫停重新取樣�
           scene,
           { pluginExtension: ".glb" },
         );
+        verifyClips(
+          key,
+          asset.animationGroups.map((g) => g.name),
+        );
         const inst = asset.instantiateModelsToScene(),
           rig = inst.skeletons[0];
         const groups = inst.animationGroups;
@@ -685,5 +689,33 @@ test("馬科與魚類匯入時拒收中性區消失或只剩中性區的遠距�
       }
       assert.throws(() => checkSkin(bytes, g, file), /neutral or coat/);
     }
+  }
+});
+
+import { rigContracts, verifyClips, rigContract } from "../src/fauna.ts";
+import { checkPlan } from "../tools/contract.mjs";
+test("跨家族製作表拒收重複、漏登、錯掛及交換物種鍵", () => {
+  const rows = [...rigContracts].map(([asset, m]) => [
+    m.species,
+    asset,
+    m.family === "sail" ? "river" : m.family,
+  ]);
+  checkPlan(rows);
+  assert.throws(() => checkPlan(rows.slice(1)), /缺少製作項目/);
+  assert.throws(() => checkPlan([...rows, rows[0]]), /重複/);
+  assert.throws(() => checkPlan([["赤狐", "red-fox", "equid"]]), /製作家族/);
+  assert.throws(() => checkPlan([["北極狐", "red-fox", "fox"]]), /物種鍵/);
+});
+test("三階精度拒絕同骨數的錯誤動畫、鳥類動作順序錯誤及未登錄鍵", () => {
+  for (const suffix of ["", "-mid", "-far"]) {
+    assert.throws(
+      () => verifyClips("kite" + suffix, ["Avian", "haast"]),
+      /動作映射/,
+    );
+    assert.throws(
+      () => verifyClips("sea-eagle" + suffix, ["sea-eagle", "Avian"]),
+      /動作映射/,
+    );
+    assert.throws(() => rigContract("absent" + suffix), /未登錄/);
   }
 });

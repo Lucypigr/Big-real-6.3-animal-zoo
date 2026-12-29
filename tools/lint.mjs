@@ -1,17 +1,9 @@
+import { rigContract, rigContracts, verifyClips } from "../src/fauna.ts";
 import { checkSkin } from "./skin-check.mjs";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-const permian = Object.values(
-  JSON.parse(fs.readFileSync("src/permian.json", "utf8")).species,
-).map((p) => p.asset);
-const foxes = Object.values(
-  JSON.parse(fs.readFileSync("src/foxes.json", "utf8")).species,
-).map((x) => x.asset);
-const herd = Object.values(
-  JSON.parse(fs.readFileSync("src/equids.json", "utf8")).species,
-).map((e) => e.asset);
 const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
 const shapes = JSON.parse(fs.readFileSync("tools/percids.json", "utf8"));
 const percids = Object.values(
@@ -22,11 +14,11 @@ const birds = Object.values(
   JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
 );
 function inspect(file, dir) {
-  const bird = birds.find(
-    (e) => file.replace(/(-far|-mid)?\.glb$/, "") === e.asset,
-  );
-  const p = extra.find((e) => file.split(/[.-]/)[0] === e.asset);
-
+  const key = file.replace(/\.glb$/, "");
+  const contract = rigContract(key);
+  const asset = key.replace(/-(mid|far)$/, "");
+  const bird = birds.find((e) => e.asset === asset);
+  const p = extra.find((e) => e.asset === asset);
   const raw = fs.readFileSync(dir + "/" + file);
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
@@ -40,27 +32,12 @@ function inspect(file, dir) {
   );
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
-  const fossil = permian.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
-  if (fossil) assert.ok(bones.includes("cervical"));
-  const fox = foxes.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
-  const horse = herd.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
-  const fish = !!p || file.startsWith("koi");
-  assert.equal(
-    bones.length,
-    fox
-      ? 53
-      : fossil
-        ? 19
-        : horse
-          ? 56
-          : bird
-            ? 55
-            : p?.split
-              ? 27
-              : fish
-                ? 20
-                : 18,
-  );
+  verifyClips(key, clips);
+  if (contract.family === "permian") assert.ok(bones.includes("cervical"));
+  const fox = contract.family === "fox",
+    horse = contract.family === "equid",
+    fish = contract.domain === "水生";
+  assert.equal(bones.length, contract.bones);
   if (horse || fox) {
     for (const joint of [
       "tail_4",
@@ -225,16 +202,7 @@ export function inspectBatch(dir) {
       return null;
     }
   }
-  for (const name of [
-    "river",
-    "sail",
-    ...permian,
-    ...herd,
-    ...foxes,
-    "koi",
-    ...extra.map((e) => e.asset),
-    ...birds.map((e) => e.asset),
-  ]) {
+  for (const name of rigContracts.keys()) {
     const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
       (file) => collect(file, () => inspect(file, dir)),
     );

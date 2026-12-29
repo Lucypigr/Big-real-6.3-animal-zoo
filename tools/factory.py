@@ -150,10 +150,13 @@ def build():
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
     parser.add_argument("--family",choices=["fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
+    roster=list(entries())
+    subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
+        input=json.dumps([[name,key,family] for name,key,family,_ in roster]))
     inputs=plan()
     last=json.loads(cache.read_text()) if cache.exists() else {}
     pending=[]
-    for name,key,family,p in entries():
+    for name,key,family,p in roster:
         record=last.get(key,{})
         files=[output(key,lod) for lod in lods]
         valid=record.get("source")==inputs[key] and all(
