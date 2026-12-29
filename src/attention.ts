@@ -69,6 +69,37 @@ export function notice(
   };
 }
 
+// Base the exchange on the saved encounter clock, not on the frame at
+// which a mesh loaded. A joining animal on patrol answers the social one.
+// For two social animals the IDs break ties consistently in both views.
+export function peerGaze(a: Animal, peer: Animal, delta: number, age: number) {
+  const domain = catalog[a.species].domain;
+  const bird = domain === "飛行",
+    fish = domain === "水生";
+  const first = a.action === peer.action ? a.id < peer.id : a.action === "社交";
+  const time = age - (first ? 0 : fish ? 1.5 : 2.5);
+  const settled = bird && !a.t && !a.path.length;
+  const cap = settled
+    ? 1.06
+    : bird
+      ? 0.36
+      : fish
+        ? 0.15
+        : a.species === "普氏野馬"
+          ? 0.58
+          : 0.41;
+  const rise = settled ? 0.21 : fish ? 0.054 : bird ? 0.083 : 0.132;
+  const visible = ease((Math.PI - Math.abs(delta)) / (settled ? 0.56 : 0.94));
+  const weight = ease(time / (fish ? 3 : 4.5)) * visible;
+  // Look up once, then relax into a quieter sustained gaze.
+  const lift = 1 - ease((time - 5) / 5);
+  const settle = 0.7 + 0.3 * lift;
+  return {
+    turn: weight * settle * Math.max(-cap, Math.min(cap, delta)),
+    pitch: weight * rise * (0.24 + 0.76 * lift),
+  };
+}
+
 // Perched raptors can look sideways without pivoting their talons.
 // The adult initiates the dip and the fledgling looks up a little later.
 export function familyGaze(

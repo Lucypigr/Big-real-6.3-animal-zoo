@@ -42,7 +42,7 @@ export function partner(a: Animal, animals: Animal[]) {
 
 // Bound each animal independently rather than enclosing the empty space
 // between the two in a large sphere. Reserve margins for the phone controls.
-export function pairCamera(species: Species) {
+export function pairCamera(species: Species, perched = false) {
   const fish = catalog[species].domain === "水生";
   let initial = true,
     lastAspect = 0,
@@ -54,6 +54,7 @@ export function pairCamera(species: Species) {
     q: Vector3,
     aspect: number,
     extra: Vector3[] = [],
+    greetingYaw?: number,
   ) => {
     const bodies = [p, q, ...extra];
     const midpoint = p.add(q);
@@ -83,6 +84,18 @@ export function pairCamera(species: Species) {
         Math.atan2(right.z - left.z, right.x - left.x) -
         (aspect > 1 ? Math.PI / 2 : 0);
       if (initial) cam.beta = fish ? 0.39 : 0.6;
+      // On the first landscape view of a perched greeting choose the
+      // broadside that shows the focal bird's face, not the back of its head.
+      if (
+        initial &&
+        perched &&
+        aspect > 1 &&
+        greetingYaw !== undefined &&
+        catalog[species].domain === "飛行"
+      ) {
+        if (Math.cos(cam.alpha + greetingYaw) > 0) cam.alpha += Math.PI;
+        cam.beta = 1.12;
+      }
       cam.target.copyFrom(midpoint);
     }
     // Keep breathing and small ripples inside the shot; larger movements

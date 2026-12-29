@@ -260,3 +260,7 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - 馬科共用 crest 頸線與 mane 毛束高度，分離底層鬃脊和護毛。src/allometry.ts 依匯出倍率 0.9 縮短馬駒鬃毛，避開耳根與吻端。每個 LOD 都要檢查峰值和成年還原。
 - 猛禽沿用 Vane 圖集，覆羽用物種的 fringe、相位和羽軸距離分配羽緣色。收翼遮住最末排，外露的次末排也需保留漸層。GLB 的 V 方向與 Blender 相反。右半張靠近 V=0 的羽端支援幼羽斑紋，UV (0.006,0.988) 用於眼、喙、趾等中性色，遺傳與育成皆不得覆蓋。三階皆保留 UV，即使遠距不載入圖片。tools/skin-check.mjs 在批次晉升前檢查 UV，test/skin.mjs 另外實載九份猛禽 GLB 驗證換色。
 - MANTLE_REPORT=/tmp/mantle.json python3 tools/factory.py 依相依關係增量重建。以 3000 供應 dist 並 export URL=http://127.0.0.1:3000。WING_PAIR=1 OUT=/tmp/wing node tools/portraits.mjs 核對收翼及滑翔。ONLY=takhi,kite,sea-eagle,haast OUT=/tmp/age node tools/growth.mjs 核對三齡與三級模型，近景取景依物種長度和年齡調整。
+
+### 0.1.88 同伴回望
+- 依 src/encounters.ts 的接觸雙方和 since 計時。src/attention.ts 的 peerGaze 依移動域與停棲狀態分配角度。新資產需有 head，猛禽的 spine_3 與 head 分攤轉動，沿用親子專屬回望。骨架軸向須在正面、側面、背向分別實看。
+- 以 3000 供應 dist，OUT=/tmp/greetings ONLY=kite,koi,takhi,sail node tools/greetings.mjs。測試以 demo + tick 找出一段至少 1.2 秒的互動，回放五個模擬時點。預設異齒龍在前 5000 tick 僅找到至多十 tick 的接觸，取樣另用 seed 4。每隻主角從清單檢查近景後進雙隻同框。雙隻時記錄自動景別，遠距不可當作近景。工具僅用於畫面檢查，未修改遊戲種子。

@@ -13,6 +13,7 @@ import {
   notice,
   followGaze,
   familyGaze,
+  peerGaze,
 } from "./attention.ts";
 import { peckRig, stance, sipRig, shoreStance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
@@ -1485,7 +1486,12 @@ export async function view(
       )
         ? peer
         : 0;
-    framePair = subject && companion ? pairCamera(subject.species) : undefined;
+    const greeting =
+      subject?.contact?.peer === companion &&
+      !subject.path.length &&
+      !world().animals.find((a) => a.id === companion)?.path.length;
+    framePair =
+      subject && companion ? pairCamera(subject.species, greeting) : undefined;
     cache?.invalidate();
     follow = id;
     for (const timber of ["795238", "554538"])
@@ -2049,11 +2055,10 @@ export async function view(
               glance = carePitch = 0;
             }
             pitch += carePitch;
-          } else
-            pitch +=
-              attention *
-              (aquatic ? 0.06 : 0.135) *
-              (0.7 + 0.3 * Math.sin(age * 0.42 + a.id));
+          } else {
+            greeting = peerGaze(a, peer, delta, age);
+            glance = 0;
+          }
         }
         if (rest && !aquatic)
           pitch +=
@@ -2173,7 +2178,7 @@ export async function view(
             (!a.contact &&
               (a.action === "巡遊" ||
                 a.action === "適應" ||
-                (bird && a.action === "社交"))),
+                a.action === "社交")),
         );
         if (look && !bird) {
           pitch += look.pitch;
@@ -2665,6 +2670,7 @@ export async function view(
           second.root.position,
           engine!.getAspectRatio(cam),
           extra,
+          first.root.rotation.y,
         );
       else if (!absent.size) focus(first ? follow : 0);
     }

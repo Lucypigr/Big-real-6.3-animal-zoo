@@ -873,7 +873,7 @@ for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
 }
 
 import { growth, nursery } from "../src/growth.ts";
-import { catalog } from "../src/world.ts";
+import { catalog, type Species } from "../src/world.ts";
 test("舊檔仍是成體，拒絕異常的育成起點", () => {
   const w = demo();
   const read = () =>
@@ -3953,7 +3953,7 @@ test("針葉樹兩階分枝中心接樹幹，遠景保留枝梢與折面輪廓",
 });
 
 import { familyEvent, recentFamily, waitForFamily } from "../src/family.ts";
-import { familyGaze } from "../src/attention.ts";
+import { familyGaze, peerGaze } from "../src/attention.ts";
 
 function eagleFamily() {
   const w = demo("白腹海鵰");
@@ -4315,4 +4315,68 @@ test("吻端高於水面或岸緣不足時無水波，暫停定格並隨體型�
   assert.ok(wave.diameter > contactPulse(-0.01, 1, 0.5, 0.25)!.diameter);
   assert.ok(contactPulse(-0.01, 0.1, 0.5, 0.5)!.diameter < 0.2);
   assert.ok(wave.opacity > contactPulse(0.015, 1, 0.5, 0.5)!.opacity);
+});
+
+test("十物種同伴先後回望，社交優先，背後不反折，交換陣列順序不換角色", () => {
+  for (const species of Object.keys(catalog) as Species[]) {
+    const [a, b] = demo(species).animals;
+    a.action = b.action = "社交";
+    const early = peerGaze(a, b, 1, 1);
+    assert.ok(early.pitch > 0 && early.turn > 0);
+    assert.equal(peerGaze(b, a, -1, 1).pitch, 0);
+    const reply = peerGaze(b, a, -1, 7);
+    assert.ok(reply.turn < 0 && reply.pitch > 0);
+    assert.ok(reply.pitch > peerGaze(b, a, -1, 15).pitch);
+    for (const side of [-1, 1]) {
+      const rear = peerGaze(a, b, side * Math.PI, 7);
+      assert.equal(Math.abs(rear.turn) + rear.pitch, 0);
+    }
+    a.action = "巡遊";
+    assert.equal(peerGaze(a, b, 1, 1).turn, 0);
+    assert.deepEqual(peerGaze(b, a, 1, 1), early);
+  }
+});
+test("停棲猛禽轉頸幅度大於移動時，魚類活動限幅，離開同伴平滑回正", () => {
+  const [a, b] = demo("黑鳶").animals;
+  a.action = b.action = "社交";
+  const perched = peerGaze(a, b, 1.6, 5);
+  a.path = [b.p];
+  const moving = peerGaze(a, b, 1.6, 5);
+  assert.ok(
+    perched.turn > 0.9 && moving.turn <= 0.36 && moving.pitch < perched.pitch,
+  );
+  const [c, d] = demo("錦鯉").animals;
+  c.action = d.action = "社交";
+  const fish = peerGaze(c, d, 1.6, 5);
+  assert.ok(fish.turn <= 0.15 && fish.pitch <= 0.054);
+  const gaze = followGaze();
+  gaze(5, perched, true);
+  const releasing = gaze(6, undefined, true)!;
+  assert.ok(releasing.turn > 0 && releasing.turn < perched.turn);
+  assert.equal(gaze(7, undefined, false), undefined);
+});
+
+test("停棲回望從可見臉部的一側進入，轉動後不搶鏡頭，移動中保留原構圖", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const cam = new ArcRotateCamera("同伴", 1, 1, 8, Vector3.Zero(), scene);
+    const p = Vector3.Zero(),
+      q = new Vector3(0, 0, 3);
+    for (const yaw of [0, Math.PI]) {
+      const fit = pairCamera("黑鳶", true);
+      fit(cam, p, q, 2, [], yaw);
+      assert.ok(Math.cos(cam.alpha + yaw) < -0.99 && cam.beta > 1);
+      cam.alpha = 0.26;
+      cam.beta = 0.83;
+      fit(cam, p, q, 2, [], yaw);
+      assert.equal(cam.alpha, 0.26);
+      assert.equal(cam.beta, 0.83);
+    }
+    pairCamera("黑鳶")(cam, p, q, 2, [], 0);
+    assert.equal(cam.beta, 0.6);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
 });
