@@ -1,18 +1,20 @@
+import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
 import { flightFrame, flightProgress, held, pace } from "./flight.ts";
 import { pairCamera } from "./observe.ts";
-import { visibility } from "./visibility.ts";
+import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
-import { banks, shoreline, terrace } from "./bank.ts";
+import { banks, inlet } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { angleDelta, steering, ease, waterDepth } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { bitePose, aimHead } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
-import { gravel } from "./pond.ts";
+import { marsh } from "./marsh.ts";
+import { gravel, wind } from "./pond.ts";
 import { level, type Level } from "./detail.ts";
 import { finishes } from "./finishes.ts";
 import { visitors } from "./visitor.ts";
@@ -21,6 +23,7 @@ import { valley } from "./valley.ts";
 import { staticScenery, softwareWebGL } from "./scenery.ts";
 import {
   VertexData,
+  FresnelParameters,
   DynamicTexture,
   Engine,
   WebGPUEngine,
@@ -149,7 +152,18 @@ export async function view(
   turf.diffuseTexture.wrapU = 1;
   const water = mat("276c68");
   water.specularColor = new C(0.82, 0.94, 0.95);
-  water.specularPower = 78;
+  water.specularPower = 115;
+  const normalMap = wind(scene);
+  water.bumpTexture = normalMap;
+  water.emissiveFresnelParameters = new FresnelParameters({
+    leftColor: new C(0.26, 0.36, 0.38),
+    rightColor: new C(0.009, 0.026, 0.028),
+    power: 2.4,
+  });
+  const reeds = mat("fffef8");
+  reeds.twoSidedLighting = true;
+  reeds.backFaceCulling = false;
+  reeds.specularColor = C.Black();
   water.alpha = 0.65;
   water.backFaceCulling = false;
   const bed = mat("507c79");
@@ -164,7 +178,7 @@ export async function view(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
-  const waterMargins = new Map<number, ReturnType<typeof shoreline>>();
+  const waterMargins = new Map<number, ReturnType<typeof inlet>>();
   const portions = new Map<number, ReturnType<typeof provisions>>();
   const rationMaterial = mat("fffcf8");
   rationMaterial.backFaceCulling = false;
@@ -434,6 +448,7 @@ export async function view(
     grass.isPickable = false;
   }
   const details = new TransformNode("buildings", scene);
+  let cutReeds: ReturnType<typeof blocks> | undefined;
   const cull = visibility(scene, cam);
   const position = (p: number) => at(p, world().land[p].h * step);
   const facilities = new Map<number, Mesh[]>();
@@ -448,7 +463,9 @@ export async function view(
     for (const child of details.getChildren()) child.dispose();
 
     portions.clear();
+    cutReeds = undefined;
     waterMargins.clear();
+    const shapeCoast = coast(world().land);
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
@@ -475,8 +492,7 @@ export async function view(
         w: number,
       ) => piece(part, c, [a, b, d], [u, v, w]);
       if (type === "池塘") {
-        const dist = shoreline(world().land, p),
-          drop = terrace(world().land, p);
+        const dist = inlet(world().land, p);
         waterMargins.set(p, dist);
         const pool = M.CreateGround(
           "inlet",
@@ -492,11 +508,14 @@ export async function view(
             v = verts[i + 2],
             fx = u + base.x,
             fz = v + base.z;
-          const d = dist(u, v);
-          verts[i + 1] = Math.min(0.047, (d - 0.13) * 0.28) - 2.4 * drop(u, v);
-          coords[(i / 3) * 2] = fx / 22;
-          coords[(i / 3) * 2 + 1] = fz / 22;
-          const bank = Math.max(0, 1 - d);
+          const [wx, wz] = shapeCoast.shift(fx, fz);
+          verts[i] = wx - base.x;
+          verts[i + 2] = wz - base.z;
+          const { d, margin, water: surfaceY, rim, toe } = dist(u, v);
+          verts[i + 1] = surfaceY;
+          coords[(i / 3) * 2] = wx / 22;
+          coords[(i / 3) * 2 + 1] = wz / 22;
+          const bank = Math.max(0, 1 - margin);
           shades.push(
             0.75 + bank * 1.5,
             0.92 + bank * 0.44,
@@ -504,9 +523,9 @@ export async function view(
             1,
           );
           if (
-            (d === 0.25 || (d === 0.5 && drop(u, v, 0.75) > 0)) &&
+            (d === 0.25 || (d === 0.5 && toe > 0)) &&
             rand() < 0.17 &&
-            drop(u, v) === 0 &&
+            rim === 0 &&
             Math.min(Math.abs(u), Math.abs(v)) > (d === 0.5 ? 0.75 : 0.5) &&
             !near(p).some(
               (i) =>
@@ -517,7 +536,7 @@ export async function view(
             const stone = piece(
               part,
               "ada7a1",
-              [u, 0.073, v],
+              [verts[i], 0.073, verts[i + 2]],
               [
                 0.16 + rand() * 0.47,
                 0.09 + rand() * 0.17,
@@ -561,7 +580,11 @@ export async function view(
                     rand() - 0.5,
                   ),
                   base.add(
-                    new V(u + rand() * 0.2, 0.19 * scale, v + rand() * 0.21),
+                    new V(
+                      verts[i] + rand() * 0.2,
+                      0.19 * scale,
+                      verts[i + 2] + rand() * 0.21,
+                    ),
                   ),
                 ).asArray(),
               );
@@ -777,7 +800,24 @@ export async function view(
       }
     });
     if (waterTiles.length) {
+      const plants = marsh(world().land);
+      if (plants.indices.length) {
+        shapeCoast.warp(plants.positions);
+        const normals: number[] = [];
+        VertexData.ComputeNormals(plants.positions, plants.indices, normals);
+        const mesh = new Mesh("marsh", scene);
+        const { ends, ...geometry } = plants;
+        Object.assign(new VertexData(), geometry, { normals }).applyToMesh(
+          mesh,
+        );
+        cutReeds = blocks(mesh, ends);
+        mesh.parent = details;
+        mesh.isPickable = false;
+        mesh.material = reeds;
+        mesh.receiveShadows = true;
+      }
       const bank = banks(world().land);
+      shapeCoast.warp(bank.positions);
       const normals: number[] = [];
       VertexData.ComputeNormals(bank.positions, bank.indices, normals);
       const gravelMesh = new Mesh("gravel bank", scene);
@@ -809,7 +849,9 @@ export async function view(
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
-      const data = ground[key];
+      const data = waterTiles.length
+        ? contour(ground[key], shapeCoast.shift)
+        : ground[key];
       if (!data.cells.length) continue;
       const plot = new Mesh("plot", scene);
       materials[key].ambientTexture = groundShade.texture;
@@ -1609,7 +1651,7 @@ export async function view(
                 waterMargins.get(col + row * N)?.(
                   tip.x - axis(col),
                   tip.z - axis(row),
-                ) ?? 0;
+                )?.margin ?? 0;
               if (tip.y < surfaceY + 0.025 && margin > 0.11) {
                 if (!visual.wake) {
                   const wake = M.CreateGround(
@@ -1745,6 +1787,41 @@ export async function view(
         Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
       );
     };
+    if (cutReeds) {
+      const tracked = actors.get(follow);
+      const tip = tracked?.bite?.tip();
+      const eye = cam.target.add(
+        new V(
+          Math.cos(cam.alpha) * Math.sin(cam.beta),
+          Math.cos(cam.beta),
+          Math.sin(cam.alpha) * Math.sin(cam.beta),
+        ).scale(cam.radius),
+      );
+      const occluded = (lo: V, hi: V) => {
+        if (hi.y - lo.y < 0.1) return false;
+        // Intersect the sight segment with a slightly expanded clump box.
+        function blocksPoint(to: V) {
+          let start = 0,
+            end = 1;
+          for (const k of ["x", "y", "z"] as const) {
+            const d = to[k] - eye[k];
+            const left = lo[k] - 0.11 - eye[k],
+              right = hi[k] + 0.11 - eye[k];
+            if (Math.abs(d) < 1e-7) {
+              if (left > 0 || right < 0) return false;
+              continue;
+            }
+            start = Math.max(start, (d > 0 ? left : right) / d);
+            end = Math.min(end, (d > 0 ? right : left) / d);
+            if (start > end) return false;
+          }
+          return true;
+        }
+        return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
+      };
+      if (cutReeds(null, false, tracked ? occluded : undefined))
+        cache?.invalidate();
+    }
     if (w.keeper) {
       const worker = actors.get(-1)!.root;
       worker.setEnabled(
@@ -1790,6 +1867,8 @@ export async function view(
     }
     pan();
     ripple.uOffset = w.time * 0.0009;
+    normalMap.vOffset = (w.time + fraction) * 0.0018;
+    normalMap.uOffset = (w.time + fraction) * 0.00034;
     scene.render();
   }
   window.addEventListener("resize", () => engine.resize());
@@ -1802,6 +1881,7 @@ export async function view(
     bed.diffuseTexture,
     floorTexture,
     ripple,
+    normalMap,
   ];
   function quality(level: number) {
     const mode = presets[level];

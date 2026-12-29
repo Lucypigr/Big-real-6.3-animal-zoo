@@ -87,3 +87,6 @@ node tools/lint.mjs | cmp - docs/assets.json
 
 ## 0.1.16
 src/markings.ts 與 src/growth.ts 為本專案原創體色與比例規則，套用於前述八種試作的三層網格，未新增外部來源。滅絕物種體色為美術推測，時間與比例為遊戲調校。
+
+## 0.1.19 · 霧溪谷濕地
+src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以共用岸線、分段彎葉、香蒲花序、浮葉及 256² 週期風紋法線貼圖繪製濕地。使用既有 CC0 草地及自製碎石材質，沒有新增第三方資產、API 或費用。示範性植栽不代表已通過植物物種考證。

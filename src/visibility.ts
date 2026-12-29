@@ -59,7 +59,7 @@ function visible({ lo, hi }: Bounds, planes: Plane[]) {
 
 // Only immutable, unpickable, world-space batches. Keep one draw per
 // material. The CPU copy and vertex order never change.
-function blocks(mesh: Mesh) {
+export function blocks(mesh: Mesh, ends?: number[]) {
   const original = mesh.getIndices()!,
     pos = mesh.getVerticesData("position")!;
   const Index = mesh.getTotalVertices() > 65535 ? Uint32Array : Uint16Array;
@@ -69,8 +69,8 @@ function blocks(mesh: Mesh) {
     data: Uint16Array | Uint32Array;
     active: boolean;
   })[] = [];
-  for (let i = 0; i < src.length; i += 96) {
-    const end = Math.min(src.length, i + 96);
+  for (let i = 0; i < src.length;) {
+    const end = ends?.[groups.length] ?? Math.min(src.length, i + 96);
     const lo = new Vector3(Infinity, Infinity, Infinity),
       hi = lo.scale(-1);
     for (let j = i; j < end; j++) {
@@ -79,12 +79,18 @@ function blocks(mesh: Mesh) {
       hi.maximizeInPlaceFromFloats(pos[k], pos[k + 1], pos[k + 2]);
     }
     groups.push({ lo, hi, data: src.subarray(i, end), active: true });
+    i = end;
   }
   mesh.setIndices(src, null, true);
-  return (planes: Plane[] | null, force: boolean) => {
+  return (
+    planes: Plane[] | null,
+    force: boolean,
+    obstructs?: (lo: Vector3, hi: Vector3) => boolean,
+  ) => {
     let changed = force;
     for (const b of groups) {
-      const active = !planes || visible(b, planes);
+      const active =
+        (!planes || visible(b, planes)) && !obstructs?.(b.lo, b.hi);
       if (active !== b.active) {
         b.active = active;
         changed = true;
@@ -99,6 +105,7 @@ function blocks(mesh: Mesh) {
       }
     mesh.updateIndices(dest, 0, true);
     mesh.subMeshes[0].indexCount = count;
+    return true;
   };
 }
 
@@ -161,7 +168,7 @@ export function visibility(scene: Scene, cam: Camera) {
             m.getWorldMatrix().isIdentity() &&
             !m.skeleton,
         )
-        .map(blocks);
+        .map((m) => blocks(m));
       dirty = true;
     },
   };

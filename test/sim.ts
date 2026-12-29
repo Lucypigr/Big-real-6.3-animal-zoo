@@ -1049,3 +1049,88 @@ test("首站未見動物不計數，改道後只收一次門票，舊客無偏�
   assert.equal(w.tickets, 25);
   assert.equal(w.guests.length, 0);
 });
+
+import { inlet } from "../src/bank.ts";
+import { marsh } from "../src/marsh.ts";
+test("單格池塘四角抬出水面，四向飲水口保持淹水，合併後沒有中間土埂", () => {
+  const { land } = fresh();
+  const p = 112;
+  land[p].type = "池塘";
+  const sample = inlet(land, p);
+  for (const i of [-1, 1]) {
+    for (const j of [-1, 1]) {
+      const corner = sample(i * 1.25, j * 1.25);
+      assert.ok(corner.height > corner.water && corner.margin < 0);
+    }
+    for (const f of [sample(i * 1.25, 0), sample(0, i * 1.25)])
+      assert.ok(f.water > f.height);
+  }
+  for (const q of [p + 1, p + N]) land[q].type = "池塘";
+  land[p - N].type = "食臺";
+  const left = inlet(land, p),
+    right = inlet(land, p + 1),
+    back = inlet(land, p + N);
+  for (let k = -6; k <= 6; k++) {
+    const v = k / 4;
+    assert.deepEqual(left(1.5, v), right(-1.5, v));
+    assert.deepEqual(left(v, 1.5), back(v, -1.5));
+  }
+  assert.ok(left(1.5, 0).height < -1.32);
+  assert.ok(left(0, -1.25).height <= -0.3);
+});
+test("濕地植物網格為可重現的局部批次，移除池塘不留舊株", () => {
+  const { land } = fresh();
+  land[112].type = "池塘";
+  const initial = structuredClone(land);
+  const g = marsh(land);
+  assert.ok(g.indices.length > 0);
+  assert.equal(g.colors.length / 4, g.positions.length / 3);
+  assert.ok(g.indices.every((i) => i >= 0 && i < g.positions.length / 3));
+  assert.ok(g.positions.every(Number.isFinite));
+  assert.equal(g.ends.at(-1), g.indices.length);
+  assert.ok(
+    g.ends.every((end, i) => end % 3 === 0 && end > (g.ends[i - 1] ?? 0)),
+  );
+  assert.deepEqual(land, initial);
+  land[224].type = "池塘";
+  const other = marsh(land);
+  assert.deepEqual(other.positions.slice(0, g.positions.length), g.positions);
+  land[224].type = "草地";
+  assert.deepEqual(marsh(land), g);
+  land[112].type = "草地";
+  assert.equal(marsh(land).positions.length, 0);
+});
+
+import { coast, contour } from "../src/coast.ts";
+import { center } from "../src/terrain.ts";
+test("曲岸和岸壁共用取樣點，雙面索引可選格，不翻面或移動飲水通道", () => {
+  const { land } = fresh();
+  for (const p of [111, 112, 113, 127, 128, 142]) land[p].type = "池塘";
+  const { shift } = coast(land);
+  assert.notDeepEqual(shift(-4.5, -1.5), [-4.5, -1.5]);
+  for (const a of [-1.5, -1.25, 0, 1.25, 1.5]) {
+    assert.deepEqual(shift(a, 0), [a, 0]);
+    assert.deepEqual(shift(0, a), [0, a]);
+  }
+  const vertices = new Set<string>();
+  for (const group of Object.values(terrain(land))) {
+    const g = contour(group, shift);
+    assert.equal(g.cells.length * 6, g.indices.length);
+    assert.deepEqual(new Set(g.cells), new Set(group.cells));
+    for (let i = 0; i < g.indices.length; i += 3) {
+      const [a, b, c] = g.indices.slice(i, i + 3).map((k) => 3 * k);
+      const pos = g.positions;
+      if (g.normals[a + 1] === 0) continue;
+      assert.ok(
+        (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) >
+          (pos[c] - pos[a]) * (pos[b + 2] - pos[a + 2]),
+      );
+    }
+    if (group.cells.includes(111)) continue;
+    for (let i = 0; i < g.positions.length; i += 3)
+      if (g.positions[i + 1] === 0)
+        vertices.add([g.positions[i], g.positions[i + 2]].join());
+  }
+  for (let i = 0; i <= 12; i++)
+    assert.ok(vertices.has(shift(center(6) + i / 4 - 1.5, -1.5).join()));
+});

@@ -48,18 +48,76 @@ export function terrace(land: World["land"], p: number) {
     return drop;
   };
 }
+// The reservation grid stays square. Only round a corner if both outgoing
+// sides are dry. Each arc ends inside its cell, so neighbouring cells use
+// the same world-space noise and exactly the same edge elevation.
+export function inlet(land: World["land"], p: number) {
+  const dist = shoreline(land, p),
+    drop = terrace(land, p);
+  const cx = center(x(p)),
+    cz = center(z(p)),
+    h = land[p].h;
+  const corners: number[][] = [],
+    feeders: number[][] = [];
+  for (const i of [-1, 1]) {
+    for (const j of [-1, 1]) {
+      if (dist(i * 1.5, 0) === 0 && dist(0, j * 1.5) === 0) {
+        const radius = 1.24 + 0.24 * Math.sin(cx + i + cz * 2 + j * 7);
+        corners.push([i, j, radius]);
+      }
+    }
+  }
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const c = land[p + i + j * N];
+      if (x(p) + i >= 0 && x(p) + i < N && c?.type === "食臺" && c.h === h)
+        feeders.push([i * 3, j * 3]);
+    }
+  return (u: number, v: number) => {
+    const d = dist(u, v),
+      a = cx + u,
+      b = cz + v;
+    const noise =
+      0.55 * Math.sin(1.62 * a + 1.1 * b) +
+      0.29 * Math.cos(b * 3 - a * 2.5) +
+      0.16 * Math.sin(9 * a - 11 * b);
+    const lane = Math.min(Math.abs(u), Math.abs(v));
+    const ford = Math.max(0, 1 - lane * 1.85);
+    const access = feeders.some(
+      ([tx, tz]) => Math.hypot(u - tx, v - tz) < 2.18,
+    );
+    let margin = d;
+    for (const [i, j, r] of corners) {
+      const du = u * i - 1.5 + r,
+        dv = v * j - 1.5 + r;
+      if (du > 0 && dv > 0) margin = Math.min(margin, r - Math.hypot(du, dv));
+    }
+    const edge = access ? 0 : Math.max(0, 0.25 + 0.17 * noise - 0.31 * ford);
+    const crest = 0.104 + 0.045 * noise;
+    const rim = drop(u, v),
+      toe = drop(u, v, 0.75);
+    const fall = Math.max(0, Math.min(1, (d - 0.5) / 0.25));
+    const lip = access
+      ? -d * 1.36
+      : crest - 1.35 * Math.max(0, margin - edge) - ford * 0.21;
+    const gravel = d === 0 ? 0 : lip * (1 - fall) - 1.335 * fall;
+    const height =
+      toe > 0 && d > 0 && !access
+        ? Math.max(gravel, crest + 0.025 - (crest + 0.185) * ford) - rim
+        : gravel - rim;
+    const water = Math.min(0.047, (margin - 0.13) * 0.28) - 2.4 * rim;
+    return { d, margin, height, water, noise, fall, access, ford, rim, toe };
+  };
+}
 export function banks(land: World["land"]) {
   const positions: number[] = [],
     indices: number[] = [],
     uvs: number[] = [],
     colors: number[] = [];
-  const feeders = land.flatMap((c, i) =>
-    c.type === "食臺" ? [[center(x(i)), center(z(i)), c.h]] : [],
-  );
   land.forEach(({ h, type }, p) => {
     if (type !== "池塘") return;
     const dist = shoreline(land, p),
-      drop = terrace(land, p),
+      sample = inlet(land, p),
       y = h * step;
     const grid = new Int32Array(169).fill(-1);
     const at = (k: number) => {
@@ -68,39 +126,15 @@ export function banks(land: World["land"]) {
         v = (Math.floor(k / 13) - 6) * 0.25;
       const a = center(x(p)) + u,
         b = center(z(p)) + v;
-      const d = dist(u, v);
-      const noise =
-        0.46 * Math.sin(3 * a + b) +
-        0.29 * Math.cos(b * 5 - a * 2) +
-        0.25 * Math.sin(9 * a - 11 * b);
-      const edge = 0.29 + 0.25 * noise;
-      const crest = 0.082 + 0.037 * noise;
-      // The bank must enter the bed before its last triangle, including
-      // at diagonal corners. Keep an open approach in front of the feeder.
-      const access = feeders.some(
-        ([tx, tz, level]) => h === level && Math.hypot(a - tx, b - tz) < 2.18,
-      );
-      const ford = Math.max(0, 1 - Math.min(Math.abs(u), Math.abs(v)) * 2);
-      const lip = access
-        ? -d * 1.36
-        : crest - 0.98 * Math.max(0, d - edge) - ford * 0.2;
-      const fall = Math.max(0, Math.min(1, (d - 0.25) / 0.46));
-      const rim = drop(u, v);
-      const toe = drop(u, v, 0.75);
-      const gravel = d === 0 ? 0 : lip * (1 - fall) - 1.335 * fall;
-      // A raised pool has an earthen apron. Its outer two sample rings
-      // hide the skirt of the water mesh but leave the channel submerged.
-      const height =
-        toe > 0 && d > 0 && !access
-          ? Math.max(gravel, crest + 0.025 - (crest + 0.185) * ford) - rim
-          : gravel - rim;
-      const value = (0.94 + 0.15 * noise) * Math.max(0.53, 1 - d * 0.68);
+      const { d, margin, noise, fall, height } = sample(u, v);
+      const value = (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
+      const moss = Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24));
       grid[k] = positions.length / 3;
       positions.push(a, y + height, b);
       colors.push(
-        value * 1.15 * (1 - fall) + 0.353 * fall,
+        value * (1.15 - 0.47 * moss) * (1 - fall) + 0.353 * fall,
         value * (1 - fall) + 0.46 * fall,
-        value * 0.79 * (1 - fall) + 0.47 * fall,
+        value * (0.79 - 0.5 * moss) * (1 - fall) + 0.47 * fall,
         1,
       );
       uvs.push(a / 15, b / 15);
