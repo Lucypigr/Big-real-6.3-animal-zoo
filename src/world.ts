@@ -1,4 +1,4 @@
-import { teaRoute } from "./tea.ts";
+import { teaLoad, teaRoute } from "./tea.ts";
 import { provisionTrip } from "./forage.ts";
 import {
   energyCost,
@@ -512,7 +512,15 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       k.requested = null;
     if (k.requested === null && w.time % 10 !== 0) return;
     const jobs = w.land.flatMap((c, p) =>
-      ["茶屋", "食臺"].includes(c.type) && (p === k.requested || c.stock <= 2)
+      ["茶屋", "食臺"].includes(c.type) &&
+      (p === k.requested ||
+        c.stock <= 2 ||
+        // Forecast only while open. Keep one delivery fee in reserve for care.
+        (c.type === "茶屋" &&
+          w.open &&
+          c.stock <= 10 &&
+          w.cash >= 70 &&
+          teaLoad(w, p).spare <= 2))
         ? [p]
         : [],
     );

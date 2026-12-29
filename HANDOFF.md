@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.47
+# Goal 1 · 霧溪谷 0.1.48
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -203,3 +203,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.47
 基準 2f313bf。存檔 → 八景園 → 營運 → 茶屋調度。src/tea.ts 估算到達與等待，src/world.ts 保留 FIFO 並允許一次轉店，舊檔保留收入、分店杯數從升級後開始。npm test 109 通過、建置與觸控存讀通過。tools/tea.mjs、tools/tea-touch.mjs 和 QUALITY.md 記錄雙店改善及缺貨增加。下一步核對員工調度與動物照護競爭。Goal 1 未發布，八種正式近景、真機與最終回歸待驗。
+
+## 2026-12-29 · 0.1.48
+基準 b1b8ef0。src/world.ts 在開園時依在途加排隊需求提前補貨。八景園增建第二家茶屋後繼續，第一家會自動補貨。npm test 111 通過、建置、觸控與存讀通過。tools/tea.mjs 及 AUTO=1 node tools/tea-touch.mjs 見 QUALITY。下一批回到八種共用的近景動作、視覺品質及真實場景分級負載驗收，保留 Goal 1。未發布、無真機證據。

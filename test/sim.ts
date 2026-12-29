@@ -2509,3 +2509,50 @@ test("舊園區不追溯各店銷量，拒絕錯誤杯數、錯誤位置及超�
   old.land[gate].cups = 1;
   assert.throws(() => unpack(old));
 });
+function anticipateTea() {
+  const w = twoCounters();
+  hire(w, true);
+  w.time = 9;
+  w.open = true;
+  w.land[6].stock = 4;
+  for (let i = 0; i < 2; i++)
+    w.guests.push({
+      id: w.next++,
+      p: gate,
+      path: [6],
+      t: 0,
+      budget: 45,
+      phase: 1,
+      wait: 0,
+      goal: 6,
+    });
+  return w;
+}
+test("茶屋預計剩兩份才提前出發，實際卸貨才扣款，途中可重載", () => {
+  const w = anticipateTea();
+  const balance = w.cash;
+  tick(w);
+  assert.equal(w.keeper!.job, 6);
+  assert.equal(w.cash, balance);
+  const v = unpack(w);
+  for (let i = 0; i < 10; i++) {
+    tick(w);
+    tick(v);
+  }
+  assert.deepEqual(w, v);
+  assert.equal(w.land[6].stock, 14);
+  assert.equal(w.cash, balance - 35);
+});
+test("提前補茶不搶低庫存食臺，閉園、餘款不足或需求不足時不預購", () => {
+  for (const mode of ["食臺", "閉園", "餘款", "需求"]) {
+    const w = anticipateTea();
+    if (mode === "食臺") {
+      assert.equal(edit(w, 52, "食臺"), "");
+      w.land[52].stock = 2;
+    } else if (mode === "閉園") w.open = false;
+    else if (mode === "餘款") w.cash = 69;
+    else w.land[6].stock++;
+    tick(w);
+    assert.equal(w.keeper!.job, mode === "食臺" ? 52 : null, mode);
+  }
+});

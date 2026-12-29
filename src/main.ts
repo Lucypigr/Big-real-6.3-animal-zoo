@@ -963,7 +963,7 @@ function updateTea() {
     w.sales +
     "\n" +
     (cards.length
-      ? "點店名查看現場。各店杯數從本版起算，等候時間不含在途遊客及補貨。"
+      ? "點店名查看現場。各店杯數從 0.1.47 起算，等候時間不含在途遊客及補貨。"
       : "請在入口旁或連通步道的空地建茶屋。");
   if ($("#teaReport").textContent !== info) $("#teaReport").textContent = info;
   cards.forEach((b, j) => {

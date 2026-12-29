@@ -14,6 +14,7 @@ for (const count of [1, 2])
       loads = [0, 0],
       waits = [];
     let missed = 0,
+      foodEmpty = 0,
       minHealth = 100,
       empty = 0,
       maxGuests = 0;
@@ -39,6 +40,7 @@ for (const count of [1, 2])
         );
         if (!w.land[p].stock) empty++;
       });
+      for (const c of w.land) if (c.type === "食臺" && !c.stock) foodEmpty++;
       maxGuests = Math.max(maxGuests, w.guests.length);
       for (const a of w.animals) minHealth = Math.min(minHealth, a.health);
       if (i % 500 === 0)
@@ -71,6 +73,7 @@ for (const count of [1, 2])
         sales,
         delta,
         empty,
+        foodEmpty,
         minHealth,
         maxGuests,
         clear,

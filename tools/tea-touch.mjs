@@ -36,8 +36,19 @@ try {
   const shops = p.locator("[data-shop]");
   assert.equal(await shops.count(), 2);
   assert.equal((await state()).cash, before.cash - 280);
-  await p.locator('[data-dispatch="6"]').tap();
-  assert.equal((await state()).keeper.requested, 6);
+  if (process.env.AUTO) {
+    assert.equal(before.land[6].stock, 9);
+    assert.equal(before.keeper.job, null);
+    await tap("繼續");
+    await p.waitForFunction(n => lab.world().keeper.delivered > n, before.keeper.delivered);
+    await tap("暫停");
+    const supplied = await state();
+    assert.equal(supplied.keeper.delivered, before.keeper.delivered + 1);
+    assert.equal(supplied.land[6].stock + (supplied.land[6].cups ?? 0), 19);
+  } else {
+    await p.locator('[data-dispatch="6"]').tap();
+    assert.equal((await state()).keeper.requested, 6);
+  }
   await tap("1×");
   await tap("2×");
   await tap("繼續");
