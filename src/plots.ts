@@ -1,3 +1,4 @@
+import { crewRoute } from "./staffRoad.ts";
 import {
   bill,
   fitHouse,
@@ -26,6 +27,7 @@ const pieces = [
   "草地",
   "池塘",
   "步道",
+  "員工道",
   "茶屋",
   "禮品店",
   "驛站",
@@ -218,6 +220,9 @@ export function quote(w: World, d: Drawing, origin: number) {
   // Check after all connected pieces are in place. The regular single-tool rules
   // allow temporary islands during manual construction.
   for (const { p } of plans) {
+    if (
+      world.land[p].type==="員工道" && !crewRoute(world,gate,n=>n===p)
+    ) return {error:location(p)+"員工道需接回入口"} as const;
     if (
       publicWay(world.land[p].type) &&
       !route(world, p, false, (q) => q === gate)

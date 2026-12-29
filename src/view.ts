@@ -1,3 +1,4 @@
+import { staffMark } from "./staffRoad.ts";
 import { unloadTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
@@ -21,7 +22,7 @@ import { lodge } from "./lodge.ts";
 import { skyAt } from "./climate.ts";
 import { shuttleView } from "./shuttleView.ts";
 import { slowTransit } from "./climate.ts";
-import { benthic, isCatshark } from "./catsharks.ts";
+import { benthic, isBenthos } from "./catsharks.ts";
 import { rigContract, verifyClips } from "./fauna.ts";
 import { foxSize, isDigitigrade, burrows } from "./foxes.ts";
 import {
@@ -843,6 +844,7 @@ export async function view(
           beams.push([base.x + a, b, base.z + d, u, v, w]);
         return piece(part, c, [a, b, d], [u, v, w]);
       };
+      if (type === "員工道") staffMark(world(),p,box);
       if (type === "驛站") lodge(box);
       if (type === "池塘") {
         const dist = inlet(world().land, p);
@@ -1087,7 +1089,7 @@ export async function view(
         portions.set(p, serve);
       }
       if (type === "禮品店" || type === "茶屋" || type === "入口" || type === "觀景臺") {
-        if(type==="茶屋"||type==="禮品店") bins.set(p,wasteView(part,p,piece));
+        if(type==="茶屋"||type==="禮品店") bins.set(p,wasteView(part,p,piece,!!cache));
         facilities.set(p, []);
         part.metadata = p;
         const design = world().land[p].house;
@@ -2020,7 +2022,7 @@ export async function view(
   );
   const drawCart = circuitView(scene,!!cache);
   const drawEnrichment = enrichmentView(scene, !!cache, position, contact);
-  const drawRunoff = runoffView(scene);
+  const drawRunoff = runoffView(scene, !!cache);
   function draw(
     rate: number,
     fraction: number,
@@ -2631,7 +2633,7 @@ export async function view(
         if (!aquatic && !bird) root.rotation.z = incline;
         let rise = 0;
         if (aquatic) {
-          const bottom = isCatshark(a.species) ? benthic[a.species] : undefined;
+          const bottom = isBenthos(a.species) ? benthic[a.species] : undefined;
           const marine = isAirBreather(a.species)
             ? pelagic[a.species]
             : undefined;
@@ -2983,7 +2985,7 @@ export async function view(
           );
           if (rise > 0) {
             const profile = catalog[a.species];
-            const bottom = isCatshark(a.species)
+            const bottom = isBenthos(a.species)
               ? benthic[a.species]
               : undefined;
             visual.lip ??= surfaceBite(
@@ -2999,7 +3001,7 @@ export async function view(
               isAirBreather(a.species)
                 ? 0.435 * 0.789
                 : bottom
-                  ? 0.394 * 0.789
+                  ? (bottom.forward ?? 0.394) * 0.789
                   : undefined,
             );
             const mouth = visual.lip();
@@ -3013,7 +3015,7 @@ export async function view(
               feed.z - origin.z,
             );
             // Sink the ration for the ventral mouth and keep the snout submerged.
-            if (level !== undefined) feed.y = level + (bottom ? -0.115 : 0.004);
+            if (level !== undefined) feed.y = level + (bottom?.forward ? -0.198 : bottom ? -0.115 : 0.004);
             const correction = (feed.y - mouth.y) * rise;
             root.position.y += correction;
             visual.blob.position.y -= correction;

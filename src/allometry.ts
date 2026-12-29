@@ -3,7 +3,7 @@ import { scrubMap, ceratopsianModels } from "./ceratopsians.ts";
 import { shoalsMap, terrapinModels } from "./terrapins.ts";
 import { cliffMap, pterosaurModels } from "./pterosaurs.ts";
 import { pelagicMap, marineModels } from "./ichthyosaurs.ts";
-import { catsharkModels, reefMap } from "./catsharks.ts";
+import { reefModels, reefMap } from "./catsharks.ts";
 import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
@@ -127,7 +127,7 @@ const profiles: Record<Species, Section> = {
   }),
   ...cliffMap((_,n)=>fledgling(pterosaurModels[n].span,.031,.092)),
   ...pelagicMap((p, n) => fry(marineModels[n].length / 0.789, ...p.body)),
-  ...reefMap((p, n) => fry(catsharkModels[n].length / 0.789, ...p.body)),
+  ...reefMap((p, n) => fry(reefModels[n].length / 0.789, ...p.body)),
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),

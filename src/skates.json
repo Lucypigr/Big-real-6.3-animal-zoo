@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "棘背鰩": {
+      "asset": "clavata",
+      "latin": "Raja clavata",
+      "domain": "水生",
+      "length": 0.983,
+      "speed": 0.192,
+      "stride": 0.587,
+      "cost": 495
+    },
+    "波紋鰩": {
+      "asset": "undulata",
+      "latin": "Raja undulata",
+      "domain": "水生",
+      "length": 1.076,
+      "speed": 0.213,
+      "stride": 0.719,
+      "cost": 575
+    },
+    "斑點鰩": {
+      "asset": "montagui",
+      "latin": "Raja montagui",
+      "domain": "水生",
+      "length": 0.743,
+      "speed": 0.221,
+      "stride": 0.514,
+      "cost": 420
+    }
+  }
+}

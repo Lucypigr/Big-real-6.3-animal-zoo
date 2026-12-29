@@ -1,0 +1,50 @@
+{
+  "clavata": {
+    "span": 0.327,
+    "eye": 0.094,
+    "disc": 0.474,
+    "apex": 0.19,
+    "rostrum": 0.066,
+    "depth": 1.06,
+    "drive": 1.05,
+    "thorn": 34,
+    "ground": [
+      167,
+      132,
+      83
+    ],
+    "seed": 253
+  },
+  "undulata": {
+    "span": 0.347,
+    "eye": 0.115,
+    "disc": 0.505,
+    "apex": 0.23,
+    "rostrum": 0.049,
+    "depth": 1.12,
+    "drive": 0.91,
+    "thorn": 21,
+    "ground": [
+      182,
+      137,
+      74
+    ],
+    "seed": 306
+  },
+  "montagui": {
+    "span": 0.308,
+    "eye": 0.103,
+    "disc": 0.458,
+    "apex": 0.2,
+    "rostrum": 0.042,
+    "depth": 0.889,
+    "drive": 1.12,
+    "thorn": 17,
+    "ground": [
+      192,
+      157,
+      102
+    ],
+    "seed": 359
+  }
+}

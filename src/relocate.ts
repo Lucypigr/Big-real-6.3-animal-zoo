@@ -25,6 +25,8 @@ export function kin(w: World, id: number) {
 }
 function blocked(w: World, members: Animal[]) {
   const ids = new Set(members.map((a) => a.id));
+  if (w.life?.records.some(({animal:a})=>members.some(b=>b.parents?.dam===a.id||b.parents?.sire===a.id||a.parents?.dam===b.id||a.parents?.sire===b.id)))
+    return "此家系有本園紀念紀錄，暫不支援跨園";
   if (w.watch?.incident) return "救援中";
   if (w.mixing?.alerts.some((p) => ids.has(p.hunter) || ids.has(p.target)))
     return "請先解除追逐";
@@ -134,6 +136,7 @@ function departure(
     )
       delete c.lastPair;
   }
+  if (w.life) for (const id of ids.keys()) delete w.life.critical[id];
   if (w.vet?.clearance) for (const id of ids.keys()) delete w.vet.clearance[id];
   to.animals.push(...moved);
   return moved;

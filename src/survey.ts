@@ -29,6 +29,7 @@ export const layers = [
   "補給",
   "檢疫",
   "清潔",
+  "排水",
 ] as const;
 export type Layer = (typeof layers)[number];
 export type Reading = {
@@ -210,6 +211,14 @@ export function survey(w: World, layer: Layer) {
         );
       }
       break;
+    case "排水": {
+      for(const [p,c] of w.land.entries()) if(c.type==="步道"){
+        const g=w.drainage?.inlets[p],v=w.drainage?.depth[p]??0;
+        add(p,submerged(w,p)||g?.used===300?3:v>=6?2:v?1:0,
+          !w.drainage?"尚未啟用雨水排水":v+" mm"+(g?" · "+(g.pump?"抽水泵":"截水溝")+" · 淤積 "+g.used+"/300":""),"雨水排水");
+      }
+      break;
+    }
     case "氣候": {
       const sky = w.climate && skyAt(w.climate, w.time);
       const hazard = extreme(w);

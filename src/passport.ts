@@ -1,3 +1,4 @@
+import { pedigree } from "./lifetime.ts";
 import { matches } from "./traits.ts";
 import type { World, Species } from "./world.ts";
 import { catalog } from "./fauna.ts";
@@ -46,13 +47,13 @@ export function validPassports(parks: World[]) {
   for (const w of parks) {
     const d = w.district;
     if (!d) {
-      if (w.animals.some((a) => a.passport !== undefined)) return false;
+      if (pedigree(w).some((a) => a.passport !== undefined)) return false;
       continue;
     }
     if (d.departures !== undefined && !Array.isArray(d.departures))
       return false;
     const guests = new Set(w.guests.map((g) => g.id));
-    for (const a of w.animals) registry.set(key(d.id, a.id), a);
+    for (const a of pedigree(w)) registry.set(key(d.id, a.id), a);
     for (const r of d.departures ?? []) {
       if (
         !r ||
@@ -110,7 +111,7 @@ export function validPassports(parks: World[]) {
       !tag.number ||
       tag.park >= parks.length ||
       tag.hop !== (r.passport?.hop ?? 0) + 1 ||
-      r.arrival > ("arrival" in a ? a.at : owner.time) ||
+      r.arrival > ("arrival" in a ? a.at : owner.life?.records.find(m=>m.animal.id===a.id)?.at ?? owner.time) ||
       r.species !== a.species ||
       r.sex !== sex(a as Animal)
     )

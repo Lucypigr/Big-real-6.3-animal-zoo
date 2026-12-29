@@ -1,3 +1,4 @@
+import { pedigree } from "./lifetime.ts";
 import { type Traits, broodTime, offspring, matches } from "./traits.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
@@ -214,7 +215,7 @@ export function greet(w: World, index: Map<number, Animal>) {
   }
 }
 export function related(w: World, a: Animal, b: Animal) {
-  const index = new Map(w.animals.map((x) => [x.id, x]));
+  const index = new Map(pedigree(w).map((x) => [x.id, x]));
   function ancestry(id: number) {
     const family = new Set([id]);
     for (const p of family) {
@@ -336,11 +337,11 @@ export function hatch(w: World) {
 }
 
 export function validFamilies(w: World) {
-  const byId = new Map(w.animals.map((a) => [a.id, a]));
+  const byId = new Map(pedigree(w).map((a) => [a.id, a]));
   const assigned = new Set<number>();
   const validTime = (t: number) =>
     Number.isSafeInteger(t) && t >= 0 && t <= w.time;
-  for (const a of w.animals) {
+  for (const a of byId.values()) {
     if (
       a.adultSince !== undefined &&
       (!(validTime(a.adultSince) || (a.passport && Number.isSafeInteger(a.adultSince) && a.adultSince<0)) || a.rearedSince !== undefined)
@@ -376,7 +377,7 @@ export function validFamilies(w: World) {
     }
     if (a.brood !== undefined) {
       const p = a.brood,
-        b = byId.get(p?.sire);
+        b = w.animals.find(x=>x.id===p?.sire);
       if (
         !b ||
         assigned.has(b.id) ||
@@ -409,13 +410,15 @@ export function validFamilies(w: World) {
 // Sum expected founder contributions over the active population. IDs precede
 // offspring, so we can distribute weight backwards without expanding a tree.
 export function founderBalance(w: World, species: Species) {
-  const members = w.animals
+  const living = new Set(w.animals.filter(a=>a.species===species).map(a=>a.id));
+  const members = pedigree(w)
     .filter((a) => a.species === species)
     .sort((a, b) => b.id - a.id);
   const share = new Map<number, number>();
-  if (!members.length) return { founders: 0, effective: 0, largest: 0 };
+  if (!living.size) return { founders: 0, effective: 0, largest: 0 };
   for (const a of members) {
-    const amount = (share.get(a.id) ?? 0) + 1 / members.length;
+    const amount = (share.get(a.id) ?? 0) + (living.has(a.id) ? 1 / living.size : 0);
+    if (!amount) continue;
     if (!a.parents) {
       share.set(a.id, amount);
       continue;

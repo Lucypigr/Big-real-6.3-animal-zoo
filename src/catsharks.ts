@@ -7,7 +7,8 @@ export function isCatshark(name: string): name is Catshark {
 }
 // Gameplay rates and space units. They are deliberately separate from the
 // zoological descriptions and from production-only anatomy controls.
-type Life = {
+export type Life = {
+  forward?:number;
   body: [number, number, number];
   nursery: {
     minutes: number;
@@ -27,7 +28,12 @@ type Life = {
   depth: number;
   lip: number;
 };
-export const benthic: Record<Catshark, Life> = {
+import {skateModels,sandflats,type Skate} from "./skates.ts";
+export const reefModels={...catsharkModels,...skateModels};
+export type Benthos=Skate|Catshark;
+export const isBenthos=(name:string):name is Benthos=>Object.hasOwn(reefModels,name);
+export const benthic: Record<Benthos, Life> = {
+  ...sandflats,
   小斑貓鯊: {
     body: [0.18, 0.22, 0.085],
     nursery: {
@@ -98,8 +104,8 @@ export const benthic: Record<Catshark, Life> = {
     lip: -0.026,
   },
 };
-export function reefMap<T>(fn: (p: Life, n: Catshark) => T) {
+export function reefMap<T>(fn: (p: Life, n: Benthos) => T) {
   return Object.fromEntries(
-    catsharks.map((n) => [n, fn(benthic[n], n)]),
-  ) as Record<Catshark, T>;
+    (Object.keys(reefModels) as Benthos[]).map((n) => [n, fn(benthic[n], n)]),
+  ) as Record<Benthos, T>;
 }

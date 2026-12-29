@@ -1,3 +1,4 @@
+import { clearEmergency, warningDepth, wetRoads } from "./drainage.ts";
 import { skyAt } from "./climate.ts";
 import { allocate } from "./finance.ts";
 import { near, x, z, type World } from "./world.ts";
@@ -32,6 +33,7 @@ export function extreme(w: World) {
   if (i && w.time >= i.start && !i.protected) return i.kind;
 }
 export function submerged(w: World, p: number) {
+  if (w.drainage) return (w.drainage.depth[p] ?? 0) >= warningDepth;
   return !!w.hazards?.current?.cells.includes(p);
 }
 function init(w: World) {
@@ -74,6 +76,7 @@ export function protect(w: World) {
   w.cash -= fee;
   w.spent += fee;
   allocate(w, "disaster", fee);
+  if (i.kind === "風暴" && i.start <= w.time && w.drainage) clearEmergency(w);
   i.protected = true;
   i.cells = [];
   // Equipment damage is independent of pumping and still needs repair.
@@ -90,6 +93,7 @@ function risk(w: World): Kind | undefined {
 // Select low paths where runoff has no downhill outlet. Do not invalidate
 // walking routes or change land ownership while a visitor is in transit.
 function runoff(w: World) {
+  if (w.drainage) return wetRoads(w).slice(0,8);
   return w.land
     .flatMap((l, p) =>
       l.type === "步道" && near(p).every((n) => w.land[n].h >= l.h) ? [p] : [],

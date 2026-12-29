@@ -4,7 +4,7 @@ import { isTerrapin, terrapinModels } from "./terrapins.ts";
 import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { marineModels, isAirBreather } from "./ichthyosaurs.ts";
-import { catsharkModels, isCatshark } from "./catsharks.ts";
+import { reefModels, isBenthos } from "./catsharks.ts";
 import { isFelid } from "./felids.ts";
 import { isDigitigrade } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
@@ -104,9 +104,9 @@ export function mark(
     const band = blend(-.045,.01,h)*blend(-.4,.76,Math.cos(u*67+h*19));
     return [r*(1-.26*band),g*(1-.19*band),b*(1-.11*band)];
   }
-  if (isCatshark(species)) {
+  if (isBenthos(species)) {
     // Broad juvenile dorsal saddles fade independently of adult coat inheritance.
-    const u = 0.45 - x / catsharkModels[species].length;
+    const u = 0.45 - x / reefModels[species].length;
     const shade =
       0.31 *
       blend(-0.011, 0.009, y) *
@@ -287,7 +287,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
             isSalmonid(species) ||
             isPercid(species) ||
             isAirBreather(species) ||
-            isCatshark(species)
+            isBenthos(species)
           ? neutralUV.fish
           : null;
   let state = -1;

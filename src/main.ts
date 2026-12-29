@@ -1,3 +1,4 @@
+import { memorialPanel } from "./memorial.ts";
 import { accessPanel } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
 import { settlement, supportIncome } from "./funding.ts";
@@ -30,6 +31,7 @@ import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { drainagePanel } from "./drainagePanel.ts";
 import { cleaningPanel } from "./cleaningPanel.ts";
 import { status as cleaningStatus } from "./cleaning.ts";
 import { protectSwitch } from "./sandbox.ts";
@@ -473,6 +475,12 @@ function showShot(i:number) {
   note("機位"+slots[i]);
 }
 let vetSelection: number | undefined;
+let memorialId:number|undefined;
+function showMemorial(id?:number){
+  memorialId=id;
+  tab="生命紀念簿";
+  render();
+}
 function render() {
   leaveDrive?.();
   leaveDrive = undefined;
@@ -525,7 +533,7 @@ function render() {
   if (choices[tab]) {
     p.textContent =
       tab === "建造"
-        ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
+        ? "從入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。路線施工可鋪員工道。"
         : tab === "照護"
           ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。史前動物為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
@@ -982,6 +990,10 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "雨水排水") {
+    refreshCare=drainagePanel(w,p,action,next=>{tab=next;render()},tile=>{
+      focusIndex=-1;v.visitSite(tile);tab="";render();
+    },()=>edits.clear());
   } else if (tab === "氣象") {
     refreshCare = () => {
       const value =
@@ -1166,7 +1178,7 @@ function render() {
     },()=>{edits.clear();render()});
   } else if (tab === "自訂鏡頭") {
     bookmarkPanel(p,action,v.cam,!!v.following,showShot,()=>{tab="營運";render()});
-  } else if (tab === "園區熱圖") {
+  } else if (tab === "園區熱圖" || tab === "排水熱圖") {
     refreshCare = surveyPanel(w,p,action,(next,id)=>{
       if(id!==undefined){
         focusIndex=w.animals.findIndex(a=>a.id===id);
@@ -1181,7 +1193,7 @@ function render() {
       v.visitSite(tile);
       tab="";
       render();
-    },()=>edits.clear());
+    },()=>edits.clear(),tab==="排水熱圖"?"排水":"福利");
   } else if (tab === "營運") {
     action("補給通道檢查",()=>{
       if(!paused)$("#pause").click();
@@ -1290,6 +1302,7 @@ function render() {
       tab = "茶屋調度";
       render();
     });
+    action("雨水排水",()=>{tab="雨水排水";render()});
     action("園區氣象", () => {
       tab = "氣象";
       render();
@@ -1416,6 +1429,17 @@ function render() {
       },
       note,
     );
+  } else if(tab==="生命紀念簿"){
+    refreshCare = memorialPanel(w, section, p, action, showMemorial, () => {
+      tab = "家譜";
+      render();
+    }, (id) => {
+      focusIndex = w.animals.findIndex(a=>a.id===id);
+      if (focusIndex < 0) return;
+      v.focus(id);
+      tab = "檢查";
+      render();
+    }, memorialId);
   } else if (tab === "家譜" || tab === "繁育") {
     refreshCare = familyPanel(
       w,
@@ -1440,6 +1464,7 @@ function render() {
         tab = "";
         render();
       },
+      showMemorial,
     );
     if (tab === "繁育")
       action("棲地評估", () => {
@@ -2438,7 +2463,21 @@ async function start() {
     clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
       const wet = w.rainUntil,
         previous = w.hazards?.current;
+      const followed = w.life && w.animals[focusIndex];
+      const total = w.life?.records.length;
       tick(w);
+      if (w.life && total!==w.life.records.length) {
+        if(followed){
+          focusIndex=w.animals.indexOf(followed);
+          if(focusIndex<0)v.focus();
+        }
+        if(focusIndex<0 && ["繁育","個體","活動","檢查","評估"].includes(tab))tab="家譜";
+        if(tab)render();
+        const names=w.life.records.slice(total).map(r=>r.animal.species+" #"+r.animal.id);
+        note(names.join("、")+" 已離世 · 繁育與家譜 → 生命紀念簿");
+      }
+      if(w.life?.started!==undefined&&Object.values(w.life.critical).includes(w.time))
+        note("健康歸零，請於 120 秒內治療 · 繁育與家譜 → 生命紀念簿");
       const result = w.funding && settlement(w);
       if (result) note(result);
       if (w.expedition?.finished === w.time)

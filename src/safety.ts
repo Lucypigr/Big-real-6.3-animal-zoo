@@ -1,3 +1,4 @@
+import { crewRoute,crewWay } from "./staffRoad.ts";
 import { practice, studying, rescueTicks } from "./staffSkill.ts";
 import { reconcile } from "./course.ts";
 import { suspendCable } from "./cable.ts";
@@ -9,7 +10,6 @@ import { evacuateRide } from "./transport.ts";
 import {
   gate,
   links,
-  publicWay,
   route,
   catalog,
   keeperSpeed,
@@ -106,7 +106,7 @@ function stations(w: World) {
         !["草地", "食臺"].includes(w.land[inside].type)
       )
         continue;
-      const path = route(w, gate, false, (p) => p === outside);
+      const path = crewRoute(w, gate, (p) => p === outside);
       if (!path?.length) continue;
       const post = path.at(-2) ?? gate;
       result.push({ door, inside, outside, post });
@@ -271,7 +271,7 @@ function patrol(w: World, s: Watch) {
     delete s.destination;
   }
   if (g.p !== gate) {
-    g.path = route(w, g.p, false, (p) => p === gate)!;
+    g.path = crewRoute(w, g.p, (p) => p === gate)!;
     return;
   }
   if (!s.patrol || w.time % 200 !== 0) return;
@@ -279,7 +279,7 @@ function patrol(w: World, s: Watch) {
   if (!sites.length) return;
   const site = sites[s.rounds % sites.length];
   s.destination = site.outside;
-  g.path = route(w, g.p, false, (p) => p === site.outside)!;
+  g.path = crewRoute(w, g.p, (p) => p === site.outside)!;
   g.job = site.door;
 }
 export function watchTick(w: World) {
@@ -311,7 +311,7 @@ export function watchTick(w: World) {
             ? e.post
             : gate;
     if (g.p !== destination)
-      g.path = route(w, g.p, false, (p) => p === destination)!;
+      g.path = crewRoute(w, g.p, (p) => p === destination)!;
   }
   move(g, keeperSpeed);
   if (e.stage === "返回" && g.p === gate && !g.path.length) {
@@ -424,7 +424,7 @@ export function validWatch(w: World) {
       (p, i) =>
         count(p) &&
         w.land[p] &&
-        publicWay(w.land[p].type) &&
+        crewWay(w.land[p].type) &&
         (!i || links(w, i === 1 ? g.p : g.path[i - 2]).includes(p)),
     )
   )

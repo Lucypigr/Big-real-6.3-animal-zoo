@@ -1,11 +1,10 @@
+import { crewRoute,crewWay } from "./staffRoad.ts";
 import { allocate, openLedger } from "./finance.ts";
 import {
   gate,
   keeperSpeed,
   links,
   move,
-  publicWay,
-  route,
   x,
   z,
   type World,
@@ -131,7 +130,7 @@ export function requestBreak(w: World) {
 }
 function path(w: World, from: number, p: number) {
   const ends = links(w, p);
-  return route(w, from, false, (n) => ends.includes(n));
+  return crewRoute(w, from, (n) => ends.includes(n));
 }
 export function dispatch(w: World, p: number) {
   const a = w.personnel;
@@ -254,7 +253,7 @@ export function personnelTick(w: World) {
     return;
   }
   if (k.job === null) {
-    k.path = route(w, k.p, false, (n) => n === gate) ?? [];
+    k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
     a.status = "返回入口";
     return;
   }
@@ -265,7 +264,7 @@ export function personnelTick(w: World) {
     delete a.wear[k.job];
     k.work = 0;
     k.job = null;
-    k.path = route(w, k.p, false, (n) => n === gate) ?? [];
+    k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
     a.status = "檢修完成";
   }
 }
@@ -335,7 +334,7 @@ export function validPersonnel(w: World) {
   const k = a.staff;
   const valid = (p: number) => nat(p) && site(w, p) && !!a.wear[p];
   const accessible = (p: number) =>
-    nat(p) && !!w.land[p] && publicWay(w.land[p].type);
+    nat(p) && !!w.land[p] && crewWay(w.land[p].type);
   if (
     !k ||
     k.id !== -7 ||
@@ -353,7 +352,7 @@ export function validPersonnel(w: World) {
     !nat(k.work) ||
     k.work >= workTime(a) ||
     (a.course && (a.trained || a.rest || a.fatigue >= 300 || !home(a))) ||
-    !route(w, k.p, false, (p) => p === gate)
+    !crewRoute(w, k.p, (p) => p === gate)
   )
     return false;
   const end = k.path.at(-1) ?? k.p;

@@ -1,3 +1,4 @@
+import { jam } from "./drainage.ts";
 import { applied } from "./research.ts";
 import { skyAt } from "./climate.ts";
 import { active } from "./expedition.ts";
@@ -31,7 +32,7 @@ export type Utilities = {
   waterLoss: Record<number, number>;
 };
 export type Consumer = {
-  kind: "研究站" | "禮品店" | "茶屋" | "淨水泵" | "驛站";
+  kind: "排水泵" | "研究站" | "禮品店" | "茶屋" | "淨水泵" | "驛站";
   p: number;
   cells: number[];
   water: number;
@@ -111,6 +112,8 @@ function buildGrid(w: World, u: Utilities): Grid {
     if(c.type==="禮品店") add("禮品店",p,[p],1,2);
   for (const [p, c] of w.land.entries())
     if (c.type === "驛站") add("驛站", p, [p], 3, 1);
+  if (w.drainage) for (const [key, g] of Object.entries(w.drainage.inlets))
+    if (g.pump && g.on && g.used < jam) add("排水泵", +key, [+key], 0, 3);
   let water = 0,
     power = 0,
     demandWater = 0,

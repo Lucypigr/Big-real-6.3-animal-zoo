@@ -121,7 +121,7 @@ export function forestFloor() {
   return g;
 }
 const band = pitch / 4;
-const paving = (type?: string) => type === "步道" || type === "入口";
+const paving = (type?: string) => type === "步道" || type === "員工道" || type === "入口";
 export function grade(land: World["land"], p: number, q: number) {
   return (
     ((land[p]?.type === "草地" && land[q]?.type === "草地") ||
@@ -201,7 +201,7 @@ export function terrain(land: World["land"]) {
     const g =
       type === "池塘"
         ? groups.bed
-        : ["步道","驛站", "禮品店", "茶屋", "入口", "觀景臺"].includes(type)
+        : ["步道","員工道","驛站", "禮品店", "茶屋", "入口", "觀景臺"].includes(type)
           ? groups.path
           : groups.turf;
     const a = center(x(p)),

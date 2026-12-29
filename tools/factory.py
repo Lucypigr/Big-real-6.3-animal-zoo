@@ -63,6 +63,8 @@ def entries():
         for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
             yield name,p["asset"],family,p
 
+    from skates import profiles as skates
+    for name,p in skates().items():yield name,p["asset"],"skate",p
     from catsharks import profiles as sharks
     for name,p in sharks().items():yield name,p["asset"],"catshark",p
 
@@ -106,6 +108,7 @@ def plan():
         "ichthyosaur":["ichthyosaurs.py","ichthyosaur.py","pelagic.py"],
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
+        "skate":["skate.py","skates.py"],
         "catshark":["catsharks.py","catshark.py","denticle.py"],
         "felid":["fox.mjs","felid.py","rig-library.mjs","dun.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
@@ -208,7 +211,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -236,6 +239,7 @@ def build():
     if "mosasaur" in families:run(sys.executable,"tools/mosasaurs.py",*[k for _,k,f in pending if f=="mosasaur"])
     if "plesiosaur" in families:run(sys.executable,"tools/plesiosaurs.py",*[k for _,k,f in pending if f=="plesiosaur"])
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
+    if "skate" in families:run(sys.executable,"tools/skates.py",*[k for _,k,f in pending if f=="skate"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
     if families & {"fox","felid"}:
         run("node","tools/fox.mjs")
@@ -255,7 +259,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -280,6 +284,8 @@ def build():
         if foxes:run(*blender,"test/vulpes.py",MODEL_STAGE=folder,BATCH_FOXES=json.dumps(foxes))
         birds=[key for _,key,family in pending if family=="aviary"]
         if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))
+        skates=[key for _,key,family in pending if family=="skate"]
+        if skates:run(*blender,"test/skate.py",MODEL_STAGE=folder,BATCH_SKATES=json.dumps(skates))
         sharks=[key for _,key,family in pending if family=="catshark"]
         if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
         deer=[key for _,key,family in pending if family=="cervid"]

@@ -3,7 +3,7 @@ import { scrubMap, isCeratopsian } from "./ceratopsians.ts";
 import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isAirBreather } from "./ichthyosaurs.ts";
-import { reefMap, isCatshark } from "./catsharks.ts";
+import { reefMap, isBenthos } from "./catsharks.ts";
 import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
@@ -24,7 +24,7 @@ export function pattern(w: World, a: Animal): Pattern {
     const bits =
       Math.imul(b.passport?.number ?? b.id, 0x9e3779b1) ^ Math.imul(b.passport?.born ?? b.rearedSince!, 0x85ebca6b);
     const from = (id: number, shift: number) =>
-      (pair(w.animals.find((x) => x.id === id)!) >>> ((bits >>> shift) & 1)) &
+      (pair((w.animals.find((x) => x.id === id) ?? w.life?.records.find(r=>r.animal.id===id)?.animal)!) >>> ((bits >>> shift) & 1)) &
       1;
     const genes = from(dam, 16) * 2 + from(sire, 24);
     alleles.set(b.id, genes);
@@ -80,7 +80,7 @@ export function tint(
   if (isTerrapin(species)) return warm ? scale(.67,1.28,1.16,.77) : scale(.79,.79,.93,1.07);
   if (isPterosaur(species))
     return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);
-  if (isPercid(species) || isCatshark(species) || isAirBreather(species))
+  if (isPercid(species) || isBenthos(species) || isAirBreather(species))
     return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {
     const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);

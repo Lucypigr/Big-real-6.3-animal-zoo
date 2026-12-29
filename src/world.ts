@@ -1,9 +1,12 @@
+import { lifeTick, type Lifetime } from "./lifetime.ts";
+import { crewExit } from "./staffRoad.ts";
 import { practice, studying, unloadTicks, type Skills } from "./staffSkill.ts";
 import { cartPrice, cartSpeed, deferCart, planCart, type Cart } from "./circuit.ts";
 import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { drainTick, type Drainage } from "./drainage.ts";
 import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
@@ -57,7 +60,8 @@ import {
   type Utilities,
 } from "./utilities.ts";
 import { active, judge, type Expedition } from "./expedition.ts";
-import { isCatshark } from "./catsharks.ts";
+import { isSkate } from "./skates.ts";
+import { isBenthos } from "./catsharks.ts";
 import { applied, studyTick, type Research } from "./research.ts";
 import { covered, fieldTick, lesson, type Institute } from "./institute.ts";
 import {
@@ -127,6 +131,7 @@ export const N = 15,
 export const price = {
   草地: 0,
   步道: 20,
+  員工道: 30,
   圍欄: 45,
   工作門: 45,
   池塘: 80,
@@ -252,11 +257,13 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  life?: Lifetime;
   personnel?: Personnel;
   skills?: Skills;
   retail?: Retail;
   funding?: Funding;
   cleaning?: Cleaning;
+  drainage?: Drainage;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
@@ -440,6 +447,7 @@ export function edit(
     if (!a || a.health >= 100) return "請選健康受損的動物";
     if (w.vet) manualVet(w, a);
     logEvent(a, w.time, "治療", a.health);
+    if (w.life) delete w.life.critical[a.id];
     a.health = 100;
   } else {
     if (
@@ -449,6 +457,8 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    if (w.drainage?.inlets[p]) return "請先到雨水排水移除截水溝";
+    if (w.drainage?.depth[p]) return "步道積水，請先排水或等待乾燥";
     if (w.cleaning) {
       const reason = cleaningLock(w,p);
       if (reason) return reason;
@@ -542,6 +552,11 @@ export function edit(
       Object.assign(c, old);
       invalidate(w, p);
       return "道路必須連通入口";
+    }
+    if ((publicWay(old.type)||old.type==="員工道") && !crewExit(w)) {
+      Object.assign(c, old);
+      invalidate(w, p);
+      return "請保留員工返程通道";
     }
     if (w.vet && !route(w, w.vet.staff.p, true, (d) => d === gate, vetWay)) {
       Object.assign(c, old);
@@ -662,7 +677,7 @@ export function scheduled(w: World, p: number) {
 }
 
 export const serviceWay = (type: Tile) =>
-  ["入口", "步道", "工作門", "草地"].includes(type);
+  ["入口", "步道", "員工道", "工作門", "草地"].includes(type);
 export const keeperWay = (w:World,t:Tile) =>
   serviceWay(t) || (!!w.keeper?.cart && t === "觀景臺");
 export const keeperPace = (k:Keeper) => k.cart?.trips ? cartSpeed : keeperSpeed;
@@ -984,11 +999,13 @@ export function upkeep(w: World) {
 export function tick(w: World) {
   if (w.finance) rollLedger(w);
   w.time++;
+  if (w.life) lifeTick(w);
   if (active(w, "自然陣雨") && !w.rainUntil && w.time % 1800 === 0)
     w.rainUntil = w.time + showerTicks;
   rainTick(w);
   const sky = climateTick(w);
   if (w.hazards) disasterTick(w);
+  if (w.drainage) drainTick(w);
   const danger = extreme(w);
   fieldTick(w);
   if (w.research?.current) studyTick(w);
@@ -1656,7 +1673,7 @@ export function tick(w: World) {
     // A slow benthic pair can exhaust its entire feeding interval chasing a
     // stale destination. Hold the dam off the feeder while the sire is near,
     // and let the approaching shark replan after every completed segment.
-    if (mate && isCatshark(a.species) && a.hunger < 38 && mate.hunger < 38) {
+    if (mate && isBenthos(a.species) && a.hunger < 38 && mate.hunger < 38) {
       if (a.brood && meal === undefined && mate.action !== "休息") {
         const distance =
           Math.abs(x(a.p) - x(mate.p)) + Math.abs(z(a.p) - z(mate.p));
@@ -1754,7 +1771,7 @@ export function tick(w: World) {
         a.action = label;
         // Replan courtship at each landing so a slow pair will not trade
         // places on opposite sides of the pond chasing stale positions.
-        a.path = mate && (isCatshark(a.species) ||
+        a.path = mate && (isBenthos(a.species) ||
           ((isCeratopsian(a.species) || isDromaeosaur(a.species)) && label === "社交"))
           ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
@@ -1903,7 +1920,13 @@ export function tick(w: World) {
     )
       continue;
     if (w.cleaning && g.visit && (w.cleaning.sites[g.p]?.loose ?? 0) >= 3) g.visit.dirty = true;
-    if (move(g, submerged(w, g.p) ? guestSpeed * 0.55 : guestSpeed)) continue;
+    const flooded = submerged(w,g.p);
+    if (flooded && w.drainage && g.visit && !g.visit.discomfort) {
+      const storm=w.hazards?.current;
+      if (storm?.kind==="風暴" && storm.start<=w.time && !storm.protected) storm.exposed++;
+      g.visit.discomfort = true;
+    }
+    if (move(g, flooded ? guestSpeed * 0.55 : guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
       continue;
@@ -2101,7 +2124,8 @@ export function demo(
         edit(
           w,
           i + j * N,
-          i === 4 && j === 4
+          // Let keepers reach the eastern feeding ledge after expanding the pool.
+          j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
             : (isCeratopsian(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
@@ -2113,13 +2137,13 @@ export function demo(
   if (catalog[species].domain === "水生") {
     for (let j = 5; j <= 7; j++)
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
-    // Three adult catsharks need twelve cells even before the first clutch.
-    if (!breeding && isCatshark(species))
+    // Three adult benthic fish need twelve cells even before the first clutch.
+    if (!breeding && isBenthos(species))
       for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
     const wide =
       isAirBreather(species) ||
       (breeding &&
-        (species in salmonids || isPercid(species) || isCatshark(species)));
+        (species in salmonids || isPercid(species) || isBenthos(species)));
     if (wide) {
       for (let j = 8; j <= 9; j++)
         for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
@@ -2129,6 +2153,8 @@ export function demo(
     if (breeding && isAirBreather(species)) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
+    // The slower skates need another approach away from the queue to meet.
+    if (breeding && isSkate(species)) edit(w, 4 + 8 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])
       edit(w, p, species, juvenile && w.animals.length === 0);
     w.open = true;

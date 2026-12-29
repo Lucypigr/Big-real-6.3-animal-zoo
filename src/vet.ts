@@ -484,7 +484,7 @@ export function validVet(w: World) {
       typeof c.isolated !== "boolean" ||
       !(
         c.source === 0 ||
-        ((byId.get(c.source)??w.district?.departures?.find(d=>d.id===c.source))?.species === byId.get(+key)?.species &&
+        ((byId.get(c.source)??w.life?.records.find(r=>r.animal.id===c.source)?.animal??w.district?.departures?.find(d=>d.id===c.source))?.species === byId.get(+key)?.species &&
           c.source !== +key)
       )
     )
@@ -496,7 +496,7 @@ export function validVet(w: World) {
     v.history.every(
       (r) =>
         r &&
-        (byId.has(r.id) || !!w.district?.departures?.some(d=>d.id===r.id)) &&
+        (byId.has(r.id) || !!w.life?.records.some(m=>m.animal.id===r.id&&m.at>=r.at) || !!w.district?.departures?.some(d=>d.id===r.id)) &&
         nat(r.at) &&
         r.at <= w.time &&
         Number.isFinite(r.before) &&

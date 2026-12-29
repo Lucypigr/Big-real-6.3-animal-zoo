@@ -16,6 +16,7 @@ export function surveyPanel(
   go: (tab: string, id?: number) => void,
   locate: (p: number) => void,
   changed: () => void,
+  initial: Layer = "福利",
 ) {
   const section = header.parentElement!;
   header.id = "survey";
@@ -40,7 +41,8 @@ export function surveyPanel(
   group.className = "survey-controls";
   section.append(menu, map, key, group);
   group.append(list, info, message);
-  let layer: Layer = "福利",
+  menu.value=initial;
+  let layer: Layer = initial,
     selected: number | undefined,
     tracked: number | undefined,
     current: Reading | undefined,

@@ -10,7 +10,7 @@ type Piece = (
 ) => Mesh;
 // Instantiate on demand and reuse on subsequent visits. The parent follows
 // modular kiosk rotation and is disposed by the ordinary scenery rebuild.
-export function wasteView(root: TransformNode, p: number, piece: Piece) {
+export function wasteView(root: TransformNode, p: number, piece: Piece, dynamic = false) {
   let bin: TransformNode | undefined, fill: Mesh | undefined;
   const papers: Mesh[] = [];
   return (w: World, visible: boolean) => {
@@ -34,6 +34,7 @@ export function wasteView(root: TransformNode, p: number, piece: Piece) {
       }
       piece(bin, "254b41", [0, 0.7, 0], [0.52, 0.1, 0.47]);
       fill = piece(bin, "b88442", [0, 0.74, 0], [0.35, 0.085, 0.27]);
+      if(dynamic) for (const part of bin.getChildMeshes()) part.renderingGroupId=1;
     }
     bin?.setEnabled(d.bin);
     if (fill) fill.isVisible = d.sorted >= 4;
@@ -47,6 +48,7 @@ export function wasteView(root: TransformNode, p: number, piece: Piece) {
         i % 2 ? "box" : "cone",
       );
       m.rotation.set(0.14, 0.8 * i, i % 2 ? 0.07 : 1.45);
+      if(dynamic) m.renderingGroupId=1;
       papers.push(m);
     }
     papers.forEach((m, i) => (m.isVisible = i < d.loose));

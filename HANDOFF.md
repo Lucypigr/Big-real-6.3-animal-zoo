@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.12
+# Goal 2 · 霧溪谷 0.2.13
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -525,3 +525,9 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 從 goal2 69dda0e 接續。55 候選、20 母版、17 跨種、正式 0。主分支、GDD 和 Pages 0.1.117 保留。新入口見 README 前四項，逐項驗收見 QUALITY 末段。
 - src/relocate.ts 和 passport.ts 管理家系轉移。維持親代完整與遷出紀錄，不可將接收園新 ID 當成原始遺傳種子。新園自動建區只用空地，檢查獸醫路徑及成年空間。node tools/migration-batch.mjs 覆蓋全物種。
 - 下輪延伸未涵蓋骨架、家譜歷史、員工分區及交通，持續驗收動態接觸與典型、重載場景。勿以批次結果抵銷逐種正式驗收或真機缺口。
+
+## 0.2.13 · 2026-12-30
+- 從 goal2 7389e9d 接續，未發布。58 候選、174 GLB、21 母版、18 組跨種，正式 0。各物種實測與視覺缺口見 docs/COVERAGE.md 和 docs/QUALITY_GAPS.md。說明與入口見 README 前四項。GDD、main 與 Pages 0.1.117 保留。
+- src/lifetime.ts 的生命史預設關閉，開啟後作用於單園。已故個體不參與活體模擬，家譜、遺傳和護照仍須解析紀念紀錄。涉及已故親屬的連通家系暫限本園，後續需加入跨園祖先引用以及往返時的去重和校驗，再解除限制。黑鳶長期照護仍有健康損失。
+- 員工道保留公共交叉格，雨水排水只選步道。後續擴展工作分區、跨區排水和環境。A 軌優先補尚未涵蓋的陸生、史前不同體態，執行 docs/FACTORY.md 末段檢查。個別正式審查與效能證據仍待補。
+- npm test、npm run build、node tools/estate.mjs、node tools/lifetime-batch.mjs。另見 QUALITY 最後一節的舊園比對、繁育、遷園及觸控驗收。切勿以模擬時鐘推定實際 FPS。

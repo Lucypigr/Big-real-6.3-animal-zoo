@@ -1,3 +1,4 @@
+import {crewRoute} from "./staffRoad.ts";
 import { brushCells, compareAccess } from "./brush.ts";
 import { inUse } from "./flight.ts";
 import { inUse as staffBusy } from "./personnel.ts";
@@ -22,7 +23,7 @@ import {
 export const modes = ["避障", "沿線", "先橫", "先直", "矩形"] as const;
 type Mode = (typeof modes)[number];
 export type Road = {
-  tool: "步道" | "圍欄";
+  tool: "步道" | "員工道" | "圍欄";
   points: number[];
   mode: Mode;
   width: 1 | 3;
@@ -40,6 +41,7 @@ export type Estimate = {
 const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < N * N;
 function reusable(w: World, p: number, b: Road) {
   const type = w.land[p].type;
+  if (b.tool==="員工道")return type==="員工道"||type==="入口"||type==="步道"||(publicWay(type)&&b.points.includes(p));
   return b.tool === "步道"
     ? type === "步道" ||
         type === "入口" ||
@@ -103,9 +105,9 @@ export function estimateRoad(w: World, b: Road): Estimate {
     b.points.length > N * N ||
     !b.points.every(valid) ||
     !modes.includes(b.mode) ||
-    !["步道", "圍欄"].includes(b.tool) ||
+    !["步道", "員工道", "圍欄"].includes(b.tool) ||
     ![1, 3].includes(b.width) ||
-    (b.tool === "圍欄" && b.width !== 1) ||
+    (b.tool !== "步道" && b.width !== 1) ||
     (b.door !== undefined && (b.tool !== "圍欄" || !valid(b.door)))
   )
     return fail(gate, "請重選有效的起訖與工具");
@@ -186,6 +188,7 @@ export function estimateRoad(w: World, b: Road): Estimate {
   }
   if (b.tool === "步道" && !route(next, gate, false, (p) => p === a))
     return fail(a, "請銜接入口，可從入口起線或追加一段");
+  if (b.tool==="員工道"&&!crewRoute(next,gate,n=>n===a))return fail(a,"員工道需銜接入口或已連通的步道");
   const access = compareAccess(w, next);
   if (access) return fail(a, access);
   const grid = network(next),

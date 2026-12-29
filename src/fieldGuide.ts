@@ -209,6 +209,9 @@ const plates: Record<string, [string, string, string?]> = {
     "相對小的頭部與帶橫突的背部神經棘，可與異齒龍區分。",
     wiki + "Edaphosaurus",
   ],
+  clavata: ["背上隆起的棘刺有寬基部，尾部深淺交錯。幼體主要吃小型甲殼類。", wiki + "Raja_clavata"],
+  undulata: ["背側深色曲線旁常有小白點。常在東大西洋與地中海的沙泥海底活動。", wiki + "Raja_undulata"],
+  montagui: ["背側散布暗色斑點，胸鰭邊緣留白。扁平身體可藏在海底。", wiki + "Raja_montagui"],
   smallspotted: [
     "腹面較淺，背側散布小斑點。牠會產下有卷鬚的卵鞘。",
     "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/",

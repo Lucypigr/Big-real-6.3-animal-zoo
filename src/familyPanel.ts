@@ -1,3 +1,4 @@
+import { pedigree } from "./lifetime.ts";
 import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
@@ -40,6 +41,7 @@ export function familyPanel(
   select: (a: Animal | undefined) => void,
   back: () => void,
   follow: (peer?: number) => void,
+  memorial: (id?:number)=>void,
 ) {
   p.id = "family";
   const count = w.animals.length;
@@ -55,6 +57,7 @@ export function familyPanel(
         ? "選擇成年雌雄，確認空間與照護。每次計畫只培育一隻。"
         : "請先從照護引進同種雌雄。");
     action("返回營運", back);
+    action("生命紀念簿",()=>memorial());
     for (const x of w.animals) {
       const d = mother(w, x);
       const label = d
@@ -87,7 +90,7 @@ export function familyPanel(
   const summary = document.createElement("p");
   summary.id = "brood";
   const lookup = (id: number) => w.animals.find((x) => x.id === id)!;
-  const children = w.animals.filter(
+  const children = pedigree(w).filter(
     (x) => x.parents?.dam === a.id || x.parents?.sire === a.id,
   );
   action("家譜清單", () => select(undefined));
@@ -147,13 +150,15 @@ export function familyPanel(
   section.append(genetics);
   if (a.parents) {
     const { sire, dam } = a.parents;
-    action("與母同框", () => follow(dam));
-    action("與父同框", () => follow(sire));
-    action("母系 " + dam, () => select(lookup(dam)));
-    action("父系 " + sire, () => select(lookup(sire)));
+    if (lookup(dam)) action("與母同框", () => follow(dam));
+    if (lookup(sire)) action("與父同框", () => follow(sire));
+    for(const [name,id] of [["母系 ",dam],["父系 ",sire]] as const)
+      if(lookup(id)) action(name+id,()=>select(lookup(id)));
+      else action(name+id+" · 紀念",()=>memorial(id));
   }
   for (const child of children)
-    action("子代 " + child.id + " · " + sex(child), () => select(child));
+    if(lookup(child.id)) action("子代 " + child.id + " · " + sex(child), () => select(child));
+    else action("子代 "+child.id+" · 紀念",()=>memorial(child.id));
   const last =
     tendsYoung(a) && (a.parents || children.length)
       ? action("最近親子互動", () => {

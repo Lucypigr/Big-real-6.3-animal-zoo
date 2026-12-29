@@ -208,7 +208,8 @@ export function mixingText(w: World) {
   const m = w.mixing;
   const lookup = (id: number) => {
     const a=w.animals.find(a=>a.id===id);
-    return a?code(a):w.district?.departures?.find(r=>r.id===id)?.species+" "+id+"（已遷園）";
+    const past=w.life?.records.find(r=>r.animal.id===id);
+    return a?code(a):past?code(past.animal)+"（紀念）":w.district?.departures?.find(r=>r.id===id)?.species+" "+id+"（已遷園）";
   };
   const list =
     m?.alerts.map(
@@ -261,7 +262,7 @@ export function validMixing(w: World) {
     return false;
   const index = new Map(w.animals.map((a) => [a.id, a]));
   function ok(e: Pair) {
-    const past=(id:number)=>e===m?.last?w.district?.departures?.find(r=>r.id===id):undefined;
+    const past=(id:number)=>e===m?.last?w.life?.records.find(r=>r.animal.id===id)?.animal??w.district?.departures?.find(r=>r.id===id):undefined;
     const h = index.get(e?.hunter)??past(e?.hunter),
       t = index.get(e?.target)??past(e?.target);
     return (

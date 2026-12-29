@@ -418,3 +418,15 @@ docs/cetaceans-g2.jpg 由本專案三池的 Chromium 遊戲實景拼接。
 docs/felids-g2.jpg 由本專案三個示範園的 Chromium 實景拼接。
 
 0.2.12 園內服務。src/cleaningView.ts 的垃圾桶、清運顯示及 src/shuttleView.ts 多站呈現沿用本專案原創程式和既有素材。docs/cleaning-g2.jpg、multistop-g2.jpg、relocate-g2.jpg 為專案實際渲染截圖拼版，無新增外部素材。
+
+## 0.2.13 · 卵生底棲鰩科 · 2026-12-30
+
+本專案使用 Blender 4.3.2、NumPy、SciPy、Pillow，由 tools/skate.py、tools/skates.py、tools/skates.json 和既有 cavity.py 原創鰭盤、眼及噴水孔、腹部口鰓、棘刺、骨架、蒙皮、動作、斑紋與 PBR，重用專案底棲魚類匯出及材質管線。下列網頁僅參考形態與生態事實，未複製文字、圖片、模型或音訊。體長、背棘取樣密度、推進、育成和營運數值為遊戲設定。無額外費用。
+
+- [棘背鰩 Raja clavata](https://en.wikipedia.org/wiki/Raja_clavata) · 背棘、尾部橫帶和深淺斑駁。public/clavata.glb、clavata-mid.glb、clavata-far.glb。
+- [波紋鰩 Raja undulata](https://en.wikipedia.org/wiki/Raja_undulata) · 後緣圓弧、深色蜿蜒帶、淺色斑點。public/undulata.glb、undulata-mid.glb、undulata-far.glb。
+- [斑點鰩 Raja montagui](https://en.wikipedia.org/wiki/Raja_montagui) · 較小的菱形鰭盤、細暗斑和無斑外緣。public/montagui.glb、montagui-mid.glb、montagui-far.glb。
+
+docs/skates-g2.jpg 為本專案遊戲內三個池區的 Chromium 畫面組圖。
+
+0.2.13 營運。src/staffRoad.ts 的員工道標誌、src/grates.ts 的截水溝與泵、src/runoff.ts 積水呈現均由本專案程式製作，沿用園區既有材質。docs/lifetime-g2.jpg、staff-road-g2.jpg、drainage-g2.jpg 為專案實際遊戲截圖拼版，無新增外部素材。

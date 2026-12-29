@@ -1,3 +1,4 @@
+import {crewBenefit} from "./staffRoad.ts";
 import { mark } from "./brushPanel.ts";
 import { modes, estimateRoad, type Road, type Estimate } from "./roads.ts";
 import { location } from "./plots.ts";
@@ -202,6 +203,7 @@ export class RoadsPanel {
           text("small", "另有 " + (q.errors.size - 2) + " 處受限");
       }
       if (q.world) {
+        if(b.tool==="員工道")text("small",crewBenefit(q.world));
         text(
           "p",
           "施工 " +
@@ -271,7 +273,8 @@ export class RoadsPanel {
         },
         b.tool === "圍欄",
       );
-      if (b.tool === "步道")
+      button("連續員工道",()=>{b.tool="員工道";b.width=1;this.show()},b.tool==="員工道");
+      if (b.tool !== "圍欄")
         button("從入口起線", () => {
           b.points = [gate];
           this.listen("終點");
@@ -307,7 +310,7 @@ export class RoadsPanel {
       "small",
       b.tool === "步道"
         ? "每格 $20，路線需接回入口。三格寬向兩側各加一道，請檢查路肩。"
-        : "圍欄與工作門每格 $45，已建圍欄改門另計。直段可留一扇工作門，供員工穿越。",
+        : b.tool==="員工道"?"每格 $30。只供員工通行，行經既有步道時沿用公共路段。遊客、接駁車及動物不走員工道。": "圍欄與工作門每格 $45，已建圍欄改門另計。直段可留一扇工作門，供員工穿越。",
     );
     this.h.note(
       chosen ? "金框施工 · 淡框沿用 · 紅框修正" : "暫停中 · 確認後才扣款",

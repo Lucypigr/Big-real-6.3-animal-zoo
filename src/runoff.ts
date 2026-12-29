@@ -5,27 +5,32 @@ import {
   Color3,
   type Scene,
 } from "@babylonjs/core";
-import { center, step } from "./terrain.ts";
+import {grates} from "./grates.ts";
+import { center, step, soil } from "./terrain.ts";
 import { x, z, type World } from "./world.ts";
 
 // A single, non-pickable draw for the low paths. Use the same authoritative
 // footprint as pedestrian movement, independent of local rain settings.
-export function runoffView(scene: Scene) {
+export function runoffView(scene: Scene, dynamic = false) {
+  const drawGrates=grates(scene,dynamic);
   let sheet: Mesh | undefined,
     prev = "";
   return (w: World) => {
-    const cells = w.hazards?.current?.cells;
+    drawGrates(w);
+    const depths=w.drainage?.depth;
+    const cells = depths ? Object.keys(depths).map(Number) : w.hazards?.current?.cells;
     if (!cells?.length) {
       sheet?.setEnabled(false);
       prev = "";
       return;
     }
-    const key = cells.map((p) => p + "/" + w.land[p].h).join(",");
+    const key = cells.map((p) => p + "/" + w.land[p].h+(depths?"/"+Math.floor(depths[p]/3):"")).join(",");
     if (prev === key) return;
     prev = key;
     if (!sheet) {
       sheet = new Mesh("storm runoff", scene);
       sheet.isPickable = false;
+      if(dynamic) sheet.renderingGroupId=1;
       const m = new StandardMaterial("wet basalt", scene);
       m.diffuseColor = new Color3(0.18, 0.36, 0.42);
       m.specularColor = new Color3(0.85, 0.92, 1);
@@ -46,6 +51,7 @@ export function runoffView(scene: Scene) {
       const u = center(x(p)),
         v = center(z(p)),
         h = w.land[p].h * step + 0.058;
+      const scale=depths?Math.min(1,.19+.056*Math.floor(depths[p]/3)*3):1;
       const start = positions.length / 3;
       positions.push(u, h, v);
       normals.push(0, 1, 0);
@@ -55,8 +61,9 @@ export function runoffView(scene: Scene) {
           const a = (t * Math.PI) / 16;
           const r =
             (1.24 + 0.12 * Math.sin(p + 3 * a) + 0.08 * Math.cos(7 * a + p)) *
-            (j ? 1 : 0.76);
-          positions.push(u + r * Math.cos(a), h, v + r * Math.sin(a));
+            (j ? 1 : 0.76) * scale;
+          const X=u+r*Math.cos(a), Z=v+r*Math.sin(a);
+          positions.push(X, depths ? soil(w.land,X,Z)+.058 : h, Z);
           normals.push(0.12 * Math.sin(t + p), 1, 0.13 * Math.cos(t - p));
           colors.push(1, 1, 1, j ? 0 : 1);
           const b = start + 1 + t,

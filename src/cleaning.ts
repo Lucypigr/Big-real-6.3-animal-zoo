@@ -1,8 +1,7 @@
+import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
   gate,
-  route,
   links,
-  publicWay,
   move,
   keeperSpeed,
   serviceRules,
@@ -131,7 +130,7 @@ export function dispatch(w: World, p: number) {
   if (!s || !k) return "請先聘請清潔員";
   if (!d || !(d.loose + d.sorted)) return "此處沒有垃圾";
   if (k.job === p) return "已在處理";
-  if (!route(w, gate, false, (i) => i === p)) return "請先接通步道";
+  if (!crewRoute(w, gate, (i) => i === p)) return "請先接通步道";
   s.priority = p;
   k.duty = true;
   return "";
@@ -174,7 +173,7 @@ export function cleaningTick(w: World) {
     if (!d.loose && !d.bin) delete s.sites[k.job];
     k.job = null;
     k.work = 0;
-    k.path = route(w, k.p, false, (i) => i === gate)!;
+    k.path = crewRoute(w, k.p, (i) => i === gate)!;
     return;
   }
   if (k.loose + k.sorted) {
@@ -192,7 +191,7 @@ export function cleaningTick(w: World) {
   const score = (p: number) => s.sites[p].loose * 10 + s.sites[p].sorted;
   const p = s.priority ?? items.sort((a, b) => score(b) - score(a) || a - b)[0];
   if (p === undefined) return;
-  const path = route(w, gate, false, (i) => i === p);
+  const path = crewRoute(w, gate, (i) => i === p);
   if (!path) return;
   k.job = p;
   k.path = path;
@@ -263,7 +262,7 @@ export function validCleaning(w: World) {
   if (k === undefined)
     return total === s.created && !s.trips && s.priority === undefined;
   const access = (p: number) =>
-    nat(p) && w.land[p] && publicWay(w.land[p].type);
+    nat(p) && w.land[p] && crewWay(w.land[p].type);
   if (
     !k ||
     k.id !== -8 ||

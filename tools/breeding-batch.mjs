@@ -1,3 +1,5 @@
+import { isBenthos } from "../src/catsharks.ts";
+import { isSkate } from "../src/skates.ts";
 // Replays the normal paired nursery flow, including paid pond extensions.
 import { demo, tick, edit } from "../src/world.ts";
 import { rigContracts } from "../src/fauna.ts";
@@ -25,12 +27,16 @@ for (const { species, family } of rigContracts.values()) {
       const pond =
         ["ichthyosaur","plesiosaur","mosasaur","cetacean"].includes(family)
           ? [84]
-          : family === "catshark"
+          : isBenthos(species)
             ? [141, 142, 143, 95, 110, 125, 140]
             : [99, 100, 115, 126, 127, 128, 129];
       for (const p of pond) {
         assert.equal(edit(w, p, "池塘"), "");
         r.expanded.push(p);
+      }
+      if (isSkate(species)) {
+        assert.equal(edit(w, 124, "食臺"), "");
+        r.tray = 124;
       }
     }
     assert.equal(begin(w, 1, 2), "");
@@ -62,7 +68,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.env.OUT || "docs/breeding-0212.json",
+  process.env.OUT || "docs/breeding-0213.json",
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((r) => r.issue).length);

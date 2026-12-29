@@ -31,6 +31,14 @@
     },
     "source": "d8602d20ccdd18e77abc9ea808a53d9ec8cd8d639846074c492a04a6e4fa0c99"
   },
+  "clavata": {
+    "outputs": {
+      "clavata-far.glb": "b43441748badf3856bd7e01361b238bc8ca9f588ca4cff935b05eff76198a57c",
+      "clavata-mid.glb": "6b5a7e4733e2c5e773d15a771b2036fdd36e8a2d725bc9bab9e5bde333f31a7a",
+      "clavata.glb": "04039e1b544975bd8d7e825157f999b2d7555069523f1b2f39eb2ae8f145951f"
+    },
+    "source": "2df3cf7a702d1947afcce71204d046417e8679264e955d70c1bedebe71c207ba"
+  },
   "clidastes": {
     "outputs": {
       "clidastes-far.glb": "e4e191a8b4985c3c03fe7228779de55c77948cc67213e46886f8a6bb382b57b4",
@@ -190,6 +198,14 @@
       "mixosaurus.glb": "4b78859de8f446eb55ac1af81a49ff86209831bf20309df7192e860ed4155cea"
     },
     "source": "2345eedb1ddf1b3db98005939a3f015e7dec51331503c0f8ebbd9be2c833b07c"
+  },
+  "montagui": {
+    "outputs": {
+      "montagui-far.glb": "0906d7cac5ea0c3139b7470bb9aed2985c67b68ce49e443d4890be49020e2b79",
+      "montagui-mid.glb": "fc78bb1051543ffa8817b6d3a9deade6d744a7782680ff5fd2353c0d40a28849",
+      "montagui.glb": "baa036fc5ad88f982bed91ae11aa116f4e32b5b637cbf1f82e1a8dfeb645e9f1"
+    },
+    "source": "5ac1bc657b0d41658e33a74d31d7f02c09aa92f5e8ff6d85694f75806abb50cd"
   },
   "mountain": {
     "outputs": {
@@ -390,6 +406,14 @@
       "tiger.glb": "d50e6c519a0be8057741964db1da4d88b0e896eae8496c713d548eb256367b17"
     },
     "source": "332bf410b3d6903384279aac85731df431867b4ee85717b7b5904258dc271c6b"
+  },
+  "undulata": {
+    "outputs": {
+      "undulata-far.glb": "faa43eff8fda78407b7a7eed093a11c97478468d02b1adb6ef8cc1cf53d1aac4",
+      "undulata-mid.glb": "1bee64382437ad82fd0049334d463ba1723ae1bff3148f584b9e76dc0b2c1b10",
+      "undulata.glb": "661004a85e4e85ce79dbac8faae9a64f7cba0dfb3d7bdd14940269aba7f23017"
+    },
+    "source": "0a866e0fb1d5f3541b1e9b274c84fbef8aec31bbe60824510c88b6824a8a5975"
   },
   "velociraptor": {
     "outputs": {

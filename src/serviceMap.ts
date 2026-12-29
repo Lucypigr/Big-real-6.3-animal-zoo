@@ -16,6 +16,7 @@ import {
 const terrain: Record<string, string> = {
   池塘: "#84bdc7",
   步道: "#fff1cd",
+  員工道: "#168476",
   入口: "#ffdc8c",
   工作門: "#c49163",
   圍欄: "#80957a",

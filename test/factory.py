@@ -12,9 +12,9 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
-    for file in ['felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','equids','foxes','permian','school']:
+    for file in ['skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','equids','foxes','permian','school']:
         shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -78,6 +78,12 @@ with tempfile.TemporaryDirectory() as folder:
     shape.write_text(json.dumps(marine))
     check(["mixosaurus"])
     shutil.copyfile(root/"tools/ichthyosaurs.json",shape)
+    shape=project/"tools/skates.json"
+    rays=json.loads(shape.read_text())
+    rays["undulata"]["apex"]-=.005
+    shape.write_text(json.dumps(rays))
+    check(["undulata"])
+    shutil.copyfile(root/"tools/skates.json",shape)
     shape=project/"tools/catsharks.json"
     sharks=json.loads(shape.read_text())
     sharks["smallspotted"]["girth"]+=.01
@@ -232,4 +238,4 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+list(cats)+herd+[p['asset'] for p in profiles.values()]+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+list(cats)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(sharks)+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(crowns)+list(runners))
+    check(['river','sail','koi']+foxes+list(cats)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(crowns)+list(runners))

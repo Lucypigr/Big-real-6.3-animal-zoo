@@ -1,5 +1,6 @@
+import { crewRoute } from "./staffRoad.ts";
 import { lessonPanel } from "./staffSkill.ts";
-import { type World, gate, route } from "./world.ts";
+import { type World, gate,links } from "./world.ts";
 import {
   label,
   workTime,
@@ -114,7 +115,7 @@ export function personnelPanel(
       const rows = w.land.flatMap((c, i) => {
         if (c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店")
           return [];
-        const reachable = !!route(w, gate, false, (p) => p === i);
+        const reachable = !!crewRoute(w,gate,(p)=>links(w,i).includes(p));
         const order = action("", () => {
           if (a.queue.includes(i)) {
             a.queue.splice(a.queue.indexOf(i), 1);

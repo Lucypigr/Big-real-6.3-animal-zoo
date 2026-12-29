@@ -49,7 +49,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.argv[2] ?? "docs/migration-0212.json",
+  process.argv[2] ?? "docs/migration-0213.json",
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((s) => s.error).length);

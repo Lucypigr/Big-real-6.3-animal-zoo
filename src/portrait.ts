@@ -2,6 +2,7 @@ import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isAirBreather, pelagic } from "./ichthyosaurs.ts";
+import { isSkate } from "./skates.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isDigitigrade } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
@@ -37,6 +38,7 @@ export function portrait(species: Species) {
       distance: 0.646 * model.length,
       beta: 1.035,
     };
+  if (isSkate(species)) return {point:new V(.348,.02,0).scaleInPlace(model.length),distance:.647*model.length,beta:.71};
   if (isCatshark(species))
     return {
       point: new V(0.345, 0.009, 0).scaleInPlace(model.length),

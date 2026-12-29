@@ -1,6 +1,9 @@
+import { validLife } from "./lifetime.ts";
+import { crewExit } from "./staffRoad.ts";
 import { validPassports } from "./passport.ts";
 import { unloadTicks, validSkills } from "./staffSkill.ts";
 import { validCart } from "./circuit.ts";
+import { validDrainage } from "./drainage.ts";
 import { validCleaning } from "./cleaning.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
@@ -132,11 +135,11 @@ function parse(
     );
     ids.add(a.id);
     requireValue(
-      Array.isArray(a.path) &&
+      w.land[a.p].type !== "員工道" && Array.isArray(a.path) &&
         a.path.length < N * N &&
         (a.t === 0 || a.path.length > 0) &&
         a.path.every(
-          (d, i) => cell(d) && near(i ? a.path[i - 1] : a.p).includes(d),
+          (d, i) => cell(d) && w.land[d].type !== "員工道" && near(i ? a.path[i - 1] : a.p).includes(d),
         ),
     );
   }
@@ -189,6 +192,7 @@ function parse(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
+  requireValue(validLife(w,ids));
   requireValue(validFamilies(w) && validMixing(w) && validEnrichment(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
@@ -232,7 +236,7 @@ function parse(
   for (const a of w.animals) {
     for (const e of a.journal ?? []) {
       if (e.kind !== "分食給" && e.kind !== "取用留食") continue;
-      const other = byId.get(e.value);
+      const other = byId.get(e.value) ?? w.life?.records.find(r=>r.animal.id===e.value && r.at>=e.at)?.animal;
       requireValue(
         !!other &&
           (e.kind === "分食給"
@@ -280,7 +284,7 @@ function parse(
           g.glimpse.at >= (w.land[g.p].lastView?.at ?? 0) &&
           byId.get(g.glimpse.subject)?.species !== g.seen)) &&
         (g.visit === undefined || validVisit(g.visit, w.time)) &&
-        cell(g.goal) &&
+        cell(g.goal) && w.land[g.goal].type !== "員工道" &&
         validWalk(g) &&
         (g.redirected === undefined ||
           (g.redirected === true && g.phase === 1)) &&
@@ -318,6 +322,7 @@ function parse(
     }
     requireValue(
       Object.hasOwn(price, c.type) &&
+        (c.type!=="員工道" || (!c.service && !c.stock && !c.queue?.length)) &&
         (c.naturalPond === undefined ||
           (c.naturalPond === true &&
             c.type === "池塘" &&
@@ -425,6 +430,8 @@ function parse(
   requireValue(validSkills(w));
   requireValue(validRetail(w));
   requireValue(validCleaning(w));
+  requireValue(validDrainage(w));
+  requireValue(crewExit(w));
   requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
