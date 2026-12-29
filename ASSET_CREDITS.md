@@ -150,3 +150,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ### 2026-12-29 · 0.1.51
 黑鳶、白腹海鵰、哈斯特鷹三階 GLB 的初級飛羽由本專案原創。src/raptors.json 定義各自的扇形與後掠，tools/raptor.py 生成羽片、繫結及收翼變形。哈斯特鷹外形為推測復原。沿用已列的 Mesh2Motion 骨架與動作，沒有新增外部素材。docs/fan-0151.jpg 和 flight-0151.jpg 為遊戲實景對照。
+
+### 2026-12-29 · 0.1.53
+園界坡地、帶根部的樹幹及枝條配置為本專案原創程序幾何，來源 src/terrain.ts、src/canopy.ts、src/view.ts。沿用既有地表貼圖、枝葉紋理生成與材質，無新增外部資產。canopy-0153.jpg、tracking-0153.jpg、canopy-touch-0153.jpg 為本專案渲染對照。

@@ -29,7 +29,8 @@ import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { bitePose, aimHead, surfaceBite } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
-import { forestFloor, terrain, center, step } from "./terrain.ts";
+import { bole, fork } from "./canopy.ts";
+import { forestHeight, forestFloor, terrain, center, step } from "./terrain.ts";
 import { marsh } from "./marsh.ts";
 import { gravel, wind } from "./pond.ts";
 import { level, ownMorphs, type Level } from "./detail.ts";
@@ -358,14 +359,13 @@ export async function view(
   function tree(root: TransformNode, distant = false) {
     const wood = "594330";
     const pole = (pos: number[], size: number[]) => {
-      if (!distant) return piece(root, wood, pos, size, "pole");
       const m = M.CreateCylinder(
         "bough",
         {
-          diameterTop: 0.74,
+          diameterTop: 0.31,
           diameterBottom: 1,
           height: 1,
-          tessellation: size[1] === 4 ? 6 : 3,
+          tessellation: distant ? 3 : 7,
           cap: Mesh.NO_CAP,
         },
         scene,
@@ -376,25 +376,47 @@ export async function view(
       m.material = mat(wood);
       return m;
     };
-    pole([0, 2, 0], [0.41, 4, 0.41]);
+    const trunk = new Mesh("root flare", scene);
+    const shape = bole(distant),
+      normals: number[] = [];
+    VertexData.ComputeNormals(shape.positions, shape.indices, normals);
+    Object.assign(new VertexData(), shape, { normals }).applyToMesh(trunk);
+    trunk.parent = root;
+    trunk.material = mat(wood);
     for (let j = 0; j < 9; j++) {
-      const a = j * 2.4,
-        h = 2.5 + j * 0.21,
-        d = 1.4 + rand();
+      const f = fork(j, 1.4 + rand());
       const limb = pole(
-        [Math.cos(a) * d * 0.5, h, Math.sin(a) * d * 0.5],
-        [0.14, 2.5, 0.14],
+        [f.x * 0.38, f.y + f.rise * 0.38, f.z * 0.38],
+        [0.19, f.length * 0.76, 0.19],
       );
-      limb.rotation.z = -0.85;
-      limb.rotation.y = -a;
+      limb.rotation.set(0, f.yaw, f.roll);
       for (let k = 0; k < 2; k++) {
-        const tilt = 0.28 * rand();
-        if (distant && j % 3 !== 0 && k !== j % 2) continue;
-        const m = M.CreatePlane("branch", { width: 4, height: 3.7 }, scene);
+        const tilt = 0.22 + rand() * 0.32;
+        // Upper forks carry inward-facing leaves across the crown even
+        // in the reduced mesh. Keep the seed consumption identical.
+        const crown = j >= 6 && k === 0;
+        if (distant && j % 3 !== 0 && k !== (j >= 6 ? 0 : j % 2)) continue;
+        const m = M.CreatePlane("branch", { width: 3.75, height: 3.35 }, scene);
         m.material = foliage;
         m.parent = root;
-        m.position.set(Math.cos(a) * d, h + 1.1, Math.sin(a) * d);
-        m.rotation.set(k * 0.83 - 0.55, -a + k, tilt);
+        // Attach the painted branch base to the limb, even after tilt.
+        m.rotation.set(
+          crown ? -1.02 - tilt * 0.3 : k ? tilt : -tilt,
+          f.yaw + Math.PI / 2,
+          crown ? 0.08 : k ? 0.35 : -0.3,
+        );
+        const matrix = Matrix.RotationYawPitchRoll(
+          m.rotation.y,
+          m.rotation.x,
+          m.rotation.z,
+        );
+        const offset = V.TransformNormal(
+          new V(0, 3.35 * (510 / 512 - 0.5), 0),
+          matrix,
+        );
+        m.position
+          .set(f.x * 0.74, f.y + f.rise * 0.74, f.z * 0.74)
+          .addInPlace(offset);
       }
     }
   }
@@ -455,6 +477,8 @@ export async function view(
   // Snapshot before habitat trees are instanced. Trees beyond the editable
   // grid can still stand between a close orbit and a perimeter facility.
   const fringe = [oak, ...oak.instances];
+  for (const t of fringe)
+    t.position.y = forestHeight(t.position.x, t.position.z) - 0.05;
   let clippingFringe = false;
   const field = new Mesh("forest floor", scene);
   const floor = forestFloor();

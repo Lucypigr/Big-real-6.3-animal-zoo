@@ -46,31 +46,78 @@ function quad(
   g.indices.push(k, k + 1, k + 2, k, k + 2, k + 3);
   g.cells.push(id);
 }
-// Outside the grid, keep the original grass UVs but leave the entire
-// editable footprint open. A very low pond can be below the forest floor.
+// A continuous apron of 2.5 m facets. The inner ring must meet the existing
+// cliff skirt at exactly rim even beside a player-dug, below-rim pond.
+const interval = 2.5;
+const limit = 45;
+function hill(u: number, v: number) {
+  const distance = Math.max(Math.abs(u), Math.abs(v));
+  const fade = Math.min(
+    1,
+    Math.max(0, (distance - N * half) / 6),
+    Math.max(0, (limit - distance) / 6),
+  );
+  return (
+    rim +
+    fade *
+      (1.48 +
+        0.85 * Math.sin(0.38 * u + 0.13 * v) +
+        0.61 * Math.sin(0.41 * v - 0.18 * u) +
+        0.23 * Math.cos(0.72 * u - 0.53 * v))
+  );
+}
+// Sample the actual quad diagonal, not the smooth function between vertices.
+export function forestHeight(u: number, v: number) {
+  const a = Math.floor(u / interval) * interval,
+    b = Math.floor(v / interval) * interval;
+  const dx = (u - a) / interval,
+    dz = (v - b) / interval;
+  return (
+    (1 - Math.max(dx, dz)) * hill(a, b) +
+    Math.min(dx, dz) * hill(a + interval, b + interval) +
+    (dx > dz
+      ? (dx - dz) * hill(a + interval, b)
+      : (dz - dx) * hill(a, b + interval))
+  );
+}
 export function forestFloor() {
   const edge = N * half,
     g = surface();
-  for (const [a, c, w, d] of [
-    [-100, -100, 200, 100 - edge],
-    [-100, edge, 200, 100 - edge],
-    [-100, -edge, 100 - edge, edge * 2],
-    [edge, -edge, 100 - edge, edge * 2],
-  ]) {
-    quad(
-      g,
-      -1,
-      a,
-      rim,
-      c,
-      w,
-      d,
-      (100 + a) / 200,
-      (100 + c) / 200,
-      w / 200,
-      d / 200,
-    );
-  }
+  const grid = [-100];
+  for (let t = -limit; t <= limit; t += interval) grid.push(t);
+  grid.push(100);
+  for (let j = 1; j < grid.length; j++)
+    for (let i = 1; i < grid.length; i++) {
+      const a = grid[i - 1],
+        b = grid[i],
+        c = grid[j - 1],
+        d = grid[j];
+      if (a >= -edge && b <= edge && c >= -edge && d <= edge) continue;
+      quad(
+        g,
+        -1,
+        a,
+        rim,
+        c,
+        b - a,
+        d - c,
+        (100 + a) / 200,
+        (100 + c) / 200,
+        (b - a) / 200,
+        (d - c) / 200,
+      );
+      for (let k = g.positions.length - 12; k < g.positions.length; k += 3) {
+        const u = g.positions[k],
+          v = g.positions[k + 2];
+        g.positions[k + 1] = hill(u, v);
+        const x = hill(u - interval, v) - hill(u + interval, v),
+          z = hill(u, v - interval) - hill(u, v + interval);
+        const len = Math.hypot(x, 2 * interval, z);
+        g.normals[k] = x / len;
+        g.normals[k + 1] = (2 * interval) / len;
+        g.normals[k + 2] = z / len;
+      }
+    }
   return g;
 }
 export function terrain(land: World["land"]) {

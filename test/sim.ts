@@ -2834,3 +2834,53 @@ test("園界通達依可走地形與物種區分，拆欄後可見，補回後�
   assert.deepEqual(assess(pond, pond.animals[0]).boundary, [15]);
   assert.equal(extension(pond, pond.animals[0]), undefined);
 });
+
+import { forestHeight } from "../src/terrain.ts";
+import { bole, fork } from "../src/canopy.ts";
+test("林地根部高度吻合每片三角形內部，四周接縫維持園界高度", () => {
+  const f = forestFloor(),
+    edge = (N * pitch) / 2;
+  let seam = 0,
+    relief = 0;
+  for (let k = 0; k < f.positions.length; k += 3) {
+    const [u, y, v] = f.positions.slice(k, k + 3);
+    if (Math.max(Math.abs(u), Math.abs(v)) === edge) {
+      assert.equal(y, rim);
+      seam++;
+    }
+    relief = Math.max(relief, y - rim);
+    assert.ok(Math.abs(Math.hypot(...f.normals.slice(k, k + 3)) - 1) < 1e-6);
+  }
+  assert.ok(seam >= 4 * N && relief > 1);
+  for (let i = 0; i < f.indices.length; i += 3) {
+    const p = Vector3.Zero();
+    for (let j = 0; j < 3; j++) {
+      const vertex = Vector3.FromArray(f.positions, f.indices[i + j] * 3);
+      p.addInPlace(vertex.scale([0.23, 0.32, 0.45][j]));
+    }
+    assert.ok(Math.abs(forestHeight(p.x, p.z) - p.y) < 1e-6);
+  }
+});
+test("兩階樹幹跨越地面，枝條軸線由主幹延伸至指定分叉", () => {
+  for (const far of [false, true]) {
+    const shape = bole(far),
+      normals: number[] = [];
+    VertexData.ComputeNormals(shape.positions, shape.indices, normals);
+    const height = shape.positions.filter((_, i) => i % 3 === 1);
+    assert.ok(Math.min(...height) < 0);
+    for (let k = 0; k < normals.length; k += 3) {
+      const p = Vector3.FromArray(shape.positions, k);
+      assert.ok(p.x * normals[k] + p.z * normals[k + 2] > 0);
+    }
+    for (let j = 0; j < 9; j++)
+      for (const distance of [1.4, 1.85, 2.4]) {
+        const f = fork(j, distance);
+        assert.ok(f.y > 0 && f.y < Math.max(...height));
+        const axis = Vector3.TransformNormal(
+          new Vector3(0, f.length, 0),
+          Matrix.RotationYawPitchRoll(f.yaw, 0, f.roll),
+        );
+        assert.ok(Vector3.Distance(axis, new Vector3(f.x, f.rise, f.z)) < 1e-5);
+      }
+  }
+});
