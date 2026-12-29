@@ -83,3 +83,30 @@ export function channelPlan(
   }
   return moves;
 }
+
+// On a tree with a single empty cell, sliding the vacancy round a branch
+// and back undoes every swap. Each resident can occupy only its original
+// cell or its first step toward that vacancy. Cyclic basins need a different
+// analysis; never report this restriction for them.
+export function forkReach(cells: Set<number>, residents: Fish[], fish: Fish) {
+  if (residents.length + 1 !== cells.size || residents.length < 3) return;
+  const occupied = new Set(residents.map((b) => b.p));
+  if (occupied.size !== residents.length || !occupied.has(fish.p)) return;
+  const gap = [...cells].find((p) => !occupied.has(p));
+  if (gap === undefined) return;
+  const toward = new Map([[gap, gap]]);
+  let fork = false;
+  for (const [p, parent] of toward) {
+    let degree = 0;
+    for (const n of near(p)) {
+      if (!cells.has(n)) continue;
+      degree++;
+      if (n === parent) continue;
+      if (toward.has(n)) return;
+      toward.set(n, p);
+    }
+    if (degree > 2) fork = true;
+  }
+  if (!fork || toward.size !== cells.size) return;
+  return [fish.p, toward.get(fish.p)!];
+}

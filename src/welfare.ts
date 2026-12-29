@@ -156,7 +156,11 @@ export function assess(w: World, a: Animal) {
   }
   if (fish) {
     if (info.reach)
-      rows.push(["單列可停靠區", info.reach.length + " 格", !info.cutOff]);
+      rows.push([
+        info.fork ? "岔池可停靠區" : "單列可停靠區",
+        info.reach.length + " 格",
+        !info.cutOff,
+      ]);
     const spare = wet - residents.length;
     rows.push(["讓行水道", spare + " 格空位", spare >= 1]);
     if (spare < 1) issues.push("擴池留一格空水道");

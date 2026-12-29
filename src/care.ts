@@ -9,7 +9,7 @@ import { fossils, fern, isPermian } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { grazers, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
-import { channel } from "./channel.ts";
+import { channel, forkReach } from "./channel.ts";
 import { stock } from "./school.ts";
 import {
   accessRules,
@@ -71,11 +71,10 @@ export function care(w: World, a: World["animals"][number]) {
     for (const n of links(w, p)) if (allowed(w.land[n].type, n)) cells.add(n);
   }
   if (!shore?.delta) repair = undefined;
+  const residents = fish ? w.animals.filter((b) => cells.has(b.p)) : [];
+  const fork = fish ? forkReach(cells, residents, a) : undefined;
   const reach = fish
-    ? channel(
-        cells,
-        w.animals.filter((b) => cells.has(b.p)),
-      )?.range(a)
+    ? (fork ?? channel(cells, residents)?.range(a))
     : undefined;
   const anyTray = tray ?? empty;
   if (reach) {
@@ -102,7 +101,12 @@ export function care(w: World, a: World["animals"][number]) {
       issues.push("水質不佳，請復供過濾，並治療受損個體");
   }
   if (!water) issues.push("缺水，請接通可飲水的池岸");
-  if (cutOff) issues.push("單列水道無法超越同伴，請在可停靠區旁增設食臺");
+  if (cutOff)
+    issues.push(
+      fork
+        ? "岔池只剩一格空位，這尾魚到不了食臺。請擴池形成迴圈，或在可停靠區旁增設食臺。"
+        : "單列水道無法超越同伴，請在可停靠區旁增設食臺",
+    );
   else if (tray === undefined)
     issues.push(fish ? "請在同高池岸加設食臺" : "請接通棲地與食臺");
   else if (!stock) issues.push("食臺已空，請補料");
@@ -135,6 +139,7 @@ export function care(w: World, a: World["animals"][number]) {
   ].join("\n");
   return {
     reach,
+    fork: !!fork,
     cutOff,
     summary,
     shore,

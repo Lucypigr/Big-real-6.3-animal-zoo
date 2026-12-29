@@ -965,3 +965,7 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 新水岸使角龍配對路徑繞行，觀察到雙方互換位置後持續追向舊目標。改為社交途中每格重估會合點，三種皆在 800 步內完成孵化。外環壓測經售票收入擴建至 8 種、20 隻、尖峰 200 人，曾出現食臺擁塞與小池缺食，調整配置後完成 1,800 步並於閉園後 848 步清場。未解決任意高密度棲地問題。
 - 外環 Chromium SwiftShader 800×500 60 秒兩次平均 5.65 和 5.59 FPS，P95 370.1、320.6 ms。採用遊客陰影實例化，平均繪製呼叫從 276.50 降到 93.09，無平均 FPS 提升證據。實測版本與限制見 docs/festival-025.md。未驗新版本 15 分鐘及 iPhone，未達正式門檻。
 - 最終 npm run build 通過，era.js SHA256 304fda6079a8fd903037214f4a66d87cef4062ccd51f3e6fb5ac89d9a66eda37。npm test 35 檔 459 項通過，0 失敗、0 跳過、0 取消。node tools/lint.mjs、python3 test/factory.py 通過。Chromium 832×496 最終建置重驗 18 張角龍實景。保留原 GDD。僅 goal2，Pages 保持 0.1.117。未辨識專案 Notion 頁，此筆可作為增量日誌。
+
+### 2026-12-30 · 0.2.5 岔池照護修正 · 基準 0e9ec22
+- 外環壓測發現 T 形水道只有一格空位時，即使飼料有庫存，部分魚也沒有換位路徑。src/channel.ts 從空位沿樹狀水道追溯每尾魚可抵達的兩格。照護檢查會逐尾標示可停靠區和受阻原因，沿用選址預覽、正式扣款及補給路徑審核。環狀水域和多空位不套用此限制。
+- npm run build 通過。node test/fork.ts 3 項及 test/sim.ts 31 項相關案例全過。tools/fork-touch.mjs Chromium 390×844 載入由正常施工建立的三尾錦鯉測試檔，營運 → 福利巡查 → 錦鯉 2 → 建議選址 → 建食臺 $90。資金 5050 → 4960，tick 50 實際進食，庫存 10 → 9。擴池兩格警告正確保留。docs/fork-g2.jpg。此增量未重跑全套或長時效能，iPhone 待驗。僅 goal2。
