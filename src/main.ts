@@ -52,6 +52,25 @@ let w = demo(),
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
+let fromDeck = false;
+function scopeReadout() {
+  const scope = v.scope;
+  if (!scope) return;
+  const n = w.land
+    .slice(0, scope.tile + 1)
+    .filter((c) => c.type === "觀景臺").length;
+  const available = visibleAnimals(w, scope.tile);
+  const a = available.find((a) => a.id === scope.id);
+  const text = !scope.automatic
+    ? "自由環視"
+    : a
+      ? a.species + " " + a.id + " · " + behaviour(a)
+      : "等待動物靠近";
+  note("觀景臺 " + n + " · " + text);
+  const target = $("#portrait");
+  target.textContent =
+    scope.automatic && available.length > 1 ? "下一隻" : "對準";
+}
 function visitDeck(i: number, index: number) {
   const animal = visibleAnimals(w, i)[0];
   focusIndex = animal ? w.animals.indexOf(animal) : -1;
@@ -146,6 +165,7 @@ function replace(next: World) {
   clock.reset(performance.now());
   audio.clear();
   w = next;
+  fromDeck = false;
   preference = undefined;
   juvenile = false;
   mixed = false;
@@ -183,8 +203,11 @@ function render() {
   refreshCare = undefined;
   section.classList.toggle("logbook", tab === "活動");
   const portrait = $("#portrait");
-  portrait.hidden = !w.animals[focusIndex] || !!v.companion || !!tab;
+  $("#track").textContent = v.scope ? "換臺" : "追蹤";
+  portrait.hidden =
+    (!v.scope && !w.animals[focusIndex]) || !!v.companion || !!tab;
   portrait.textContent = v.close ? "全身" : "特寫";
+  if (v.scope) scopeReadout();
   section.replaceChildren();
   section.scrollTop = 0;
   section.hidden = !tab;
@@ -518,12 +541,30 @@ function render() {
     });
   } else if (tab === "客流") {
     p.id = "traffic";
+    for (const [label, value] of [
+      ["追蹤動物", false],
+      ["遊客視角", true],
+    ] as const) {
+      const mode = action(
+        label,
+        () => {
+          fromDeck = value;
+          render();
+        },
+        fromDeck === value,
+      );
+      mode.setAttribute("aria-pressed", String(fromDeck === value));
+    }
     let n = 0;
     for (const [i, c] of w.land.entries())
       if (c.type === "觀景臺") {
         const index = ++n;
         const button = action("觀景臺 " + index, () => {
-          visitDeck(i, index);
+          if (!fromDeck) return visitDeck(i, index);
+          focusIndex = -1;
+          tab = "";
+          v.atDeck(i);
+          render();
         });
         button.dataset.deck = String(i);
         button.className = "deck";
@@ -850,12 +891,15 @@ function render() {
 function updateTraffic() {
   const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
   $("#traffic").textContent = decks.length
-    ? "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
+    ? fromDeck
+      ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
+      : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
     : "從入口鋪步道，接上觀景臺。";
   decks.forEach((button, index) => {
     const i = Number(button.dataset.deck),
       c = w.land[i];
     const connected = route(w, gate, false, (d) => d === i);
+    if (fromDeck) button.disabled = !connected;
     const species = sightings(w, i);
     const inbound = w.guests.filter(
       (g) => g.phase === 0 && g.goal === i && !c.queue.includes(g.id),
@@ -937,7 +981,9 @@ async function start() {
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
   bind("#home", () => {
+    const wasDeck = !!v.scope;
     v.focus();
+    if (wasDeck) render();
     focusIndex = -1;
     if (
       ["個體", "檢查", "活動", "評估", "巡查", "繁育", "家譜"].includes(tab)
@@ -953,6 +999,12 @@ async function start() {
       );
   });
   bind("#track", () => {
+    if (v.scope) {
+      v.focus();
+      tab = "客流";
+      render();
+      return;
+    }
     if (!w.animals.length) return note("請先引進動物");
     focusIndex = Math.max(0, focusIndex + 1) % w.animals.length;
     v.focus(w.animals[focusIndex].id);
@@ -961,6 +1013,11 @@ async function start() {
     render();
   });
   bind("#portrait", () => {
+    if (v.scope) {
+      v.scope.select(w, true);
+      scopeReadout();
+      return;
+    }
     const subject = w.animals[focusIndex];
     if (!subject) return;
     v.focus(subject.id, 0, !v.close);
@@ -1000,6 +1057,7 @@ async function start() {
   document.querySelectorAll<HTMLButtonElement>("footer button").forEach(
     (b) =>
       (b.onclick = () => {
+        if (v.scope) v.focus();
         tab = tab === b.textContent && !section.hidden ? "" : b.textContent!;
         tool = null;
         render();
@@ -1036,6 +1094,7 @@ async function start() {
       w.guests.length +
       "　動物 " +
       w.animals.length;
+    if (v.scope) scopeReadout();
     if (tab === "指引") updateGuide();
     if (tab === "營運") updateReport();
     if (tab === "票價") updatePricing();

@@ -2218,3 +2218,85 @@ test("飛越草地與跨層地形不會壓草，重疊腳印依最大壓力合�
   g.advance(0, send);
   assert.deepEqual(g.live, m.positions);
 });
+
+import { deckScope } from "../src/deckScope.ts";
+import { ArcRotateCamera } from "@babylonjs/core";
+test("觀景臺旋轉、選擇下一隻和望遠變焦不移動視點或改動園區", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const w = decode(
+      JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+    ).world;
+    const snapshot = structuredClone(w);
+    const cam = new ArcRotateCamera("觀景臺", 1, 1, 8, Vector3.Zero(), scene);
+    const base = new Vector3(-3, 0.52, -12),
+      fish = new Vector3(-9, 0.13, -12);
+    const scope = deckScope(cam, 51, base, fish);
+    const check = () => {
+      scope.update();
+      cam.getViewMatrix(true);
+      assert.ok(
+        Vector3.Distance(cam.position, new Vector3(-3, 2.32, -12)) < 1e-5,
+      );
+    };
+    scope.select(w);
+    check();
+    const first = scope.id,
+      fov = cam.fov;
+    assert.ok(first && fov < 0.4);
+    cam.radius *= 0.76;
+    check();
+    assert.ok(cam.fov < fov);
+    const zoom = cam.fov;
+    scope.mark.z += 1.3;
+    check();
+    assert.equal(cam.fov, zoom);
+    scope.select(w, true);
+    check();
+    assert.notEqual(scope.id, first);
+    cam.alpha += 1.5;
+    check();
+    assert.equal(scope.automatic, false);
+    const direction = cam.alpha;
+    scope.mark.z += 2;
+    check();
+    assert.equal(cam.alpha, direction);
+    scope.select(w, true);
+    check();
+    assert.ok(scope.automatic);
+    assert.deepEqual(w, snapshot);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+test("觀景臺空景等待、動物進出及遮擋都依既有視線規則", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const w = demo("異齒龍");
+    w.animals.length = 1;
+    const a = w.animals[0];
+    const cam = new ArcRotateCamera("視野", 1, 1, 8, Vector3.Zero(), scene);
+    const scope = deckScope(cam, 52, Vector3.Zero(), new Vector3(0, 0, 6));
+    a.p = 142;
+    scope.select(w);
+    assert.equal(scope.id, 0);
+    a.p = 82;
+    scope.sync(w);
+    assert.equal(scope.id, a.id);
+    w.land[67].type = "林木";
+    scope.sync(w);
+    assert.equal(scope.id, 0);
+    w.land[67].type = "圍欄";
+    scope.sync(w);
+    assert.equal(scope.id, a.id);
+    a.p = 142;
+    scope.sync(w);
+    assert.equal(scope.id, 0);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

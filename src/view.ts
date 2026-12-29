@@ -1,3 +1,4 @@
+import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
 import { portrait, headAnchor, portraitFov } from "./portrait.ts";
@@ -141,7 +142,7 @@ export async function view(
   window.addEventListener("keyup", (e) => keys.delete(e.code));
   window.addEventListener("blur", () => keys.clear());
   function pan() {
-    if (follow) return;
+    if (follow || scope) return;
     const speed = Math.min(100, engine!.getDeltaTime()) * cam.radius * 0.0007;
     const right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
     const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
@@ -1246,6 +1247,8 @@ export async function view(
     };
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
+  let scope: ReturnType<typeof deckScope> | undefined;
+  cam.onAfterCheckInputsObservable.add(() => scope?.update());
   let follow = 0;
   let autoRadius: number | undefined;
   let companion = 0,
@@ -1253,6 +1256,9 @@ export async function view(
   const normalFov = cam.fov;
   let close = false;
   function focus(id = 0, peer = 0, face = false) {
+    scope = undefined;
+    cam.lowerBetaLimit = 0.08;
+    cam.panningSensibility = 85;
     cam.fov = normalFov;
     close = false;
     const subject = world().animals.find((a) => a.id === id);
@@ -1320,7 +1326,31 @@ export async function view(
       cam.radius = Math.min(76, 57 / Math.min(1, engine!.getAspectRatio(cam)));
     }
   }
+  function atDeck(tile: number) {
+    focus();
+    const w = world();
+    const origin = position(tile);
+    const candidates = w.land.flatMap((c, p) =>
+      c.type === "食臺" || c.type === "池塘" ? [position(p)] : [],
+    );
+    candidates.sort(
+      (a, b) => V.DistanceSquared(origin, a) - V.DistanceSquared(origin, b),
+    );
+    cam.lowerRadiusLimit = 0.05;
+    cam.upperBetaLimit = 2.74;
+    cam.panningSensibility = 0;
+    scope = deckScope(
+      cam,
+      tile,
+      origin,
+      candidates[0] ?? origin.add(new V(0, 0, 8)),
+    );
+    scope.select(w);
+    for (const timber of ["795238", "554538"]) mat(timber).alpha = 0.12;
+    water.alpha = 0.32;
+  }
   function pickPlot(px: number, py: number) {
+    if (scope) return;
     const inspect = browse();
     const hit = scene.pick(
       px,
@@ -1339,7 +1369,7 @@ export async function view(
     if (hit.pickedMesh)
       select(hit.pickedMesh.metadata[Math.floor(hit.faceId / 2)]);
   }
-  bindTouch(canvas, cam, pickPlot, () => !!follow);
+  bindTouch(canvas, cam, pickPlot, () => !!follow || !!scope);
   let down: PointerEvent | undefined;
   canvas.addEventListener(
     "pointerdown",
@@ -1409,6 +1439,7 @@ export async function view(
   function draw(rate: number, fraction: number, familyOpen = false) {
     const w = world(),
       seen = new Set<number>();
+    scope?.sync(w);
     const reserved = new Set<number>();
     const partners = new Map<number, World["animals"][number]>();
     for (const a of w.animals) {
@@ -1587,7 +1618,9 @@ export async function view(
           : dist * (aquatic ? 2.8 : 1)) *
         (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
       const wanted =
-        single && close ? "" : level(detailDistance, previous?.lod, animal);
+        (single && close) || (animal && scope?.id === a.id)
+          ? ""
+          : level(detailDistance, previous?.lod, animal);
       let lod = wanted;
       if (animal) {
         const asset = catalog[a.species].asset;
@@ -1990,6 +2023,23 @@ export async function view(
             }
           }
         }
+        if (scope?.id === a.id && scope.automatic) {
+          if (visual.chest)
+            visual.chest
+              .computeWorldMatrix(true)
+              .getTranslationToRef(scope.mark);
+          else {
+            scope.mark.copyFrom(root.position);
+            scope.mark.y +=
+              (aquatic
+                ? 0
+                : bird
+                  ? 0.29
+                  : a.species === "異齒龍"
+                    ? 0.72
+                    : 0.36) * size;
+          }
+        }
         if (age) visual.blob.position.y /= size;
         if (single && close) {
           visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
@@ -2082,6 +2132,7 @@ export async function view(
         a.root.dispose();
         actors.delete(id);
       }
+    scope?.update();
     flushGrass?.(w.time + fraction);
     if (framePair) {
       const first = actors.get(follow),
@@ -2104,7 +2155,7 @@ export async function view(
     // Cut away the obstructing pavilion as a unit. The visitor and
     // facility simulations always run, regardless of camera visibility.
     const obstructs = (base: V, width: number, height: number) => {
-      if (!follow) return false;
+      if (!follow && !scope) return false;
       const delta = base.subtract(cam.target);
       const along =
         delta.x * Math.cos(cam.alpha) + delta.z * Math.sin(cam.alpha);
@@ -2139,7 +2190,7 @@ export async function view(
       eye.y -= offsetY * Math.sin(cam.beta);
     }
     if (cutReeds || cutMeadow || cutRush) {
-      const tracked = actors.get(follow);
+      const tracked = actors.get(scope?.id || follow);
       const tip = tracked?.bite?.tip();
       const occluded = (lo: V, hi: V) => {
         if (hi.y - lo.y < 0.1) return false;
@@ -2203,7 +2254,9 @@ export async function view(
       );
     }
     for (const [p, parts] of facilities) {
-      const visible = !obstructs(position(p), 2.5, 3.8);
+      const visible = scope
+        ? p !== scope.tile
+        : !obstructs(position(p), 2.5, 3.8);
       for (const m of parts)
         if (m.isVisible !== visible) {
           m.isVisible = visible;
@@ -2218,7 +2271,7 @@ export async function view(
     // sight tests remain unchanged. Re-evaluate after every orbit and move.
     for (const [p, t] of localTrees) {
       let visible = true;
-      if (follow) {
+      if (follow || scope) {
         // In portrait the fitted orbit can end inside a crown whose trunk
         // is behind the camera. Test the transformed leaf bounds as well.
         t.computeWorldMatrix();
@@ -2278,6 +2331,10 @@ export async function view(
   }
   quality(setting);
   return {
+    atDeck,
+    get scope() {
+      return scope;
+    },
     get setting() {
       return setting;
     },
