@@ -1,3 +1,4 @@
+import {isPrimate} from "./primates.ts";
 import { prepare, relocate, kin } from "./relocate.ts";
 import { describe } from "./journal.ts";
 import { grant, status, setPolicy, policies } from "./alliance.ts";
@@ -377,7 +378,7 @@ export function groupPanel(
             result.care +
             "）\n" +
             (build
-              ? "加設入口前 7×6 圍場，含兩座食臺、泳池、工作門、觀景臺及缺少的獸醫。"
+              ? "加設入口前 7×6 圍場，含兩座食臺、泳池、工作門、觀景臺及缺少的獸醫。" + (group.some(a=>isPrimate(a.species)) ? "已含攀爬架 $120。" : "")
               : "使用既有棲地。") +
             "安置座標 " +
             result

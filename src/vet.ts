@@ -1,3 +1,4 @@
+import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
 import { onShift, shiftStatus } from "./shifts.ts";
 import {
   protectedContact,
@@ -60,6 +61,8 @@ type RecordRow = {
 };
 type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
+  rounds?: Rounds;
+  scheduled?: true;
   ward?: Ward;
   clearance?: Clearance;
   version: 1;
@@ -154,6 +157,7 @@ function reset(v: Vet, status: string) {
   v.staff.work = 0;
   v.staff.job = null;
   delete v.target;
+  delete v.scheduled;
   v.started = 0;
   v.status = status;
 }
@@ -165,10 +169,32 @@ export function shift(w: World) {
 export function inZone(a: Animal, z: Zone) {
   return z === "全園" || (z === "西區" ? x(a.p) < 7 : x(a.p) > 7);
 }
+const climbing = (a: Animal) => "climb" in a && !!a.climb;
+export function stopChecks(w:World,id:number) {
+  const v=w.vet;
+  if(v?.scheduled && v.target===id) reset(v,"已停巡，返回入口");
+  forgetCheck(w,id);
+}
+export function checkStatus(w:World,a:Animal) {
+  const v=w.vet!, r=v.rounds?.[a.id];
+  if(!r)return "未登記";
+  if(r.due>w.time)return Math.ceil((r.due-w.time)/10)+" 秒後";
+  if(climbing(a))return "等待落地";
+  if(w.watch?.incident)return "安全警報";
+  if(v.target===a.id)return v.progress?"現場診察":"出診中";
+  if(!inZone(a,v.zone))return "超出工作區";
+  if(!v.duty||!onShift(w,"獸醫"))return "待上班";
+  if(v.wear>=4)return "待保養";
+  if(!v.stock&&a.health<100)return "需補藥";
+  if(r.retry && w.time<r.retry)return "等待重派";
+  if(!approach(w,gate,a.p))return "岸線或通路阻斷";
+  return "到期候診";
+}
 export function request(w: World, id: number) {
   const v = w.vet,
     a = w.animals.find((a) => a.id === id);
   if (!v || !a) return "請先聘請獸醫並確認個體";
+  if (climbing(a)) return "攀爬中，請等落地再預約";
   if (v.orders.includes(id) || v.target === id) return "已安排巡診";
   if (!inZone(a, v.zone)) return "超出工作區，請切換全園";
   if (!approach(w, gate, a.p)) return "無法到達鄰格，請檢查工作門、岸線與道路";
@@ -200,9 +226,9 @@ export function contactSources(w: World) {
       );
 }
 export function exposure(w: World, a: Animal, sources: Animal[]) {
-  return !protectedContact(w, a.id)
+  return !climbing(a) && !protectedContact(w, a.id)
     ? sources.find(
-        (b) => b.species === a.species && links(w, b.p).includes(a.p),
+        (b) => !climbing(b) && b.species === a.species && links(w, b.p).includes(a.p),
       )
     : undefined;
 }
@@ -271,7 +297,10 @@ function finish(w: World, v: Vet, a: Animal) {
     a.health = 100;
     delete v.cases[a.id];
   }
-  if (outcome !== "缺藥") v.orders = v.orders.filter((id) => id !== a.id);
+  if (outcome !== "缺藥") {
+    checked(w,a.id);
+    v.orders = v.orders.filter((id) => id !== a.id);
+  }
   v.energy = Math.max(0, v.energy - 25);
   reset(v, "診察完成 · " + outcome);
 }
@@ -282,9 +311,11 @@ export function vetHolds(w: World, a: Animal) {
 function pick(w: World, v: Vet) {
   const list = [];
   for (const a of w.animals) {
-    if (!inZone(a, v.zone) || w.watch?.incident?.id === a.id) continue;
+    if (climbing(a) || !inZone(a, v.zone) || w.watch?.incident?.id === a.id) continue;
     const order = v.orders.indexOf(a.id);
-    if (order < 0 && (!v.auto || a.health >= 100)) continue;
+    const r=v.rounds?.[a.id];
+    const due=!!r && r.due<=w.time && (r.retry??0)<=w.time;
+    if (order < 0 && !due && (!v.auto || a.health >= 100)) continue;
     if (
       a.health < 100 &&
       !v.stock &&
@@ -293,7 +324,7 @@ function pick(w: World, v: Vet) {
     )
       continue;
     if (
-      order < 0 &&
+      order < 0 && !due &&
       v.history.some((r) => r.id === a.id && w.time - r.at < 300)
     )
       continue;
@@ -301,7 +332,9 @@ function pick(w: World, v: Vet) {
     if (path)
       list.push({
         id: a.id,
-        order: order < 0 ? Infinity : order,
+        order: order < 0 ? (due ? v.orders.length : Infinity) : order,
+        scheduled:order<0 && due,
+        due:order<0 && due ? r.due : 0,
         urgent: a.health < 50 ? 0 : 1,
         score: a.health + path.length,
       });
@@ -310,10 +343,11 @@ function pick(w: World, v: Vet) {
     (a, b) =>
       a.urgent - b.urgent ||
       a.order - b.order ||
+      a.due - b.due ||
       a.score - b.score ||
       a.id - b.id,
   );
-  return list[0]?.id;
+  return list[0];
 }
 export function vetTick(w: World, occupied: Map<number, number>) {
   const v = w.vet!,
@@ -325,6 +359,8 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     v.target !== undefined &&
     (w.watch?.incident || w.time - v.started > 600)
   ) {
+    const r=v.scheduled && v.rounds?.[v.target];
+    if (r && !w.watch?.incident) r.retry=w.time+100;
     reset(v, w.watch?.incident ? "安全警報，待命" : "未能接近，回站重排");
   }
   if (s.t === 0) {
@@ -340,18 +376,23 @@ export function vetTick(w: World, occupied: Map<number, number>) {
         v.energy < 25
       )
         return;
-      const id = pick(w, v);
-      if (id === undefined) {
+      const next = pick(w, v);
+      if (!next) {
         v.status = v.orders.length
           ? "預約待命 · 請查工作區、庫存與通路"
           : "入口待命";
         return;
       }
-      v.target = id;
+      v.target = next.id;
+      if(next.scheduled)v.scheduled=true;
       v.started = w.time;
       v.status = "出診";
     }
-    const a = w.animals.find((a) => a.id === v.target);
+    let a = w.animals.find((a) => a.id === v.target);
+    if (a && climbing(a)) {
+      reset(v,"等待個體落地，回站重排");
+      a=undefined;
+    }
     if (a && !a.t && !a.passage && !a.contact && links(w, s.p).includes(a.p)) {
       s.job = a.p;
       v.progress++;
@@ -363,7 +404,7 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     s.job = null;
     s.work = 0;
     v.progress = 0;
-    const path = a
+    let path = a
       ? approach(w, s.p, a.p, occupied)
       : route(
           w,
@@ -372,6 +413,13 @@ export function vetTick(w: World, occupied: Map<number, number>) {
           (p) => p === gate,
           (t, p) => vetWay(t) && !occupied.has(p),
         );
+    // At a narrow doorway the patient can be standing on the only way
+    // home while the returning vet occupies the animal's only exit.
+    if (!a && !path && w.animals.some(b =>
+      b.action === "受困" && links(w,s.p).includes(b.p))) {
+      const side=links(w,s.p).find(p=>vetWay(w.land[p].type) && !occupied.has(p));
+      if(side!==undefined) path=[side];
+    }
     if (!path?.length) {
       if (a && !approach(w, s.p, a.p)) reset(v, "通路中斷，回站重排");
       else v.status = a ? "等候靠近或讓路" : "返程待讓路";
@@ -425,7 +473,7 @@ export function validVet(w: World) {
     v.status.length > 60
   )
     return false;
-  if (!validWard(w)) return false;
+  if (!validWard(w) || !validRounds(w)) return false;
   const byId = new Map(w.animals.map((a) => [a.id, a]));
   const s = v.staff;
   if (
@@ -469,7 +517,7 @@ export function validVet(w: World) {
     return false;
   if (
     v.progress
-      ? !a || s.job !== a.p || s.t || a.t || !links(w, s.p).includes(a.p)
+      ? !a || climbing(a) || s.job !== a.p || s.t || a.t || !links(w, s.p).includes(a.p)
       : s.job !== null
   )
     return false;

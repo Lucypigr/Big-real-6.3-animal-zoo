@@ -11,6 +11,7 @@ import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
 import { antelopes } from "./bovids.ts";
+import { primateMap } from "./primates.ts";
 import { sauropodMap } from "./sauropods.ts";
 import { elephantMap, elephantModels } from "./elephants.ts";
 import { herd, stags } from "./equids.ts";
@@ -152,6 +153,10 @@ const profiles: Record<Species, Section> = {
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
+  ...primateMap<Section>(() => (x,y) => {
+    const belly=ramp(-.198,-.12,x)*ramp(.155,.079,x)*ramp(.117,.197,y)*ramp(.323,.242,y);
+    return [y+.013*belly,1-.144*belly];
+  }),
   ...sauropodMap<Section>((n) => (x,y) => {
     const belly=ramp(-1.72,-.87,x)*ramp(1.29,.787,x)*ramp(.791,1.123,y)*ramp(2.581,1.808,y);
     const crest=n==="阿馬加龍"?ramp(1.45,2.1,x)*ramp(3.94,3.54,x)*ramp(2.27+.41*(x-1.28),3.317+.41*(x-1.28),y):0;

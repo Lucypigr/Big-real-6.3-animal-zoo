@@ -1,0 +1,5 @@
+{"version":1,"species":{
+ "臺灣獼猴":{"asset":"formosan-macaque","latin":"Macaca cyclopis","length":0.978,"speed":0.811,"stride":0.421,"cost":426,"domain":"陸地"},
+ "日本獼猴":{"asset":"japanese-macaque","latin":"Macaca fuscata","length":0.731,"speed":0.734,"stride":0.395,"cost":414,"domain":"陸地"},
+ "獅尾獼猴":{"asset":"lion-tailed-macaque","latin":"Macaca silenus","length":1.027,"speed":0.78,"stride":0.429,"cost":584,"domain":"陸地"}
+}}

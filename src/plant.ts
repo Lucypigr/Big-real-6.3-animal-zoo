@@ -69,6 +69,7 @@ export function contactRig(skeleton: Skeleton) {
   // measure floor error at the hoof, preserving the distal chain orientation.
   const paw = byName.has("front_leg_tip_l");
   const bear = byName.has("hind1Digit4");
+  const primate=bear && byName.has("tail_8");
   const elephant=byName.has("trunk11") || byName.has("neck_11");
   if (elephant || bear || paw || byName.has("front_leg_leaf_l")) {
     const limbs = ["front", "back"].flatMap((end) =>
@@ -102,7 +103,7 @@ export function contactRig(skeleton: Skeleton) {
       if (blending || settle) supports.clear();
       for (const { name, hip, knee, ankle, hoof } of limbs) {
         const point = hoof.computeWorldMatrix(true).getTranslation();
-        const gap = (point.y - (ground?.(point.x, point.z) ?? floor)) / size - (elephant ? .141 : bear ? .075 : 0);
+        const gap = (point.y - (ground?.(point.x, point.z) ?? floor)) / size - (primate ? .019 : elephant ? .141 : bear ? .075 : 0);
         const delta = V.Zero();
         delta.y = Math.max(0, 0.014 - gap) * size;
         const prior = supports.get(name);

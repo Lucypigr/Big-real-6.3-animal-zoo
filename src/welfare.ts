@@ -1,3 +1,5 @@
+import {canClimb} from "./climbingFrame.ts";
+import {isPrimate} from "./primates.ts";
 import {companions} from "./bonds.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
@@ -221,6 +223,12 @@ export function assess(w: World, a: Animal) {
     healthText(a.health) + " · " + Math.round(a.energy),
     a.health >= 100 && a.energy >= 20,
   ]);
+  if (isPrimate(a.species)) {
+    const towers=[...cells].filter(p=>canClimb(w,p));
+    const free=towers.filter(p=>!w.animals.some(b=>b.climb?.site===p)).length;
+    rows.push(["攀爬空間",towers.length+" 座可達 · "+free+" 座空閒",!!towers.length]);
+    if (!towers.length) issues.push("在相連草地搭建、維護或開啟攀爬架");
+  }
   if (a.play) {
     const recent = w.time - a.play.at < 900;
     const bored = recent && a.play.repeats === 3;

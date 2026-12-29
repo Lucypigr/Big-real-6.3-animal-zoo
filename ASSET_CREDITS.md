@@ -523,3 +523,16 @@ docs/sauropods-g2.jpg 為本專案遊戲畫面。未購買素材或算力。
 ## 0.2.20 · 入口倉與避難處
 - src/depotView.ts 的裝卸棚、木箱與金屬屋頂，src/shelterView.ts 的避難處由專案以既有 Babylon.js 工具製作，無新增外部模型。
 - docs/harbour-g2.jpg、shelter-g2.jpg、trends-g2.jpg 各自擷取自 tools/harbour-touch.mjs、shelter-touch.mjs、trends-touch.mjs 的本專案畫面，沿用遊戲既有資產授權。
+
+## 0.2.21 · 攀爬靈長類
+
+本專案以 Blender 4.3.2、tools/primate.py、tools/primates.json 及 src/primates.json 建立原創模型、58 骨、蒙皮、五段地面和一段攀爬動畫。沿用 tools/bear.py 的體素融合、四肢鏈、毛束與眼眶方法，另建軀幹、顱面、鬃毛、五指掌、分節尾、爬行抓握及放開動作。使用專案自製 tools/dun.py 毛流、法線、粗糙度與 tools/cavity.py 局部遮蔽。下列英文維基百科資料僅作形態及圖鑑參考，未複製或散布文章、照片、模型或動畫。
+
+- [臺灣獼猴 Macaca cyclopis](https://en.wikipedia.org/wiki/Formosan_rock_macaque) · 灰褐體毛、頰部、裸臉和長尾。public/formosan-macaque.glb、formosan-macaque-mid.glb、formosan-macaque-far.glb。
+- [日本獼猴 Macaca fuscata](https://en.wikipedia.org/wiki/Japanese_macaque) · 濃厚體毛、紅面和短尾。public/japanese-macaque.glb、japanese-macaque-mid.glb、japanese-macaque-far.glb。
+- [獅尾獼猴 Macaca silenus](https://en.wikipedia.org/wiki/Lion-tailed_macaque) · 黑面、環面銀鬃和尾端毛簇。鬃毛面積、尾長與體色為遊戲代表體態。public/lion-tailed-macaque.glb、lion-tailed-macaque-mid.glb、lion-tailed-macaque-far.glb。
+
+docs/primates-g2.jpg 取自專案遊戲畫面。無新增外部素材或費用。
+
+0.2.21 的木質攀爬架、開洞平臺、索梯與狀態標記由 src/canopyView.ts 以專案原創幾何和既有渲染資源建立。docs/canopy-g2.jpg、docs/climb-touch-g2.jpg、docs/rounds-g2.jpg 皆為專案執行畫面，不含外部新增付費資源。
+docs/climb-0221.mp4 是 tools/climb-film.mjs 使用 Chromium、專案原創獼猴和遊戲場景、FFmpeg 匯出的無聲定時回放。

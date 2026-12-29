@@ -32,6 +32,7 @@ import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
+import {advanceClimb, seekFrame, type Climb} from "./climb.ts";
 import { choosePlay, finishPlay } from "./enrichment.ts";
 import {
   shares,
@@ -94,6 +95,8 @@ import {
 import { isDenMammal } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
+import { buildCanopy } from "./canopy.ts";
+import { isPrimate } from "./primates.ts";
 import { isSauropod } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
 import { isGrazer, pasture } from "./equids.ts";
@@ -183,6 +186,8 @@ export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
+  climb?: Climb;
+  landed?: number;
   tension?: number;
   passport?: import("./passport.ts").Passport;
   play?: import("./enrichment.ts").PlayMemory;
@@ -305,6 +310,7 @@ export type World = ReturnType<typeof initialWorld> & {
   cleaning?: Cleaning;
   docent?: GuideService;
   drainage?: Drainage;
+  canopy?: import("./canopy.ts").Canopy;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
@@ -470,6 +476,7 @@ export function edit(
     (w.vet.staff.p === p || w.vet.staff.path.includes(p))
   )
     return "獸醫正在通行";
+  if (w.canopy?.sites[p] && tool !== "治療") return "請先在建造 → 樹棲攀爬架拆卸設施";
   if (w.enrichment?.[p] && tool !== "治療")
     return "請先在照護 → 棲地富化拆卸設施";
   const cost = toolCost(tool);
@@ -501,6 +508,7 @@ export function edit(
   } else if (tool === "治療") {
     const a = w.animals.find((a) => a.p === p);
     if (!a || a.health >= 100) return "請選健康受損的動物";
+    if(a.climb)return "請等動物落地後再治療";
     if (w.vet) manualVet(w, a);
     logEvent(a, w.time, "治療", a.health);
     if (w.life) delete w.life.critical[a.id];
@@ -1057,7 +1065,7 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && !isDenMammal(a.species) && !isElephant(a.species) && !isSauropod(a.species) && Math.abs(delta) === 1)
+      if (!levelOnly && !bird && !isDenMammal(a.species) && !isElephant(a.species) && !isPrimate(a.species) && !isSauropod(a.species) && Math.abs(delta) === 1)
         steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
@@ -1197,6 +1205,7 @@ export function tick(w: World) {
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
+    if (a.climb) {advanceClimb(w,a); continue;}
     if (w.watch?.incident && rescueTick(w, a)) continue;
     if (w.vet && vetHolds(w, a)) continue;
     if (a.timer > 0) {
@@ -1799,6 +1808,7 @@ export function tick(w: World) {
       a.timer = 40;
       continue;
     }
+    if (w.canopy && !mate && !relative && !nesting.has(a.id) && seekFrame(w,a,occupied,allowed)) continue;
     if (
       w.enrichment &&
       !mate &&
@@ -2245,7 +2255,7 @@ export function demo(
   const south =
     11 +
     (isGrazer(species)
-      ? Math.max(0, Math.ceil((3 * pasture[species].area - (isSauropod(species) || isElephant(species) ? 24 : 26)) / 7))
+      ? Math.max(0, Math.ceil((3 * pasture[species].area - (isPrimate(species) || isSauropod(species) || isElephant(species) ? 24 : 26)) / 7))
       : 0);
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= south; j++)
@@ -2258,7 +2268,7 @@ export function demo(
           // Let keepers reach the eastern feeding ledge after expanding the pool.
           j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
-            : (isSauropod(species) || isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
+            : (isPrimate(species) || isSauropod(species) || isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2308,7 +2318,8 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (isSauropod(species) || isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (isPrimate(species) || isSauropod(species) || isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (isPrimate(species)) buildCanopy(w, 6 + 9 * N);
   if (species === "阿馬加龍" || species === "亞洲黑熊" || species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(

@@ -128,6 +128,7 @@ function candidate(w: World) {
     if (
       domain === "水生" ||
       domain === "飛行" ||
+      a.climb ||
       a.brood ||
       w.vet?.target === a.id ||
       a.contact ||

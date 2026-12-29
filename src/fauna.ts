@@ -1,3 +1,4 @@
+import { primateModels } from "./primates.ts";
 import { dromaeosaurModels } from "./dromaeosaurs.ts";
 import { hadrosaurModels } from "./hadrosaurs.ts";
 import { ankylosaurModels } from "./ankylosaurs.ts";
@@ -77,6 +78,7 @@ const masters = {
   ankylosaur: [ankylosaurModels, "陸地", 34, "ClubAction"],
   bear: [bearModels, "陸地", 51, "Plantigrade"],
   hadrosaur: [hadrosaurModels, "陸地", 38, "BillAction"],
+  primate: [primateModels,"陸地",58,"Scansorial"],
   sauropod: [sauropodModels,"陸地",55,"Browse"],
   elephant: [elephantModels,"陸地",50,"Proboscis"],
 } as const;

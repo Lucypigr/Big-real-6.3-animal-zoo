@@ -1,3 +1,6 @@
+import {buildCanopy} from "./climbingFrame.ts";
+import {isPrimate} from "./primates.ts";
+import { forgetCheck } from "./rounds.ts";
 import {detach} from "./bonds.ts";
 import { pedigree } from "./lifetime.ts";
 import { edit, gate, links, route, catalog, type World } from "./world.ts";
@@ -32,6 +35,7 @@ export function kin(w: World, id: number) {
 }
 function blocked(w: World, members: Animal[]) {
   const ids = new Set(members.map((a) => a.id));
+  if (members.some(a=>a.climb)) return "請等家族回到地面";
   if (w.watch?.incident) return "救援中";
   if (w.mixing?.alerts.some((p) => ids.has(p.hunter) || ids.has(p.target)))
     return "請先解除追逐";
@@ -170,6 +174,7 @@ function departure(
       delete c.lastPair;
   }
   if (w.life) for (const id of ids.keys()) delete w.life.critical[id];
+  if (w.vet?.rounds) for (const id of ids.keys()) forgetCheck(w,id);
   if (w.vet?.clearance) for (const id of ids.keys()) delete w.vet.clearance[id];
   to.animals.push(...moved);
   return moved;
@@ -310,6 +315,7 @@ export function prepare(source: World, destination: number, id: number): Offer {
         cell.type !== "草地" ||
         cell.h ||
         peer.enrichment?.[p] ||
+        peer.canopy?.sites[p] ||
         peer.animals.some((b) => b.p === p || b.path.includes(p))
       )
         return fail("入口前 7×6 需未使用的平草地，請手動建置");
@@ -334,6 +340,10 @@ export function prepare(source: World, destination: number, id: number): Offer {
         if (why) return fail("接收園施工 · " + why);
       }
     }
+  if (isPrimate(a.species)) {
+    const why = buildCanopy(peer, 7 + 5 * 15);
+    if (why) return fail("接收園攀爬架 · " + why);
+  }
   const plan = relocate(draft, destination, id);
   if (plan.world) plan.setup = start - peer.cash;
   return plan;

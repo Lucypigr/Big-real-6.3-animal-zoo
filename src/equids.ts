@@ -1,3 +1,4 @@
+import {primateMap,isPrimate,troops,type Primate} from "./primates.ts";
 import {sauropodModels,sauropodMap,isSauropod,longNecks,type Sauropod} from "./sauropods.ts";
 import {elephantModels,elephantMap,isElephant,pachyderms,type Elephant} from "./elephants.ts";
 import deer from "./cervids.json" with { type: "json" };
@@ -47,14 +48,15 @@ export const cervidModels = stags((n) => ({
 }));
 export const deerSize = (name: unknown) =>
   isSauropod(name) ? sauropodModels[name].length/11 : isElephant(name) ? elephantModels[name].length/5.9 : isCervid(name) ? cervidModels[name].length / 2.4 : isBovid(name) ? bovidModels[name].length / 2.4 : 1;
-export function isGrazer(name: unknown): name is Equid | Deer | Bovid | Elephant | Sauropod {
-  return isEquid(name) || isCervid(name) || isBovid(name) || isElephant(name) || isSauropod(name);
+// Includes mixed-diet groups sharing terrestrial feeding and social behaviour.
+export function isGrazer(name: unknown): name is Equid | Deer | Bovid | Elephant | Sauropod | Primate {
+  return isEquid(name) || isCervid(name) || isBovid(name) || isElephant(name) || isSauropod(name) || isPrimate(name);
 }
-export function grazers<T>(map: (name: Equid | Deer | Bovid | Elephant | Sauropod) => T) {
-  return { ...herd(map), ...stags(map), ...antelopes(map), ...elephantMap(map), ...sauropodMap(map) };
+export function grazers<T>(map: (name: Equid | Deer | Bovid | Elephant | Sauropod | Primate) => T) {
+  return { ...herd(map), ...stags(map), ...antelopes(map), ...elephantMap(map), ...sauropodMap(map), ...primateMap(map) };
 }
-export const pasture: Record<Equid | Deer | Bovid | Elephant | Sauropod, Care> = {
-  ...steppe, ...pachyderms, ...longNecks,
+export const pasture: Record<Equid | Deer | Bovid | Elephant | Sauropod | Primate, Care> = {
+  ...steppe, ...pachyderms, ...longNecks, ...troops,
   梅花鹿: {
     care: ["草食 · 禾草、嫩枝與葉", "保留林緣草地與飲水岸，分設兩處乾草食臺。"],
     grass: [158, 173, 91, 0.31, 0.48],

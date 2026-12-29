@@ -1,3 +1,4 @@
+import { forgetCheck } from "./rounds.ts";
 import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
 import { nursery, seniorAt } from "./growth.ts";
@@ -118,6 +119,7 @@ function remember(w: World, a: Animal, reason: Reason) {
   const v = w.vet;
   if (v) {
     revoke(w, id);
+    forgetCheck(w,id);
     delete v.cases[id];
     if (v.clearance) delete v.clearance[id];
     const q = v.ward;

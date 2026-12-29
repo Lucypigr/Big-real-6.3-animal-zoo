@@ -12,9 +12,9 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/sauropods.json','src/elephants.json','src/bears.json','src/hadrosaurs.json','src/ankylosaurs.json','src/stegosaurs.json','src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/bovids.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/primates.json','src/sauropods.json','src/elephants.json','src/bears.json','src/hadrosaurs.json','src/ankylosaurs.json','src/stegosaurs.json','src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/bovids.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
-    for file in ['sauropods','elephants','bears','hadrosaurs','ankylosaurs','stegosaurs','skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','bovids','equids','foxes','permian','school']:
+    for file in ['primates','sauropods','elephants','bears','hadrosaurs','ankylosaurs','stegosaurs','skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','bovids','equids','foxes','permian','school']:
         shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -24,6 +24,12 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
+    shape=project/"tools/primates.json"
+    monkeys=json.loads(shape.read_text())
+    monkeys["japanese-macaque"]["tail"]+=.031
+    shape.write_text(json.dumps(monkeys))
+    check(["japanese-macaque"])
+    shutil.copyfile(root/"tools/primates.json",shape)
     shape=project/"tools/sauropods.json"
     necks=json.loads(shape.read_text())
     necks["magyarosaurus"]["tail"]+=.031
@@ -163,7 +169,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(["sika"])
     shutil.copyfile(root/"tools/cervids.json",shape)
     with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
-    check(foxes+list(cats)+list(bears)+["woolly-mammoth"]+herd+oxen+deer)
+    check(foxes+list(cats)+list(bears)+list(monkeys)+["woolly-mammoth"]+herd+oxen+deer)
     shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
     profile=project/'tools/equid/zebras.json'
     zebras=json.loads(profile.read_text())
@@ -284,7 +290,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+list(cats)+herd+[p['asset'] for p in profiles.values()]+oxen+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+list(cats)+list(bears)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
+    check(['river','sail','koi']+foxes+list(cats)+list(bears)+list(monkeys)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
     shutil.copyfile(root/'tools/cavity.py',project/'tools/cavity.py')
     with open(project/'tools/pebble.py','a') as f:f.write('\n# modified\n')
     check(list(necks)+list(bills)+list(clubs)+list(plates)+list(crowns))

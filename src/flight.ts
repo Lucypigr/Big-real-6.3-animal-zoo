@@ -14,7 +14,7 @@ export function inUse(a: Animal, p: number) {
 // Reserve a clear straight run before leaving the ground. Corners,
 // steep terrain, occupied cells and feeding platforms end the run.
 export function runway(w: World, a: Animal, occupied: Map<number, number>) {
-  if (w.land[a.p].type !== "草地") return 0;
+  if (w.land[a.p].type !== "草地" || w.canopy?.sites[a.p]) return 0;
   let length = 0;
   let low = w.land[a.p].h,
     high = low;
@@ -26,6 +26,7 @@ export function runway(w: World, a: Animal, occupied: Map<number, number>) {
       length === maxRun ||
       d !== a.p + step * (length + 1) ||
       occupied.has(d) ||
+      w.canopy?.sites[d] ||
       w.land[d].type !== "草地" ||
       high - low > 1
     )

@@ -79,6 +79,7 @@ export function bitePose(
   crown = 0,
   runner = 0,
   neck = 0,
+  muzzle = 0,
 ) {
   function lip(name: string) {
     const bone = rig.bones.find((b) => b.name === name)!;
@@ -91,13 +92,13 @@ export function bitePose(
       );
   }
   const top = lip("head"),
-    bottom = lip(foxLip || neck ? "mouth" : "mandible");
+    bottom = lip(foxLip || neck || muzzle ? "mouth" : "mandible");
   const serve = (t: number, slot: number, tray: V, yaw: number) => {
     fish.setEnabled(t >= 0 && t < 0.81);
     if (!fish.isEnabled()) return;
     const pull = ease((t - 0.52) / 0.29);
     const x = 1.598 - 0.081 * ease((t - 0.27) / 0.16) - 0.46 * pull;
-    const bind = neck ? new V(4.719-.215*pull,neck+2.147,0) : runner ? new V((.432-.049*pull)*runner,.34*runner,0) : crown ? new V((.46-.061*pull)*crown,.18*crown,0) : shell ? new V((.514-.076*pull)*shell,.179*shell,0) : foxLip
+    const bind = muzzle ? new V(muzzle-.026*pull,.2848,0) : neck ? new V(4.719-.215*pull,neck+2.147,0) : runner ? new V((.432-.049*pull)*runner,.34*runner,0) : crown ? new V((.46-.061*pull)*crown,.18*crown,0) : shell ? new V((.514-.076*pull)*shell,.179*shell,0) : foxLip
       ? new V(foxLip - 0.2 * pull, 1.163 + 0.064 * pull, 0)
       : new V(x, sail ? 0.328 + 0.091 * pull : 0.321, 0);
     const target = V.Lerp(top(bind), bottom(bind), 0.5);
@@ -110,13 +111,13 @@ export function bitePose(
     fish.rotation.z = 0.19 * Math.sin(Math.PI * pickup);
     fish.scaling
       .set(start.length, 1, start.depth)
-      .scaleInPlace((1 - 0.83 * pull)*(shell ? 1-.63*pickup : 1));
+      .scaleInPlace((1 - 0.83 * pull)*(muzzle ? 1-.774*pickup : shell ? 1-.63*pickup : 1));
   };
   return {
     serve,
     tip: () =>
       bottom(
-        neck ? new V(4.764,neck+2.094,0) : runner ? new V(.435*runner,.34*runner,0) : crown ? new V(.46*crown,.18*crown,0) : shell ? new V(.517*shell,.179*shell,0) : foxLip ? new V(foxLip, 1.155, 0) : new V(1.598, sail ? 0.302 : 0.3, 0),
+        muzzle ? new V(muzzle,.2848,0) : neck ? new V(4.764,neck+2.094,0) : runner ? new V(.435*runner,.34*runner,0) : crown ? new V(.46*crown,.18*crown,0) : shell ? new V(.517*shell,.179*shell,0) : foxLip ? new V(foxLip, 1.155, 0) : new V(1.598, sail ? 0.302 : 0.3, 0),
       ),
   };
 }

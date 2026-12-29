@@ -96,7 +96,7 @@ export function mixingTick(w: World) {
     return;
   }
   const targets = new Map(
-    w.animals.filter((a) => prey(a.species)).map((a) => [a.p, a]),
+    w.animals.filter((a) => !a.climb && prey(a.species)).map((a) => [a.p, a]),
   );
   const claims = new Set<number>(),
     next: Pair[] = [];

@@ -1,3 +1,4 @@
+import { scheduleChecks } from "./rounds.ts";
 import { shiftStatus } from "./shifts.ts";
 import {
   closeWard,
@@ -11,6 +12,7 @@ import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
 import {
   zones,
+  stopChecks, checkStatus, inZone,
   recruit,
   request,
   revoke,
@@ -93,6 +95,7 @@ export function vetPanel(
   let page = initial && w.vet ? "個體" : "值班",
     message = "",
     key = "",
+    offset = 0,
     selected = initial;
   let lastCheck = -1,
     warning = "";
@@ -116,6 +119,20 @@ export function vetPanel(
     const a = w.animals.find((a) => a.id === selected);
     const c = v?.cases[selected];
     const q = v?.ward;
+    const roster=page==="定期" ? w.animals.filter(b=>v?.rounds?.[b.id]) : [];
+    if(offset>=roster.length)offset=0;
+    const shown=roster.slice(offset,offset+4);
+    const entry=v?.rounds?.[selected];
+    if(v && page==="定期"){
+      rows.length=0;
+      rows.push("定期巡檢 · "+roster.length+" 隻 · "+v.zone,
+        "新登記即排首診，之後從完成日起算。危急優先，接著單次預約、到期巡檢。僅預約模式仍執行。每 4 診需保養。",
+        "器材餘 "+(4-v.wear)+" 次 · 藥料 "+v.stock+" 份 · "+v.status);
+      for(const b of shown){
+        const r=v.rounds![b.id];
+        rows.push(b.species+" #"+b.id+" · 每 "+r.days+" 日 · "+r.checks+" 診 · "+checkStatus(w,b));
+      }
+    }
     if (v && page === "休養區" && q) {
       if (lastCheck !== w.time || !key) {
         warning = obstacle(w);
@@ -221,6 +238,8 @@ export function vetPanel(
           "可預約一般健檢。若體況受損，抵達診察完成時會用 1 份藥料治療。",
         );
     }
+    if (v && page==="個體" && a && entry)
+      rows.push("每 "+entry.days+" 日巡檢 · "+entry.checks+" 診 · "+checkStatus(w,a));
     if (message) rows.push(message);
     const text = rows.join("\n");
     if (p.textContent !== text) p.textContent = text;
@@ -233,6 +252,7 @@ export function vetPanel(
       v?.trained,
       v?.orders.includes(selected),
       v?.target === selected,
+      entry?.days, shown.map(b=>b.id).join(),roster.length,
       page === "名單"
         ? w.animals.map((b) => [b.id, b.health < 100]).join()
         : "",
@@ -249,6 +269,7 @@ export function vetPanel(
     else if (page === "值班") {
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
+      action("定期巡檢", () => set("定期"));
       action("追蹤獸醫", () => focus(-4));
       action("藥箱整備", () => set("整備"));
       action("病歷", () => set("病歷"));
@@ -260,6 +281,17 @@ export function vetPanel(
         w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
         set(page, "現有出診結束後按新工作區派工");
       });
+    } else if (page === "定期") {
+      action("登記工作區 · 每 3 日", () => {
+        const ids=w.animals.filter(b=>inZone(b,v.zone)&&!v.rounds?.[b.id]).map(b=>b.id);
+        set(page,ids.length?scheduleChecks(w,ids,3):"此區沒有尚未登記的個體");
+      });
+      action("個體名單",()=>set("名單"));
+      for(const b of shown)action("調整 #"+b.id,()=>{selected=b.id;set("個體");});
+      if(offset>0)action("上一組",()=>{offset-=4;set(page);});
+      if(offset+4<roster.length)action("下一組",()=>{offset+=4;set(page);});
+      action("追蹤獸醫",()=>focus(-4));
+      action("藥箱整備",()=>set("整備"));
     } else if (page === "休養區" && q) {
       action(
         "確認結案",
@@ -316,6 +348,13 @@ export function vetPanel(
         });
       if (c && !c.isolated && !q?.ids.includes(a.id))
         action("接觸防護 $15", () => set(page, isolate(w, selected)));
+      for(const d of [1,3,7] as const)
+        action("每 "+d+" 日巡檢",()=>set(page,scheduleChecks(w,[selected],d)),entry?.days===d);
+      if(entry)action("停止定期巡檢",()=>{
+        stopChecks(w,selected);
+        set(page,"已移出定期名單，單次預約和自動急診保留");
+      });
+      action("定期巡檢",()=>set("定期"));
       action("追蹤個體", () => focus(selected));
       action("個體名單", () => set("名單"));
     }

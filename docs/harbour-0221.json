@@ -1,0 +1,137 @@
+[
+  {
+    "strategy": "early",
+    "prediction": {
+      "elapsed": 471,
+      "id": 1,
+      "name": "旋角羚",
+      "minimum": -201,
+      "low": 100,
+      "first": "",
+      "drop": 0,
+      "visitors": 9,
+      "complete": true,
+      "refuge": 8
+    },
+    "loan": 0,
+    "reserve": 0,
+    "visitors": 9,
+    "aboard": 1,
+    "alarmTime": 234,
+    "alarmCash": 309,
+    "minimum": -201,
+    "stages": [
+      "清場",
+      "越界",
+      "隔離",
+      "引導",
+      "檢修",
+      "返回"
+    ],
+    "sheltered": 8,
+    "report": {
+      "at": 705,
+      "id": 1,
+      "count": 9,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 471
+    },
+    "loads": 65,
+    "health": 100,
+    "stock": 7,
+    "used": 23,
+    "served": 169,
+    "cash": 1405
+  },
+  {
+    "strategy": "reserve",
+    "prediction": {
+      "elapsed": 500,
+      "id": 1,
+      "name": "旋角羚",
+      "minimum": 72,
+      "low": 96.90000000000018,
+      "first": "口渴",
+      "drop": 3.099999999999824,
+      "visitors": 17,
+      "complete": true,
+      "refuge": 8
+    },
+    "loan": 0,
+    "reserve": 650,
+    "visitors": 17,
+    "aboard": 3,
+    "alarmTime": 2089,
+    "alarmCash": 658,
+    "minimum": 72,
+    "stages": [
+      "清場",
+      "越界",
+      "隔離",
+      "引導",
+      "檢修",
+      "返回"
+    ],
+    "sheltered": 8,
+    "report": {
+      "at": 2589,
+      "id": 1,
+      "count": 17,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 500
+    },
+    "loads": 67,
+    "health": 94.30000000000032,
+    "stock": 8,
+    "used": 22,
+    "served": 171,
+    "cash": 1456
+  },
+  {
+    "strategy": "forecast",
+    "prediction": {
+      "elapsed": 434,
+      "id": 1,
+      "name": "旋角羚",
+      "minimum": 154,
+      "low": 100,
+      "first": "",
+      "drop": 0,
+      "visitors": 17,
+      "complete": true,
+      "refuge": 8
+    },
+    "loan": 0,
+    "reserve": 650,
+    "visitors": 17,
+    "aboard": 3,
+    "alarmTime": 2194,
+    "alarmCash": 664,
+    "minimum": 154,
+    "stages": [
+      "清場",
+      "越界",
+      "隔離",
+      "引導",
+      "檢修",
+      "返回"
+    ],
+    "sheltered": 8,
+    "report": {
+      "at": 2628,
+      "id": 1,
+      "count": 17,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 434
+    },
+    "loads": 63,
+    "health": 100,
+    "stock": 8,
+    "used": 22,
+    "served": 171,
+    "cash": 1288
+  }
+]

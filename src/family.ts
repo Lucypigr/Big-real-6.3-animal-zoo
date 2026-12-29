@@ -125,6 +125,7 @@ export function attendance(w: World, index: Map<number, Animal>) {
     a.hunger < 42 &&
     a.thirst < 37 &&
     a.energy >= 20 &&
+    !a.climb &&
     !a.brood &&
     (!a.timer || a.action === "社交") &&
     !pairs.has(a.id);
@@ -254,6 +255,7 @@ export function familyPolicy(w: World, a: Animal) {
   return "";
 }
 export function condition(w: World, a: Animal, b: Animal) {
+  if (a.climb || b.climb) return "請等雙方回到地面再配對";
   if (w.vet?.ward?.ids.some(id=>id===a.id||id===b.id)) return "休養區觀察中，暫停配對";
   if (a.species !== b.species || a === b || sex(a) === sex(b))
     return "請選同種雌雄各一隻";

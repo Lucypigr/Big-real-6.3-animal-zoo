@@ -1,3 +1,4 @@
+import {climbPose,recallClimber} from "./climb.ts";
 import {depotPanel} from "./depotPanel.ts";
 import {deliveryPrice} from "./depot.ts";
 import { trendsPanel } from "./trendsPanel.ts";
@@ -30,6 +31,8 @@ import type { Vehicle } from "./drive.ts";
 import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
 import { ceratopsians } from "./ceratopsians.ts";
 import { stegosaurs } from "./stegosaurs.ts";
+import {canopyLife,remaining as remainingFrame} from "./climbingFrame.ts";
+import {canopyPanel} from "./canopyPanel.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
@@ -229,6 +232,7 @@ function applyLayout(next: World, label: string) {
 }
 let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" | "互動同框" = "追蹤動物";
 function behaviour(a: (typeof w.animals)[number]) {
+  if (a.climb) return a.action+" · "+climbPose(a.climb,0,1).y.toFixed(1)+" 公尺";
   if (a.contact) {
     const b = w.animals.find((b) => b.id === a.contact!.peer);
     const label = b && familyContact(a, b, w.time);
@@ -335,6 +339,10 @@ function pick(p: number) {
         (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
         " ✓ · 點選其他區塊可繼續",
     );
+  } else if(w.canopy?.sites[p]&&!tab){
+    const s=w.canopy.sites[p];
+    v.visitSite(p,true);focusIndex=-1;
+    note("樹棲攀爬架 · "+(!remainingFrame(s)?"待修":s.open?"開放":"停用")+" · 耐久 "+remainingFrame(s)+"/"+canopyLife);
   } else if (c.type === "觀景臺" && !tab) {
     visitDeck(
       p,
@@ -611,6 +619,10 @@ function render() {
         tab = "路線施工";
         render();
       });
+    if(tab==="照護"||tab==="建造")action("樹棲攀爬架",()=>{
+      if(!paused)$("#pause").click();
+      tab="樹棲攀爬架";tool=null;render();
+    });
     if (tab === "照護" || tab === "建造")
       action("棲地富化", () => {
         if (!paused) $("#pause").click();
@@ -912,6 +924,19 @@ function render() {
         render();
       },
     );
+  } else if(tab==="樹棲攀爬架"){
+    const look=(n:number)=>{
+      tab="";tool=null;focusIndex=-1;
+      v.visitSite(n,true);render();
+    };
+    canopyPanel(w,p,action,
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
+      (next,n)=>{
+        if(!paused||tab!=="樹棲攀爬架")return;
+        edits.record(w,JSON.stringify(w),next);
+        applyLayout(next,"攀爬架已更新 · 暫停中可從建造撤銷");
+        look(n);audio.build();
+      },look,()=>{tab="建造";render()});
   } else if (tab === "棲地富化") {
     const observeSite = (p: number) => {
       tab = "";
@@ -2106,6 +2131,15 @@ function render() {
       tab = "";
       render();
     });
+    const recallTree = action("引導下架", () => {
+      const a=w.animals[focusIndex];
+      if(a&&recallClimber(a)){
+        edits.clear();
+        recallTree.hidden=true;
+        note(paused?"恢復時間後，動物將沿原路下架":"已引導動物下架");
+      }
+    });
+    recallTree.id="recallTree";
     const refreshPair = () => {
       const a = w.animals[focusIndex];
       family.hidden =
@@ -2114,6 +2148,7 @@ function render() {
         journal.hidden =
         inspect.hidden =
           !a;
+      recallTree.hidden=!a?.climb || !!a.climb.recall || a.climb.down!==undefined;
       pair.hidden = !a || !partner(a, w.animals);
       group.hidden = !a || shoal(w, a).length < 3;
     };
@@ -2719,7 +2754,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");
@@ -2942,6 +2977,7 @@ async function start() {
           ? " · 請補料或增設岸邊食臺"
           : "");
       if (tab === "個體") {
+        $("#recallTree").hidden=!a.climb || !!a.climb.recall || a.climb.down!==undefined;
         const track = $("#maturity") as HTMLProgressElement;
         track.hidden = a.rearedSince === undefined;
         if (!track.hidden) track.value = 1 - growth(a, w.time).remaining;

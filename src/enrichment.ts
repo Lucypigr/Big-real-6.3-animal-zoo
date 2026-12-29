@@ -22,6 +22,7 @@ export const priceOf = (op: Work) =>
   op === "維護" ? 25 : op === "拆卸" ? 10 : toys[op].cost;
 export function install(w: World, p: number, op: Work) {
   if (!Number.isInteger(p) || !w.land[p]) return "請選園內草地或池塘";
+  if(w.canopy?.sites[p])return "請先在建造拆卸攀爬架";
   const site = w.enrichment?.[p];
   if (op === "維護" || op === "拆卸") {
     if (!site) return "此處沒有富化設施";

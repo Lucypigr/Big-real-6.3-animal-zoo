@@ -52,3 +52,16 @@ export function fork(j: number, d: number) {
     rise,
   };
 }
+
+// Habitat structures use the same metre scale as the tree meshes above.
+export {
+  canopyAt,
+  canClimb,
+  buildCanopy,
+  wearCanopy,
+  platformHeight,
+  postOffset,
+  validCanopy,
+  changeCanopy,
+  type Canopy,
+} from "./climbingFrame.ts";

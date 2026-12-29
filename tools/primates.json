@@ -1,0 +1,5 @@
+{
+"formosan-macaque":{"bulk":0.998,"ear":1.034,"face":[0.641,0.266,0.184],"ruff":0.083,"tail":1.753,"coat":[0.226,0.174,0.112],"step":0.229,"paw":1.01,"guard":0.074,"muzzle":1.362},
+"japanese-macaque":{"bulk":1.132,"ear":0.863,"face":[0.604,0.083,0.073],"ruff":0.119,"tail":0.421,"coat":[0.321,0.244,0.161],"step":0.168,"paw":1.057,"guard":0.145,"muzzle":1.316},
+"lion-tailed-macaque":{"bulk":0.955,"ear":0.925,"face":[0.075,0.049,0.041],"ruff":0.205,"tail":1.942,"coat":[0.032,0.026,0.025],"step":0.195,"paw":0.953,"guard":0.127,"muzzle":1.397}
+}

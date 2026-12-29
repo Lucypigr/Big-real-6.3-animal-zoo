@@ -199,6 +199,14 @@
     },
     "source": "a4a92128b7b47a8ccab5a41f5dacb5de3124559f93b8ec30573f11ec664fa049"
   },
+  "formosan-macaque": {
+    "outputs": {
+      "formosan-macaque-far.glb": "1f15452053fc1609b01309b7a818f5ab410a05c6e2c4373c6fae8dfdc6693952",
+      "formosan-macaque-mid.glb": "91606dd54c098a0ebf7c4d4893e666b9b3c06fe1804f205912f814cb93699cb0",
+      "formosan-macaque.glb": "f0f5c52c6097af1cd3a5cba2daae22a9d06d8c912d663986d1b3845e16c96265"
+    },
+    "source": "741c6db9516c688b2be91d7c9f85e6e61c656e940fac527e3d9d26c168350423"
+  },
   "gemsbok": {
     "outputs": {
       "gemsbok-far.glb": "0a1cfcf2c383b29e439b4e94f13ccd2270f3f72237a4377e1b8801261e0e7bdc",
@@ -255,6 +263,14 @@
     },
     "source": "b7459b637a4ba8f1f0568827bf0c71c6d7d6b35dc158aae0fe93cac1b6216dd5"
   },
+  "japanese-macaque": {
+    "outputs": {
+      "japanese-macaque-far.glb": "235fda4e1904ba8f2e96f06457a8147e5f41546f014efcd4dbea43565595c098",
+      "japanese-macaque-mid.glb": "ab12da1a56e912d735fc5adb24e3f57a3cd583387ab84a0a7cb2ab15898faf77",
+      "japanese-macaque.glb": "8661019a03a3d981459a61597b05a0712ee6bf0c82be2620f6ae34cce44d3066"
+    },
+    "source": "a3228ac919d3a947b339ee03316b66afa6bf14feaa387fe4f1891650d446eb4d"
+  },
   "kentrosaurus": {
     "outputs": {
       "kentrosaurus-far.glb": "78a529d66d24b0f35431178bd694a14fd530dfeaddf9fcb89019a67585cde4d2",
@@ -302,6 +318,14 @@
       "leptoceratops.glb": "10e28f3f197a972c6f7e1f075685ec76a1d92dc9c109ec8d89cdccebef22f099"
     },
     "source": "b3aac1488e967c08630c1d169fd9cc321a291c2a992a35e964dcafd38a25fd02"
+  },
+  "lion-tailed-macaque": {
+    "outputs": {
+      "lion-tailed-macaque-far.glb": "4ad28c96b1e1e91207d9974aebcc72545a86341f3f17065d7a21de554422e76b",
+      "lion-tailed-macaque-mid.glb": "74d796b7c42fc8e482ab4ec8c021ae0d7df53e0fe1d0cf2fc79da950e7faaf4b",
+      "lion-tailed-macaque.glb": "33f66f0726556eaedef600466cd6e9359caa122d98bc3f2f45bb2d5fdeae121f"
+    },
+    "source": "7a1a74878203c57b1ded1d2f43d06f661c349df4f7e0fe3b055004f22c9ba391"
   },
   "magyarosaurus": {
     "outputs": {

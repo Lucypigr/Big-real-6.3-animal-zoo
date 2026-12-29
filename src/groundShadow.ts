@@ -91,6 +91,12 @@ const scullers: Lobe[] = [
   ...["pectoral1","pectoral-1","pelvic1","pelvic-1"].map((name): Lobe =>
     [name, name+"_tip", -.32, 1.66, .057, .52]),
 ];
+const primate: Lobe[] = [
+  ["hips","spine_3",-.58,1.68,.115,.819],
+  ["head","nose",-.33,1.552,.104,.63],
+  ["tail_1","tail_8",-.036,1.14,.029,.445],
+  ...["fore1","fore-1","hind1","hind-1"].map((l):Lobe=>[l+"Foot",l+"Digit2",-.6,2,.044,.924]),
+];
 const sauropod: Lobe[] = [
   ["hips","spine_3",-.68,1.65,1.29,.84],
   ["neck_0","neck_6",-.38,1.58,.494,.62],
@@ -128,7 +134,7 @@ export function groundShadow(
   const bear=rig.bones.some(b=>b.name==="hind1Digit4");
   const proboscis=rig.bones.some(b=>b.name==="trunk11");
   const unit = proboscis || horse || fox || bear ? 1 : length / (aquatic ? 0.79 : bird ? 1.176 : 4);
-  const layout = rig.bones.some(b=>b.name==="neck_11") ? sauropod : proboscis ? elephant : bear ? ursid : rig.bones.some(b=>b.name==="fore1Fifth") ? duckbills : rig.bones.some(b=>b.name==="club") ? armored : rig.bones.some(b=>b.name==="hind1Metatarsus") ? runners : fox
+  const layout = bear && rig.bones.some(b=>b.name==="tail_8") ? primate : rig.bones.some(b=>b.name==="neck_11") ? sauropod : proboscis ? elephant : bear ? ursid : rig.bones.some(b=>b.name==="fore1Fifth") ? duckbills : rig.bones.some(b=>b.name==="club") ? armored : rig.bones.some(b=>b.name==="hind1Metatarsus") ? runners : fox
     ? horses.map(([a, b, ...rest]): Lobe => [
         a.replace("_leaf_", "_tip_"),
         b.replace("_leaf_", "_tip_"),
