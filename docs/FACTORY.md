@@ -247,3 +247,6 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - 在 dist 服務可用後 export URL=http://127.0.0.1:3000，再執行 OUT=/tmp/ages ONLY=koi,rainbow,char,grayling node tools/growth.mjs。
 - YOUNG=1 OUT=/tmp/bites node tools/swim.mjs 讀取骨架及形變後頂點，核對游動與攝食。省略 YOUNG 仍測成體。
 - mkdir -p /tmp/shoal 後執行 YOUNG=1 OUT=/tmp/shoal node tools/shoal.mjs，跨四個示範池點選追蹤。先驗近景材質，再查三尾獨立形變與恢復游動。截圖的遠近角度由測試固定。
+
+### 0.1.85 水生接入驗收
+在 dist 供應於 3000 時執行 node tools/school-touch.mjs。讀取 salmonids.json 和錦鯉，從各示範池實際進入三尾同框，確認觸控目標和單尾切回。新的同類示範池須保留可達水域與足夠同種個體。編號置於 DOM，不改 GLB、貼圖與骨架。

@@ -14,7 +14,7 @@ import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
 import { flightFrame, flightProgress } from "./flight.ts";
-import { partner } from "./observe.ts";
+import { partner, shoal } from "./observe.ts";
 import { behaviour as activity } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
@@ -926,6 +926,13 @@ function render() {
       tab = "";
       render();
     });
+    const group = action("魚群同框", () => {
+      const a = w.animals[focusIndex];
+      if (!a || shoal(w, a).length < 3) return;
+      v.focus(a.id, 0, false, true);
+      tab = "";
+      render();
+    });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
       family.hidden =
@@ -935,6 +942,7 @@ function render() {
         inspect.hidden =
           !a;
       pair.hidden = !a || !partner(a, w.animals);
+      group.hidden = !a || shoal(w, a).length < 3;
     };
     refreshPair();
     const byId = new Map<number, HTMLButtonElement>();
@@ -1329,6 +1337,37 @@ async function start() {
   };
   let last = performance.now();
   clock.reset(last, v.initialFraction);
+  const tags = new Map<number, HTMLButtonElement>();
+  function updateSchool() {
+    if (!tags.size && !v.school.length) return;
+    const points = tab || tool ? [] : v.schoolPoints(innerWidth, innerHeight);
+    for (const [id, node] of tags)
+      if (!points.some((p) => p.id === id)) {
+        node.remove();
+        tags.delete(id);
+      }
+    for (const { id, x, y } of points) {
+      let node = tags.get(id);
+      if (!node) {
+        node = document.createElement("button");
+        node.className = "fish-tag";
+        node.setAttribute("aria-label", "追蹤魚隻 " + id);
+        node.textContent = String(id);
+        node.onclick = () => {
+          const i = w.animals.findIndex((a) => a.id === id);
+          if (i < 0 || !v.school.includes(id)) return;
+          focusIndex = i;
+          v.focus(id);
+          render();
+          updateSchool();
+        };
+        document.querySelector("canvas")!.after(node);
+        tags.set(id, node);
+      }
+      node.style.transform =
+        "translate(" + Math.round(x - 22) + "px," + Math.round(y - 53) + "px)";
+    }
+  }
   const frames: number[] = [];
   if (location.search.includes("lab"))
     Object.assign(window, { lab: { v, world: () => w, frames } });
@@ -1348,6 +1387,7 @@ async function start() {
         inspecting && portrait,
         inspecting && !portrait ? section.offsetWidth / innerWidth : 0,
       );
+      updateSchool();
       if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {
         boot.remove();
         boot = null;
@@ -1427,7 +1467,9 @@ async function start() {
             : "尚無持續一秒的互動紀錄");
       } else if (!tab) {
         const peer = v.companion && w.animals.find((b) => b.id === v.companion);
-        if (peer)
+        if (v.school.length)
+          note(a.species + " · " + v.school.length + " 尾同框 · 點編號追蹤");
+        else if (peer)
           note(
             a.species +
               " " +

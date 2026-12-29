@@ -775,7 +775,7 @@ test("只有視錐四角都落在園內，且眼睛高於地表時才省略遠�
   );
 });
 
-import { partner } from "../src/observe.ts";
+import { partner, shoal, pairCamera } from "../src/observe.ts";
 test("同框優先實際回應者，沒有回應時取同種最近個體，平手用穩定 ID", () => {
   const w = demo("錦鯉");
   const [a, b, c] = w.animals;
@@ -4226,5 +4226,56 @@ test("四種魚幼成混群，幼魚上浮取食中存檔再載入，保留成�
     }
     assert.equal(fed.size, 3, sp);
     assert.deepEqual(loaded, w);
+  }
+});
+
+test("魚群鏡頭排除不同水位、孤池與異種，固定主角和最近六尾，不改園區", () => {
+  const w = demo("錦鯉", true);
+  const subject = w.animals[0];
+  for (const p of [81, 83, 96, 97, 98, 112, 113, 15]) {
+    w.land[p].type = "池塘";
+    if (!w.animals.some((a) => a.p === p))
+      w.animals.push({ ...subject, p, id: w.animals.length + 1 });
+  }
+  const original = structuredClone(w);
+  const ids = shoal(w, subject);
+  assert.equal(ids[0], subject.id);
+  assert.equal(ids.length, 6);
+  assert.deepEqual(w, original);
+  w.animals.reverse();
+  assert.deepEqual(shoal(w, subject), ids);
+  w.land[81].h++;
+  w.animals.find((a) => a.p === 83)!.species = "虹鱒";
+  const peers = shoal(w, subject);
+  for (const p of [15, 81, 83])
+    assert.ok(!peers.includes(w.animals.find((a) => a.p === p)!.id));
+  assert.deepEqual(shoal(w, { ...subject, species: "異齒龍" }), []);
+});
+
+test("第三尾決定取景範圍，保留玩家變焦和旋轉，直橫切換重新構圖", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const cam = new ArcRotateCamera("魚群", 1, 1, 8, Vector3.Zero(), scene);
+    const p = Vector3.Zero(),
+      q = new Vector3(1, 0, 0),
+      r = new Vector3(0, 0.3, 7);
+    const fit = pairCamera("北極茴魚");
+    fit(cam, p, q, 2, [r]);
+    assert.ok(cam.radius > 5);
+    assert.ok(
+      Vector3.Distance(cam.target, new Vector3(1 / 3, 0.1, 7 / 3)) < 1e-6,
+    );
+    cam.radius = 3;
+    cam.alpha = 0.2;
+    fit(cam, p, q, 2, [r]);
+    assert.equal(cam.radius, 3);
+    assert.equal(cam.alpha, 0.2);
+    fit(cam, p, q, 0.46, [r]);
+    assert.ok(cam.radius > 5);
+    assert.ok(Math.abs(cam.alpha - 0.2) > 0.1);
+  } finally {
+    scene.dispose();
+    engine.dispose();
   }
 });

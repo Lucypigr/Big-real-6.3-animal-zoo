@@ -39,7 +39,7 @@ import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
 import { flightFrame, flightProgress, held, pace } from "./flight.ts";
-import { pairCamera } from "./observe.ts";
+import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
@@ -677,7 +677,9 @@ export async function view(
   const facilities = new Map<number, Mesh[]>();
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
+  let school: number[] = [];
   function rebuild() {
+    if (school.length) focus(follow);
     doors.clear();
     localTrees.clear();
     facilities.clear();
@@ -1416,7 +1418,7 @@ export async function view(
   const normalFov = cam.fov;
   let close = false;
   let cheek: ReturnType<typeof contactOrbit> | undefined;
-  function focus(id = 0, peer = 0, face = false) {
+  function focus(id = 0, peer = 0, face = false, group = false) {
     lens.stop();
     inspected = undefined;
     scope = undefined;
@@ -1426,6 +1428,9 @@ export async function view(
     close = false;
     cheek = undefined;
     const subject = world().animals.find((a) => a.id === id);
+    school = group && subject ? shoal(world(), subject) : [];
+    if (school.length < 3) school = [];
+    if (school.length) peer = school[1];
     companion =
       subject &&
       peer !== id &&
@@ -1860,7 +1865,9 @@ export async function view(
         a.id === follow ? cam.radius : V.Distance(current, cam.position);
       // Portrait pairs occupy a large fraction of the short axis even
       // when the fitted camera has to move farther from the subjects.
-      const trackedPair = companion && (a.id === follow || a.id === companion);
+      const trackedPair =
+        companion &&
+        (a.id === follow || a.id === companion || school.includes(a.id));
       const detailDistance =
         (single && autoRadius !== undefined
           ? Math.min(4.4, dist * shortAxis * (aquatic ? 2.8 : 1))
@@ -2561,12 +2568,21 @@ export async function view(
     if (framePair) {
       const first = actors.get(follow),
         second = actors.get(companion);
-      if (first && second)
+      const extra = school.slice(2).flatMap((id) => {
+        const actor = actors.get(id);
+        return actor ? [actor.root.position] : [];
+      });
+      if (
+        first &&
+        second &&
+        (!school.length || extra.length === school.length - 2)
+      )
         framePair(
           cam,
           first.root.position,
           second.root.position,
           engine!.getAspectRatio(cam),
+          extra,
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
@@ -2844,6 +2860,30 @@ export async function view(
     },
     get close() {
       return close;
+    },
+    get school() {
+      return school as readonly number[];
+    },
+    schoolPoints(width: number, height: number) {
+      const viewport = cam.viewport.toGlobal(width, height);
+      return school.flatMap((id) => {
+        const actor = actors.get(id);
+        if (!actor) return [];
+        const { x, y, z } = V.Project(
+          actor.root.position,
+          Matrix.IdentityReadOnly,
+          scene.getTransformMatrix(),
+          viewport,
+        );
+        return z >= 0 &&
+          z <= 1 &&
+          x > 22 &&
+          x < width - 22 &&
+          y > 52 &&
+          y < height - 10
+          ? [{ id, x, y }]
+          : [];
+      });
     },
     get companion() {
       return companion;

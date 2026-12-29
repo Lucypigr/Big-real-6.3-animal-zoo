@@ -595,3 +595,28 @@ section:has(#operations) > button {
     transform: translateX(-50%);
   }
 }
+
+.fish-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 0;
+  background: radial-gradient(
+    circle,
+    #143932ec 11px,
+    #ffefbb 11.5px 12.5px,
+    transparent 13px
+  );
+  color: #fff6cf;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fish-tag::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: 21px;
+  height: 10px;
+  border-left: 2px solid #ffefbb;
+  filter: drop-shadow(0 1px 2px #143932);
+}

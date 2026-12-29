@@ -1,7 +1,27 @@
 import type { ArcRotateCamera, Vector3 } from "@babylonjs/core";
-import { catalog, x, z, type World, type Species } from "./world.ts";
+import {
+  catalog,
+  pondAccess,
+  x,
+  z,
+  type World,
+  type Species,
+} from "./world.ts";
 
 type Animal = World["animals"][number];
+// Fix membership on entry so passing neighbours cannot steal focus.
+export function shoal(w: World, a: Animal) {
+  if (catalog[a.species].domain !== "水生") return [];
+  const { cells } = pondAccess(w, a.p);
+  const distance = (b: Animal) =>
+    (x(b.p) - x(a.p)) ** 2 + (z(b.p) - z(a.p)) ** 2;
+  return w.animals
+    .filter((b) => b.species === a.species && cells.has(b.p))
+    .sort((b, c) => distance(b) - distance(c) || b.id - c.id)
+    .slice(0, 6)
+    .map((b) => b.id);
+}
+
 // Choose once. Never silently exchange a subject for an approaching neighbour.
 export function partner(a: Animal, animals: Animal[]) {
   const at = (m: Animal, f: typeof x) =>
@@ -28,16 +48,40 @@ export function pairCamera(species: Species) {
     lastAspect = 0,
     lastRadius = 0,
     automatic = true;
-  return (cam: ArcRotateCamera, p: Vector3, q: Vector3, aspect: number) => {
-    const midpoint = p.add(q).scaleInPlace(0.5);
+  return (
+    cam: ArcRotateCamera,
+    p: Vector3,
+    q: Vector3,
+    aspect: number,
+    extra: Vector3[] = [],
+  ) => {
+    const bodies = [p, q, ...extra];
+    const midpoint = p.add(q);
+    for (const body of extra) midpoint.addInPlace(body);
+    midpoint.scaleInPlace(1 / bodies.length);
     midpoint.y += fish ? 0 : species === "灣鱷" ? 0.3 : 0.7;
     const span = catalog[species].length;
     const reframe = initial || aspect > 1 !== lastAspect > 1;
     const ease =
       1 - Math.exp(-Math.min(150, cam.getEngine().getDeltaTime()) / 120);
     if (reframe) {
+      // Put the longest chord on the long axis of the screen. Only orient
+      // on entry/rotation so gestures stay under the player's control.
+      let left = p,
+        right = q,
+        diameter = 0;
+      for (const a of bodies)
+        for (const b of bodies) {
+          const d = (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+          if (d > diameter) {
+            diameter = d;
+            left = a;
+            right = b;
+          }
+        }
       cam.alpha =
-        Math.atan2(q.z - p.z, q.x - p.x) - (aspect > 1 ? Math.PI / 2 : 0);
+        Math.atan2(right.z - left.z, right.x - left.x) -
+        (aspect > 1 ? Math.PI / 2 : 0);
       if (initial) cam.beta = fish ? 0.39 : 0.6;
       cam.target.copyFrom(midpoint);
     }
@@ -60,7 +104,7 @@ export function pairCamera(species: Species) {
         tanX = Math.tan(cam.fov / 2) * aspect * (aspect > 1 ? 0.76 : 0.64);
       const r = span * 0.61;
       let required = 0;
-      for (const body of [p, q]) {
+      for (const body of bodies) {
         const dx = body.x - cam.target.x,
           dz = body.z - cam.target.z,
           dy =
@@ -83,7 +127,9 @@ export function pairCamera(species: Species) {
       );
       if (reframe || aspect !== lastAspect) cam.radius = desired;
       else if (Math.abs(desired - cam.radius) > cam.radius * 0.025)
-        cam.radius += (desired - cam.radius) * ease;
+        cam.radius +=
+          (desired - cam.radius) *
+          (extra.length && desired > cam.radius ? 1 : ease);
     }
     lastRadius = cam.radius;
     lastAspect = aspect;
