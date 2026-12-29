@@ -48,9 +48,19 @@ for i in range((len(body)-1)*steps+1):
   base=mix(profile['breast'],profile['back'],dorsal)
   hue=mix(profile['head'],base,max(0,min(1,(y+.61)*6)))
   # Scalloped covert rows with a brighter edge and a dark rachis.
-  streak=sin(a*23+1.6*sin(26*y))
-  tint=1+(.18 if asset=='kite' else .047)*streak+.025*cos(81*y)
-  vertex((r*cos(a),y,z+h*sin(a)),shade(hue,tint),axial(y),k/n*.5,(y+.92)/1.35)
+  mask=math.exp(-((y+.81)/.083)**2-((sin(a)-.13)/.17)**2)
+  throat=max(0,min(1,(-.48-y)*6))*max(0,-sin(a))
+  hue=mix(hue,shade(profile['head'],1.48),.68*throat)
+  # Stipple the upper breast and stream the nape markings along the neck.
+  streak=cos(a*17+.75*sin(14*y)+.28*sin(32*y))
+  patch=.55+.45*sin(36*y+3*cos(5*a))
+  tint=(1-.53*mask)*(.98+.035*cos(71*y)
+    +profile['streaks']*(.19*streak-.48*max(0,streak)**3*patch+.12*sin(5*a)))
+  if asset=='sea-eagle':
+   hue=mix(hue,profile['breast'],max(0,min(1,1.16-1.5*sin(a))))
+  # Small raised nape tips break up the conical silhouette.
+  lift=.009*max(0,sin(80*y+1.7*cos(14*a)))*max(0,min(1,(-y-.12)*5))*max(0,min(1,(y+.78)*8))
+  vertex(((r+lift)*cos(a),y,z+(h+lift)*sin(a)),shade(hue,tint),axial(y),k/n*.5,(y+.92)/1.35)
 grid(0,n+1,len(V)//(n+1),True)
 def tube(points,radii,c,w,sidecount=None):
  start=len(V);m=sidecount or count(5,8,14)
@@ -116,7 +126,7 @@ for sign,side in [(1,'L'),(-1,'R')]:
   tube(pts,[.017,.015,.013,.014,.01,.008],[shade(gold,k) for k in [.72,1,.84,1.06,.68,.75]],weights)
   x,y,z=pts[-1];d=1 if i==2 else -1
   tube([pts[-1],(x,y+.017*d,z+.012),(x,y+.031*d,z+.009),(x,y+.04*d,z-.002),(x,y+.035*d,z-.015)],[.011,.01,.007,.004,.001],black,weights[-1])
-def plume(p,q,width,color,bone,bow=0,rev=False):
+def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
  dx=q[0]-p[0];dy=q[1]-p[1];length=math.hypot(dx,dy)
@@ -126,9 +136,15 @@ def plume(p,q,width,color,bone,bow=0,rev=False):
   for k in range(cols):
    u=2*k/(cols-1)-1
    r=width*(.24+.84*sin(pi*t**1.52)**.49)*(1-.21*u)
+   # Narrow the outer vanes of the primary tips. The inner vane remains broad.
+   r*=1-spread*max(0,(t-.56)/.44)*.72
    f=r*u+bow*sin(t*pi)
    pt=(center[0]+f*dy/length,center[1]-f*dx/length,center[2]+.14*r*(1-u*u)+.018*sin(t*pi))
-   c=shade(color,value*(1.21 if u==0 else 1-.32*u*u)*(1+.31*t**8))
+   edge=math.exp(-((t-.91)/.067)**2)
+   bars=profile['barring']*max(0,cos(21*t+1.6*abs(u)+.36*sin(slot)))**3
+   pigment=mix(color,profile['breast'],profile['fringe']*edge*(.54 if layer else .17))
+   light=value*(1.16 if u==0 else 1-.24*u*u)*(1-.32*bars)
+   c=shade(pigment,light*(1+.18*edge-.2*t**15))
    vertex(pt,c,bone(pt,t) if callable(bone) else bone,.75+.248*u,.002+.996*t)
  grid(start,cols,rows,rev)
 def wing(x,s):
@@ -143,17 +159,22 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
  start=len(V);n=count(11,25,53);m=count(3,6,12)
  for j in range(m+1):
   for k in range(n+1):
-   u=k/n;t=j/m;pt=surface(u,t)
+   u=k/n;t=j/m;pt=surface(u,t*(.88-.24*max(0,(u-.62)/.38)))
    vertex(pt,mix(profile['back'],profile['flight'],t*t),wing(abs(pt[0]),s),.502+u*.496,.002+.996*t)
  grid(start,n+1,m+1,sign<0)
  for layer in range(count(1,2,4)):
   n=count(13,20,25)+layer*3
   for i in range(n):
-   u=(i+.5)/n
+   u=(i+.5+.155*sin(3.81*i+layer))/n
    p=surface(u,.10 if layer else .28)
-   q=surface(u,1.15-layer*.237)
+   extent=(1.08,.765,.525,.315)[layer]+.045*sin(14*u+layer)+.034*cos(7.7*i)
+   q=surface(u,extent)
    reach=max(0,(u-.63)*2.7)
-   tip=.079*reach+.023*sin(pi*reach)
+   # Separate the last rays, keeping their tips inside the span envelope.
+   tip=profile['fingers']*reach+.026*sin(pi*reach)
+   if not layer:
+    q=(q[0],q[1]+reach*(.22-.33*reach),q[2]+.07*reach**2)
+   else:tip*=.26
    q=(q[0]+sign*(tip-.064*(1-reach)),q[1]+.054*(1-reach),q[2]+.012*layer)
    p=(p[0],p[1],p[2]+.008*layer)
    def wt(pt,t):
@@ -164,7 +185,7 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
     if type(g)==str:g={g:1}
     if type(w)==str:w={w:1}
     return {**{k:v*(1-f) for k,v in w.items()},**{k:v*f for k,v in g.items()}}
-   plume(p,q,(1.45-.62*reach)/n,profile['back'] if layer else profile['flight'],wt,sign*.019)
+   plume(p,q,(1.49-.51*reach)/n,profile['back'] if layer else profile['flight'],wt,sign*(.018+.012*sin(i*1.9)),layer=layer,slot=i,spread=0 if layer else min(1,reach*2.4))
 for k in range(12):
  f=(k-5.5)/5.5
  plume((f*.061,.187,.549),(f*.212,.859+profile['fork']*(abs(f)-1),.568-.03*abs(f)),.045,profile['tail'],lambda pt,t:skin(t,[(0,'hips'),(.28,'tail_1'),(.64,'tail_2'),(1,'tail_3')]),.009*f)
@@ -221,10 +242,15 @@ for i,(x,y,z) in enumerate(V):
  lead=-.35+.052*sin(6*u)+.655*u**3
  t=max(-.1,min(1.2,(y-lead)/max(.22,(.696-.13*u)*min(1,.02+3.1*(1-u))*profile['chord'])))
  # Curve across the back into a tapered bundle with the long tips aft.
- r=.106+.132*sin(pi*(.29+.71*u))-.038*u
- phi=-.36+1.43*t
+ # Fold the leading edge over the shoulder and sweep the vane tips
+ # down and aft. Outer primaries stack more horizontally than coverts.
+ r=(.104+.154*sin(pi*(.31+.69*u))-.052*u)*profile.get('build',1)
+ phi=.91-1.58*t
  offset=(z-(.65-.043*u+.054*sin(pi*u)-.082*t*t-.097*max(0,1-u*6)))
- q=Vector((sign*(r*cos(phi)+offset),-.385+1.24*u+.28*t*(1-u),.488+.20*sin(phi)*(1-u**1.7)-.083*u))
+ aft=-.382+1.15*u+t*(.445-.33*u)
+ taper=max(.03,1-u**1.5)
+ q=Vector((sign*(r*cos(phi)+offset*.66),aft,
+           .493+.236*sin(phi)*taper-.059*u+.028*sin(5*u)))
  mat=Matrix(((0,)*4,)*4)
  for key,w in W[i].items():mat+=transforms[key]*w
  fold.data[i].co=mat.inverted_safe() @ q

@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { demo, catalog } from "../src/world.ts";
+import { demo, catalog, tick } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const out = process.env.OUT;
@@ -31,8 +31,13 @@ try {
       continue;
     const w = demo(s);
     w.animals.length = 1;
+    if (process.env.SOAR) {
+      if (c.domain !== "飛行") continue;
+      while (w.time < (c.asset === "haast" ? 59 : 56)) tick(w);
+      if (!w.animals[0].passage) throw Error("expected flight");
+    }
     const data = await p.evaluate(
-      async ({ w, c }) => {
+      async ({ w, c, soar }) => {
         const v = lab.v;
         Object.assign(lab.world(), w);
         v.reset();
@@ -42,6 +47,11 @@ try {
         v.cam.radius = fish ? 0.82 : bird ? c.length * 1.07 : 3.12;
         v.cam.beta = fish ? 0.92 : 1.42;
         v.cam.alpha = -1.97;
+        if (soar) {
+          v.cam.radius = c.span * 1.06;
+          v.cam.alpha = -1.31;
+          v.cam.beta = 0.52;
+        }
         const draw = () => {
           v.engine.beginFrame();
           v.draw(0, 0);
@@ -80,7 +90,7 @@ try {
           throw Error("sim changed");
         return { day, info };
       },
-      { w, c },
+      { w, c, soar: !!process.env.SOAR },
     );
     console.log(c.asset, JSON.stringify(data.info));
     assert.equal(data.info.lod, "");

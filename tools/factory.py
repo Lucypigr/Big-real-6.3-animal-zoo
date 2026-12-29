@@ -106,6 +106,8 @@ def build():
                 if not (stage/f).is_file():os.link(old,stage/f)
                 elif not old.is_file() or digest(stage/f)!=digest(old):changed.append(f)
         report=subprocess.check_output(["node","tools/lint.mjs"],env=dict(os.environ,MODEL_STAGE=folder))
+        birds=[key for _,key,family in pending if family=="aviary"]
+        if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))
         if inputs!=plan():sys.exit("Source changed during batch, discarding")
         print("Different outputs:",changed)
         if options.check:return

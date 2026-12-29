@@ -1,0 +1,65 @@
+[
+  {
+    "file": "kite.glb",
+    "stanceMm": 0.021,
+    "idleMm": 0.004,
+    "hipTravelMm": 19.614,
+    "swingMm": 37.893
+  },
+  {
+    "file": "kite-mid.glb",
+    "stanceMm": 0.021,
+    "idleMm": 0.004,
+    "hipTravelMm": 19.614,
+    "swingMm": 37.893
+  },
+  {
+    "file": "kite-far.glb",
+    "stanceMm": 0.021,
+    "idleMm": 0.004,
+    "hipTravelMm": 19.614,
+    "swingMm": 37.893
+  },
+  {
+    "file": "sea-eagle.glb",
+    "stanceMm": 0.022,
+    "idleMm": 0.005,
+    "hipTravelMm": 26.404,
+    "swingMm": 51.011
+  },
+  {
+    "file": "sea-eagle-mid.glb",
+    "stanceMm": 0.022,
+    "idleMm": 0.005,
+    "hipTravelMm": 26.404,
+    "swingMm": 51.011
+  },
+  {
+    "file": "sea-eagle-far.glb",
+    "stanceMm": 0.022,
+    "idleMm": 0.005,
+    "hipTravelMm": 26.404,
+    "swingMm": 51.011
+  },
+  {
+    "file": "haast.glb",
+    "stanceMm": 0.03,
+    "idleMm": 0.007,
+    "hipTravelMm": 38.076,
+    "swingMm": 65.099
+  },
+  {
+    "file": "haast-mid.glb",
+    "stanceMm": 0.03,
+    "idleMm": 0.007,
+    "hipTravelMm": 38.076,
+    "swingMm": 65.099
+  },
+  {
+    "file": "haast-far.glb",
+    "stanceMm": 0.03,
+    "idleMm": 0.007,
+    "hipTravelMm": 38.076,
+    "swingMm": 65.099
+  }
+]

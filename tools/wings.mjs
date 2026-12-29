@@ -42,6 +42,7 @@ try {
       name,
     );
     const tips = [];
+    let idleWidth;
     const edge = profile.speed === 0.25 ? 20 : 18,
       first = 32 + edge,
       second = first + edge,
@@ -80,6 +81,14 @@ try {
           (m) => m.name === "actor" && m.metadata.id === 1,
         );
         const m = root.getChildMeshes().find((m) => m.skeleton);
+        // Check the actual skinned mesh after a skipped approach, when the
+        // fold weight alone can look correct while wings are still spread.
+        const xyz = m.getPositionData(true, true);
+        let left = Infinity, right = -Infinity;
+        for (let i = 0; i < xyz.length; i += 3) {
+          left = Math.min(left, xyz[i]);
+          right = Math.max(right, xyz[i]);
+        }
         return [
           m.skeleton.bones.length,
           m.morphTargetManager?.getTarget(0).influence,
@@ -90,6 +99,7 @@ try {
             .getTransformNode().absolutePosition.y,
           root.position.y,
           v.cam.radius,
+          right - left,
         ];
       }, w);
       console.log(profile.asset, t, info);
@@ -100,7 +110,11 @@ try {
         assert.ok(info[5] > 0.9, "mid-flight height");
         assert.ok(info[6] > profile.span * 2);
       }
-      if (t === end) assert.ok(info[5] < 0.2);
+      if (t === 15) idleWidth = info[7];
+      if (t === end) {
+        assert.ok(info[5] < 0.2);
+        assert.ok(info[7] < idleWidth * 1.25, "wings remain open on landing");
+      }
       if (t === meal - 10) assert.equal(info[5], 0);
       if (t === meal - 4) assert.ok(info[5] > 0 && info[5] < 0.1);
       if (t === meal || t === meal + 10) assert.equal(info[5], 0.1);

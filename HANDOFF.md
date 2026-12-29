@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.26
+# Goal 1 · 霧溪谷 0.1.27
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -140,3 +140,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.26
 基準 612fd61，goal1。存檔 → 八景園 → 追蹤或營運 → 動物清單選魚與灣鱷。水下坡面、卵石及沉水植栽、游動波紋及食臺上岸過渡接通。npm test 72 通過，npm run build 成功。設定 URL 為本機預覽、OUT 為各自輸出目錄，node tools/wade.mjs 檢查實際四期園入水至進食，node tools/roster.mjs 查八種觸控追蹤。詳見 QUALITY。下一批回到動物工廠，依 docs/roster-0125.jpg 與 docs/water-0126.jpg 找出骨架家族共通的外觀及動作缺口。避免重複錄影，未完成八種正式驗收和 iPhone、WebGPU、擴張負載。仍在 Goal 1。未部署至公開站，Notion 專案頁未定位。
+
+## 2026-12-29 · 0.1.27
+基準 f276175，goal1。三種猛禽批次羽翼、分層回讀及跳幀降落修正。存檔 → 白腹海鵰園 → 追蹤。重現與批次指令見 QUALITY.md 及 docs/FACTORY.md。npm test 72 通過，建置 docs/field-0.1.27.zip。保留同步骨架與 Mantle 取樣。接續優先處理全園可見的地景、遊客及動物共用視覺問題，按骨架家族驗收，避免單一物種無限精修。八種仍待正式驗收，iPhone、WebGPU、重大版負載回歸未完成。未發布。Notion 專案頁未定位，日誌增量見 docs/DEVLOG.md。限 Goal 1。

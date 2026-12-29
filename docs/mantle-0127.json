@@ -1,0 +1,56 @@
+[
+  {
+    "file": "kite.glb",
+    "folded": 0.2583,
+    "glide": 1.4297,
+    "landed": 0.2583
+  },
+  {
+    "file": "kite-mid.glb",
+    "folded": 0.2563,
+    "glide": 1.4186,
+    "landed": 0.2563
+  },
+  {
+    "file": "kite-far.glb",
+    "folded": 0.2404,
+    "glide": 1.414,
+    "landed": 0.2404
+  },
+  {
+    "file": "sea-eagle.glb",
+    "folded": 0.3464,
+    "glide": 1.9538,
+    "landed": 0.3464
+  },
+  {
+    "file": "sea-eagle-mid.glb",
+    "folded": 0.3443,
+    "glide": 1.9432,
+    "landed": 0.3443
+  },
+  {
+    "file": "sea-eagle-far.glb",
+    "folded": 0.3233,
+    "glide": 1.9419,
+    "landed": 0.3233
+  },
+  {
+    "file": "haast.glb",
+    "folded": 0.4891,
+    "glide": 2.528,
+    "landed": 0.4891
+  },
+  {
+    "file": "haast-mid.glb",
+    "folded": 0.4869,
+    "glide": 2.514,
+    "landed": 0.4869
+  },
+  {
+    "file": "haast-far.glb",
+    "folded": 0.4595,
+    "glide": 2.5122,
+    "landed": 0.4595
+  }
+]

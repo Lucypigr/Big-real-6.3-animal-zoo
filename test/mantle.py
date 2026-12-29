@@ -1,0 +1,49 @@
+"""Check the *deformed* outline, not just bind extents or wing-tip joints."""
+from pathlib import Path
+import bpy
+import json
+import math
+import os
+
+folder=Path(os.environ.get("MODEL_STAGE","public"))
+wanted=set(json.loads(os.environ.get("BATCH_BIRDS","[]")))
+report=[]
+for profile in json.loads(Path("src/raptors.json").read_text()).values():
+    key=profile["asset"]
+    if wanted and key not in wanted:
+        continue
+    widths=[]
+    for lod in ("","-mid","-far"):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        scene=bpy.context.scene
+        scene.render.fps=24
+        file=key+lod+".glb"
+        bpy.ops.import_scene.gltf(filepath=str((folder/file).resolve()))
+        mesh=next(o for o in scene.objects if o.type=="MESH")
+        rig=next(o for o in scene.objects if o.type=="ARMATURE")
+        keys=mesh.data.shape_keys
+        # The importer activates only the skeleton track. Babylon plays both.
+        tracks=[a for a in bpy.data.actions if any("Mantle" in f.data_path for f in a.fcurves)]
+        assert len(tracks)==1 and rig.animation_data.action, file
+        keys.animation_data_create().action=tracks[0]
+        samples=[]
+        for t in (0,35,53,68,80,96,112,126,145,160):
+            scene.frame_set(t)
+            node=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            width=node.dimensions.x
+            blend=keys.key_blocks["Mantle"].value
+            assert all(math.isfinite(x) for x in node.dimensions)
+            samples.append(width)
+            if t in (0,35,145,160):
+                assert blend>.98 and width<profile["span"]*.35,(file,t,blend,width)
+            if t==96:
+                assert blend<.02 and .8*profile["span"]<width<1.16*profile["span"],(file,t,blend,width)
+        widths.append(samples)
+        report.append(dict(file=file,folded=round(samples[0],4),glide=round(samples[5],4),
+                           landed=round(samples[8],4)))
+    for frame in zip(*widths):
+        assert max(frame)-min(frame)<.08*profile["span"],(key,frame)
+assert report and (not wanted or len(report)==3*len(wanted))
+print("MANTLE",report)
+if os.environ.get("MANTLE_REPORT"):
+    Path(os.environ["MANTLE_REPORT"]).write_text(json.dumps(report,indent=2)+"\n")

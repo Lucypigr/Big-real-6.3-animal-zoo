@@ -9,19 +9,19 @@
   },
   "haast": {
     "outputs": {
-      "haast-far.glb": "bd109198c8d2101f1fd0cda5673214401028d9d4e0fbeff0acb20a98db37ee23",
-      "haast-mid.glb": "2b4712674debe59f614ca175b02baf48497d9281ee93c4c1349c0e9cbe3f1bcb",
-      "haast.glb": "466129bcd5fb5c945419a29020c40e88b481e58984df6ea247174e9b7c8970e7"
+      "haast-far.glb": "e9db8636a73c857de27d4652c7509b4e9b5a3c2d8dc80d2b37cb875e4895814d",
+      "haast-mid.glb": "a61d7b25b43a4334f09ae5ad4eabb1ef921bf289255ffd9dfa83ac88fdbb74ae",
+      "haast.glb": "357fabf67f9b1882927f886f0886573468e5d37fb77f635eb49bcebb4aaedc56"
     },
-    "source": "56f69b929ca8945682e7d07fc67ff463823fdf87df05ad5d69dc618ccbee4c08"
+    "source": "9371b0c1c439409c4a4a6b94c89fcc6edfcfaa47f2f81615f6e4d30ae3d95e9e"
   },
   "kite": {
     "outputs": {
-      "kite-far.glb": "b17a111331cb2692b0dd6d4b12a789c63e44502a18322f6577f78ff0cc1b5ad8",
-      "kite-mid.glb": "a5d1c23f53cde46b5aa44426da89e41bc64c284bf6921e29a80ebbdf51a75099",
-      "kite.glb": "1187ecd6ef7316547790c93250aab81a612f5d35390dc53c3088f7ee668728d4"
+      "kite-far.glb": "a259fbf2a3669b287e76088cbfab29acbdfab2f905f06ee1798cab74f65a9c2a",
+      "kite-mid.glb": "21be799db65a35acca0e488a7038c49cfa2e49b2dd7201dca0b50ee2d387871e",
+      "kite.glb": "6ba9f8aec4ec850e57635b8a9c24908cb18504aac32b7b339a74fe25da986fa8"
     },
-    "source": "6e48eaf207c8fea3da0101a15bf5dd8d4fd3a9e89ce2afdc032af6ae4958cf5b"
+    "source": "40a121483a415cd5307801e2d5da256fbea29079f14384c41c1f8842655b66f8"
   },
   "koi": {
     "outputs": {
@@ -57,10 +57,10 @@
   },
   "sea-eagle": {
     "outputs": {
-      "sea-eagle-far.glb": "ba6c64169f01acf834a0f654c87f4d95dee4be39400ee273ee32b2fa1e6037e0",
-      "sea-eagle-mid.glb": "b508120f1d10c202c9bdb59124b87e1f35e4575b9a3c89211756ddf47c211ca8",
-      "sea-eagle.glb": "536ccbfb0c8ad38b4253756a69ce7e20f895017e34abee9fac6d411400c703c0"
+      "sea-eagle-far.glb": "cdc002b592de591fe2c3e509dbdd56e0f18381104983797ed0dd97457a29830a",
+      "sea-eagle-mid.glb": "0aee56e6c1343dd34a0250dd1419772f35cca0ab4f8cc7b032dbff846c7dca66",
+      "sea-eagle.glb": "d70ca909a0c5c693947106c275a7feb1020d7e1f43b4c49838bb4dd3f52b7890"
     },
-    "source": "8a171c9ac89e1832d8fd4d147d3570680edd5cb2bbe236f467f6548ba0c9c16c"
+    "source": "3d6500cddd7b07780ea0b766a5351b3a747376a9cf16fa1ccaeac348be1fcb32"
   }
 }

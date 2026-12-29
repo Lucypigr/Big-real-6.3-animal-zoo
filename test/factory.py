@@ -24,6 +24,10 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
+    profiles['白腹海鵰']['fingers']+=.01
+    bird.write_text(json.dumps(profiles))
+    check(['sea-eagle'])
+    profiles=json.loads((root/'src/raptors.json').read_text())
     profiles['黑鳶']['cost']+=10
     bird.write_text(json.dumps(profiles))
     check([])

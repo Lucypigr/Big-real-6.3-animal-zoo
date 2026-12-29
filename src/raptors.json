@@ -45,7 +45,11 @@
     "speed": 0.27,
     "stride": 0.34,
     "cost": 570,
-    "length": 0.874
+    "length": 0.874,
+    "streaks": 0.86,
+    "barring": 0.68,
+    "fringe": 0.34,
+    "fingers": 0.065
   },
   "白腹海鵰": {
     "asset": "sea-eagle",
@@ -93,7 +97,11 @@
     "speed": 0.27,
     "stride": 0.34,
     "cost": 680,
-    "length": 1.176
+    "length": 1.176,
+    "streaks": 0.05,
+    "barring": 0.19,
+    "fringe": 0.19,
+    "fingers": 0.109
   },
   "哈斯特鷹": {
     "asset": "haast",
@@ -145,6 +153,10 @@
     "skull": 1.24,
     "build": 1.13,
     "talon": 1.54,
-    "extinct": true
+    "extinct": true,
+    "streaks": 0.72,
+    "barring": 0.5,
+    "fringe": 0.5,
+    "fingers": 0.135
   }
 }

@@ -1679,7 +1679,13 @@ export async function view(
           root.position.y += tray + drop + lift;
           visual.blob.position.y = 0.018 - lift;
           visual.blob.visibility = 1 - 0.68 * flightLift;
-          visual.playback!(visual.blend, now, fly ? 6 : action, 0, () => {
+          // Take-off and landing already key both the skeleton and Mantle.
+          // Crossfading just the bones leaves a folded mesh on spread wings
+          // when a slow frame skips the last part of the landing.
+          const flightClip = 6;
+          if ((visual.blend.action === flightClip) !== fly)
+            visual.blend.action = -1;
+          visual.playback!(visual.blend, now, fly ? flightClip : action, 0, () => {
             for (const group of instance!.animationGroups)
               group.goToFrame(
                 group.from + ((group.to - group.from) * frame) / 172,

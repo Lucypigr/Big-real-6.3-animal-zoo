@@ -53,3 +53,9 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 - 新物種在 src/habitat.ts 的 profiles 提供葉色、岩色、葉叢大小、相對起伏，使用 satisfies Record<Species,...> 在建置時檢查遺漏。美術參數不改變模擬。程式從最早入住的個體搜尋相連草地、水域和食臺，僅在同高圍欄內緣布置。沒有圍欄的空地不產生岩石帶。這是視覺分區，無法用來判斷封閉或混養福利。
 - 每簇有近景與精簡三角形索引，兩者共用頂點與材質。以 16／20 公尺切換，避免邊界反覆切換。調整幾何時保留 ends 對每簇的對應和攝影機遮擋剔除。
 - npm test、npm run build，靜態預覽後設定 URL、OUT。node tools/habitat.mjs 以固定全成體進度擷取五個鏡位，核對世界資料不變。node tools/roster.mjs 從存檔選八景園，以觸控循環檢查物種、近景骨架、貼圖和手動旋轉。兩者輸出分開存放。圖像須另行檢視。新增物種時需更新測試園的入住清單才能擴大覆蓋。
+
+## 0.1.27 猛禽批次回讀
+調整 src/raptors.json 的 streaks（頭頸縱紋）、barring（翼羽橫斑）、fringe（羽緣）和 fingers（翼尖延伸）。單一物種只重建其三個 LOD。共用羽片或圖集變更會重建整個鳥類家族。
+- sh tools/export.sh --plan 檢查範圍。sh tools/export.sh 先在暫存區產生 GLB，通過結構檢查後由 test/mantle.py 同時播放骨架和 Mantle 形變，逐幀抽查收翼、滑翔寬度與各 LOD 落差。失敗時不替換 public。Blender 預設只會啟用其中一條動畫。
+- MANTLE_REPORT=/tmp/widths.json sh tools/export.sh --check --force --family aviary 可在改工廠時檢查重建一致性。一般造型調整只需增量匯出。REPORT=/tmp/stride.json blender -b -t 2 --python-exit-code 1 -P test/avian_stride.py 另查足底。
+- 設定 URL 為本機預覽。ONLY=kite,sea-eagle,haast OUT=/tmp/land node tools/portraits.mjs 取地面近景，加 SOAR=1 並換輸出目錄取飛行近景。node tools/wings.mjs 檢查玩家追蹤後的動作取樣。輪廓檢查無法判斷羽毛穿插和解剖可信度，仍需看實際畫面。
