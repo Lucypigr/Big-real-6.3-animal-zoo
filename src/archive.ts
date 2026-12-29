@@ -5,7 +5,7 @@ import { validObservation } from "./observation.ts";
 import { validFamilies } from "./family.ts";
 import { validJournal } from "./journal.ts";
 import { validWalk } from "./crowd.ts";
-import { maxRun, runway, held } from "./flight.ts";
+import { maxRun, runway, held, validCrest } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
 import {
   hire,
@@ -143,7 +143,8 @@ export function decode(raw: string): {
         f.length <= maxRun &&
         int(f.crossed) &&
         f.crossed < f.length &&
-        runway(w, a, new Map()) >= held(a),
+        runway(w, a, new Map()) >= held(a) &&
+        validCrest(w, a),
     );
     for (let i = 0; i < held(a); i++) {
       requireValue(!reserved.has(a.path[i]));

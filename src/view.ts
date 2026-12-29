@@ -54,7 +54,7 @@ import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
-import { flightFrame, flightArc, held, pace } from "./flight.ts";
+import { flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -1424,7 +1424,11 @@ export async function view(
     const pose = instance ? null : visitor(root, id, lod === "");
     const blob = M.CreateGround(
       "contact",
-      { width: animal ? 4.6 : 1.1, height: animal ? 1.65 : 0.92 },
+      {
+        width: animal ? 4.6 : 1.1,
+        height: animal ? 1.65 : 0.92,
+        updatable: bird && lod !== "",
+      },
       scene,
     );
     blob.material = contact;
@@ -1470,6 +1474,7 @@ export async function view(
       root,
       asset,
       blob,
+      draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
       sip: undefined as ReturnType<typeof sipRig> | undefined,
@@ -2002,11 +2007,16 @@ export async function view(
       );
 
       const slope = animal && !bird && !aquatic && grade(w.land, a.p, to);
-      const ground = slope
-        ? (x: number, z: number) => soilHeight(w.land, x, z)
-        : undefined;
+      const hillside =
+        animal &&
+        arc &&
+        (a.passage?.crest !== undefined || origin.y !== destination.y);
+      const ground =
+        slope || hillside
+          ? (x: number, z: number) => soilHeight(w.land, x, z)
+          : undefined;
       let incline = 0;
-      if (ground) {
+      if (slope && ground) {
         // The forward axis of the imported terrestrial rigs is local -X.
         const span = (horse ? 0.64 : 0.52) * size;
         const dx = span * Math.cos(yaw),
@@ -2457,11 +2467,20 @@ export async function view(
                       ),
                     )
                   : 0;
-          const lift =
-            (a.passage ? 0.48 + 0.28 * (a.passage.length - 1) : 0.48) *
-            flightLift;
+          const peak =
+            a.passage?.crest === undefined
+              ? Math.max(origin.y, destination.y)
+              : a.passage.crest * step;
+          const lift = altitude(
+            flightLift,
+            a.passage?.length ?? 1,
+            current.y,
+            peak,
+          );
           root.position.y += tray + drop + lift;
-          visual.blob.position.y = 0.018 - lift;
+          visual.blob.position.y = ground
+            ? ground(current.x, current.z) + 0.018 - root.position.y
+            : 0.018 - lift;
           visual.blob.visibility = 1 - 0.68 * flightLift;
           // Take-off and landing already key both the skeleton and Mantle.
           // Crossfading just the bones leaves a folded mesh on spread wings
@@ -2779,6 +2798,28 @@ export async function view(
           }
         }
         if (age) visual.blob.position.y /= size;
+        // At medium and far LODs the bird casts a single quad. Its parent
+        // only yaws, so local Y can be solved without an inverse matrix.
+        if (bird && lod !== "" && (ground || visual.draped)) {
+          const mesh = visual.blob,
+            m = mesh.computeWorldMatrix(true).m;
+          const points = mesh.getVerticesData("position")!;
+          for (let i = 0; i < points.length; i += 3) {
+            const x = points[i],
+              z = points[i + 2];
+            points[i + 1] = ground
+              ? (ground(
+                  m[0] * x + m[8] * z + m[12],
+                  m[2] * x + m[10] * z + m[14],
+                ) +
+                  0.018 -
+                  m[13]) /
+                m[5]
+              : 0;
+          }
+          mesh.updateVerticesData("position", points, true);
+          visual.draped = !!ground;
+        }
         if (lod === "") {
           const model = catalog[a.species];
           visual.shadePose ??= groundShadow(

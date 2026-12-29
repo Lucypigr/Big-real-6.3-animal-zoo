@@ -34,7 +34,14 @@ import {
 } from "./family.ts";
 import { construction, logEvent, type EventEntry } from "./journal.ts";
 import { crowdStep, type Walk } from "./crowd.ts";
-import { inUse, held, runway, pace, type Passage } from "./flight.ts";
+import {
+  inUse,
+  held,
+  runway,
+  passageFor,
+  pace,
+  type Passage,
+} from "./flight.ts";
 import { milestone, nursery, youth } from "./growth.ts";
 import {
   encounters,
@@ -1042,7 +1049,7 @@ export function tick(w: World) {
       if (bird) {
         const length = runway(w, a, occupied);
         if (length > 1) {
-          a.passage = { length, crossed: 0 };
+          a.passage = passageFor(w, a, length);
           for (let i = 1; i < length; i++) occupied.set(a.path[i], a.id);
         }
       }

@@ -345,3 +345,6 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 - 鮭科脂鰭以圓潤收束的橫截面建模並沿脊柱變形。北極茴魚展示鰭由 tools/dorsal.py 保留獨立輪廓、色斑和設定的支撐紋數量。
 - python3 tools/factory.py --plan 預覽影響範圍。python3 tools/factory.py 會在替換前執行 test/dorsal.py，逐階重匯入，檢查七段背鰭、左右胸腹鰭的網格連通性及原有動作。只靠骨架名稱無法檢出游離細管。
 - 建置預覽啟動後設定 URL，執行 COMPARE=1 OUT=/tmp/web node tools/fin-review.mjs，同一姿態取平衡與高畫質 PNG。另加 FULL=1 並改用不同 OUT 可觀察完整渲染路徑，記錄實際抗鋸齒狀態。兩路的背景快取與畫質設定亦有差異。未設 COMPARE 則沿用成幼魚四個動作取樣。模型版本間應取相同路徑、畫質、物種與模擬時點比較。
+
+### 0.1.110 · 新猛禽的緩坡驗收
+沿用既有短飛檢查時，另執行 OUT=/tmp/ridge110 node tools/ridge.mjs。腳本從 src/raptors.json 取得物種，使用各示範園的追蹤入口。第 83 格升一級後，三格直線應只起降一次。核對變形網格最低高度、坡頂淨空和近中距離陰影頂點。若新增物種採用不同示範園配置，需按實際路線設定測試地格。

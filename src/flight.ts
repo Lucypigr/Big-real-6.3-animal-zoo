@@ -1,6 +1,6 @@
 import type { World } from "./world.ts";
 type Animal = World["animals"][number];
-export type Passage = { length: number; crossed: number };
+export type Passage = { length: number; crossed: number; crest?: number };
 export const maxRun = 4;
 export function held(a: Animal) {
   return a.passage ? a.passage.length - a.passage.crossed : 1;
@@ -12,23 +12,59 @@ export function inUse(a: Animal, p: number) {
   );
 }
 // Reserve a clear straight run before leaving the ground. Corners,
-// height changes, occupied cells and feeding platforms end the run.
+// steep terrain, occupied cells and feeding platforms end the run.
 export function runway(w: World, a: Animal, occupied: Map<number, number>) {
   if (w.land[a.p].type !== "草地") return 0;
   let length = 0;
+  let low = w.land[a.p].h,
+    high = low;
   const step = a.path[0] - a.p;
   for (const d of a.path) {
+    low = Math.min(low, w.land[d].h);
+    high = Math.max(high, w.land[d].h);
     if (
       length === maxRun ||
       d !== a.p + step * (length + 1) ||
       occupied.has(d) ||
       w.land[d].type !== "草地" ||
-      w.land[d].h !== w.land[a.p].h
+      high - low > 1
     )
       break;
     length++;
   }
   return length;
+}
+// Remember only non-level runs. The player can landscape tiles already
+// cleared by the bird, so the original crest cannot be inferred on reload.
+export function passageFor(w: World, a: Animal, length: number): Passage {
+  const heights = [a.p, ...a.path.slice(0, length)].map((p) => w.land[p].h);
+  const crest = Math.max(...heights);
+  return Math.min(...heights) === crest
+    ? { length, crossed: 0 }
+    : { length, crossed: 0, crest };
+}
+export function validCrest(w: World, a: Animal) {
+  const f = a.passage!;
+  const original = passageFor(w, a, held(a));
+  if (f.crest === undefined || !f.crossed) return f.crest === original.crest;
+  // A passed summit may now be completely behind the bird.
+  return (
+    Number.isInteger(f.crest) &&
+    Math.abs(f.crest) <= 3 &&
+    [a.p, ...a.path.slice(0, held(a))].every(
+      (p) => w.land[p].h === f.crest || w.land[p].h === f.crest! - 1,
+    )
+  );
+}
+// Return a vertical displacement from the interpolated grid centres.
+// At cruising height the shoulders of a ramp never restart the flight.
+export function altitude(
+  lift: number,
+  length: number,
+  base: number,
+  peak: number,
+) {
+  return lift * (0.48 + 0.28 * (length - 1) + peak - base);
 }
 export function flightProgress(a: Animal, t: number) {
   return a.passage ? (a.passage.crossed + t) / a.passage.length : t;

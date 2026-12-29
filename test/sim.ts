@@ -5308,3 +5308,89 @@ test("導覽首尾淡場、穩定全身與特寫、減少動態和跨界短弧",
   assert.ok(guideAngle(3.13, -3.13, 16) > 3.13);
   assert.ok(Math.abs(guideAngle(0, 3, 5000)) < 0.21);
 });
+
+import { altitude } from "../src/flight.ts";
+for (const s of Object.keys(birds) as (keyof typeof birds)[]) {
+  test(s + " 越坡時保留整條航線，坡頂與越過坡頂後存讀仍可接續", () => {
+    const w = demo(s);
+    const a = w.animals[0];
+    assert.equal(edit(w, 83, "升高"), "");
+    const save = () =>
+      decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+    const seen = new Set<number>();
+    for (let i = 0; i < 110 && a.p !== 81; i++) {
+      tick(w);
+      if (!a.passage) continue;
+      const f = a.passage;
+      assert.equal(f.length, 3);
+      assert.equal(f.crest, 1);
+      if (seen.has(f.crossed)) continue;
+      seen.add(f.crossed);
+      assert.ok(edit(w, 81, "圍欄"));
+      if (f.crossed === 2) {
+        assert.equal(edit(w, 83, "降低"), "");
+        assert.equal(f.crest, 1);
+      }
+      const replay = save(),
+        original = structuredClone(w);
+      for (let j = 0; j < 160; j++) {
+        tick(replay);
+        tick(original);
+      }
+      assert.deepEqual(replay, original);
+      for (const bad of [-2, 1.5, 4]) {
+        f.crest = bad;
+        assert.throws(save);
+      }
+      if (!f.crossed) {
+        delete f.crest;
+        assert.throws(save);
+      }
+      f.crest = 1;
+    }
+    assert.deepEqual([...seen], [0, 1, 2]);
+    assert.equal(a.p, 81);
+    assert.equal(a.passage, undefined);
+  });
+}
+test("猛禽航線遇到超過一級的連坡、阻擋與轉角就截短", () => {
+  const w = demo("黑鳶"),
+    a = w.animals[0];
+  a.path = [83, 82, 81, 80];
+  const length = () => runway(w, a, new Map());
+  assert.equal(length(), 4);
+  w.land[83].h = -1;
+  assert.equal(length(), 4);
+  w.land[81].h = 1;
+  assert.equal(length(), 2);
+  w.land[83].h = 2;
+  assert.equal(length(), 0);
+  w.land[83].h = 0;
+  assert.equal(runway(w, a, new Map([[82, 11]])), 1);
+  a.path = [83, 68];
+  assert.equal(length(), 1);
+});
+test("跨坡高度在格界連續，巡航保持淨空，起降貼合不同高度的地面", () => {
+  for (let n = 1; n <= maxRun; n++)
+    for (let pattern = 0; pattern < 2 ** (n + 1); pattern++) {
+      const heights = Array.from(
+        { length: n + 1 },
+        (_, i) => ((pattern >> i) & 1) * step,
+      );
+      const peak = Math.max(...heights);
+      let last = 0;
+      for (let cell = 0; cell < n; cell++)
+        for (let i = 0; i <= 100; i++) {
+          const arc = flightArc(i / 100, n, cell);
+          const y =
+            heights[cell] + (heights[cell + 1] - heights[cell]) * arc.travel;
+          const top = y + altitude(arc.lift, n, y, peak);
+          if (!i && cell) assert.ok(Math.abs(last - top) < 1e-8);
+          if (arc.phase <= 0.08) assert.equal(top, heights[0]);
+          if (arc.phase >= 0.84) assert.equal(top, heights[n]);
+          if (arc.phase >= 0.32 && arc.phase <= 0.68)
+            assert.ok(top >= peak + 0.48 - 1e-8);
+          last = top;
+        }
+    }
+});
