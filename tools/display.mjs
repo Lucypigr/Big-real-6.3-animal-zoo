@@ -76,6 +76,7 @@ try {
   }
   await shot("options");
   await page.tap("#track");
+  await page.tap("#out");
   await page.waitForFunction(() =>
     lab.v.scene.transformNodes.some(
       (n) =>

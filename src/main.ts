@@ -1157,6 +1157,18 @@ async function start() {
   const progress = (text: string) => {
     if (!$("#arrival").dataset.failed) $("#stage").textContent = text;
   };
+  // Choose the park before loading assets, including a valid empty park.
+  let restored: ReturnType<typeof decode> | undefined;
+  let invalid = false;
+  try {
+    const raw = localStorage.getItem(key + "自動");
+    if (raw) {
+      restored = decode(raw);
+      w = restored.world;
+    }
+  } catch {
+    invalid = true;
+  }
   progress("啟動繪圖引擎");
   v = await view(
     document.querySelector("canvas")!,
@@ -1164,6 +1176,7 @@ async function start() {
     pick,
     progress,
     () => !tool && !tab,
+    restored?.motion,
   );
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
@@ -1272,8 +1285,26 @@ async function start() {
         render();
       }),
   );
+  const rigNotice = $("#rigNotice") as HTMLButtonElement;
+  rigNotice.onclick = () => {
+    v.retryModels();
+    rigNotice.hidden = true;
+  };
+  const showModels = () => {
+    const { missing, failed } = v.modelStatus();
+    const retry = failed.length > 0;
+    const names = retry ? failed : missing;
+    rigNotice.hidden = !names.length;
+    if (!names.length) return;
+    const text =
+      names[0] +
+      (names.length > 1 ? "等 " + names.length + " 種" : "") +
+      (retry ? "模型載入失敗 · 點此重試" : "模型載入中…");
+    if (rigNotice.textContent !== text) rigNotice.textContent = text;
+    rigNotice.disabled = !retry;
+  };
   let last = performance.now();
-  clock.reset(last);
+  clock.reset(last, v.initialFraction);
   const frames: number[] = [];
   if (location.search.includes("lab"))
     Object.assign(window, { lab: { v, world: () => w, frames } });
@@ -1296,6 +1327,7 @@ async function start() {
     }
   });
   setInterval(() => {
+    showModels();
     $("#info").textContent =
       "$" +
       w.cash.toLocaleString() +
@@ -1389,18 +1421,10 @@ async function start() {
       }
     }
   }, 250);
-  let previous = "";
-  try {
-    previous = localStorage.getItem(key + "自動") ?? "";
-  } catch {}
-  if (previous)
-    try {
-      const data = decode(previous);
-      replace(data.world, data.motion);
-      note("已接續自動存檔");
-    } catch {
-      note("自動存檔異常，已保留原檔");
-    }
+  if (restored) {
+    v.focus();
+    note("已接續自動存檔");
+  } else if (invalid) note("自動存檔異常，已保留原檔");
   setInterval(() => save("自動"), 60000);
 }
 start().catch((e) => {

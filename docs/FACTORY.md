@@ -156,3 +156,14 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 1. python3 tools/factory.py --plan，確認受影響物種。python3 tools/factory.py --family school 在暫存區匯出，若更動錦鯉共用程式則跑無過濾的 python3 tools/factory.py。
 2. python3 test/factory.py 驗證依賴與範圍，npm test 與 npm run build 核對資料、舊檔及跨物種玩法。此批重建四種共 12 GLB，實際只增加北極茴魚三級。下次只改 sail.rays 時測得只需重建 grayling。
 3. 設 URL 為本機建置網址，node tools/shoal.mjs 批次從存檔選單查看鮭科。FISH=北極茴魚 YOUNG=1 node tools/play.mjs 走空地建園。ONLY=grayling OUT=/tmp/swim66 node tools/swim-cycle.mjs 逐 tick 取樣 0–105，每秒十格，移除 ONLY 可跑全鮭科。這是固定模擬時間重播，速度不代表裝置幀率。FISH=北極茴魚 TRACK=1 DURATION=10000 node tools/measure.mjs 另測實時顯示。每次加種仍需核對來源、近景、動作及品質缺口。
+
+### 0.1.67 · 依園區載入
+- 新物種仍須提供三個檔案。啟動前解碼有效自動存檔，只要求現有物種的 asset-far.glb。初始載入最多四路。入園後同一模型鍵只保留一份，鏡頭接近時才要求 asset-mid.glb、asset.glb。物種鍵不可用 -mid、-far 作結尾。模型檔名與既有製作快取不變。
+- src/rigPool.ts 管理載入、等待、失敗時間與 Babylon AssetContainer。撤除最後一隻或切園，先釋放個體再釋放已不用的模板。舊隊列移除，已送出的下載不強制中斷，完成時再判定有無需求。只要物種仍在園內，已取得的細節層保留供切換。這不是固定記憶體上限。首次必要模型失敗可用啟動畫面重載，遊戲中失敗可點選重試或於再次需要且經過 15 秒後自動要求。
+- URL 設為靜態建置網址，OUT=/tmp/traffic.json node tools/rig-traffic.mjs 檢查冷啟動。node tools/rig-switch.mjs 驗證重試、換園、延遲、空園及同 ID 重載。node tools/stream.mjs 驗證中景失敗仍有骨架。HTTP 404 用於確認應用層錯誤，網路中斷可能先由 Babylon 自行補送。等待中不製作替代模型。離線重播工具使用 v.reset 後須等對應 actor 和貼圖就緒才能擷取畫面。
+
+### 0.1.67 · 馬科動作匯入
+1. node tools/equid.mjs 將 CC0 資料組裝為 generated/equid.glb。tools/rig-library.mjs 與鳥類共用，要求節點與 skin 關節清單相同，按骨數檢查通道覆蓋，合併 Meshopt 緩衝、accessor 和動畫。來源見 ASSET_CREDITS。
+2. blender -b -t 2 --python-exit-code 1 -P tools/equid.py 產生 generated/equid.blend 與 [原始動作診斷](equid-0167.json)。Blender 4.3.2、面向 -Y、Z 向上。動作鍵在 30 fps 有整數終點，24 fps 的 walk 終點在第 22.4 格，若四捨五入會漏掉最後部分。此處保持原時長。
+3. stance 用各蹄末端最低點上方 35 mm 以內作接地候選。相鄰候選的後向位移中位數乘間隔數估算每循環前進距離。Residual 是扣除該常速後的水平位移，含抬蹄過渡。seamMm 是四個末端各自首尾位置差的最大值。首尾可能相隔一個正常步進，不能直接判定畫面跳動。最終必須以實際蹄底、重心、坡面和步頻驗證。
+4. 待製作代表馬科體型、鬃尾、PBR 和足部鎖定，先做行走與低頭接觸，核對轉身的局部朝向。此資料夾沒有遊戲註冊，避開了全庫預載。不得把動作庫算成可玩物種。

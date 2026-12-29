@@ -1,0 +1,297 @@
+{
+  "fps": 30,
+  "actions": {
+    "eating": {
+      "frames": 80,
+      "mouthZ": [
+        0.0429,
+        0.0655
+      ],
+      "hoofZ": [
+        0.0062,
+        0.0259
+      ],
+      "hipZ": [
+        1.2667,
+        1.2814
+      ],
+      "initialYawDeg": -0.0
+    },
+    "idle": {
+      "frames": 80,
+      "mouthZ": [
+        1.4122,
+        1.4217
+      ],
+      "hoofZ": [
+        0.0075,
+        0.0305
+      ],
+      "hipZ": [
+        1.2872,
+        1.2941
+      ],
+      "initialYawDeg": 0.0
+    },
+    "lay-to-idle": {
+      "frames": 81,
+      "mouthZ": [
+        0.1259,
+        1.7169
+      ],
+      "hoofZ": [
+        -0.0643,
+        0.8099
+      ],
+      "hipZ": [
+        0.2539,
+        1.2912
+      ],
+      "initialYawDeg": 6.84
+    },
+    "run": {
+      "frames": 14,
+      "mouthZ": [
+        1.2056,
+        1.2978
+      ],
+      "hoofZ": [
+        0.012,
+        0.7181
+      ],
+      "hipZ": [
+        1.3332,
+        1.4123
+      ],
+      "stance": {
+        "front_leg_leaf_l": [
+          0,
+          1,
+          2,
+          12,
+          13
+        ],
+        "front_leg_leaf_r": [
+          10,
+          11,
+          12
+        ],
+        "back_leg_leaf_l": [
+          8,
+          9
+        ],
+        "back_leg_leaf_r": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "pairs": 9,
+      "cycleMetres": 2.1292,
+      "maxResidualMm": 198.55,
+      "medianResidualMm": 97.48,
+      "seamMm": 0.0,
+      "initialYawDeg": -0.54
+    },
+    "sleep": {
+      "frames": 60,
+      "mouthZ": [
+        0.0119,
+        0.0248
+      ],
+      "hoofZ": [
+        -0.0329,
+        0.0624
+      ],
+      "hipZ": [
+        0.4766,
+        0.4766
+      ],
+      "initialYawDeg": 6.09
+    },
+    "trot": {
+      "frames": 21,
+      "mouthZ": [
+        1.3131,
+        1.5032
+      ],
+      "hoofZ": [
+        0.0029,
+        0.3963
+      ],
+      "hipZ": [
+        1.2238,
+        1.3087
+      ],
+      "stance": {
+        "front_leg_leaf_l": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "front_leg_leaf_r": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "back_leg_leaf_l": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "back_leg_leaf_r": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "pairs": 23,
+      "cycleMetres": 1.8352,
+      "maxResidualMm": 110.98,
+      "medianResidualMm": 37.18,
+      "seamMm": 97.41,
+      "initialYawDeg": -0.64
+    },
+    "turn-left": {
+      "frames": 140,
+      "mouthZ": [
+        1.1489,
+        1.5208
+      ],
+      "hoofZ": [
+        0.0017,
+        0.4213
+      ],
+      "hipZ": [
+        1.2111,
+        1.259
+      ],
+      "initialYawDeg": 72.73
+    },
+    "turn-right": {
+      "frames": 140,
+      "mouthZ": [
+        1.149,
+        1.5209
+      ],
+      "hoofZ": [
+        0.0017,
+        0.4038
+      ],
+      "hipZ": [
+        1.2111,
+        1.259
+      ],
+      "initialYawDeg": -72.73
+    },
+    "walk": {
+      "frames": 29,
+      "mouthZ": [
+        1.1718,
+        1.2048
+      ],
+      "hoofZ": [
+        0.0023,
+        0.3136
+      ],
+      "hipZ": [
+        1.2784,
+        1.3146
+      ],
+      "stance": {
+        "front_leg_leaf_l": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          28
+        ],
+        "front_leg_leaf_r": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "back_leg_leaf_l": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "back_leg_leaf_r": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "pairs": 56,
+      "cycleMetres": 1.4396,
+      "maxResidualMm": 108.66,
+      "medianResidualMm": 19.81,
+      "seamMm": 118.07,
+      "initialYawDeg": -0.62
+    }
+  }
+}

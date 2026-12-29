@@ -1,0 +1,90 @@
+{
+  "before": [
+    {
+      "animals": [
+        "灣鱷",
+        "灣鱷"
+      ],
+      "files": [
+        "char-far.glb",
+        "grayling-far.glb",
+        "haast-far.glb",
+        "kite-far.glb",
+        "koi-far.glb",
+        "rainbow-far.glb",
+        "river-far.glb",
+        "sail-far.glb",
+        "sea-eagle-far.glb"
+      ],
+      "bytes": 2072260,
+      "elapsed": 5802
+    },
+    {
+      "animals": [],
+      "files": [
+        "char-far.glb",
+        "grayling-far.glb",
+        "haast-far.glb",
+        "kite-far.glb",
+        "koi-far.glb",
+        "rainbow-far.glb",
+        "river-far.glb",
+        "sail-far.glb",
+        "sea-eagle-far.glb"
+      ],
+      "bytes": 2072260,
+      "elapsed": 2649
+    },
+    {
+      "animals": [
+        "北極茴魚",
+        "北極茴魚",
+        "北極茴魚"
+      ],
+      "files": [
+        "char-far.glb",
+        "grayling-far.glb",
+        "haast-far.glb",
+        "kite-far.glb",
+        "koi-far.glb",
+        "rainbow-far.glb",
+        "river-far.glb",
+        "sail-far.glb",
+        "sea-eagle-far.glb"
+      ],
+      "bytes": 2072260,
+      "elapsed": 3843
+    }
+  ],
+  "final": [
+    {
+      "animals": [
+        "灣鱷",
+        "灣鱷"
+      ],
+      "files": [
+        "river-far.glb"
+      ],
+      "bytes": 288608,
+      "elapsed": 6127
+    },
+    {
+      "animals": [],
+      "files": [],
+      "bytes": 0,
+      "elapsed": 1947
+    },
+    {
+      "animals": [
+        "北極茴魚",
+        "北極茴魚",
+        "北極茴魚"
+      ],
+      "files": [
+        "grayling-far.glb"
+      ],
+      "bytes": 144012,
+      "elapsed": 3419
+    }
+  ]
+}

@@ -6,7 +6,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 800, height: 500 },
+    viewport: { width: 600, height: 600 },
     hasTouch: true,
   });
   const requests = [],
@@ -16,7 +16,9 @@ try {
     const file = r.url().split("/").at(-1);
     if (file.endsWith(".glb")) requests.push(file);
   });
-  await page.route("**/river-mid.glb", (r) => r.abort());
+  await page.route("**/river-mid.glb", (r) =>
+    r.fulfill({ status: 404, body: "Missing" }),
+  );
   page.setDefaultTimeout(90000);
   await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length >= 4);
@@ -24,13 +26,11 @@ try {
     page.getByRole("button", { name: label, exact: true }).tap();
   await tap("暫停");
   const before = await page.evaluate(() => lab.world());
-  assert.deepEqual(requests.slice().sort(), [
-    "koi-far.glb",
-    "river-far.glb",
-    "sail-far.glb",
-  ]);
+  assert.deepEqual(requests.slice().sort(), ["river-far.glb"]);
   await tap("追蹤");
-  await page.waitForTimeout(1700);
+  // Automatic tracking prefers the near rig. Back out into the middle band.
+  await tap("縮小");
+  await page.waitForSelector("#rigNotice:enabled", { timeout: 10000 });
   const actor = () =>
     page.evaluate(() => {
       const root = lab.v.scene.transformNodes.find(
@@ -43,7 +43,7 @@ try {
     });
   assert.ok(requests.includes("river-mid.glb"));
   assert.deepEqual(await actor(), ["-far", 18]);
-  await tap("放大");
+  for (let step = 0; step < 3; step++) await tap("放大");
   await page.waitForFunction(() =>
     lab.v.scene.transformNodes.some(
       (n) => n.name === "actor" && n.metadata.id === 1 && n.metadata.lod === "",

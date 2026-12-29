@@ -1,3 +1,4 @@
+import { RigPool } from "./rigPool.ts";
 import { groundShadow } from "./groundShadow.ts";
 import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
@@ -97,6 +98,7 @@ export async function view(
   select: (p: number) => void,
   progress: (text: string) => void,
   browse: () => boolean,
+  initialMotion?: unknown,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   if (!location.search.includes("gl2") && (await WebGPUEngine.IsSupportedAsync))
@@ -1204,43 +1206,31 @@ export async function view(
   glint.useAlphaFromDiffuseTexture = true;
   // Only the coarse rigs are needed at the overview. Camera approach
   // requests additional detail. Failures retain a usable, animated animal.
-  type Rig = Awaited<ReturnType<typeof LoadAssetContainerAsync>>;
-  const libraries = new Map<string, Rig>();
-  const loading = new Set<string>();
-  const failed = new Map<string, number>();
-  async function requestRig(file: string, required = false) {
-    if (
-      libraries.has(file) ||
-      loading.has(file) ||
-      (failed.get(file) ?? 0) > performance.now()
-    )
-      return;
-    loading.add(file);
+  const pool = new RigPool(async (file) => {
+    const rig = await LoadAssetContainerAsync("./" + file + ".glb", scene);
     try {
-      const rig = await LoadAssetContainerAsync("./" + file + ".glb", scene);
-      const group = rig.animationGroups[0];
-      if (!group || !rig.skeletons.length) {
-        rig.dispose();
+      if (!rig.animationGroups[0] || !rig.skeletons.length)
         throw Error("動物骨架載入失敗 " + file);
-      }
       lightRig(rig.materials);
-      libraries.set(file, rig);
-      if (required)
-        progress(
-          "載入動物 · " + libraries.size + " / " + Object.keys(catalog).length,
-        );
-    } catch (err) {
-      if (required) throw err;
-      failed.set(file, performance.now() + 15000);
-      console.warn("詳細模型載入失敗，15 秒後重試", file, err);
-    } finally {
-      loading.delete(file);
+      return rig;
+    } catch (e) {
+      rig.dispose();
+      throw e;
     }
-  }
-  progress("載入動物 · 0 / " + Object.keys(catalog).length);
-  await Promise.all(
-    Object.values(catalog).map((c) => requestRig(c.asset + "-far", true)),
+  });
+  const libraries = pool.ready;
+  const residents = () =>
+    new Set(world().animals.map((a) => catalog[a.species].asset));
+  const initial = residents();
+  await pool.prime(initial, (n) =>
+    progress("載入動物 · " + n + " / " + initial.size),
   );
+  const active = new Set<string>();
+  const absent = new Set<string>();
+  const degraded = new Set<string>();
+  function modelStatus() {
+    return { missing: [...absent], failed: [...degraded] };
+  }
   const lidMaterial = new StandardMaterial("orbital skin", scene);
   lidMaterial.backFaceCulling = false;
   lidMaterial.disableLighting = true;
@@ -1308,6 +1298,7 @@ export async function view(
     shadow.addShadowCaster(root.getChildMeshes()[0]);
     return {
       root,
+      asset,
       blob,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
@@ -1350,7 +1341,8 @@ export async function view(
       positioned: false,
     };
   }
-  let pendingMotion = restoreMotion(world(), undefined).saved;
+  const initialPose = restoreMotion(world(), initialMotion);
+  let pendingMotion = initialPose.saved;
   const actors = new Map<number, ReturnType<typeof actor>>();
   let scope: ReturnType<typeof deckScope> | undefined;
   cam.onAfterCheckInputsObservable.add(() => scope?.update());
@@ -1578,16 +1570,32 @@ export async function view(
   function draw(rate: number, fraction: number, familyOpen = false) {
     const w = world(),
       seen = new Set<number>();
+    active.clear();
+    absent.clear();
+    degraded.clear();
     scope?.sync(w);
     const { subjects, watchers } = audience(w);
     const reserved = new Set<number>();
     const partners = new Map<number, World["animals"][number]>();
     for (const a of w.animals) {
+      active.add(catalog[a.species].asset);
       reserved.add(a.p);
       if (a.contact) partners.set(a.id, a);
       if (a.passage) for (let i = 0; i < held(a); i++) reserved.add(a.path[i]);
       else if (a.t > 0) reserved.add(a.path[0]);
     }
+    // Retire actors before their shared containers, even for live edits.
+    if (!pool.matches(active)) {
+      for (const [id, visual] of actors) {
+        if (visual.instance && !active.has(visual.asset)) {
+          visual.instance.dispose();
+          visual.root.dispose();
+          actors.delete(id);
+        }
+      }
+      pool.retain(active);
+    }
+    for (const asset of active) pool.request(asset + "-far");
     if (w.keeper) {
       reserved.add(w.keeper.p);
       if (w.keeper.t > 0) reserved.add(w.keeper.path[0]);
@@ -1778,10 +1786,21 @@ export async function view(
       if (animal) {
         const asset = catalog[a.species].asset;
         if (detailDistance < 14 && wanted !== "" && previous?.lod !== "")
-          void requestRig(asset + "-mid");
-        if (detailDistance < 4.85 || wanted === "") void requestRig(asset);
-        if (!libraries.has(asset + wanted))
-          lod = libraries.has(asset + "-mid") ? "-mid" : "-far";
+          pool.request(asset + "-mid");
+        if (detailDistance < 4.85 || wanted === "") pool.request(asset);
+        if (!libraries.has(asset + wanted)) {
+          if (pool.failed(asset + wanted)) degraded.add(a.species);
+          if (libraries.has(asset + "-mid")) lod = "-mid";
+          else if (libraries.has(asset + "-far")) lod = "-far";
+          else if (libraries.has(asset)) lod = "";
+          else {
+            absent.add(a.species);
+            if (pool.failed(asset + "-far")) degraded.add(a.species);
+            if (single) cam.target.copyFrom(current);
+            continue;
+          }
+        }
+        pendingMotion.delete(a.id);
       }
       if (!previous || lod !== previous.lod) {
         const next = actor(animal ? catalog[a.species].asset : "", a.id, lod);
@@ -2370,7 +2389,7 @@ export async function view(
       }
       visual.positioned = true;
     }
-    pendingMotion.clear();
+    if (!absent.size) pendingMotion.clear();
     for (const [id, a] of actors)
       if (!seen.has(id)) {
         a.instance?.dispose();
@@ -2389,7 +2408,7 @@ export async function view(
           second.root.position,
           engine!.getAspectRatio(cam),
         );
-      else focus(first ? follow : 0);
+      else if (!absent.size) focus(first ? follow : 0);
     }
     if (raining)
       drops.position.set(
@@ -2640,6 +2659,7 @@ export async function view(
   }
   quality(setting);
   return {
+    initialFraction: initialPose.fraction,
     lens,
     atDeck,
     visitSite,
@@ -2685,6 +2705,13 @@ export async function view(
           : [];
       });
     },
+    modelStatus,
+    retryModels() {
+      pool.retry();
+    },
+    residentModels() {
+      return [...libraries.keys()];
+    },
     reset(raw?: unknown) {
       const restored = restoreMotion(world(), raw);
       pendingMotion = restored.saved;
@@ -2693,6 +2720,11 @@ export async function view(
         a.root.dispose();
       }
       actors.clear();
+      absent.clear();
+      degraded.clear();
+      const next = residents();
+      pool.retain(next);
+      for (const asset of next) pool.request(asset + "-far");
       focus();
       rebuild();
       return restored.fraction;

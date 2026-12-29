@@ -569,3 +569,28 @@ section:has(#operations) > button {
   background: inherit;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
+
+#rigNotice {
+  position: fixed;
+  top: calc(var(--top) + 58px);
+  left: var(--left);
+  background: #733c20;
+  color: #fff9ea;
+  max-width: 70vw;
+  font-size: 13px;
+}
+#rigNotice:disabled {
+  pointer-events: none;
+  background: #163b31eb;
+}
+@media (max-width: 760px) {
+  body:has(#rigNotice:not([hidden])) output {
+    visibility: hidden;
+  }
+}
+@media (min-width: 761px) {
+  #rigNotice {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

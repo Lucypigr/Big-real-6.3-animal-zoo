@@ -21,7 +21,7 @@
       "haast-mid.glb": "7ac6ae05589331086a3618e700a5d886840567361e13a3bbc555a5e60c71aa9c",
       "haast.glb": "fc2df12e6171c95e3c953e3db47e4a845992e977a035b59c3b4f2b4a5e302145"
     },
-    "source": "9bddd59407e1fef32e6fee88ee332d5e8715b1ef92771c7e3256ff48895db331"
+    "source": "300fefcbbbca8667e70070ea500dd10918962a5782f10618de6e2652bcc1f32c"
   },
   "kite": {
     "outputs": {
@@ -29,7 +29,7 @@
       "kite-mid.glb": "0ac67533af204667996974bf4d6c11672cb9da0a3b323865b62ecabed183a433",
       "kite.glb": "896fcc55ce21d44a179b8b7052f6eadd4b8fc86f2e6ff4c02d03e5aed5541e18"
     },
-    "source": "62c98d726917f76447afa157138780ac670dd28cc32351742d3e1e6db56962e0"
+    "source": "b4eb42995a69e3fa81877ea42dae17b086d67c1dd588e6991a94b47012b8b742"
   },
   "koi": {
     "outputs": {
@@ -69,6 +69,6 @@
       "sea-eagle-mid.glb": "b455b136d3715e87454c60fd3be5a4c403130a60cb41337fa5991e5490a022fd",
       "sea-eagle.glb": "fa1d6bf9fd6aff324a19d61bfdaa4bda03a67eca5a14190904f3130350ee8b60"
     },
-    "source": "3c73086a0be4c9e1fde480248cc9a984d85ddb3955b3d7c76be9fc9dbd760463"
+    "source": "ab5d772d0e7d6351f3b5ca92b51b13f413f7f09e5a682bdfa790258d1132acc0"
   }
 }

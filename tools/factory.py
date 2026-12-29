@@ -35,7 +35,7 @@ def plan():
         "river":["river.py","hide.py","girdle.py"],
         "koi":["koi.py","salmon_skin.py"],
         "school":["koi.py","salmon_skin.py"],
-        "aviary":["raptor.py","perch.py","vane.py","flight.mjs","flight.py",
+        "aviary":["raptor.py","perch.py","vane.py","flight.mjs","rig-library.mjs","flight.py",
                   *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
     }
     version = subprocess.check_output(["blender","--version"],text=True).splitlines()[0]

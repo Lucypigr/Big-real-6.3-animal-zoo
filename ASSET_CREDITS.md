@@ -171,3 +171,7 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 ## 0.1.66 · 2026-12-29 · 北極茴魚
 - Thymallus arcticus。原創網格、鰭條、鱗紋、頂點色與 PBR 圖集，沿用專案 11 骨魚類模板、動作與材質流程。tools/dorsal.py、koi.py、salmon_skin.py，src/salmonids.json，Blender 4.3.2。public/grayling.glb、grayling-mid.glb、grayling-far.glb 用於追蹤、引進與池景。無新增授權義務和費用。
 - 外形參考 [Alaska Department of Fish and Game · Arctic Grayling](https://www.adfg.alaska.gov/index.cfm?adfg=arcticgrayling.main) 的物種描述與[實拍](https://www.adfg.alaska.gov/static/species/speciesinfo/arcticgrayling/images/arctic_grayling1_gryska.jpg)，查閱於 2026-12-29。僅觀察形態與色斑分布。未收錄或取樣相片、未複製第三方模型。截圖及 MP4 出自本專案實際渲染。
+
+## 0.1.67 · 2026-12-29 · 馬科動作工序
+- [Scott Petrovic 與 Mesh2Motion 貢獻者](https://github.com/scottpetrovic/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/horse)，[CC0 1.0](https://github.com/scottpetrovic/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD)，允許商用、修改與再散布。原始說明保留於 tools/equid/LICENSE-CC0.MD。
+- tools/equid/ 中 skeleton.glb 以及從 animations/ 移入的 idle、walk、trot、run、eating、sleep、lay-to-idle、turn-left、turn-right 各 GLB，逐檔核對該提交的 Git blob ID。無模型網格。tools/rig-library.mjs 離線解壓並重編索引，由 tools/equid.py 產生本機 Blender 動作庫。未引入 horse/model.glb 或任何 variations，無額外費用。玩家建置包不含馬科工序輸入。

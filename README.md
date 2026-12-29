@@ -1,5 +1,7 @@
 # 萬物紀元 · BIOSPHERE ERA
-繁中、單機、瀏覽器 3D 園區經營。0.1.66 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+繁中、單機、瀏覽器 3D 園區經營。0.1.67 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+
+只載入園內物種。切園或引進後若模型失敗可點提示重試。[操作畫面](docs/rigs-0167.jpg) · [GLB 載入比較](docs/rig-traffic-0167.json) · [建置包](docs/field-0.1.67.zip)
 
 存檔 → 北極茴魚池 → 追蹤，或從照護引進北極茴魚（$230）。[實景](docs/grayling-0166.jpg) · [10.6 秒固定步重播](docs/grayling-0166.mp4) · [鮭科對照](docs/school-0166.jpg) · [品質缺口](docs/QUALITY_GAPS.md) · [建置包](docs/field-0.1.66.zip)
 

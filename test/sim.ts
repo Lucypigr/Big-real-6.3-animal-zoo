@@ -3447,3 +3447,91 @@ test("混合園其他區的池水及食臺不能掩蓋本區缺水或空臺", ()
   assert.equal(guide(w)[3][0], false);
   assert.match(guide(w)[3][1], /黑鳶.*飲水/);
 });
+
+import { RigPool } from "../src/rigPool.ts";
+test("同物種只取一次，切園釋放所有層級，取消舊隊列並丟棄遲到結果", async () => {
+  const released: string[] = [],
+    requests: string[] = [];
+  const finish = new Map<string, () => void>();
+  const pool = new RigPool(
+    (file) =>
+      new Promise<{ dispose(): void }>((resolve) => {
+        requests.push(file);
+        finish.set(file, () =>
+          resolve({
+            dispose() {
+              released.push(file);
+            },
+          }),
+        );
+      }),
+  );
+  pool.retain(new Set(["river", "sea-eagle", "kite", "char", "grayling"]));
+  for (const file of [
+    "river-far",
+    "river-far",
+    "river-mid",
+    "sea-eagle-far",
+    "kite-far",
+    "char-far",
+  ])
+    pool.request(file);
+  assert.deepEqual(requests, [
+    "river-far",
+    "river-mid",
+    "sea-eagle-far",
+    "kite-far",
+  ]);
+  pool.retain(new Set(["river", "grayling"]));
+  pool.request("grayling-far");
+  finish.get("kite-far")!();
+  await Promise.resolve();
+  assert.equal(requests.at(-1), "grayling-far");
+  assert.ok(!requests.includes("char-far"));
+  for (const file of [
+    "river-far",
+    "river-mid",
+    "grayling-far",
+    "sea-eagle-far",
+  ])
+    finish.get(file)!();
+  await Promise.resolve();
+  assert.deepEqual(
+    [...pool.ready.keys()],
+    ["river-far", "river-mid", "grayling-far"],
+  );
+  assert.deepEqual(released, ["kite-far", "sea-eagle-far"]);
+  pool.retain(new Set(["grayling"]));
+  assert.deepEqual([...pool.ready.keys()], ["grayling-far"]);
+  assert.deepEqual(released.slice(2), ["river-far", "river-mid"]);
+  pool.retain(new Set());
+  assert.equal(released.length, 5);
+});
+test("模型失敗保留遠景，冷卻後自動重試，手動重試不重抓可用檔", async () => {
+  let now = 0,
+    tries = 0;
+  const pool = new RigPool(
+    async (file) => {
+      if (file === "river" && ++tries <= 2) throw Error("測試斷線");
+      return { dispose() {} };
+    },
+    () => now,
+  );
+  await pool.prime(new Set(["river"]), () => {});
+  const base = pool.ready.get("river-far");
+  pool.request("river");
+  await Promise.resolve();
+  assert.ok(pool.failed("river"));
+  now = 14999;
+  pool.request("river");
+  assert.equal(tries, 1);
+  now = 15000;
+  pool.request("river");
+  await Promise.resolve();
+  assert.equal(tries, 2);
+  pool.retry();
+  pool.request("river");
+  await Promise.resolve();
+  assert.ok(pool.ready.has("river") && !pool.failed("river"));
+  assert.equal(pool.ready.get("river-far"), base);
+});

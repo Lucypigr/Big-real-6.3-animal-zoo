@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.66
+# Goal 1 · 霧溪谷 0.1.67
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -260,3 +260,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.66 · goal1
 從 97cbd2a 接續。新增北極茴魚池與照護引進，生活史表見 src/school.ts，鰭膜與增量測試見 docs/FACTORY.md，驗證見 QUALITY。9 種可玩，0 種正式。舊八景園固定組合不變。下一批優先讓遠景骨架按園內需要載入，處理切園、失敗重試與釋放。依 docs/QUALITY_GAPS.md 交錯評估新家族、代表動作和環境。未發布。
+
+## 2026-12-29 · 0.1.67 · goal1
+基準 1089bb7。已按園區載入、切園回收與模型失敗重試。見 docs/FACTORY.md、QUALITY.md。可玩仍 9 種，正式 0 種。新增馬科 CC0 骨架與動作診斷，未放入遊戲。下一批可由 node tools/equid.mjs、blender -b -t 2 --python-exit-code 1 -P tools/equid.py 恢復，先選有可靠參考的馬科代表，檢查足底、步頻和身體比例，再製作原創表面與遊戲行為。現有量測不是動畫驗收。不覆蓋原九種，不以家族數判定過關。WebGPU、實機和重大回歸待驗。未發布。
