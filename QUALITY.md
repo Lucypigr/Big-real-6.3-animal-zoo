@@ -646,3 +646,10 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - Node 24.22.3，npm test 156 個模擬與 7 個資產測試，0 失敗、0 跳過。npm run build 與 python3 tools/package.py --preview 核對 44 檔。測試含缺少新欄位的合成舊存檔、錯誤目擊時間、失效對象、遮擋同伴、持久化及三組補給壅塞。
 - node tools/observations.mjs 用實際配對與模擬到 1579 tick 的草原試養園準備狀態。Chromium WebGL2 SwiftShader 觸控模擬，先從暫停新園驗證無紀錄按鈕停用。存入甲、切空地、讀回、營運 → 展區客流 → [目擊追蹤](docs/observation-0173.jpg) → [兩匹馬同框](docs/observed-pair-0173.jpg)，390×844 與 844×390。第 43 次有效觀景記錄 1 和 26。已核對 UI、個體、場景及狀態一致。這是即時追蹤，沒有保存影片。
 - node tools/nursery-audit.mjs 以相同 15 組條件比較[前版](docs/nursery-0172.json)與[本版](docs/nursery-0173.json)。灣鱷 8103、黑鳶 497 與 8103 不再因等候、繞路及在食臺休息損失健康。維持攝食、飲水與損血門檻。15 組到亞成年時最低健康均為 100，14 組有持續親子互動。白腹海鵰 2917 仍沒有持續滿一秒的照看紀錄。沒有將偶遇直接計入動物記憶。
+
+## 0.1.74 · 2026-12-29（台灣）
+- [同鏡位左舊右新](docs/fieldwork-0174.jpg) 為 832×496 高畫質的普氏野馬、黑鳶、異齒龍。三景都可見林下葉片，馬肩與尾毛分束可辨，蹄部反光收斂。另見 800×500 [全園、追蹤、暮色](docs/park-0174.jpg)。
+- [800×460 野馬取樣](docs/takhi-0174.jpg) 為固定重播的八個時點。進食可見口鼻下探食臺，飲水時頸部擋住嘴與水線。不能據此判定連續步態或飲水接觸通過。
+- npm run build 成功。npm test 通過 156 項模擬與 8 項資產檢查，0 失敗、0 跳過。python3 test/factory.py、30 檔 coat-budget、馬科重跑零差異均通過。python3 tools/package.py --preview 比對 46 檔與本地 HTTP 相符，壓縮檔 32146165 bytes。
+- Chromium WebGL2，844×390 觸控模擬，tools/paving.mjs 暫停後進入三棲谷地，平衡→高→極致→輕量→高→平衡，法線貼圖數 0→2→2→0→2→0，檔名及世界狀態正確，無頁面錯誤。
+- 800×500 SwiftShader，LAND=普氏野馬 TRACK=1 DURATION=12000 node tools/measure.mjs。起始園前四幀牆鐘 5090 ms，切園載入近模後取 48 幀，3.71 FPS，P95 394 ms，末次 JS heap 80335607 bytes，平均 18.94 次繪製。軟體渲染未達流暢，非 GPU 或 iPhone 結果，未測 WebGPU。

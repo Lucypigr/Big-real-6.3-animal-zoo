@@ -98,20 +98,31 @@ for v in sculpt.data.vertices:
     x,y,z=v.co;u=-y
     # Scapular groove, triceps and femoral hollow.
     groove=bell((u-.35-.27*(z-1))/.041)*bell((z-1.12)/.29)+.8*bell((u+.34+.25*(z-1))/.052)*bell((z-1.024)/.21)
-    x*=1-.044*groove
-    col=mix((.656,.364,.161),(.952,.804,.514),ease((.97-z)/.262)*ease((.57-abs(u))/.23))
-    col=mix(col,(.107,.058,.032),.69*ease((z-1.19)/.41))
+    # Thigh and shoulder masses, throat hollow and subtle rib sweep.
+    inside=bell((u+.51-.32*(z-1.1))/.135)*bell((z-1.09)/.35)
+    shoulder=bell((u-.55-.24*(z-1.02))/.113)*bell((z-1.15)/.25)
+    crestLine=bell((u-.85-.73*(z-1.52))/.064)*bell((z-1.59)/.235)
+    chest=bell((u-.59+.42*(z-.94))/.073)*bell((z-.96)/.175)
+    x*=1-.052*groove+.061*inside+.072*shoulder+.035*crestLine-.037*chest
+    col=mix((.56,.274,.098),(.935,.772,.465),ease((1.085-z+.041*sin(7*u))/.305)*ease((.61-abs(u))/.24))
+    # Countershading follows the arched back rather than a horizontal band.
+    col=mix(col,(.127,.047,.018),.75*ease((z-1.056-.07*cos(u*9))/.51))
     if z<.9:
-        stripe=.26*bell((z-.65+.043*sin(22*y))/.15)*(.5+.5*sin(108*z-8*y))
-        col=mix(col,(.048,.027,.019),clamp(ease((.757-z)/.318)+stripe))
-    if u>1.02:
-        col=mix((.453,.23,.098),(.76,.537,.336),ease((1.82-z)/.28))
-        col=mix(col,(.985,.853,.654),ease((u-z*.53-.548)/.134))
-        col=mix(col,(.078,.056,.048),ease((u-.43*z-.77)/.158))
-        col=mix(col,(.104,.056,.024),.69*bell((u-1.284)/.061)*bell((z-1.753)/.052))
+        stripe=.36*bell((z-.624+.043*sin(22*y))/.135)*(.5+.5*sin(92*z-11*y))
+        col=mix(col,(.034,.018,.012),clamp(ease((.746-z+.04*sin(12*y))/.316)+stripe))
+    if u>.93:
+        face=mix((.308,.121,.042),(.667,.367,.167),ease((1.869-z)/.27))
+        face=mix(face,(.985,.853,.654),ease((u-z*.53-.538)/.133))
+        face=mix(face,(.078,.056,.048),ease((u-.43*z-.77)/.158))
+        # Highlight cheekbone and lower orbit; feather colour across the jowl.
+        face=mix(face,(.98,.722,.427),.68*bell((u-1.276)/.087)*bell((z-1.726)/.054))
+        face=mix(face,(.094,.038,.017),.8*bell((u-1.284)/.055)*bell((z-1.753)/.034))
+        face=mix(face,(.277,.126,.067),.51*bell((u-1.32)/.032)*bell((z-1.651)/.054))
+        col=mix(col,face,ease((u-.93)/.216))
     if z>1.32 and u<1:
         col=mix(col,(.049,.022,.012),ease((z-1.32)/.12)*bell(x/.032))
-    vert((x,y,z),tuple(q*(1-.24*groove) for q in col),skin(x,y,z),True)
+    shade=1-.29*groove+.11*shoulder+.085*inside-.14*crestLine-.15*chest
+    vert((x,y,z),tuple(q*shade for q in col),skin(x,y,z),True)
 b.data.objects.remove(sculpt,do_unlink=True)
 from mathutils.bvhtree import BVHTree
 surface=BVHTree.FromPolygons(V,F)
@@ -120,7 +131,7 @@ for s in [-1,1]:
     end="_l" if s==1 else "_r"
     for x,y,bone in [(.15,-.622,"front_leg_foot"),(.2,.736,"back_leg_toe")]:
         loft([(s*x,y+off,z,r,r*1.26) for z,off,r in [(.004,-.006,.062),(.014,-.006,.071),(.032,-.008,.069),(.086,.018,.054),(.102,.024,.043)]],2,[20,12,8][level],
-            lambda i,a,p: (mix((.031,.019,.012),(.154,.112,.086),(.36+.17*cos(18*a)) if i in [1,2,3] else .09),{bone+end:1}))
+            lambda i,a,p: (mix((.014,.008,.005),(.093,.063,.039),(.44+.22*cos(18*a)) if i in [1,2,3] else .09),{bone+end:1},True))
     def ear(i,a,p):
         lining=clamp((-sin(a)+s*.26*cos(a)-.58)*4)*[0,.65,1,.78,0][i]
         return (mix(mix((.41,.22,.096),dark,i*i/16),(.12,.066,.041),lining),chain(p[2],[(1.9,'ear_1'+end),(1.99,'ear_2'+end)]),True)
@@ -164,6 +175,7 @@ for side in [-1,1]:
             if j and k:
                 v=len(V)-1
                 F.append((v-6,v-1,v,v-5)[::-side])
+fringeStart=len(V)
 for j in range([364,126,46][level]):
     u=rng.uniform(.415,1.139)
     h=(.091+.037*sin((u-.4)*4))*ease((u-.39)/.17)*ease((1.18-u)/.16)
@@ -171,19 +183,26 @@ for j in range([364,126,46][level]):
     z=crest(u)
     col=mix(dark,(.12,.069,.032),rng.random()**3)
     lean=rng.uniform(.014,.055)
-    tip=rng.uniform(.89,1.16)
-    loft([(x*(1-.21*t),-u+lean*t,z+t*h,r,r*.57) for t,r in [(-.36,.011),(.64,.007),(tip,.00065)]],2,4,
+    wave=.08*sin(67*u)+.052*sin(122*u+.5)
+    tip=rng.uniform(.9,1.24)+wave
+    lean+=.012*sin(84*u)
+    loft([(x*(1+.19*t),-u+lean*t*t,z+t*h,r,r*.61) for t,r in [(-.28,.009),(.61,.0065),(tip,.00043)]],2,4,
         lambda i,a,p:(mix(dark,col,i/2),neck(u),True))
-for j in range([67,28,11][level]):
+tailStart=len(V)
+for j in range([96,39,14][level]):
     a=2*pi*rng.random()
     d=rng.random()**.5
     length=rng.uniform(.84,1.16)
-    col=mix(dark,(.106,.057,.024),rng.random()**3)
+    col=mix(dark,(.148,.066,.024),rng.random()**2)
+    flyaway = j%3==0
+    curl=.025+.035*d
     rows=[]
     for i,r in enumerate([.043,.037,.028,.032,.037,.035,.028,.018,.001]):
         t=i/8
         w=d*(.05+.04*t+.02*sin(t*11+a))
-        rows.append((w*cos(a),.733+length*t,1.382+w*sin(a),r,r))
+        w*=1+t*(.56 if flyaway else -.04)
+        r*= (.4 if flyaway else .86)*(1-.24*t)
+        rows.append((w*cos(a)+curl*t*sin(a+6*t),.733+length*t,1.382+w*sin(a)+curl*t*cos(a+9*t),r,r))
     loft(rows[::-1],1,6,lambda i,a,p:(mix(col,(.267,.126,.05),ease((1.16-p[1])/.36)),chain(p[1],[(.74,"tail_1"),(1.05,"tail_2"),(1.39,"tail_3"),(1.74,"tail_4")]),True))
 obj=make("Takhi")
 mesh=obj.data
@@ -193,7 +212,15 @@ uv=mesh.uv_layers.new(name="Coat")
 for l in mesh.loops:
     i=l.vertex_index
     x,y,z=V[i]
-    uv.data[l.index].uv=(y*1.6+x*.68,z*3.2+x*.75) if textured[i] else (.015,.97)
+    # Bend the texture coordinates with the neck and down the shoulder.
+    # Blend projections continuously so the brushed grain cannot split at a joint.
+    slope=ease((.92-z)/.43)
+    flow=(.17*sin(5*y+1.6*z)+.39*ease((-y-.53)/.6)+.24*ease((y-.22)/.55))
+    if fringeStart<=i<tailStart:
+        coords=(z*1.8,y*3.2+x*.81)
+    else:
+        coords=(y*1.34+x*.68+slope*z*.63,(z-flow)*2.65+x*.83+slope*y*1.7)
+    uv.data[l.index].uv=coords if textured[i] else (.015,.97)
 for p in mesh.polygons:p.use_smooth=True
 mat=b.data.materials.new('Dun');mat.use_nodes=True
 mesh.materials.append(mat)

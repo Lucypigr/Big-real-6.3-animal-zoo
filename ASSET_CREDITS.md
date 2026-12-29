@@ -193,3 +193,7 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 
 ### 0.1.73
 兩張目擊追蹤截圖取自本專案草原試養園，使用既有馬科模型和場景，無新增外部素材。
+
+## 0.1.74 · 林下草地與馬科
+- Charlotte Baglioni，[Leafy Grass](https://polyhaven.com/a/leafy_grass)，Poly Haven [CC0](https://polyhaven.com/license)，可商用、修改與再散布，無強制署名。取自 [檔案索引](https://api.polyhaven.com/files/leafy_grass) 的 1K JPG，[基色](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg) → public/grass_leaf.jpg，[OpenGL 法線](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg) → public/grass_leaf-n.jpg。2026-12-29 核對來源 MD5，依序為 0dbc071e91d6905edfcfbe8eb785a1ab、8279e096e204ea326d57a318869f99df。原圖僅改名，遊戲內 src/groundCover.ts 調色與重複比例。舊 Grass Ground 保留，現行草皮不請求舊圖。
+- 普氏野馬沿用前列來源與骨架，新增肩胛、股部及頰部曲面、毛流、尾束與蹄部材質為本專案製作，見 tools/steppe.py。沒有引進其他動物授權。

@@ -15,10 +15,10 @@ export function groundCover(
   const surfaces = [
     {
       material: turf,
-      file: "grass_ground",
-      repeat: 15 / 2.51,
-      tone: new Color3(1.02, 1.57, 0.78),
-      relief: 0.47,
+      file: "grass_leaf",
+      repeat: 15 / 2.08,
+      tone: new Color3(0.69, 1.12, 0.59),
+      relief: 0.58,
     },
     {
       material: path,

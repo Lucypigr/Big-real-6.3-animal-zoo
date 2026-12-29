@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { checkSkin } from "../tools/skin-check.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -80,4 +81,25 @@ test("鮭科三段模型的眼位和口裂必須符合該物種設定", () => {
       wrong.cranium.gape += 0.009;
       assert.throws(() => checkSkin(raw, g, file, wrong), /jaw pivot/);
     }
+});
+
+test("Leafy Grass 地表基色及 OpenGL 法線符合來源檔案", () => {
+  for (const [file, hash] of [
+    [
+      "grass_leaf.jpg",
+      "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+    ],
+    [
+      "grass_leaf-n.jpg",
+      "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6",
+    ],
+  ]) {
+    assert.equal(
+      createHash("sha256")
+        .update(fs.readFileSync("public/" + file))
+        .digest("hex"),
+      hash,
+      file,
+    );
+  }
 });

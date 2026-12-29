@@ -73,10 +73,10 @@
   },
   "takhi": {
     "outputs": {
-      "takhi-far.glb": "585c640804feaf3152f95fe818e748c093ca3be5416161890a6fda8e06df95cb",
-      "takhi-mid.glb": "c753e5f92b601f6f52f7d571b433c0c92f67c65bb1f590d9b7b93f6a7e5113c6",
-      "takhi.glb": "ff0ab9a34cd41cdd4acc930c637d34c252c35f4897847ac92ead77ee3fc88091"
+      "takhi-far.glb": "c8dc0f6bace16473e21d575a05cc1eb3e34df037574a0d4ef40e5684b724dc9c",
+      "takhi-mid.glb": "82fccd52d05f347bb32cc5bc7415d80194b551e9e87d0e8410a4b974af5f2527",
+      "takhi.glb": "ce1a68ef2e1ed12d1229b2583d1d366f11076de0e4a4346f2161cd3d00a46fc8"
     },
-    "source": "5e7471b49f103ff3c20d145e42623bb1228938470b5c2fcaa53fb2bc48038825"
+    "source": "ff3558de2aa4f50270c6417ba9c54b5d12aa1065dbcdfe5d62c19cc6838dfa5a"
   }
 }

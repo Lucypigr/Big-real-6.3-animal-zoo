@@ -196,3 +196,8 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 
 ### 0.1.73 · 接入遊客觀察
 共用 src/observation.ts 的 subject 選擇遊客關注的動物。新增家族沿用視線、個體 ID 和活動分類。雙方在完成觀景時都可見才能記下共同互動。新動作若需專屬顯示，更新活動白名單和存讀測試。tools/observations.mjs 驗證存讀及觸控同框。
+
+## 0.1.74 · 馬科輪廓與地表掃描
+沿用 56 骨和原有動作。tools/steppe.py 在原曲面加入肩胛、股部、頰部輪廓，毛流分軀幹與鬃毛處理，按細節層級生成尾毛。執行 python3 tools/factory.py --family equid 只更新 takhi 三檔，次跑沒有差異。近、中、遠三角面分別由 45936、19212、8124 變成 48952、20356、8436。近模增 112060 bytes。其他 27 個 GLB 未動。用 node tools/coat-budget.mjs 檢查各層變體。
+
+五組地表掃描中選用 Leafy Grass。保留道路、光照 UV 與原材質取樣數，草皮重複間距 2.08 m。兩圖合計 2661443 bytes，平衡及輕量只請求基色，比原檔多 318810 bytes。test/skin.mjs 固定檔案 SHA256。URL 指向本地預覽後以 node tools/paving.mjs 檢查多次切換後的兩張法線名稱、數量和釋放。重拍對照可用 ONLY=takhi,kite,sail OUT=/tmp/portraits node tools/portraits.mjs。

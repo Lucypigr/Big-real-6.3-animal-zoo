@@ -50,16 +50,21 @@ try {
       },
       { level, relief },
     );
-    const count = await p.evaluate(
-      () =>
-        lab.v.scene.textures.filter((t) => t.name.endsWith("-n.jpg")).length,
+    const normals = await p.evaluate(() =>
+      lab.v.scene.textures
+        .filter((t) => t.name.endsWith("-n.jpg"))
+        .map((t) => t.name.split("/").pop())
+        .sort(),
     );
-    console.log(level, count, maps);
-    assert.equal(count, relief ? 2 : 0);
+    console.log(level, normals, maps);
+    assert.deepEqual(
+      normals,
+      relief ? ["grass_leaf-n.jpg", "grassy_cobblestone-n.jpg"] : [],
+    );
   };
   await inspect(0, false);
   assert.deepEqual(maps.slice().sort(), [
-    "grass_ground.jpg",
+    "grass_leaf.jpg",
     "grassy_cobblestone.jpg",
   ]);
   for (const [name, level, relief] of [
