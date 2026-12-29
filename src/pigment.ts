@@ -1,0 +1,121 @@
+import type { World, Species } from "./world.ts";
+type Animal = World["animals"][number];
+export type Pattern = 0 | 1 | 2;
+// A two-allele game trait, independent of simulation RNG. Parents always
+// precede offspring by ID, including in saves from before coat inheritance.
+export function pattern(w: World, a: Animal): Pattern {
+  const alleles = new Map<number, number>();
+  function pair(b: Animal): number {
+    if (!b.parents) return [0, 1, 3][b.id % 3];
+    const known = alleles.get(b.id);
+    if (known !== undefined) return known;
+    const { dam, sire } = b.parents;
+    const bits =
+      Math.imul(b.id, 0x9e3779b1) ^ Math.imul(b.rearedSince!, 0x85ebca6b);
+    const from = (id: number, shift: number) =>
+      (pair(w.animals.find((x) => x.id === id)!) >>> ((bits >>> shift) & 1)) &
+      1;
+    const genes = from(dam, 16) * 2 + from(sire, 24);
+    alleles.set(b.id, genes);
+    return genes;
+  }
+  const value = pair(a);
+  return value === 3 ? 1 : value === 0 ? 2 : 0;
+}
+const palettes: Record<Species, string[]> = {
+  錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
+  虹鱒: ["銀粉", "赤銅", "青背"],
+  北極紅點鮭: ["灰藍", "橙腹", "深海藍"],
+  灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
+  異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
+  黑鳶: ["褐羽", "栗羽", "暗褐羽"],
+  白腹海鵰: ["灰翼", "淺灰翼", "深灰翼"],
+  哈斯特鷹: ["褐羽", "赤褐羽", "煙褐羽"],
+};
+export function pigmentLabel(w: World, a: Animal) {
+  return palettes[a.species][pattern(w, a)];
+}
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+// Coordinates in the GLB rest pose. Fade the masks at anatomical boundaries
+// so adjoining feather rows, scutes and scales follow the same markings.
+export function tint(
+  species: Species,
+  variant: Pattern,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  g: number,
+  b: number,
+) {
+  const warm = variant === 1;
+  const scale = (k: number, red: number, green: number, blue: number) => [
+    r * (1 + k * (red - 1)),
+    g * (1 + k * (green - 1)),
+    b * (1 + k * (blue - 1)),
+  ];
+  if (!variant) return [r, g, b];
+  switch (species) {
+    case "錦鯉": {
+      const flank = clamp((0.236 - x) * 32) * clamp((x + 0.3) * 35);
+      const wave =
+        Math.sin(x * 48 + z * 18 + Math.sin(y * 40 + x * 22) + (warm ? 1 : 4)) +
+        0.24 * Math.sin(93 * x + 62 * z - 58 * y);
+      const mask =
+        flank *
+        clamp((wave - (warm ? 0.59 : 0.28)) * 5) *
+        clamp((y + 0.027 + 0.013 * Math.cos(x * 64 + z * 45)) * 46);
+      return scale(mask, 0.021, 0.027, 0.046);
+    }
+    case "虹鱒":
+    case "北極紅點鮭": {
+      const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);
+      const belly = clamp((0.03 - y) * 18);
+      if (warm)
+        return species === "北極紅點鮭"
+          ? scale(body * belly, 1.58, 0.51, 0.23)
+          : scale(body, 1.42, 0.82, 0.56);
+      return scale(body * (1 - 0.76 * belly), 0.45, 0.84, 1.22);
+    }
+    case "灣鱷":
+    case "異齒龍": {
+      const body = clamp((0.98 - x) * 5) * clamp((y - 0.086) * 9);
+      const stripe = clamp(
+        0.46 +
+          0.64 *
+            Math.sin(16 * x + 1.6 * Math.sin(11 * y) + 4 * z + (warm ? 1 : 3)),
+      );
+      if (species === "異齒龍") {
+        const sail = clamp((y - 0.58) * 5);
+        return warm
+          ? scale(
+              body,
+              1.24 + 0.61 * sail,
+              0.85 - 0.47 * sail,
+              0.65 - 0.39 * sail,
+            )
+          : scale(body, 0.66 - 0.28 * stripe, 0.86 - 0.17 * stripe, 1.12);
+      }
+      const k = 1 - 0.61 * stripe;
+      return warm
+        ? scale(body, 1.94 * k, 1.44 * k, 0.78 * k)
+        : scale(body, 0.58 * k, 0.87 * k, 0.85 * k);
+    }
+    default: {
+      const light = (r + g + b) / 3;
+      if (light < 0.014 || y < 0.18 || z < -0.59 || (r > g * 1.9 && g > b * 3))
+        return [r, g, b];
+      const feathers = clamp((z + 0.59) * 5) * clamp((y - 0.18) * 10);
+      const bars = 0.83 + 0.17 * Math.sin(32 * z + 7 * Math.abs(x) + 3 * y);
+      if (species === "白腹海鵰") {
+        const wing = feathers * clamp((0.44 - light) * 5);
+        return warm
+          ? scale(wing, 1.78 * bars, 1.89 * bars, 2.04 * bars)
+          : scale(wing, 0.36, 0.49, 0.69);
+      }
+      return warm
+        ? scale(feathers, 1.82 * bars, 1.09 * bars, 0.67 * bars)
+        : scale(feathers, 0.48 * bars, 0.64 * bars, 0.83 * bars);
+    }
+  }
+}

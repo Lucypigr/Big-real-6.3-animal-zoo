@@ -443,3 +443,8 @@ section button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+@media (orientation: portrait) {
+  section:has(#brood) {
+    max-height: min(46dvh, calc(100dvh - 210px));
+  }
+}

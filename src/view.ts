@@ -1,3 +1,4 @@
+import { pattern } from "./pigment.ts";
 import { portrait, headAnchor, portraitFov } from "./portrait.ts";
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
@@ -1371,7 +1372,7 @@ export async function view(
     -1,
     true,
   );
-  function draw(rate: number, fraction: number) {
+  function draw(rate: number, fraction: number, familyOpen = false) {
     const w = world(),
       seen = new Set<number>();
     const reserved = new Set<number>();
@@ -1586,13 +1587,14 @@ export async function view(
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         const now = w.time + fraction;
+        visual.coat ??= coat(
+          root.getChildMeshes().find((m) => m.skeleton) as Mesh,
+          a.species,
+          pattern(w, a),
+        );
+        visual.coat(age?.remaining ?? 0);
         if (age) {
           root.scaling.setAll(size);
-          visual.coat ??= coat(
-            root.getChildMeshes().find((m) => m.skeleton) as Mesh,
-            a.species,
-          );
-          visual.coat(age.remaining);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
         const remaining = a.timer - fraction;
@@ -2060,16 +2062,29 @@ export async function view(
         Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
       );
     };
+    // Raise the portrait subject above the scrollable pedigree. Babylon
+    // adds the view-space translation after orbiting, so the effective
+    // eye is displaced down the camera up-axis by the same amount.
+    const offsetY =
+      familyOpen && follow && !companion && !close
+        ? cam.radius * Math.tan(cam.fov / 2) * 0.39
+        : 0;
+    cam.targetScreenOffset.y = offsetY;
+    const eye = cam.target.add(
+      new V(
+        Math.cos(cam.alpha) * Math.sin(cam.beta),
+        Math.cos(cam.beta),
+        Math.sin(cam.alpha) * Math.sin(cam.beta),
+      ).scale(cam.radius),
+    );
+    if (offsetY) {
+      eye.x += offsetY * Math.cos(cam.beta) * Math.cos(cam.alpha);
+      eye.z += offsetY * Math.cos(cam.beta) * Math.sin(cam.alpha);
+      eye.y -= offsetY * Math.sin(cam.beta);
+    }
     if (cutReeds || cutMeadow || cutRush) {
       const tracked = actors.get(follow);
       const tip = tracked?.bite?.tip();
-      const eye = cam.target.add(
-        new V(
-          Math.cos(cam.alpha) * Math.sin(cam.beta),
-          Math.cos(cam.beta),
-          Math.sin(cam.alpha) * Math.sin(cam.beta),
-        ).scale(cam.radius),
-      );
       const occluded = (lo: V, hi: V) => {
         if (hi.y - lo.y < 0.1) return false;
         // Intersect the sight segment with a slightly expanded clump box.
@@ -2148,6 +2163,11 @@ export async function view(
     for (const [p, t] of localTrees) {
       let visible = true;
       if (follow) {
+        // In portrait the fitted orbit can end inside a crown whose trunk
+        // is behind the camera. Test the transformed leaf bounds as well.
+        t.computeWorldMatrix();
+        const bounds = t.getBoundingInfo().boundingBox;
+        if (bounds.intersectsPoint(eye)) visible = false;
         const offset = position(p).addInPlace(t.position).subtract(cam.target);
         const along =
           offset.x * Math.cos(cam.alpha) + offset.z * Math.sin(cam.alpha);

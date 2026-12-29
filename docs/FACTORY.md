@@ -85,3 +85,8 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - tools/koi.py 和 tools/salmon_skin.py 共用沿身長的鰓蓋弧線。改輪廓須同步檢查 UV 軸向、鰓蓋後緣與眼睛位置。魚類近／中景採幾何起伏、法線、色彩及粗糙度，鮭科嘴角位於臉部貼圖內。遠景移除側唇細管，保留前端上下唇與顎骨。
 - 每個 GLB 的 skin 需有唯一 head，src/portrait.ts 以公尺為單位指定綁定姿勢頭部焦點，套用逆綁定矩陣、頭骨節點世界矩陣。新增家族須核對原點、軸向、尺寸和視角。npm test 逐級讀回 POSITION、JOINTS_0、WEIGHTS_0 確認焦點在頭部權重 ≥ 0.75 的頂點包圍盒內。現有匯出使用 8 位關節索引及 32 位浮點權重。
 - npm run build 後指向候選靜態站。FACE=1 URL=http://127.0.0.1:3000 OUT=/tmp/faces node tools/roster.mjs 走八景園觸控與方向切換。先建立 OUT 目錄。FACE=1 URL=http://127.0.0.1:3000 OUT=/tmp/swim node tools/swim.mjs 檢查三種魚游動與取食。省略 FACE 可重用全身流程。
+
+## 0.1.40 · 同種體色批次
+1. src/pigment.ts 為每個物種定義三個標示和兩組非基礎體色。新增家族時按匯出後 GLB 的局部座標定義遮罩，別直接套用魚或鳥的長軸。錦鯉使用不對稱墨色鞍斑、鮭科保留魚腹與側線色階、四足類區分軀幹與背帆、鳥類依羽色明度調整翼面。這些屬遊戲美術變體，並非自然族群基因結論。
+2. 引進個體由穩定 ID 決定兩個等位基因。園內出生者各取雙親一個，取樣僅依自身 ID、出生 tick，沿原家系回推，無需存入新欄位。雜合個體顯示既有基礎色。家譜和模型共用判讀。各齡遮罩在 src/markings.ts 先套用，體色在原始綁定姿勢計算，變形由同一套骨骼驅動。LOD、物種、年齡段與色型相同的活躍個體共用幾何。新組合仍需初次建立頂點與索引緩衝，沒有新增 GLB 或貼圖下載。
+3. 執行 npm run build 並啟動靜態伺服器。設定 URL、OUT 暫存目錄後，PATTERNS=1 node tools/portraits.mjs 檢查三種成年體色，PATTERNS=1 node tools/growth.mjs 檢查非基礎色、骨骼比例和資源釋放。可用 ONLY 逗號分隔 asset。node tools/palette.mjs 驗證二疊紀園家譜、觸控、存讀與相機中心射線。比色應同組看構圖與色塊位置，個體動畫相位和水面遮色仍可能不同。

@@ -36,85 +36,95 @@ try {
       while (w.time < (c.asset === "haast" ? 59 : 56)) tick(w);
       if (!w.animals[0].passage) throw Error("expected flight");
     }
-    const data = await p.evaluate(
-      async ({ w, c, soar }) => {
-        const v = lab.v;
-        Object.assign(lab.world(), w);
-        v.reset();
-        v.focus(1);
-        const bird = c.domain === "飛行",
-          fish = c.domain === "水生";
-        v.cam.radius = fish ? 0.82 : bird ? c.length * 1.07 : 3.12;
-        v.cam.beta = fish ? 0.92 : 1.42;
-        v.cam.alpha = -1.97;
-        if (soar) {
-          v.cam.radius = c.span * 1.06;
-          v.cam.alpha = -1.31;
-          v.cam.beta = 0.52;
-        }
-        const draw = () => {
-          v.engine.beginFrame();
-          v.draw(0, 0);
-          v.engine.endFrame();
-        };
-        const actor = () =>
-          v.scene.transformNodes.find(
-            (m) => m.name === "actor" && m.metadata.id === 1,
-          );
-        for (let i = 0; i < 100; i++) {
+    const colors = new Set();
+    for (const id of process.env.PATTERNS ? [1, 2, 3] : [1]) {
+      w.animals[0].id = id;
+      const data = await p.evaluate(
+        async ({ w, c, soar }) => {
+          const v = lab.v;
+          Object.assign(lab.world(), w);
+          v.reset();
+          v.focus(w.animals[0].id);
+          const bird = c.domain === "飛行",
+            fish = c.domain === "水生";
+          v.cam.radius = fish ? 0.82 : bird ? c.length * 1.07 : 3.12;
+          v.cam.beta = fish ? 0.92 : 1.42;
+          v.cam.alpha = -1.97;
+          if (soar) {
+            v.cam.radius = c.span * 1.06;
+            v.cam.alpha = -1.31;
+            v.cam.beta = 0.52;
+          }
+          const draw = () => {
+            v.engine.beginFrame();
+            v.draw(0, 0);
+            v.engine.endFrame();
+          };
+          const actor = () =>
+            v.scene.transformNodes.find(
+              (m) => m.name === "actor" && m.metadata.id === w.animals[0].id,
+            );
+          for (let i = 0; i < 100; i++) {
+            draw();
+            if (actor()?.metadata.lod === "" && v.scene.isReady()) break;
+            await new Promise((r) => setTimeout(r, 70));
+          }
           draw();
-          if (actor()?.metadata.lod === "" && v.scene.isReady()) break;
-          await new Promise((r) => setTimeout(r, 70));
-        }
-        draw();
-        const node = actor(),
-          mesh = node.getChildMeshes().find((m) => m.skeleton),
-          mat = mesh.material;
-        const snap = () =>
-          v.engine
-            .getRenderingCanvas()
-            .toDataURL("image/jpeg", 0.96)
-            .split(",")[1];
-        const day = snap();
-        const info = {
-          lod: node.metadata.lod,
-          ready: mat.isReady(mesh),
-          bones: mesh.skeleton.bones.length,
-          normal: !!mat.bumpTexture?.isReady(),
-          orm: !!mat.metallicTexture?.isReady(),
-          albedo: !!mat.albedoTexture?.isReady(),
-          probe: !!v.scene.environmentTexture?.isReady(),
-          indices: v.scene.getActiveIndices(),
-        };
-        if (JSON.stringify(lab.world()) !== JSON.stringify(w))
-          throw Error("sim changed");
-        let oblique;
-        if (c.asset === "river" || c.asset === "sail") {
-          v.cam.radius = 2.12;
-          v.cam.alpha = -2.47;
-          v.cam.beta = 1.27;
-          draw();
-          draw();
-          oblique = snap();
-        }
-        return { day, info, oblique };
-      },
-      { w, c, soar: !!process.env.SOAR },
-    );
-    console.log(c.asset, JSON.stringify(data.info));
-    assert.equal(data.info.lod, "");
-    assert.ok(data.info.normal && data.info.orm && data.info.ready);
-    assert.ok(data.info.probe);
-    assert.ok(data.info.albedo);
-    if (data.oblique)
-      fs.writeFileSync(
-        out + "/" + c.asset + "-front.jpg",
-        Buffer.from(data.oblique, "base64"),
+          const node = actor(),
+            mesh = node.getChildMeshes().find((m) => m.skeleton),
+            mat = mesh.material;
+          const snap = () =>
+            v.engine
+              .getRenderingCanvas()
+              .toDataURL("image/jpeg", 0.96)
+              .split(",")[1];
+          const day = snap();
+          const info = {
+            pigment: mesh.geometry
+              .getVerticesData("color")
+              .reduce((sum, x) => sum + x, 0),
+            lod: node.metadata.lod,
+            ready: mat.isReady(mesh),
+            bones: mesh.skeleton.bones.length,
+            normal: !!mat.bumpTexture?.isReady(),
+            orm: !!mat.metallicTexture?.isReady(),
+            albedo: !!mat.albedoTexture?.isReady(),
+            probe: !!v.scene.environmentTexture?.isReady(),
+            indices: v.scene.getActiveIndices(),
+          };
+          if (JSON.stringify(lab.world()) !== JSON.stringify(w))
+            throw Error("sim changed");
+          let oblique;
+          if (c.asset === "river" || c.asset === "sail") {
+            v.cam.radius = 2.12;
+            v.cam.alpha = -2.47;
+            v.cam.beta = 1.27;
+            draw();
+            draw();
+            oblique = snap();
+          }
+          return { day, info, oblique };
+        },
+        { w, c, soar: !!process.env.SOAR },
       );
-    fs.writeFileSync(
-      out + "/" + c.asset + ".jpg",
-      Buffer.from(data.day, "base64"),
-    );
+      console.log(c.asset, JSON.stringify(data.info));
+      assert.equal(data.info.lod, "");
+      assert.ok(data.info.normal && data.info.orm && data.info.ready);
+      assert.ok(data.info.probe);
+      assert.ok(data.info.albedo);
+      colors.add(data.info.pigment);
+      const filename = c.asset + (process.env.PATTERNS ? "-" + id : "");
+      if (data.oblique)
+        fs.writeFileSync(
+          out + "/" + filename + "-front.jpg",
+          Buffer.from(data.oblique, "base64"),
+        );
+      fs.writeFileSync(
+        out + "/" + filename + ".jpg",
+        Buffer.from(data.day, "base64"),
+      );
+    }
+    if (process.env.PATTERNS) assert.equal(colors.size, 3, s);
   }
   assert.deepEqual(errors, []);
 } finally {

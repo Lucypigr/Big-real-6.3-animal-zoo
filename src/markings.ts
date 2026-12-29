@@ -1,3 +1,4 @@
+import { tint, type Pattern } from "./pigment.ts";
 import type { Geometry, Mesh } from "@babylonjs/core";
 import type { Species } from "./world.ts";
 
@@ -59,16 +60,17 @@ export function mark(
 }
 
 const variants = new WeakMap<Geometry, Map<number, Geometry>>();
-export function coat(mesh: Mesh, species: Species) {
+export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const base = mesh.geometry!;
   const cache = variants.get(base) ?? new Map<number, Geometry>();
   variants.set(base, cache);
-  let state = 0;
+  let state = -1;
   return (remaining: number) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     if (band === state) return;
+    const key = variant * 3 + band;
     const previous = mesh.geometry!;
-    let next = band ? cache.get(band) : base;
+    let next = key ? cache.get(key) : base;
     if (!next || next.isDisposed()) {
       const pos = base.getVerticesData("position")!,
         color = base.getVerticesData("color", true, true)!;
@@ -77,23 +79,34 @@ export function coat(mesh: Mesh, species: Species) {
       if (channels !== 3 && channels !== 4)
         throw Error("育成模型頂點色格式錯誤");
       for (let i = 0, j = 0; i < pos.length; i += 3, j += channels) {
-        const c = mark(
+        const c = band
+          ? mark(
+              species,
+              pos[i],
+              pos[i + 1],
+              pos[i + 2],
+              color[j],
+              color[j + 1],
+              color[j + 2],
+            )
+          : [color[j], color[j + 1], color[j + 2]];
+        const rgb = tint(
           species,
+          variant,
           pos[i],
           pos[i + 1],
           pos[i + 2],
-          color[j],
-          color[j + 1],
-          color[j + 2],
+          color[j] + weight * (c[0] - color[j]),
+          color[j + 1] + weight * (c[1] - color[j + 1]),
+          color[j + 2] + weight * (c[2] - color[j + 2]),
         );
-        for (let k = 0; k < 3; k++)
-          color[j + k] += weight * (Math.min(1, c[k]) - color[j + k]);
+        for (let k = 0; k < 3; k++) color[j + k] = Math.min(1, rgb[k]);
       }
-      next = base.copy(base.id + "-age-" + band);
+      next = base.copy(base.id + "-coat-" + key);
       next.setVerticesData("color", color, false, channels);
-      cache.set(band, next);
+      cache.set(key, next);
     }
-    next.applyToMesh(mesh);
+    if (next !== previous) next.applyToMesh(mesh);
     if (previous !== base && !previous.meshes.length) previous.dispose();
     state = band;
   };

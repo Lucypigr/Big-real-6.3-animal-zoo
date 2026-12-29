@@ -25,13 +25,15 @@ try {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(p.asset))
       continue;
     const w = demo(species, true);
+    if (process.env.PATTERNS) w.animals[0].id = 5;
     const profile = nursery[species];
     const data = await page.evaluate(
       async ({ w, p, profile }) => {
         const { v } = lab;
         Object.assign(lab.world(), w);
         v.reset();
-        v.focus(1);
+        const subject = w.animals[0].id;
+        v.focus(subject);
         const actor = (id) =>
           v.scene.transformNodes.find(
             (m) => m.name === "actor" && m.metadata.id === id,
@@ -61,11 +63,11 @@ try {
           v.cam.radius = radius;
           for (let i = 0; i < 45; i++) {
             draw();
-            if (actor(1)?.metadata.lod === lod) break;
+            if (actor(subject)?.metadata.lod === lod) break;
             await new Promise((r) => setTimeout(r, 60));
           }
           if (lod === "-mid") {
-            const material = actor(1)
+            const material = actor(subject)
               .getChildMeshes()
               .find((m) => m.skeleton).material;
             for (const t of [
@@ -92,15 +94,15 @@ try {
             );
           }
           levels.push([
-            actor(1).metadata.lod,
-            actor(1).scaling.x,
-            head(1).scaling.x,
+            actor(subject).metadata.lod,
+            actor(subject).scaling.x,
+            head(subject).scaling.x,
             head(2).scaling.x,
           ]);
         }
         const records = [];
         const surface = () =>
-          actor(1)
+          actor(subject)
             .getChildMeshes()
             .find((m) => m.skeleton).geometry;
         let prev = surface();
@@ -124,8 +126,8 @@ try {
             skin.getVerticesData("color").reduce((sum, c) => sum + c, 0),
           );
           records.push([
-            actor(1).scaling.x,
-            head(1).scaling.x,
+            actor(subject).scaling.x,
+            head(subject).scaling.x,
             head(2).scaling.x,
           ]);
           if (ratio !== 0.66)

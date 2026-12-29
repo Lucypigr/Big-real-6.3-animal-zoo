@@ -1,3 +1,4 @@
+import { pigmentLabel } from "./pigment.ts";
 import {
   begin,
   energyCost,
@@ -110,6 +111,7 @@ export function familyPanel(
     "互動滿 1 秒後產卵，孵育期間需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
   section.append(help);
   const subject = a;
+  const label = pigmentLabel(w, a);
   function update() {
     if (count !== w.animals.length) return refresh();
     p.textContent =
@@ -124,7 +126,9 @@ export function familyPanel(
           (100 * energyCost(subject)).toFixed(1) +
           "%"
         : "引進個體 · 遺傳活力 " + vigor(subject)) +
-      "\n子代 " +
+      "\n體色 " +
+      label +
+      " · 子代 " +
       children.length +
       " 隻";
     if (dam?.brood) {

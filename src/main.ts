@@ -1017,7 +1017,11 @@ async function start() {
     if (location.search.includes("lab") && frames.length < 60000)
       frames.push(dt);
     if (!suspended) {
-      v.draw(paused ? 0 : speed, advance());
+      v.draw(
+        paused ? 0 : speed,
+        advance(),
+        tab === "繁育" && !section.hidden && innerHeight > innerWidth,
+      );
       if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {
         boot.remove();
         boot = null;

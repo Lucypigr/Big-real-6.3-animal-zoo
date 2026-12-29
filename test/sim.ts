@@ -2039,3 +2039,87 @@ test("取消繁育後分流提案失效，施工前資金不足也不得扣款",
     assert.deepEqual(park, previous);
   }
 });
+
+import { pattern, pigmentLabel, tint } from "../src/pigment.ts";
+import { coat } from "../src/markings.ts";
+test("八物種的體色不消耗模擬亂數，依家系穩定傳承，與陣列順序無關", () => {
+  for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const w = demo(species);
+    const [dam, sire] = w.animals;
+    const other = { ...dam, id: 3 };
+    const child = {
+      ...dam,
+      id: 4,
+      parents: { dam: other.id, sire: sire.id, vigor: 50 },
+      rearedSince: 321,
+    };
+    const grand = {
+      ...dam,
+      id: 5,
+      parents: { dam: child.id, sire: sire.id, vigor: 50 },
+      rearedSince: 9650,
+    };
+    w.animals = [dam, sire, other, child, grand];
+    const original = structuredClone(w);
+    assert.equal(
+      new Set(w.animals.slice(0, 3).map((a) => pigmentLabel(w, a))).size,
+      3,
+    );
+    assert.equal(pattern(w, child), 0);
+    assert.notEqual(pattern(w, grand), 2);
+    assert.deepEqual(w, original);
+    const saved = structuredClone(w);
+    saved.animals.reverse();
+    for (const a of saved.animals)
+      assert.equal(pattern(saved, a), pattern(w, a));
+  }
+});
+test("實際孵化後讀檔保有體色，親代與子代有對應記錄", () => {
+  const w = demo("異齒龍");
+  assert.equal(begin(w, 1, 2), "");
+  for (let i = 0; i < 1500 && w.animals.length === 2; i++) tick(w);
+  const loaded = roundTrip(w);
+  assert.ok(loaded.animals[2].parents);
+  assert.deepEqual(
+    loaded.animals.map((a) => pigmentLabel(loaded, a)),
+    w.animals.map((a) => pigmentLabel(w, a)),
+  );
+  assert.notEqual(pattern(loaded, loaded.animals[2]), 2);
+});
+test("同種同齡同體色共用網格，切換年齡後不污染原始頂點或其他個體", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const source = new Mesh("coat", scene),
+      g = new VertexData();
+    g.positions = [0, 0.44, 0.15, 0.15, 0.45, 0.12, 0.2, 0.41, 0.23];
+    g.colors = [0.3, 0.2, 0.1, 1, 0.25, 0.2, 0.1, 1, 0.23, 0.1, 0.1, 1];
+    g.indices = [0, 1, 2];
+    g.applyToMesh(source);
+    const initial = [...source.getVerticesData("color")!];
+    const one = source.clone("one"),
+      two = source.clone("two");
+    const first = coat(one, "灣鱷", 1),
+      second = coat(two, "灣鱷", 1);
+    first(1);
+    second(1);
+    const young = one.geometry!;
+    assert.equal(young, two.geometry);
+    first(0.35);
+    assert.notEqual(one.geometry, two.geometry);
+    assert.ok(!young.isDisposed());
+    second(0);
+    assert.ok(young.isDisposed());
+    first(0);
+    assert.equal(one.geometry, two.geometry);
+    assert.notDeepEqual([...one.getVerticesData("color")!], initial);
+    assert.deepEqual([...source.getVerticesData("color")!], initial);
+    assert.deepEqual(
+      tint("灣鱷", 1, 1.13, 0.35, 0, 0.01, 0.02, 0.03),
+      [0.01, 0.02, 0.03],
+    );
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

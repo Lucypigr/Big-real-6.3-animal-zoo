@@ -135,3 +135,5 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ## 0.1.37 · 魚類頭部
 錦鯉、虹鱒及北極紅點鮭沿用原創骨架與動作。tools/koi.py、tools/salmon_skin.py 新增原創鰓蓋起伏與凹槽、鮭科嘴角貼圖，輸出至 public/koi、rainbow、char 的 GLB。src/portrait.ts 使用各模型綁定姿勢。猛禽沿用前述授權與原創表皮。本次未新增外部資產或費用。
+
+0.1.40 · 八物種的體色、斑紋遮罩與遊戲遺傳規則由本專案於 src/pigment.ts、src/markings.ts 實作，使用既有模型和 PBR 材質。異齒龍與哈斯特鷹為美術推定。無新增第三方素材、生成服務或費用。
