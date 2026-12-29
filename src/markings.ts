@@ -1,3 +1,4 @@
+import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
 import { isSalmonid } from "./school.ts";
 import { tint, type Pattern } from "./pigment.ts";
@@ -120,10 +121,11 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const cache = variants.get(base) ?? new Map<number, Geometry>();
   variants.set(base, cache);
   let state = -1;
-  return (remaining: number) => {
+  return (remaining: number, display: Display = 0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
-    if (band === state) return;
-    const key = variant * 3 + band;
+    const role = !band && isSalmonid(species) ? display : 0;
+    const key = variant * 3 + band + 9 * role;
+    if (key === state) return;
     const previous = mesh.geometry!;
     let next = key ? cache.get(key) : base;
     if (!next || next.isDisposed()) {
@@ -169,6 +171,8 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
               color[j + 1] + weight * (c[1] - color[j + 1]),
               color[j + 2] + weight * (c[2] - color[j + 2]),
             );
+        if (role && isSalmonid(species))
+          spawning(species, pos[i], pos[i + 1], rgb, role);
         const dest = (i / 3) * 4;
         for (let k = 0; k < 3; k++)
           rgba[dest + k] = Math.round(65535 * Math.min(1, Math.max(0, rgb[k])));
@@ -180,6 +184,6 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     }
     if (next !== previous) next.applyToMesh(mesh);
     if (previous !== base && !previous.meshes.length) previous.dispose();
-    state = band;
+    state = key;
   };
 }

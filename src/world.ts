@@ -1149,6 +1149,21 @@ export function tick(w: World) {
       }
     }
     const mate = seeking?.get(a.id);
+    // A settled female waits outside the feeding lane. Avoid two swimmers
+    // pursuing each other's previous cells while the male is en route.
+    if (
+      fish &&
+      mate &&
+      a.brood &&
+      food(a.p) === undefined &&
+      mate.action === "社交" &&
+      mate.path.length &&
+      near(a.p).includes(mate.path.at(-1)!)
+    ) {
+      a.action = "社交";
+      a.timer = 40;
+      continue;
+    }
     const young =
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
         ? a.parents
@@ -1179,7 +1194,7 @@ export function tick(w: World) {
     a.action = "巡遊";
     for (const [value, label, match] of choices.sort((a, b) => b[0] - a[0])) {
       if (value < 0) continue;
-      const path = route(
+      let path = route(
         w,
         a.p,
         true,
@@ -1188,6 +1203,22 @@ export function tick(w: World) {
           ? (t, p) => allowed(t, p) && !occupied.has(p) && food(p) === undefined
           : allowed,
       );
+      // A passing neighbour may divide the pool. Cross an idle feed lane
+      // only when no normal approach exists. Never wait in the lane.
+      if (
+        !path &&
+        fish &&
+        mate &&
+        label === "社交" &&
+        !queues?.get(a.p)?.queue.length
+      )
+        path = route(
+          w,
+          a.p,
+          true,
+          (p) => match(p) && food(p) === undefined,
+          (t, p) => allowed(t, p) && !occupied.has(p),
+        );
       if (path) {
         a.action = label;
         a.path = path;
@@ -1208,7 +1239,7 @@ export function tick(w: World) {
       else a.action = "受困";
     }
   }
-  encounters(w);
+  encounters(w, seeking);
   greet(w, index);
   hatch(w);
   // Lazily share sight lines across admissions and service completions this tick.
@@ -1409,7 +1440,11 @@ export function clearSight(w: World, p: number, d: number) {
   }
   return true;
 }
-export function demo(species: Species = "灣鱷", juvenile = false) {
+export function demo(
+  species: Species = "灣鱷",
+  juvenile = false,
+  breeding = false,
+) {
   const w = fresh();
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= 11; j++)
@@ -1421,6 +1456,12 @@ export function demo(species: Species = "灣鱷", juvenile = false) {
   if (catalog[species].domain === "水生") {
     for (let j = 5; j <= 7; j++)
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
+    const wide = breeding && species in salmonids;
+    if (wide) {
+      for (let j = 8; j <= 9; j++)
+        for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
+      for (let j = 6; j <= 9; j++) edit(w, 5 + j * N, "池塘");
+    }
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])

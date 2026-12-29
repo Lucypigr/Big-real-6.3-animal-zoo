@@ -4917,3 +4917,29 @@ test("水陸空警戒以施工方向轉頭，幼體反應較早，動作起訖�
       assert.ok(Object.values(pose(t)).every((n) => n === 0));
   }
 });
+
+import { displays } from "../src/nuptial.ts";
+test("三種繁育池各八種種子，配對、重載、接觸、孵化、第三尾及幼魚不染繁殖色", () => {
+  for (const species of Object.keys(salmonids) as (keyof typeof salmonids)[]) {
+    for (const seed of [497, 1, 2, 3, 4, 5, 6, 7]) {
+      const w = demo(species, false, true);
+      w.seed = seed;
+      assert.equal(begin(w, 1, 2), "");
+      assert.ok(cancel(w, 1));
+      assert.equal(displays(w).size, 0);
+      assert.equal(begin(w, 2, 1), "");
+      const expected = [
+        [1, 1],
+        [2, 2],
+      ];
+      assert.deepEqual([...displays(unpack(w))], expected);
+      for (let i = 0; i < 2000 && !w.animals[0].brood?.laid; i++) tick(w);
+      assert.ok(w.animals[0].brood?.laid, species + seed);
+      assert.equal(w.animals[0].contact?.peer, 2);
+      assert.deepEqual([...displays(unpack(w))], expected);
+      for (let i = 0; i < 1800 && w.animals.length === 3; i++) tick(w);
+      assert.equal(w.animals.length, 4, species + seed);
+      assert.equal(displays(w).size, 0);
+    }
+  }
+});

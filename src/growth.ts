@@ -136,8 +136,9 @@ export function proportions(rig: Skeleton, species: Species) {
         return joint;
       })
     : [];
-  return (young: number) => {
-    for (const joint of dorsal) joint.scaling.y = 1 - (p.dorsal ?? 0) * young;
+  return (young: number, flare = 0) => {
+    for (const [i, joint] of dorsal.entries())
+      joint.scaling.y = 1 - (p.dorsal ?? 0) * young + flare * (i / 6) ** 2;
     for (const { node, delta } of nodes) node.scaling.setAll(1 + young * delta);
   };
 }

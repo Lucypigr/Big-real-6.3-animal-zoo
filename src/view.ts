@@ -1,3 +1,4 @@
+import { displays } from "./nuptial.ts";
 import { alertable, disturbance } from "./journal.ts";
 import { alertPose, vigilance } from "./startle.ts";
 import { recovery, recoverPose } from "./recovery.ts";
@@ -1769,6 +1770,7 @@ export async function view(
     scope?.sync(w);
     const { subjects, watchers } = audience(w);
     const reserved = new Set<number>();
+    const colors = displays(w);
     const partners = new Map<number, World["animals"][number]>();
     for (const a of w.animals) {
       active.add(catalog[a.species].asset);
@@ -2082,9 +2084,10 @@ export async function view(
           visual.coat = coat(mesh, a.species, pattern(w, a));
           if (young) visual.develop = development(mesh, a.species);
         }
-        visual.coat(age?.remaining ?? 0);
+        const display = colors.get(a.id) ?? 0;
+        visual.coat(age?.remaining ?? 0, display);
         visual.develop?.(young);
-        if (age) {
+        if (age || a.species === "北極茴魚") {
           root.scaling.setAll(size);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
@@ -2458,7 +2461,12 @@ export async function view(
                 clip.from +
                   ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
               );
-              visual.fit?.(young);
+              visual.fit?.(
+                young,
+                a.species === "北極茴魚" && display === 2
+                  ? 0.13 + 0.045 * Math.sin(now * 0.23)
+                  : 0,
+              );
               if (meal)
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
               else if (pitch || glance)

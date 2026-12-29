@@ -30,7 +30,7 @@ export function compatible(w: World, a: Animal, b: Animal) {
   return Math.hypot(axis(a, x) - axis(b, x), axis(a, z) - axis(b, z)) <= 1.15;
 }
 
-export function encounters(w: World) {
+export function encounters(w: World, seeking?: Map<number, Animal>) {
   const cells = new Map<number, Animal>();
   for (const a of w.animals) cells.set(a.p, a);
   const paired = new Set<number>();
@@ -50,6 +50,10 @@ export function encounters(w: World) {
     notice(b, a);
     return true;
   }
+  // A planned pair has priority over passing neighbours only once
+  // both partners meet the same physical contact rules.
+  if (seeking)
+    for (const a of w.animals) if (a.brood) pair(a, seeking.get(a.id));
   // Retain a partner ahead of a new candidate entering the same group.
   for (const a of w.animals)
     if (a.contact && !paired.has(a.id))

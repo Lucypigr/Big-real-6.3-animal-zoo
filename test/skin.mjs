@@ -423,3 +423,67 @@ test("量產骨架實載三階 LOD，警戒關節有動作、暫停重新取樣�
     engine.dispose();
   }
 });
+
+import { proportions } from "../src/growth.ts";
+test("鮭科九組 GLB 親魚色分離、展鰭不累加、取消可還原", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [species, p] of Object.entries(salmonids))
+      for (const lod of ["", "-mid", "-far"]) {
+        const key = p.asset + lod;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const make = () => {
+          const instance = rig.instantiateModelsToScene();
+          const mesh = instance.rootNodes[0]
+            .getChildMeshes()
+            .find((m) => m.skeleton);
+          return {
+            instance,
+            mesh,
+            paint: coat(mesh, species, 1),
+            rgb: () => mesh.getVerticesData("color").slice(),
+          };
+        };
+        const a = make(),
+          b = make();
+        a.paint(0);
+        b.paint(0);
+        const base = a.rgb();
+        a.paint(0, 1);
+        assert.notDeepEqual(a.rgb(), base, key);
+        assert.deepEqual(b.rgb(), base, key);
+        b.paint(0, 2);
+        assert.notDeepEqual(a.rgb(), b.rgb(), key);
+        const g = b.mesh.geometry;
+        b.paint(0, 2);
+        assert.equal(b.mesh.geometry, g);
+        if (species === "北極茴魚") {
+          const rig = b.mesh.skeleton,
+            fit = proportions(rig, species);
+          const ray = rig.bones
+            .find((b) => b.name === "dorsal_6")
+            .getTransformNode();
+          fit(0, 0.14);
+          fit(0, 0.14);
+          assert.ok(Math.abs(ray.scaling.y - 1.14) < 0.00001);
+          fit(0);
+          assert.equal(ray.scaling.y, 1);
+        }
+        a.paint(0);
+        b.paint(0);
+        assert.deepEqual(a.rgb(), base, key);
+        assert.equal(a.mesh.geometry, b.mesh.geometry);
+        a.instance.dispose();
+        b.instance.dispose();
+        rig.dispose();
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

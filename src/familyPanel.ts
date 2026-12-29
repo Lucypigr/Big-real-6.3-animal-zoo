@@ -1,3 +1,5 @@
+import { signals } from "./nuptial.ts";
+import { isSalmonid } from "./school.ts";
 import { catalog } from "./world.ts";
 import { describe } from "./journal.ts";
 import { shelfLife } from "./sharing.ts";
@@ -236,6 +238,8 @@ export function familyPanel(
             : plan.elapsed === bar.max
               ? "請留出未占用的幼體落腳處"
               : term + "中 · 尚餘 " + (bar.max - plan.elapsed) + " 秒（1×）");
+      if (isSalmonid(dam.species))
+        summary.textContent += "\n繁殖色 · " + signals[dam.species];
     } else {
       const reasons = [];
       for (const [mate, button] of buttons) {

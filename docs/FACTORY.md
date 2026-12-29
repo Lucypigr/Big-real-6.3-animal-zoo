@@ -310,3 +310,7 @@ src/allometry.ts 的 profiles 用 Record 要求新增物種提供育成輪廓。
 src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有動畫取樣後，以聲源相對方位、個體、幼體權重及模擬時間計算瞬時姿勢。魚用 head、waist、peduncle、caudal、fan 做反向曲身。猛禽用 spine_3、head、tail_1，普氏野馬用 spine_6、head、雙耳、tail_1，灣鱷及異齒龍用 head、mandible、tail2、tail3。新家族要確認骨名、局部轉軸、形態與行為後再登錄。無須重製 GLB。
 - node test/skin.mjs 實載全物種三階 LOD，確認動畫重採樣後警戒不累加，至少三個關節有反應且避開翼、腿、腳與趾骨。
 - 設 URL 為建置預覽，各測試指定不同 OUT 目錄。ALERT=1 node tools/repose.mjs 以固定基底相位比較十種近景。SWIM_ALERT=1 node tools/repose.mjs 以幼魚實際遊戲時序檢查全身。node tools/startle-touch.mjs 操作地形、存讀、追蹤和活動紀錄。
+
+## 0.1.101 · 鮭科繁殖外觀批次
+沿用九份模型和原有貼圖。src/nuptial.ts 依繁育計畫建立親魚索引，按物種體長換算為 tools/koi.py 的截面座標。先混合遺傳色，再套用局部遮罩。markings 依親魚角色、年齡和遺傳型共享色彩緩衝，角色切換才重算，不隨展鰭更新頂點。北極茴魚沿現有七根 dorsal 關節遞增加長後緣，每次取樣使用絕對倍率。
+新增同族魚時一併填 signals、核對遮罩及性別差異。npm test 以三階實載比對雙親和還原後的頂點色。建置後以 URL 指向本機服務執行 node tools/salmon-pair.mjs，輸出目錄由 OUT 指定。MOTION=1 只測北極茴魚連續姿態。驗收仍要查看實景和自然動作。

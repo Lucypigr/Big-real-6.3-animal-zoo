@@ -1093,10 +1093,13 @@ function render() {
             k !== "錦鯉" &&
             catalog[k as keyof typeof catalog].domain === "水生",
         )
-        .map(
-          (k) =>
-            [k + "池", () => demo(k as keyof typeof catalog, mixed)] as const,
-        ),
+        .flatMap((k) => [
+          [k + "池", () => demo(k as keyof typeof catalog, mixed)] as const,
+          [
+            k + "繁育池",
+            () => demo(k as keyof typeof catalog, mixed, true),
+          ] as const,
+        ]),
     ] as const)
       action(name, () => {
         if (confirm("目前進度將備份，開始" + name + "？")) {

@@ -247,3 +247,9 @@ src/conifer.ts 的針葉筆觸、輪生分枝和群落位置函式為本專案�
 0.1.97 · 原創幼鳥胸腹截面由 src/allometry.ts 套用既有三種猛禽模型。沿用原授權及收翼動畫，無外部素材。輪廓為美術估計，哈斯特鷹幼體為推測性重建。
 
 0.1.100 · 施工警戒由專案原創 src/startle.ts 即時計算，在既有動畫及骨架上疊加，未引入外部素材或新增授權。異齒龍與哈斯特鷹的反應屬推測性演繹。
+
+## 0.1.101 · 鮭科繁育外觀
+原創程式 src/nuptial.ts、markings、growth 與 view，沿用已登錄的九份鮭科 GLB，不含外部影像、網格或動畫。2026-12-29 查閱 Alaska Department of Fish and Game 的物種描述作為形態參考。
+- [虹鱒](https://www.adfg.alaska.gov/index.cfm?adfg=steelhead.main) 成熟雄魚側線紅帶較鮮豔。
+- [北極紅點鮭](https://www.adfg.alaska.gov/index.cfm?adfg=arcticchar.main) 下腹與下鰭呈橙紅，鰭前緣帶白。
+- [北極茴魚](https://www.adfg.alaska.gov/index.cfm?adfg=arcticgrayling.main) 背鰭具紅邊及虹彩色斑。藍紫色強度、雄魚背鰭展幅、時序及配對至孵化的顯色期間為遊戲演繹。
