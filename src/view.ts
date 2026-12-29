@@ -1,3 +1,4 @@
+import { baitSkin } from "./bait.ts";
 import { trayClearance } from "./trayClearance.ts";
 import { development } from "./allometry.ts";
 import { spray, stand, whorls } from "./conifer.ts";
@@ -298,7 +299,22 @@ export async function view(
   const sheets = new Map<number, ReturnType<typeof waterSheet>>();
   const waterMargins = new Map<number, ReturnType<typeof inlet>>();
   const portions = new Map<number, ReturnType<typeof provisions>>();
-  const rationMaterial = mat("fffcf8");
+  const dryFeed = mat("fffcf8");
+  dryFeed.backFaceCulling = false;
+  dryFeed.twoSidedLighting = true;
+  const rationMaterial = dryFeed.clone("silver bait");
+  const baitMap = new DynamicTexture(
+    "bait flank",
+    { width: 512, height: 256 },
+    scene,
+    true,
+  );
+  baitSkin(baitMap.getContext() as CanvasRenderingContext2D);
+  baitMap.wrapU = baitMap.wrapV = Texture.CLAMP_ADDRESSMODE;
+  baitMap.update();
+  rationMaterial.diffuseTexture = baitMap;
+  rationMaterial.specularColor = new C(0.17, 0.19, 0.2);
+  rationMaterial.specularPower = 40;
   rationMaterial.backFaceCulling = false;
   rationMaterial.twoSidedLighting = true;
   function piece(
@@ -994,7 +1010,9 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          rationMaterial,
+          fishBanks.has(p) || resident === "普氏野馬"
+            ? dryFeed
+            : rationMaterial,
           fishBanks.has(p),
           !!cache,
           resident === "普氏野馬",

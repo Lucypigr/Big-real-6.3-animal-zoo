@@ -5,7 +5,7 @@ import {
   type Mesh,
   type Skeleton,
 } from "@babylonjs/core";
-import { ease } from "./motion.ts";
+import { angleDelta, ease } from "./motion.ts";
 import { traySlot } from "./provisions.ts";
 
 // The two lip landmarks are in GLB bind coordinates, not scene coordinates.
@@ -42,9 +42,12 @@ export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
     contact.y = place.y;
     V.LerpToRef(place, contact, approach, fish.position);
     V.LerpToRef(fish.position, target, pickup, fish.position);
-    fish.rotation.y = (yaw + Math.PI / 2) * approach;
+    fish.rotation.y =
+      start.yaw + angleDelta(start.yaw, yaw + Math.PI / 2) * approach;
     fish.rotation.z = 0.19 * Math.sin(Math.PI * pickup);
-    fish.scaling.setAll(1 - 0.83 * pull);
+    fish.scaling
+      .set(start.length, 1, start.depth)
+      .scaleInPlace(1 - 0.83 * pull);
   };
   return { serve, tip: () => bottom(new V(1.598, sail ? 0.302 : 0.3, 0)) };
 }

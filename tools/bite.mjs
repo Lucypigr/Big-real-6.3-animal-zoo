@@ -29,6 +29,7 @@ try {
     ["灣鱷", "飲水"],
     ["異齒龍", "飲水", -1],
   ]) {
+    if (process.env.MEALS_ONLY && mode !== "進食") continue;
     const w = demo(species),
       a = w.animals[0];
     while (a.action !== mode && w.time < 400) tick(w);

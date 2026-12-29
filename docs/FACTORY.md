@@ -287,3 +287,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - src/raptors.json 的 shank 使用三個線性 RGB 分量，hook 控制爪弧，talon 控制趾展與長度。美術參數不代表實測生物尺寸。tools/raptor.py 以足墊為原點先產生趾節和角質鉤爪，再分配 Foot 與 Toes 權重。內趾單獨限制展幅，避免身軀寬度或骨權重切換再次縮放末節。
 - python3 tools/factory.py --family aviary。test/mantle.py 自動回讀每種三個 LOD，從變形後蒙皮檢查第 0、35 幀左右腳未越過中線、足底高度與四個分開的著地趾尖。僅適用此四趾骨架與站姿。midline 為兩幀中最接近中線的足部頂點距離，單位為世界座標。舊版哈斯特鷹第 0 幀左足可重現越界。
 - python3 test/factory.py 驗證比例及色彩錯誤、修改單隻鉤爪時只重建對應物種。以 URL=http://127.0.0.1:3000 OUT=/tmp/talon node tools/talon.mjs 核對三種成幼鳥啄食，BASELINE=1 僅取舊版第 17 個 tick。
+
+### 0.1.94 食臺餌魚
+- src/bait.ts 以 512×256 畫布生成側面貼圖，左右共用鰓蓋、鱗片、眼睛與側線，鰭條另取下緣區域。十個橫切面與三組鰭扇組成一份，共 239 三角面。這是餵食道具，未新增物種。
+- src/provisions.ts 的 traySlot 決定每份位置、朝向與長寬，盤上二十份仍使用同一網格及連續索引。叼取、咬取、親鳥留食沿用同一模型和起始變換。新增取食動作須保持盤位並沿最短角轉向。魚飼料和乾草使用原本的無貼圖材質。
+- npm test 用 Babylon NullEngine 逐頂點比較全部盤位的起始變換。另用 tools/rations.mjs、MEALS_ONLY=1 的 tools/bite.mjs 和 tools/talon.mjs 檢查場景。未設 MEALS_ONLY 時保留原有飲水測試。

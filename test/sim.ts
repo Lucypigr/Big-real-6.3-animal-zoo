@@ -4547,3 +4547,58 @@ test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋�
     assert.equal(angle(), 0);
   }
 });
+
+import { mouthful, provisions } from "../src/provisions.ts";
+import { peckRig } from "../src/peck.ts";
+import { bitePose } from "../src/feeding.ts";
+test("二十個盤位的餌魚在親鳥留食、叼取與咬取起始時保留輪廓和朝向", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const parent = new TransformNode("board", scene),
+      material = new StandardMaterial("food", scene);
+    const serve = provisions(scene, parent, material, false, false);
+    serve(20);
+    const board = scene.getMeshByName("ration")!;
+    const bite = mouthful(scene, parent, material, false);
+    const rig = new Skeleton("reference", "reference", scene);
+    for (const joint of ["head", "mandible", "mouth_upper"])
+      new Bone(joint, rig).linkTransformNode(new TransformNode(joint, scene));
+    const peck = peckRig(rig, "黑鳶", bite),
+      jaw = bitePose(rig, false, bite);
+    const base = board.getVerticesData("position")!;
+    const uv = board.getVerticesData("uv")!;
+    assert.ok(uv.every((v) => v >= 0 && v <= 1));
+    const compare = (
+      mesh: import("@babylonjs/core").AbstractMesh,
+      slot: number,
+    ) => {
+      const local = mesh.getVerticesData("position")!;
+      const transform = mesh.computeWorldMatrix(true);
+      for (let j = 0; j < local.length; j += 3) {
+        const p = Vector3.TransformCoordinates(
+          Vector3.FromArray(local, j),
+          transform,
+        );
+        const q = Vector3.FromArray(base, slot * local.length + j);
+        assert.ok(Vector3.Distance(p, q) < 1e-6, "盤位 " + slot + " 頂點 " + j);
+        assert.ok(
+          Math.abs(q.x) < 0.662 && Math.abs(q.z) < 0.42 && q.y >= 0.084,
+        );
+      }
+    };
+    for (let i = 0; i < 20; i++) {
+      peck(0, i, Vector3.Zero(), 1, 1);
+      compare(bite, i);
+      jaw.serve(0, i, Vector3.Zero(), -2);
+      compare(bite, i);
+    }
+    serve(10, true);
+    const held = scene.getMeshByName("family portion")!;
+    compare(held, familySlot);
+    serve(9, false);
+    assert.equal(held.isEnabled(), false);
+  } finally {
+    engine.dispose();
+  }
+});

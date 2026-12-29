@@ -134,9 +134,11 @@ export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
       target.y -= 0.009 * (1 - swallow);
       V.LerpToRef(fish.position, target, pickup, fish.position);
     }
-    const angle = start.cell % 2 ? Math.PI : 0;
+    const angle = start.yaw;
     fish.rotation.y = angle + angleDelta(angle, yaw + Math.PI / 2) * pickup;
     fish.rotation.z = 0.33 * Math.sin(Math.PI * pickup) + swallow * 0.54;
-    fish.scaling.setAll(1 - 0.92 * swallow);
+    fish.scaling
+      .set(start.length, 1, start.depth)
+      .scaleInPlace(1 - 0.92 * swallow);
   };
 }

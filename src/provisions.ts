@@ -1,3 +1,4 @@
+import { baitBody } from "./bait.ts";
 import { familySlot } from "./sharing.ts";
 import {
   Mesh,
@@ -13,6 +14,9 @@ export function traySlot(portion: number) {
     x: ((cell % 5) - 2) * 0.249,
     z: (Math.floor(cell / 5) - 1.5) * 0.188,
     cell,
+    yaw: (cell % 2 ? Math.PI : 0) + 0.31 * Math.sin(cell * 4.19 + 1),
+    length: 0.91 + 0.08 * Math.cos(cell * 1.77),
+    depth: 0.89 + 0.1 * Math.sin(cell * 2.37),
   };
 }
 
@@ -30,6 +34,7 @@ function build(
   const mesh = new Mesh("ration", scene);
   const positions: number[] = [],
     colors: number[] = [],
+    uvs: number[] = [],
     indices: number[] = [],
     normals: number[] = [],
     ends = [0];
@@ -41,12 +46,30 @@ function build(
     const slot = traySlot(portion);
     const x = bite ? 0 : slot.x,
       z = bite ? 0 : slot.z;
+    const bait = !hay && !pellets;
     const angle = bite
       ? 0
-      : (slot.cell % 2 ? Math.PI : 0) + (rand() - 0.5) * 0.64;
+      : bait
+        ? -slot.yaw
+        : (slot.cell % 2 ? Math.PI : 0) + (rand() - 0.5) * 0.64;
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    function point(u: number, v: number, w: number, tint: RGB, shade = 1) {
+    function point(
+      u: number,
+      v: number,
+      w: number,
+      tint: RGB,
+      shade = 1,
+      tx = 0,
+      ty = 0,
+    ) {
+      if (bait) {
+        uvs.push(tx, ty);
+        if (!bite) {
+          u *= slot.length;
+          w *= slot.depth;
+        }
+      }
       positions.push(
         x + c * u - s * w,
         (bite ? -0.021 : 0.084) + v,
@@ -104,65 +127,14 @@ function build(
           indices.push(start + 10, start + 10 + j, start + 11 + j);
       }
     } else {
-      // Small silvery forage fish lying on their flank, dark dorsum, pale belly.
-      const start = positions.length / 3;
-      const profile = [
-        [-0.09, 0.006],
-        [-0.065, 0.011],
-        [-0.023, 0.029],
-        [0.034, 0.032],
-        [0.073, 0.027],
-        [0.093, 0.017],
-        [0.104, 0.002],
-      ];
-      const tint: RGB = [0.49, 0.63, 0.65];
-      for (const [u, r] of profile)
-        for (let j = 0; j < 10; j++) {
-          const a = (j * 2 * Math.PI) / 10;
-          const w = Math.sin(a),
-            v = Math.cos(a);
-          point(
-            u,
-            0.021 + r * v * 0.64,
-            r * w + 0.006 * Math.cos(31 * u),
-            w < -0.48
-              ? [0.15, 0.26, 0.29]
-              : w > 0.48
-                ? [0.86, 0.83, 0.68]
-                : tint,
-            0.88 + 0.1 * v + 0.06 * rand(),
-          );
-        }
-      join(start, profile.length, 10);
-      const tail = positions.length / 3;
-      for (const [u, w] of [
-        [-0.071, -0.004],
-        [-0.114, -0.032],
-        [-0.102, -0.006],
-        [-0.115, 0.021],
-      ])
-        point(u, 0.02, w, [0.24, 0.34, 0.33]);
-      indices.push(tail, tail + 1, tail + 2, tail, tail + 2, tail + 3);
-      for (const [radius, y, tint] of [
-        [0.008, 0.039, [0.89, 0.77, 0.46]],
-        [0.004, 0.04, [0.025, 0.032, 0.033]],
-      ] as const) {
-        const eye = positions.length / 3;
-        for (let j = 0; j < 7; j++)
-          point(
-            0.076 + radius * Math.cos((j * 2 * Math.PI) / 7),
-            y,
-            -0.01 + radius * Math.sin((j * 2 * Math.PI) / 7),
-            [...tint],
-          );
-        for (let j = 1; j < 6; j++) indices.push(eye, eye + j, eye + j + 1);
-      }
+      baitBody(positions.length / 3, indices, point);
     }
     ends.push(indices.length);
   }
   VertexData.ComputeNormals(positions, indices, normals);
   Object.assign(new VertexData(), {
     positions,
+    ...(uvs.length ? { uvs } : {}),
     colors,
     indices,
     normals,
@@ -199,6 +171,8 @@ export function provisions(
       held = mouthful(scene, parent, material, dynamic);
       held.name = "family portion";
       const slot = traySlot(familySlot);
+      held.rotation.y = slot.yaw;
+      held.scaling.set(slot.length, 1, slot.depth);
       held.position.set(slot.x, 0.105, slot.z);
     }
     held?.setEnabled(shared);
