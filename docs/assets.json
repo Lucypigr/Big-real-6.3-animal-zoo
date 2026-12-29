@@ -376,8 +376,8 @@
   },
   {
     "file": "koi.glb",
-    "sha256": "0fd59c396dd0939b0568ab9f6906b32357c6eddaef07d7c33901a9e26e0f0502",
-    "size": 1642164,
+    "sha256": "0cb5d489c280954c6d2c3ee5ac40be1ed456222ba2321a7e2324133bf2f0efde",
+    "size": 1676412,
     "triangles": 23480,
     "bones": [
       "thorax",
@@ -387,10 +387,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_5",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -398,8 +405,8 @@
   },
   {
     "file": "koi-mid.glb",
-    "sha256": "bc493906dd1f5dc8dc76af5d5704b86d0099af7fafd73663016621d5b8b22c5d",
-    "size": 379780,
+    "sha256": "c6fbee9cdb0ea3ab8619a410f960b665d4abbbf1850d7d2745d7f1ca00020c83",
+    "size": 414004,
     "triangles": 6152,
     "bones": [
       "thorax",
@@ -409,10 +416,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_5",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -420,8 +434,8 @@
   },
   {
     "file": "koi-far.glb",
-    "sha256": "197d09bca6ada8f0ccc02cae9b4482b8a59d663de4244ad88cc21bcf85b56ac8",
-    "size": 134236,
+    "sha256": "5a02332a6032841013c5da062435423178d0fd67ad54d2ca36cde872cf5548ba",
+    "size": 168464,
     "triangles": 1616,
     "bones": [
       "thorax",
@@ -431,10 +445,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_5",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -442,8 +463,8 @@
   },
   {
     "file": "rainbow.glb",
-    "sha256": "807942aff11148f0cacd1e214864e332a6a261f6f6dccf33c230767f479200e0",
-    "size": 2114920,
+    "sha256": "2c49457a3544c254f5cc9ee9ff810d8968fedb00ab807f283b870a8526fa766c",
+    "size": 2149168,
     "triangles": 26256,
     "bones": [
       "thorax",
@@ -455,8 +476,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -464,8 +492,8 @@
   },
   {
     "file": "rainbow-mid.glb",
-    "sha256": "728774fc76322c053504a81f8e34820021185caa4580abd8bc6930ab72812df5",
-    "size": 428068,
+    "sha256": "267419c565622773bd653a2201234859c7f82c3211fd2e68c9b0e264dea65069",
+    "size": 462296,
     "triangles": 6512,
     "bones": [
       "thorax",
@@ -477,8 +505,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -486,8 +521,8 @@
   },
   {
     "file": "rainbow-far.glb",
-    "sha256": "e771926c6c39817fa84c53652300c1807415b7970220a0e3d877392941d988a6",
-    "size": 133812,
+    "sha256": "5a6e02831d491d564c73ba3b60f744a838a7b6d2696d549a2634eff104e517ed",
+    "size": 168040,
     "triangles": 1632,
     "bones": [
       "thorax",
@@ -499,8 +534,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -508,8 +550,8 @@
   },
   {
     "file": "char.glb",
-    "sha256": "f841c2bf686abc5a747fc0498059c5ccf5784e0fcc9d03518dfae373b5e37094",
-    "size": 2122700,
+    "sha256": "8afa1c870e7ef3650ccaa5162f51bb33bb55778de32dca832998e37293991d0a",
+    "size": 2156944,
     "triangles": 26256,
     "bones": [
       "thorax",
@@ -521,8 +563,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -530,8 +579,8 @@
   },
   {
     "file": "char-mid.glb",
-    "sha256": "4dd7ea0490d8715f27a2804d184840e15a78a73a26d257df8a96b6c303df791a",
-    "size": 428384,
+    "sha256": "5b33da034148f64d6d21222c396aaa74a6541c663862c5f3b2fc698aec6b5e52",
+    "size": 462604,
     "triangles": 6512,
     "bones": [
       "thorax",
@@ -543,8 +592,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -552,8 +608,8 @@
   },
   {
     "file": "char-far.glb",
-    "sha256": "f1317aa3ffdc4cbe3a8078694d6e95ea41430efe9f254b0ecd599d7e64a014c5",
-    "size": 133756,
+    "sha256": "bd3442704f52a4e93462d4e585dcd089792ba828bb7764e1a7c8216db4b2a612",
+    "size": 167980,
     "triangles": 1632,
     "bones": [
       "thorax",
@@ -565,8 +621,15 @@
       "fan",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -574,8 +637,8 @@
   },
   {
     "file": "grayling.glb",
-    "sha256": "b821bf8483511797eac80df7ab494de48dccc94cf557a632994d3bede947b880",
-    "size": 2451152,
+    "sha256": "0ef7d30b3aa11a0984e045148952b27e8843de5824becc0c7b54da884663110f",
+    "size": 2485404,
     "triangles": 33712,
     "bones": [
       "thorax",
@@ -585,10 +648,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -596,8 +666,8 @@
   },
   {
     "file": "grayling-mid.glb",
-    "sha256": "1e5da076d193346d5c0cf9c0ffa3569a41afd5d23816c9ed3e65670eced440de",
-    "size": 445120,
+    "sha256": "b9c62ba01f9ebd28afb2752e52520ae1c9bd59593747a61074c8a1c7c377a25e",
+    "size": 479348,
     "triangles": 7008,
     "bones": [
       "thorax",
@@ -607,10 +677,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"
@@ -618,8 +695,8 @@
   },
   {
     "file": "grayling-far.glb",
-    "sha256": "a1436f07e592ea59ac246711a9cd07f33dc1de05c4db27f4243f260d8cc96aab",
-    "size": 138404,
+    "sha256": "ed43e1872eb2584f0d1b52b3eef4173210b76adbaa0833d10448b1fab5b7ea47",
+    "size": 172636,
     "triangles": 1728,
     "bones": [
       "thorax",
@@ -629,10 +706,17 @@
       "peduncle",
       "caudal",
       "fan",
+      "dorsal_6",
       "pelvic-1",
       "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
       "pectoral-1",
-      "pectoral1"
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
     ],
     "clips": [
       "SwimmerAction"

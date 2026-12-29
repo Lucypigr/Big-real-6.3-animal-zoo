@@ -1,7 +1,7 @@
 """Salmonid display fins in the unswept trunk's metre coordinate system."""
 from math import sin, cos, pi, exp
 
-def pennant(cfg, height, near, far, V, shape, point, strip, tube, axial, tint):
+def pennant(cfg, height, near, far, V, shape, point, strip, tube, hinge_weights, tint):
     count=cfg['rays']-1
     n=count*(5 if near else 2 if not far else 1)
     m=26 if near else 10 if not far else 4
@@ -24,9 +24,9 @@ def pennant(cfg, height, near, far, V, shape, point, strip, tube, axial, tint):
             flash=(.21,.61,.62) if band<3 or u<.4 else (.63,.19,.23)
             color=tuple(b*(1-spot)+f*spot for b,f in zip(base,flash))
             if t>.955:color=(.76,.165,.076)
-            point(p,tint(color,.74+.24*t+.09*cos(2*pi*count*u)),axial(p[0]))
+            point(p,tint(color,.74+.24*t+.09*cos(2*pi*count*u)),hinge_weights(u,t))
     strip(start,n+1,m+1)
     if near:
         for k in range(count+1):
             pts=[surface(k/count,j/m) for j in range(m+1)]
-            tube(pts,[.00138*(1-.83*j/m) for j in range(m+1)],(.17,.24,.18),[axial(p[0]) for p in pts],4)
+            tube(pts,[.00138*(1-.83*j/m) for j in range(m+1)],(.17,.24,.18),[hinge_weights(k/count,j/m) for j in range(m+1)],4)

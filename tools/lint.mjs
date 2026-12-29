@@ -29,7 +29,7 @@ function inspect(file, dir) {
   assert.ok(clips.length);
   const horse = file.startsWith("takhi");
   const fish = !!p || file.startsWith("koi");
-  assert.equal(bones.length, horse ? 56 : bird ? 55 : fish ? 11 : 18);
+  assert.equal(bones.length, horse ? 56 : bird ? 55 : 18);
   if (horse) {
     for (const joint of [
       "tail_4",
@@ -56,6 +56,19 @@ function inspect(file, dir) {
         Math.abs(g.accessors[a.samplers[0].input].max[0] - 172 / 24) < 0.001,
       );
   } else if (fish) {
+    for (let i = 0; i < 7; i++) {
+      const bone = "dorsal_" + i;
+      const id = g.skins[0].joints[bones.indexOf(bone)];
+      assert.ok(
+        id !== undefined &&
+          g.animations.some((a) =>
+            a.channels.some(
+              (c) => c.target.node === id && c.target.path === "rotation",
+            ),
+          ),
+        file + " missing animated " + bone,
+      );
+    }
     for (const joint of [
       "head",
       "jaw",

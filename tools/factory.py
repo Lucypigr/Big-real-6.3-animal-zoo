@@ -148,6 +148,8 @@ def build():
                 if not (stage/f).is_file():os.link(old,stage/f)
                 elif not old.is_file() or digest(stage/f)!=digest(old):changed.append(f)
         report=subprocess.check_output(["node","tools/lint.mjs"],env=dict(os.environ,MODEL_STAGE=folder))
+        fish=[key for _,key,family in pending if family in {"koi","school"}]
+        if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family=="river"]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
         birds=[key for _,key,family in pending if family=="aviary"]

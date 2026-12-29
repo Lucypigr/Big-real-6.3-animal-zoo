@@ -10,6 +10,7 @@ type Entry = {
     tail: number;
     appetite: number;
     fin: number;
+    dorsal: number;
   };
   care: [string, string];
   bank: [string, string, number, number];
@@ -28,6 +29,7 @@ const school: Record<Name, Entry> = {
       tail: -0.07,
       appetite: 0.16,
       fin: 0.1,
+      dorsal: 0.15,
     },
     care: ["肉食 · 水生昆蟲與小魚", "食臺要貼著同高度池岸，避免魚群繞遠路。"],
     bank: ["#568259", "#787975", 0.47, 0.7],
@@ -45,6 +47,7 @@ const school: Record<Name, Entry> = {
       tail: -0.1,
       appetite: 0.15,
       fin: 0.11,
+      dorsal: 0.12,
     },
     care: ["肉食 · 甲殼類與小魚", "連通水面，讓魚群能從休息區游回食臺。"],
     bank: ["#739281", "#818994", 0.33, 0.96],
@@ -62,6 +65,7 @@ const school: Record<Name, Entry> = {
       tail: -0.08,
       appetite: 0.17,
       fin: 0.12,
+      dorsal: 0.37,
     },
     care: ["肉食 · 水生昆蟲與落水昆蟲", "維持連通水道，食臺要緊鄰同高水面。"],
     bank: ["#507470", "#888376", 0.41, 0.84],

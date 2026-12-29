@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { demo, tick } from "../src/world.ts";
+import { demo, tick, catalog } from "../src/world.ts";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -17,17 +17,21 @@ try {
   await page.waitForFunction(() => window.lab?.frames.length > 4);
   await page.tap("#pause");
   await page.evaluate(() => lab.v.engine.stopRenderLoop());
-  for (const species of ["灣鱷", "異齒龍", "錦鯉"]) {
+  for (const species of [
+    "灣鱷",
+    "異齒龍",
+    ...Object.keys(catalog).filter((s) => catalog[s].domain === "水生"),
+  ]) {
     const w = demo(species);
     w.open = false;
     w.animals.length = 1;
     const a = w.animals[0],
-      fish = species === "錦鯉";
+      fish = catalog[species].domain === "水生";
     if (!fish)
       Object.assign(a, { p: 82, path: [81, 96], action: "覓食", t: 0 });
     const frames = [];
     while (fish ? a.action !== "進食" : a.p !== 81) {
-      frames.push(structuredClone(w));
+      if (!fish || w.time <= 1) frames.push(structuredClone(w));
       tick(w);
       assert.ok(w.time < 200);
     }
@@ -49,10 +53,10 @@ try {
           v.cam.radius = radius;
           for (let i = 0; i < 60; i++) {
             v.draw(0, 0);
-            if (root().metadata.lod === level) return;
+            if (root()?.metadata.lod === level) return;
             await new Promise((resolve) => setTimeout(resolve, 50));
           }
-          throw Error("LOD unavailable " + level);
+          throw Error("LOD unavailable " + level + " at " + v.cam.radius);
         };
         const near = fish ? 1.32 : 4.1,
           mid = fish ? 2.2 : 6;
@@ -66,13 +70,21 @@ try {
           root()
             .getChildMeshes()
             .find((m) => m.skeleton)
-            .skeleton.bones.map((b) =>
-              b.getTransformNode().computeWorldMatrix(true).getTranslation(),
-            );
+            .skeleton.bones.map((b) => {
+              const matrix = b.getTransformNode().computeWorldMatrix(true);
+              const point = matrix.getTranslation();
+              if (b.name.startsWith("dorsal_")) {
+                const V = point.constructor;
+                // A stationary pivot alone cannot detect a dropped fin animation.
+                return V.TransformCoordinates(new V(0, 0.05, 0), matrix);
+              }
+              return point;
+            });
         const initial = capture(),
           baseline = JSON.stringify(lab.world());
         const shifts = [];
         for (const [radius, level] of [
+          ...(fish ? [[5, "-far"]] : []),
           [mid, "-mid"],
           [near, ""],
         ]) {
@@ -93,7 +105,7 @@ try {
       { frames, fish },
     );
     console.log(species, result);
-    assert.equal(result.bones, fish ? 11 : 18);
+    assert.equal(result.bones, 18);
     assert.ok(result.unchanged);
     assert.ok(result.shifts.every((d) => d < 0.1));
   }

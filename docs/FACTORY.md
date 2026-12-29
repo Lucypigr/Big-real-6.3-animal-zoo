@@ -3,7 +3,7 @@
 ## 鮭科
 前置環境沿用 Blender 4.3.2、Node 24、Python、NumPy、SciPy 與 Pillow。執行 npm ci。調整 src/salmonids.json，保留已發行的物種名及資源鍵。長度單位為米，速度是每秒格數，stride 為擺尾週期的前進距離。背側、體側、腹側與斑點使用 sRGB 0–255，鰭色使用線性值。參數是代表個體和遊戲設計值。只適用於相同鰭配置、上下顎和泳姿的鮭科魚體。跨骨架家族先驗證關節與行為。
 
-1. 執行 python3 tools/school.py。依固定種子產生色斑、法線及粗糙度。依物種重建截面、下顎、脂鰭、尾叉、胸鰭根與骨架尺寸。共用 11 骨和五段動作時序。三種 LOD 在暫存目錄完成後核對 GLB 結構、骨名、動畫、材質、尺寸及面數。失敗時保留 public 舊模型。檔案輸出及雜湊見 docs/assets.json。重建全庫使用 sh tools/export.sh。
+1. 執行 python3 tools/school.py。依固定種子產生色斑、法線及粗糙度。依物種重建截面、下顎、脂鰭、尾叉、胸鰭根與骨架尺寸。共用 18 骨和五段動作時序。三種 LOD 在暫存目錄完成後核對 GLB 結構、骨名、動畫、材質、尺寸及面數。失敗時保留 public 舊模型。檔案輸出及雜湊見 docs/assets.json。重建全庫使用 sh tools/export.sh。
 2. npm test，npm run build。啟動本機靜態伺服器。URL 指建置網址，node tools/shoal.mjs 逐池檢查材質及游動。FISH=虹鱒 node tools/play.mjs 以觸控建園測消費、補料和重載。更換 FISH 可跑其他魚。原始畫面存於 /tmp。每批保留一組新舊輪廓和動作，集中修正，不為相同內容反覆錄影。
 3. 正式驗收另查近景解剖、動作連續性、與水面和餌料的接觸、生命階段及手機實機。新增物種不可只改顏色。
 
@@ -212,3 +212,8 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 - tools/surface-probe.mjs 將實際世界座標三角形按 1 m 方格索引。跨格三角形在兩邊都登記，保留共邊查詢的原順序。由 Playwright 測試頁載入，遊戲端不載入。猛禽和異齒龍共用同一套重心座標量測。
 - URL 指向本機預覽，OUT 指向新的輸出目錄。MEASURE=1 node tools/raptor-sip.mjs 和 MEASURE=1 node tools/shore-contact.mjs 保留實際渲染、蒙皮、取樣與斷言，省略 JPEG 編碼及存檔。取消 MEASURE 即可保留原圖。異齒龍預設四方向，ONE=1 只跑一方向三種高差。
 - OUT 指向新的輸出目錄，執行 node tools/horizon.mjs 比較晴天、暮色、暮雨、日雨及恢復，固定第一座觀景臺並俯仰到相同角度。node tools/tide.mjs 比較水岸和水面反射，SHORE=1 node tools/scope.mjs 用觸控進入三座魚池觀景臺。雲量只在建立場景時產生，切換天候沿用同一份資料重繪天空貼圖。動物和水面用預濾光照，不逐幀捕捉雲層。
+
+## 0.1.77 · 魚類背鰭
+以 python3 tools/factory.py 為增量入口。共用 tools/koi.py 改動會重建錦鯉及三種鮭科，專屬 tools/dorsal.py 只影響北極茴魚。近中遠距離沿用相同 7 個背鰭支點，按鰭基長度分布，局部軸沿鰭高。鰭膜與近景鰭條套用同一組權重，根部接軀幹，上方由鄰近支點控制，每點最多四骨。物種成長量在 src/school.ts 或 src/growth.ts 設定，取樣後依年齡重設絕對長度。
+
+升版前 tools/lint.mjs 檢查骨名和旋轉通道。工廠只對受影響的魚執行 test/dorsal.py，以 Blender 回讀暫存 GLB，檢查蒙皮、兩段動作各五個時刻的變形高度、循環端點及三層偏差。全魚複驗可用 blender -b -t 2 --python-exit-code 1 -P test/dorsal.py。啟動 3000 埠預覽後，OUT=/tmp/fins node tools/fin-review.mjs 取得成幼魚側視，URL=http://127.0.0.1:3000 node tools/rig-swap.mjs 檢查暫停切換。測試機位固定，玩家鏡頭另以 ONLY=rainbow node tools/sideview.mjs 檢查。

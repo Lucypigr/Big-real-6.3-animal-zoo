@@ -200,3 +200,6 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 
 ## 0.1.76 · 山谷與草岸
 原創程序生成。src/clouds.ts 與 src/valley.ts 以獨立整數雜湊合成無縫雲圖與晴雨色彩。src/view.ts 使用 Canvas 二次曲線畫葉片，沿用原專案樹幹與分枝。src/bank.ts 的淺灘沿用 tools/alluvium.py 生成的 public/alluvium.jpg。未輸入第三方圖像或新增授權義務。PBR 環境光仍使用 tools/skyprobe.py 的靜態探針。
+
+## 0.1.77 · 魚類背鰭骨架與動作
+本專案原創。tools/koi.py、tools/dorsal.py 的鰭膜及鰭條權重、七支點、游動收鰭和取食展鰭曲線，用於 public 下 koi、rainbow、char、grayling 各三層 GLB。沿用既有材質與來源，無外部模型或動捕。成長比例為造型設定，未作生物實測。fins-0177.jpg 與 fin-age-0177.jpg 為本專案渲染畫面。

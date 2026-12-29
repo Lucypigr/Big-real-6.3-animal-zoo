@@ -184,9 +184,23 @@ else:
   pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
   band(pts,.0038,(.73,.382,.18),"jaw" if j<0 else "head")
 # Parametric ruled fins. Fin rays follow the same bone weights as their web.
-def fin(fn,bone,red=False,leading=False):
+# The web and supporting rays share the same seven hinges across LODs.
+# Keep the buried root on the trunk. At most two spinal and two fin
+# influences are used, including at the transition between adjacent rays.
+front,base=(sail["front"],sail["base"]) if sail else ((.063,.122) if profile else (.142,.306))
+def hinge_weights(u,t):
+ q=front-base*u
+ f=min(1,t*5);f=f*f*(3-2*f)
+ j=min(5,int(u*6));s=u*6-j
+ weights={name:(1-f)*w for name,w in axial(q).items()}
+ weights["dorsal_"+str(j)]=f*(1-s)
+ weights["dorsal_"+str(j+1)]=f*s
+ return {name:w for name,w in weights.items() if w>0}
+def fin(fn,bone,red=False,leading=False,dorsal=False):
  start=len(V);n=8 if far else 16 if not near else 32;rows=3 if far else 7
- def wt(p):return axial(p[0]) if bone is None else {bone:1}
+ def wt(p,u,t):
+  if dorsal:return hinge_weights(u,t)
+  return axial(p[0]) if bone is None else {bone:1}
  for j in range(rows+1):
   for k in range(n+1):
    u=k/n;t=j/rows;p=fn(u,t)
@@ -202,26 +216,26 @@ def fin(fn,bone,red=False,leading=False):
    if sail and bone and bone.startswith("pelvic"):
     c=tint((.73,.20,.072),.62+.36*cos(24*pi*u))
    if not profile and not red:c=tint(c,.84+.16*u)
-   point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p))
+   point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p,u,t))
  strip(start,n+1,rows+1)
  if near:
   for i in range(13):
    pts=[fn(i/12,k/rows) for k in range(rows+1)]
-   tube(pts,[.0015*(1-.91*k/rows) for k in range(rows+1)],(profile["fin"] if profile else (.97,.85,.618)),[wt(p) for p in pts],4)
+   tube(pts,[.0015*(1-.91*k/rows) for k in range(rows+1)],(profile["fin"] if profile else (.97,.85,.618)),[wt(p,i/12,j/rows) for j,p in enumerate(pts)],4)
 if profile:
  fin(lambda u,t:(-.27-t*(.161-profile["fork"]*(1-abs(2*u-1)**1.55)),.007*sin(4*pi*u)*t,(u-.5)*(.038+.145*t)+.004),"fan")
- def median(x,length,sweep,height,side=1):
+ def median(x,length,sweep,height,side=1,dorsal=False):
   def curve(u,t):
    q=x-length*u
    r,d,z=shape(q)
    return (q-sweep*t,.002*t*sin(8*u),z+side*(d*.89+t*height*(.26+.74*(1-u)**.77)*min(1,u*12+.53)))
-  fin(curve,None,leading=side<0)
+  fin(curve,None,leading=side<0,dorsal=dorsal)
  if sail:
   import sys
   sys.path.insert(0,os.path.abspath("tools"))
   from dorsal import pennant
-  pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,tube,axial,tint)
- else:median(.063,.122,.039,profile["dorsal"])
+  pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,tube,hinge_weights,tint)
+ else:median(front,base,.039,profile["dorsal"],dorsal=True)
  median(-.164,.037,.012,.019)
  median(-.113,.078,.03,.044,-1)
  for side in [-1,1]:
@@ -232,7 +246,7 @@ else:
  def crest(u,t):
   x=.142-.306*u
   return (x-.048*t,.004*t*sin(u*12),shape(x)[1]*.92+t*(.018+.069*sin(pi*u)**.5)*(1-.64*u))
- fin(crest,None,True)
+ fin(crest,None,True,dorsal=True)
  for side in [-1,1]:
   fin(lambda u,t:(.16-.047*u-t*(.045+.064*u+.022*sin(pi*u)),side*(.062+t*(.062+.058*sin(pi*u))),-.034-.033*u-t*(.015+.021*sin(pi*u))),"pectoral"+str(side),True)
   fin(lambda u,t:(-.026-.042*u-t*.064,side*(.03+.052*t*sin(pi*u)),-.084-t*.044),"pelvic"+str(side))
@@ -280,6 +294,12 @@ for s in [-1,1]:
   continue
  add("pectoral"+str(s),(.16,.06*s,-.04),(.08,.16*s,-.05),"thorax")
  add("pelvic"+str(s),(-.026,.03*s,-.084),(-.09,.08*s,-.126),"waist")
+for j in range(7):
+ x=front-base*j/6
+ _,d,z=shape(x)
+ pivot=z+d*(.91 if sail else .89) if profile else d*.92
+ parent=max(axial(x),key=axial(x).get)
+ add("dorsal_"+str(j),(x,0,pivot),(x,0,pivot+.05),parent)
 b.ops.object.mode_set(mode='OBJECT')
 for i,w in enumerate(W):
  for name,k in w.items():obj.vertex_groups[name].add([i],k,'REPLACE')
@@ -295,6 +315,14 @@ for index,gain in enumerate([.96,1,.17,.37,.54]):
   phase=k*pi/24;f=index*50+k+1
   for n,(name,amp) in enumerate([("thorax",.095),("head",-.071),("waist",.18),("peduncle",.23),("caudal",.32),("fan",.43)]):
    key(name,(0,0,1),gain*amp*sin(phase-n*.74),f)
+  # Sweep back in forward travel, fan out during braking and feeding.
+  # A wave propagates aft instead of rotating the web as a rigid plate.
+  sweep=(.31 if sail else .245 if profile else .22)
+  for j in range(7):
+   pulse=phase-j*.24
+   fold=[.83,1,.32,.12,.43][index]+.19*sin(pulse)
+   axis=(.22*cos(pulse),-1,0)
+   key("dorsal_"+str(j),axis,sweep*fold*(1-.32*j/6),f)
   key("jaw",(0,1,0),(.15 if index==3 else .045)*(1+sin(phase*2)),f)
   for s in [-1,1]:
    key("pectoral"+str(s),(1,0,0),s*(.25 if profile else .32)*sin(phase+.3),f)

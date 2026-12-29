@@ -46,6 +46,10 @@ with tempfile.TemporaryDirectory() as folder:
     result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
     assert result.returncode and "Invalid display fin for grayling" in result.stderr
     shutil.copyfile(root/'src/salmonids.json',school)
+    for source, expected in [("dorsal.py", ["grayling"]), ("koi.py", ["koi","rainbow","char","grayling"])]:
+        with open(project/'tools'/source,'a') as f:f.write('\n# modified\n')
+        check(expected)
+        shutil.copyfile(root/'tools'/source,project/'tools'/source)
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
     contour=profiles['黑鳶']['contour']

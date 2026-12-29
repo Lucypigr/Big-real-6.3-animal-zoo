@@ -11,6 +11,7 @@ type Profile = {
   tail: number;
   appetite: number;
   fin?: number;
+  dorsal?: number;
   wing?: number;
 };
 export const nursery = {
@@ -30,6 +31,7 @@ export const nursery = {
     tail: -0.12,
     appetite: 0.18,
     fin: 0.13,
+    dorsal: 0.09,
   },
   ...stock("nursery"),
   黑鳶: {
@@ -123,7 +125,19 @@ export function proportions(rig: Skeleton, species: Species) {
     return { node, delta };
   });
   // Absolute scales after animation sampling avoid drift across pauses and LOD swaps.
+  // A dorsal hinge points up in bind space. Shorten only its local
+  // length so the leading edge, web width and root spacing are preserved.
+  const dorsal = p.dorsal
+    ? Array.from({ length: 7 }, (_, i) => {
+        const joint = rig.bones
+          .find((b) => b.name === "dorsal_" + i)
+          ?.getTransformNode();
+        if (!joint) throw Error("缺少背鰭骨骼 " + i);
+        return joint;
+      })
+    : [];
   return (young: number) => {
+    for (const joint of dorsal) joint.scaling.y = 1 - (p.dorsal ?? 0) * young;
     for (const { node, delta } of nodes) node.scaling.setAll(1 + young * delta);
   };
 }
