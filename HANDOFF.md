@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.63
+# Goal 1 · 霧溪谷 0.1.64
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -250,3 +250,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.63 · goal1
 從 d21abf0 接續。存檔 → 八景園 → 追蹤 → 放大。src/view.ts 與 groundShadow.ts 套用近景骨架投影，指令及限制見 docs/FACTORY.md、QUALITY.md。八種可玩，商業級寫實正式驗收 0/8。後續宜按八景園玩家路徑整批評估各個體的畫面占比與棲地反差，特別是鳥起降與水陸交界。維持手動旋轉縮放，不為觀察改動模擬。尚未完成重大回歸、WebGPU、iPhone 實機。未發布。
+
+## 2026-12-29 · 0.1.64 · goal1
+基準 03dff4e。存檔 → 八景園 → 橫向追蹤。src/portrait.ts 與 view.ts 依視窗及俯角計算自動距離，追蹤兩棲動物時提高視角、調淡水面。tools/roster.mjs、flight-fit.mjs 支援變形網格構圖驗收，指令見 docs/FACTORY.md，結果見 QUALITY。八種可玩，正式寫實仍 0/8。下一輪優先回到完整核心閉環，核對空地起建、營運、舊檔重載及跨物種動作的實際缺口，保留手動鏡頭與現有存檔。未發布，實機、WebGPU 和重大回歸待驗。

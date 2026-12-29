@@ -244,3 +244,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ### 2026-12-29 · 0.1.63 · goal1
 基準 d21abf0，八種動物近景共用骨架投影，沿用原本中遠景。npm test 138 + 5 全過，零跳過。npm run build、八種近景、三種飛行取樣、八景園觸控追蹤及旋轉通過。python3 tools/package.py --preview 比對 37 檔一致。見 QUALITY.md。未部署。
+
+### 2026-12-29 · 0.1.64 · goal1
+從 03dff4e 接續，八種橫向追蹤構圖、兩棲水岸視角及批次量測。未改動 GLB、動物模擬及存檔。npm test 140 + 5 通過，零失敗與跳過。npm run build、八種追蹤與手動操作、117 個飛行取樣通過。python3 tools/package.py --preview 核對 37 檔一致。截圖與數據見 QUALITY。未發布。

@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -23,6 +24,7 @@ try {
   await tap("八景園");
   const start = await state();
   const portraits = process.env.FACE === "1";
+  const bounds = [];
   const checked = new Set();
   for (const { id, species } of start.animals) {
     await tap("追蹤");
@@ -55,6 +57,52 @@ try {
       species,
       await p.evaluate(() => lab.v.scene.getActiveIndices()),
     );
+    if (!portraits) {
+      const row = await p.evaluate((id) => {
+        const { v } = lab;
+        const actor = v.scene.transformNodes.find(
+          (n) => n.name === "actor" && n.metadata.id === id,
+        );
+        const m = actor.getChildMeshes().find((m) => m.skeleton);
+        const xyz = m.getPositionData(true, true);
+        const matrix = m
+          .computeWorldMatrix(true)
+          .multiply(v.scene.getTransformMatrix()).m;
+        let l = Infinity,
+          r = -Infinity,
+          b = Infinity,
+          t = -Infinity;
+        for (let i = 0; i < xyz.length; i += 3) {
+          const point = (j) =>
+            xyz[i] * matrix[j] +
+            xyz[i + 1] * matrix[j + 4] +
+            xyz[i + 2] * matrix[j + 8] +
+            matrix[j + 12];
+          const w = point(3),
+            x = point(0) / w,
+            y = point(1) / w;
+          l = Math.min(l, x);
+          r = Math.max(r, x);
+          b = Math.min(b, y);
+          t = Math.max(t, y);
+        }
+        return {
+          l,
+          r,
+          b,
+          t,
+          width: (r - l) / 2,
+          height: (t - b) / 2,
+          radius: v.cam.radius,
+          beta: v.cam.beta,
+        };
+      }, id);
+      assert.ok(
+        Math.max(-row.l, row.r, -row.b, row.t) < 1,
+        JSON.stringify(row),
+      );
+      bounds.push({ id, species, ...row });
+    }
     if (portraits) {
       const normal = await p.evaluate(() => lab.v.cam.fov);
       await tap("特寫");
@@ -65,6 +113,11 @@ try {
     } else await p.screenshot({ path: process.env.OUT + "/" + id + ".jpg" });
   }
   assert.equal(checked.size, 8);
+  if (!portraits)
+    fs.writeFileSync(
+      process.env.OUT + "/bounds.json",
+      JSON.stringify(bounds, null, 2),
+    );
   if (portraits) {
     await tap("營運");
     await tap("動物清單");
@@ -96,6 +149,20 @@ try {
   await p.waitForTimeout(750);
   assert.equal(await p.evaluate(() => lab.v.cam.alpha), final);
   console.log({ initial, final });
+  if (!portraits) {
+    const radius = await p.evaluate(() => lab.v.cam.radius);
+    await tap("放大");
+    const zoom = await p.evaluate(() => lab.v.cam.radius);
+    assert.ok(zoom < radius);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForFunction(
+      () => lab.v.engine.getRenderHeight() > lab.v.engine.getRenderWidth(),
+    );
+    await p.waitForTimeout(400);
+    assert.equal(await p.evaluate(() => lab.v.cam.radius), zoom);
+    await tap("縮小");
+    assert.ok((await p.evaluate(() => lab.v.cam.radius)) > zoom);
+  }
   assert.deepEqual(await state(), start);
   assert.deepEqual(errors, []);
 } finally {

@@ -144,3 +144,6 @@ tools/river.py 依截面站點與環角展開軀幹和上下顎，腹側留縫�
 
 ### 0.1.63 · 近景骨架投影
 src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨架時須核對各段起點、終點、兩端延伸比例、半寬與遮蔽強度，特別是翼尖、足爪、吻部和尾末。沿用各個體的 contact 網格、材質與銷毀流程，近景以外保留原單面片。SHADOW=1 OUT=/tmp/check URL=http://127.0.0.1:3000 node tools/portraits.mjs 批次核對八種骨架、貼圖、平面高度和索引數。加 SOAR=1 檢查三種猛禽的短飛姿勢。此模式使用平衡畫質與俯視鏡位。
+
+### 0.1.64 · 量測追蹤構圖
+建立輸出目錄，執行 URL=http://127.0.0.1:3000 OUT=/tmp/roster node tools/roster.mjs。橫向八景園會寫出 bounds.json，各個體一張代表圖（同種重複個體只拍首隻）。取骨架變形後的模型頂點，以當幀觀察及投影矩陣換算正規化座標，l、r、b、t 超出 ±1 表示有頂點出框。width、height 是螢幕寬高占比，不含遮擋或 UI 判斷，仍須看圖。新增猛禽另用 OUT=/tmp/flight WIDE=1 node tools/flight-fit.mjs 驗證橫向展翼，拿掉 WIDE 可查直向。

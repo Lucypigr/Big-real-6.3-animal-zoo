@@ -8,7 +8,13 @@ import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
-import { portrait, headAnchor, portraitFov, flightRadius } from "./portrait.ts";
+import {
+  portrait,
+  headAnchor,
+  portraitFov,
+  trackingRadius,
+  flightRadius,
+} from "./portrait.ts";
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
@@ -1379,7 +1385,8 @@ export async function view(
     const aquatic = world().animals.some(
       (a) => a.id === id && catalog[a.species].domain === "水生",
     );
-    water.alpha = aquatic ? 0.26 : 0.64;
+    const amphibious = subject && catalog[subject.species].domain === "兩棲";
+    water.alpha = aquatic ? 0.26 : amphibious ? 0.39 : 0.64;
     const bird = subject && catalog[subject.species].domain === "飛行";
     const framing = subject
       ? Math.sqrt(growth(subject, world().time).scale)
@@ -1403,7 +1410,7 @@ export async function view(
           : 46;
     cam.radius *= framing;
     autoRadius = subject && !companion ? cam.radius : undefined;
-    cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
+    cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
     const selected = actors.get(id)?.root;
     if (subject && selected && !companion) {
@@ -1743,19 +1750,13 @@ export async function view(
         }
       }
       const single = animal && a.id === follow && !companion;
-      const shortAxis = single ? Math.min(1, engine!.getAspectRatio(cam)) : 1;
+      const aspect = single ? engine!.getAspectRatio(cam) : 1;
+      const shortAxis = Math.min(1, aspect);
       let fitted = 0;
       if (single && autoRadius !== undefined) {
         if (Math.abs(cam.radius - autoRadius) > 0.001) autoRadius = undefined;
         else {
-          const length = catalog[a.species].length;
-          const base =
-            (aquatic ? 1.32 : bird ? 2.1 + length : 5.3) * Math.sqrt(size);
-          // Keep snout and tail inside the short axis after a phone rotation.
-          fitted = Math.max(
-            base,
-            (length * size * 0.6) / (shortAxis * Math.sin(cam.fov / 2)),
-          );
+          fitted = trackingRadius(a.species, size, aspect, cam.fov, cam.beta);
           if (!bird) autoRadius = cam.radius = fitted;
         }
       }
@@ -2005,9 +2006,10 @@ export async function view(
             if ("span" in profile) {
               const spread = flightRadius(
                 profile.span * size,
-                shortAxis,
+                aspect,
                 cam.fov,
                 cam.alpha + yaw,
+                cam.beta,
               );
               const open = ease(u / 0.21) * ease((1 - u) / 0.21);
               autoRadius = cam.radius =

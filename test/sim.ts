@@ -3323,3 +3323,55 @@ test("游魚俯仰時陰影貼住池底，擺尾只改尾影，光向隨雨天�
     engine.dispose();
   }
 });
+
+import { trackingRadius } from "../src/portrait.ts";
+test("八種自動追蹤橫向拉近，直向保留原距離，俯視保留身長", () => {
+  const fov = 0.8;
+  for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const m = catalog[species];
+    const base =
+      m.domain === "飛行" ? 2.1 + m.length : m.domain === "水生" ? 1.32 : 5.3;
+    for (const size of [0.55, 1]) {
+      const fit = (aspect: number, beta = 1.24) =>
+        trackingRadius(species, size, aspect, fov, beta);
+      for (const a of [0.43, 390 / 844, 0.75, 1])
+        assert.equal(
+          fit(a),
+          Math.max(
+            base * Math.sqrt(size),
+            (m.length * size * 0.6) / (a * Math.sin(fov / 2)),
+          ),
+        );
+      assert.ok(fit(844 / 390) < fit(1));
+      assert.ok(fit(844 / 390, 0.08) >= fit(844 / 390));
+      for (const beta of [0.08, 0.6, 0.98, 1.24]) {
+        let previous = fit(1, beta);
+        for (let a = 1.01; a < 2.4; a += 0.01) {
+          const d = fit(a, beta);
+          assert.ok(d <= previous + 1e-9 && previous - d < 0.1);
+          assert.ok(
+            d * Math.sin(fov / 2) >=
+              m.length * size * 0.599 * Math.max(1 / a, Math.cos(beta)),
+          );
+          previous = d;
+        }
+      }
+    }
+  }
+});
+test("猛禽橫向追蹤保留翼展，俯視時增加垂直空間", () => {
+  for (const m of Object.values(catalog)) {
+    if (!("span" in m)) continue;
+    for (let a = 1.02; a <= 2.4; a += 0.1) {
+      for (let theta = 0; theta <= Math.PI; theta += 0.15) {
+        const distance = (beta: number) =>
+          flightRadius(m.span, a, 0.8, theta, beta);
+        assert.ok(distance(0.1) > distance(1.24));
+        assert.ok(
+          distance(1.24) * a * Math.sin(0.4) >=
+            0.5 * m.span * Math.abs(Math.cos(theta)),
+        );
+      }
+    }
+  }
+});

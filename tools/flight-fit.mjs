@@ -3,6 +3,7 @@ import { demo, tick } from "../src/world.ts";
 import profiles from "../src/raptors.json" with { type: "json" };
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const wide = process.env.WIDE === "1";
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -11,7 +12,7 @@ const b = await chromium.launch({
 });
 try {
   const page = await b.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   });
@@ -129,7 +130,9 @@ try {
   fs.writeFileSync(out + "/report.json", JSON.stringify(rows, null, 2));
   assert.deepEqual(errors, []);
   for (const row of rows) {
-    if (row.angle === "side" && row.i >= 2 && row.i <= 10)
+    if (wide)
+      assert.ok(row.height > 0.08 && row.width > 0.05, JSON.stringify(row));
+    else if (row.angle === "side" && row.i >= 2 && row.i <= 10)
       assert.ok(row.width >= 0.4, JSON.stringify(row));
   }
   assert.ok(rows.every((r) => Math.max(-r.l, r.r, -r.b, r.t) < 1));

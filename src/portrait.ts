@@ -41,18 +41,54 @@ export function portraitFov(aspect: number) {
   return 2 * Math.atan(0.31 / Math.max(0.43, Math.min(1, aspect)));
 }
 
+// Widening the screen leaves room on both sides, but never above or
+// below the animal. Blend into the closer view only in landscape.
+function wideBlend(aspect: number) {
+  const t = Math.max(0, Math.min(1, (aspect - 1) / 0.66));
+  return t * t * (3 - 2 * t);
+}
+export function trackingRadius(
+  species: Species,
+  size: number,
+  aspect: number,
+  fov: number,
+  beta: number,
+) {
+  const m = catalog[species],
+    length = m.length;
+  const bird = m.domain === "飛行",
+    fish = m.domain === "水生";
+  const base = fish ? 1.32 : bird ? 2.1 + length : 5.3;
+  const narrow = Math.max(
+    base * Math.sqrt(size),
+    (length * size * 0.6) / (Math.min(1, aspect) * Math.sin(fov / 2)),
+  );
+  if (aspect <= 1) return narrow;
+  // When looking down the body axis, the screen height must also fit
+  // its projected length. Avoid zooming back and forth during turns.
+  const minimum = fish ? 1.04 : bird ? length * 1.92 : 4.36;
+  const extent = Math.max(1 / aspect, Math.cos(beta));
+  const wide = Math.max(
+    minimum * Math.sqrt(size),
+    (length * size * 0.6 * extent) / Math.sin(fov / 2),
+  );
+  return narrow + (wide - narrow) * wideBlend(aspect);
+}
+
 // In portrait orientation the wing span is only fully visible head-on.
 // Bound the horizontal silhouette with a padded ellipse around the chest.
 // Keep the landscape vertical clearance throughout the wing beat.
 export function flightRadius(
   span: number,
-  shortAxis: number,
+  aspect: number,
   fov: number,
   azimuth: number,
+  beta = 1.24,
 ) {
   const along = Math.cos(azimuth);
   const horizontal = Math.sqrt(
     0.47 ** 2 + (0.68 ** 2 - 0.47 ** 2) * along * along,
   );
-  return (span * Math.max(0.89, horizontal / shortAxis)) / Math.sin(fov / 2);
+  const vertical = 0.89 - 0.22 * wideBlend(aspect) * Math.sin(beta);
+  return (span * Math.max(vertical, horizontal / aspect)) / Math.sin(fov / 2);
 }
