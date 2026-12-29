@@ -1,3 +1,4 @@
+import {deliveryPrice} from "./depot.ts";
 import {issue} from "./gift.ts";
 import { closedForRepair } from "./personnel.ts";
 import {
@@ -84,7 +85,7 @@ export function readSite(
       !!k &&
       c.stock <= 10 &&
       !order &&
-      w.cash >= 35,
+      w.cash >= deliveryPrice(w),
   };
 }
 export function serviceMap(
@@ -138,7 +139,7 @@ export function serviceMap(
   const next = action("下一站", () => choose((selected + 1) % stops.length));
   const go = action("看現場", () => visit(stops[selected].p));
   previous.disabled = next.disabled = go.disabled = !stops.length;
-  const send = action("補貨 $35", () => {
+  const send = action("補貨 $"+deliveryPrice(w), () => {
     const stop = stops[selected];
     if (stop && readSite(w, stop).canSend) supply(w, stop.p);
     refresh();
@@ -186,7 +187,7 @@ export function serviceMap(
               ? "需聘補給員"
               : w.land[s.p].stock > 10
                 ? "庫存充足"
-                : w.cash < 35
+                : w.cash < deliveryPrice(w)
                   ? "資金不足"
                   : "卸貨扣款";
         caption =

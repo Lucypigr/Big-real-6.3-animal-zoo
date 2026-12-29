@@ -7,6 +7,14 @@
     },
     "source": "012765b92ec0dd33336d60382206c449b4a936d2eb658a9366aa9f92421759b2"
   },
+  "amargasaurus": {
+    "outputs": {
+      "amargasaurus-far.glb": "0c77aee846cca0c6e7b7c8b4ff8a59dde67e755469dd6556639ec73c76bcb6ce",
+      "amargasaurus-mid.glb": "fdb76419084d0252409cfabbabc14333ce7d3a9f8e2724f6fda3557bb313ce0d",
+      "amargasaurus.glb": "d119c2ece5ff72f65d0f734c8a5ff1df83fdf67531d884f66ef86f59db4dad97"
+    },
+    "source": "74cc8d53a4354cc22815aedb93b94b89dd67854385e749a85a1dc589c585d7e1"
+  },
   "ankylosaurus": {
     "outputs": {
       "ankylosaurus-far.glb": "a654eadef87f2d3fd1bc895fad9c91c2d4e987653cedb3aba812188d81cb36b1",
@@ -183,6 +191,14 @@
     },
     "source": "6b08a6b1221203edc078835a78685771b27964940e0a9700f8f9cffc0092e574"
   },
+  "europasaurus": {
+    "outputs": {
+      "europasaurus-far.glb": "b944cd5b1212617f796543c4c0aa05d16179776e63d0dce80429b84022007d69",
+      "europasaurus-mid.glb": "c722892f6f3883ad8a357641560a1c82586e2c5900dac4bcb00b2d2f0e598201",
+      "europasaurus.glb": "7a24146320be5fd7783c06e6374b82880057628bfd3f364d612ee9a55fd04cb1"
+    },
+    "source": "a4a92128b7b47a8ccab5a41f5dacb5de3124559f93b8ec30573f11ec664fa049"
+  },
   "gemsbok": {
     "outputs": {
       "gemsbok-far.glb": "0a1cfcf2c383b29e439b4e94f13ccd2270f3f72237a4377e1b8801261e0e7bdc",
@@ -286,6 +302,14 @@
       "leptoceratops.glb": "10e28f3f197a972c6f7e1f075685ec76a1d92dc9c109ec8d89cdccebef22f099"
     },
     "source": "b3aac1488e967c08630c1d169fd9cc321a291c2a992a35e964dcafd38a25fd02"
+  },
+  "magyarosaurus": {
+    "outputs": {
+      "magyarosaurus-far.glb": "2895cfb12e34a1930774cd3b072a64f9bcdf9047c0cbc7fb6d3ebd466a120e98",
+      "magyarosaurus-mid.glb": "cf5a3da3818430c3a58ff5081e8aeb19b96609312400520495cb4ebf48c03c48",
+      "magyarosaurus.glb": "3ca92ea3bd41a74c7d9df228227554ed300d69ddfe86e5f6dc0ad7a25c46813d"
+    },
+    "source": "7f154593d1b72c27bf06efad0fe946654909c726cb0ce12a6697ed386a7f20aa"
   },
   "mixosaurus": {
     "outputs": {

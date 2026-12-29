@@ -1,3 +1,4 @@
+import { observe } from "./trends.ts";
 import type { World, Species } from "./world.ts";
 import { regions } from "./expedition.ts";
 import { newPark } from "./regions.ts";
@@ -54,6 +55,7 @@ export function found(w: World, region: number) {
   w.cash -= 1200;
   w.spent += 1200;
   allocate(w, "construction", 1200);
+  if (w.trends) observe(next);
   (w.peers ??= []).push(next);
   return "";
 }

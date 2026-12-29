@@ -51,6 +51,7 @@ const quote = (a: number, b: number) => 420 + Math.ceil(21 * span(a, b));
 export function survey(w: World, a: number, b: number) {
   if (![a, b].every((p) => Number.isInteger(p) && w.land[p]?.type === "步道"))
     return { error: "纜車塔須設在步道上" } as const;
+  if(w.shelters?.sites[a]||w.shelters?.sites[b])return {error:"站位須避開避難處"} as const;
   if(w.balloon?.line&&nearRope(w.balloon.line.site,a,b))return {error:"纜線須避開繫留氣球"} as const;
   const length = span(a, b);
   if (length < 3) return { error: "兩站直線距離至少 9 公尺" } as const;
@@ -60,7 +61,7 @@ export function survey(w: World, a: number, b: number) {
 }
 export function scenicSpan(w: World) {
   const stops = w.land.flatMap((c, p) =>
-    c.type === "步道" && route(w, gate, false, (d) => d === p) ? [p] : [],
+    c.type === "步道" && !w.shelters?.sites[p] && route(w, gate, false, (d) => d === p) ? [p] : [],
   );
   let best: Pair<number> | undefined,
     max = 0;

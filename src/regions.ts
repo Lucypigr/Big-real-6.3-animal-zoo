@@ -1,3 +1,4 @@
+import { continueHistory } from "./trends.ts";
 import { budgetMode } from "./sandbox.ts";
 import { enableClimate } from "./climate.ts";
 import { fresh, gate, N, x, z, near, links, type World } from "./world.ts";
@@ -87,7 +88,7 @@ export function newPark(
 export function replay(w: World, advance = false) {
   const e = w.expedition!;
   if (!advance)
-    return newPark(
+    return continueHistory(w, newPark(
       e.mode,
       e.stage,
       e.region,
@@ -95,7 +96,7 @@ export function replay(w: World, advance = false) {
       e.rules,
       e.history,
       e.best,
-    );
+    ), false);
   if (
     e.mode !== "生涯" ||
     e.result !== "過關" ||
@@ -103,14 +104,14 @@ export function replay(w: World, advance = false) {
   )
     throw Error("沒有下一站");
   const stage = e.stage + 1;
-  return newPark(
+  return continueHistory(w, newPark(
     e.mode,
     stage,
     campaignRegions[stage],
     (e.seed + 2654435761) >>> 0,
     [],
     [...e.history, e.score!],
-  );
+  ), true);
 }
 export function terrainText(w: World) {
   return (

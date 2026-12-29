@@ -1,3 +1,4 @@
+import {isSauropod} from "./sauropods.ts";
 import { pedigree } from "./lifetime.ts";
 import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
@@ -63,7 +64,7 @@ export function familyPanel(
       const label = d
         ? d.brood!.laid === undefined
           ? "配對中"
-          : isDenMammal(x.species) || isGrazer(x.species) || isAirBreather(x.species)
+          : isDenMammal(x.species) || (isGrazer(x.species) && !isSauropod(x.species)) || isAirBreather(x.species)
             ? "妊娠中"
             : "孵育中"
         : growth(x, w.time).stage;
@@ -84,7 +85,7 @@ export function familyPanel(
     };
   }
   const gestation =
-    isDenMammal(a.species) || isGrazer(a.species) || isAirBreather(a.species);
+    isDenMammal(a.species) || (isGrazer(a.species) && !isSauropod(a.species)) || isAirBreather(a.species);
   const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");

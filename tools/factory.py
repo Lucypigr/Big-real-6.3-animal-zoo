@@ -58,6 +58,8 @@ def entries():
             if type(shape.get(field)) not in (float,int) or not lo<=shape[field]<=hi:raise ValueError(f"Invalid {key} {field}")
         if len(shape["coat"])!=3 or not all(.01<v<.72 for v in shape["coat"]):raise ValueError("Invalid bear coat")
         yield name,key,"bear",dict(p,**shape)
+    from sauropods import profiles as sauropods
+    for name,p in sauropods():yield name,p["asset"],"sauropod",p
     elephants=json.loads(Path("src/elephants.json").read_text())
     profiles=json.loads(Path("tools/elephants.json").read_text())
     if elephants["version"]!=1 or set(profiles)!={p["asset"] for p in elephants["species"].values()}:raise ValueError("Unmatched proboscidean master")
@@ -132,6 +134,7 @@ def output(key,lod):
 def plan():
     families = {
         "dromaeosaur":["dromaeosaurs.py","dromaeosaur.py","pennon.py"],
+        "sauropod":["sauropod.py","sauropods.py","pebble.py"],
         "elephant":["elephant.py"],
         "bear":["bear.py","dun.py"],
         "hadrosaur":["hadrosaur.py","hadrosaurs.py","pebble.py"],
@@ -181,7 +184,7 @@ def plan():
             weave="dun.py" if p["wool"] else "wrinkles.py"
             sources[weave]=source_digest(Path("tools")/weave)
             params["stride"]=p["stride"]
-        if family in {"bear","permian","stegosaur","ankylosaur","hadrosaur"}:params["stride"]=p["stride"]
+        if family in {"sauropod","bear","permian","stegosaur","ankylosaur","hadrosaur"}:params["stride"]=p["stride"]
         if family=="bovid":
             for field,lo,hi in [("horn",.85,1.43),("tail",.43,.79),("bend",.1,1.3),("twist",0,.084),("hoof",.9,1.34),("mane",.11,.43),("cadence",-.04,.04),*((k,.63,1.3) for k in ("rib","neck","cheek","ear"))]:
                 if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
@@ -269,7 +272,7 @@ def build():
     drafts = root / "generated" / "drafts"
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["elephant","bear","hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["sauropod","elephant","bear","hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     parser.add_argument("--species",action="append",default=[],metavar="NAME",
                         help="Chinese name or asset key. Repeat to select a subset.")
     options=parser.parse_args()
@@ -315,6 +318,7 @@ def build():
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "skate" in families:run(sys.executable,"tools/skates.py",*[k for _,k,f in pending if f=="skate"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
+    if "sauropod" in families:run(sys.executable,"tools/sauropods.py",*[k for _,k,f in pending if f=="sauropod"])
     if "elephant" in families:
         pelts=json.loads(Path("tools/elephants.json").read_text())
         for weave in sorted({"dun" if pelts[k]["wool"] else "wrinkles" for _,k,f in pending if f=="elephant"}):
@@ -339,7 +343,7 @@ def build():
         changed=[]
         fresh=[]
         for name,key,family in pending:
-            script={"elephant":"elephant","bear":"bear","hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"sauropod":"sauropod","elephant":"elephant","bear":"bear","hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 if (options.resume and not options.force and not options.check
@@ -366,6 +370,8 @@ def build():
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
+        longnecks=[key for _,key,family in pending if family=="sauropod"]
+        if longnecks:run(*blender,"test/sauropod.py",MODEL_STAGE=folder,BATCH_SAUROPODS=json.dumps(longnecks))
         elephants=[key for _,key,family in pending if family=="elephant"]
         if elephants:run(*blender,"test/elephant.py",MODEL_STAGE=folder,BATCH_ELEPHANTS=json.dumps(elephants))
         bears=[key for _,key,family in pending if family=="bear"]

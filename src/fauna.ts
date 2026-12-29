@@ -11,6 +11,7 @@ import { paddleModels } from "./plesiosaurs.ts";
 import { pelagicModels } from "./ichthyosaurs.ts";
 import { skateModels } from "./skates.ts";
 import { catsharkModels } from "./catsharks.ts";
+import { sauropodModels } from "./sauropods.ts";
 import { elephantModels } from "./elephants.ts";
 import { bearModels } from "./bears.ts";
 import { felineModels } from "./felids.ts";
@@ -76,6 +77,7 @@ const masters = {
   ankylosaur: [ankylosaurModels, "陸地", 34, "ClubAction"],
   bear: [bearModels, "陸地", 51, "Plantigrade"],
   hadrosaur: [hadrosaurModels, "陸地", 38, "BillAction"],
+  sauropod: [sauropodModels,"陸地",55,"Browse"],
   elephant: [elephantModels,"陸地",50,"Proboscis"],
 } as const;
 type Family = keyof typeof masters;

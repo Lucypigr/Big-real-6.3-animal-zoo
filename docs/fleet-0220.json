@@ -1,0 +1,32 @@
+[
+  {
+    "waitSeconds": 2,
+    "served": 176,
+    "trips": 78,
+    "maxQueue": 3,
+    "repairs": 9,
+    "capital": 360,
+    "income": 1408,
+    "running": 678,
+    "margin": 730,
+    "parkCash": 2346,
+    "motorSeconds": 510,
+    "shoreOverThresholdSeconds": 874,
+    "animalStressSeconds": 304
+  },
+  {
+    "waitSeconds": 6,
+    "served": 186,
+    "trips": 75,
+    "maxQueue": 3,
+    "repairs": 9,
+    "capital": 360,
+    "income": 1488,
+    "running": 663,
+    "margin": 825,
+    "parkCash": 2902,
+    "motorSeconds": 482,
+    "shoreOverThresholdSeconds": 884,
+    "animalStressSeconds": 365
+  }
+]

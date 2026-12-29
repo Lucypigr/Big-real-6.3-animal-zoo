@@ -9,6 +9,7 @@ import { isSkate } from "./skates.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isDenMammal } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
+import { isSauropod, sauropodModels } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
 import { isGrazer } from "./equids.ts";
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
@@ -27,6 +28,7 @@ export function portrait(species: Species) {
   if (isDromaeosaur(species)) return {point:new V(.338,.362,0).scaleInPlace(model.length),distance:.434*model.length,beta:1.3};
   if (isDenMammal(species))
     return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
+  if (isSauropod(species)) return {point:new V(4.321,2.371+sauropodModels[species].neck,0),distance:1.691,beta:1.354};
   if (isElephant(species)) return {point:new V(2.29,2.513,0),distance:3.059,beta:1.41};
   if (isGrazer(species))
     return { point: new V(1.238, 1.546, 0), distance: 1.61, beta: 1.36 };
@@ -115,7 +117,7 @@ export function trackingRadius(
   if (aspect <= 1) return narrow;
   // When looking down the body axis, the screen height must also fit
   // its projected length. Avoid zooming back and forth during turns.
-  const minimum = isHadrosaur(species) ? length*1.34*Math.sqrt(size) : isAnkylosaur(species) ? length*1.18*Math.sqrt(size) : isDromaeosaur(species) ? length*1.38 : isStegosaur(species) ? Math.min(5.1,length*1.335) : isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
+  const minimum = isSauropod(species) ? length*1.432*Math.sqrt(size) : isHadrosaur(species) ? length*1.34*Math.sqrt(size) : isAnkylosaur(species) ? length*1.18*Math.sqrt(size) : isDromaeosaur(species) ? length*1.38 : isStegosaur(species) ? Math.min(5.1,length*1.335) : isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
   const extent = Math.max(1 / aspect, Math.cos(beta));
   const wide = Math.max(
     minimum * Math.sqrt(size),

@@ -4,6 +4,7 @@ import { isAnkylosaur, ankylosaurModels } from "./ankylosaurs.ts";
 import { isStegosaur,stegosaurModels } from "./stegosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
+import { isSauropod, sauropodModels } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
 import { isBear } from "./bears.ts";
 import { isDenMammal, burrows } from "./foxes.ts";
@@ -134,6 +135,8 @@ export function eyelids(
                 1.351 + 0.022 * y + 0.008 * x,
                 side * (burrows[species].eye + 0.039 * x),
               );
+            } else if (isSauropod(species)) {
+              point.set(4.266+.049*x,2.404+sauropodModels[species].neck+.041*y,side*(.276-.012*x+.018*bulge));
             } else if (isElephant(species)) {
               point.set(2.422+.084*x,2.517+.048*y,side*(.553-.039*x+.021*bulge));
             } else if (horse) {

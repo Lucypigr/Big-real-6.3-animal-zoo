@@ -25,6 +25,7 @@ export function groupPanel(
   back: () => void,
   change: (park: World) => void,
   pause: () => void,
+  trends: () => void,
 ) {
   const section = p.parentElement!;
   let notice = "",
@@ -57,6 +58,7 @@ export function groupPanel(
       page(
         () => "生涯、挑戰與沙盒均獨立記帳。請到存檔開啟一般園區，再成立分園。",
       );
+      action("策略年鑑", trends);
       action("返回營運", back);
       return;
     }
@@ -65,6 +67,7 @@ export function groupPanel(
         summary(w) +
         "\n只有目前園區推進時間。離線及其他園區暫停，所有園區同檔保存。",
     );
+    action("策略年鑑", trends);
     for (const peer of w.peers ?? []) action(title(peer), () => detail(peer));
     if (w.district) {
       action("本園經營政策", () => policy());

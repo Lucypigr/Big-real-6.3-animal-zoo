@@ -1,3 +1,4 @@
+import {deliveryPrice} from "./depot.ts";
 import {assigned} from "./workzones.ts";
 import { cartCapacity, cartPrice } from "./circuit.ts";
 import {
@@ -34,7 +35,7 @@ export function supplyPanel(
               cartPrice +
               "？可走觀景臺側道，入口裝 " +
               cartCapacity +
-              " 箱，每格 8 刻。優先補食臺，卸貨每箱 10 份 $35。退車不退租金。"
+              " 箱，每格 8 刻。優先補食臺，卸貨每箱 10 份 $"+deliveryPrice(w)+"。退車不退租金。"
           : "結束巡迴並退車？本次運送將中止，未派出的排程保留。",
       )
     )
@@ -104,7 +105,7 @@ export function supplyPanel(
             ? "排程 " + (rank + 1)
             : c.stock > 10
               ? "充足"
-              : w.cash < 35
+              : w.cash < deliveryPrice(w)
                 ? "待款"
                 : "可補貨";
       const label =
@@ -117,10 +118,10 @@ export function supplyPanel(
         c.stock +
         " / 20\n" + (!assigned(w,"補給員",p)?"區外 · ":"") +
         status +
-        (pending ? "　撤單" : ready && w.cash >= 35 ? "　加入排程" : "");
+        (pending ? "　撤單" : ready && w.cash >= deliveryPrice(w) ? "　加入排程" : "");
       if (button.textContent !== label) button.textContent = label;
       button.dataset.mode = pending ? "cancel" : "send";
-      button.disabled = !pending && (!ready || w.cash < 35);
+      button.disabled = !pending && (!ready || w.cash < deliveryPrice(w));
       button.className =
         "deck " +
         (active
@@ -132,7 +133,7 @@ export function supplyPanel(
               : "");
     }
     const count = queue.length + Number(k.job !== null);
-    bulk.disabled = !available || w.cash < 35;
+    bulk.disabled = !available || w.cash < deliveryPrice(w);
     const caption = "批次派送 " + available + " 站";
     if (bulk.textContent !== caption) bulk.textContent = caption;
     const text =
@@ -151,15 +152,15 @@ export function supplyPanel(
       "\n待完成 " +
       count +
       " 站 · 預計 $" +
-      count * 35 +
+      count * deliveryPrice(w) +
       "\n" +
       (!sites.length
         ? "請先建食臺、茶屋、禮品店或驛站"
-        : w.cash < 35
-          ? "每站需 $35，請補足資金"
+        : w.cash < deliveryPrice(w)
+          ? "每站需 $"+deliveryPrice(w)+"，請補足資金"
           : k.cart
-            ? "觀景臺側道開放 · 每站 10 份，卸貨扣 $35。排程優先，空車回入口裝貨。"
-            : "每趟 10 份，卸貨扣 $35。批次依低庫存優先，通道中斷先跳過。");
+            ? "觀景臺側道開放 · 每站 10 份，卸貨扣 $"+deliveryPrice(w)+"。排程優先，空車回入口裝貨。"
+            : "每趟 10 份，卸貨扣 $"+deliveryPrice(w)+"。批次依低庫存優先，通道中斷先跳過。");
     if (headline.textContent !== text) headline.textContent = text;
   }
   refresh();

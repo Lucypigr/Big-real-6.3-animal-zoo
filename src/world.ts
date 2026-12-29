@@ -1,8 +1,11 @@
+import { type Trends, rollTrends, evaluate, quote } from "./trends.ts";
+import {depotTick,deliveryPrice,type Depot} from "./depot.ts";
 import { type Incidents, investigateTick } from "./incidents.ts";
 import {herdStudyTick} from "./herdStudy.ts";
 import {herds,regroup,eligible} from "./herd.ts";
 import { fixedCosts } from "./register.ts";
 import { roomTick, type Inns } from "./inn.ts";
+import type {Shelters} from "./shelter.ts";
 import {boatTick,type Boat} from "./boat.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
 import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
@@ -91,6 +94,7 @@ import {
 import { isDenMammal } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
+import { isSauropod } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
 import { isGrazer, pasture } from "./equids.ts";
 import { showerTicks, rainCost, rainTick, seekCover } from "./rain.ts";
@@ -206,6 +210,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  refuge?:number;
   boatPass?:true;
   skyPass?:true;
   outing?: Outing;
@@ -282,6 +287,8 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  shelters?:Shelters;
+  depot?: Depot;
   boat?:Boat;
   balloon?:Balloon;
   amenities?:import("./amenities.ts").Amenities;
@@ -318,6 +325,7 @@ export type World = ReturnType<typeof initialWorld> & {
   vet?: Vet;
   watch?: Watch;
   incidents?: Incidents;
+  trends?: Trends;
   utilities?: Utilities;
   finance?: Finance;
 };
@@ -443,6 +451,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (w.shelters?.sites[p]) return "請先於安全中心移除避難處";
   if (w.boat?.line && (w.boat.line.stop===p || w.boat.line.path.includes(p)) && tool!=="治療") return "請先於觀光船停航拆除碼頭，保留整段航道";
   if (tool==="繫留坪" && w.balloon?.line?.site!==p) return "請至營運的繫留氣球選址";
   if(tool==="拆除"&&(w.balloon?.line?.site===p||w.balloon?.line?.stop===p))return "請先於營運停航並拆除繫留坪";
@@ -791,7 +800,7 @@ export function supply(w: World, p: number) {
     return "請選食臺、茶屋、禮品店或驛站";
   if (c.stock > 10) return "庫存超過 10，暫不需補給";
   if (scheduled(w, p)) return "此處已排程";
-  if (w.cash < 35) return "補貨需 $35";
+  if (w.cash < deliveryPrice(w)) return "補貨需 $"+deliveryPrice(w);
   if (!deliveryPath(w, gate, p)) return "無法接近，請檢查工作門、道路與高低差";
   if (k.requested === null) k.requested = p;
   else (k.backlog ??= []).push(p);
@@ -864,6 +873,13 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   )
     recall(k);
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
+  if(w.depot?.active && w.staff && k.job===null && k.p===gate){
+    if(k.cart)k.cart.load=0;
+    if(!w.depot.stock){
+      k.status=w.depot.order?"入口倉等候到貨":"入口倉缺貨，請訂貨";
+      return;
+    }
+  }
   if (w.staff && !onShift(w,"補給員")) { k.status=shiftStatus(w,"補給員"); return; }
   if (w.skills?.補給員?.remaining && studying(w,"補給員")) return;
   if (k.cart && w.staff && !closing(w,"補給員") && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
@@ -905,8 +921,8 @@ function serviceTick(w: World, occupied: Map<number, number>) {
           );
     k.status = "入口待命";
     if (!jobs.length && k.requested === null) return;
-    if (w.cash < 35) {
-      k.status = "待款 $35";
+    if (w.cash < deliveryPrice(w)) {
+      k.status = "待款 $"+deliveryPrice(w);
       return;
     }
     // One pack per trip. A manual order wins, then empty stations, diet
@@ -932,14 +948,20 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   }
   if (k.job !== null && receivingEdges(w, k.job).includes(k.p)) {
     k.path = [];
-    if (w.cash < 35) {
-      k.status = "待款 $35";
+    if (w.cash < deliveryPrice(w)) {
+      k.status = "待款 $"+deliveryPrice(w);
       return;
     }
     k.status = "卸貨中";
     if (++k.work >= unloadTicks(w)) {
-      pay(w, 35);
-      allocate(w, "supplies", 35, k.job);
+      const price=deliveryPrice(w);
+      if(w.depot?.active){
+        w.depot.stock--;
+        w.depot.used++;
+        if(k.cart)k.cart.bulkDrops=(k.cart.bulkDrops??0)+1;
+      }
+      pay(w, price);
+      allocate(w, "supplies", price, k.job);
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
@@ -1035,7 +1057,7 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && !isDenMammal(a.species) && !isElephant(a.species) && Math.abs(delta) === 1)
+      if (!levelOnly && !bird && !isDenMammal(a.species) && !isElephant(a.species) && !isSauropod(a.species) && Math.abs(delta) === 1)
         steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
@@ -1059,6 +1081,7 @@ export function upkeep(w: World) {
   );
 }
 export function tick(w: World) {
+  if (w.trends) rollTrends(w);
   if (w.finance) rollLedger(w);
   w.time++;
   if (w.life) lifeTick(w);
@@ -1073,6 +1096,7 @@ export function tick(w: World) {
   if (w.research?.current) studyTick(w);
   if (w.watch) watchTick(w, w.shifts ? clock : undefined);
   else if (w.shifts) clock(w);
+  if (w.depot) depotTick(w);
   if (w.incidents) investigateTick(w);
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
@@ -1978,6 +2002,7 @@ export function tick(w: World) {
     else if (path?.length && w.guests.length + size <= 200) {
       const fee = w.pricing.fee - (ad?.discount ?? 0);
       if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, arrival)) {
+        if (w.trends) quote(w, size, 0);
         w.pricing.declined += size;
         if (event) event.denied += size;
         if (ad) ad.waves.push({size,status:"超價"});
@@ -2001,6 +2026,7 @@ export function tick(w: World) {
           event.accepted += size;
           event.sales += fee * size;
         }
+        if (w.trends) quote(w, size, fee);
         w.tickets += fee * size;
         w.cash += fee * size;
       }
@@ -2032,11 +2058,13 @@ export function tick(w: World) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
       continue;
     }
+    if (g.refuge!==undefined) continue;
     if (g.outing?.rest && restTick(w, g)) continue;
     if (g.phase === 2) {
       if (g.visit && g.p === gate) {
         if (w.funding) departure(w, g);
         if (w.campaign) campaignExit(w,g);
+        if (w.trends) evaluate(w, g.visit);
         completeVisit(w.reviews, g.visit, w.time);
       }
       g.phase = 3;
@@ -2217,7 +2245,7 @@ export function demo(
   const south =
     11 +
     (isGrazer(species)
-      ? Math.max(0, Math.ceil((3 * pasture[species].area - (isElephant(species) ? 24 : 26)) / 7))
+      ? Math.max(0, Math.ceil((3 * pasture[species].area - (isSauropod(species) || isElephant(species) ? 24 : 26)) / 7))
       : 0);
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= south; j++)
@@ -2230,7 +2258,7 @@ export function demo(
           // Let keepers reach the eastern feeding ledge after expanding the pool.
           j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
-            : (isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
+            : (isSauropod(species) || isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2280,8 +2308,8 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
-  if (species === "亞洲黑熊" || species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
+  if (isSauropod(species) || isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (species === "阿馬加龍" || species === "亞洲黑熊" || species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,
@@ -2289,7 +2317,8 @@ export function demo(
     species,
     juvenile,
   );
-  edit(w, 5 + 7 * N, species);
+  // Stage the long-tailed pair along opposite banks, clear of the feeder junction.
+  edit(w, species === "阿馬加龍" ? 6 + 9 * N : 5 + 7 * N, species);
   w.open = true;
   hire(w, true);
   return w;

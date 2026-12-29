@@ -50,6 +50,7 @@ function access(w: World, stop: number, site: number) {
   return (
     Number.isSafeInteger(stop) &&
     Number.isSafeInteger(site) &&
+    !w.shelters?.sites[stop] &&
     w.land[stop]?.type === "步道" &&
     w.land[site]?.type === "池塘" &&
     w.land[site].h === w.land[stop].h &&

@@ -1,5 +1,7 @@
+import {depotView} from "./depotView.ts";
 import {canopy,sway} from "./phenology.ts";
 import {amenityDisplay}from "./amenityView.ts";
+import {shelterDisplay} from "./shelterView.ts";
 import {boatView} from "./boatView.ts";
 import {balloonView} from "./balloonView.ts";
 import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
@@ -41,6 +43,7 @@ import {
   fossilSize,
   herbivore,
 } from "./permian.ts";
+import { isSauropod, sauropodModels } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
 import { trunkPose } from "./feeding.ts";
 import { traySlot } from "./provisions.ts";
@@ -861,6 +864,12 @@ export async function view(
         return piece(part, c, [a, b, d], [u, v, w]);
       };
       if (type === "員工道") staffMark(world(),p,box);
+      if(world().shelters?.sites[p]){
+        facilities.set(p,[]);part.metadata=p;
+        sign(part,"避難處");
+        tills.set(p,shelterDisplay(p,box,!!cache));
+        beams.push([base.x,3.12,base.z,2.95,.22,2.95]);
+      }
       const amenity=world().amenities?.sites[p];
       if(amenity){
         facilities.set(p,[]);part.metadata=p;
@@ -1577,7 +1586,7 @@ export async function view(
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
+      const plant = binding?.family==="sauropod" || binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
       const food = mouthful(
         scene,
         root,
@@ -1595,6 +1604,7 @@ export async function view(
         shellLength,
         crownLength,
         runnerLength,
+        isSauropod(binding?.species) ? sauropodModels[binding.species].neck : 0,
       );
     }
     blob.isPickable = false;
@@ -1865,7 +1875,8 @@ export async function view(
     focus();
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
-    if(world().amenities?.sites[tile]){
+    if(type==="入口"&&world().depot&&front){cam.target.z-=2.56;cam.target.y+=1.25;cam.alpha=1.06;cam.beta=1.14;cam.radius=engine!.getAspectRatio(cam)<.8?11:6.5;return;}
+    if(world().amenities?.sites[tile]||world().shelters?.sites[tile]){
       amenityTarget=tile;
       cam.target.y+=1.4;cam.radius=engine!.getAspectRatio(cam)<.8?10:6.8;
       cam.beta=1.28;cam.alpha=-1.82;
@@ -2096,6 +2107,7 @@ export async function view(
     -1,
     true,
   );
+  const drawDepot=depotView(scene,!!cache,position);
   const drawCart = circuitView(scene,!!cache);
   const drawEnrichment = enrichmentView(scene, !!cache, position, contact);
   const drawRunoff = runoffView(scene, !!cache);
@@ -2255,6 +2267,7 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
+      const longNeck = animal && isSauropod(a.species) ? sauropodModels[a.species].reach : 0;
       const elephant = animal && isElephant(a.species);
       const horse = animal && isGrazer(a.species),
         fox = animal && isDenMammal(a.species);
@@ -2275,7 +2288,7 @@ export async function view(
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
       const naturalReach =
-        (elephant ? 2.725 : runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (longNeck ? longNeck : elephant ? 2.725 : runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       const reachTray = animal && isHadrosaur(a.species)
@@ -2329,7 +2342,7 @@ export async function view(
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
-              Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox && !elephant ? 1 : 0),
+              Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox && !longNeck && !elephant ? 1 : 0),
           );
           const bank =
             candidates.find((p) => w.land[p].h === w.land[a.p].h) ??
@@ -2355,7 +2368,7 @@ export async function view(
               );
             const edge = at.add(
               facing.scale(
-                elephant ? 1.79-2.891*size : runner ? 1.79-.34*runner*size : crown ? 1.79-.367*crown*size : fox
+                longNeck ? 1.79-longNeck*size : elephant ? 1.79-2.891*size : runner ? 1.79-.34*runner*size : crown ? 1.79-.367*crown*size : fox
                   ? 1.81 - 1.26 * size
                   : terrace
                     ? terrace.distance
@@ -2431,7 +2444,7 @@ export async function view(
       let incline = 0;
       if (slope && ground) {
         // The forward axis of the imported terrestrial rigs is local -X.
-        const span = (elephant ? 1.19 : shell ? shell*.2 : horse ? 0.64 : 0.52) * size;
+        const span = (longNeck ? 1.061 : elephant ? 1.19 : shell ? shell*.2 : horse ? 0.64 : 0.52) * size;
         const dx = span * Math.cos(yaw),
           dz = -span * Math.sin(yaw);
         const front = ground(current.x - dx, current.z - dz),
@@ -2465,10 +2478,10 @@ export async function view(
         current.x += meal.dx * meal.weight;
         current.z += meal.dz * meal.weight;
       }
-      if(elephant && a.action==="進食" && !a.path.length){
+      if(animal && (longNeck||elephant) && a.action==="進食" && !a.path.length){
         const slot=traySlot(a.mealPortion ?? w.land[a.p].stock);
         const weight=ease((35-a.timer+fraction)/8)*ease((a.timer-fraction)/8);
-        const reach=2.891*size-reachTray;
+        const reach=(longNeck || 2.891)*size-reachTray;
         current.x+=weight*(slot.x+Math.cos(yaw)*reach);
         current.z+=weight*(slot.z-Math.sin(yaw)*reach);
       }
@@ -2520,7 +2533,7 @@ export async function view(
         else {
           fitted = trackingRadius(
             a.species,
-            fox ? (age?.scale ?? 1) : size,
+            fox || longNeck ? (age?.scale ?? 1) : size,
             aspect,
             cam.fov,
             cam.beta,
@@ -2553,7 +2566,7 @@ export async function view(
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
         // Keep a tracked long-bodied grazer at the same projected detail as a 2.84 m grazer.
-        animal && a.id === follow && (elephant || isStegosaur(a.species) || isAnkylosaur(a.species) || isHadrosaur(a.species))
+        animal && a.id === follow && (longNeck || elephant || isStegosaur(a.species) || isAnkylosaur(a.species) || isHadrosaur(a.species))
           ? 2.84 / catalog[a.species].length
           :
         animal && isAirBreather(a.species)
@@ -2640,7 +2653,7 @@ export async function view(
         if (
           age ||
           fox ||
-          elephant || isCervid(a.species) || isBovid(a.species) ||
+          longNeck || elephant || isCervid(a.species) || isBovid(a.species) ||
           isPermian(a.species) ||
           a.species === "北極茴魚"
         ) {
@@ -2842,7 +2855,7 @@ export async function view(
           visual.phase =
             visual.phase +
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
-              (catalog[a.species].stride * size);
+              (catalog[a.species].stride * (longNeck ? age?.scale ?? 1 : size));
         const phase =
           !aquatic && action === 3
             ? Math.min(1, (35 - a.timer + fraction) / 35)
@@ -3197,7 +3210,7 @@ export async function view(
             }
           } else visual.bow?.mesh.setEnabled(false);
           if (action === 4) {
-            if (horse && !elephant) {
+            if (horse && !longNeck && !elephant) {
               const head = instance!.skeletons[0].bones.find(
                 (b) => b.name === "head",
               )!;
@@ -3303,14 +3316,14 @@ export async function view(
                 ? 0
                 : bird
                   ? 0.29
-                  : elephant ? 1.779 : fox || horse
+                  : longNeck ? 2.089 : elephant ? 1.779 : fox || horse
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
                       : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
-        if (age || fox || elephant || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
+        if (age || fox || longNeck || elephant || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
           visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
@@ -3377,7 +3390,7 @@ export async function view(
                   ? 0
                   : bird
                     ? 0.29
-                    : elephant ? 1.779 : fox || horse
+                    : longNeck ? 2.089 : elephant ? 1.779 : fox || horse
                       ? (isBovid(a.species) ? 1.35 : 0.97)
                       : synapsid(a.species)
                         ? 0.79
@@ -3552,6 +3565,14 @@ export async function view(
           visual.pose!(0, false, false, 0, 0, false, true);
           visual.blob.setEnabled(false);
         }
+        if(a.refuge===a.p&&!a.t){
+          const i=w.guests.filter(g=>g.refuge===a.p).findIndex(g=>g.id===a.id),side=i%2?1:-1;
+          const base=position(a.p);
+          root.position.set(base.x+side*1.057,base.y+.586-.866*root.scaling.y,base.z+(i<2?-.419:.419));
+          root.rotation.y=-side*Math.PI/2;
+          visual.pose!(0,false,false,0,0,false,true);
+          visual.blob.setEnabled(false);
+        }
         const basket=balloon?.seat(a.id);
         if(basket){
           visual.blob.setEnabled(false);
@@ -3612,7 +3633,7 @@ export async function view(
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
-    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||!w.amenities?.sites[amenityTarget]))amenityTarget=undefined;
+    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||(!w.amenities?.sites[amenityTarget]&&!w.shelters?.sites[amenityTarget])))amenityTarget=undefined;
     if (raining)
       drops.position.set(
         cam.target.x,
@@ -3732,6 +3753,7 @@ export async function view(
         follow === -1 || !obstructs(worker.position, 0.78, 1.9),
       );
     }
+    drawDepot(w);
     drawCart(w.keeper,actors.get(-1)?.root);
     if (
       inspected !== undefined &&

@@ -509,3 +509,17 @@ docs/elephants-g2.jpg 取自本專案三園遊戲畫面。無外部素材或新�
 ## 0.2.19 · 水岸遊船與季相
 - 觀光船、遮棚與棧台由本專案以 src/boatView.ts 和既有 Babylon.js 材質建構。src/phenology.ts 對既有枝葉與針葉材質進行季節著色。原素材授權延續，無外部新增模型、貼圖、音樂或生成費用。
 - docs/boat-g2.jpg、motors-g2.jpg、incidents-g2.jpg、season-g2.jpg 為本專案 Chromium 實景並排，分別來自 tools/boat-touch.mjs、motors-touch.mjs、incidents-touch.mjs、cruise-touch.mjs。沿用遊戲所列素材權利。
+
+## 0.2.20 · 長頸蜥腳
+
+本專案以 Blender 4.3.2、tools/sauropod.py、tools/sauropods.py、tools/sauropods.json 及 src/sauropods.json 建立模型、55 骨、蒙皮和五段動作。沿用本專案象類體素融合、足部承重及眼眶方法。重新建構頸椎、長尾、肩背、前掌、足爪及顱骨。材質為 tools/pebble.py 的逐種程序鱗紋、法線與粗糙度，搭配 tools/cavity.py 局部遮蔽。下列資料僅作形態與圖鑑參考，無複製外部圖片、模型、文字或動畫。體色及軟組織為推測。
+
+- [歐羅巴龍 Europasaurus holgeri](https://en.wikipedia.org/wiki/Europasaurus) · 高額與上揚長頸，島嶼小型化。public/europasaurus.glb、europasaurus-mid.glb、europasaurus-far.glb。
+- [馬扎爾龍 Magyarosaurus dacus](https://en.wikipedia.org/wiki/Magyarosaurus) · 寬軀、較平肩背與短尾。頭形、甲片和前掌按泰坦巨龍類近親推測。public/magyarosaurus.glb、magyarosaurus-mid.glb、magyarosaurus-far.glb。
+- [阿馬加龍 Amargasaurus cazaui](https://en.wikipedia.org/wiki/Amargasaurus) · 較低頸姿、成對頸椎神經棘及延長尾部。棘部高度及軟組織覆蓋範圍仍待進一步解剖比對。public/amargasaurus.glb、amargasaurus-mid.glb、amargasaurus-far.glb。
+
+docs/sauropods-g2.jpg 為本專案遊戲畫面。未購買素材或算力。
+
+## 0.2.20 · 入口倉與避難處
+- src/depotView.ts 的裝卸棚、木箱與金屬屋頂，src/shelterView.ts 的避難處由專案以既有 Babylon.js 工具製作，無新增外部模型。
+- docs/harbour-g2.jpg、shelter-g2.jpg、trends-g2.jpg 各自擷取自 tools/harbour-touch.mjs、shelter-touch.mjs、trends-touch.mjs 的本專案畫面，沿用遊戲既有資產授權。

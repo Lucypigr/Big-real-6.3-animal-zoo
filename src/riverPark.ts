@@ -1,3 +1,6 @@
+import { buildShelter } from "./shelter.ts";
+import { startWatch } from "./safety.ts";
+import { toggleDepot } from "./depot.ts";
 import { boatPlan, dispatchBoat } from "./boat.ts";
 import { enableHerd } from "./herd.ts";
 import { edit, gate, hire, N, upkeep, type World, type Tool } from "./world.ts";
@@ -106,6 +109,19 @@ export function cruisePark(source: World): Quote {
   const w = built.world;
   const start = dispatchBoat(w);
   if (start) return { error: start };
+  return { world: w, cost: w.spent - source.spent, upkeep: upkeep(w) };
+}
+
+export function safeHarbour(source: World): Quote {
+  const offer = cruisePark(source);
+  if (!offer.world) return offer;
+  const w = offer.world;
+  const error =
+    (!w.watch && startWatch(w)) ||
+    buildShelter(w, 50) ||
+    buildShelter(w, 54) ||
+    (!w.depot?.active && toggleDepot(w));
+  if (error) return { error };
   return { world: w, cost: w.spent - source.spent, upkeep: upkeep(w) };
 }
 
@@ -220,6 +236,24 @@ export function riverPanel(
           return;
         }
         apply(current.world);
+      },
+    );
+  const harbour = safeHarbour(w);
+  const safety = document.createElement("p");
+  safety.textContent =
+    "安全港含遊船方案、保全、東西兩座避難處及入口倉。建議先累積 $650 再到安全中心演練，預留封園期間的人事及維護費。復園時需重新開放乘船。" +
+    (harbour.error ?? "");
+  section.append(safety);
+  if (harbour.world)
+    action(
+      "雙岸安全港 $" + harbour.cost + " · 餘 $" + harbour.world.cash,
+      () => {
+        const live = safeHarbour(w);
+        if (!live.world || live.cost !== harbour.cost) {
+          safety.textContent = live.error ?? "請返回重新預覽";
+          return;
+        }
+        apply(live.world);
       },
     );
   action("返回建造", back);

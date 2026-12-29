@@ -1,3 +1,4 @@
+import {deliveryPrice,bulk,normal} from "./depot.ts";
 import {assigned} from "./workzones.ts";
 import {
   deliveryPath,
@@ -14,6 +15,7 @@ export type Cart = {
   load: number;
   trips: number;
   drops: number;
+  bulkDrops?:number;
   returning?: true;
   deferred?: Record<number, number>;
 };
@@ -33,8 +35,8 @@ export function planCart(w: World, k: Keeper, occupied: Map<number, number>) {
         delete cart.deferred[Number(p)];
     if (!Object.keys(cart.deferred).length) delete cart.deferred;
   }
-  if (w.cash < 35) {
-    if (k.p === gate) k.status = "待款 $35";
+  if (w.cash < deliveryPrice(w)) {
+    if (k.p === gate) k.status = "待款 $"+deliveryPrice(w);
     return;
   }
   if (k.p !== gate && !cart.load) return;
@@ -82,7 +84,7 @@ export function planCart(w: World, k: Keeper, occupied: Map<number, number>) {
     return;
   }
   if (k.p === gate) {
-    cart.load = cartCapacity;
+    cart.load = w.depot?.active ? Math.min(w.depot.stock,cartCapacity) : cartCapacity;
     cart.trips++;
   }
   return candidates[0].p;
@@ -101,7 +103,8 @@ export function validCart(w: World, k: Keeper) {
     !nat(c.drops) ||
     c.drops > k.delivered ||
     c.trips > w.time ||
-    w.spent < cartPrice + c.drops * 35 ||
+    (c.bulkDrops!==undefined&&(!nat(c.bulkDrops)||!c.bulkDrops||c.bulkDrops>c.drops)) ||
+    w.spent < cartPrice + c.drops * normal - (c.bulkDrops??0)*(normal-bulk) ||
     c.drops + c.load > cartCapacity * c.trips ||
     (!c.trips && (c.load || c.drops)) ||
     (k.job !== null && !c.load)

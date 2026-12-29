@@ -1,3 +1,4 @@
+import {deliveryPrice} from "./depot.ts";
 import {
   damage,
   goods,
@@ -136,7 +137,7 @@ export function giftPanel(
       post(edit(w, i, "補料"), "完成補貨"),
     );
     if (w.staff)
-      action("派員送貨", () => post(supply(w, i), "已排程，送達扣 $35"));
+      action("派員送貨", () => post(supply(w, i), "已排程，送達扣 $"+deliveryPrice(w)));
     if (w.personnel)
       action("派員檢修", () => post(dispatch(w, i), "已加入維護工單"));
     action("外包檢修 $40", () =>

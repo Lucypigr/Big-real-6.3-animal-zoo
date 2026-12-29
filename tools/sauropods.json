@@ -1,0 +1,5 @@
+{
+ "europasaurus":{"bulk":0.975,"hump":0.293,"dome":0.129,"paw":0.891,"tail":4.53,"coat":[0.329,0.227,0.079],"band":6,"seed":378,"step":0.187},
+ "magyarosaurus":{"bulk":1.081,"hump":-0.036,"dome":0.051,"paw":1,"tail":4.24,"coat":[0.105,0.218,0.154],"band":8,"seed":387,"step":0.253},
+ "amargasaurus":{"bulk":0.93,"hump":-0.291,"dome":0.081,"paw":0.866,"tail":5.25,"coat":[0.344,0.129,0.061],"band":11,"seed":389,"step":0.237}
+}

@@ -47,6 +47,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     ["e7bf7b", "森 谷 禮 舖", "P A R K    •    G I F T S"],
     ["bcb594", "林 間 驛 站", "W C    •    R E S T"],
     ["b9c485", "林 間 公 廁", "W C    •    W A S H"],
+    ["9abfaa", "緊 急 避 難", "S H E L T E R"],
     ["81c8cd", "清 泉 飲 水", "D R I N K    •    R E F I L L"],
     ["ada185", "溪 畔 茶 屋", "T E A    •    $ 1 2"],
   ]) {
@@ -87,7 +88,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
       }
     });
   }
-  return (root: TransformNode, tea: boolean | "gift" | "lodge" | "公廁" | "飲水站") => {
+  return (root: TransformNode, tea: boolean | "gift" | "lodge" | "公廁" | "飲水站" | "避難處") => {
     const sign = MeshBuilder.CreatePlane(
       "nameboard",
       { width: 2.28, height: 0.57 },
@@ -95,7 +96,7 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     );
     sign.parent = root;
     sign.position.set(0, 2.55, -1.34);
-    sign.material = mat(tea==="公廁"?"b9c485":tea==="飲水站"?"81c8cd":tea === "lodge" ? "bcb594" : tea === "gift" ? "e7bf7b" : tea ? "ada185" : "b6bc9e");
+    sign.material = mat(tea==="避難處"?"9abfaa":tea==="公廁"?"b9c485":tea==="飲水站"?"81c8cd":tea === "lodge" ? "bcb594" : tea === "gift" ? "e7bf7b" : tea ? "ada185" : "b6bc9e");
     sign.isPickable = false;
   };
 }

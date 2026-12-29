@@ -69,7 +69,7 @@ export function contactRig(skeleton: Skeleton) {
   // measure floor error at the hoof, preserving the distal chain orientation.
   const paw = byName.has("front_leg_tip_l");
   const bear = byName.has("hind1Digit4");
-  const elephant=byName.has("trunk11");
+  const elephant=byName.has("trunk11") || byName.has("neck_11");
   if (elephant || bear || paw || byName.has("front_leg_leaf_l")) {
     const limbs = ["front", "back"].flatMap((end) =>
       ["l", "r"].map((side) => {

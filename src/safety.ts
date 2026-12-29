@@ -1,5 +1,6 @@
 import { installed, logCase } from "./incidents.ts";
 import { cancelRoom } from "./inn.ts";
+import {beginEvacuation,checkRoutes,releaseShelters,sheltered} from "./shelter.ts";
 import {recallBoat} from "./boat.ts";
 import {land as landBalloon} from "./balloon.ts";
 import { onShift } from "./shifts.ts";
@@ -194,6 +195,7 @@ function clearVisitors(w: World) {
     }
     if (g.visit) g.visit.evacuated = true;
   }
+  beginEvacuation(w);
   reconcile(w);
 }
 export function alarm(w: World, drill = true) {
@@ -310,6 +312,7 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
   }
   w.open = false;
   const g = s.officer;
+  if(w.shelters)checkRoutes(w);
   if (!e.responding && w.time - e.since >= 300) e.responding = true;
   if (!g.path.length) {
     const destination =
@@ -324,7 +327,7 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
       g.path = crewRoute(w, g.p, (p) => p === destination)!;
   }
   move(g, keeperSpeed);
-  if (e.stage === "返回" && g.p === gate && !g.path.length) {
+  if (e.stage === "返回" && !w.guests.length && g.p === gate && !g.path.length) {
     if (e.drill) s.drills++;
     else s.accidents++;
     practice(w, "保全");
@@ -364,7 +367,7 @@ export function rescueTick(w: World, a: Animal) {
   }
   const arrived = g.p === e.post && !g.path.length;
   if (e.stage === "清場") {
-    if (w.guests.length || g.p === e.outside || g.path.includes(e.outside))
+    if (w.guests.some(v=>!sheltered(w,v)) || g.p === e.outside || g.path.includes(e.outside))
       return true;
     e.stage = "越界";
     a.action = "離開故障門";
@@ -393,6 +396,7 @@ export function rescueTick(w: World, a: Animal) {
       charge(w, 65);
       e.cost += 65;
       e.work = 0;
+      releaseShelters(w);
       e.stage = "返回";
       a.action = "適應";
       g.job = null;
@@ -467,7 +471,7 @@ export function validWatch(w: World) {
     return false;
   if (!e) return e === undefined;
   if (
-    (e.stage !== "清場" && w.guests.length) ||
+    (e.stage !== "清場" && (e.stage==="返回" ? w.guests.length>(w.shelters?.sheltered??0) : w.guests.some(v=>!sheltered(w,v)))) ||
     (e.work && !["隔離", "檢修"].includes(e.stage)) ||
     (!e.responding &&
       (w.time - e.since >= 300 ||
@@ -481,7 +485,7 @@ export function validWatch(w: World) {
     w.open ||
     w.guests.some(
       (g) =>
-        g.phase !== 2 || g.goal !== gate || (g.visit && !g.visit.evacuated),
+        g.phase !== 2 || g.goal !== (g.refuge??gate) || (g.visit && !g.visit.evacuated),
     ) ||
     !count(e.since) ||
     e.since > w.time ||

@@ -30,6 +30,7 @@ export function planLine(w: World, stops: number[]) {
     stops.some((p) => !Number.isInteger(p) || w.land[p]?.type !== "步道")
   )
     return { error: "請點選步道" } as const;
+  if(stops.some(p=>w.shelters?.sites[p]))return {error:"站位須避開避難處"} as const;
   if (new Set(stops).size !== stops.length)
     return { error: "站位不可重複" } as const;
   const start = stops[0];
@@ -44,7 +45,7 @@ export function planLine(w: World, stops: number[]) {
       true,
       (p) => p === stop,
       (t, p) =>
-        t === "步道" && w.land[p].h === w.land[start].h && !track.includes(p),
+        t === "步道" && !w.shelters?.sites[p] && w.land[p].h === w.land[start].h && !track.includes(p),
     );
     if (!segment)
       return { error: "請以同高步道連接，避免重走既有路段" } as const;

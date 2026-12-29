@@ -1,3 +1,6 @@
+import {depotPanel} from "./depotPanel.ts";
+import {deliveryPrice} from "./depot.ts";
+import { trendsPanel } from "./trendsPanel.ts";
 import { incidentsPanel } from "./incidentsPanel.ts";
 import {amenityPanel} from "./amenityPanel.ts";
 import {lodgePanel} from "./riverLodge.ts";
@@ -45,6 +48,7 @@ import { ridePanel } from "./ridePanel.ts";
 import { groupPanel } from "./groupPanel.ts";
 import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
+import {shelterPanel} from "./shelterPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
 import { marketingPanel } from "./marketingPanel.ts";
@@ -783,7 +787,7 @@ function render() {
           " · 每 10 秒支出 $" +
           cycle +
           "（完工後，不含送貨）" +
-          (balance >= 0 && balance < cycle + 35
+          (balance >= 0 && balance < cycle + deliveryPrice(w)
             ? "\n餘額不足一期維護與一次送貨"
             : "");
         if (funds.textContent !== text) funds.textContent = text;
@@ -1086,6 +1090,11 @@ function render() {
     vetSelection = undefined;
   } else if (tab === "事故調查") {
     refreshCare = incidentsPanel(w, p, action, next => { tab=next; render(); }, () => edits.clear());
+  } else if(tab==="分區避難"){
+    refreshCare=shelterPanel(w,p,action,()=>{tab="安全中心";render()},
+      build=>{edits.clear();if(build){v.rebuild();audio.build()}},
+      n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note("避難處 · 現場")},
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)});
   } else if (tab === "安全中心") {
     refreshCare = safetyPanel(
       w,
@@ -1103,6 +1112,7 @@ function render() {
         if (id === -2) note("保全 · 巡查與救援");
       },
       () => { tab="事故調查"; render(); },
+      () => { tab="分區避難"; render(); },
     );
   } else if (tab === "水電") {
     refreshCare = utilityPanel(w, p, action, () => {
@@ -1193,6 +1203,8 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "策略年鑑") {
+    refreshCare = trendsPanel(w,p,action,next=>{tab=next;render();},()=>edits.clear());
   } else if (tab === "分園") {
     refreshCare = groupPanel(
       w,
@@ -1209,6 +1221,7 @@ function render() {
         }
       },
       () => { if (!paused) $("#pause").click(); },
+      () => { tab="策略年鑑"; render(); },
     );
   } else if (tab === "財務") {
     refreshCare = financePanel(
@@ -1493,6 +1506,7 @@ function render() {
       note(w.open ? "霧溪谷 · 開園中" : "霧溪谷 · 休園中");
       render();
     });
+    action("入口倉",()=>{tab="入口倉";render()});
     action(w.staff ? "停止自動補給" : "聘請補給員", () => {
       hire(w, !w.staff);
       render();
@@ -1506,7 +1520,7 @@ function render() {
         tab = "";
         tool = "派工";
         section.hidden = true;
-        note("點食臺、驛站、茶屋或禮品店，送達扣 $35");
+        note("點食臺、驛站、茶屋或禮品店，送達扣 $"+deliveryPrice(w));
       });
       action("跟拍補給員", () => {
         tab = "";
@@ -1548,6 +1562,10 @@ function render() {
     action("動物清單", () => {
       tab = "個體";
       render();
+    });
+  } else if(tab==="入口倉"){
+    refreshCare=depotPanel(w,p,action,()=>{tab="營運";render()},()=>edits.clear(),()=>{
+      focusIndex=-1;v.visitSite(7,true);tab="";render();
     });
   } else if (tab === "補給排程") {
     refreshCare = supplyPanel(
@@ -1711,7 +1729,7 @@ function render() {
       if (w.staff) {
         const send = action("派員補貨", () => {
           const error = supply(w, i);
-          note(error || "已排程，送達扣 $35");
+          note(error || "已排程，送達扣 $"+deliveryPrice(w));
           updateTea();
         });
         send.dataset.dispatch = String(i);
@@ -2480,7 +2498,7 @@ function updateReport() {
     (w.transport ? " · 車資 $" + w.transport.income : "") +
     (w.climate ? "\n" + bulletin(w) : "") +
     (w.finance?.loan ? " · 待還 $" + w.finance.loan.balance : "") +
-    "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
+    "\n補給員每 10 秒 $20，送達 10 份 $"+deliveryPrice(w)+"。\n" +
     keeperText(w) +
     utilityStatus(w) +
     vetStatus(w) +

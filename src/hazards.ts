@@ -136,6 +136,7 @@ export function disasterTick(w: World) {
   }
   if (dt % 20 === 0) {
     for (const g of w.guests) {
+      if(g.refuge===g.p&&!g.t&&!w.boat?.line?.riders.includes(g.id)&&!w.balloon?.line?.riders.includes(g.id))continue;
       if (i.kind === "風暴" && !submerged(w, g.p)) continue;
       if (g.visit && !g.visit.discomfort) {
         g.visit.discomfort = true;

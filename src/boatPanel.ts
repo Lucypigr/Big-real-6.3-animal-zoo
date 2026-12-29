@@ -23,7 +23,7 @@ export function boatStatus(w: World) {
   const l = w.boat?.line;
   if (!l) return "尚無碼頭";
   const mode =
-    l.mode === "航行" && l.elapsed > duration(l) / 2 ? "返航" : l.mode;
+    l.mode === "航行" && l.elapsed > duration(l) / 2 ? "返航" : l.mode==="風停" ? (hold(w,l.stop) || "停航待命") : l.mode;
   return (
     "觀光船 · " +
     mode +

@@ -1,3 +1,4 @@
+import {sauropodModels,sauropodMap,isSauropod,longNecks,type Sauropod} from "./sauropods.ts";
 import {elephantModels,elephantMap,isElephant,pachyderms,type Elephant} from "./elephants.ts";
 import deer from "./cervids.json" with { type: "json" };
 import data from "./equids.json" with { type: "json" };
@@ -45,15 +46,15 @@ export const cervidModels = stags((n) => ({
   domain: "陸地" as const,
 }));
 export const deerSize = (name: unknown) =>
-  isElephant(name) ? elephantModels[name].length/5.9 : isCervid(name) ? cervidModels[name].length / 2.4 : isBovid(name) ? bovidModels[name].length / 2.4 : 1;
-export function isGrazer(name: unknown): name is Equid | Deer | Bovid | Elephant {
-  return isEquid(name) || isCervid(name) || isBovid(name) || isElephant(name);
+  isSauropod(name) ? sauropodModels[name].length/11 : isElephant(name) ? elephantModels[name].length/5.9 : isCervid(name) ? cervidModels[name].length / 2.4 : isBovid(name) ? bovidModels[name].length / 2.4 : 1;
+export function isGrazer(name: unknown): name is Equid | Deer | Bovid | Elephant | Sauropod {
+  return isEquid(name) || isCervid(name) || isBovid(name) || isElephant(name) || isSauropod(name);
 }
-export function grazers<T>(map: (name: Equid | Deer | Bovid | Elephant) => T) {
-  return { ...herd(map), ...stags(map), ...antelopes(map), ...elephantMap(map) };
+export function grazers<T>(map: (name: Equid | Deer | Bovid | Elephant | Sauropod) => T) {
+  return { ...herd(map), ...stags(map), ...antelopes(map), ...elephantMap(map), ...sauropodMap(map) };
 }
-export const pasture: Record<Equid | Deer | Bovid | Elephant, Care> = {
-  ...steppe, ...pachyderms,
+export const pasture: Record<Equid | Deer | Bovid | Elephant | Sauropod, Care> = {
+  ...steppe, ...pachyderms, ...longNecks,
   梅花鹿: {
     care: ["草食 · 禾草、嫩枝與葉", "保留林緣草地與飲水岸，分設兩處乾草食臺。"],
     grass: [158, 173, 91, 0.31, 0.48],

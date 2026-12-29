@@ -1,0 +1,151 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { safeHarbour, riverPark } from "../src/riverPark.ts";
+import { decode } from "../src/archive.ts";
+import { toggleDepot, orderLot, deliveryPrice, cargo } from "../src/depot.ts";
+import { statement } from "../src/finance.ts";
+import { drillForecast } from "../src/drillForecast.ts";
+import {
+  fresh,
+  edit,
+  tick,
+  supply,
+  cancelSupply,
+  setCircuit,
+  hire,
+  gate,
+  type World,
+} from "../src/world.ts";
+const restore = (w: World) =>
+  decode(JSON.stringify({ world: w, date: "2026-12-30" })).world;
+function until(w: World, f: () => boolean, n = 1000) {
+  for (let i = 0; i < n && !f(); i++) tick(w);
+  assert.ok(f(), JSON.stringify([w.time, w.keeper, w.depot]));
+}
+test("安全港從副本報價，拒絕覆蓋及不足預算，疏散試算不扣款", () => {
+  const blank = fresh(),
+    before = structuredClone(blank);
+  const w = safeHarbour(blank).world!;
+  assert.deepEqual(blank, before);
+  assert.equal(w.cash, 257);
+  assert.ok(safeHarbour(w).error);
+  const poor = { ...blank, cash: 5742 };
+  assert.ok(safeHarbour(poor).error);
+  assert.equal(poor.cash, 5742);
+  w.open = true;
+  until(w, () => w.time === 234);
+  const copy = structuredClone(w);
+  const r = drillForecast(w);
+  assert.deepEqual(w, copy);
+  assert.equal(r.minimum, -201);
+  assert.equal(r.refuge, 8);
+  assert.equal(r.complete, true);
+  assert.ok(drillForecast(blank).error);
+});
+test("寄售、快運取代原單、切換供應、損壞存檔", () => {
+  const w = fresh();
+  w.cash = 119;
+  assert.ok(toggleDepot(w));
+  assert.equal(w.depot, undefined);
+  const v = safeHarbour(fresh()).world!;
+  const cash = v.cash;
+  assert.equal(orderLot(v), "");
+  assert.ok(orderLot(v));
+  assert.equal(orderLot(v, true), "");
+  assert.ok(orderLot(v, true));
+  assert.equal(v.cash, cash - 18);
+  assert.equal(toggleDepot(v), "");
+  assert.equal(deliveryPrice(v), 35);
+  until(v, () => v.time === 29);
+  assert.equal(v.depot!.stock, 6);
+  const loaded = restore(v);
+  tick(loaded);
+  assert.equal(loaded.depot!.stock, 12);
+  assert.equal(toggleDepot(loaded), "");
+  assert.ok(orderLot(loaded));
+  assert.equal(deliveryPrice(loaded), 28);
+  assert.equal(statement(loaded).closing, loaded.cash);
+  for (const patch of [
+    { used: 1 },
+    { stock: 13 },
+    { order: { remaining: 1, express: false } },
+    { expedited: 500 },
+    { active: 1 },
+  ]) {
+    const bad = structuredClone(loaded);
+    Object.assign(bad.depot!, patch);
+    assert.throws(() => restore(bad));
+  }
+});
+for (const cart of [false, true])
+  test("卸貨才扣款、返回及退車保留貨物 " + cart, () => {
+    const w = riverPark(fresh(), true).world!;
+    assert.equal(toggleDepot(w), "");
+    if (cart) assert.equal(setCircuit(w, true), "");
+    const p = 79;
+    w.land[p].stock = 1;
+    assert.equal(supply(w, p), "");
+    until(w, () => w.keeper!.t > 0);
+    assert.equal(cargo(w), cart ? 6 : 1);
+    assert.ok(toggleDepot(w));
+    cancelSupply(w, p);
+    hire(w, false);
+    until(w, () => !w.keeper);
+    assert.equal(w.depot!.stock, 6);
+    assert.equal(w.depot!.used, 0);
+    hire(w, true);
+    if (cart) assert.equal(setCircuit(w, true), "");
+    assert.equal(supply(w, p), "");
+    until(w, () => w.keeper!.work > 0);
+    const next = restore(w);
+    until(next, () => next.depot!.used === 1);
+    assert.equal(next.depot!.stock, 5);
+    assert.equal(next.finance!.totals.deliveries[p], 28);
+    assert.equal(next.keeper!.delivered, 1);
+    assert.deepEqual(next, restore(next));
+  });
+test("入口缺貨暫停並保留手動排程，到貨後取貨", () => {
+  const w = fresh();
+  assert.equal(edit(w, 22, "步道"), "");
+  assert.equal(edit(w, 37, "茶屋"), "");
+  hire(w, true);
+  toggleDepot(w);
+  w.depot!.auto = false;
+  for (let i = 0; i < 6; i++) {
+    w.land[37].stock = 0;
+    assert.equal(supply(w, 37), "");
+    until(w, () => w.depot!.used === i + 1);
+  }
+  w.land[37].stock = 0;
+  assert.equal(supply(w, 37), "");
+  until(w, () => w.keeper!.status.includes("缺貨"));
+  assert.equal(w.keeper!.p, gate);
+  assert.equal(w.keeper!.requested, 37);
+  assert.equal(orderLot(w), "");
+  for (let n = 0; n < 179; n++) tick(w);
+  assert.equal(w.depot!.used, 6);
+  assert.equal(w.keeper!.job, null);
+  until(w, () => w.depot!.used === 7);
+  assert.equal(w.depot!.stock, 5);
+  assert.deepEqual(w, restore(w));
+});
+
+test("封園期間耗盡現金，待款不消耗庫存，復園還能繼續配送", () => {
+  const w = riverPark(fresh(), true).world!;
+  toggleDepot(w);
+  w.depot!.auto = false;
+  for (let i = 0; i < 6; i++) {
+    w.land[79].stock = 0;
+    assert.equal(supply(w, 79), "");
+    until(w, () => w.depot!.used === i + 1 || w.keeper?.status === "待款 $28");
+    if (w.keeper?.status === "待款 $28") break;
+  }
+  const low = restore(w);
+  assert.equal(low.keeper!.status, "待款 $28");
+  assert.equal(low.depot!.stock, 1);
+  assert.equal(low.keeper!.requested, 79);
+  low.open = true;
+  until(low, () => low.depot!.stock === 0, 2400);
+  assert.equal(low.depot!.used, 6);
+  assert.equal(statement(low).closing, low.cash);
+});

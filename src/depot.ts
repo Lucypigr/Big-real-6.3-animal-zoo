@@ -1,0 +1,113 @@
+import { allocate, openLedger } from "./finance.ts";
+import { gate, type World } from "./world.ts";
+export const installation = 120,
+  normal = 35,
+  bulk = 28,
+  lot = 6,
+  eta = 180,
+  rushFee = 18,
+  rushTime = 30;
+export type Depot = {
+  version: 1;
+  active: boolean;
+  auto: boolean;
+  stock: number; // Includes consignments on loan to the keeper until unloading.
+  arrivals: number;
+  used: number;
+  expedited: number;
+  order?: { remaining: number; express: boolean };
+};
+export const deliveryPrice = (w: World) => (w.depot?.active ? bulk : normal);
+export function cargo(w: World) {
+  const k = w.keeper;
+  if (!w.depot?.active || !k) return 0;
+  return k.cart?.load ?? Number(k.job !== null);
+}
+function spend(w: World, n: number) {
+  openLedger(w);
+  w.cash -= n;
+  w.spent += n;
+  allocate(w, "construction", n);
+}
+export function toggleDepot(w: World) {
+  const k = w.keeper;
+  if (k && (k.p !== gate || k.t || k.job !== null))
+    return "請等補給員回到入口卸車";
+  if (!w.depot) {
+    if (w.cash < installation) return "入口倉建設資金不足";
+    spend(w, installation);
+    w.depot = {
+      version: 1,
+      active: true,
+      auto: true,
+      stock: lot,
+      arrivals: 1,
+      used: 0,
+      expedited: 0,
+    };
+  } else w.depot.active = !w.depot.active;
+  if (k?.cart) k.cart.load = 0;
+  return "";
+}
+export function orderLot(w: World, express = false) {
+  const d = w.depot;
+  if (!d?.active) return "請先啟用入口倉";
+  if (d.stock > lot) return "須騰出六箱空間";
+  if (d.order && (!express || d.order.remaining <= rushTime))
+    return "已有在途訂單";
+  if (express) {
+    if (w.cash < rushFee) return "快運費不足";
+    openLedger(w);
+    w.cash -= rushFee;
+    w.spent += rushFee;
+    allocate(w, "transport", rushFee);
+    d.expedited++;
+  }
+  d.order = { remaining: express ? rushTime : eta, express };
+  return "";
+}
+export function depotTick(w: World) {
+  const d = w.depot!;
+  if (d.order) {
+    if (--d.order.remaining === 0) {
+      d.stock += lot;
+      d.arrivals++;
+      delete d.order;
+    }
+  } else if (d.active && d.auto && d.stock <= lot / 2) orderLot(w);
+}
+export function validDepot(w: World) {
+  const d = w.depot;
+  if (d === undefined) return !w.keeper?.cart?.bulkDrops;
+  const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  if (
+    !d ||
+    d.version !== 1 ||
+    typeof d.active !== "boolean" ||
+    typeof d.auto !== "boolean" ||
+    ![d.stock, d.used, d.arrivals, d.expedited].every(nat) ||
+    !d.arrivals ||
+    d.arrivals > 1 + Math.floor(w.time / rushTime) ||
+    d.stock > lot * 2 ||
+    d.used > w.time ||
+    d.stock + d.used !== lot * d.arrivals ||
+    d.expedited > d.arrivals - 1 + Number(!!d.order?.express) ||
+    w.spent < installation + d.expedited * rushFee + d.used * bulk ||
+    cargo(w) > d.stock ||
+    (w.keeper?.cart?.bulkDrops ?? 0) > d.used
+  )
+    return false;
+  const o = d.order;
+  return (
+    o === undefined ||
+    !!(
+      o &&
+      typeof o.express === "boolean" &&
+      (!o.express || d.expedited) &&
+      nat(o.remaining) &&
+      o.remaining > 0 &&
+      o.remaining <= (o.express ? rushTime : eta) &&
+      d.stock <= lot
+    )
+  );
+}

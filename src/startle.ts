@@ -1,3 +1,4 @@
+import {isSauropod} from "./sauropods.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { isPlesiosaur } from "./plesiosaurs.ts";
 import { isDenMammal } from "./foxes.ts";
@@ -68,6 +69,10 @@ export function alertPose(
     rotate("spine_3", -0.19 * recoil + 0.11 * look, 0.35 * turn);
     rotate("head", -0.16 * recoil + 0.095 * look, 0.65 * turn - 0.13 * flick);
     rotate("tail_1", 0.18 * recoil, 0.12 * flick);
+  } else if (isSauropod(species)) {
+    for(let i=0;i<12;i++)rotate("neck_"+i,.012*recoil,.054*turn);
+    rotate("head",.064*recoil-.035*look,.352*turn);
+    rotate("tail_1",.024*recoil,.115*flick);
   } else if (isDenMammal(species) || isGrazer(species)) {
     rotate(
       isDenMammal(species) ? "spine_5" : "spine_6",

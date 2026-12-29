@@ -1,3 +1,5 @@
+import {forecastDrillButton} from "./drillForecast.ts";
+import {sheltered} from "./shelter.ts";
 import { shiftStatus } from "./shifts.ts";
 import { rescueTicks } from "./staffSkill.ts";
 import { alarm, dispatch, riskRate, sensors, startWatch } from "./safety.ts";
@@ -15,6 +17,7 @@ export function safetyPanel(
   back: () => void,
   focus: (id: number) => void,
   cases: () => void,
+  shelters: () => void,
 ) {
   const section = p.parentElement!;
   let message = "",
@@ -52,7 +55,7 @@ export function safetyPanel(
           " #" +
           a.id,
         "工作門 " + xy(e.door) + " · " + a.action,
-        "已疏散 " +
+        "已離園 " +
           (e.visitors - w.guests.length) +
           " / " +
           e.visitors +
@@ -68,7 +71,7 @@ export function safetyPanel(
           : "請立即派員 · " +
               Math.ceil((e.since + 300 - w.time) / 10) +
               " 秒後強制派遣",
-        "加速或恢復時間以推進救援。遊客離園後隔離動物，修妥並返回入口才可重新開園。",
+        "加速或恢復時間以推進救援。遊客離園或入所後隔離動物，修復後全員返回入口才能重新開園。",
       );
     } else {
       const rate = riskRate(w);
@@ -108,6 +111,7 @@ export function safetyPanel(
           "封園並疏散所有遊客。演練會中斷評價行程，救援 $45、修門 $65，資金不足仍扣款。需可從工作門走上步道的成體。",
         );
     }
+    if(w.shelters)rows.push((e&&e.stage!=="返回"?"已入所 "+w.guests.filter(g=>sheltered(w,g)).length:"安全離所 "+w.shelters.sheltered)+" 人 · 改道 "+w.shelters.diverted+" 人次");
     if (message) rows.push(message);
     const text = rows.join("\n");
     if (text !== p.textContent) p.textContent = text;
@@ -122,6 +126,7 @@ export function safetyPanel(
       action("追蹤動物", () => focus(e.id));
       action("追蹤保全", () => focus(-2));
     } else if (confirm) {
+      forecastDrillButton(w,action("試算疏散風險",()=>{}),text=>{message=text;refresh()});
       action("確認演練", () => run(alarm), true);
       action("取消", () => {
         confirm = false;
@@ -148,6 +153,7 @@ export function safetyPanel(
         rebuild();
       });
     }
+    if(s&&!confirm)action("分區避難",shelters);
     action("事故調查", cases);
     action("返回營運", back);
   }

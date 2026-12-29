@@ -74,6 +74,7 @@ export function corridor(w: World, a: number, b: number) {
   const length = Math.abs(b - a) / step + 1;
   if (length < 4) return { error: "接駁車需至少四格連續步道" } as const;
   const track = Array.from({ length }, (_, i) => Math.min(a, b) + step * i);
+  if(track.some(p=>w.shelters?.sites[p]))return {error:"接駁車道須避開避難處"} as const;
   if (
     track.some((p) => w.land[p].type !== "步道" || w.land[p].h !== w.land[a].h)
   )
@@ -85,13 +86,14 @@ export function corridor(w: World, a: number, b: number) {
 export function longest(w: World) {
   let best: number[] = [];
   for (const [i, c] of w.land.entries()) {
-    if (c.type !== "步道") continue;
+    if (c.type !== "步道"||w.shelters?.sites[i]) continue;
     for (const step of [1, N]) {
       const cells = [i];
       for (
         let p = i + step;
         p < N * N &&
         (step === N || z(p) === z(i)) &&
+        !w.shelters?.sites[p] &&
         w.land[p].type === "步道" &&
         w.land[p].h === c.h;
         p += step

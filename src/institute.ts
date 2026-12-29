@@ -1,3 +1,4 @@
+import { fastTrack } from "./trends.ts";
 import {
   fieldSurvey,
   monitor,
@@ -153,10 +154,10 @@ export function chance(t: Task, careful: boolean) {
 }
 export const commissionCost = (w: World, t: Task) =>
   projects[t].cost + (premium(w, t) ? 15 : 0);
-export function duration(w: World, n: Species, t: Task) {
+export function duration(w: World, n: Species, t: Task, ordinary = false) {
   return Math.ceil(
     projects[t].ticks *
-      (premium(w, t) ? 0.75 : 1) *
+      (!ordinary && premium(w, t) ? 0.75 : 1) *
       (((t === "檢疫" || t === "康復") && applied(w, "醫療")) ||
       (t === "培育" && applied(w, "遺傳"))
         ? 0.75
@@ -184,6 +185,7 @@ export function commission(w: World, n: Species, t: Task, careful = false) {
   allocate(w, "research", cost);
   s.materials--;
   s.points -= Number(careful);
+  if (w.trends && premium(w,t)) fastTrack(w, duration(w,n,t,true) - duration(w,n,t));
   s.current = {
     species: n,
     phase: t,

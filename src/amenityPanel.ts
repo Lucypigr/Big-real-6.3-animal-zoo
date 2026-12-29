@@ -1,3 +1,4 @@
+import {deliveryPrice} from "./depot.ts";
 import { entrancePlan } from "./entrance.ts";
 import {
   amenityPlan,
@@ -149,7 +150,7 @@ export function amenityPanel(
         });
       action("入口雙站方案", () => {
         show(
-          "入口兩側新建公廁與飲水站，開放分組入園。基本版每次 $0／$2。巡迴版兩站各 $4，須聘補給員，已有推車不重複收費。每箱 10 份補給 $35。",
+          "入口兩側新建公廁與飲水站，開放分組入園。基本版每次 $0／$2。巡迴版兩站各 $4，須聘補給員，已有推車不重複收費。每箱 10 份補給 $"+deliveryPrice(w)+"。",
         );
         for (const cart of [true, false]) {
           const q = entrancePlan(w, cart);

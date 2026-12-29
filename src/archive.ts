@@ -1,7 +1,10 @@
+import { validTrends } from "./trends.ts";
+import {validDepot} from "./depot.ts";
 import { validIncidents } from "./incidents.ts";
 import {validStudy} from "./herdStudy.ts";
 import {validAmenities} from "./amenities.ts";
 import { validInns } from "./inn.ts";
+import {validShelters} from "./shelter.ts";
 import {validBoat} from "./boat.ts";
 import {validBalloon} from "./balloon.ts";
 import { validShifts } from "./shifts.ts";
@@ -443,8 +446,10 @@ function parse(
   requireValue(validTraining(w));
   requireValue(validClimate(w) && validHazards(w));
   requireValue(validUtilities(w));
+  requireValue(validShelters(w));
   requireValue(validWatch(w));
   requireValue(validIncidents(w));
+  requireValue(validTrends(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
   requireValue(validSociety(w)&&validStudy(w));
@@ -463,6 +468,7 @@ function parse(
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validBoat(w));
+  requireValue(validDepot(w));
   requireValue(validBalloon(w));
   requireValue(validWorkshop(w));
   requireValue(validBridges(w));

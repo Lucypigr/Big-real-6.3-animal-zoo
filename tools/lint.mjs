@@ -125,6 +125,7 @@ function inspect(file, dir, trees) {
     }
   }
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
+  const sauropod = contract.family === "sauropod";
   const elephant = contract.family === "elephant";
   const bear = contract.family === "bear";
   const cat = contract.family === "felid";
@@ -148,7 +149,14 @@ function inspect(file, dir, trees) {
         for (const digit of bovid ? ["II","III","IV","V"] : ["III", "IV"])
           assert.ok(bones.includes([foot, side, digit].join("_")));
     }
-  if (elephant) {
+  if (sauropod) {
+    const a=g.animations[0], span=g.accessors[a.samplers[0].input];
+    assert.ok(Math.abs(span.max[0]-span.min[0]-248/30)<.001,file);
+    for(const joint of ["head","mouth",...Array.from({length:12},(_,j)=>"neck_"+j),...Array.from({length:16},(_,j)=>"tail_"+(j+1))]){
+      const node=g.skins[0].joints[bones.indexOf(joint)];
+      assert.ok(node!==undefined && a.channels.some(c=>c.target.node===node),file+" "+joint);
+    }
+  } else if (elephant) {
     const a=g.animations[0], span=g.accessors[a.samplers[0].input];
     assert.ok(Math.abs(span.max[0]-span.min[0]-248/30)<.001,file);
     for(const joint of ["head","mouth","nose","tusk_l","tusk_r","ear_1_l","ear_1_r","ear_2_l","ear_2_r","tail_4",...Array.from({length:12},(_,j)=>"trunk"+j),...["fore1","fore-1","hind1","hind-1"].map(l=>l+"Heel")]){
@@ -310,7 +318,7 @@ function inspect(file, dir, trees) {
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   // Unclamped Blender float colours can wrap modulo 65536 on normalized
   // export, turning warm shoulder highlights into saturated cyan or blue.
-  if (horse || fox || bear || elephant) {
+  if (horse || fox || bear || sauropod || elephant) {
     const color = g.accessors[primitive.attributes.COLOR_0];
     assert.equal(color.componentType, 5123, file);
     const view = g.bufferViews[color.bufferView];
@@ -330,7 +338,8 @@ function inspect(file, dir, trees) {
     }
   }
   const pos = g.accessors[primitive.attributes.POSITION];
-  if (elephant) assert.ok(pos.max[0]-pos.min[0]>5.52 && pos.max[0]-pos.min[0]<6.65 && pos.max[1]>3.12,file);
+  if (sauropod) assert.ok(pos.max[0]-pos.min[0]>10.32 && pos.max[0]-pos.min[0]<11.9 && pos.max[1]>3.5,file);
+  else if (elephant) assert.ok(pos.max[0]-pos.min[0]>5.52 && pos.max[0]-pos.min[0]<6.65 && pos.max[1]>3.12,file);
   else if (bear) assert.ok(Math.abs(pos.max[0]-pos.min[0]-2.94)<.123 && pos.max[1]>1.631,file);
   else if (fox)
     assert.ok(
@@ -383,7 +392,7 @@ function inspect(file, dir, trees) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bear || elephant || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bear || sauropod || elephant || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -393,7 +402,7 @@ function inspect(file, dir, trees) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bear || elephant || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bear || sauropod || elephant || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? width / 2
             : width,
         );

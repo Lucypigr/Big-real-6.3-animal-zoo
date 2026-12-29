@@ -11,6 +11,7 @@ import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
 import { antelopes } from "./bovids.ts";
+import { sauropodMap } from "./sauropods.ts";
 import { elephantMap, elephantModels } from "./elephants.ts";
 import { herd, stags } from "./equids.ts";
 // Rest-space development. Local +X points toward the snout, +Y is up.
@@ -151,6 +152,11 @@ const profiles: Record<Species, Section> = {
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
+  ...sauropodMap<Section>((n) => (x,y) => {
+    const belly=ramp(-1.72,-.87,x)*ramp(1.29,.787,x)*ramp(.791,1.123,y)*ramp(2.581,1.808,y);
+    const crest=n==="阿馬加龍"?ramp(1.45,2.1,x)*ramp(3.94,3.54,x)*ramp(2.27+.41*(x-1.28),3.317+.41*(x-1.28),y):0;
+    return [y+.141*belly-.247*crest,1-.144*belly-.111*crest];
+  }),
   ...elephantMap<Section>((n) => (x,y) => {
     const u=x/elephantModels[n].length, h=y/elephantModels[n].length;
     const belly=ramp(-.32,-.17,u)*ramp(.25,.115,u)*ramp(.087,.18,h)*ramp(.39,.27,h);
