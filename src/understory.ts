@@ -1,6 +1,6 @@
 import { substrate, type Patch } from "./habitat.ts";
 import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
-import { center, pitch } from "./terrain.ts";
+import { center, pitch, grade, verge } from "./terrain.ts";
 import { N, x, z, type Species, type World } from "./world.ts";
 
 // The first UV set scales per material. The second UV set instead spans the
@@ -147,10 +147,16 @@ export function understory(scene: Scene) {
         [0, -1],
       ]) {
         if (x(p) + dx < 0 || x(p) + dx >= N) continue;
-        const next = land[p + dx + dz * N];
+        const q = p + dx + dz * N,
+          next = land[q];
         if (!next) continue;
         const bank = next.type === "池塘" && next.h === h && type !== "池塘";
         if (!bank && next.h <= h) continue;
+        // A grassy ramp meets the lower ground without a cliff. Keep
+        // shoreline moisture, but never paint a dark square over a crest.
+        if (grade(land, p, q)) continue;
+        const slope = verge(land, q, p);
+        if (slope && type !== "池塘") continue;
         const r = bank ? 0.79 : 0.52;
         for (let j = -3; j <= 3; j++) {
           const d = j * 0.45;
@@ -159,8 +165,8 @@ export function understory(scene: Scene) {
             v + 1.5 * dz + dx * d,
             dx ? r : 0.7,
             dz ? r : 0.7,
-            bank ? 0.29 : 0.38,
-            bank ? "32,28,16" : undefined,
+            bank ? 0.29 : slope ? 0.16 : 0.38,
+            bank || slope ? "32,28,16" : undefined,
           );
         }
       }

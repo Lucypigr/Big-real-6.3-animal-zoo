@@ -17,7 +17,7 @@
 科研史前復育 | 09 | 發掘培育 | — | — | — | 未開始 | 整條研究鏈
 遊客需求隊列消費 | 10 | 依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
 工作調度 | 11 | 補給員、自動與手動多站派工、工作門、到站卸貨 | 營運、建造 | sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 多員工與分區、專業技能、倉儲、輪班和疲勞
-土地水域植被 | 12 | 升降、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
+土地水域植被 | 12 | 升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | 建拆 | 建造 | sim | — | 進行中 | 曲線、門、撤回重做
 自由建築藍圖 | 12 | 四期固定藍圖 | 建造 | estate | 觸控 | 進行中 | 自訂模組與匯入
 展場與服務 | 13 | 觀賞、用餐 | 建造 | sim | — | 進行中 | 正式套組及其餘服務
@@ -875,3 +875,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 首輪黑鳶中距鳥影的頂點與預期地表上方 18 mm 相差 159 mm。改為四角分別取樣。上述 24 個時點所有量測頂點誤差小於 1 mm，未據此推論面內插值或連續動畫品質。
 - 另以三種猛禽各兩年齡、種子 31、883、5071、第 83 格升降各一級共 36 組，每組 2,400 步。越坡中每逢格界或步序為 47 的倍數做 JSON 存讀，144 次與原資料一致。DRY=1 node tools/stages.mjs 四期經營存讀通過，第 10,494 步共 9 隻、18 位遊客、3456 茶飲營收、767 次觀賞。
 - npm run build、npm test（214 + 19，0 失敗、0 跳過）、python3 tools/package.py --preview（46 檔）通過。
+
+### 0.1.111 · 草坡接岸
+- [同角度左舊右新](docs/bank-01111.jpg)，依序為斜視、池面往圍欄及圍欄往池面。黑鳶園第 83 格升高時水面以上直壁和三角形側壁已收坡，原地形遮蔽的暗框已移除。水下兩個襯層三角形仍連到池底。
+- Chromium WebGL2 SwiftShader 觸控模擬 844×390。OUT=/tmp/bank111 node tools/bank-grade.mjs 點升高、存甲、空地、載入甲、點降低，核對池塘和圍欄仍在。工具設定三個固定檢視角度。OUT=/tmp/ridge111 node tools/ridge.mjs 三種猛禽越坡 24 張已檢視，投影頂點及升降測試通過。tools/single-bank.mjs 拆第 114 格後第 335 步三尾錦鯉健康皆 100，飼料 10 → 7、觀賞 7 次、茶飲營收 60。未測 iPhone。
+- node tools/terrain-check.mjs 合成 32 組混合地形，檢查草皮網格三角形朝向及 90,380 個草地三角形重心處的高度，無反面或高度超差。另驗負高程、四向岸坡、陡壁與換行邊界。npm run build、npm test（216 + 19，失敗 0、跳過 0）、python3 tools/package.py --preview（46 檔）通過。

@@ -129,17 +129,61 @@ export function grade(land: World["land"], p: number, q: number) {
     Math.abs(land[p].h - land[q].h) === 1
   );
 }
+// A turf shoulder can meet a lower shoreline or fence footing without
+// changing the height, navigability or footprint of the adjoining tile.
+function footing(type: string) {
+  return type === "池塘" || type === "圍欄" || type === "工作門";
+}
+export function verge(land: World["land"], p: number, q: number) {
+  const t = land[q];
+  return (
+    land[p].type === "草地" &&
+    !!t &&
+    footing(t.type) &&
+    land[p].h - t.h === 1 &&
+    Math.abs(x(p) - x(q)) + Math.abs(z(p) - z(q)) === 1
+  );
+}
+// Every incident high grass tile must choose the same junction height.
+// Do not deform a cliff, outer rim or a building foundation at a junction.
+function join(land: World["land"], p: number, i: number, j: number) {
+  if (
+    land[p].type !== "草地" ||
+    x(p) + i < 0 ||
+    x(p) + i >= N ||
+    z(p) + j < 0 ||
+    z(p) + j >= N
+  )
+    return false;
+  const high = land[p].h;
+  let fixed = false;
+  for (const q of [p + i, p + j * N, p + i + j * N]) {
+    const { type, h } = land[q];
+    if (type === "草地") {
+      if (h !== high && h !== high - 1) return false;
+    } else {
+      if (!footing(type) || h !== high - 1) return false;
+      fixed = true;
+    }
+  }
+  return fixed;
+}
 // Match the two indexed triangles at the tapered ends of a ramp.
 function offset(land: World["land"], p: number, u: number, v: number) {
   const dx = Math.max(0, Math.min(1, Math.abs(u) / band - 1)),
     dz = Math.max(0, Math.min(1, Math.abs(v) / band - 1));
   const change = (q: number) =>
-    grade(land, p, q) ? ((land[q].h - land[p].h) * step) / 2 : 0;
+    grade(land, p, q)
+      ? ((land[q].h - land[p].h) * step) / 2
+      : verge(land, p, q)
+        ? -step
+        : 0;
   const a = dx ? change(p + Math.sign(u)) : 0,
     b = dz ? change(p + N * Math.sign(v)) : 0;
   if (!dx || !dz) return dx * a + dz * b;
-  if (u * v > 0) return Math.max(0, dx - dz) * a + Math.max(0, dz - dx) * b;
-  return Math.min(dx, 1 - dz) * a + Math.min(dz, 1 - dx) * b;
+  const corner = join(land, p, Math.sign(u), Math.sign(v)) ? -step : 0;
+  const weight = u * v > 0 ? Math.min(dx, dz) : Math.max(0, dx + dz - 1);
+  return (dx - weight) * a + (dz - weight) * b + weight * corner;
 }
 export function soil(land: World["land"], u: number, v: number) {
   const index = (t: number) =>
@@ -163,7 +207,14 @@ export function terrain(land: World["land"]) {
       c = center(z(p)),
       h = heights[p];
 
-    const n = [1, -1, N, -N].some((d) => grade(land, p, p + d)) ? 4 : 1;
+    const n =
+      type === "草地" &&
+      ([1, -1, N, -N].some(
+        (d) => grade(land, p, p + d) || verge(land, p, p + d),
+      ) ||
+        [-1, 1].some((i) => [-1, 1].some((j) => join(land, p, i, j))))
+        ? 4
+        : 1;
     const width = pitch / n;
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++) {
@@ -215,23 +266,29 @@ export function terrain(land: World["land"]) {
       // the forest lip too, facing back toward a lowered perimeter pond.
       const nx = h > y ? i : -i,
         nz = h > y ? j : -j;
-      const depth = Math.abs(h - y);
+      const q = p + i + j * N;
+      const apron = !out && verge(land, p, q);
+      const lip = apron ? land[q].h * step : h;
+      const depth = Math.abs(lip - y);
 
-      if (!out && grade(land, p, p + i + j * N)) {
+      if (apron || (!out && grade(land, p, q))) {
+        const low = apron ? lip : y;
+        const span = h - low;
         // Two end gussets. Split each triangle at the outer vertical edge
         // to keep both pick faces mapped to the uphill cell.
         for (const side of [-1, 1]) {
+          if (join(land, p, i + side * nz, j - side * nx)) continue;
           const u = a + half * (i + side * nz),
             v = c + half * (j - side * nx);
           const apex = [
             u - side * band * nz,
-            (h + y) / 2,
+            apron ? lip : (h + low) / 2,
             v + side * band * nx,
           ];
-          const mid = [u, (h + y) / 2, v],
+          const mid = [u, (h + low) / 2, v],
             top = [u, h, v],
-            bottom = [u, y, v];
-          quad(g, p, u, h, v, 0, 0, 0, 0, band / 15, depth / 15, nx, nz, depth);
+            bottom = [u, low, v];
+          quad(g, p, u, h, v, 0, 0, 0, 0, band / 15, span / 15, nx, nz, span);
           g.positions.splice(
             g.positions.length - 12,
             12,
@@ -246,16 +303,17 @@ export function terrain(land: World["land"]) {
             ...(side < 0
               ? [0, 0.5, 0, 0, 1, 0.5, 0, 1]
               : [0, 0.5, 1, 0, 1, 0.5, 1, 1]
-            ).map((t, k) => (t * (k % 2 ? depth : band)) / 15),
+            ).map((t, k) => (t * (k % 2 ? span : band)) / 15),
           );
         }
-        continue;
+        // Retain the submerged liner from the shoreline to the pond bed.
+        if (!apron || !depth) continue;
       }
       quad(
         g,
         p,
         a + half * (i - nz),
-        Math.max(h, y),
+        Math.max(lip, y),
         c + half * (j + nx),
         pitch * nz,
         -pitch * nx,
@@ -269,5 +327,35 @@ export function terrain(land: World["land"]) {
       );
     }
   });
+  softenTurf(groups.turf);
   return groups;
+}
+
+// Share lighting across duplicated triangle vertices at the crest and
+// foot of a slope. Keep all vertical walls hard and the pick mesh intact.
+function softenTurf({ positions, normals }: Surface) {
+  const joints = new Map<number, number[]>();
+  // Turf source vertices lie on a 0.75 m grid, heights in half steps.
+  const key = (i: number) =>
+    Math.round(positions[i] / band) +
+    128 * Math.round(positions[i + 2] / band) +
+    16384 * Math.round((2 * positions[i + 1]) / step);
+  for (let i = 0; i < normals.length; i += 3) {
+    if (normals[i + 1] > 0 && normals[i + 1] < 1) joints.set(key(i), [0, 0, 0]);
+  }
+  if (!joints.size) return;
+  for (let i = 0; i < normals.length; i += 3) {
+    if (!normals[i + 1]) continue;
+    const sum = joints.get(key(i));
+    if (sum) for (let d = 0; d < 3; d++) sum[d] += normals[i + d];
+  }
+  for (const sum of joints.values()) {
+    const length = Math.hypot(...sum);
+    for (let d = 0; d < 3; d++) sum[d] /= length;
+  }
+  for (let i = 0; i < normals.length; i += 3) {
+    if (!normals[i + 1]) continue;
+    const sum = joints.get(key(i));
+    if (sum) for (let d = 0; d < 3; d++) normals[i + d] = sum[d];
+  }
 }

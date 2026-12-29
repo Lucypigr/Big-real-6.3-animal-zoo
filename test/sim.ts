@@ -5394,3 +5394,59 @@ test("跨坡高度在格界連續，巡航保持淨空，起降貼合不同高�
         }
     }
 });
+
+test("升高猛禽園岸地時池緣及圍欄收坡，側壁只剩水下襯層", () => {
+  const w = demo("黑鳶");
+  assert.equal(edit(w, 83, "升高"), "");
+  const { land } = w,
+    mesh = contour(terrain(land).turf, coast(land).shift);
+  let walls = 0;
+  assert.equal(mesh.cells.length * 6, mesh.indices.length);
+  for (let k = 0; k < mesh.indices.length; k += 3) {
+    if (mesh.cells[Math.floor(k / 6)] !== 83) continue;
+    const [a, b, c] = mesh.indices
+      .slice(k, k + 3)
+      .map((i) => mesh.positions.slice(i * 3, i * 3 + 3));
+    if (mesh.normals[mesh.indices[k] * 3 + 1] === 0) {
+      walls++;
+      assert.ok(
+        [a, b, c].every(([x, y, z]) => y <= 0 && z === center(5) + 1.5),
+      );
+      assert.equal(Math.min(a[1], b[1], c[1]), -1.32);
+      continue;
+    }
+    const [x, y, z] = a.map((v, i) => (v + b[i] + c[i]) / 3);
+    assert.ok(Math.abs(soil(land, x, z) - y) < 1e-8);
+  }
+  assert.equal(walls, 2);
+  for (const side of [-1, 1]) {
+    for (let i = -6; i <= 6; i++) {
+      const x = center(8) + i / 4;
+      assert.ok(Math.abs(soil(land, x, center(5) + side * 1.499999)) < 0.00001);
+    }
+  }
+  assert.equal(soil(land, center(8), center(5)), step);
+  assert.equal(soil(land, center(8), center(5) + 1.125), step / 2);
+  assert.equal(edit(w, 83, "降低"), "");
+  assert.deepEqual(terrain(land), terrain(demo("黑鳶").land));
+});
+test("不同方向與負高程的岸坡保持地面連續，避開高牆、食臺與跨行地格", () => {
+  for (const type of ["池塘", "圍欄", "工作門"] as const)
+    for (const d of [1, -1, N, -N]) {
+      const { land } = fresh();
+      const dx = d % N,
+        dz = Math.trunc(d / N);
+      land[112 + d].type = type;
+      land[112 + d].h = -1;
+      assert.equal(soil(land, dx * 1.125, dz * 1.125), -step / 2);
+      land[112 + d].h = -2;
+      assert.equal(soil(land, dx * 1.125, dz * 1.125), 0);
+      land[112 + d].type = "食臺";
+      land[112 + d].h = -1;
+      assert.equal(soil(land, dx * 1.125, dz * 1.125), 0);
+    }
+  const { land } = fresh();
+  land[15].type = "池塘";
+  land[15].h = -1;
+  assert.equal(soil(land, center(14) + 1.125, center(0)), 0);
+});
