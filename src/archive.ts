@@ -5,6 +5,7 @@ import { maxRun, runway, held } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
 import {
   hire,
+  serviceRules,
   fares,
   route,
   links,
@@ -177,6 +178,8 @@ export function decode(raw: string): { world: World; date: string } {
     requireValue(
       cell(g.goal) &&
         validWalk(g) &&
+        (g.redirected === undefined ||
+          (g.redirected === true && g.phase === 1)) &&
         (g.interest === undefined || Object.hasOwn(catalog, g.interest)) &&
         (g.firstDeck === undefined || cell(g.firstDeck)) &&
         (g.seen === undefined ||
@@ -187,6 +190,7 @@ export function decode(raw: string): { world: World; date: string } {
         int(g.budget),
     );
   const queued = new Set<number>();
+  let recordedSales = 0;
   w.land.forEach((c, p) => {
     requireValue(
       Object.hasOwn(price, c.type) &&
@@ -198,11 +202,13 @@ export function decode(raw: string): { world: World; date: string } {
           (c.type === "觀景臺" &&
             int(c.sightings) &&
             c.sightings <= w.views)) &&
+        (c.cups === undefined || (c.type === "茶屋" && int(c.cups))) &&
         int(c.stock) &&
         c.stock <= 20 &&
         Array.isArray(c.queue) &&
         c.queue.length <= 6,
     );
+    recordedSales += (c.cups ?? 0) * serviceRules.茶屋.fee;
     for (const id of c.queue) {
       requireValue(
         !queued.has(id) &&
@@ -211,6 +217,7 @@ export function decode(raw: string): { world: World; date: string } {
       queued.add(id);
     }
   });
+  requireValue(recordedSales <= w.sales);
   const k = w.keeper;
   if (k !== null) {
     const station = (p: number | null) =>

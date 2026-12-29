@@ -1,0 +1,294 @@
+{
+  "baseline": [
+    {
+      "count": 1,
+      "seed": 497,
+      "purchases": [
+        148,
+        0
+      ],
+      "missed": 28,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        14,
+        0
+      ],
+      "p95": 205,
+      "sales": 1776,
+      "delta": 2176,
+      "empty": 647,
+      "minHealth": 100,
+      "maxGuests": 23,
+      "clear": 512
+    },
+    {
+      "count": 1,
+      "seed": 123,
+      "purchases": [
+        150,
+        0
+      ],
+      "missed": 28,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        12,
+        0
+      ],
+      "p95": 206,
+      "sales": 1800,
+      "delta": 2200,
+      "empty": 674,
+      "minHealth": 100,
+      "maxGuests": 22,
+      "clear": 543
+    },
+    {
+      "count": 1,
+      "seed": 876,
+      "purchases": [
+        142,
+        0
+      ],
+      "missed": 32,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        12,
+        0
+      ],
+      "p95": 205,
+      "sales": 1704,
+      "delta": 2139,
+      "empty": 861,
+      "minHealth": 100,
+      "maxGuests": 22,
+      "clear": 563
+    },
+    {
+      "count": 2,
+      "seed": 497,
+      "purchases": [
+        147,
+        56
+      ],
+      "missed": 29,
+      "peak": [
+        6,
+        3
+      ],
+      "loads": [
+        14,
+        7
+      ],
+      "p95": 204,
+      "sales": 2436,
+      "delta": 2636,
+      "empty": 712,
+      "minHealth": 100,
+      "maxGuests": 23,
+      "clear": 512
+    },
+    {
+      "count": 2,
+      "seed": 123,
+      "purchases": [
+        157,
+        43
+      ],
+      "missed": 28,
+      "peak": [
+        6,
+        5
+      ],
+      "loads": [
+        13,
+        8
+      ],
+      "p95": 207,
+      "sales": 2400,
+      "delta": 2600,
+      "empty": 803,
+      "minHealth": 100,
+      "maxGuests": 23,
+      "clear": 544
+    },
+    {
+      "count": 2,
+      "seed": 876,
+      "purchases": [
+        142,
+        50
+      ],
+      "missed": 36,
+      "peak": [
+        6,
+        5
+      ],
+      "loads": [
+        12,
+        8
+      ],
+      "p95": 204,
+      "sales": 2304,
+      "delta": 2504,
+      "empty": 1216,
+      "minHealth": 100,
+      "maxGuests": 23,
+      "clear": 563
+    }
+  ],
+  "candidate": [
+    {
+      "count": 1,
+      "seed": 497,
+      "purchases": [
+        149,
+        0
+      ],
+      "missed": 22,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        12,
+        0
+      ],
+      "p95": 205,
+      "sales": 1788,
+      "delta": 2188,
+      "empty": 611,
+      "minHealth": 100,
+      "maxGuests": 23,
+      "clear": 542
+    },
+    {
+      "count": 1,
+      "seed": 123,
+      "purchases": [
+        147,
+        0
+      ],
+      "missed": 26,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        12,
+        0
+      ],
+      "p95": 208,
+      "sales": 1764,
+      "delta": 2164,
+      "empty": 654,
+      "minHealth": 100,
+      "maxGuests": 22,
+      "clear": 527
+    },
+    {
+      "count": 1,
+      "seed": 876,
+      "purchases": [
+        144,
+        0
+      ],
+      "missed": 30,
+      "peak": [
+        6,
+        0
+      ],
+      "loads": [
+        12,
+        0
+      ],
+      "p95": 206,
+      "sales": 1728,
+      "delta": 2163,
+      "empty": 861,
+      "minHealth": 100,
+      "maxGuests": 22,
+      "clear": 578
+    },
+    {
+      "count": 2,
+      "seed": 497,
+      "purchases": [
+        106,
+        95
+      ],
+      "missed": 15,
+      "peak": [
+        6,
+        5
+      ],
+      "loads": [
+        9,
+        10
+      ],
+      "p95": 138,
+      "sales": 2412,
+      "delta": 2612,
+      "empty": 1151,
+      "minHealth": 100,
+      "maxGuests": 21,
+      "clear": 484
+    },
+    {
+      "count": 2,
+      "seed": 123,
+      "purchases": [
+        111,
+        99
+      ],
+      "missed": 7,
+      "peak": [
+        6,
+        4
+      ],
+      "loads": [
+        9,
+        8
+      ],
+      "p95": 110,
+      "sales": 2520,
+      "delta": 2650,
+      "empty": 879,
+      "minHealth": 100,
+      "maxGuests": 21,
+      "clear": 493
+    },
+    {
+      "count": 2,
+      "seed": 876,
+      "purchases": [
+        119,
+        102
+      ],
+      "missed": 5,
+      "peak": [
+        6,
+        5
+      ],
+      "loads": [
+        9,
+        9
+      ],
+      "p95": 166,
+      "sales": 2652,
+      "delta": 2747,
+      "empty": 1154,
+      "minHealth": 100,
+      "maxGuests": 21,
+      "clear": 458
+    }
+  ]
+}

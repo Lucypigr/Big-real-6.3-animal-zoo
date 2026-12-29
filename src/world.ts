@@ -1,3 +1,4 @@
+import { teaRoute } from "./tea.ts";
 import { provisionTrip } from "./forage.ts";
 import {
   energyCost,
@@ -32,6 +33,7 @@ export const price = {
   林木: 55,
 };
 export type Tile = keyof typeof price;
+export const guestSpeed = 0.065;
 export const serviceRules = {
   觀景臺: { limit: 6, ticks: 36, fee: 0, requiresStock: false },
   茶屋: { limit: 6, ticks: 36, fee: 12, requiresStock: true },
@@ -94,6 +96,7 @@ type Animal = Mobile & {
 };
 type Guest = Mobile & {
   walk?: Walk;
+  redirected?: true;
   interest?: Species;
   firstDeck?: number;
   seen?: Species;
@@ -109,6 +112,7 @@ type Cell = {
   queue: number[];
   service: number;
   sightings?: number;
+  cups?: number;
 };
 export const fares = [25, 35, 45, 55] as const;
 export type Fare = (typeof fares)[number];
@@ -310,6 +314,7 @@ export function edit(
         return "請先拆除原設施";
       if (tool === "拆除" && c.type === "草地") return "此處沒有設施";
       delete c.sightings;
+      delete c.cups;
       c.type = tool === "拆除" ? "草地" : tool;
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
     }
@@ -1006,15 +1011,7 @@ export function tick(w: World) {
     seen?: Species,
   ) {
     if (stage === 2) return route(w, p, false, (d) => d === gate);
-    if (stage === 1)
-      return route(w, p, false, (d) => {
-        const c = w.land[d];
-        return (
-          c.type === "茶屋" &&
-          c.stock > 0 &&
-          c.queue.length < serviceRules.茶屋.limit
-        );
-      });
+    if (stage === 1) return teaRoute(w, p);
     decks ??= w.land.flatMap((c, i) => (c.type === "觀景臺" ? [i] : []));
     let best: number[] | null = null,
       cost = Infinity;
@@ -1028,7 +1025,7 @@ export function tick(w: World) {
       if (!path?.length) continue;
       // Compare travel and service time in ticks, allowing a longer walk for a favourite.
       const score =
-        path.length / 0.065 +
+        path.length / guestSpeed +
         load * serviceRules.觀景臺.ticks -
         (interest && options.includes(interest) ? 120 : 0);
       if (score < cost) {
@@ -1064,7 +1061,7 @@ export function tick(w: World) {
     }
   }
   for (const g of w.guests) {
-    if (move(g, 0.065)) continue;
+    if (move(g, guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
       continue;
@@ -1079,6 +1076,22 @@ export function tick(w: World) {
       g.phase = 2;
       g.goal = gate;
       continue;
+    }
+    // One extra walk at most, even if another shop sells out on the way.
+    // Only new arrivals can switch. Existing FIFO positions are never lost.
+    if (
+      g.phase === 1 &&
+      !g.redirected &&
+      !c.queue.includes(g.id) &&
+      (c.queue.length >= rules.limit || c.stock <= c.queue.length)
+    ) {
+      const alt = teaRoute(w, g.p, true);
+      if (alt) {
+        g.path = alt;
+        g.goal = alt[alt.length - 1];
+        g.redirected = true;
+        continue;
+      }
     }
     if (!c.queue.includes(g.id) && c.queue.length < rules.limit)
       c.queue.push(g.id);
@@ -1104,11 +1117,13 @@ export function tick(w: World) {
         c.stock--;
         w.cash += rules.fee;
         w.sales += rules.fee;
+        c.cups = (c.cups ?? 0) + 1;
       }
     }
     if (c.queue[0] === g.id) c.service = 0;
     c.queue = c.queue.filter((i) => i !== g.id);
     g.wait = 0;
+    delete g.redirected;
     let path: number[] | null = null;
     if (!g.phase && g.firstDeck === undefined) {
       g.firstDeck = g.p;

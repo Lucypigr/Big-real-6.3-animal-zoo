@@ -1,0 +1,102 @@
+import { chromium } from "playwright";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const out = process.env.OUT || "/tmp/tea47";
+fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await b.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  p.setDefaultTimeout(90000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("dialog", (d) => d.accept());
+  const state = () => p.evaluate(() => lab.world());
+  const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
+  const shot = (name) => p.screenshot({ path: out + "/" + name + ".jpg" });
+  await p.goto((process.env.URL || "http://127.0.0.1:3000") + "/?lab&gl2");
+  await p.waitForFunction(() => window.lab?.frames.length > 2);
+  await tap("暫停");
+  await tap("存檔");
+  await tap("八景園");
+  const before = await state();
+  async function report() {
+    await tap("營運");
+    await tap("茶屋調度");
+  }
+  await report();
+  await shot("before");
+  await tap("入口右側建茶屋 $280");
+  const shops = p.locator("[data-shop]");
+  assert.equal(await shops.count(), 2);
+  assert.equal((await state()).cash, before.cash - 280);
+  await p.locator('[data-dispatch="6"]').tap();
+  assert.equal((await state()).keeper.requested, 6);
+  await tap("1×");
+  await tap("2×");
+  await tap("繼續");
+  await p.waitForFunction(() => lab.world().land[8].cups > 0);
+  await tap("暫停");
+  const after = await state();
+  await p.waitForFunction(() =>
+    document
+      .querySelector('[data-shop="8"]')
+      .textContent.includes("已售 " + lab.world().land[8].cups + " 杯"),
+  );
+  assert.ok(after.land[6].stock > 10 && after.land[6].cups > 0);
+  assert.equal(
+    after.sales - before.sales,
+    12 * (after.land[6].cups + after.land[8].cups),
+  );
+  await shot("both");
+  await p.locator('[data-restock="8"]').tap();
+  const restocked = await state();
+  assert.equal(restocked.cash, after.cash - 35);
+  assert.equal(restocked.land[8].stock, after.land[8].stock + 10);
+  await shops.nth(1).tap();
+  await p.waitForFunction(
+    () => lab.v.scene.isReady() && lab.v.cam.radius === 9,
+  );
+  await p.waitForFunction(() =>
+    lab.v.scene.meshes.some((m) => m.name === "tree" && !m.isVisible),
+  );
+  await shot("shop");
+  await tap("全園");
+  await p.waitForFunction(() =>
+    lab.v.scene.meshes
+      .filter((m) => m.name === "tree")
+      .every((m) => m.isVisible),
+  );
+  await shot("park");
+  await tap("存檔");
+  await tap("存入甲");
+  await p.reload();
+  await p.waitForFunction(() => window.lab?.frames.length > 2);
+  await tap("暫停");
+  await tap("存檔");
+  await tap("載入甲");
+  assert.deepEqual(await state(), restocked);
+  await report();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.waitForFunction(
+    () => lab.v.engine.getRenderWidth() > lab.v.engine.getRenderHeight(),
+  );
+  await shot("reloaded");
+  await tap("返回營運");
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS",
+    after.time,
+    after.land[6].cups,
+    after.land[8].cups,
+    restocked.cash,
+  );
+} finally {
+  await b.close();
+}

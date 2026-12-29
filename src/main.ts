@@ -1,3 +1,4 @@
+import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
 import type { Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
@@ -19,6 +20,7 @@ const audio = nature();
 import { decode } from "./archive.ts";
 import {
   hire,
+  serviceRules,
   x,
   z,
   sightings,
@@ -380,6 +382,10 @@ function render() {
       tab = "客流";
       render();
     });
+    action("茶屋調度", () => {
+      tab = "茶屋調度";
+      render();
+    });
     action("陣雨", () => {
       const wet = v.weather();
       audio.weather(wet);
@@ -539,6 +545,65 @@ function render() {
       audio.build();
       v.rebuild();
     });
+  } else if (tab === "茶屋調度") {
+    p.id = "teaReport";
+    const sites = w.land.flatMap((c, i) => (c.type === "茶屋" ? [i] : []));
+    sites.forEach((i, index) => {
+      const card = action("", () => {
+        v.focus();
+        v.cam.target.copyFrom(v.position(i));
+        v.cam.target.y += 1.35;
+        v.cam.radius = 9;
+        v.cam.beta = 1.4;
+        v.cam.alpha = -1.48;
+        focusIndex = -1;
+        tab = "";
+        render();
+        note("茶屋 " + (index + 1) + " · " + teaReport(w, i).status);
+      });
+      card.className = "deck";
+      card.dataset.shop = String(i);
+      const replenish = action("補料 $" + toolCost("補料"), () => {
+        const error = edit(w, i, "補料");
+        if (error) return note(error);
+        audio.build();
+        note("茶屋 " + (index + 1) + " · 已補 10 份");
+        updateTea();
+      });
+      replenish.dataset.restock = String(i);
+      if (w.staff) {
+        const send = action("派員補貨", () => {
+          const error = supply(w, i);
+          note(error || "已排程，送達扣 $35");
+          updateTea();
+        });
+        send.dataset.dispatch = String(i);
+      }
+    });
+    section.append(document.createElement("hr"));
+    for (const i of [gate - 1, gate + 1]) {
+      if (
+        w.land[i].type !== "草地" ||
+        Math.abs(w.land[i].h - w.land[gate].h) > 1
+      )
+        continue;
+      action(
+        "入口" + (i < gate ? "左" : "右") + "側建茶屋 $" + toolCost("茶屋"),
+        () => {
+          const error = edit(w, i, "茶屋");
+          if (error) return note(error);
+          audio.build();
+          v.rebuild();
+          render();
+          note("已建成茶屋 · 內含 10 份茶飲");
+        },
+      );
+    }
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
+    updateTea();
   } else if (tab === "客流") {
     p.id = "traffic";
     for (const [label, value] of [
@@ -888,6 +953,63 @@ function render() {
       });
   }
 }
+function updateTea() {
+  const cards = section.querySelectorAll<HTMLButtonElement>("[data-shop]");
+  const rules = serviceRules.茶屋;
+  const info =
+    "茶飲 $" +
+    rules.fee +
+    "／杯 · 全園累計 $" +
+    w.sales +
+    "\n" +
+    (cards.length
+      ? "點店名查看現場。各店杯數從本版起算，等候時間不含在途遊客及補貨。"
+      : "請在入口旁或連通步道的空地建茶屋。");
+  if ($("#teaReport").textContent !== info) $("#teaReport").textContent = info;
+  cards.forEach((b, j) => {
+    const i = Number(b.dataset.shop),
+      c = w.land[i],
+      q = teaReport(w, i);
+    const supplyStatus =
+      w.keeper?.job === i
+        ? "送貨中"
+        : w.keeper?.requested === i
+          ? "已排程"
+          : q.status;
+    const label =
+      "茶屋 " +
+      (j + 1) +
+      "　" +
+      supplyStatus +
+      "　已售 " +
+      (c.cups ?? 0) +
+      " 杯\n在途 " +
+      q.arrivals.length +
+      "　排隊含服務 " +
+      q.queued +
+      "/" +
+      rules.limit +
+      "　庫存 " +
+      c.stock +
+      "\n" +
+      (!q.connected
+        ? "請接通入口"
+        : q.queued
+          ? "現有隊伍約 " + (q.backlog / 10).toFixed(1) + " 秒服務完"
+          : "目前無人排隊");
+    if (b.textContent !== label) b.textContent = label;
+    const manual = section.querySelector<HTMLButtonElement>(
+      '[data-restock="' + i + '"]',
+    )!;
+    manual.disabled = c.stock > 10;
+    const order = section.querySelector<HTMLButtonElement>(
+      '[data-dispatch="' + i + '"]',
+    );
+    if (order)
+      order.disabled =
+        c.stock > 10 || w.keeper?.job === i || w.keeper?.requested === i;
+  });
+}
 function updateTraffic() {
   const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
   $("#traffic").textContent = decks.length
@@ -1099,6 +1221,7 @@ async function start() {
     if (tab === "營運") updateReport();
     if (tab === "票價") updatePricing();
     if (tab === "客流") updateTraffic();
+    if (tab === "茶屋調度") updateTea();
     refreshCare?.();
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {

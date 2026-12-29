@@ -2420,3 +2420,92 @@ test("三種猛禽在取食中補料、讀檔後保留原份數與原盤位，�
     assert.equal(w.land[p].stock, slot + 10);
   }
 });
+
+import { teaLoad, teaRoute, teaReport } from "../src/tea.ts";
+function twoCounters() {
+  const w = fresh();
+  for (const p of [6, 8]) assert.equal(edit(w, p, "茶屋"), "");
+  return w;
+}
+test("茶屋計入在途時間及已服務進度，隊首不會被重複計算", () => {
+  const w = twoCounters();
+  const customer = {
+    id: w.next++,
+    p: gate,
+    path: [6],
+    t: 0.5,
+    budget: 45,
+    phase: 1,
+    wait: 0,
+    goal: 6,
+  };
+  w.guests.push(customer);
+  assert.deepEqual(teaLoad(w, 6).arrivals, [8]);
+  assert.deepEqual(teaRoute(w, gate), [8]);
+  customer.path = [];
+  customer.p = 6;
+  customer.t = 0;
+  w.land[6].queue.push(customer.id);
+  w.land[6].service = 34;
+  assert.deepEqual(teaLoad(w, 6), {
+    queued: 1,
+    backlog: 2,
+    arrivals: [],
+    spare: 9,
+  });
+  assert.deepEqual(teaRoute(w, gate), [6]);
+  w.land[6].stock = 1;
+  assert.deepEqual(teaRoute(w, gate), [8]);
+  w.land[8].stock = 0;
+  assert.equal(teaReport(w, 8).status, "缺貨");
+  assert.equal(teaRoute(w, gate, true), null);
+});
+test("抵達缺貨茶屋只改道一次，途中重載不會多扣費或重複改道", () => {
+  const w = twoCounters();
+  w.land[6].stock = 0;
+  w.guests.push({
+    id: w.next++,
+    p: 6,
+    path: [],
+    t: 0,
+    budget: 45,
+    phase: 1,
+    wait: 0,
+    goal: 6,
+  });
+  tick(w);
+  const g = w.guests[0];
+  assert.ok(g.redirected);
+  assert.deepEqual(g.path, [gate, 8]);
+  assert.equal(w.sales, 0);
+  const copy = unpack(w);
+  const soldOut = unpack(w);
+  soldOut.land[8].stock = 0;
+  soldOut.land[6].stock = 10;
+  for (let i = 0; i < 120; i++) {
+    tick(w);
+    tick(copy);
+    tick(soldOut);
+  }
+  assert.deepEqual(w, copy);
+  assert.equal(w.guests.length, 0);
+  assert.equal(w.land[8].cups, 1);
+  assert.equal(w.land[8].stock, 9);
+  assert.equal(w.sales, 12);
+  assert.equal(g.budget, 33);
+  assert.equal(soldOut.guests.length, 0);
+  assert.equal(soldOut.sales, 0);
+  assert.equal(soldOut.land[6].stock, 10);
+});
+test("舊園區不追溯各店銷量，拒絕錯誤杯數、錯誤位置及超額收入", () => {
+  const old = unpack(estates[0]);
+  assert.ok(old.sales > 0 && old.land[6].cups === undefined);
+  assert.deepEqual(unpack(old), old);
+  for (const cups of [-1, 0.5, old.sales / 12 + 1]) {
+    old.land[6].cups = cups;
+    assert.throws(() => unpack(old));
+  }
+  old.land[6].cups = 1;
+  old.land[gate].cups = 1;
+  assert.throws(() => unpack(old));
+});

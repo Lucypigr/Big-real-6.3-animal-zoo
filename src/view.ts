@@ -448,6 +448,10 @@ export async function view(
     );
     t.rotation.y = a;
   }
+  // Snapshot before habitat trees are instanced. Trees beyond the editable
+  // grid can still stand between a close orbit and a perimeter facility.
+  const fringe = [oak, ...oak.instances];
+  let clippingFringe = false;
   const field = new Mesh("forest floor", scene);
   const floor = forestFloor();
   Object.assign(new VertexData(), floor, {
@@ -2387,6 +2391,37 @@ export async function view(
         t.isVisible = visible;
         cache?.invalidate();
       }
+    }
+    const edgeOrbit =
+      cam.radius <= 13 && Math.max(Math.abs(eye.x), Math.abs(eye.z)) > 19;
+    if (edgeOrbit || clippingFringe) {
+      const dx = eye.x - cam.target.x,
+        dz = eye.z - cam.target.z;
+      const length2 = dx * dx + dz * dz;
+      for (const tree of fringe) {
+        let visible = true;
+        if (edgeOrbit) {
+          const x = tree.position.x - cam.target.x,
+            z = tree.position.z - cam.target.z;
+          const t = Math.min(
+            1,
+            Math.max(0, (x * dx + z * dz) / Math.max(0.001, length2)),
+          );
+          const width = 3.1 * tree.scaling.x + 1.3;
+          if (
+            t > 0 &&
+            (x - t * dx) ** 2 + (z - t * dz) ** 2 < width * width &&
+            cam.target.y + t * (eye.y - cam.target.y) <
+              tree.position.y + 10 * tree.scaling.y
+          )
+            visible = false;
+        }
+        if (tree.isVisible !== visible) {
+          tree.isVisible = visible;
+          cache?.invalidate();
+        }
+      }
+      clippingFringe = edgeOrbit;
     }
     // Preserve mist on the horizon without washing out the management view.
     scene.fogDensity = (raining ? 0.028 : 0.012) / Math.max(1, cam.radius / 26);
