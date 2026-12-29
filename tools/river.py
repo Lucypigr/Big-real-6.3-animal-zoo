@@ -11,6 +11,16 @@ sail=os.getenv("SPECIES")=="sail"
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
 V,F,C,W=[],[],[],[]
+# Unrolled skin coordinates, plus the parts which use the smooth keratin swatch.
+axial={}
+smoothParts=set()
+def hideUV(x,a):
+ # Split only along the ventral midline. Keep the same angular origin
+ # on both sides of the hinge. Reduce repeats towards the tapered tail.
+ phase=((a+pi/2)%(2*pi))/(2*pi)
+ turns=1+2*smooth((x+2.18)/1.6)+smooth((x+1.02)/.74)-2*smooth((x-.26)/.68)
+ return x*1.92,phase,turns
+
 olive=(.118,.121,.051)
 if sail:olive=(.222,.12,.051)
 bone=(.74,.63,.39)
@@ -146,6 +156,7 @@ for x in stations:
   shift=m.asin((lip(x)-section(x)[0])/section(x)[2])*max(0,min(1,(x-hinge+.16)/.16))
   displacement=random.uniform(-.003,.003) if x<hinge else 0
   tint=random.uniform(.68,1.13)
+  axial[len(V)]=hideUV(x,a)
   point(skin(x,a+shift*cos(a),displacement),shade(c,tint),weight(x))
 join(0,sides,len(stations))
 sockets=openings(stations,sides,sail,F)
@@ -166,7 +177,14 @@ for lower in [False,True]:
     c=mix(c,(.036,.032,.013),.94*smooth((stipple-.3)*1.55)*bell(sin(a),-.06,.39))
     if not lower:c=mix(c,(.23,.213,.116),.52*bell(sin(a),.35,.24))
    if sail:c=pigment(x,a)
+   # Undulating labial border and lighter submandibular scales.
+   edge=bell(sin(a),0,.16)
+   c=mix(c,(.042,.018,.009),.58*edge)
+   if lower:
+    c=mix(c,(.54,.395,.209),.58*bell(sin(a),-.46,.32))
+   axial[len(V)]=hideUV(x,a)
    point(skin(x,a+shift*cos(a)),shade(c,random.uniform(.8,1.1)),w)
+  smoothParts.update(range(len(V),len(V)+3))
   for t in [-.8,0,.8]:
    point((x,t*r*cos(shift)*(-1 if lower else 1),lip(x)+(-1 if lower else 1)*.011*(1-abs(t))),(.195,.061,.048),w)
  join(start,n+4,len(snout))
@@ -180,6 +198,7 @@ def tooth(x,s,lower,length):
   for k in range(n):
    a=k*2*pi/n;radius=((.016 if length>.06 else .009) if sail else .007)*(1.01-t)
    point((x+radius*cos(a)-t*t*.005,y+radius*sin(a)+s*.002,lip(x)+(1 if lower else -1)*length*t),shade(bone,.65+.31*t),jawWeight(x) if lower else {'head':1})
+ smoothParts.update(range(start,len(V)))
  join(start,n,3)
 # Transverse rows narrow to paired keels, then one caudal ridge.
 # The radial tangent points towards -Y on top: walk the relief perimeter
@@ -305,6 +324,7 @@ def orbit(s):
     (.055,.036,-.006,shade(olive,.67)),
     (.070,.052,-.023,shade(olive,1.18)),
     (.087,.055,-.061,shade(olive,.76))]:
+   if radius<=.036:smoothParts.add(len(V))
    point((cx+radius*lateral,s*(cy+depth),cz+height*lid+lift*radius/.04),color,head)
  for i in range(n):
   for j in range(10):
@@ -312,19 +332,40 @@ def orbit(s):
    d=start+((i+1)%n)*11+j
    f=(a,d,d+1,a+1) if j else (start,d+1,a+1)
    F.append(f if s>0 else tuple(reversed(f)))
+ if not far:smoothParts.update(range(len(V),len(V)+(5 if mid else 7)*8))
  if not far:oval((cx+.008,s*(cy+.008),cz+.007),(.003,.002,.0025),(.93,.90,.71),head,8)
+def naris(s):
+ # A raised rim around a shallow, shaded opening follows the muzzle,
+ # rather than attaching a separate dark bead to the side of the nose.
+ cx,angle,dx,da=(1.494,.63,.043,.176) if sail else (1.531,1.145,.046,.31)
+ n=7 if far else 12 if mid else 20
+ start=len(V)
+ for width,lift,tint in [(1.43,-.009,.76),(1.03,.008,.95),(.76,.017,1.32),(.61,.015,.41),(.51,.007,.10),(.05,.005,.045)]:
+  for k in range(n):
+   q=2*pi*k/n
+   x=cx+dx*width*cos(q)
+   a=angle+da*width*(sin(q)-.24*cos(q))
+   if s<0:a=pi-a
+   c=shade(olive,tint*(1+.16*sin(q)))
+   if width<.7:smoothParts.add(len(V))
+   point(skin(x,a,lift),c,head)
+ for j in range(5):
+  for k in range(n):
+   i=start+j*n+k;d=start+j*n+(k+1)%n
+   quad=(i,d,d+n,i+n)
+   F.append(quad if s<0 else quad[::-1])
+ cap=tuple(range(start+5*n,start+6*n))
+ F.append(cap if s<0 else cap[::-1])
 for s in [-1,1]:
+ naris(s)
  if sail:
   orbit(s)
-  oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
    if i not in (20,22,24):
     tooth(x,s,i%2==0,.074 if i in (21,23) else .018+.008*bell(i,33,5))
   continue
  orbit(s)
- oval((1.53,s*.055,.412),(.041,.034,.021),olive,head)
- oval((1.541,s*.059,.427),(.021,.016,.009),dark,head)
  for j in range(0 if far else 39):
   x=.95+j*.0174
   tooth(x,s,j%2==0,.013+.013*(j%6==1))
@@ -461,15 +502,29 @@ nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].defau
 vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Color';nt.links.new(vc.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
 for p in mesh.polygons:p.use_smooth=True
 if not far:
- # Dominant projection per facet preserves physical texel density on the
- # belly, toes, and dorsal fan without pinching at the taper of the tail.
+ # Trunk and jaws use the shared wrap. Small free-form parts keep
+ # their dominant projection without introducing extra materials.
  uv=mesh.uv_layers.new(name="Hide")
  for poly in mesh.polygons:
   face=max(range(3),key=lambda axis:abs(poly.normal[axis]))
   axes=((1,2),(0,2),(0,1))[face]
+  ids=[used[i] for i in poly.vertices]
+  shell=all(i in axial for i in ids)
+  if shell:
+   phases=[axial[i][1] for i in ids]
+   wraps=max(phases)-min(phases)>.5
+  glossy=all(i in smoothParts for i in ids)
   for loop in poly.loop_indices:
-   coord=V[mesh.loops[loop].vertex_index]
-   uv.data[loop].uv=(coord[axes[0]]*1.92,coord[axes[1]]*2.32)
+   j=mesh.loops[loop].vertex_index
+   coord=V[j]
+   if shell:
+    u,phase,repeats=axial[used[j]]
+    if wraps and phase<.5:phase+=1
+    uv.data[loop].uv=(u,(phase-.5)*repeats+.15)
+   elif glossy:
+    uv.data[loop].uv=(.51+.003*coord[axes[0]],.50+.003*coord[axes[1]])
+   else:
+    uv.data[loop].uv=(coord[axes[0]]*1.92,coord[axes[1]]*2.32)
  def texture(suffix):
   img=b.data.images.load(os.path.abspath('generated/'+('sail' if sail else 'river')+('-mid-' if mid else '-')+suffix+'.png'))
   img.colorspace_settings.name='Non-Color'

@@ -138,3 +138,6 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - 以相鄰身體截面的斜率插值頭、頸與胸肌，羽根與基底共用同一曲面。每片沿身體長軸分段套用相鄰關節權重。沿用 vane 圖集右側的羽軸紋理及身體材質，保留眼窩和收翼空間。近景 274 片，每片 12 個三角面。中景 69 片，每片 8 個三角面。遠景只保留主體色帶與曲線。
 - python3 tools/factory.py --plan 檢查增量，MANTLE_REPORT=/tmp/plumage.json python3 tools/factory.py --family aviary 執行。test/mantle.py 以 UV (0.75,0.11) 識別羽根中心，從貼圖左半選取基底三角面。檢查十個姿勢的最近表面距離小於翼展 0.8%。只用 UV 識別採樣點，不會改寫材質。距離無正負號，不能獨立證明沒有穿插。增減羽片或更換圖集要同步核對映射與預期數量。
 - python3 test/factory.py 驗證無效形態資料和雜湊範圍。建置後設定 URL 為本機預覽網址，OUT 為輸出目錄。ONLY=kite,sea-eagle,haast node tools/lens.mjs 檢查三種近景和景深，node tools/remiges.mjs 核對收翼、起飛、振翅、滑翔和落地。
+
+### 0.1.59 四足家族
+tools/river.py 依截面站點與環角展開軀幹和上下顎，腹側留縫，末端依周長減少重複。四肢、骨板與帆仍為投影。眼、牙、口腔與鼻孔取 tools/hide.py 同一色圖、法線與 ORM 的平滑小區域。新頭型需同步核對 test/tetrapod.py 的吻背取樣區，不能把無樣本視為通過。python3 tools/factory.py --family river 同批匯出兩種三級模型。

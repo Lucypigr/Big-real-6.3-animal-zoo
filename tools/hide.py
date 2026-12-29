@@ -50,6 +50,13 @@ for model, seed, units in [('river', 441, 15), ('sail', 704, 23)]:
     tone=.76+.18*plates+.038*noise(7)+.03*grain+.055*wrinkle
     # Broader variation across neighbouring scales, distinct from surface relief.
     tone+=.056*noise(16)+.06*(rng.random(len(centers))[ids[:,:,0]]-.5)
+    # Reserve a smooth patch for eyes, teeth and wet oral surfaces.
+    # Feather its border where the repeating skin happens to cross it.
+    swatch=np.clip((.035-np.hypot(x-.513,y-.5))/.012,0,1)
+    tone=tone*(1-swatch)+.98*swatch
+    rough=rough*(1-swatch)+.22*swatch
+    normal=normal*(1-swatch[:,:,None])+np.array([0.,0.,1.])*swatch[:,:,None]
+    normal/=np.linalg.norm(normal,axis=2,keepdims=True)
     save(model,'color',tone)
     packed = np.dstack((np.ones_like(rough), rough, np.zeros_like(rough)))
     for suffix, data in [('normal', normal * .5 + .5), ('orm', packed)]:

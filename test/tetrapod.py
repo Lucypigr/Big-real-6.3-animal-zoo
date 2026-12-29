@@ -36,6 +36,25 @@ def attached(mesh,names):
     assert all(set(group)<=seen for group in legs.values()),"detached limb"
     return len(seen)
 
+def check_hide(data,asset):
+    # Sample the arch between the eyes and nares. A single position
+    # must never sample different regions on adjacent muzzle facets.
+    uv=data.uv_layers.active.data
+    arch={}
+    polished=set()
+    for loop in data.loops:
+        x,y,z=data.vertices[loop.vertex_index].co
+        u,v=uv[loop.index].uv
+        if 1.17<x<1.40 and z>(.525 if asset=="sail" else .375):
+            key=tuple(round(c,6) for c in (x,y,z))
+            arch.setdefault(key,set()).add((round(u,5),round(v,5)))
+        if x>.88 and abs(u-.513)<.008 and abs(v-.50)<.008:
+            polished.add(loop.vertex_index)
+    splits=sum(len(values)-1 for values in arch.values())
+    assert len(arch)>15 and not splits,(asset,"muzzle UV splits",len(arch),splits)
+    assert len(polished)>200,(asset,"missing smooth oral and orbital UVs",len(polished))
+    return dict(archPoints=len(arch),archSplits=splits,smoothPoints=len(polished))
+
 report=[]
 for asset in wanted:
     outlines=[]
@@ -92,6 +111,7 @@ for asset in wanted:
         print('TETRAPOD',row,flush=True)
         assert slide<.02 and -.002<ground<.003 and .06<clearance<.15,row
         assert .08<opened<.16,row
+        if lod!='-far': row.update(check_hide(obj.data,asset))
         report.append(row)
     delta=np.ptp(np.array(outlines),axis=0).max()
     print('LOD',asset,delta)

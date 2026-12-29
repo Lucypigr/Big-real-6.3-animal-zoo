@@ -1,0 +1,68 @@
+[
+  {
+    "file": "river.glb",
+    "trunkComponentPoints": 12951,
+    "slideMm": 11.53,
+    "lowMm": 0.35,
+    "liftMm": 86.12,
+    "gapeMm": 103.85,
+    "archPoints": 208,
+    "archSplits": 0,
+    "smoothPoints": 3855,
+    "familyMaxBoundsDeltaMm": 3.98
+  },
+  {
+    "file": "river-mid.glb",
+    "trunkComponentPoints": 2882,
+    "slideMm": 11.53,
+    "lowMm": 0.35,
+    "liftMm": 86.12,
+    "gapeMm": 103.71,
+    "archPoints": 42,
+    "archSplits": 0,
+    "smoothPoints": 2162,
+    "familyMaxBoundsDeltaMm": 3.98
+  },
+  {
+    "file": "river-far.glb",
+    "trunkComponentPoints": 1116,
+    "slideMm": 11.52,
+    "lowMm": 0.35,
+    "liftMm": 86.12,
+    "gapeMm": 103.66,
+    "familyMaxBoundsDeltaMm": 3.98
+  },
+  {
+    "file": "sail.glb",
+    "trunkComponentPoints": 13000,
+    "slideMm": 13.39,
+    "lowMm": 0.35,
+    "liftMm": 111.26,
+    "gapeMm": 114.11,
+    "archPoints": 305,
+    "archSplits": 0,
+    "smoothPoints": 3369,
+    "familyMaxBoundsDeltaMm": 0.72
+  },
+  {
+    "file": "sail-mid.glb",
+    "trunkComponentPoints": 2906,
+    "slideMm": 13.39,
+    "lowMm": 0.35,
+    "liftMm": 111.26,
+    "gapeMm": 133.31,
+    "archPoints": 68,
+    "archSplits": 0,
+    "smoothPoints": 1849,
+    "familyMaxBoundsDeltaMm": 0.72
+  },
+  {
+    "file": "sail-far.glb",
+    "trunkComponentPoints": 1148,
+    "slideMm": 13.38,
+    "lowMm": 0.35,
+    "liftMm": 111.26,
+    "gapeMm": 111.93,
+    "familyMaxBoundsDeltaMm": 0.72
+  }
+]
