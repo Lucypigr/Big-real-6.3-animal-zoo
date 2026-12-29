@@ -1,3 +1,4 @@
+import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
@@ -32,6 +33,7 @@ export const targets: Record<Species, Plan> = {
   ...fossils((n) => ({ area: fern[n].area, line: 0, pool: 0, social: false })),
   ...stock("space"),
   ...percidMap((p) => p.space),
+  ...reefMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
   ...herd((n) => ({ area: pasture[n].area, line: 0, pool: 0, social: true })),

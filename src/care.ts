@@ -1,3 +1,5 @@
+import { network } from "./utilities.ts";
+import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { percidMap } from "./school.ts";
@@ -18,11 +20,12 @@ import {
 
 // Diet descriptions give context to a shared inventory unit. Gameplay
 // checks use the same paths, shoreline heights and stock as the animals.
-const notes = {
+export const notes = {
   錦鯉: ["雜食 · 水草與小型無脊椎動物", "留一格空水道，讓同池個體輪流靠岸。"],
   ...fossils((n) => fern[n].care),
   ...stock("care"),
   ...percidMap((p) => p.care),
+  ...reefMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   ...herd((n) => pasture[n].care),
   ...den((n) => burrows[n].care),
@@ -82,6 +85,14 @@ export function care(w: World, a: World["animals"][number]) {
   const [diet, hint] = notes[a.species];
   const stock = tray === undefined ? 0 : w.land[tray].stock;
   const issues = [];
+  if (w.utilities) {
+    const grid = network(w)!;
+    const ponds = [...cells].filter((p) => w.land[p].type === "池塘");
+    if (ponds.some((p) => grid.byCell.get(p)?.issue))
+      issues.push("淨水泵停機，至營運的「水電管網」檢查供應");
+    if (ponds.some((p) => (w.utilities!.waterLoss[p] ?? 0) > 50))
+      issues.push("水質不佳，請復供過濾，並治療受損個體");
+  }
   if (!water) issues.push("缺水，請接通可飲水的池岸");
   if (cutOff) issues.push("單列水道無法超越同伴，請在可停靠區旁增設食臺");
   else if (tray === undefined)

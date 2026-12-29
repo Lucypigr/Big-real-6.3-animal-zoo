@@ -1,3 +1,4 @@
+import { supplied } from "./utilities.ts";
 import { gate, guestSpeed, route, serviceRules, type World } from "./world.ts";
 
 // Movement discards the fractional overrun on every cell boundary.
@@ -34,7 +35,13 @@ export function teaRoute(w: World, from: number, retry = false) {
   let best: number[] | null = null,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
-    if (c.type !== "茶屋" || !c.stock || c.queue.length >= limit) continue;
+    if (
+      c.type !== "茶屋" ||
+      !c.stock ||
+      c.queue.length >= limit ||
+      !supplied(w, p)
+    )
+      continue;
     const path = route(w, from, false, (d) => d === p);
     if (!path?.length) continue;
     const { arrivals, queued, backlog } = teaLoad(w, p);
@@ -67,12 +74,14 @@ export function teaReport(w: World, p: number) {
   const connected = !!route(w, gate, false, (d) => d === p);
   const status = !connected
     ? "道路未通"
-    : !c.stock
-      ? "缺貨"
-      : load.queued >= serviceRules.茶屋.limit
-        ? "客滿"
-        : load.spare <= 0
-          ? "庫存吃緊"
-          : "可供應";
+    : !supplied(w, p)
+      ? "水電中斷"
+      : !c.stock
+        ? "缺貨"
+        : load.queued >= serviceRules.茶屋.limit
+          ? "客滿"
+          : load.spare <= 0
+            ? "庫存吃緊"
+            : "可供應";
   return { ...load, connected, status };
 }

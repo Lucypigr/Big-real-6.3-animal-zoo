@@ -1,3 +1,4 @@
+import { catsharkModels } from "./catsharks.ts";
 import { vulpines } from "./foxes.ts";
 import { reconstructions } from "./permian.ts";
 import { percidModels } from "./school.ts";
@@ -42,6 +43,7 @@ const masters = {
   permian: [reconstructions, "陸地", 19, "SpineAction"],
   sail: [{ 異齒龍: singletons.異齒龍 }, "陸地", 18, "SpineAction"],
   river: [{ 灣鱷: singletons.灣鱷 }, "兩棲", 18, "SpineAction"],
+  catshark: [catsharkModels, "水生", 27, "BenthicAction"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

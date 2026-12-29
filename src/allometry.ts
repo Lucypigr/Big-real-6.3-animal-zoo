@@ -1,3 +1,4 @@
+import { catsharkModels, reefMap } from "./catsharks.ts";
 import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
@@ -104,6 +105,7 @@ const profiles: Record<Species, Section> = {
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
+  ...reefMap((p, n) => fry(catsharkModels[n].length / 0.789, ...p.body)),
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),

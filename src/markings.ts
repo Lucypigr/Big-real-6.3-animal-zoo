@@ -1,3 +1,4 @@
+import { catsharkModels, isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
@@ -64,6 +65,15 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isCatshark(species)) {
+    // Broad juvenile dorsal saddles fade independently of adult coat inheritance.
+    const u = 0.45 - x / catsharkModels[species].length;
+    const shade =
+      0.31 *
+      blend(-0.011, 0.009, y) *
+      blend(-0.4, 0.65, Math.cos(u * 55.3 + z * 18));
+    return [r * (1 - shade), g * (1 - shade), b * (1.06 - shade)];
+  }
   if (isPercid(species)) {
     const silver =
       blend(-0.23, -0.09, (x * 0.789) / percidModels[species].length) *
@@ -211,7 +221,10 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       ? neutralUV.plumage
       : isFox(species) || isEquid(species)
         ? neutralUV.equid
-        : species === "錦鯉" || isSalmonid(species) || isPercid(species)
+        : species === "錦鯉" ||
+            isSalmonid(species) ||
+            isPercid(species) ||
+            isCatshark(species)
           ? neutralUV.fish
           : null;
   let state = -1;

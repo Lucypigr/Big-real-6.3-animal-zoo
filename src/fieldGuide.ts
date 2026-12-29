@@ -1,0 +1,116 @@
+import { catalog, type Species } from "./fauna.ts";
+import { extinct } from "./institute.ts";
+const zebra = "https://animals.sandiegozoo.org/animals/zebra";
+const alaska = "https://www.adfg.alaska.gov/index.cfm?adfg=";
+const adw = "https://animaldiversity.org/accounts/";
+const wiki = "https://en.wikipedia.org/wiki/";
+// Sources are optional external reading. The game never fetches images or
+// requires a connection for the original short descriptions.
+const plates: Record<string, [string, string, string?]> = {
+  river: [
+    "眼、耳和鼻孔位於頭頂附近，露出一小部分頭部就能留意水面。",
+    adw + "Crocodylus_porosus/",
+    "Crocodylus porosus",
+  ],
+  sail: [
+    "異齒龍是合弓類，生活年代早於恐龍。背帆的功能仍有爭議。",
+    "https://www.britannica.com/animal/Dimetrodon",
+    "Dimetrodon sp.",
+  ],
+  koi: [
+    "錦鯉是經選育的觀賞鯉，嘴角有觸鬚。不可將觀賞魚放進野外水域。",
+    wiki + "Koi",
+    "Cyprinus spp. · 觀賞品系",
+  ],
+  kite: [
+    "滑翔時留意稍向內凹的尾緣。黑鳶常利用上升氣流盤旋。",
+    adw + "Milvus_migrans/",
+  ],
+  "sea-eagle": [
+    "成鳥的白色頭部、腹部與深色飛羽形成對比。牠常在海岸與大型水域覓食。",
+    "https://australian.museum/learn/animals/birds/white-bellied-sea-eagle/",
+  ],
+  haast: [
+    "紐西蘭已滅絕的猛禽。粗壯的腿與大爪是辨識重點，羽色是美術推測。",
+    "https://www.nzbirdsonline.org.nz/species/haasts-eagle",
+  ],
+  rainbow: [
+    "體側的粉紅色帶在部分繁殖期個體上更明顯。",
+    alaska + "steelhead.main",
+  ],
+  char: [
+    "辨認深色底上的淺斑。繁殖時腹部可能轉為橙紅色。",
+    alaska + "arcticchar.main",
+  ],
+  grayling: [
+    "高聳的大背鰭像一把扇子，邊緣與鰭膜上有多種色帶。",
+    alaska + "arcticgrayling.main",
+  ],
+  perch: [
+    "兩枚背鰭前後排列。前背鰭後緣常有明顯黑斑。",
+    "https://canalrivertrust.org.uk/things-to-do/fishing/caring-for-our-fish/freshwater-fish-species/perch",
+  ],
+  yellowperch: [
+    "金黃色體側有深色直帶。前背鰭為硬棘，後方以軟條為主。",
+    adw + "Perca_flavescens/",
+  ],
+  walleye: [
+    "眼內的反光構造有助於在昏暗水域尋找獵物。尾鰭下葉末端呈白色。",
+    adw + "Sander_vitreus/",
+  ],
+  takhi: [
+    "短而直立的鬃毛與深色背線是普氏野馬的特徵。",
+    "https://nationalzoo.si.edu/animals/przewalskis-horse",
+  ],
+  plains: ["條紋較寬，部分個體的黑白紋之間還有淡淡的影紋。", zebra],
+  grevy: ["圓耳較大，體側細紋密集，白腹與條紋的分界清楚。", zebra],
+  mountain: ["頸部下方有喉垂，臀部紋路呈梯格狀。", zebra],
+  "red-fox": [
+    "細長的吻部、深色腿部和白色尾尖是常見特徵。毛色並非總是紅色。",
+    adw + "Vulpes_vulpes/",
+  ],
+  "arctic-fox": [
+    "短耳與緊湊體形有助減少散熱。園內呈現白色冬毛。",
+    adw + "Vulpes_lagopus/",
+  ],
+  sphenacodon: [
+    "背部神經棘較短，形成低脊。比較牠與異齒龍的背部輪廓。",
+    wiki + "Sphenacodon",
+  ],
+  secodontosaurus: [
+    "頭骨狹長，牙齒大小較一致。牠如何捕食仍有不同解釋。",
+    wiki + "Secodontosaurus",
+  ],
+  ctenospondylus: [
+    "深厚的頭骨與伸長的神經棘是重建線索，背帆軟組織尚不確定。",
+    wiki + "Ctenospondylus",
+  ],
+  edaphosaurus: [
+    "相對小的頭部與帶橫突的背部神經棘，可與異齒龍區分。",
+    wiki + "Edaphosaurus",
+  ],
+  smallspotted: [
+    "腹面較淺，背側散布小斑點。牠會產下有卷鬚的卵鞘。",
+    "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/",
+  ],
+  pyjama: [
+    "深色條紋沿身體縱向延伸，會在南非近岸海底活動。",
+    "https://www.aquarium.co.za/animals/pyjama-catshark",
+  ],
+  leopardcat: [
+    "背部的深色斑點與環紋因個體而異，常藏身岩礁。",
+    "https://www.aquarium.co.za/animals/leopard-catshark",
+  ],
+};
+export function plate(n: Species) {
+  const model = catalog[n];
+  const row = plates[model.asset];
+  if (!row) throw Error("缺少圖鑑 " + n);
+  const [description, source, fallback] = row;
+  return {
+    description,
+    source,
+    latin: "latin" in model ? model.latin : fallback!,
+    era: extinct(n) ? "已滅絕 · 外形與行為為推測重建" : "現代 · 自然觀察",
+  };
+}

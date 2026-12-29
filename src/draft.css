@@ -1,0 +1,70 @@
+.layout-kit {
+  width: min(342px, calc(76vw - 26px));
+  overflow-wrap: anywhere;
+}
+.layout-kit [role="status"] {
+  color: #884822;
+  font-weight: 650;
+}
+.layout-kit .layout-map {
+  display: grid;
+  gap: 1px;
+  width: fit-content;
+  margin: 8px auto;
+  font-size: 12px;
+}
+.layout-map span {
+  display: grid;
+  place-items: center;
+  width: clamp(11px, 3.9vw, 18px);
+  height: clamp(11px, 3.9vw, 18px);
+  background: #e4e5d5;
+  border-radius: 2px;
+  line-height: 1;
+}
+.layout-map .plan {
+  background: #205b48;
+  color: white;
+}
+.layout-map .conflict {
+  background: #9e392a;
+  color: white;
+}
+.layout-map .pin {
+  outline: 2px solid #e49042;
+  z-index: 1;
+}
+.layout-kit label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 8px;
+}
+.layout-kit input {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  border: 1px solid #82988d;
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+}
+.layout-entry {
+  display: flex;
+  align-items: center;
+}
+.layout-entry > :first-child {
+  flex: 1;
+  white-space: pre-line;
+  text-align: left;
+}
+.layout-move {
+  display: flex;
+  justify-content: center;
+}
+.layout-move button {
+  padding: 0;
+  font-size: 20px;
+}

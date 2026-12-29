@@ -462,3 +462,8 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 ## 2026-12-29 · 0.1.117 · GitHub Pages
 - [遊戲入口](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) 使用 goal1 327d4d4 的已驗收測試包。gh-pages 根目錄 cd9a41d9f49fd73b64bcac02eef0ff51404cbcb0 加入 .nojekyll。[部署成功](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52551838350)，main 未變。
 - 線上 index.html 逐位元一致，era.js SHA256 與 0.1.117 相符。Chromium 844×390 觸控模擬從公開網址暫停、存檔、赤狐園、追蹤。[線上畫面](pages-01117.jpg)及赤狐三階 GLB HTTP 200。iPhone 實機未驗。
+
+## 2026-12-30 · 0.2.0 · goal2 · 基準 a0b1460
+- [三種底棲貓鯊](catsharks-g2.jpg)已接入引進、進食、照護、求偶、繁育、育成、圖鑑及家譜。修正慢速配偶追逐舊位置的停滯。10 組形態母版，25 種可玩候選，正式 0。
+- [六站生涯與限時挑戰](journey-g2.jpg)、種子沙盒、[圖鑑解說與研究救援](research-g2.jpg)、[離線藍圖及閱讀輔助](editor-g2.jpg)、[貸款、帳本、水電管網](ledger-g2.jpg)。入口、條件與缺口見 README、QUALITY 和 HANDOFF。
+- npm test 297 項通過。建置、資產驗證、八區舊園重播通過。桌面軟體渲染與觸控模擬，未核准手機真機或正式美術。候選分支無部署，額外 NT$0。

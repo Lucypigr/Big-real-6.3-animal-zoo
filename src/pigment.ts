@@ -1,3 +1,4 @@
+import { reefMap, isCatshark } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
@@ -32,6 +33,7 @@ const palettes: Record<Species, string[]> = {
   ...fossils((n) => fern[n].coats),
   ...stock("coats"),
   ...percidMap((p) => p.coats),
+  ...reefMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...herd((n) => pasture[n].coats),
   ...den((n) => burrows[n].coats),
@@ -63,7 +65,7 @@ export function tint(
     b * (1 + k * (blue - 1)),
   ];
   if (!variant) return [r, g, b];
-  if (isPercid(species))
+  if (isPercid(species) || isCatshark(species))
     return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {
     const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);

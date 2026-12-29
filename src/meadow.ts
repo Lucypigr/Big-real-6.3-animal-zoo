@@ -1,3 +1,4 @@
+import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
@@ -22,6 +23,7 @@ const palette = {
   ...fossils((n) => fern[n].grass),
   ...stock("grass"),
   ...percidMap((p) => p.grass),
+  ...reefMap((p) => p.grass),
 } satisfies Record<Species, number[]>;
 
 export function meadow(

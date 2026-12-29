@@ -1,6 +1,15 @@
+import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { itineraries, journeyPanel } from "./journeyPanel.ts";
+let journey = itineraries();
+import { fieldPanel, type FieldState } from "./fieldPanel.ts";
+import { receive } from "./transfer.ts";
+let field: FieldState = { filter: "全錄" };
+import { financePanel } from "./financePanel.ts";
 import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
 import { isEquid } from "./equids.ts";
+import { DraftPanel } from "./draftPanel.ts";
+import { BuildHistory, isEdit } from "./plots.ts";
 import { tour } from "./documentary.ts";
 import { stopRain, showerTicks } from "./rain.ts";
 import { feedback } from "./reviews.ts";
@@ -47,7 +56,9 @@ import { guide } from "./guide.ts";
 import { ParkClock } from "./clock.ts";
 const clock = new ParkClock(performance.now());
 import { nature } from "./sound.ts";
+import { accessibility } from "./access.ts";
 const audio = nature();
+const access = accessibility(audio);
 import { decode } from "./archive.ts";
 import {
   hire,
@@ -80,11 +91,36 @@ let juvenile = false,
 let w = demo(),
   speed = 1,
   paused = false,
-  tool: Tool | "派工" | null = null,
+  tool: Tool | "安置" | "派工" | null = null,
   tab = "",
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
+const edits = new BuildHistory();
+const drafts = new DraftPanel(section, {
+  world: () => w,
+  notify: note,
+  back: () => {
+    tab = "建造";
+    render();
+  },
+  commit: (next) => {
+    if (tab !== "自訂藍圖" || !paused) return;
+    edits.record(w, JSON.stringify(w), next);
+    applyLayout(next, "藍圖完成，暫停中可從建造撤銷");
+    audio.build();
+  },
+});
+function applyLayout(next: World, label: string) {
+  w = next;
+  v.focus();
+  focusIndex = -1;
+  v.rebuild();
+  tool = null;
+  tab = "";
+  render();
+  note(label);
+}
 let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" | "互動同框" = "追蹤動物";
 function behaviour(a: (typeof w.animals)[number]) {
   if (a.contact) {
@@ -140,7 +176,20 @@ function visitDeck(i: number, index: number) {
   );
 }
 function pick(p: number) {
+  if (tab === "自訂藍圖") return drafts.pick(p);
   const c = w.land[p];
+  if (tool === "安置") {
+    const error = receive(w, p);
+    if (error) return note(error);
+    edits.clear();
+    tool = null;
+    focusIndex = w.animals.length - 1;
+    v.rebuild();
+    v.focus(w.animals[focusIndex].id);
+    render();
+    note("安置完成 · 已開始追蹤幼體");
+    return;
+  }
   if (tool === "派工") {
     const err = supply(w, p);
     note(err || "補給已排程");
@@ -148,8 +197,11 @@ function pick(p: number) {
     return;
   }
   if (tool) {
+    const before = paused && isEdit(tool) ? JSON.stringify(w) : undefined;
     const error = edit(w, p, tool, juvenile, preference);
     if (error) return note(error);
+    if (before) edits.record(w, before, w);
+    else edits.clear();
     audio.build();
     v.rebuild();
     note(
@@ -219,6 +271,7 @@ function syncRain() {
   audio.weather(v.weather(!!w.rainUntil));
 }
 function replace(next: World, motion?: unknown) {
+  edits.clear();
   audio.clear();
   w = next;
   deckMode = "追蹤動物";
@@ -290,10 +343,7 @@ function cut() {
 }
 function startTour() {
   if (!w.animals.length) return note("請先引進動物");
-  screening = tour(
-    w.animals,
-    matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  screening = tour(w.animals, access.reduced());
   tab = "";
   tool = null;
   cut();
@@ -323,6 +373,7 @@ function direct(dt: number) {
   return shot;
 }
 function render() {
+  drafts.leave();
   closeForecast?.();
   closeForecast = undefined;
   refreshCare = undefined;
@@ -425,6 +476,35 @@ function render() {
         },
         tool === t,
       );
+    if (tab === "建造" || tab === "地景") {
+      section.append(document.createElement("hr"));
+      action("自訂藍圖", () => {
+        if (!paused) $("#pause").click();
+        v.focus();
+        focusIndex = -1;
+        tab = "自訂藍圖";
+        tool = null;
+        render();
+      });
+      if (paused) {
+        const available = edits.available(w);
+        for (const op of ["undo", "redo"] as const) {
+          const label = op === "undo" ? "撤銷" : "重做";
+          action(label, () => {
+            const next = paused && edits.step(w, op);
+            if (next) applyLayout(next, "已" + label + "施工與費用");
+            else render();
+          }).disabled = !available[op];
+        }
+      }
+      const tip = document.createElement("p");
+      tip.textContent = paused
+        ? "暫停時可撤銷逐格施工與自訂藍圖。繼續、切園或其他營運操作後會清除紀錄。"
+        : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
+      section.append(tip);
+    }
+  } else if (tab === "自訂藍圖") {
+    drafts.open();
   } else if (tab === "藍圖" || tab === "古林" || tab === "狐園") {
     const ancient = tab === "古林";
     const foxPark = tab === "狐園";
@@ -574,9 +654,68 @@ function render() {
         render();
       },
     );
+  } else if (tab === "水電") {
+    refreshCare = utilityPanel(w, p, action, () => {
+      tab = "營運";
+      render();
+    });
+  } else if (tab === "財務") {
+    refreshCare = financePanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      () => {
+        tab = "票價";
+        render();
+      },
+    );
+  } else if (tab === "圖鑑") {
+    refreshCare = fieldPanel(
+      w,
+      field,
+      p,
+      action,
+      render,
+      () => {
+        tab = "營運";
+        render();
+      },
+      (id) => {
+        focusIndex = w.animals.findIndex((a) => a.id === id);
+        v.focus(id);
+        tab = "";
+        render();
+      },
+      () => {
+        tool = "安置";
+        tab = "";
+        v.focus();
+        focusIndex = -1;
+        render();
+        note("點選棲地安置幼體 · 點選下方選單取消");
+      },
+    );
   } else if (tab === "營運") {
     p.id = "report";
+    if (w.expedition)
+      action(
+        "旅程目標",
+        () => {
+          tab = "旅程";
+          render();
+        },
+        true,
+      );
     updateReport();
+    action("圖鑑與研究", () => {
+      field = { filter: "全錄" };
+      tab = "圖鑑";
+      render();
+    });
     action("自然導覽", startTour).disabled = w.animals.length === 0;
     action("即時營運圖", () => {
       tab = "營運圖";
@@ -592,6 +731,14 @@ function render() {
     });
     action("門票設定", () => {
       tab = "票價";
+      render();
+    });
+    action("水電管網", () => {
+      tab = "水電";
+      render();
+    });
+    action("帳本與貸款", () => {
+      tab = "財務";
       render();
     });
     action("展區客流", () => {
@@ -651,13 +798,14 @@ function render() {
     volume.value = String(audio.level);
     amount.textContent = audio.level + "%";
     volume.oninput = () => {
-      audio.volume(volume.valueAsNumber);
+      if (!access.volume(volume.valueAsNumber)) note("音量設定僅本次有效");
       amount.textContent = audio.level + "%";
     };
     slider.append("音量", volume, amount);
     section.append(slider);
     action(w.open ? "暫停入園" : "開園", () => {
       w.open = !w.open;
+      note(w.open ? "霧溪谷 · 開園中" : "霧溪谷 · 休園中");
       render();
     });
     action(w.staff ? "停止自動補給" : "聘請補給員", () => {
@@ -1184,7 +1332,45 @@ function render() {
       byId.set(a.id, pick);
     }
     p.id = "needs";
+  } else if (tab === "旅程" || tab === "新旅程") {
+    refreshCare = journeyPanel(
+      w,
+      p,
+      action,
+      tab === "新旅程" ? journey : undefined,
+      render,
+      () => {
+        tab = tab === "旅程" ? "營運" : "存檔";
+        render();
+      },
+      (park) => {
+        if (
+          !confirm(
+            "備份目前進度到「切換前」並進入新園？先前的切換備份會輪替。",
+          ) ||
+          !save("切換前")
+        )
+          return;
+        replace(park);
+        paused = true;
+        $("#pause").textContent = "繼續";
+        speed = 1;
+        $("#speed").textContent = "1×";
+        tab = "旅程";
+        render();
+        note("已暫停 · 按繼續開始計時");
+      },
+    );
   } else if (tab === "存檔") {
+    action(
+      "新遊戲",
+      () => {
+        journey = itineraries();
+        tab = "新旅程";
+        render();
+      },
+      true,
+    );
     p.textContent =
       "每 60 秒自動存檔。手動存檔保留前一版。八景園是四期營運存檔，含八種九隻動物。";
     for (const s of ["甲", "乙"]) {
@@ -1282,6 +1468,16 @@ function render() {
           if (save("切換前")) replace(fn());
         }
       });
+    section.append(document.createElement("hr"));
+    action("閱讀與輔助", () => {
+      tab = "閱讀與輔助";
+      render();
+    });
+  } else if (tab === "閱讀與輔助") {
+    access.panel(section, p, action, () => {
+      tab = "存檔";
+      render();
+    });
   }
 }
 function updateTea() {
@@ -1426,9 +1622,11 @@ function updateReport() {
     "\n總支出 $" +
     w.spent +
     "　淨額 $" +
-    (w.cash - 6000) +
+    (w.tickets + w.sales - w.spent) +
+    (w.finance?.loan ? " · 待還 $" + w.finance.loan.balance : "") +
     "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
     keeperText(w) +
+    utilityStatus(w) +
     (w.rainUntil
       ? "\n降雨剩 " +
         Math.ceil((w.rainUntil - w.time) / 10) +
@@ -1476,6 +1674,7 @@ async function start() {
     () => !tool && !tab,
     restored?.motion,
   );
+  access.bind(v.cam);
   syncRain();
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
@@ -1572,7 +1771,9 @@ async function start() {
     clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
       const wet = w.rainUntil;
       tick(w);
-      if (wet && !w.rainUntil) {
+      if (w.expedition?.finished === w.time)
+        note(w.expedition.result + " · 營運 → 旅程目標");
+      if (!!wet !== !!w.rainUntil) {
         syncRain();
         if (tab === "營運") render();
         note("雨停了");
@@ -1588,6 +1789,12 @@ async function start() {
     advance();
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
+    if (!paused) edits.clear();
+    if (tab === "自訂藍圖") {
+      tab = "";
+      render();
+      note("已結束藍圖編輯");
+    } else if (!section.hidden && (tab === "建造" || tab === "地景")) render();
   });
   bind("#speed", () => {
     advance();

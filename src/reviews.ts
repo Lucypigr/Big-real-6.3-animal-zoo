@@ -1,5 +1,6 @@
 // Only visits observed from admission through departure enter the rolling sample.
 export type Visit = {
+  learned?: boolean;
   entered: number;
   views: number;
   favorite: boolean;
@@ -30,6 +31,7 @@ export function validVisit(v: Visit, at: number) {
     v.entered <= at &&
     count(v.views) &&
     v.views <= 2 &&
+    (v.learned === undefined || (v.learned === true && v.views > 0)) &&
     typeof v.favorite === "boolean" &&
     (!v.favorite || v.views > 0) &&
     typeof v.tea === "boolean" &&
@@ -58,7 +60,7 @@ export function stars(v: Visit) {
   return (
     1 +
     Number(v.views > 0) +
-    Number(v.favorite) +
+    Number(v.favorite || v.learned === true) +
     Number(v.tea) +
     Number(v.deckWait + v.teaWait <= 100)
   );
@@ -109,6 +111,7 @@ export function feedback(rows: Review[]) {
       seconds(tea) +
       " 秒",
     tip,
-    "起評 1 星。觀賞、看到偏好物種、買茶、排隊合計 10 秒內各加 1 星。",
+    "解說學習 " + rows.filter((v) => v.learned).length + " 人",
+    "起評 1 星。觀賞、看到偏好物種或聽取解說、買茶、排隊合計 10 秒內各加 1 星。",
   ].join("\n");
 }

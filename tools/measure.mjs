@@ -27,6 +27,41 @@ await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
   timeout: 90000,
 });
 console.log("4 frames wall ms", Date.now() - start);
+if (process.env.ESTATE) {
+  page.on("dialog", (d) => d.accept());
+  const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+  await tap("暫停");
+  await tap("存檔");
+  await tap("八景園");
+  await tap("全園");
+  await page.waitForFunction(
+    () =>
+      lab.v.scene.isReady() &&
+      lab.world().animals.length === 9 &&
+      lab
+        .world()
+        .animals.every((a) =>
+          lab.v.scene.transformNodes.some(
+            (m) =>
+              m.name === "actor" &&
+              m.metadata.id === a.id &&
+              m.getChildMeshes().some((c) => c.skeleton),
+          ),
+        ),
+    null,
+    { timeout: 90000 },
+  );
+  console.log(
+    "estate",
+    await page.evaluate(() => [
+      lab.world().time,
+      lab.world().seed,
+      lab.world().animals.length,
+      lab.world().guests.length,
+    ]),
+  );
+  await tap("繼續");
+}
 const subject = process.env.FISH || process.env.BIRD || process.env.LAND;
 if (subject) {
   page.on("dialog", (d) => d.accept());

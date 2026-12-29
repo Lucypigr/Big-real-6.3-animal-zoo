@@ -1,3 +1,4 @@
+import { benthic, isCatshark } from "./catsharks.ts";
 import { rigContract, verifyClips } from "./fauna.ts";
 import { foxSize, isFox, burrows } from "./foxes.ts";
 import {
@@ -2348,6 +2349,7 @@ export async function view(
         if (!aquatic && !bird) root.rotation.z = incline;
         let rise = 0;
         if (aquatic) {
+          const bottom = isCatshark(a.species) ? benthic[a.species] : undefined;
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
           const eating = a.mealSource !== undefined;
           const reach = eating
@@ -2379,13 +2381,14 @@ export async function view(
           }
           root.position.y -=
             0.39 +
+            (bottom ? (bottom.depth - 0.39) * (1 - reach) : 0) +
             0.054 * Math.sin(wave) * (1 - reach) -
             (0.286 + 0.07 * (1 - size)) * reach;
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
           root.rotation.x = 0.026 * Math.sin(wave * 1.4);
           rise = reach;
-          root.rotation.z = -0.405 * reach;
+          root.rotation.z = (bottom ? -0.19 : -0.405) * reach;
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
@@ -2672,10 +2675,18 @@ export async function view(
           );
           if (rise > 0) {
             const profile = catalog[a.species];
+            const bottom = isCatshark(a.species)
+              ? benthic[a.species]
+              : undefined;
             visual.lip ??= surfaceBite(
               instance!.skeletons[0],
               profile.length,
-              "hook" in profile ? 0.008 + profile.hook : -0.03,
+              bottom
+                ? bottom.lip * 0.789
+                : "hook" in profile
+                  ? 0.008 + profile.hook
+                  : -0.03,
+              bottom ? 0.394 * 0.789 : undefined,
             );
             const mouth = visual.lip();
             const feed = visual.ration!.position;
@@ -2687,13 +2698,14 @@ export async function view(
               feed.x - origin.x,
               feed.z - origin.z,
             );
-            if (level !== undefined) feed.y = level + 0.004;
+            // Sink the ration for the ventral mouth and keep the snout submerged.
+            if (level !== undefined) feed.y = level + (bottom ? -0.115 : 0.004);
             const correction = (feed.y - mouth.y) * rise;
             root.position.y += correction;
             visual.blob.position.y -= correction;
             if (rise > 0.91) {
               mouth.y += correction;
-              rippleTip = mouth;
+              if (!bottom) rippleTip = mouth;
             }
           }
           if (meal && action === 3) {

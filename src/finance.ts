@@ -1,0 +1,303 @@
+import type { World } from "./world.ts";
+
+// Accounting follows the park clock, independently of playback speed or wall time.
+export const dayTicks = 600;
+export const terms = [600, 1800, 3600] as const;
+export const supplyReserve = 70;
+export const relief = 600;
+type Loan = { amount: number; balance: number; due: number; extended: boolean };
+type Costs =
+  | "utilities"
+  | "research"
+  | "construction"
+  | "animals"
+  | "care"
+  | "supplies"
+  | "wages"
+  | "maintenance";
+const counters = () => ({
+  utilities: 0,
+  research: 0,
+  construction: 0,
+  animals: 0,
+  care: 0,
+  supplies: 0,
+  wages: 0,
+  maintenance: 0,
+  draws: 0,
+  repayments: 0,
+  interest: 0,
+  cups: {} as Record<number, number>,
+  deliveries: {} as Record<number, number>,
+});
+type Counters = ReturnType<typeof counters>;
+type Snapshot = Counters & {
+  tick: number;
+  tickets: number;
+  sales: number;
+  spent: number;
+};
+export type Finance = {
+  version: 1;
+  opened: number;
+  totals: Counters;
+  days: Snapshot[];
+  months: Snapshot[];
+  loan?: Loan;
+};
+function snapshot(w: World, totals: Counters): Snapshot {
+  return {
+    ...totals,
+    cups: { ...totals.cups },
+    deliveries: { ...totals.deliveries },
+    tick: w.time,
+    tickets: w.tickets,
+    sales: w.sales,
+    spent: w.spent,
+  };
+}
+
+export function openLedger(w: World) {
+  if (w.finance) return w.finance;
+  // Old parks only have aggregate counters. Do not invent historic transactions.
+  const totals = counters();
+  const first = snapshot(w, totals);
+  return (w.finance = {
+    version: 1,
+    opened: w.time,
+    totals,
+    days: [first],
+    months: [first],
+  } as Finance);
+}
+export function allocate(w: World, kind: Costs, amount: number, p?: number) {
+  const t = w.finance?.totals;
+  if (!t) return;
+  t[kind] += amount;
+  if (kind === "supplies" && p !== undefined)
+    t.deliveries[p] = (t.deliveries[p] ?? 0) + amount;
+}
+export function recordTea(w: World, p: number, amount: number) {
+  const t = w.finance?.totals;
+  if (t) t.cups[p] = (t.cups[p] ?? 0) + amount;
+}
+export function borrow(w: World, amount: number) {
+  if (w.finance?.loan) return "尚有未清貸款";
+  if (!terms.some((t) => t === amount)) return "無此貸款方案";
+  const f = openLedger(w);
+  f.loan = { amount, balance: amount, due: w.time + dayTicks, extended: false };
+  w.cash += amount;
+  f.totals.draws += amount;
+  return "";
+}
+export function emergency(w: World) {
+  const f = w.finance;
+  if (!f?.loan || f.loan.extended || w.cash >= supplyReserve)
+    return "每筆貸款僅可在資金低於 $70 時追加一次";
+  f.loan.extended = true;
+  f.loan.balance += relief;
+  w.cash += relief;
+  f.totals.draws += relief;
+  return "";
+}
+export function installment(loan: Loan, all = false) {
+  const principal = all
+    ? loan.balance
+    : Math.min(loan.balance, loan.amount / 6);
+  const interest = loan.balance / 50;
+  return { principal, interest, total: principal + interest };
+}
+export function repay(w: World, all = false) {
+  const f = w.finance,
+    l = f?.loan;
+  if (!f || !l) return "沒有未清貸款";
+  const { principal, interest, total } = installment(l, all);
+  if (w.cash < total) return "還款還差 $" + (total - w.cash);
+  w.cash -= total;
+  w.spent += interest;
+  f.totals.interest += interest;
+  f.totals.repayments += principal;
+  l.balance -= principal;
+  if (!l.balance) delete f.loan;
+  else l.due = Math.max(w.time, l.due) + dayTicks;
+  return "";
+}
+// Run before incrementing time. Tick 600 closes day 1, then tick 601 starts day 2.
+export function rollLedger(w: World) {
+  const f = w.finance;
+  if (!f || w.time === 0 || w.time % dayTicks || w.time === f.opened) return;
+  const start = snapshot(w, f.totals);
+  f.days.push(start);
+  if (f.days.length > 30) f.days.shift();
+  if (w.time % (30 * dayTicks) === 0) {
+    f.months.push(start);
+    if (f.months.length > 12) f.months.shift();
+  }
+}
+// Retry from actual cash after admissions and deliveries. No compound penalty in distress.
+export function collectDue(w: World) {
+  const l = w.finance?.loan;
+  if (l && w.time >= l.due && w.cash >= installment(l).total + supplyReserve)
+    repay(w);
+}
+export function statement(w: World, monthly = false, ago = 0) {
+  const f = w.finance;
+  if (!f) return;
+  const history = monthly ? f.months : f.days;
+  const i = history.length - 1 - ago;
+  const from = history[i];
+  if (!from) return;
+  const to = history[i + 1] ?? snapshot(w, f.totals);
+  const delta = (key: Exclude<keyof Snapshot, "cups" | "deliveries">) =>
+    to[key] - from[key];
+  const spent = delta("spent");
+  const income = delta("tickets") + delta("sales");
+  const opening =
+    w.cash -
+    (w.tickets - from.tickets) -
+    (w.sales - from.sales) +
+    (w.spent - from.spent) -
+    (f.totals.draws - from.draws) +
+    (f.totals.repayments - from.repayments);
+  const net = income - spent;
+  const change = net + delta("draws") - delta("repayments");
+  const unclassified =
+    spent -
+    delta("utilities") -
+    delta("research") -
+    delta("construction") -
+    delta("animals") -
+    delta("maintenance") -
+    delta("wages") -
+    delta("supplies") -
+    delta("care") -
+    delta("interest");
+  const sites = [
+    ...new Set([...Object.keys(to.cups), ...Object.keys(to.deliveries)]),
+  ]
+    .map(Number)
+    .map((p) => ({
+      p,
+      sales: (to.cups[p] ?? 0) - (from.cups[p] ?? 0),
+      supplies: (to.deliveries[p] ?? 0) - (from.deliveries[p] ?? 0),
+    }))
+    .filter((row) => row.sales || row.supplies);
+  return {
+    period: Math.floor(from.tick / (dayTicks * (monthly ? 30 : 1))) + 1,
+    from: from.tick,
+    to: to.tick,
+    opening,
+    closing: opening + change,
+    change,
+    net,
+    delta,
+    unclassified,
+    sites,
+  };
+}
+const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+function validTotals(t: Counters, w: World, sales: number, spent: number) {
+  if (
+    !t ||
+    !Object.keys(counters()).every(
+      (k) => k === "cups" || k === "deliveries" || nat(t[k as Costs]),
+    )
+  )
+    return false;
+  for (const [sites, max] of [
+    [t.cups, sales],
+    [t.deliveries, t.supplies],
+  ] as const) {
+    if (
+      !sites ||
+      typeof sites !== "object" ||
+      Array.isArray(sites) ||
+      Object.keys(sites).some(
+        (k) =>
+          String(+k) !== k ||
+          !nat(+k) ||
+          +k >= w.land.length ||
+          !nat(sites[+k]),
+      )
+    )
+      return false;
+    if (Object.values(sites).reduce((a, b) => a + b, 0) > max) return false;
+  }
+  return (
+    t.draws % 600 === 0 &&
+    t.repayments % 100 === 0 &&
+    t.draws >= t.repayments &&
+    t.draws - t.repayments <= 4200 &&
+    t.interest +
+      t.utilities +
+      t.research +
+      t.construction +
+      t.animals +
+      t.care +
+      t.supplies +
+      t.wages +
+      t.maintenance <=
+      spent
+  );
+}
+export function validFinance(w: World) {
+  const f = w.finance;
+  if (f === undefined) return true;
+  if (
+    !f ||
+    f.version !== 1 ||
+    !nat(f.opened) ||
+    f.opened > w.time ||
+    !validTotals(f.totals, w, w.sales, w.spent)
+  )
+    return false;
+  const l = f.loan;
+  if (
+    l !== undefined &&
+    (!l ||
+      !terms.some((t) => t === l.amount) ||
+      typeof l.extended !== "boolean" ||
+      !nat(l.due) ||
+      l.due < f.opened + dayTicks ||
+      l.due > w.time + 12 * dayTicks ||
+      !nat(l.balance) ||
+      !l.balance ||
+      l.balance > l.amount + (l.extended ? relief : 0) ||
+      l.balance % (l.amount / 6))
+  )
+    return false;
+  if ((l?.balance ?? 0) !== f.totals.draws - f.totals.repayments) return false;
+  for (const [rows, step, limit] of [
+    [f.days, dayTicks, 30],
+    [f.months, dayTicks * 30, 12],
+  ] as const) {
+    const current = Math.max(
+      Math.floor(f.opened / step),
+      Math.floor((w.time - 1) / step),
+    );
+    if (
+      !Array.isArray(rows) ||
+      rows.length !== Math.min(limit, current - Math.floor(f.opened / step) + 1)
+    )
+      return false;
+    let next = snapshot(w, f.totals);
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const s = rows[i];
+      if (
+        !s ||
+        s.tick !== Math.max(f.opened, (current - rows.length + 1 + i) * step) ||
+        ![s.tickets, s.sales, s.spent].every(nat) ||
+        !validTotals(s, w, s.sales, s.spent)
+      )
+        return false;
+      for (const key of Object.keys(next) as (keyof Snapshot)[]) {
+        if (key === "cups" || key === "deliveries") {
+          if (Object.entries(s[key]).some(([p, n]) => n > (next[key][+p] ?? 0)))
+            return false;
+        } else if (s[key] > next[key]) return false;
+      }
+      next = s;
+    }
+  }
+  return true;
+}

@@ -1,8 +1,24 @@
+import {
+  supplied,
+  utilitiesTick,
+  invalidateGrid,
+  type Utilities,
+} from "./utilities.ts";
+import { active, judge, type Expedition } from "./expedition.ts";
+import { isCatshark } from "./catsharks.ts";
+import { fieldTick, lesson, type Institute } from "./institute.ts";
+import {
+  allocate,
+  collectDue,
+  recordTea,
+  rollLedger,
+  type Finance,
+} from "./finance.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
 import { isEquid, pasture } from "./equids.ts";
-import { rainCost, rainTick, seekCover } from "./rain.ts";
+import { showerTicks, rainCost, rainTick, seekCover } from "./rain.ts";
 import {
   startVisit,
   completeVisit,
@@ -115,6 +131,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  naturalPond?: true;
   type: Tile;
   h: number;
   stock: number;
@@ -168,7 +185,13 @@ function initialWorld() {
     open: false,
   };
 }
-export type World = ReturnType<typeof initialWorld> & { rainUntil?: number };
+export type World = ReturnType<typeof initialWorld> & {
+  expedition?: Expedition;
+  institute?: Institute;
+  rainUntil?: number;
+  utilities?: Utilities;
+  finance?: Finance;
+};
 export function fresh(): World {
   return initialWorld();
 }
@@ -270,6 +293,10 @@ export function introduce(
     timer: 0,
     action: "適應",
   };
+  if (w.land[p].naturalPond) {
+    delete w.land[p].naturalPond;
+    invalidateGrid(w);
+  }
   w.animals.push(a);
   return a;
 }
@@ -405,7 +432,24 @@ export function edit(
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
     if (tool !== "林木" && tool !== "草地") construction(w, p);
   }
+  if (w.land[p].type !== "池塘") delete w.land[p].naturalPond;
+  if (w.utilities) {
+    invalidateGrid(w);
+    if (w.land[p].type !== "池塘") delete w.utilities.waterLoss[p];
+  }
   pay(w, cost);
+  allocate(
+    w,
+    isSpecies(tool)
+      ? "animals"
+      : tool === "補料"
+        ? "supplies"
+        : tool === "治療"
+          ? "care"
+          : "construction",
+    cost,
+    p,
+  );
   return "";
 }
 function move(a: Mobile, speed: number) {
@@ -628,6 +672,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
     k.status = "卸貨中";
     if (++k.work >= 10) {
       pay(w, 35);
+      allocate(w, "supplies", 35, k.job);
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
@@ -733,8 +778,12 @@ export function upkeep(w: World) {
   return w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0);
 }
 export function tick(w: World) {
+  if (w.finance) rollLedger(w);
   w.time++;
+  if (active(w, "自然陣雨") && !w.rainUntil && w.time % 1800 === 0)
+    w.rainUntil = w.time + showerTicks;
   rainTick(w);
+  fieldTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -743,7 +792,13 @@ export function tick(w: World) {
     else if (a.t > 0) occupied.set(a.path[0], a.id);
   }
   if (w.time % 100 === 0) {
-    pay(w, upkeep(w));
+    const total = upkeep(w);
+    pay(w, total);
+    if (w.finance) {
+      const wages = w.staff ? 20 : 0;
+      allocate(w, "wages", wages);
+      allocate(w, "maintenance", total - wages);
+    }
   }
   serviceTick(w, occupied);
   if (w.keeper) {
@@ -797,7 +852,7 @@ export function tick(w: World) {
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
     a.thirst = fish ? 0 : Math.min(100, a.thirst + 0.12);
-    if (Math.max(a.hunger, a.thirst) > 90)
+    if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
     if (a.timer > 0) {
       // Legacy saves can already be at 100. Distribute only the missing
@@ -1340,6 +1395,20 @@ export function tick(w: World) {
       seekCover(w, a, occupied)
     )
       continue;
+    // A slow benthic pair can exhaust its entire feeding interval chasing a
+    // stale destination. Hold the dam off the feeder while the sire is near,
+    // and let the approaching shark replan after every completed segment.
+    if (mate && isCatshark(a.species) && a.hunger < 38 && mate.hunger < 38) {
+      if (a.brood && meal === undefined && mate.action !== "休息") {
+        const distance =
+          Math.abs(x(a.p) - x(mate.p)) + Math.abs(z(a.p) - z(mate.p));
+        if (distance <= 2) {
+          a.action = "社交";
+          a.timer = 12;
+          continue;
+        }
+      }
+    }
     // Avoid chasing a moving destination. At a safe meeting cell the female
     // can wait while the male is walking to the adjacent cell. Urgent needs
     // and access to the feeding lane take precedence.
@@ -1417,7 +1486,7 @@ export function tick(w: World) {
         );
       if (path) {
         a.action = label;
-        a.path = path;
+        a.path = mate && isCatshark(a.species) ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
         break;
       }
@@ -1523,6 +1592,25 @@ export function tick(w: World) {
     }
     const c = w.land[g.p];
     const rules = service(c.type);
+    if (g.phase === 1 && w.utilities && !supplied(w, g.p)) {
+      // Complete no sale on interrupted service. Guests already walking to
+      // this counter are safely rerouted on reaching the public tile.
+      if (c.queue[0] === g.id) c.service = 0;
+      c.queue = c.queue.filter((id) => id !== g.id);
+      g.wait = 0;
+      const alt = teaRoute(w, g.p, true);
+      if (alt) {
+        g.redirected = true;
+        g.goal = alt.at(-1)!;
+        g.path = alt;
+      } else {
+        delete g.redirected;
+        g.phase = 2;
+        g.goal = gate;
+        g.path = target(g.p, 2) ?? [];
+      }
+      continue;
+    }
     if (!rules) {
       g.phase = 2;
       g.goal = gate;
@@ -1567,6 +1655,7 @@ export function tick(w: World) {
             if (watched.species === g.interest) g.visit.favorite = true;
           }
           w.views++;
+          if (lesson(w, watched.species) && g.visit) g.visit.learned = true;
           c.sightings = (c.sightings ?? 0) + 1;
           recordView(c, g.glimpse);
           if (g.firstDeck === undefined) g.seen = watched.species;
@@ -1583,6 +1672,7 @@ export function tick(w: World) {
         c.stock--;
         w.cash += rules.fee;
         w.sales += rules.fee;
+        recordTea(w, g.p, rules.fee);
         c.cups = (c.cups ?? 0) + 1;
       }
     }
@@ -1609,6 +1699,9 @@ export function tick(w: World) {
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
   crowdStep(w);
+  if (w.utilities) utilitiesTick(w);
+  if (w.finance?.loan) collectDue(w);
+  if (w.expedition) judge(w);
 }
 export function visibleAnimals(w: World, p: number) {
   return w.animals.filter(
@@ -1659,7 +1752,12 @@ export function demo(
   if (catalog[species].domain === "水生") {
     for (let j = 5; j <= 7; j++)
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
-    const wide = breeding && (species in salmonids || isPercid(species));
+    // Three adult catsharks need twelve cells even before the first clutch.
+    if (!breeding && isCatshark(species))
+      for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
+    const wide =
+      breeding &&
+      (species in salmonids || isPercid(species) || isCatshark(species));
     if (wide) {
       for (let j = 8; j <= 9; j++)
         for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");

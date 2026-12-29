@@ -4,6 +4,7 @@ import { sample } from "./foley.ts";
 
 export function nature() {
   let ctx: AudioContext | undefined, master: GainNode, rain: GainNode;
+  let caption: ((cue: Cue, pan: number) => void) | undefined;
   let enabled = false,
     wet = false,
     level = 60,
@@ -72,7 +73,9 @@ export function nature() {
   }
   function play(key: Cue, gain: number, pan: number) {
     const c = ctx;
-    if (!enabled || !c || !level || gain < 0.048 || voices.size >= 6) return;
+    if (gain < 0.048) return;
+    caption?.(key, pan);
+    if (!enabled || !c || !level || voices.size >= 6) return;
     const t = c.currentTime;
     if (t - (last.get(key) ?? -1) < 0.145) return;
     last.set(key, t);
@@ -93,13 +96,16 @@ export function nature() {
     player.start();
   }
   function update(w: World, cam: Ear) {
-    if (!enabled) return;
+    if (!enabled && !caption) return;
     observe(w, (key, p) => {
       const { gain, pan } = acoustic(w, p, cam);
       play(key, gain, pan);
     });
   }
   return {
+    caption(listener: typeof caption) {
+      caption = listener;
+    },
     toggle,
     volume,
     weather,

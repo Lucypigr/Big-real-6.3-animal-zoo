@@ -62,7 +62,17 @@ export function forecastPanel(
           " 秒快照 · 假設開園 60 秒，員工配置不變。點選票價套用至新遊客。";
         data.forEach(
           (
-            { fee, admissions, tickets, sales, spent, net, lowest, declined },
+            {
+              fee,
+              admissions,
+              tickets,
+              sales,
+              spent,
+              repayments,
+              net,
+              lowest,
+              declined,
+            },
             i,
           ) => {
             const b = rows[i];
@@ -85,6 +95,7 @@ export function forecastPanel(
               sales +
               " · 支出 $" +
               spent +
+              (repayments ? " · 還本 $" + repayments : "") +
               (lowest < 35 ? "\n資金低點 $" + lowest + "，注意補貨" : "");
           },
         );

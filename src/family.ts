@@ -1,3 +1,5 @@
+import { active } from "./expedition.ts";
+import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
@@ -24,6 +26,7 @@ export const incubation: Record<Species, number> = {
   ...fossils((n) => fern[n].incubation),
   ...stock("incubation"),
   ...percidMap((p) => p.incubation),
+  ...reefMap((p) => p.incubation),
   黑鳶: 30,
   白腹海鵰: 36,
   哈斯特鷹: 40,
@@ -250,6 +253,7 @@ export function condition(w: World, a: Animal, b: Animal) {
   return "";
 }
 export function begin(w: World, first: number, second: number) {
+  if (active(w, "節育")) return "本園已啟用節育";
   const a = w.animals.find((x) => x.id === first),
     b = w.animals.find((x) => x.id === second);
   if (!a || !b) return "找不到配對個體";

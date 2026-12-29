@@ -1,3 +1,4 @@
+import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
@@ -13,6 +14,7 @@ const profiles = {
   ...fossils((n) => fern[n].bank),
   ...stock("bank"),
   ...percidMap((p) => p.bank),
+  ...reefMap((p) => p.bank),
   ...herd((n) => pasture[n].bank),
   ...den((n) => burrows[n].bank),
   異齒龍: ["#90913c", "#aa704c", 0.55, 0.85],
@@ -222,6 +224,7 @@ const soil = {
   ...fossils((n) => fern[n].soil),
   ...stock("soil"),
   ...percidMap((p) => p.soil),
+  ...reefMap((p) => p.soil),
   ...herd((n) => pasture[n].soil),
   ...den((n) => burrows[n].soil),
   異齒龍: ["255,170,83", "239,119,62"],

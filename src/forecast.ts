@@ -19,6 +19,12 @@ export function forecast(w: World) {
       admissions: tickets / fee,
       sales: trial.sales - w.sales,
       spent: trial.spent - w.spent,
+      ...(w.finance?.loan
+        ? {
+            repayments:
+              w.finance.loan.balance - (trial.finance?.loan?.balance ?? 0),
+          }
+        : {}),
       declined: trial.pricing.declined - w.pricing.declined,
       net: trial.cash - w.cash,
       lowest,

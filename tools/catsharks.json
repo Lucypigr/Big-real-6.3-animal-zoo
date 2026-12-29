@@ -1,0 +1,53 @@
+{
+  "smallspotted": {
+    "seed": 182,
+    "style": "fleck",
+    "bulk": 0.91,
+    "girth": 0.97,
+    "snout": 0.96,
+    "orbit": 1.07,
+    "alar": 0,
+    "tail": 0.99,
+    "first": 0.528,
+    "second": 0.688,
+    "height": 1.02,
+    "lobe": 0.94,
+    "drive": 1.03,
+    "ground": [184, 156, 120],
+    "ink": [53, 38, 28]
+  },
+  "pyjama": {
+    "seed": 293,
+    "style": "band",
+    "bulk": 1.15,
+    "girth": 1.11,
+    "snout": 1.16,
+    "orbit": 0.91,
+    "alar": 0.017,
+    "tail": 1.12,
+    "first": 0.498,
+    "second": 0.655,
+    "height": 1.08,
+    "lobe": 1.19,
+    "drive": 0.85,
+    "ground": [196, 185, 160],
+    "ink": [34, 33, 34]
+  },
+  "leopardcat": {
+    "seed": 523,
+    "style": "rosette",
+    "bulk": 1.017,
+    "girth": 1.06,
+    "snout": 1.092,
+    "orbit": 1.006,
+    "alar": 0.032,
+    "tail": 0.93,
+    "first": 0.513,
+    "second": 0.669,
+    "height": 0.95,
+    "lobe": 1.08,
+    "drive": 0.94,
+    "ground": [180, 142, 98],
+    "ink": [48, 31, 25]
+  }
+}

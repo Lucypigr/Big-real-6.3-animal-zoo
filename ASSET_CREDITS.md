@@ -295,3 +295,9 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 - 來源為 [Mesh2Motion 專案及貢獻者](https://github.com/Mesh2Motion/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/fox)。固定 342da14956893dab0d2a4687588c2ce09f423e01，逐檔核對 Git blob。tools/fox/ 內 skeleton.glb 及上游 animations 目錄的 walk、trot、idle、sneak、bite 五個同名 GLB，適用 [CC0 1.0](https://github.com/Mesh2Motion/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD)，允許商用、修改及再散布，保留 tools/fox/LICENSE-CC0.MD。未將上游模型或變體放入遊戲。工具重排動畫索引，混合低伏、咬合、步態，重新解算頸部及口部高度。
 - 赤狐 Vulpes vulpes、北極狐 Vulpes lagopus 各三階。tools/vulpes.py 與 tools/fox/profiles.json 原創體表、頭骨輪廓、四肢、襯毛、護毛、口鼻與眼耳。重用專案自製 tools/dun.py 毛流及粗糙度、法線生成。public/red-fox、public/arctic-fox 的近中遠 GLB 用於展區、追蹤與繁育。無付費服務。
 - 外形與食性參考 [Animal Diversity Web 赤狐](https://animaldiversity.org/accounts/Vulpes_vulpes/)、[北極狐](https://animaldiversity.org/accounts/Vulpes_lagopus/) 及 [阿拉斯加漁獵局北極狐資料](https://www.adfg.alaska.gov/index.cfm?adfg=arcticfox.main)。僅閱覽資料，未重製圖文。赤狐深色襪與白尾端、北極狐短耳、厚被毛、毛足為形態依據。北極狐採冬相。色型、體長與育成時程為遊戲設定。
+
+## 0.2.0 · 底棲貓鯊 · 2026-12-30
+- 三種貓鯊由本專案原創。工具為 Blender 4.3.2、NumPy、SciPy 與 Pillow。tools/catshark.py、catsharks.py、catsharks.json、denticle.py 和既有 cavity.py 製作體表、雙側五對鰓裂、眼、噴水孔、腹側口、各鰭、骨架、蒙皮、動作及 PBR。未使用第三方模型、貼圖、動畫或下載圖文，未產生額外費用。以下網址為形態與生態事實參考，未複製網頁素材。遊戲時程、價格、照護數值與形態參數為原創設定。
+- [Florida Museum · Small-spotted Catshark](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/) 。小斑貓鯊 Scyliorhinus canicula，public/smallspotted.glb、smallspotted-mid.glb、smallspotted-far.glb。細斑、背鞍、圓鈍短吻、狹長眼、鰓裂和卵鞘。
+- [Two Oceans Aquarium · Pyjama catshark](https://www.aquarium.co.za/animals/pyjama-catshark) 。條紋貓鯊 Poroderma africanum，public/pyjama.glb、pyjama-mid.glb、pyjama-far.glb。縱紋、寬胸鰭、後置雙背鰭及南非近岸棲地。
+- [Two Oceans Aquarium · Leopard catshark](https://www.aquarium.co.za/animals/leopard-catshark) 。豹紋貓鯊 Poroderma pantherinum，public/leopardcat.glb、leopardcat-mid.glb、leopardcat-far.glb。礁邊沙底、夜間食性及體長。環斑採其中一種外觀表現。

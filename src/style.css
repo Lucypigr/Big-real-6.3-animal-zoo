@@ -1,3 +1,5 @@
+@import "./draft.css";
+@import "./access.css";
 * {
   box-sizing: border-box;
   touch-action: manipulation;
@@ -695,3 +697,16 @@ body.touring :is(header, aside, footer, output, .fish-tag) {
   background: #edc77f;
   transform-origin: left;
 }
+
+section:has(#fieldStation) { width: min(390px, 76vw); }
+#fieldStation { background:#184639;color:#fff9e9;border-radius:10px;padding:10px 12px;margin:0 0 6px;font-weight:600;font-variant-numeric:tabular-nums }
+#fieldStation ~ h3 {margin:8px 10px;font: bold 19px/1.3 serif;}
+#fieldStation ~ h3 i {font:italic 15px/1.3 Georgia,serif;color:#6a5942}
+#fieldStation ~ small {display:block;font-weight:bold;margin:10px 9px 4px}
+#fieldStation ~ a {display:block;color:#235c4b;min-height:44px;padding:10px 9px;overflow-wrap:anywhere;}
+#fieldStation ~ p {margin-top:8px}
+section:has(#journey){width:min(390px,76vw)}
+#journey {background:#174637;color:#fff4d2;border-radius:9px;padding:10px}
+#journey ~ p{margin-top:9px}
+#journey ~ label{padding:6px 8px;display:inline-block}
+#journey ~ label input{width:8em;padding:8px 4px;font:16px system-ui;background:#fffdf7;color:#163f33;border:1px solid #83957a;border-radius:6px}

@@ -1,3 +1,7 @@
+import { validUtilities } from "./utilities.ts";
+import { validExpedition, capital } from "./expedition.ts";
+import { validInstitute } from "./institute.ts";
+import { validFinance } from "./finance.ts";
 import { showerTicks } from "./rain.ts";
 import { validVisit, validReviews } from "./reviews.ts";
 import { eligible, shelfLife, familySlot } from "./sharing.ts";
@@ -60,7 +64,14 @@ export function decode(raw: string): {
   requireValue(
     [w.next, w.time, w.seed, w.sales, w.tickets, w.views, w.spent].every(int) &&
       Number.isSafeInteger(w.cash) &&
-      w.cash === 6000 + w.sales + w.tickets - w.spent,
+      validFinance(w) &&
+      validExpedition(w) &&
+      w.cash ===
+        capital(w.expedition) +
+          w.sales +
+          w.tickets -
+          w.spent +
+          (w.finance?.loan?.balance ?? 0),
   );
   requireValue(
     Array.isArray(w.animals) &&
@@ -253,6 +264,8 @@ export function decode(raw: string): {
     }
     requireValue(
       Object.hasOwn(price, c.type) &&
+        (c.naturalPond === undefined ||
+          (c.naturalPond === true && c.type === "池塘" && !!w.expedition)) &&
         (p === gate || c.type !== "入口") &&
         Number.isInteger(c.h) &&
         Math.abs(c.h) <= 3 &&
@@ -341,5 +354,7 @@ export function decode(raw: string): {
         !!route(w, k.p, true, (d) => d === gate, serviceWay),
     );
   } else requireValue(!w.staff);
+  requireValue(validInstitute(w));
+  requireValue(validUtilities(w));
   return data;
 }

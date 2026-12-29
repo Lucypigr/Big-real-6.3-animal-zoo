@@ -1,3 +1,4 @@
+import { isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
 import { isEquid } from "./equids.ts";
@@ -21,6 +22,12 @@ export function portrait(species: Species) {
       beta: 1.38,
     };
   }
+  if (isCatshark(species))
+    return {
+      point: new V(0.345, 0.009, 0).scaleInPlace(model.length),
+      distance: 0.653 * model.length,
+      beta: 1.03,
+    };
   if (model.domain === "水生") {
     const unit = species === "錦鯉" ? 1 : model.length / 0.789;
     return {

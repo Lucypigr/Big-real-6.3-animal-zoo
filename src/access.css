@@ -1,0 +1,168 @@
+section:has(#access) {
+  width: min(360px, 76vw);
+}
+#access ~ .proof {
+  padding: 0.55em 0.7em;
+  background: #e8ecdb;
+  color: #12372b;
+  border-left: 4px solid #a46030;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#access ~ [role="status"] {
+  font-weight: 600;
+  min-height: 1.6em;
+  margin-top: 0.35em;
+}
+body.large-print section,
+body.large-print section:has(#operations),
+body.large-print
+  section
+  :is(p, label, small, .mix, .deck, #guide, #feedback, #brood, #advice, .phase),
+body.large-print #chapter span,
+body.large-print #tourControls button {
+  font-size: var(--reading-size);
+  overflow-wrap: anywhere;
+}
+body.large-print section .phase {
+  grid-template-columns: minmax(0, 1fr) 1.5em minmax(0, 1fr) 4em;
+}
+body.large-print section button:not(#siteMap button) {
+  font-size: var(--reading-size);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body.large-print footer,
+body.large-print aside,
+body.large-print header button,
+body.large-print output {
+  font-size: min(17px, var(--reading-size));
+}
+body.large-print header #info {
+  font-size: min(16px, 3.65vw);
+  overflow-wrap: anywhere;
+}
+body.large-print output {
+  max-height: 4.8em;
+  line-height: 1.2;
+}
+body.large-print footer {
+  max-width: calc(100vw - var(--left) - 8px);
+  overflow: auto;
+}
+body.large-print footer button {
+  flex-shrink: 0;
+}
+body.large-print :is(aside, footer) button {
+  padding-inline: clamp(5px, 1.6vw, 12px);
+}
+body.reading section :is(button, p, .phase, small):not(#siteMap *),
+body.reading #chapter {
+  line-height: 1.9;
+  letter-spacing: 0.05em;
+  font-family:
+    "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui,
+    sans-serif;
+  font-weight: 550;
+}
+body.reading section :is(button, p) {
+  font-variant-numeric: tabular-nums;
+}
+body.reading section p {
+  margin-bottom: 0.65em;
+}
+body.ink :is(header, footer, output, #ear, #tourControls) {
+  background: #071f26;
+  color: #fff;
+  border: 1px solid white;
+}
+body.ink :is(section, aside) {
+  background: #fff;
+  color: #071f26;
+  border: 2px solid #071f26;
+}
+body.ink :is(section, aside, footer) button:not(#siteMap button) {
+  background: #f0f3f4;
+  color: #061b27;
+  box-shadow: inset 0 0 0 1.5px #25475c;
+}
+body.ink :is(section, aside, footer) button.on:not(#siteMap button) {
+  background: #082e58;
+  color: white;
+  box-shadow: inset 0 -4px 0 #ffcc48;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+body.ink button:focus-visible {
+  outline: 3px dashed #da6200;
+  outline-offset: -3px;
+}
+body.ink section button:disabled {
+  color: #44505d;
+  opacity: 1;
+  border: 1px dashed #585858;
+  box-shadow: none;
+}
+body.ink #siteMap button.assigned {
+  background: #073c87;
+  border-radius: 50%;
+}
+body.ink #siteMap button.alert {
+  background: #8a3200;
+  border-radius: 0;
+  outline: 1px dashed black;
+}
+body.ink .layout-map .conflict {
+  background: #8a3200;
+  border-radius: 50%;
+  outline: 1px dashed black;
+}
+body.ink .layout-map .plan {
+  background: #073c87;
+}
+body.ink #chapter {
+  background: #04191fee;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+#ear {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bottom) + 76px);
+  max-width: 70vw;
+  padding: 5px 0.8em;
+  border-radius: 8px;
+  color: #fff;
+  background: #091d1def;
+  font-size: var(--reading-size, 15px);
+  pointer-events: none;
+}
+body.touring #ear {
+  bottom: auto;
+  top: calc(var(--top) + 68px);
+}
+body:has(section:not([hidden])) #ear {
+  bottom: auto;
+  top: var(--top);
+  left: auto;
+  right: 10px;
+  transform: none;
+}
+@media (max-width: 760px) {
+  body:has(section:not([hidden])) #ear {
+    display: none;
+  }
+  body.large-print :is(aside, footer) button {
+    padding-inline: 4px;
+  }
+  body.large-print section {
+    max-width: calc(100vw - var(--left) - 82px);
+    max-height: calc(100dvh - 222px);
+  }
+}
+@media (max-height: 450px) {
+  body.large-print aside:has(#portrait:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,11 +1,11 @@
 {
   "name": "biosphere-era",
-  "version": "0.1.117",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && vite build --base=./",
-    "test": "node test/sim.ts && node test/skin.mjs",
+    "test": "node test/sim.ts && node test/skin.mjs && node test/reef.ts && node test/plots.ts && node test/access.ts && node test/finance.ts && node test/institute.ts && node test/journey.ts && node test/utilities.ts",
     "dev": "vite",
     "lint:assets": "node tools/lint.mjs"
   },

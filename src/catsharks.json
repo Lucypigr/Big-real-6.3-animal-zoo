@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "小斑貓鯊": {
+      "asset": "smallspotted",
+      "latin": "Scyliorhinus canicula",
+      "cost": 390,
+      "length": 0.748,
+      "speed": 0.207,
+      "stride": 0.612,
+      "domain": "水生"
+    },
+    "條紋貓鯊": {
+      "asset": "pyjama",
+      "latin": "Poroderma africanum",
+      "cost": 445,
+      "length": 0.986,
+      "speed": 0.233,
+      "stride": 0.795,
+      "domain": "水生"
+    },
+    "豹紋貓鯊": {
+      "asset": "leopardcat",
+      "latin": "Poroderma pantherinum",
+      "cost": 425,
+      "length": 0.791,
+      "speed": 0.221,
+      "stride": 0.754,
+      "domain": "水生"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { isCatshark } from "../src/catsharks.ts";
 import { isPercid } from "../src/school.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -1913,6 +1914,12 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(sp),
       n = w.animals.length;
+    if (isCatshark(sp)) {
+      assert.match(begin(w, 1, 2), /擴充/);
+      // Extend the twelve-cell pool to the nineteen-cell nursery footprint.
+      for (const p of [141, 142, 143, 95, 110, 125, 140])
+        assert.equal(edit(w, p, "池塘"), "");
+    }
     if (Object.hasOwn(salmonids, sp) || isPercid(sp)) {
       assert.match(begin(w, 1, 2), /擴充/);
       // Leave one tray cut off from the keeper to exercise second-row yielding.

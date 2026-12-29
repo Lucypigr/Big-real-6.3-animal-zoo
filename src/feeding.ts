@@ -117,10 +117,15 @@ export function aimHead(
 
 // One attachment per active rig. The reference mouth landmark is unscaled
 // and in bind space, so the current spine, head and juvenile scales apply.
-export function surfaceBite(rig: Skeleton, length: number, lip: number) {
+export function surfaceBite(
+  rig: Skeleton,
+  length: number,
+  lip: number,
+  forward = 0.356,
+) {
   const head = rig.bones.find((b) => b.name === "head")!;
   const anchor = V.TransformCoordinates(
-    new V(0.356, lip, 0).scale(length / 0.789),
+    new V(forward, lip, 0).scale(length / 0.789),
     head.getAbsoluteInverseBindMatrix(),
   );
   const joint = head.getTransformNode()!;

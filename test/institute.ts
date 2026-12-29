@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  catalog,
+  fresh,
+  tick,
+  demo,
+  type Species,
+  type World,
+} from "../src/world.ts";
+import { openLedger } from "../src/finance.ts";
+import {
+  establish,
+  supplies,
+  nextTask,
+  commission,
+  reserve,
+  archiveCase,
+  exhibit,
+  extinct,
+  projects,
+} from "../src/institute.ts";
+import { receive } from "../src/transfer.ts";
+import { decode } from "../src/archive.ts";
+import { plate } from "../src/fieldGuide.ts";
+import { stars } from "../src/reviews.ts";
+const copy = (world: World) =>
+  decode(JSON.stringify({ world, date: "2026-12-30" })).world;
+function run(w: World, n: Species) {
+  const t = nextTask(w, n)!;
+  assert.ok(t);
+  assert.equal(commission(w, n, t), "");
+  const locked = structuredClone(w);
+  assert.ok(commission(w, n, t));
+  assert.ok(archiveCase(w));
+  assert.deepEqual(w, locked);
+  for (let i = 1; i < projects[t].ticks; i++) tick(w);
+  const control = copy(w);
+  tick(w);
+  tick(control);
+  assert.deepEqual(w, control);
+  return w.institute!.current!.phase;
+}
+test("圖鑑涵蓋所有已接線物種，舊園和純閱讀不會自行設站", () => {
+  const w = fresh();
+  for (const n of Object.keys(catalog) as Species[]) {
+    const info = plate(n);
+    assert.ok(info.latin && info.description);
+    assert.equal(new URL(info.source).protocol, "https:");
+    assert.equal(
+      nextTask({ ...w, institute: undefined }, n),
+      extinct(n) ? "發掘" : "救援",
+    );
+  }
+  assert.deepEqual(copy(w), w);
+  assert.equal(w.institute, undefined);
+});
+test("救援、隔離、治療、安置原子交易與帳本，只產生一隻幼狐", () => {
+  const w = demo("赤狐");
+  openLedger(w);
+  assert.equal(establish(w), "");
+  assert.ok(establish(w));
+  assert.equal(run(w, "赤狐"), "待檢疫");
+  assert.ok(archiveCase(w));
+  assert.ok(reserve(w, "放歸"));
+  assert.equal(run(w, "赤狐"), "待治療");
+  assert.ok(receive(w, 94));
+  assert.equal(run(w, "赤狐"), "可安置");
+  assert.equal(w.finance!.totals.research, 260 + 65 + 40 + 55);
+  const before = structuredClone(w);
+  assert.ok(receive(w, 1));
+  assert.deepEqual(w, before);
+  const free = w.land.findIndex(
+    (c, i) =>
+      c.type === "草地" &&
+      i % 15 === 5 &&
+      i >= 95 &&
+      i <= 155 &&
+      !w.animals.some((a) => a.p === i || a.path.includes(i)),
+  );
+  assert.equal(receive(w, free), "");
+  assert.equal(w.animals.at(-1)?.rearedSince, w.time);
+  assert.ok(receive(w, free));
+  assert.equal(w.cash, before.cash);
+  assert.equal(w.next, before.next + 1);
+  assert.deepEqual(copy(w), w);
+});
+test("野生動物放歸和保護區互斥，耗材及保育點不透支", () => {
+  const w = fresh();
+  establish(w);
+  assert.ok(commission(w, "基龍", "發掘", true));
+  run(w, "赤狐");
+  run(w, "赤狐");
+  run(w, "赤狐");
+  assert.equal(reserve(w, "放歸"), "");
+  assert.ok(reserve(w, "放歸"));
+  assert.equal(w.institute!.points, 2);
+  assert.equal(commission(w, "基龍", "發掘", true), "");
+  assert.equal(w.institute!.points, 1);
+  assert.deepEqual(copy(w), w);
+});
+test("化石研究挫折可重試，耗材用盡需補給，不可野放史前動物", () => {
+  const w = fresh();
+  establish(w);
+  for (const phase of [
+    "線索中斷",
+    "化石入藏",
+    "重建完成",
+    "培育中止",
+    "待檢疫",
+  ])
+    assert.equal(run(w, "切齒龍"), phase);
+  const before = structuredClone(w);
+  assert.match(commission(w, "切齒龍", "檢疫"), /耗材/);
+  assert.deepEqual(w, before);
+  assert.equal(supplies(w), "");
+  run(w, "切齒龍");
+  if (nextTask(w, "切齒龍")) run(w, "切齒龍");
+  assert.ok(reserve(w, "放歸"));
+  assert.equal(reserve(w, "保護區"), "");
+  assert.equal(w.institute!.points, 2);
+  assert.deepEqual(copy(w), w);
+});
+test("只有完成目擊才會累計學習與口碑，關閉後停止", () => {
+  const w = demo();
+  establish(w);
+  assert.ok(exhibit(w, "基龍"));
+  assert.equal(exhibit(w, "灣鱷"), "");
+  w.open = false;
+  for (let i = 0; i < 100; i++) tick(w);
+  assert.deepEqual(w.institute!.cases, []);
+  w.open = true;
+  for (let i = 0; i < 1300; i++) tick(w);
+  assert.ok(w.views >= 5);
+  assert.equal(w.institute!.cases[0].lessons, w.views);
+  assert.equal(w.institute!.points, Math.floor(w.views / 5));
+  const r = w.reviews.find((v) => v.learned)!;
+  assert.ok(r);
+  assert.equal(
+    stars({ ...r, favorite: false }),
+    stars({ ...r, learned: undefined, favorite: false }) + 1,
+  );
+  const seen = w.views;
+  exhibit(w, "灣鱷");
+  for (let i = 0; i < 500; i++) tick(w);
+  assert.ok(w.views > seen);
+  assert.equal(w.institute!.cases[0].lessons, seen);
+  assert.deepEqual(copy(w), w);
+});
+test("拒收逾期任務、錯誤時代、破損庫存及偽造解說", () => {
+  const w = fresh();
+  establish(w);
+  commission(w, "基龍", "發掘");
+  for (const props of [
+    { materials: -1 },
+    { version: 2 },
+    { cases: [{ species: "基龍", lessons: 3, restored: 0, admitted: 0 }] },
+    { current: { ...w.institute!.current, due: 0 } },
+    { current: { ...w.institute!.current, species: "赤狐" } },
+  ])
+    assert.throws(() =>
+      copy({ ...w, institute: { ...w.institute!, ...props } }),
+    );
+  const poor = fresh();
+  poor.spent = 5999;
+  poor.cash = 1;
+  assert.ok(establish(poor));
+  assert.equal(poor.institute, undefined);
+});

@@ -50,11 +50,15 @@ def entries():
         for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
             yield name,p["asset"],family,p
 
+    from catsharks import profiles as sharks
+    for name,p in sharks().items():yield name,p["asset"],"catshark",p
+
 def output(key,lod):
     return key+("" if lod=="near" else "-"+lod)+".glb"
 
 def plan():
     families = {
+        "catshark":["catsharks.py","catshark.py","denticle.py"],
         "fox":["fox.mjs","vulpes.py","rig-library.mjs","dun.py",
                *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
         "equid":["equid.py","equid.mjs","rig-library.mjs","steppe.py","dun.py",
@@ -148,7 +152,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -168,6 +172,7 @@ def build():
     families={f for _,_,f in pending}
     if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
+    if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
     if "fox" in families:
         run("node","tools/fox.mjs")
         run(sys.executable,"tools/dun.py")
@@ -185,7 +190,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -208,6 +213,8 @@ def build():
         if foxes:run(*blender,"test/vulpes.py",MODEL_STAGE=folder,BATCH_FOXES=json.dumps(foxes))
         birds=[key for _,key,family in pending if family=="aviary"]
         if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))
+        sharks=[key for _,key,family in pending if family=="catshark"]
+        if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
         if inputs!=plan():sys.exit("Source changed during batch, discarding")
         print("Different outputs:",changed)
         if options.check:return
