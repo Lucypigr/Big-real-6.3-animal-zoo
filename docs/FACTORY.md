@@ -95,3 +95,6 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - src/markings.ts 的 paintedSurface 適用於常駐 AssetContainer 中的已綁骨 GLB。位置、法線、UV、骨架索引與權重由原模型持有，各體色只建立唯讀視圖。不得原地改寫或先卸載基礎資產。形變目標交由 Babylon 重新綁定。CPU 索引沿用原陣列，GPU 索引仍由各 Geometry 管理，以保留拾取、還原及釋放路徑。
 - 近中距 GLB 是 RGBA16，遠距是 RGB 浮點。上色後統一儲存為正規化的四通道無號 16 位元，每頂點 8 bytes，遠距補不透明度。更換格式、引擎或串流策略須重新核對所有權、格式及釋放，不能讓仍在使用的視圖失去原緩衝。
 - node tools/coat-budget.mjs 直接載入 24 個 GLB。每個檔案驗三色乘三齡扣除共用原樣成年組，共八個變體。核對索引、頂點、緩衝共用、逐頂點理論體色與釋放。輸出的 variantBytes 是每一種變體獨有靜態頂點和索引資料長度，排除共用資料、引擎管理物件、形變目標、貼圖與驅動配置。比較舊版用本腳本搭配 fea37ee 的 src/markings.ts 並設定 BASELINE=1，僅取消新版專屬共用檢查。
+
+## 0.1.42 · 草地接觸與飛行追蹤
+新四足骨架須對應四個 Foot 結尾的足部節點，現有鳥類使用 Foot_L、Foot_R 與胸部 spine_1。src/tread.ts 依草葉五個頂點、九個索引分段，調整草葉拓撲時須同步調整。每片草葉受力取最大值，依模擬 tick 回復。以 OUT 指定暫存目錄，node tools/tread.mjs 批次驗證各種起降、步行或水域樣本、根部與 GPU 頂點資料。ONLY 可傳入逗號分隔的 asset。node tools/tread-touch.mjs 操作哈斯特鷹園。改動遊戲輸入或鏡頭後應重測觸控路徑。

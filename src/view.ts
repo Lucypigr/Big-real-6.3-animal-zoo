@@ -1,3 +1,4 @@
+import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
 import { portrait, headAnchor, portraitFov } from "./portrait.ts";
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
@@ -528,6 +529,8 @@ export async function view(
   leavesLow.backFaceCulling = false;
   leavesLow.specularColor = C.Black();
   leavesLow.ambientTexture = groundShade.texture;
+  let grassMotion: ReturnType<typeof tread> | undefined;
+  let flushGrass: ((now: number) => void) | undefined;
   let cutMeadow: ReturnType<typeof blocks> | undefined;
   let cutReeds: ReturnType<typeof blocks> | undefined;
   const cull = visibility(scene, cam);
@@ -546,6 +549,8 @@ export async function view(
     portions.clear();
     cutReeds = undefined;
     cutMeadow = undefined;
+    grassMotion = undefined;
+    flushGrass = undefined;
     cutRush = undefined;
     waterMargins.clear();
     const shapeCoast = coast(world().land);
@@ -918,6 +923,7 @@ export async function view(
     const {
       ends,
       patches: litter,
+      cells,
       ...cover
     } = meadow(world().land, zones, shapeCoast.shift);
     if (ends.length) {
@@ -927,6 +933,20 @@ export async function view(
       }).applyToMesh(mesh);
       mesh.parent = details;
       mesh.material = leavesLow;
+      const motion = (grassMotion = tread(cover.positions, ends, cells));
+      mesh.setVerticesData("position", motion.live, true, 3);
+      const buffer = mesh.getVertexBuffer("position")!;
+      // Keep Babylon's full CPU mirror for context recovery. Upload only
+      // dirty parcel ranges, never replace the array with a partial view.
+      flushGrass = (now) =>
+        motion.advance(now, (a, b) =>
+          engine!.updateDynamicVertexBuffer(
+            buffer.getBuffer()!,
+            motion.live.subarray(a, b),
+            a * 4,
+          ),
+        );
+      if (cache) mesh.renderingGroupId = 1;
       mesh.isPickable = false;
       mesh.receiveShadows = true;
       cutMeadow = blocks(mesh, ends);
@@ -1201,6 +1221,20 @@ export async function view(
       steer: steering(),
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
       playback: instance ? poseRig(instance.skeletons[0]) : undefined,
+      chest: bird
+        ? instance!.skeletons[0].bones
+            .find((b) => b.name === "spine_1")
+            ?.getTransformNode()
+        : undefined,
+      feet:
+        instance && !swimmer
+          ? instance.skeletons[0].bones
+              .filter((b) =>
+                bird ? /^Foot_[LR]$/.test(b.name) : b.name.endsWith("Foot"),
+              )
+              .map((b) => b.getTransformNode()!)
+              .filter(Boolean)
+          : [],
       supports: new Map() as Supports,
       plant:
         instance && !swimmer && !bird && lod !== "-far"
@@ -1939,11 +1973,32 @@ export async function view(
             }
           }
         }
+        if (grassMotion && !aquatic && dist < 10) {
+          for (const foot of visual.feet) {
+            const m = foot.computeWorldMatrix(true).m;
+            grassMotion.touch(m[12], m[13], m[14], (bird ? 0.24 : 0.3) * size);
+          }
+          if (!bird && !swimming) {
+            const p = root.position;
+            for (const offset of [-0.52, 0, 0.52]) {
+              grassMotion.touch(
+                p.x + Math.cos(yaw) * offset * size,
+                p.y + 0.075 * size,
+                p.z - Math.sin(yaw) * offset * size,
+                0.49 * size,
+              );
+            }
+          }
+        }
         if (age) visual.blob.position.y /= size;
         if (single && close) {
           visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
           visual.anchor(cam.target);
           cam.fov = portraitFov(engine!.getAspectRatio(cam));
+        } else if (single && visual.chest && visual.blend.action === 6) {
+          // Flight clips also animate the hips above the travelling root.
+          // Follow the thorax during a flight even after a manual zoom.
+          visual.chest.computeWorldMatrix(true).getTranslationToRef(cam.target);
         } else if (a.id === follow && !companion)
           cam.target.copyFrom(
             root.position.add(
@@ -2027,6 +2082,7 @@ export async function view(
         a.root.dispose();
         actors.delete(id);
       }
+    flushGrass?.(w.time + fraction);
     if (framePair) {
       const first = actors.get(follow),
         second = actors.get(companion);

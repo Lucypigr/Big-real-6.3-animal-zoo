@@ -25,7 +25,7 @@ export function meadow(
   const blades = land.reduce(
     (n, c, p) =>
       n +
-      (c.type !== "草地" && c.type !== "林木" ? 0 : zones.has(p) ? 140 : 30),
+      (c.type !== "草地" && c.type !== "林木" ? 0 : zones.has(p) ? 144 : 30),
     0,
   );
   const positions = new Float32Array(blades * 15),
@@ -35,7 +35,8 @@ export function meadow(
       blades * 5 > 65535
         ? new Uint32Array(blades * 9)
         : new Uint16Array(blades * 9),
-    ends: number[] = [];
+    ends: number[] = [],
+    cells: number[] = [];
   let vertex = 0,
     index = 0;
   const sections = [
@@ -56,7 +57,7 @@ export function meadow(
       ? palette[species]
       : [144, 172, 70, 0.21, 0.2];
     const base = h * step;
-    for (let i = 0; i < (species ? 10 : 5); i++) {
+    for (let i = 0; i < (species ? 18 : 5); i++) {
       const a = rnd() * 6.283,
         radius = 0.38 + rnd() * 0.89;
       const dx = Math.cos(a) * radius,
@@ -78,9 +79,9 @@ export function meadow(
         size *
         (0.67 + 0.72 * rnd()) *
         (species
-          ? Math.min(1, 0.26 + Math.min(Math.abs(dx), Math.abs(dz)) * 1.65)
+          ? Math.min(1, 0.55 + Math.min(Math.abs(dx), Math.abs(dz)) * 1.65)
           : 1);
-      const count = species ? 14 : 6;
+      const count = species ? 8 : 6;
       for (let j = 0; j < count; j++) {
         const angle = a + j * 2.4,
           sx = Math.cos(angle),
@@ -91,7 +92,7 @@ export function meadow(
           center(z(p)) + Math.max(-1.42, Math.min(1.42, dz + sz * scatter)),
         );
         const length = height * (0.55 + rnd() * 0.6);
-        const width = (0.007 + rnd() * 0.009) * (straw ? 0.74 : 1);
+        const width = (0.009 + rnd() * 0.011) * (straw ? 0.74 : 1);
         const bow = length * (0.3 + 0.65 * rnd());
         const tone = (0.78 + 0.39 * rnd()) / 255;
         const k = vertex;
@@ -118,6 +119,7 @@ export function meadow(
       }
     }
     ends.push(index);
+    cells.push(p);
   });
-  return { positions, indices, normals, colors, ends, patches };
+  return { positions, indices, normals, colors, ends, patches, cells };
 }

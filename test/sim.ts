@@ -2168,3 +2168,53 @@ test("體色使用四通道 16 位元，遠距 RGB 補不透明，跨齡重建�
     engine.dispose();
   }
 });
+
+import { tread } from "../src/tread.ts";
+test("草葉只更新受力區，暫停不回彈，離開後依模擬時間恢復原頂點", () => {
+  const w = fresh();
+  const m = meadow(w.land, new Map([[112, "灣鱷"]]), coast(w.land).shift);
+  const g = tread(m.positions, m.ends, m.cells);
+  const id = m.cells.indexOf(112);
+  const a = (m.ends[id - 1] / 9) * 15,
+    b = (m.ends[id] / 9) * 15;
+  const press = () =>
+    g.touch(m.positions[a + 6], 0.04, m.positions[a + 8], 0.35);
+  const spans: number[][] = [];
+  const send = (a: number, b: number) => spans.push([a, b]);
+  assert.equal(g.advance(0, send), 0);
+  press();
+  assert.equal(g.advance(1, send), (b - a) * 4);
+  assert.deepEqual(spans, [[a, b]]);
+  const flat = g.live[a + 13];
+  assert.ok(flat < m.positions[a + 13] * 0.3);
+  assert.deepEqual(g.live.slice(0, a + 6), m.positions.slice(0, a + 6));
+  assert.deepEqual(g.live.slice(b), m.positions.slice(b));
+  assert.equal(g.advance(1, send), 0);
+  assert.equal(g.live[a + 13], flat);
+  g.advance(4, send);
+  assert.ok(flat < g.live[a + 13] && g.live[a + 13] < m.positions[a + 13]);
+  g.advance(35, send);
+  assert.deepEqual(g.live, m.positions);
+  assert.equal(g.advance(36, send), 0);
+});
+test("飛越草地與跨層地形不會壓草，重疊腳印依最大壓力合成", () => {
+  const w = fresh();
+  const m = meadow(w.land, new Map(), coast(w.land).shift);
+  const g = tread(m.positions, m.ends, m.cells);
+  const x = m.positions[6],
+    z = m.positions[8];
+  const send = () => {};
+  for (const height of [0.52, -0.52, 1.9]) {
+    g.touch(x, height, z, 0.4);
+    assert.equal(g.advance(1, send), 0);
+  }
+  g.touch(x, 0.06, z, 0.35);
+  g.advance(2, send);
+  const snapshot = g.live.slice();
+  g.touch(x, 0.16, z, 0.35);
+  g.touch(x, 0.06, z, 0.35);
+  assert.equal(g.advance(3, send), 0);
+  assert.deepEqual(g.live, snapshot);
+  g.advance(0, send);
+  assert.deepEqual(g.live, m.positions);
+});
