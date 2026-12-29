@@ -503,3 +503,5 @@ node tools/tea.mjs 沿用 0.1.47 設定並逐 tick 統計食臺空庫存。比�
 四 | 9／18 | 29.6 | 48.4 | 83.2 | 196.5
 
 - npm test 115 通過、0 失敗或略過，npm run build、python3 tools/package.py --preview 逐檔比對 37 檔成功。未驗 WebGPU、iPhone 實機及最終美術，未部署。
+
+[調整全園構圖前的同批初測](docs/stages-before-0149.json) 第四期約 36.6 FPS，P95 33.1 ms，與修正後的 29.6 FPS 不同。相機範圍有變，樣本短，尚不足歸因。
