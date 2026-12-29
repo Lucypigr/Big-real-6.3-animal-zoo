@@ -855,3 +855,72 @@ for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
     for (const name of ["飲水", "進食", "休息"]) assert.ok(states.has(name));
   });
 }
+
+import { growth, nursery } from "../src/growth.ts";
+import { catalog } from "../src/world.ts";
+test("舊檔仍是成體，拒絕異常的育成起點", () => {
+  const w = demo();
+  const read = () =>
+    decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+  assert.deepEqual(read(), w);
+  assert.equal(growth(read().animals[0], w.time).stage, "成年");
+  for (const bad of [1, -2, 0.1, NaN]) {
+    w.animals[0].rearedSince = bad;
+    assert.throws(read, /存檔格式無效/);
+  }
+});
+test("新引進的幼體由當下開始發育，與同種成體獨立計算需求", () => {
+  const w = demo("灣鱷");
+  for (let i = 0; i < 150; i++) tick(w);
+  const p = w.land.findIndex(
+    (c, i) =>
+      i >= 80 &&
+      i <= 84 &&
+      c.type === "草地" &&
+      !w.animals.some((a) => a.p === i || a.path[0] === i),
+  );
+  const funds = w.cash;
+  assert.equal(edit(w, p, "灣鱷", true), "");
+  const young = w.animals.at(-1)!;
+  assert.equal(young.rearedSince, 150);
+  assert.equal(w.cash, funds - catalog.灣鱷.cost);
+  assert.equal(growth(young, w.time).remaining, 1);
+  const adult = structuredClone(w);
+  delete adult.animals.at(-1)!.rearedSince;
+  tick(w);
+  tick(adult);
+  assert.ok(young.hunger > adult.animals.at(-1)!.hunger);
+  assert.equal(w.animals[0].hunger, adult.animals[0].hunger);
+});
+for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
+  test(species + " 幼體至成年，跨期存讀與成體同園", () => {
+    const w = demo(species, true);
+    const a = w.animals[0],
+      limit = nursery[species].minutes * 600;
+    assert.equal(growth(a, 0).stage, "幼年");
+    assert.equal(growth(w.animals[1], 0).stage, "成年");
+    const actions = new Set();
+    for (let i = 0; i < limit; i++) {
+      tick(w);
+      assert.ok(a.health > 90);
+      actions.add(a.action);
+      if (i === Math.floor(limit * 0.7)) {
+        const copy = decode(
+          JSON.stringify({ date: "2026-12-29", world: w }),
+        ).world;
+        assert.deepEqual(growth(copy.animals[0], copy.time), growth(a, w.time));
+        assert.equal(growth(a, w.time).stage, "亞成年");
+        const reference = structuredClone(w);
+        for (let j = 0; j < 90; j++) {
+          tick(reference);
+          tick(copy);
+        }
+        assert.deepEqual(copy, reference);
+      }
+    }
+    assert.equal(growth(a, limit - 1).stage, "亞成年");
+    assert.equal(growth(a, w.time).stage, "成年");
+    assert.equal(growth(a, w.time).scale, 1);
+    assert.ok(actions.has("進食") && actions.has("休息") && w.sales > 0);
+  });
+}

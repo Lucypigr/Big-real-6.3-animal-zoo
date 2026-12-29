@@ -36,3 +36,12 @@ with tempfile.TemporaryDirectory() as folder:
     shutil.copyfile(root/'tools/vane.py',project/'tools/vane.py')
     (project/'public/char-mid.glb').unlink()
     check(['char'])
+    (project/'public/char-mid.glb').symlink_to(root/'public/char-mid.glb')
+    lock = project/'package-lock.json'
+    spec = json.loads(lock.read_text())
+    spec["version"]="1.7.0"
+    lock.write_text(json.dumps(spec))
+    check([])
+    spec["packages"]["node_modules/meshoptimizer"]["version"]="1.7.0"
+    lock.write_text(json.dumps(spec))
+    check([p['asset'] for p in profiles.values()])

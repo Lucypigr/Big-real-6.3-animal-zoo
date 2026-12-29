@@ -84,3 +84,6 @@ node tools/lint.mjs | cmp - docs/assets.json
 - public/kite、sea-eagle、haast 各近中遠三份 GLB。tools/raptor.py、tools/vane.py、src/raptors.json 為原創建模、材質、收翼校正與低頭動作。沿用上節 Mesh2Motion 的 CC0 骨架和六段動作，不含其鳥體模型。未加入外部音樂或圖片。
 - [New Zealand Birds Online · Haast’s eagle](https://www.nzbirdsonline.org.nz/species/haasts-eagle) 提供學名、最大翼展約三公尺、比例較大的頭、喙及足爪形態參考。未取用該站重建圖片。2.68 公尺為本作設定，羽色、軟組織與行為皆屬推測。黑鳶和白腹海鵰的尺寸亦為代表個體設定。
 - docs/raptors.jpg 與 docs/wings.jpg 為遊戲內 WebGL2 畫面取樣，非真機畫面。
+
+## 0.1.16
+src/markings.ts 與 src/growth.ts 為本專案原創體色與比例規則，套用於前述八種試作的三層網格，未新增外部來源。滅絕物種體色為美術推測，時間與比例為遊戲調校。

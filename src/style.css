@@ -260,3 +260,28 @@ button:focus-visible {
     margin-bottom: max(9dvh, env(safe-area-inset-bottom));
   }
 }
+section hr {
+  border: 0;
+  border-top: 1px solid #24564436;
+  margin: 9px 5px;
+}
+#maturity:not([hidden]) {
+  display: block;
+  width: calc(100% - 18px);
+  height: 7px;
+  margin: 0 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #d6dfd1;
+  accent-color: #277656;
+}
+#maturity::-webkit-progress-bar {
+  background: #d6dfd1;
+}
+#maturity::-webkit-progress-value {
+  background: #277656;
+}
+#needs {
+  font-variant-numeric: tabular-nums;
+}

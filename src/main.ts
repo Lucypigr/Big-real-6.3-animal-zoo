@@ -1,3 +1,4 @@
+import { growth, growthText } from "./growth.ts";
 import { flightFrame } from "./flight.ts";
 import { partner } from "./observe.ts";
 import { behaviour } from "./encounters.ts";
@@ -24,6 +25,8 @@ import {
 } from "./world.ts";
 import { view } from "./view.ts";
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+let juvenile = false,
+  mixed = false;
 let w = demo(),
   speed = 1,
   paused = false,
@@ -41,11 +44,15 @@ function pick(p: number) {
     return;
   }
   if (tool) {
-    const error = edit(w, p, tool);
+    const error = edit(w, p, tool, juvenile);
     if (error) return note(error);
     audio.build();
     v.rebuild();
-    note(tool + " ✓ · 點選其他區塊可繼續");
+    note(
+      tool +
+        (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
+        " ✓ · 點選其他區塊可繼續",
+    );
   } else if (c.type === "池塘") {
     const { cells, count, stations } = pondAccess(w, p);
     note(
@@ -98,6 +105,8 @@ function save(slot: string) {
 function replace(next: World) {
   clock.reset(performance.now());
   w = next;
+  juvenile = false;
+  mixed = false;
   v.reset();
   tool = null;
   tab = "";
@@ -161,6 +170,22 @@ function render() {
         : tab === "照護"
           ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍、哈斯特鷹為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
+    if (tab === "照護") {
+      for (const young of [false, true]) {
+        const toggle = action(
+          young ? "引進幼體" : "引進成體",
+          () => {
+            juvenile = young;
+            render();
+          },
+          juvenile === young,
+        );
+        toggle.setAttribute("aria-pressed", String(juvenile === young));
+      }
+      if (juvenile)
+        p.textContent = "幼體已能自行覓食，較常進食與休息。" + p.textContent;
+    }
+    if (tab === "照護") section.append(document.createElement("hr"));
     for (const t of choices[tab])
       action(
         t +
@@ -267,6 +292,11 @@ function render() {
     p.textContent = w.animals.length
       ? "選擇動物，查看體力與互動紀錄。"
       : "請先引進動物";
+    const agebar = document.createElement("progress");
+    agebar.id = "maturity";
+    agebar.hidden = true;
+    agebar.setAttribute("aria-label", "育成進度");
+    section.append(agebar);
     const pair = action("雙隻同框", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -281,12 +311,20 @@ function render() {
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
-    for (const a of w.animals)
-      action(a.species + " " + a.id, () => {
-        v.focus(a.id);
-        focusIndex = w.animals.indexOf(a);
-        refreshPair();
-      });
+    const byId = new Map<number, HTMLButtonElement>();
+    for (const a of w.animals) {
+      const pick = action(
+        a.species + " " + a.id,
+        () => {
+          v.focus(a.id);
+          focusIndex = w.animals.indexOf(a);
+          refreshPair();
+          byId.forEach((btn, id) => btn.classList.toggle("on", id === a.id));
+        },
+        a.id === w.animals[focusIndex]?.id,
+      );
+      byId.set(a.id, pick);
+    }
     p.id = "needs";
   } else if (tab === "存檔") {
     p.textContent = "每 60 秒自動存檔。手動存檔保留前一版。";
@@ -327,21 +365,38 @@ function render() {
     });
     action("讀自動檔", () => read("自動"));
     action("切換前", () => read("切換前"));
+    section.append(document.createElement("hr"));
+    for (const young of [false, true]) {
+      action(
+        young ? "示範園含幼體" : "示範園全成體",
+        () => {
+          mixed = young;
+          render();
+        },
+        young === mixed,
+      ).setAttribute("aria-pressed", String(young === mixed));
+    }
     for (const [name, fn] of [
       ["空地新園", fresh],
-      ["示範園", demo],
-      ["錦鯉池", () => demo("錦鯉")],
-      ["二疊紀園", () => demo("異齒龍")],
+      ["示範園", () => demo("灣鱷", mixed)],
+      ["錦鯉池", () => demo("錦鯉", mixed)],
+      ["二疊紀園", () => demo("異齒龍", mixed)],
       ...Object.keys(catalog)
         .filter((k) => catalog[k as keyof typeof catalog].domain === "飛行")
-        .map((k) => [k + "園", () => demo(k as keyof typeof catalog)] as const),
+        .map(
+          (k) =>
+            [k + "園", () => demo(k as keyof typeof catalog, mixed)] as const,
+        ),
       ...Object.keys(catalog)
         .filter(
           (k) =>
             k !== "錦鯉" &&
             catalog[k as keyof typeof catalog].domain === "水生",
         )
-        .map((k) => [k + "池", () => demo(k as keyof typeof catalog)] as const),
+        .map(
+          (k) =>
+            [k + "池", () => demo(k as keyof typeof catalog, mixed)] as const,
+        ),
     ] as const)
       action(name, () => {
         if (confirm("目前進度將備份，開始" + name + "？")) {
@@ -488,6 +543,9 @@ async function start() {
           ? flightFrame(a.t).label + " · "
           : "") +
         behaviour(a) +
+        (a.rearedSince !== undefined && tab !== "個體"
+          ? " · " + growth(a, w.time).stage
+          : "") +
         (a.action === "休息" || tab === "個體"
           ? " · 體力 " + Math.round(a.energy)
           : "") +
@@ -501,9 +559,14 @@ async function start() {
         (catalog[a.species].domain === "水生" && a.hunger > 75
           ? " · 請補料或增設岸邊食臺"
           : "");
-      if (tab === "個體")
+      if (tab === "個體") {
+        const track = $("#maturity") as HTMLProgressElement;
+        track.hidden = a.rearedSince === undefined;
+        if (!track.hidden) track.value = 1 - growth(a, w.time).remaining;
         $("#needs").textContent =
           line +
+          "\n" +
+          growthText(a, w.time) +
           "\n" +
           (a.memory
             ? "最近互動 · 同伴 " +
@@ -514,7 +577,7 @@ async function start() {
               a.memory.count +
               " 次"
             : "尚無持續一秒的互動紀錄");
-      else if (!tab) {
+      } else if (!tab) {
         const peer = v.companion && w.animals.find((b) => b.id === v.companion);
         if (peer)
           note(
@@ -523,6 +586,12 @@ async function start() {
               a.id +
               " ＋ " +
               peer.id +
+              (a.rearedSince !== undefined || peer.rearedSince !== undefined
+                ? " · " +
+                  growth(a, w.time).stage +
+                  "／" +
+                  growth(peer, w.time).stage
+                : "") +
               " · " +
               (a.contact?.peer === peer.id
                 ? "互動中"

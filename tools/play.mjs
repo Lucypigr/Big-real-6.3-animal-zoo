@@ -36,6 +36,7 @@ try {
   assert.equal((await world()).animals.length, 0);
   async function build(tab, button, points) {
     await tap(tab);
+    if (process.env.YOUNG && button.startsWith(subject)) await tap("引進幼體");
     await tap(button);
     for (const p of points) {
       const [x, y] = await page.evaluate((p) => {
@@ -122,6 +123,18 @@ try {
   const after = await world();
   assert.deepEqual(after, before);
   assert.equal(after.staff, true);
+  if (process.env.YOUNG) {
+    assert.equal(after.animals[0].rearedSince, 0);
+    await tap("營運");
+    await tap("動物清單");
+    await tap(subject + " 1");
+    await page.waitForFunction(() =>
+      document.querySelector("#needs")?.innerText.includes("距成年"),
+    );
+    await page.screenshot({ path: "/tmp/growth-menu.jpg" });
+    await tap("營運");
+    await tap("營運");
+  }
   assert.equal(after.land.filter((c) => c.type === "圍欄").length, 20);
   assert.deepEqual(errors, []);
   console.log("CARE", after.animals[0], after.land[81].stock);

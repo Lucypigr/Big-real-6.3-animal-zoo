@@ -1,3 +1,5 @@
+import { coat } from "./markings.ts";
+import { growth, proportions } from "./growth.ts";
 import { flightFrame } from "./flight.ts";
 import { pairCamera } from "./observe.ts";
 import { visibility } from "./visibility.ts";
@@ -1021,6 +1023,8 @@ export async function view(
         instance && !swimmer && !bird && lod !== "-far"
           ? contactRig(instance.skeletons[0])
           : undefined,
+      coat: undefined as ReturnType<typeof coat> | undefined,
+      fit: undefined as ReturnType<typeof proportions> | undefined,
       positioned: false,
     };
   }
@@ -1048,7 +1052,10 @@ export async function view(
     );
     water.alpha = aquatic ? 0.26 : 0.64;
     const bird = subject && catalog[subject.species].domain === "飛行";
-    cam.lowerRadiusLimit = aquatic ? 0.7 : bird ? 1.15 : 2;
+    const framing = subject
+      ? Math.sqrt(growth(subject, world().time).scale)
+      : 1;
+    cam.lowerRadiusLimit = (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
     // setTarget recomputes radius and angles from the old orbit. Clear
     // inertia first, then apply the canonical framing on every reset.
@@ -1065,6 +1072,7 @@ export async function view(
         : id
           ? 5.3
           : 46;
+    cam.radius *= framing;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
   }
@@ -1186,7 +1194,16 @@ export async function view(
       const origin = position(a.p),
         destination = position(to);
       const bird = animal && catalog[a.species].domain === "飛行";
-      const reachTray = bird ? catalog[a.species].length * 0.42 : 1.38;
+      const age =
+        animal && a.rearedSince !== undefined
+          ? growth(a, w.time + fraction)
+          : null;
+      const size = age?.scale ?? 1,
+        young = age?.young ?? 0;
+      const reachTray =
+        (bird ? catalog[a.species].length * 0.42 : 1.38) *
+        size *
+        (1 + 0.08 * young);
       let feedingDirection: V | undefined;
       let stepping = false,
         pitch = 0;
@@ -1237,7 +1254,10 @@ export async function view(
             const rise = w.land[bank].h - w.land[a.p].h;
             const edge = at.add(
               facing.scale(
-                bird ? 1.21 : rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54,
+                bird
+                  ? 1.21 + 0.28 * (1 - size)
+                  : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
+                      0.95 * (1 - size),
               ),
             );
             const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
@@ -1313,6 +1333,15 @@ export async function view(
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         const now = w.time + fraction;
+        if (age) {
+          root.scaling.setAll(size);
+          visual.coat ??= coat(
+            root.getChildMeshes().find((m) => m.skeleton) as Mesh,
+            a.species,
+          );
+          visual.coat(age.remaining);
+          visual.fit ??= proportions(instance!.skeletons[0], a.species);
+        }
         const remaining = a.timer - fraction;
         const rest =
           a.action === "休息"
@@ -1322,6 +1351,7 @@ export async function view(
         const pool = w.land[a.p].type === "池塘";
         const drop =
           rest *
+          size *
           (aquatic
             ? 0.39
             : pool
@@ -1374,7 +1404,9 @@ export async function view(
           if (eating) {
             const toward = position(a.mealSource!).subtract(origin).normalize();
 
-            root.position.addInPlace(toward.scale(0.97 * reach));
+            root.position.addInPlace(
+              toward.scale((0.97 + 0.24 * (1 - size)) * reach),
+            );
             portion.position.copyFrom(origin.add(toward.scale(1.21)));
             portion.position.y += 0.056;
             portion.rotation.y = wave * 0.46;
@@ -1385,7 +1417,9 @@ export async function view(
             );
           }
           root.position.y -=
-            0.39 + 0.054 * Math.sin(wave) * (1 - reach) - 0.286 * reach;
+            0.39 +
+            0.054 * Math.sin(wave) * (1 - reach) -
+            (0.286 + 0.07 * (1 - size)) * reach;
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
           root.rotation.x = 0.026 * Math.sin(wave * 1.4);
@@ -1394,11 +1428,8 @@ export async function view(
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
         if (!aquatic)
-          root.position.y -= waterDepth(
-            !!waterAt(a.p),
-            !!waterAt(to),
-            progress,
-          );
+          root.position.y -=
+            size * waterDepth(!!waterAt(a.p), !!waterAt(to), progress);
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
@@ -1420,7 +1451,7 @@ export async function view(
           visual.phase =
             visual.phase +
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
-              catalog[a.species].stride;
+              (catalog[a.species].stride * size);
         const phase =
           !aquatic && action === 3
             ? Math.min(1, (35 - a.timer + fraction) / 35)
@@ -1473,6 +1504,7 @@ export async function view(
               group.goToFrame(
                 group.from + ((group.to - group.from) * frame) / 172,
               );
+            visual.fit?.(young);
             if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
           });
         } else {
@@ -1486,6 +1518,7 @@ export async function view(
                 clip.from +
                   ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
               );
+              visual.fit?.(young);
               if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
             },
@@ -1498,6 +1531,7 @@ export async function view(
               root.position.y + drop,
               false,
               true,
+              size,
             );
           } else if (
             (action === 0 ||
@@ -1510,6 +1544,8 @@ export async function view(
               visual.phase,
               root.position.y,
               !!visual.blend.source.size,
+              false,
+              size,
             );
           else visual.supports.clear();
           if (visual.bite)
@@ -1560,6 +1596,7 @@ export async function view(
             }
           }
         }
+        if (age) visual.blob.position.y /= size;
         if (a.id === follow && !companion)
           cam.target.copyFrom(
             root.position.add(
@@ -1571,7 +1608,9 @@ export async function view(
                     ? 0.29
                     : a.species === "異齒龍"
                       ? 0.79
-                      : 0.38) + drop,
+                      : 0.38) *
+                  size +
+                  drop,
                 0,
               ),
             ),

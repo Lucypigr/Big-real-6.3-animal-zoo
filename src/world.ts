@@ -1,3 +1,4 @@
+import { nursery, youth } from "./growth.ts";
 import {
   encounters,
   restTicks,
@@ -60,6 +61,7 @@ const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
   species: keyof typeof catalog;
+  rearedSince?: number;
   arrivalFrom?: number;
   mealSource?: number;
   mealPortion?: number;
@@ -168,7 +170,7 @@ function pay(w: World, sum: number) {
   w.spent += sum;
 }
 export type Tool = Tile | "升高" | "降低" | "補料" | Species | "拆除" | "治療";
-export function edit(w: World, p: number, tool: Tool) {
+export function edit(w: World, p: number, tool: Tool, juvenile = false) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
   const cost = isSpecies(tool)
@@ -198,6 +200,7 @@ export function edit(w: World, p: number, tool: Tool) {
     w.animals.push({
       id: w.next++,
       species: tool,
+      ...(juvenile ? { rearedSince: w.time } : {}),
       p,
       path: [],
       t: 0,
@@ -532,7 +535,10 @@ export function tick(w: World) {
   let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
   // Advance all hunger clocks before comparing swimmers in one queue.
   for (const a of w.animals) {
-    a.hunger = Math.min(100, a.hunger + 0.09);
+    a.hunger = Math.min(
+      100,
+      a.hunger + 0.09 * (1 + nursery[a.species].appetite * youth(a, w.time)),
+    );
   }
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
@@ -623,7 +629,7 @@ export function tick(w: World) {
         a.arrivalFrom = before;
         if (fish) queues?.clear();
       }
-      a.energy = Math.max(0, a.energy - 0.12);
+      a.energy = Math.max(0, a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)));
       if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
         continue;
     }
@@ -904,7 +910,7 @@ export function clearSight(w: World, p: number, d: number) {
   }
   return true;
 }
-export function demo(species: Species = "灣鱷") {
+export function demo(species: Species = "灣鱷", juvenile = false) {
   const w = fresh();
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= 11; j++)
@@ -918,7 +924,8 @@ export function demo(species: Species = "灣鱷") {
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
-    for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N]) edit(w, p, species);
+    for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])
+      edit(w, p, species, juvenile && w.animals.length === 0);
     w.open = true;
     hire(w, true);
     return w;
@@ -928,7 +935,7 @@ export function demo(species: Species = "灣鱷") {
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
-  edit(w, 7 + 5 * N, species);
+  edit(w, 7 + 5 * N, species, juvenile);
   edit(w, 5 + 7 * N, species);
   w.open = true;
   hire(w, true);

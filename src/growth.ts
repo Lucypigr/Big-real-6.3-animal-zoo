@@ -1,0 +1,120 @@
+import type { Species } from "./world.ts";
+import type { Skeleton } from "@babylonjs/core";
+
+// Game time from independent feeding to maturity, not biological ages.
+// Percentages adjust the rest proportions on top of the overall size curve.
+type Profile = {
+  minutes: number;
+  size: number;
+  head: number;
+  tail: number;
+  appetite: number;
+  fin?: number;
+  wing?: number;
+};
+export const nursery = {
+  灣鱷: { minutes: 24, size: 0.45, head: 0.17, tail: -0.09, appetite: 0.14 },
+  異齒龍: { minutes: 20, size: 0.51, head: 0.13, tail: -0.12, appetite: 0.12 },
+  錦鯉: {
+    minutes: 12,
+    size: 0.46,
+    head: 0.18,
+    tail: -0.12,
+    appetite: 0.18,
+    fin: 0.13,
+  },
+  虹鱒: {
+    minutes: 10,
+    size: 0.51,
+    head: 0.14,
+    tail: -0.07,
+    appetite: 0.16,
+    fin: 0.1,
+  },
+  北極紅點鮭: {
+    minutes: 14,
+    size: 0.48,
+    head: 0.16,
+    tail: -0.1,
+    appetite: 0.15,
+    fin: 0.11,
+  },
+  黑鳶: {
+    minutes: 8,
+    size: 0.81,
+    head: 0.11,
+    tail: -0.22,
+    appetite: 0.12,
+    wing: -0.09,
+  },
+  白腹海鵰: {
+    minutes: 11,
+    size: 0.84,
+    head: 0.09,
+    tail: -0.18,
+    appetite: 0.13,
+    wing: -0.08,
+  },
+  哈斯特鷹: {
+    minutes: 13,
+    size: 0.79,
+    head: 0.12,
+    tail: -0.17,
+    appetite: 0.14,
+    wing: -0.1,
+  },
+} satisfies Record<Species, Profile>;
+type Animal = { species: Species; rearedSince?: number };
+export function youth(a: Animal, now: number) {
+  if (a.rearedSince === undefined) return 0;
+  return Math.max(
+    0,
+    1 - (now - a.rearedSince) / (nursery[a.species].minutes * 600),
+  );
+}
+export function growth(a: Animal, now: number) {
+  const remaining = youth(a, now),
+    p = nursery[a.species];
+  // Continuous transition: most linear growth precedes the final juvenile moult.
+  const young = remaining * remaining * (3 - 2 * remaining);
+  return {
+    remaining,
+    young,
+    scale: 1 - (1 - p.size) * young,
+    stage: remaining === 0 ? "成年" : remaining <= 0.48 ? "亞成年" : "幼年",
+    seconds: Math.ceil(remaining * p.minutes * 60 - 1e-8),
+  };
+}
+export function growthText(a: Animal, now: number) {
+  const g = growth(a, now);
+  return (
+    g.stage +
+    (g.remaining
+      ? " · 成長 " +
+        Math.floor((1 - g.remaining) * 100) +
+        "% · 距成年 " +
+        Math.floor(g.seconds / 60) +
+        " 分 " +
+        (g.seconds % 60) +
+        " 秒（1×）"
+      : "")
+  );
+}
+export function proportions(rig: Skeleton, species: Species) {
+  const p: Profile = nursery[species];
+  const factors: Record<string, number> = {
+    head: p.head,
+    [p.fin ? "fan" : p.wing ? "tail_1" : "tail1"]: p.tail,
+  };
+  if (p.fin) for (const s of [1, -1]) factors["pectoral" + s] = p.fin;
+  if (p.wing) for (const s of ["L", "R"]) factors["wing_1_" + s] = p.wing;
+  const nodes = Object.entries(factors).map(([name, delta]) => {
+    const node = rig.bones.find((b) => b.name === name)?.getTransformNode();
+    if (!node) throw Error("缺少育成骨骼 " + name);
+    return { node, delta };
+  });
+  // Absolute scales after animation sampling avoid drift across pauses and LOD swaps.
+  return (young: number) => {
+    for (const { node, delta } of nodes) node.scaling.setAll(1 + young * delta);
+  };
+}

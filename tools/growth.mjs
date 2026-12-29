@@ -1,0 +1,148 @@
+import fs from "node:fs";
+import { nursery } from "../src/growth.ts";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { demo, tick, catalog } from "../src/world.ts";
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 800, height: 500 },
+    hasTouch: true,
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(90000);
+  await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
+  await page.waitForFunction(() => window.lab?.frames.length > 4);
+  await page.tap("#pause");
+  await page.evaluate(() => lab.v.engine.stopRenderLoop());
+  const out = process.env.OUT;
+  fs.mkdirSync(out, { recursive: true });
+  for (const [species, p] of Object.entries(catalog)) {
+    const w = demo(species, true);
+    const profile = nursery[species];
+    const data = await page.evaluate(
+      async ({ w, p, profile }) => {
+        const { v } = lab;
+        Object.assign(lab.world(), w);
+        v.reset();
+        v.focus(1);
+        const actor = (id) =>
+          v.scene.transformNodes.find(
+            (m) => m.name === "actor" && m.metadata.id === id,
+          );
+        const head = (id) =>
+          actor(id)
+            .getChildMeshes()
+            .find((m) => m.skeleton)
+            .skeleton.bones.find((b) => b.name === "head")
+            .getTransformNode();
+        const draw = () => {
+          v.engine.beginFrame();
+          v.draw(0, 0);
+          v.engine.endFrame();
+        };
+        const levels = [];
+        const shots = [];
+        const fish = p.domain === "水生",
+          bird = p.domain === "飛行";
+        v.cam.alpha = -1.5;
+        v.cam.beta = fish ? 0.8 : 1.27;
+        for (const [lod, radius] of [
+          ["-far", 24],
+          ["-mid", fish ? 2.35 : 6],
+          ["", fish ? 1.05 : bird ? 1.87 : 4.08],
+        ]) {
+          v.cam.radius = radius;
+          for (let i = 0; i < 45; i++) {
+            draw();
+            if (actor(1)?.metadata.lod === lod) break;
+            await new Promise((r) => setTimeout(r, 60));
+          }
+          levels.push([
+            actor(1).metadata.lod,
+            actor(1).scaling.x,
+            head(1).scaling.x,
+            head(2).scaling.x,
+          ]);
+        }
+        const records = [];
+        const surface = () =>
+          actor(1)
+            .getChildMeshes()
+            .find((m) => m.skeleton).geometry;
+        let prev = surface();
+        const coatIds = new Set();
+        const pigments = new Set();
+        for (const ratio of [0, 0.66, 1]) {
+          lab.world().time = Math.floor(ratio * profile.minutes * 600);
+          const raw = JSON.stringify(lab.world());
+          for (let j = 0; j < 3; j++) {
+            draw();
+            await new Promise((r) => setTimeout(r, 75));
+          }
+          if (JSON.stringify(lab.world()) !== raw)
+            throw Error("render changed world");
+          const skin = surface();
+          if (prev !== skin && !prev.meshes.length && !prev.isDisposed())
+            throw Error("retained age geometry");
+          prev = skin;
+          coatIds.add(skin.uniqueId);
+          pigments.add(
+            skin.getVerticesData("color").reduce((sum, c) => sum + c, 0),
+          );
+          records.push([
+            actor(1).scaling.x,
+            head(1).scaling.x,
+            head(2).scaling.x,
+          ]);
+          if (ratio !== 0.66)
+            shots.push(
+              v.engine
+                .getRenderingCanvas()
+                .toDataURL("image/jpeg", 0.96)
+                .split(",")[1],
+            );
+        }
+        if (coatIds.size !== 3 || pigments.size !== 3)
+          throw Error("coat progression did not change");
+        return { levels, records, shots, colors: [...pigments] };
+      },
+      { w, p, profile },
+    );
+    const { shots, ...stats } = data;
+    console.log(species, JSON.stringify(stats));
+    assert.deepEqual(
+      stats.levels.map((r) => r[0]),
+      ["-far", "-mid", ""],
+    );
+    for (const [, body, head, other] of stats.levels) {
+      assert.ok(
+        Math.abs(body - profile.size) < 0.001 &&
+          Math.abs(head - 1 - profile.head) < 0.001,
+      );
+      assert.ok(Math.abs(other - 1) <= 2 ** -23);
+    }
+    const [young, sub, adult] = stats.records;
+    assert.ok(
+      young[0] < sub[0] &&
+        sub[0] < adult[0] &&
+        young[1] > sub[1] &&
+        sub[1] > adult[1],
+    );
+    assert.deepEqual(adult.slice(0, 2), [1, 1]);
+    assert.ok(Math.abs(adult[2] - 1) <= 2 ** -23);
+    shots.forEach((d, i) =>
+      fs.writeFileSync(
+        out + "/" + p.asset + i + ".jpg",
+        Buffer.from(d, "base64"),
+      ),
+    );
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

@@ -79,6 +79,7 @@ export function contactRig(skeleton: Skeleton) {
     floor: number,
     blending: boolean,
     settle = false,
+    size = 1,
   ) => {
     if (blending || settle) supports.clear();
     for (const { name, hip, knee, ankle, start } of legs) {
@@ -87,7 +88,7 @@ export function contactRig(skeleton: Skeleton) {
         // Guard the sole against the flat surface during the blend.
         const point = ankle.computeWorldMatrix(true).getTranslation();
         // The pad and digit contact planes share the same 52 mm ankle datum.
-        const min = floor + 0.052;
+        const min = floor + 0.052 * size;
         if (point.y < min - 0.0001) {
           point.y = min;
           solve(hip, knee, ankle, point);
