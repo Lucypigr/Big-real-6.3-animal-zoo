@@ -147,3 +147,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 0.1.46 · 猛禽站位、啄取與吞嚥動作由專案於 src/peck.ts、src/view.ts 原創。沿用既有猛禽骨架及動作、src/provisions.ts 的餌魚與原木材質。哈斯特鷹動作為美術推定，未加入外部資產、付費服務或新署名義務。
 
 0.1.50 · src/lens.ts 的遠景取樣著色器、src/meadow.ts 的草葉形狀及著色為專案原創。色調映射使用專案已安裝的 Babylon.js 9.40.0 ImageProcessingConfiguration 內建 KHR PBR Neutral，沿用既有套件授權。文件照片由遊戲畫布輸出，沿用本檔記錄的素材與骨架來源。無新增外部素材、依賴或費用。
+
+### 2026-12-29 · 0.1.51
+黑鳶、白腹海鵰、哈斯特鷹三階 GLB 的初級飛羽由本專案原創。src/raptors.json 定義各自的扇形與後掠，tools/raptor.py 生成羽片、繫結及收翼變形。哈斯特鷹外形為推測復原。沿用已列的 Mesh2Motion 骨架與動作，沒有新增外部素材。docs/fan-0151.jpg 和 flight-0151.jpg 為遊戲實景對照。

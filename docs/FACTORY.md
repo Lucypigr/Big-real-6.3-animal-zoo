@@ -119,3 +119,8 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - 按「拍照」只重繪目前姿勢，不推進模擬。按原畫布比例將長邊提升到至少 1600 像素，已達該尺寸時維持原解析度。JPEG 品質 0.96，拍後還原畫布。手機下載行為仍需 Safari 實機驗證。
 - 執行 OUT=/tmp/lens50 URL=http://127.0.0.1:3000 node tools/lens.mjs。相同腳本在舊版預覽取得基準，再執行 python3 tools/lens-check.py /tmp/lens50base /tmp/lens50。要求目前 832×496 固定取景下的背景與中心區域有內容，開景深後背景相鄰列亮度差小於原值七成，中心保留八成以上。這是固定機位故障檢查，調整物種比例後需重新核對取樣區域。手機流程用 node tools/lens-touch.mjs。
 - 新增變形動畫時，保留 AssetContainer 原始管理器。src/detail.ts 的 ownMorphs 收集角色實例的複本，依管理器去重，在根節點釋放時清除。切換 LOD、換園、移除個體都走這條路徑。FILE=/tmp/retained50.json node tools/park-memory.mjs 查驗。測試瀏覽器回收垃圾僅用於分析存留量，遊戲不會強迫回收。
+
+## 0.1.51 猛禽初級飛羽
+同族新增物種沿用 Avian 骨架、飛行片段及 Mantle 收翼。src/raptors.json 的 primaries 為由內到外十組右側羽尖 [x,y]，使用綁定姿態座標，另一翼鏡射。x 介於 1 和 2，y 介於 -0.5 和 0.85，皆不含端點，y 必須嚴格遞減。調長度和後掠時一併核對翼展與折疊。python3 tools/factory.py --plan 先查輸入及影響，python3 tools/factory.py 執行增量生產。
+- Blender 背景匯入輸出 GLB。test/mantle.py 取滑翔左右半翼長的 86.5%、89%、91.5%、94% 四截面，投影三角形並合併間隙小於等於半翼長 0.6% 的區段。每翼至少兩個截面應有兩段或以上。這能抓到翼展合格但翼尖黏成一片的退化。仍須看飛行實景及收翼狀態。
+- 本機預覽後 URL=http://127.0.0.1:3000 node tools/remiges.mjs 輸出五姿，OUT 指定目錄。URL=http://127.0.0.1:3000 NO_SHOTS=1 node tools/wings.mjs 走觸控選園、追蹤並驗證指定模擬時刻，跳過重複截圖。

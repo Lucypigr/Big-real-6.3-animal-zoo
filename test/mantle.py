@@ -7,6 +7,39 @@ import os
 
 folder=Path(os.environ.get("MODEL_STAGE","public"))
 wanted=set(json.loads(os.environ.get("BATCH_BIRDS","[]")))
+# Count projected flight-feather intervals at several stations on each
+# outer hand. A single unbroken paddle can have a valid wingspan.
+def slots(mesh):
+    import numpy as np
+    points=np.empty(len(mesh.vertices)*3,dtype=np.float32)
+    mesh.vertices.foreach_get('co',points)
+    vertices=points.reshape((-1,3))
+    indices=np.empty(len(mesh.loop_triangles)*3,dtype=np.int32)
+    mesh.loop_triangles.foreach_get('vertices',indices)
+    triangles=vertices[indices].reshape((-1,3,3))
+    result=[]
+    for sign in (1,-1):
+        x=triangles[:,:,0]*sign
+        y=triangles[:,:,1]
+        tip=x.max()
+        lo,hi=x.min(axis=1),x.max(axis=1)
+        counts=[]
+        for t in (.865,.89,.915,.94):
+            plane=t*tip
+            hit=(lo<plane)&(hi>plane)
+            a,b=x[hit],y[hit]
+            c,d=np.roll(a,1,axis=1),np.roll(b,1,axis=1)
+            inside=(a<=plane)!=(c<=plane)
+            crossings=(b[inside]+(plane-a[inside])*(d[inside]-b[inside])/(c[inside]-a[inside])).reshape((-1,2))
+            end=-float('inf')
+            count=0
+            for start,stop in sorted(map(tuple,np.sort(crossings,axis=1))):
+                if start>end+.006*tip:count+=1
+                end=max(end,stop)
+            counts.append(count)
+        result.append(counts)
+    return result
+
 report=[]
 for profile in json.loads(Path("src/raptors.json").read_text()).values():
     key=profile["asset"]
@@ -37,10 +70,13 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
             if t in (0,35,145,160):
                 assert blend>.98 and width<profile["span"]*.35,(file,t,blend,width)
             if t==96:
+                gaps=slots(node.data)
+                assert all(max(side)>=2 and sum(n>=2 for n in side)>=2 for side in gaps),(file,"sealed primary fan",gaps)
+                print("SLOTS",file,gaps,flush=True)
                 assert blend<.02 and .8*profile["span"]<width<1.16*profile["span"],(file,t,blend,width)
         widths.append(samples)
         report.append(dict(file=file,folded=round(samples[0],4),glide=round(samples[5],4),
-                           landed=round(samples[8],4)))
+                           landed=round(samples[8],4),sections=gaps))
     for frame in zip(*widths):
         assert max(frame)-min(frame)<.08*profile["span"],(key,frame)
 assert report and (not wanted or len(report)==3*len(wanted))

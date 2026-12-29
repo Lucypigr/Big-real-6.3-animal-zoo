@@ -48,6 +48,15 @@ def plan():
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
         if family=="aviary":
+            # Ten shaft tips in rig coordinates, from the inner hand outward.
+            # Declining rearward offset keeps adjacent rays from crossing.
+            fan=p.get("primaries")
+            if (not isinstance(fan,list) or len(fan)!=10 or
+                not all(isinstance(pair,list) and len(pair)==2 and
+                        all(type(v) in (int,float) for v in pair) and
+                        1.0<pair[0]<2.0 and -.5<pair[1]<.85 for pair in fan) or
+                any(a[1]<=b[1] for a,b in zip(fan,fan[1:]))):
+                raise ValueError(f"Invalid primary fan for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()

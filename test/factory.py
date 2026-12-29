@@ -24,6 +24,17 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
+    fan=profiles['白腹海鵰']['primaries']
+    for bad in (fan[:9],fan[::-1],fan[:9]+[[1.7]]):
+        profiles['白腹海鵰']['primaries']=bad
+        bird.write_text(json.dumps(profiles))
+        result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
+        assert result.returncode and "Invalid primary fan for sea-eagle" in result.stderr
+    profiles['白腹海鵰']['primaries']=fan
+    profiles['白腹海鵰']['primaries'][4][0]+=.01
+    bird.write_text(json.dumps(profiles))
+    check(['sea-eagle'])
+    profiles=json.loads((root/'src/raptors.json').read_text())
     profiles['白腹海鵰']['fingers']+=.01
     bird.write_text(json.dumps(profiles))
     check(['sea-eagle'])

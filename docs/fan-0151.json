@@ -1,0 +1,402 @@
+{
+  "before": [
+    {
+      "file": "kite.glb",
+      "folded": 0.2583,
+      "glide": 1.4297,
+      "landed": 0.2583,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 3564420,
+      "triangles": 39524
+    },
+    {
+      "file": "kite-mid.glb",
+      "folded": 0.2563,
+      "glide": 1.4186,
+      "landed": 0.2563,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 725208,
+      "triangles": 9344
+    },
+    {
+      "file": "kite-far.glb",
+      "folded": 0.2404,
+      "glide": 1.414,
+      "landed": 0.2404,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 298856,
+      "triangles": 2230
+    },
+    {
+      "file": "sea-eagle.glb",
+      "folded": 0.3464,
+      "glide": 1.9538,
+      "landed": 0.3464,
+      "sections": [
+        [
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 3564464,
+      "triangles": 39524
+    },
+    {
+      "file": "sea-eagle-mid.glb",
+      "folded": 0.3443,
+      "glide": 1.9432,
+      "landed": 0.3443,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 725248,
+      "triangles": 9344
+    },
+    {
+      "file": "sea-eagle-far.glb",
+      "folded": 0.3233,
+      "glide": 1.9419,
+      "landed": 0.3233,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 298900,
+      "triangles": 2230
+    },
+    {
+      "file": "haast.glb",
+      "folded": 0.4891,
+      "glide": 2.528,
+      "landed": 0.4891,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 3564436,
+      "triangles": 39524
+    },
+    {
+      "file": "haast-mid.glb",
+      "folded": 0.4869,
+      "glide": 2.514,
+      "landed": 0.4869,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 725220,
+      "triangles": 9344
+    },
+    {
+      "file": "haast-far.glb",
+      "folded": 0.4595,
+      "glide": 2.5122,
+      "landed": 0.4595,
+      "sections": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "bytes": 298872,
+      "triangles": 2230
+    }
+  ],
+  "after": [
+    {
+      "file": "kite.glb",
+      "folded": 0.2628,
+      "glide": 1.5209,
+      "landed": 0.2628,
+      "sections": [
+        [
+          2,
+          2,
+          2,
+          3
+        ],
+        [
+          2,
+          2,
+          2,
+          3
+        ]
+      ],
+      "bytes": 3261364,
+      "triangles": 33908
+    },
+    {
+      "file": "kite-mid.glb",
+      "folded": 0.2627,
+      "glide": 1.5209,
+      "landed": 0.2627,
+      "sections": [
+        [
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "bytes": 713696,
+      "triangles": 9152
+    },
+    {
+      "file": "kite-far.glb",
+      "folded": 0.2538,
+      "glide": 1.5209,
+      "landed": 0.2538,
+      "sections": [
+        [
+          2,
+          2,
+          2,
+          3
+        ],
+        [
+          2,
+          2,
+          2,
+          3
+        ]
+      ],
+      "bytes": 310952,
+      "triangles": 2374
+    },
+    {
+      "file": "sea-eagle.glb",
+      "folded": 0.3525,
+      "glide": 2.0839,
+      "landed": 0.3525,
+      "sections": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ],
+      "bytes": 3261404,
+      "triangles": 33908
+    },
+    {
+      "file": "sea-eagle-mid.glb",
+      "folded": 0.3529,
+      "glide": 2.0839,
+      "landed": 0.3529,
+      "sections": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ],
+      "bytes": 713736,
+      "triangles": 9152
+    },
+    {
+      "file": "sea-eagle-far.glb",
+      "folded": 0.3414,
+      "glide": 2.0839,
+      "landed": 0.3414,
+      "sections": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ],
+      "bytes": 310996,
+      "triangles": 2374
+    },
+    {
+      "file": "haast.glb",
+      "folded": 0.4971,
+      "glide": 2.6612,
+      "landed": 0.4971,
+      "sections": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ],
+      "bytes": 3261380,
+      "triangles": 33908
+    },
+    {
+      "file": "haast-mid.glb",
+      "folded": 0.4979,
+      "glide": 2.6612,
+      "landed": 0.4979,
+      "sections": [
+        [
+          2,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          2,
+          3,
+          4
+        ]
+      ],
+      "bytes": 713708,
+      "triangles": 9152
+    },
+    {
+      "file": "haast-far.glb",
+      "folded": 0.4833,
+      "glide": 2.6612,
+      "landed": 0.4833,
+      "sections": [
+        [
+          2,
+          2,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          4,
+          4
+        ]
+      ],
+      "bytes": 310968,
+      "triangles": 2374
+    }
+  ]
+}

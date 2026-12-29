@@ -512,3 +512,8 @@ node tools/tea.mjs 沿用 0.1.47 設定並逐 tick 統計食臺空庫存。比�
 - tools/lens-touch.mjs 在 Chromium SwiftShader 390×844 觸控追蹤白腹海鵰，開關景深，旋轉到 844×390 暮色，下載兩張 JPEG，返回全園。下載解析度從初測的 268×582、582×268 改為 737×1600、1600×737。已檢視[日景](docs/photo-0150.jpg)、[暮色](docs/dusk-0150.jpg)及[介面](docs/shutter-0150.jpg)。拍攝前後畫布尺寸、縮放、暫停世界資料一致，離開後後處理數量復原。此組在後續變形資源釋放修正前完成，渲染與拍照程式其後未變。
 - tools/park-memory.mjs 先重現清園貼圖數 35、38、41、44。Babylon 9.40 釋放 InstantiatedEntries 時未移除複製的 MorphTargetManager。由角色根節點回收複本後，四次八景園場景均為 44 張，空地均為 32 張。初次換級測試誤把模板貼圖計入活體，得到 7 對 2。按管理器 ID 區分後，三輪黑鳶近遠切換均為兩隻、兩個場景管理器、兩張活體貼圖，連同模板共七張，無增加。四輪空地回收垃圾後 JS heap 39.89 → 41.59 MB，尚待長測確認，未量測 GPU 記憶體。[修正前](docs/heap-before-0150.json) · [修正後](docs/heap-0150.json)
 - npm test 119 通過，無失敗或跳過。npm run build、python3 tools/package.py --preview 37 檔核對成功。WebGPU 不啟用此 WebGL 景深，尚無 iPhone、WebGPU、拍攝尖峰或正式站驗收。未發布。
+
+## 2026-12-29 · 0.1.51 猛禽批次
+- [滑翔對照](docs/fan-0151.jpg) 上排為 51cd323，下排為候選。由左至右黑鳶、白腹海鵰、哈斯特鷹。[五姿](docs/flight-0151.jpg) 由左到右為地面、起飛、拍翼、滑翔、落地。已看過 Chromium 軟體 WebGL2 900×560 取樣，翼尖分開，降落後羽片貼回背側。以固定時刻和指定機位檢查，未重錄連續影片。
+- [Blender 4.3.2 前後數據](docs/fan-0151.json) 近景滑翔翼展由 1.4297、1.9538、2.5280 m 變為 1.5209、2.0839、2.6612 m。三階一致到四位小數。九檔通過左右翼截面、收翼及步態測試。近中遠各由 39524、9344、2230 三角面改為 33908、9152、2374，九檔總計 13765624 → 12858204 bytes。遠景每隻增加 144 面，未據此推論幀率。
+- Chromium 844×390 觸控模擬從存檔選三座鳥園及追蹤，tools/wings.mjs 在 33 個指定模擬時刻檢查姿勢與進食。npm test 119 通過，0 失敗或跳過。test/factory.py、npm run lint:assets、npm run build、37 檔預覽包通過。未重測長時間負載。尚待整園最終回歸、iPhone、WebGPU 與正式美術驗收。

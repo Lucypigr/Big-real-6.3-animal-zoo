@@ -124,7 +124,7 @@ try {
       extended ||= info[1] < 0.1;
       if (process.env.CONTACT && ![15, meal + 10, meal + 14].includes(t))
         continue;
-      await page.screenshot({ path: "/tmp/" + profile.asset + t + ".jpg" });
+      if (!process.env.NO_SHOTS) await page.screenshot({ path: "/tmp/" + profile.asset + t + ".jpg" });
     }
     if (!process.env.CONTACT && !process.env.TRAY) {
       assert.ok(folded && extended);

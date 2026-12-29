@@ -126,7 +126,10 @@ for sign,side in [(1,'L'),(-1,'R')]:
   tube(pts,[.017,.015,.013,.014,.01,.008],[shade(gold,k) for k in [.72,1,.84,1.06,.68,.75]],weights)
   x,y,z=pts[-1];d=1 if i==2 else -1
   tube([pts[-1],(x,y+.017*d,z+.012),(x,y+.031*d,z+.009),(x,y+.04*d,z-.002),(x,y+.035*d,z-.015)],[.011,.01,.007,.004,.001],black,weights[-1])
-def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0):
+# Each primary stores its shaft position and cross section for folding.
+# Folding the entire fan as a single wing chord crushed the outer primaries.
+remiges={}
+def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
  dx=q[0]-p[0];dy=q[1]-p[1];length=math.hypot(dx,dy)
@@ -135,9 +138,16 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0):
   center=mix(p,q,t)
   for k in range(cols):
    u=2*k/(cols-1)-1
-   r=width*(.24+.84*sin(pi*t**1.52)**.49)*(1-.21*u)
+   side=u if ray is None else u*ray[0]
+   r=width*(.24+.84*sin(pi*t**1.52)**.49)*(1-.21*side)
    # Narrow the outer vanes of the primary tips. The inner vane remains broad.
    r*=1-spread*max(0,(t-.56)/.44)*.72
+   if ray is not None:
+    # Broad inner vane, slotted distal vane, gently upturned shaft.
+    r=width*(.40+.60*sin(pi*t)**.45)*(1-.21*side)
+    r*=1-spread*.52*min(1,max(0,(t-.43)/.31))
+    r*=1-.80*max(0,(t-.87)/.13)
+    remiges[len(V)]=(ray[1],t,side,r)
    f=r*u+bow*sin(t*pi)
    pt=(center[0]+f*dy/length,center[1]-f*dx/length,center[2]+.14*r*(1-u*u)+.018*sin(t*pi))
    edge=math.exp(-((t-.91)/.067)**2)
@@ -159,13 +169,13 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
  start=len(V);n=count(11,25,53);m=count(3,6,12)
  for j in range(m+1):
   for k in range(n+1):
-   u=k/n;t=j/m;pt=surface(u,t*(.88-.24*max(0,(u-.62)/.38)))
+   u=.774*k/n;t=j/m;pt=surface(u,t*(.88-.24*max(0,(u-.62)/.38)))
    vertex(pt,mix(profile['back'],profile['flight'],t*t),wing(abs(pt[0]),s),.502+u*.496,.002+.996*t)
  grid(start,n+1,m+1,sign<0)
  for layer in range(count(1,2,4)):
-  n=count(13,20,25)+layer*3
+  n=count(9,14,16)+layer*3
   for i in range(n):
-   u=(i+.5+.155*sin(3.81*i+layer))/n
+   u=(.805 if layer else .63)*(i+.5+.155*sin(3.81*i+layer))/n
    p=surface(u,.10 if layer else .28)
    extent=(1.08,.765,.525,.315)[layer]+.045*sin(14*u+layer)+.034*cos(7.7*i)
    q=surface(u,extent)
@@ -186,6 +196,16 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
     if type(w)==str:w={w:1}
     return {**{k:v*(1-f) for k,v in w.items()},**{k:v*f for k,v in g.items()}}
    plume(p,q,(1.49-.51*reach)/n,profile['back'] if layer else profile['flight'],wt,sign*(.018+.012*sin(i*1.9)),layer=layer,slot=i,spread=0 if layer else min(1,reach*2.4))
+ # Ten primaries grow from the hand. At distance retain the same fan
+ # silhouette instead of changing feather count between levels.
+ for i,(tipX,tipY) in enumerate(profile["primaries"]):
+  j=i/9
+  p=surface(.565+.208*j,.28-.21*j)
+  q=(sign*tipX,tipY,.555+.051*j+.036*sin(pi*j))
+  def hand(pt,t):
+   return wing(abs(pt[0]),s)
+  plume(p,q,.071*profile["chord"]**.46,profile["flight"],hand,
+        sign*(.019+.026*j),slot=i,spread=min(1,.28*i),ray=(sign,j))
 for k in range(12):
  f=(k-5.5)/5.5
  plume((f*.061,.187,.549),(f*.212,.859+profile['fork']*(abs(f)-1),.568-.03*abs(f)),.045,profile['tail'],lambda pt,t:skin(t,[(0,'hips'),(.28,'tail_1'),(.64,'tail_2'),(1,'tail_3')]),.009*f)
@@ -251,6 +271,14 @@ for i,(x,y,z) in enumerate(V):
  taper=max(.03,1-u**1.5)
  q=Vector((sign*(r*cos(phi)+offset*.66),aft,
            .493+.236*sin(phi)*taper-.059*u+.028*sin(5*u)))
+ if i in remiges:
+  # Stack tips aft in chord order. Keep the leading side above the tail
+  # and the outer vanes tucked inside the resting contour.
+  j,f,v,rad=remiges[i]
+  heel=(.204-.025*j,.278+.213*j,.478+.11*j)
+  tip=(.099-.031*j,.63+.205*math.sin(j*2.25),.394+.081*j)
+  a,d,h=mix(heel,tip,f)
+  q=Vector((sign*(a+.017*sin(f*pi)+.16*rad*v),d,h-.72*rad*v+.012*(1-v*v)))
  mat=Matrix(((0,)*4,)*4)
  for key,w in W[i].items():mat+=transforms[key]*w
  fold.data[i].co=mat.inverted_safe() @ q

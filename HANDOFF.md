@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.50
+# Goal 1 · 霧溪谷 0.1.51
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -212,3 +212,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.50
 基準 f9bed8b。存檔 → 白腹海鵰園 → 追蹤 → 特寫，景深可選，拍照輸出 JPEG。src/lens.ts、meadow.ts、detail.ts 和 view.ts 共用材質、草叢和角色資源釋放。npm test 119 通過、建置、預覽核對、八種固定機位、照片與四次清園測試見 QUALITY 及 docs/FACTORY.md。未發布。下一批確認手機真實圖形 API 與正式素材缺口，特別是近景羽翼與地景交界、拍攝尖峰及長期記憶體。保留 Goal 1，正式美術仍 0/8。Notion 搜尋未找到對應專案頁，增量在 docs/DEVLOG.md。
+
+## 2026-12-29 · 0.1.51
+基準 51cd323。存檔 → 三種猛禽園之一 → 追蹤，俯視滑翔。三物種九檔已更新，其他五種未重建。生產和驗證見 docs/FACTORY.md、QUALITY.md。119 項通過，已建置，未部署。下一批回到八物種同場棲地和近景整體驗收，避免重錄局部。正式美術 0/8，手機真機和 WebGPU 待驗。Notion 專案頁未定位，增量在 docs/DEVLOG.md。
