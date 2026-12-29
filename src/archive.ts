@@ -1,3 +1,4 @@
+import { validVisit, validReviews } from "./reviews.ts";
 import { eligible, shelfLife, familySlot } from "./sharing.ts";
 import { validObservation } from "./observation.ts";
 import { validFamilies } from "./family.ts";
@@ -39,6 +40,8 @@ export function decode(raw: string): {
   requireValue(
     w.version === 1 && w.land.length === N * N && w.land[gate].type === "入口",
   );
+  if (!Object.hasOwn(w, "reviews")) w.reviews = [];
+  requireValue(validReviews(w.reviews, w.time));
   if (!Object.hasOwn(w, "pricing")) w.pricing = fresh().pricing;
   requireValue(fares.includes(w.pricing?.fee) && int(w.pricing.declined));
   if (!Object.hasOwn(w, "keeper")) {
@@ -192,7 +195,8 @@ export function decode(raw: string): {
   }
   for (const g of w.guests)
     requireValue(
-      cell(g.goal) &&
+      (g.visit === undefined || validVisit(g.visit, w.time)) &&
+        cell(g.goal) &&
         validWalk(g) &&
         (g.redirected === undefined ||
           (g.redirected === true && g.phase === 1)) &&

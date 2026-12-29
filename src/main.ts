@@ -1,3 +1,4 @@
+import { feedback } from "./reviews.ts";
 import { treatment } from "./recovery.ts";
 import {
   lastView,
@@ -426,6 +427,22 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "離園回饋") {
+    p.id = "feedback";
+    let last: unknown;
+    refreshCare = () => {
+      const latest = w.reviews.at(-1);
+      if (p.textContent && latest === last) return;
+      last = latest;
+      p.textContent = feedback(w.reviews);
+    };
+    refreshCare();
+    for (const dest of ["展區客流", "茶屋調度", "返回營運"])
+      action(dest, () => {
+        tab =
+          dest === "展區客流" ? "客流" : dest === "返回營運" ? "營運" : dest;
+        render();
+      });
   } else if (tab === "營運圖") {
     refreshCare = serviceMap(
       w,
@@ -464,6 +481,10 @@ function render() {
     });
     action("展區客流", () => {
       tab = "客流";
+      render();
+    });
+    action("離園回饋", () => {
+      tab = "離園回饋";
       render();
     });
     action("茶屋調度", () => {

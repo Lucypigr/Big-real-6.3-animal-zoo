@@ -4,7 +4,9 @@ import { decode } from "../src/archive.ts";
 import assert from "node:assert/strict";
 for (const count of [1, 2])
   for (const seed of [497, 123, 876]) {
-    const w = structuredClone(estates[0]);
+    const w = decode(
+      JSON.stringify({ world: estates[0], date: "2026-12-29" }),
+    ).world;
     w.seed = seed;
     if (count === 2) assert.equal(edit(w, 8, "茶屋"), "");
     const start = structuredClone(w);

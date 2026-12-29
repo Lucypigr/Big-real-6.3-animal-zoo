@@ -1,4 +1,10 @@
 import {
+  startVisit,
+  completeVisit,
+  type Visit,
+  type Review,
+} from "./reviews.ts";
+import {
   leaveShare,
   expireShares,
   takePortion,
@@ -120,6 +126,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  visit?: Visit;
   walk?: Walk;
   redirected?: true;
   interest?: Species;
@@ -172,6 +179,7 @@ export function fresh() {
     land,
     animals: [] as Animal[],
     guests: [] as Guest[],
+    reviews: [] as Review[],
     cash: 6000,
     spent: 0,
     sales: 0,
@@ -1263,6 +1271,7 @@ export function tick(w: World) {
           t: 0,
           phase: 0,
           budget: 70 - fee,
+          visit: startVisit(w.time),
           interest,
           wait: 0,
         });
@@ -1278,6 +1287,7 @@ export function tick(w: World) {
       continue;
     }
     if (g.phase === 2) {
+      if (g.visit && g.p === gate) completeVisit(w.reviews, g.visit, w.time);
       g.phase = 3;
       continue;
     }
@@ -1307,11 +1317,19 @@ export function tick(w: World) {
     if (!c.queue.includes(g.id) && c.queue.length < rules.limit)
       c.queue.push(g.id);
     if (c.queue.includes(g.id) && ++g.wait < 400) {
-      if (c.queue[0] !== g.id || ++c.service < rules.ticks) continue;
+      if (c.queue[0] !== g.id) {
+        if (g.visit) g.visit[g.phase === 0 ? "deckWait" : "teaWait"]++;
+        continue;
+      }
+      if (++c.service < rules.ticks) continue;
       if (!g.phase) {
         const options = audienceAt(g.p);
         const watched = subject(options, g);
         if (watched) {
+          if (g.visit) {
+            g.visit.views++;
+            if (watched.species === g.interest) g.visit.favorite = true;
+          }
           w.views++;
           c.sightings = (c.sightings ?? 0) + 1;
           recordView(c, observe(w.time, watched, options));
@@ -1324,6 +1342,7 @@ export function tick(w: World) {
         c.stock &&
         g.budget >= rules.fee
       ) {
+        if (g.visit) g.visit.tea = true;
         g.budget -= rules.fee;
         c.stock--;
         w.cash += rules.fee;

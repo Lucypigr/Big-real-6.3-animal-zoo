@@ -1,0 +1,114 @@
+// Only visits observed from admission through departure enter the rolling sample.
+export type Visit = {
+  entered: number;
+  views: number;
+  favorite: boolean;
+  tea: boolean;
+  deckWait: number;
+  teaWait: number;
+};
+export type Review = Visit & { left: number };
+export const sampleSize = 30;
+export const startVisit = (entered: number): Visit => ({
+  entered,
+  views: 0,
+  favorite: false,
+  tea: false,
+  deckWait: 0,
+  teaWait: 0,
+});
+export function completeVisit(reviews: Review[], visit: Visit, left: number) {
+  reviews.push({ ...visit, left });
+  if (reviews.length > sampleSize) reviews.shift();
+}
+const count = (v: number) => Number.isSafeInteger(v) && v >= 0;
+export function validVisit(v: Visit, at: number) {
+  return (
+    !!v &&
+    count(v.entered) &&
+    count(at) &&
+    v.entered <= at &&
+    count(v.views) &&
+    v.views <= 2 &&
+    typeof v.favorite === "boolean" &&
+    (!v.favorite || v.views > 0) &&
+    typeof v.tea === "boolean" &&
+    count(v.deckWait) &&
+    count(v.teaWait) &&
+    v.deckWait + v.teaWait <= at - v.entered
+  );
+}
+export function validReviews(rows: Review[], now: number) {
+  return (
+    Array.isArray(rows) &&
+    rows.length <= sampleSize &&
+    rows.every(
+      (v, i) =>
+        !!v &&
+        validVisit(v, v.left) &&
+        v.left <= now &&
+        (!i || rows[i - 1].left <= v.left),
+    )
+  );
+}
+
+// One star for admission, one each for a sighting, meeting the main
+// interest, buying a drink, and waiting at most 10s outside service.
+export function stars(v: Visit) {
+  return (
+    1 +
+    Number(v.views > 0) +
+    Number(v.favorite) +
+    Number(v.tea) +
+    Number(v.deckWait + v.teaWait <= 100)
+  );
+}
+export function feedback(rows: Review[]) {
+  const n = rows.length;
+  if (!n)
+    return "離園回饋 · 尚無完整行程\n開園後，遊客從購票到走回入口才計入。舊存檔中途入園的遊客不追溯。";
+  let total = 0,
+    repeat = 0,
+    missed = 0,
+    favorites = 0,
+    cups = 0,
+    decks = 0,
+    tea = 0,
+    duration = 0;
+  for (const v of rows) {
+    const score = stars(v);
+    total += score;
+    if (score >= 4 && v.views > 0) repeat++;
+    if (!v.views) missed++;
+    if (v.favorite) favorites++;
+    if (v.tea) cups++;
+    decks += v.deckWait;
+    tea += v.teaWait;
+    duration += v.left - v.entered;
+  }
+  const seconds = (value: number) => (value / n / 10).toFixed(1);
+  const tip = missed
+    ? "有遊客沒看到動物，請檢查觀景臺視線與動物活動範圍。"
+    : decks + tea > n * 100
+      ? decks >= tea
+        ? "觀景排隊較久，可增設看得到動物的觀景臺。"
+        : "茶屋排隊較久，可增設分店分流。"
+      : cups < n
+        ? "有人未買到茶，請檢查茶屋庫存和通路。"
+        : favorites < n
+          ? "部分遊客錯過偏好物種，請檢查各展區的觀賞紀錄。"
+          : "本批都看到偏好物種並買到茶。";
+  return [
+    "最近 " + n + " 人 · 口碑 " + (total / n).toFixed(1) + " / 5",
+    "有回訪意願 " + repeat + " 人（評價至少 4 星）",
+    "看到偏好物種 " + favorites + " 人 · 未見動物 " + missed + " 人",
+    "買茶 " + cups + " 人 · 平均停留 " + seconds(duration) + " 秒",
+    "平均排隊（不含服務）觀景 " +
+      seconds(decks) +
+      " 秒 · 茶屋 " +
+      seconds(tea) +
+      " 秒",
+    tip,
+    "起評 1 星。觀賞、看到偏好物種、買茶、排隊合計 10 秒內各加 1 星。",
+  ].join("\n");
+}

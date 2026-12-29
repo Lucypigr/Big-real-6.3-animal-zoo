@@ -4684,3 +4684,88 @@ test("治療後的其他紀錄不掩蓋觀察時間，健康再次受損仍有�
   assert.ok(recovery(a, w.time + 31)!.weak > 0.5);
   assert.equal(treatment(a, w.time + 31), undefined);
 });
+
+import { feedback, stars, startVisit, sampleSize } from "../src/reviews.ts";
+test("遊客走回入口才評價，途中重載不重複，服務時間不計入等候", () => {
+  const w = demo();
+  for (let i = 0; i < 26; i++) tick(w);
+  w.open = false;
+  assert.deepEqual(w.guests[0].visit, startVisit(26));
+  while (w.guests[0]?.phase !== 2 && w.time < 500) tick(w);
+  assert.equal(w.guests[0].phase, 2);
+  assert.equal(w.reviews.length, 0);
+  const copy = unpack(w);
+  for (let i = 0; i < 300; i++) {
+    tick(w);
+    tick(copy);
+  }
+  assert.deepEqual(w, copy);
+  assert.equal(w.reviews.length, 1);
+  const v = w.reviews[0];
+  assert.equal(v.views, w.views);
+  assert.equal(v.tea, true);
+  assert.equal(w.sales, 12);
+  assert.equal(v.deckWait + v.teaWait, 0);
+  assert.equal(stars(v), 5);
+  assert.equal(stars({ ...v, teaWait: 100 }), 5);
+  assert.equal(stars({ ...v, teaWait: 101 }), 4);
+});
+test("離園評價只保留最近三十人，觀景與茶飲對應實際服務，舊檔不回填", () => {
+  const w = demo();
+  const history = [];
+  for (let i = 0; i < 2400; i++) {
+    for (const g of w.guests)
+      if (g.phase === 2 && g.p === gate && !g.path.length)
+        history.push({ ...g.visit, left: w.time + 1 });
+    tick(w);
+    if (w.time === 1800) {
+      assert.ok(w.reviews.some((v) => !v.views));
+      assert.match(feedback(w.reviews), /觀景臺視線/);
+    }
+  }
+  assert.ok(history.length > sampleSize);
+  assert.deepEqual(w.reviews, history.slice(-sampleSize));
+  assert.ok(w.reviews.some((v) => v.deckWait > 0));
+  assert.ok(w.reviews.every((v) => v.views > 0));
+  assert.doesNotMatch(feedback(w.reviews), /觀景臺視線/);
+  assert.equal(
+    history.filter((v) => v.tea).length +
+      w.guests.filter((g) => g.visit?.tea).length,
+    w.sales / 12,
+  );
+  assert.equal(
+    history.reduce((n, v) => n + v.views!, 0) +
+      w.guests.reduce((n, g) => n + g.visit!.views, 0),
+    w.views,
+  );
+  const old = unpack(estates[0]);
+  old.open = false;
+  for (let i = 0; i < 2000; i++) tick(old);
+  assert.equal(old.guests.length, 0);
+  assert.deepEqual(old.reviews, []);
+});
+test("茶屋缺貨不算購買，舊回饋不因新客抵達而改寫，拒收偽造的觀賞及等待時間", () => {
+  const w = demo();
+  hire(w, false);
+  for (const c of w.land) if (c.type === "茶屋") c.stock = 0;
+  for (let i = 0; i < 350; i++) tick(w);
+  assert.ok(w.reviews.length > 0);
+  assert.equal(w.sales, 0);
+  assert.ok(w.reviews.every((v) => !v.tea));
+  assert.match(feedback([w.reviews[0]]), /庫存/);
+  for (const patch of [
+    { deckWait: -1 },
+    { teaWait: 999999 },
+    { left: w.time + 1 },
+    { views: 0, favorite: true },
+    { views: 3 },
+    { tea: 1 },
+  ]) {
+    const x = structuredClone(w);
+    Object.assign(x.reviews[0], patch);
+    assert.throws(() => unpack(x));
+  }
+  assert.throws(() => unpack({ ...w, reviews: Array(31).fill(w.reviews[0]) }));
+  assert.throws(() => unpack({ ...w, reviews: null }));
+  assert.deepEqual(unpack(w), w);
+});
