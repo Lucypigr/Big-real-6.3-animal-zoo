@@ -445,7 +445,7 @@ section button:disabled {
   cursor: default;
 }
 @media (orientation: portrait) {
-  section:has(#brood) {
+  section:has(#brood, #maturity, #journal) {
     max-height: min(46dvh, calc(100dvh - 210px));
   }
 }

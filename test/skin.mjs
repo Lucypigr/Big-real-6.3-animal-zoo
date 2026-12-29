@@ -103,3 +103,97 @@ test("Leafy Grass 地表基色及 OpenGL 法線符合來源檔案", () => {
     );
   }
 });
+
+import { NullEngine, Scene, LoadAssetContainerAsync } from "@babylonjs/core";
+import "@babylonjs/loaders/glTF/index.js";
+import { development } from "../src/allometry.ts";
+import { coat } from "../src/markings.ts";
+
+test("九個陸生模型共用幼體形狀，姿態權重獨立，換毛不漂移，成年及離場釋放形變", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [file, species] of [
+      ["takhi", "普氏野馬"],
+      ["river", "灣鱷"],
+      ["sail", "異齒龍"],
+    ]) {
+      for (const suffix of ["", "-mid", "-far"]) {
+        const key = file + suffix;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const base = rig.meshes.find((m) => m.skeleton),
+          p = base.getVerticesData("position").slice();
+        const n = scene.morphTargetManagers.length;
+        const make = () => {
+          const instance = rig.instantiateModelsToScene();
+          const mesh = instance.rootNodes[0]
+            .getChildMeshes()
+            .find((m) => m.skeleton);
+          const fit = development(mesh, species),
+            paint = coat(mesh, species, 0);
+          return {
+            instance,
+            mesh,
+            age: (t) => {
+              paint(t);
+              fit(t);
+            },
+          };
+        };
+        const a = make(),
+          b = make();
+        a.age(1);
+        b.age(0.7);
+        const target = a.mesh.morphTargetManager.getTarget(0),
+          other = b.mesh.morphTargetManager.getTarget(0);
+        const q = target.getPositions(),
+          normals = target.getNormals();
+        assert.equal(scene.morphTargetManagers.length, n + 2);
+        assert.equal(q, other.getPositions());
+        assert.notEqual(target, other);
+        assert.equal(target.influence, 1);
+        assert.equal(other.influence, 0.7);
+        let lift = 0,
+          drop = 0,
+          narrow = 0;
+        for (let i = 0; i < p.length; i += 3) {
+          assert.equal(q[i], p[i]);
+          if (p[i + 1] < 0.08 || p[i] > (file === "takhi" ? 0.94 : 1.1))
+            assert.equal(q[i + 1], p[i + 1], key);
+          assert.ok(
+            Math.abs(
+              Math.hypot(normals[i], normals[i + 1], normals[i + 2]) - 1,
+            ) < 1e-5,
+            key,
+          );
+          lift = Math.max(lift, q[i + 1] - p[i + 1]);
+          drop = Math.max(drop, p[i + 1] - q[i + 1]);
+          narrow = Math.max(narrow, Math.abs(p[i + 2]) - Math.abs(q[i + 2]));
+        }
+        assert.ok(
+          lift > (file === "takhi" ? 0.1 : 0.02) && narrow > 0.03,
+          key + " " + [lift, narrow],
+        );
+        if (file === "sail") assert.ok(drop > 0.37);
+        a.age(0.3);
+        assert.equal(target.influence, 0.3);
+        a.age(0);
+        assert.equal(a.mesh.morphTargetManager, null);
+        assert.equal(scene.morphTargetManagers.length, n + 1);
+        assert.equal(other.influence, 0.7);
+        assert.deepEqual(base.getVerticesData("position"), p);
+        a.instance.dispose();
+        b.instance.dispose();
+        assert.equal(scene.morphTargetManagers.length, n);
+        rig.dispose();
+      }
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -1,3 +1,4 @@
+import { development } from "./allometry.ts";
 import { spray, stand, whorls } from "./conifer.ts";
 import { caregiver } from "./family.ts";
 import { pelletBatch } from "./surfaceFeed.ts";
@@ -1397,6 +1398,7 @@ export async function view(
         instance && !swimmer && !bird && lod !== "-far"
           ? contactRig(instance.skeletons[0])
           : undefined,
+      develop: undefined as ReturnType<typeof development>,
       coat: undefined as ReturnType<typeof coat> | undefined,
       fit: undefined as ReturnType<typeof proportions> | undefined,
       positioned: false,
@@ -1637,7 +1639,12 @@ export async function view(
     -1,
     true,
   );
-  function draw(rate: number, fraction: number, familyOpen = false) {
+  function draw(
+    rate: number,
+    fraction: number,
+    portraitPanel = false,
+    sidePanel = 0,
+  ) {
     const w = world(),
       seen = new Set<number>();
     active.clear();
@@ -1844,7 +1851,8 @@ export async function view(
           fitted = trackingRadius(a.species, size, aspect, cam.fov, cam.beta);
           // Portrait genealogy shares the frame with the tool rail. Leave
           // room for the foal's muzzle and for head movement near the edges.
-          if (familyOpen && aspect < 1) fitted *= 1.15;
+          if (portraitPanel && aspect < 1) fitted *= 1.15;
+          if (sidePanel) fitted *= 1 + Math.min(0.45, sidePanel) * 0.71;
           if (!bird) autoRadius = cam.radius = fitted;
         }
       }
@@ -1914,12 +1922,13 @@ export async function view(
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         const now = w.time + fraction;
-        visual.coat ??= coat(
-          root.getChildMeshes().find((m) => m.skeleton) as Mesh,
-          a.species,
-          pattern(w, a),
-        );
+        if (!visual.coat) {
+          const mesh = root.getChildMeshes().find((m) => m.skeleton) as Mesh;
+          visual.coat = coat(mesh, a.species, pattern(w, a));
+          if (young) visual.develop = development(mesh, a.species);
+        }
         visual.coat(age?.remaining ?? 0);
+        visual.develop?.(young);
         if (age) {
           root.scaling.setAll(size);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
@@ -2588,10 +2597,18 @@ export async function view(
     // adds the view-space translation after orbiting, so the effective
     // eye is displaced down the camera up-axis by the same amount.
     const offsetY =
-      familyOpen && follow && !companion && !close
+      portraitPanel && follow && !companion && !close
         ? cam.radius * Math.tan(cam.fov / 2) * 0.39
         : 0;
-    cam.targetScreenOffset.y = offsetY;
+    const offsetX =
+      sidePanel && follow && !companion && !close
+        ? cam.radius *
+          Math.tan(cam.fov / 2) *
+          engine!.getAspectRatio(cam) *
+          Math.min(0.43, sidePanel) *
+          0.87
+        : 0;
+    cam.targetScreenOffset.set(offsetX, offsetY);
     const eye = cam.target.add(
       new V(
         Math.cos(cam.alpha) * Math.sin(cam.beta),
@@ -2599,6 +2616,10 @@ export async function view(
         Math.sin(cam.alpha) * Math.sin(cam.beta),
       ).scale(cam.radius),
     );
+    if (offsetX) {
+      eye.x += offsetX * Math.sin(cam.alpha);
+      eye.z -= offsetX * Math.cos(cam.alpha);
+    }
     if (offsetY) {
       eye.x += offsetY * Math.cos(cam.beta) * Math.cos(cam.alpha);
       eye.z += offsetY * Math.cos(cam.beta) * Math.sin(cam.alpha);

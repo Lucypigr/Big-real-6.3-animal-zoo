@@ -49,6 +49,27 @@ try {
           v.draw(0, 0);
           v.engine.endFrame();
         };
+        const shaped = ["river", "sail", "takhi"].includes(p.asset);
+        const weights = [];
+        const anatomy = (ratio) => {
+          if (!shaped) return;
+          const mesh = (id) =>
+            actor(id)
+              .getChildMeshes()
+              .find((m) => m.skeleton);
+          const target = mesh(subject).morphTargetManager?.getTarget(0);
+          const adult = mesh(2).morphTargetManager;
+          const u = 1 - ratio;
+          const value = target?.influence ?? 0;
+          if (
+            adult ||
+            Math.abs(value - u * u * (3 - 2 * u)) > 0.001 ||
+            (!ratio && target?.name !== "Juvenile") ||
+            (ratio === 1 && target)
+          )
+            throw Error("age or ownership mismatch " + p.asset + " " + value);
+          weights.push(value);
+        };
         const levels = [];
         const shots = [];
         const fish = p.domain === "水生",
@@ -80,8 +101,10 @@ try {
                   t.onLoadObservable.addOnce(resolve),
                 );
               if (
-                t.getSize().width !== (bird || fish ? 256 : 192) ||
-                t.getSize().height !== (bird || fish ? 128 : 192)
+                t.getSize().width !==
+                  (bird || fish || p.asset === "takhi" ? 256 : 192) ||
+                t.getSize().height !==
+                  (bird || fish || p.asset === "takhi" ? 128 : 192)
               )
                 throw Error("incorrect mid atlas");
             }
@@ -93,6 +116,7 @@ try {
                 .split(",")[1],
             );
           }
+          anatomy(0);
           levels.push([
             actor(subject).metadata.lod,
             actor(subject).scaling.x,
@@ -110,6 +134,16 @@ try {
         const pigments = new Set();
         for (const ratio of [0, 0.66, 1]) {
           lab.world().time = Math.floor(ratio * profile.minutes * 600);
+          if (!bird && !fish) {
+            const remaining = 1 - ratio;
+            v.cam.radius =
+              (p.asset === "takhi" ? 3.55 : 4.08) *
+              (1 -
+                (1 - profile.size) *
+                  remaining *
+                  remaining *
+                  (3 - 2 * remaining));
+          }
           const raw = JSON.stringify(lab.world());
           for (let j = 0; j < 3; j++) {
             draw();
@@ -117,6 +151,7 @@ try {
           }
           if (JSON.stringify(lab.world()) !== raw)
             throw Error("render changed world");
+          anatomy(ratio);
           const skin = surface();
           if (prev !== skin && !prev.meshes.length && !prev.isDisposed())
             throw Error("retained age geometry");
@@ -130,17 +165,16 @@ try {
             head(subject).scaling.x,
             head(2).scaling.x,
           ]);
-          if (ratio !== 0.66)
-            shots.push(
-              v.engine
-                .getRenderingCanvas()
-                .toDataURL("image/jpeg", 0.96)
-                .split(",")[1],
-            );
+          shots.push(
+            v.engine
+              .getRenderingCanvas()
+              .toDataURL("image/jpeg", 0.96)
+              .split(",")[1],
+          );
         }
         if (coatIds.size !== 3 || pigments.size !== 3)
           throw Error("coat progression did not change");
-        return { levels, records, shots, colors: [...pigments] };
+        return { levels, records, shots, weights, colors: [...pigments] };
       },
       { w, p, profile },
     );
@@ -168,11 +202,7 @@ try {
     assert.ok(Math.abs(adult[2] - 1) <= 2 ** -23);
     shots.forEach((d, i) =>
       fs.writeFileSync(
-        out +
-          "/" +
-          p.asset +
-          (shots.length === 3 ? ["mid", 0, 1][i] : i) +
-          ".jpg",
+        out + "/" + p.asset + ["mid", 0, "sub", 1][i] + ".jpg",
         Buffer.from(d, "base64"),
       ),
     );

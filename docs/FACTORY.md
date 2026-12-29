@@ -236,3 +236,8 @@ node tools/nursery-audit.mjs 比較五種三種子至幼年結束的接觸與健
 
 ### 0.1.82 猛禽育幼取食
 三種猛禽共用現有啄食骨架、魚餌及食臺。留魚位於 traySlot(19)，存量包含留魚，獨立魚模型只在首次留食時初始化，取食後隱藏。後續物種若不同食性或育幼方式，先核實適用性。node tools/nursery-audit.mjs 逐步記錄健康最低值、親子接觸及幼鳥取食成功次數。建置、在 3000 供應 dist 後執行 OUT=/tmp/share82 node tools/share.mjs 驗證家譜入口、倒數、取用、重載及啄食。
+
+### 0.1.83 軀幹成長形變
+src/allometry.ts 使用 GLB 綁定姿勢的公尺座標，+X 朝吻端、+Y 朝上。物種曲線回傳高度和半寬倍率，連同鱗甲、帆膜等附屬面一起調整。法線用局部變換的逆轉置更新，保留原有 UV 接縫與平滑處理。顏色仍由 markings 管理。每個基底 Geometry 快取兩組 Float32 XYZ，僅在幼體需要該 LOD 時建立。每隻幼體有獨立 Babylon MorphTargetManager，成年或卸載時釋放。已有形變的猛禽不能直接套用。
+- 新增同座標族群前先量測腹線、軀幹、眼口及足部，排除接觸區。test/skin.mjs 驗證實際三段 GLB、法線、同場共享和釋放。不能用成長曲線替代物種建模。
+- 在 3000 供應 dist，URL=http://127.0.0.1:3000 OUT=/tmp/growth ONLY=river,sail,takhi node tools/growth.mjs 讀三階形變、體色及貼圖並擷取三個年齡。URL=http://127.0.0.1:3000 GROWTH=1 SPECIES=異齒龍 node tools/nursery.mjs 走正常觸控入口。
