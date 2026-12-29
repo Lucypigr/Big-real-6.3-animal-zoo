@@ -44,7 +44,11 @@ export function understory(scene: Scene) {
     land: World["land"],
     trees: Map<
       number,
-      { scaling: { y: number }; position: { x: number; z: number } }
+      {
+        rotation: { y: number };
+        scaling: { y: number };
+        position: { x: number; z: number };
+      }
     >,
     patches: Patch[],
     zones: ReadonlyMap<number, Species>,
@@ -52,6 +56,10 @@ export function understory(scene: Scene) {
       position: { x: number; z: number };
       scaling: { y: number };
     }[],
+    project?: (
+      c: CanvasRenderingContext2D,
+      trees: { x: number; z: number; scale: number; yaw: number }[],
+    ) => void,
   ) {
     const scale = size / (pitch * N);
     c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
@@ -157,6 +165,15 @@ export function understory(scene: Scene) {
         }
       }
     });
+    project?.(
+      c,
+      Array.from(trees, ([p, t]) => ({
+        x: center(x(p)) + t.position.x,
+        z: center(z(p)) + t.position.z,
+        scale: t.scaling.y,
+        yaw: t.rotation.y,
+      })),
+    );
     texture.update(false);
   }
   return { texture, update };

@@ -277,3 +277,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - tools/koi.py 同時供錦鯉及鮭科使用，改共用來源要跑 python3 tools/factory.py。沿用鰓蓋後緣弧及魚頭站位，於 head 下新增左右 operculum，命名為 operculum1、operculum-1。開口與展鰓相差約四分之一週期，攝食時縮小展幅。骨架 18 → 20，五段動作、背鰭、顎關節和圖集不變。無新增網格或每幀 JS 計算。
 - tools/lint.mjs 核對兩側旋轉軌。tools/skin-check.mjs 依 glTF 負 Z 對應 Blender 正 Y 檢查左右方向、眼眶界線與有效權重。test/dorsal.py 對每個 LOD 重新匯入，取權重大於 0.55 的兩組頂點，量測兩側形變後中心間距，核對下顎先達峰值、鰓蓋後開及收合。驗的是既定動畫設計，沒有推定生物實測頻率。
 - 以 3000 供應 dist，OUT=/tmp/gills node tools/gills.mjs 從各示範園第一尾休息期間取五個時間點。URL=http://127.0.0.1:3000 node tools/rig-swap.mjs 核對 LOD 切換。換魚頭比例或接入新魚時重查鰓蓋前緣與眼眶，檢查成魚與幼魚的外觀及動作。
+
+### 0.1.92 展區地面日照
+- src/view.ts 在合批前由近景樹的每片枝葉保留三個角點。模型建好後不讀回 GPU。src/sunprint.ts 將貼圖透明度依實例朝向與實際日照投到同一遮罩。固定梁柱、圍欄沿用 box 尺寸，兩個太陽方向都朝 +X、+Z，改光源象限前需調整凸包。
+- 只在重建、時段、天候或切換陰影模式時合成到 src/understory.ts 既有 UV2 貼圖。共用一張 512² 的畫布，未加地表材質取樣。新增物種不需另烘場景。動物自身投影仍依原有骨架處理。
+- 以 3000 提供 dist。URL=http://127.0.0.1:3000 OUT=/tmp/sun node tools/sunlight.mjs 跑八景園，BASE=1 可測沒有本功能的舊版。SUNLIGHT=1 OUT=/tmp/deck node tools/scope.mjs 從第八座觀景臺檢查動物可讀性。

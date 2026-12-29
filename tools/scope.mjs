@@ -59,7 +59,9 @@ try {
     [4, "char"],
   ]);
   const waterOnly = process.env.SHORE === "1";
+  const sunlight = process.env.SUNLIGHT === "1";
   for (let i = 0; i < 8; i++) {
+    if (sunlight && i !== 7) continue;
     if (waterOnly && !fish.has(i)) continue;
     await p.locator("[data-deck]").nth(i).tap();
     const info = await check();
@@ -85,7 +87,14 @@ try {
     if (i === 7) break;
     await tap("換臺");
   }
-  if (waterOnly) {
+  if (sunlight) {
+    await tap("暮色");
+    await check();
+    await shot("sunset");
+    assert.deepEqual(await state(), before);
+    assert.deepEqual(errors, []);
+    console.log("PASS sunlight");
+  } else if (waterOnly) {
     assert.deepEqual(await state(), before);
     assert.deepEqual(errors, []);
     console.log("PASS shore");

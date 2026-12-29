@@ -4,6 +4,7 @@ import { spray, stand, whorls } from "./conifer.ts";
 import { caregiver } from "./family.ts";
 import { pelletBatch } from "./surfaceFeed.ts";
 import { RigPool } from "./rigPool.ts";
+import { sunprint, type BeamPrint, type Card } from "./sunprint.ts";
 import { groundShadow } from "./groundShadow.ts";
 import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
@@ -418,6 +419,7 @@ export async function view(
   ripple.uScale = ripple.vScale = 4;
   water.diffuseTexture = ripple;
   water.diffuseColor = new C(0.63, 0.68, 0.67);
+  const cards: Card[] = [];
   function tree(root: TransformNode, distant = false) {
     const wood = "594330";
     const pole = (pos: number[], size: number[]) => {
@@ -481,6 +483,14 @@ export async function view(
         m.position
           .set(f.x * 0.74, f.y + f.rise * 0.74, f.z * 0.74)
           .addInPlace(offset);
+        if (!distant) {
+          const corner = (x: number, y: number) =>
+            V.TransformNormal(
+              new V(x * width, y * height, 0),
+              matrix,
+            ).addInPlace(m.position);
+          cards.push([corner(-0.5, 0.5), corner(0.5, 0.5), corner(-0.5, -0.5)]);
+        }
       }
     }
   }
@@ -688,6 +698,14 @@ export async function view(
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
+  let raining = false,
+    dusk = false;
+  const projectSun = sunprint(
+    ctx.canvas,
+    cards,
+    groundShade.texture.getSize().width,
+  );
+  let refreshShade: () => void;
   function rebuild() {
     if (school.length) focus(follow);
     doors.clear();
@@ -713,6 +731,7 @@ export async function view(
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
+    const beams: BeamPrint[] = [];
     const fishBanks = new Set<number>();
     for (const a of world().animals)
       if (catalog[a.species].domain === "水生")
@@ -734,7 +753,15 @@ export async function view(
         u: number,
         v: number,
         w: number,
-      ) => piece(part, c, [a, b, d], [u, v, w]);
+      ) => {
+        if (
+          b > 0.12 &&
+          Math.max(u, v, w) >= 0.6 &&
+          ["茶屋", "入口", "觀景臺", "圍欄", "工作門"].includes(type)
+        )
+          beams.push([base.x + a, b, base.z + d, u, v, w]);
+        return piece(part, c, [a, b, d], [u, v, w]);
+      };
       if (type === "池塘") {
         const dist = inlet(world().land, p);
         waterMargins.set(p, dist);
@@ -1125,13 +1152,19 @@ export async function view(
       mesh.receiveShadows = true;
       cutMeadow = blocks(mesh, ends);
     }
-    groundShade.update(
-      world().land,
-      localTrees,
-      patches.concat(litter),
-      zones,
-      fringe,
-    );
+    const litterPatches = patches.concat(litter);
+    refreshShade = () =>
+      groundShade.update(
+        world().land,
+        localTrees,
+        litterPatches,
+        zones,
+        fringe,
+        raining || scene.shadowsEnabled
+          ? undefined
+          : (c, trees) => projectSun(c, sun.direction, trees, beams),
+      );
+    refreshShade();
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
@@ -1649,17 +1682,18 @@ export async function view(
   drops.alpha = 0.42;
   drops.isPickable = false;
   drops.setEnabled(false);
-  let raining = false;
+
   function weather() {
     cache?.invalidate();
     raining = !raining;
     paintSky(dusk, raining);
+    refreshShade();
     drops.setEnabled(raining);
     sun.intensity = raining ? 0.52 : 1.44;
     updateSky();
     return raining;
   }
-  let dusk = false;
+
   function updateSky() {
     scene.fogColor = raining
       ? dusk
@@ -1684,6 +1718,7 @@ export async function view(
     updateSky();
     paintSky(dusk, raining);
     sun.direction = new V(dusk ? 0.64 : 0.53, dusk ? -0.35 : -1, 0.44);
+    if (!scene.shadowsEnabled && !raining) refreshShade();
     sun.diffuse = dusk ? new C(1, 0.49, 0.19) : new C(1, 0.88, 0.68);
     sky.intensity = dusk ? 0.45 : 0.74;
   }
@@ -2947,7 +2982,10 @@ export async function view(
       texture.anisotropicFilteringLevel = mode.filter;
     cache?.invalidate();
     if (mode.shadows) cull.reset();
-    scene.shadowsEnabled = mode.shadows;
+    if (scene.shadowsEnabled !== mode.shadows) {
+      scene.shadowsEnabled = mode.shadows;
+      if (!raining) refreshShade();
+    }
     engine!.setHardwareScalingLevel(mode.scale);
     engine!.resize();
   }
