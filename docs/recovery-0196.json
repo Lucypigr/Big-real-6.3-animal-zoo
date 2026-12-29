@@ -1,0 +1,72 @@
+{
+  "ageTicks": [
+    0,
+    3,
+    12,
+    22,
+    30
+  ],
+  "metric": "L2 difference between head matrix elements 0..11, peak at tick 12, fixed idle phase",
+  "samples": {
+    "kite": {
+      "maxDrift": 0,
+      "peakVsStart": 0.59934,
+      "peakVsEnd": 0.51825,
+      "closedAt3": true
+    },
+    "sea-eagle": {
+      "maxDrift": 0,
+      "peakVsStart": 0.8068,
+      "peakVsEnd": 0.69764,
+      "closedAt3": true
+    },
+    "haast": {
+      "maxDrift": 0,
+      "peakVsStart": 1.02963,
+      "peakVsEnd": 0.89032,
+      "closedAt3": true
+    },
+    "takhi": {
+      "maxDrift": 0,
+      "peakVsStart": 0.76706,
+      "peakVsEnd": 0.51252,
+      "closedAt3": true
+    },
+    "sail": {
+      "maxDrift": 0,
+      "peakVsStart": 0.52609,
+      "peakVsEnd": 0.44976,
+      "closedAt3": true
+    },
+    "river": {
+      "maxDrift": 0,
+      "peakVsStart": 0.52609,
+      "peakVsEnd": 0.44976,
+      "closedAt3": true
+    },
+    "rainbow": {
+      "maxDrift": 0,
+      "peakVsStart": 0.19753,
+      "peakVsEnd": 0.0902,
+      "closedAt3": false
+    },
+    "char": {
+      "maxDrift": 0,
+      "peakVsStart": 0.19753,
+      "peakVsEnd": 0.0902,
+      "closedAt3": false
+    },
+    "grayling": {
+      "maxDrift": 0,
+      "peakVsStart": 0.19753,
+      "peakVsEnd": 0.0902,
+      "closedAt3": false
+    },
+    "koi": {
+      "maxDrift": 0,
+      "peakVsStart": 0.19753,
+      "peakVsEnd": 0.0902,
+      "closedAt3": false
+    }
+  }
+}

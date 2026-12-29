@@ -297,3 +297,7 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - src/feeding.ts 的 biteStance 使用 river 與 sail 共用的頸關節站位、吻部長度和頭部成長比例。先算可轉頭的範圍，剩餘距離由身體移動。第 8 至 26 tick 站穩，餌魚在第 8.75 tick 前維持原位與朝向。src/plant.ts 沿用雙節肢 IK，對角腳輪流移動，依腳踝相對臺緣位置調整落足高度。
 - OUT=/tmp/meal.json node tools/meal-contact.mjs 以 Babylon NullEngine 回讀六個 GLB 的骨架及蒙皮。在第 8 tick 檢查 2 種 × 3 LOD × 3 成長比例 × 4 個進入方向 × 20 盤位。另取單一方向及盤位掃過全動作。檢查以吻部頂點及餌魚中心為基準，不驗逐齒碰撞或幼體體表形變。
 - URL=http://127.0.0.1:3000 MEALS_ONLY=1 OUT=/tmp/meal node tools/bite.mjs 重播示範園的每一個取食 tick。另設 YOUNG=1 使用幼體。若換四足骨架，須重新量頸部及吻端站位，不可將轉角直接套至其他家族。
+
+## 0.1.96 · 共用恢復反應
+src/recovery.ts 依既有活動紀錄重建狀態，src/view.ts 在骨架取樣後疊加姿勢。魚用 head、waist、peduncle、caudal，鳥用 spine_3、head、tail_1，馬用 spine_6、head、雙耳，灣鱷與異齒龍用 head、mandible、tail3。新家族須先映射實際關節並核對轉軸。進食、飲水、休息、飛行等動作保留優先權。無須重匯 GLB。
+以建置預覽網址設定 URL，另設 OUT 為輸出目錄。執行 RECOVERY=1 node tools/repose.mjs 批驗成年待機姿勢，ONLY 可指定逗號分隔的 asset。另執行 node tools/recovery-touch.mjs 驗證讀寫與觸控。姿勢樣本及限制見 QUALITY.md。

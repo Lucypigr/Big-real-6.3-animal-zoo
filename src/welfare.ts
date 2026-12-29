@@ -1,3 +1,4 @@
+import { healthText } from "./journal.ts";
 import { stock } from "./school.ts";
 import { feedingArea } from "./nurserySite.ts";
 import { care } from "./care.ts";
@@ -161,7 +162,7 @@ export function assess(w: World, a: Animal) {
   ]);
   rows.push([
     "健康與體力",
-    Math.round(a.health) + " · " + Math.round(a.energy),
+    healthText(a.health) + " · " + Math.round(a.energy),
     a.health >= 100 && a.energy >= 20,
   ]);
   const urgent =

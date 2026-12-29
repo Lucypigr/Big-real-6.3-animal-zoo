@@ -4642,3 +4642,45 @@ test("四足取食位移連續，咬合與吞嚥期間站穩，結束時回到�
         }
     }
 });
+
+import { recovery, treatment, observationTicks } from "../src/recovery.ts";
+import { healthText, describe, logEvent } from "../src/journal.ts";
+test("十種動物治療從原本的姿勢恢復，暫停及重載不重播或重複收費", () => {
+  for (const s of Object.keys(catalog) as Species[]) {
+    const w = demo(s),
+      a = w.animals[0];
+    const before = w.cash;
+    assert.equal(recovery(a, w.time), undefined);
+    a.health = 53;
+    const unwell = recovery(a, w.time);
+    assert.ok(unwell && unwell.weak > 0.9);
+    assert.equal(edit(w, a.p, "治療"), "");
+    assert.deepEqual(recovery(a, w.time), unwell);
+    assert.equal(w.cash, before - 75);
+    assert.equal(treatment(a, w.time)?.value, 53);
+    const observed = structuredClone(w);
+    const r = recovery(a, w.time + 12);
+    assert.ok(r && r.weak < 0.1 && r.lift === 1);
+    const restored = decode(
+      JSON.stringify({ world: w, date: "2026-12-29" }),
+    ).world;
+    assert.deepEqual(recovery(restored.animals[0], restored.time + 12), r);
+    assert.equal(recovery(a, w.time + observationTicks), undefined);
+    assert.ok(edit(w, a.p, "治療"));
+    assert.deepEqual(w, observed);
+  }
+});
+test("治療後的其他紀錄不掩蓋觀察時間，健康再次受損仍有姿勢反應", () => {
+  const w = demo(),
+    a = w.animals[0];
+  a.health = 99.9;
+  assert.equal(healthText(a.health), "99.9");
+  assert.equal(edit(w, a.p, "治療"), "");
+  assert.match(describe(a.journal!.at(-1)!), /99\.9 → 100/);
+  logEvent(a, w.time + 1, "進食", 55);
+  assert.equal(treatment(a, w.time + 5)?.at, w.time);
+  a.health = 70;
+  assert.ok(recovery(a, w.time + 15)!.weak > 0.5);
+  assert.ok(recovery(a, w.time + 31)!.weak > 0.5);
+  assert.equal(treatment(a, w.time + 31), undefined);
+});

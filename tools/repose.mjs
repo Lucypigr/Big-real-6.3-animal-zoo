@@ -1,7 +1,8 @@
 import { chromium } from "playwright";
-import { demo, catalog, tick } from "../src/world.ts";
+import { demo, catalog, tick, edit } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const recovering = !!process.env.RECOVERY;
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -31,14 +32,26 @@ try {
       continue;
     const w = demo(s),
       a = w.animals[0];
-    while (w.time < 6000 && a.action !== "休息") tick(w);
-    assert.equal(a.action, "休息");
-    const start = w.time;
     const samples = [];
-    for (let k = 0; k <= 70; k++) {
-      if (k) tick(w);
-      if ([0, 6, 20, 64, 70].includes(k)) samples.push(structuredClone(w));
+    if (recovering) {
+      a.health = 48;
+      assert.equal(edit(w, a.p, "治療"), "");
+      // Same idle clip phase at every sample isolates the additive pose.
+      for (const age of [0, 3, 12, 22, 30]) {
+        const state = structuredClone(w);
+        state.time = 30;
+        state.animals[0].journal.at(-1).at = 30 - age;
+        samples.push(state);
+      }
+    } else {
+      while (w.time < 6000 && a.action !== "休息") tick(w);
+      assert.equal(a.action, "休息");
+      for (let k = 0; k <= 70; k++) {
+        if (k) tick(w);
+        if ([0, 6, 20, 64, 70].includes(k)) samples.push(structuredClone(w));
+      }
     }
+    const start = samples[0].time;
     const shots = await p.evaluate(
       async ({ samples, c }) => {
         const v = lab.v;
@@ -86,18 +99,30 @@ try {
           const lids = actor()
             .getChildMeshes()
             .find((m) => m.name === "eyelids");
+          const attitude = () =>
+            body.skeleton.bones
+              .find((b) => b.name === "head")
+              .getTransformNode()
+              .computeWorldMatrix(true)
+              .asArray()
+              .slice(0, 12);
+          const rotation = attitude();
           const head = joint("head");
           const shot = v.engine
             .getRenderingCanvas()
             .toDataURL("image/jpeg", 0.96)
             .split(",")[1];
           draw();
-          const drift = Math.hypot(...joint("head").map((n, i) => n - head[i]));
+          const drift = Math.hypot(
+            ...joint("head").map((n, i) => n - head[i]),
+            ...attitude().map((v, i) => v - rotation[i]),
+          );
           if (JSON.stringify(w) !== JSON.stringify(lab.world()))
             throw Error("world mutation");
           result.push({
             shot,
             head,
+            rotation,
             drift,
             closed: !!lids?.isEnabled(),
             foot: bird ? joint("Foot_L") : null,
@@ -119,7 +144,21 @@ try {
         Buffer.from(shot, "base64"),
       ),
     );
-    assert.equal(shots[2].closed, c.domain !== "水生");
+    if (recovering) {
+      const rotation = shots[2].rotation;
+      const distance = (s) =>
+        Math.hypot(...s.rotation.map((v, i) => v - rotation[i]));
+      assert.ok(
+        distance(shots[0]) > 0.01 && distance(shots[4]) > 0.01,
+        c.asset + " no reaction",
+      );
+      assert.equal(shots[1].closed, c.domain !== "水生");
+      if (c.domain === "飛行") assert.deepEqual(shots[2].foot, shots[0].foot);
+      fs.writeFileSync(
+        out + "/" + c.asset + ".json",
+        JSON.stringify(shots.map(({ shot, ...s }) => s)),
+      );
+    } else assert.equal(shots[2].closed, c.domain !== "水生");
     assert.ok(shots.every((s) => s.drift < 0.0001));
   }
   assert.deepEqual(errors, []);

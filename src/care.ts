@@ -1,3 +1,4 @@
+import { healthText } from "./journal.ts";
 import { channel } from "./channel.ts";
 import { stock } from "./school.ts";
 import { accessRules, links, x, z, type Species, type World } from "./world.ts";
@@ -80,7 +81,7 @@ export function care(w: World, a: World["animals"][number]) {
       " 隻",
     station + (fish ? "" : water ? " · 可飲水" : " · 無飲水點"),
     "健康 " +
-      Math.round(a.health) +
+      healthText(a.health) +
       " · 飢餓 " +
       Math.round(a.hunger) +
       (fish ? "" : " · 口渴 " + Math.round(a.thirst)) +

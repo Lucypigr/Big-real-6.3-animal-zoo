@@ -53,6 +53,15 @@ export function validJournal(a: Animal, now: number, aquatic: boolean) {
   );
 }
 
+export function healthText(h: number) {
+  // Do not offer a paid treatment alongside a rounded '100'.
+  return h < 100 && h >= 99.5
+    ? h > 99.9
+      ? "<100"
+      : h.toFixed(1)
+    : String(Math.round(h));
+}
+
 export function describe(e: EventEntry) {
   if (e.kind === "分食給") return "分食給幼鳥 " + e.value;
   if (e.kind === "取用留食") return "取用親鳥 " + e.value + " 的留食";
@@ -63,7 +72,7 @@ export function describe(e: EventEntry) {
     " · " +
     measures[e.kind] +
     " " +
-    Math.round(e.value) +
+    (e.kind === "治療" ? healthText(e.value) : Math.round(e.value)) +
     " → " +
     (e.kind === "休息" || e.kind === "治療" ? 100 : 0)
   );

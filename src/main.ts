@@ -1,3 +1,4 @@
+import { treatment } from "./recovery.ts";
 import {
   lastView,
   recentPair,
@@ -13,7 +14,7 @@ import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
 import { familyContact, familyEvent, type Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
-import { describe, limit } from "./journal.ts";
+import { describe, limit, healthText } from "./journal.ts";
 import { care } from "./care.ts";
 import { budget, expand, nextPhase, phases } from "./blueprint.ts";
 import estates from "./estate.json";
@@ -72,7 +73,7 @@ function behaviour(a: (typeof w.animals)[number]) {
     const label = b && familyContact(a, b, w.time);
     if (label) return label + " " + b!.id;
   }
-  return activity(a);
+  return (treatment(a, w.time) ? "治療後觀察 · " : "") + activity(a);
 }
 function scopeReadout() {
   const scope = v.scope;
@@ -851,7 +852,10 @@ function render() {
       const check = care(w, subject);
       let message = "";
       if (kind === "治療") {
-        message = edit(w, subject.p, kind) || "已治療";
+        const prior = healthText(subject.health);
+        message =
+          edit(w, subject.p, kind) ||
+          "已治療 · 健康 " + prior + " → 100" + (paused ? " · 按繼續觀察" : "");
       } else if (station === undefined || check.tray !== station) {
         message = "食臺已變動，請重新查看";
       } else if (kind === "派工") {
@@ -867,6 +871,11 @@ function render() {
     const assign = action("指定送貨", () => apply("派工"));
     const heal = action("治療 $" + toolCost("治療"), () => apply("治療"));
     section.append(result);
+    action("追蹤觀察", () => {
+      v.focus(subject.id);
+      tab = "";
+      render();
+    });
     action("棲地評估", () => {
       tab = "評估";
       render();
@@ -1481,7 +1490,7 @@ async function start() {
           ? " · 水生"
           : " · 口渴 " + Math.round(a.thirst)) +
         " · 健康 " +
-        Math.round(a.health) +
+        healthText(a.health) +
         (catalog[a.species].domain === "水生" && a.hunger > 75
           ? " · 請補料或增設岸邊食臺"
           : "");

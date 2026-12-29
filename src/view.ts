@@ -1,3 +1,4 @@
+import { recovery, recoverPose } from "./recovery.ts";
 import { baitSkin } from "./bait.ts";
 import { trayClearance } from "./trayClearance.ts";
 import { development } from "./allometry.ts";
@@ -2260,11 +2261,26 @@ export async function view(
               ? ((restTicks - remaining) / 49) % 1
               : 0.5
             : phase;
+        // Feeding, drinking, sleeping, encounters and flight own their
+        // contact points. Keep treatment reactions out of those clips.
+        const reaction =
+          !peer &&
+          !rest &&
+          !stepping &&
+          action !== 3 &&
+          action !== 4 &&
+          a.action !== "休息" &&
+          !(bird && action === 0) &&
+          !a.passage
+            ? recovery(a, now)
+            : undefined;
         const watcher = watchers.get(a.id);
         const look = visual.gaze!(
           now,
           greeting ??
-            (watcher && notice(w, a, watcher, root.position, yaw, fraction)),
+            (!reaction
+              ? watcher && notice(w, a, watcher, root.position, yaw, fraction)
+              : undefined),
           !!greeting ||
             (!a.contact &&
               (a.action === "巡遊" ||
@@ -2368,6 +2384,8 @@ export async function view(
               }
               if (glance || carePitch)
                 aimHead(instance!.skeletons[0], yaw, carePitch, glance);
+              if (reaction)
+                recoverPose(instance!.skeletons[0], a, yaw, reaction);
               settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
               if (action === 3)
                 aimHead(
@@ -2430,6 +2448,8 @@ export async function view(
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
               else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
+              if (reaction)
+                recoverPose(instance!.skeletons[0], a, yaw, reaction);
             },
           );
           if (rise > 0) {
@@ -2603,7 +2623,10 @@ export async function view(
           }
         }
         if (!aquatic && lod === "") {
-          const amount = closure(a.species, a.id, now, rest);
+          const amount = Math.max(
+            closure(a.species, a.id, now, rest),
+            reaction?.blink ?? 0,
+          );
           if (amount > 0.001)
             visual.lids ??= eyelids(
               instance!.skeletons[0],
