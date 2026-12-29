@@ -4,6 +4,7 @@ import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
@@ -66,7 +67,7 @@ import {
   rollLedger,
   type Finance,
 } from "./finance.ts";
-import { isFox } from "./foxes.ts";
+import { isDigitigrade } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
 import { isGrazer, pasture } from "./equids.ts";
@@ -153,6 +154,7 @@ export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
+  passport?: import("./passport.ts").Passport;
   play?: import("./enrichment.ts").PlayMemory;
   species: keyof typeof catalog;
   passage?: Passage;
@@ -254,6 +256,7 @@ export type World = ReturnType<typeof initialWorld> & {
   skills?: Skills;
   retail?: Retail;
   funding?: Funding;
+  cleaning?: Cleaning;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
@@ -446,6 +449,10 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    if (w.cleaning) {
+      const reason = cleaningLock(w,p);
+      if (reason) return reason;
+    }
     const lift = w.cable?.line;
     if (lift?.stops.includes(p)) return "纜車站使用中，請先拆線";
     if (
@@ -951,7 +958,7 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && !isFox(a.species) && Math.abs(delta) === 1)
+      if (!levelOnly && !bird && !isDigitigrade(a.species) && Math.abs(delta) === 1)
         steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
@@ -988,6 +995,7 @@ export function tick(w: World) {
   if (w.watch) watchTick(w);
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
+  if (w.cleaning?.staff) cleaningTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1894,6 +1902,7 @@ export function tick(w: World) {
       (g.outing && together(w, g))
     )
       continue;
+    if (w.cleaning && g.visit && (w.cleaning.sites[g.p]?.loose ?? 0) >= 3) g.visit.dirty = true;
     if (move(g, submerged(w, g.p) ? guestSpeed * 0.55 : guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
@@ -1996,6 +2005,7 @@ export function tick(w: World) {
         c.stock--;
         w.cash += rules.fee;
         w.sales += rules.fee;
+        if (w.cleaning) discard(w,g.p);
         recordTea(w, g.p, rules.fee);
         c.cups = (c.cups ?? 0) + 1;
         if (w.personnel) usedFacility(w, g.p);
@@ -2129,7 +2139,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isFox(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species))
+  if (isPermian(species) || isDigitigrade(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");

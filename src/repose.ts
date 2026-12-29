@@ -1,7 +1,7 @@
 import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
-import { isFox, burrows } from "./foxes.ts";
+import { isDigitigrade, burrows } from "./foxes.ts";
 import { synapsid, cranial, isPermian } from "./permian.ts";
 import { isGrazer } from "./equids.ts";
 import {
@@ -70,7 +70,7 @@ export function eyelids(
   mesh.isPickable = false;
   const sail = synapsid(species);
   const horse = isGrazer(species);
-  const tint = isFox(species)
+  const tint = isDigitigrade(species)
     ? species === "赤狐"
       ? [0.46, 0.105, 0.025]
       : [0.68, 0.69, 0.72]
@@ -114,7 +114,7 @@ export function eyelids(
             } else if(isTerrapin(species)){
               const radius=species==="巴西龜"?.066:species==="鑽紋龜"?.076:.056;
               point.set(.474+.018*x,.224+.017*y,side*(.764*radius+.008+.013*bulge)).scaleInPlace(model.length);
-            } else if (isFox(species)) {
+            } else if (isDigitigrade(species)) {
               point.set(
                 (species === "赤狐" ? 1.225 : 1.234) +
                   0.02 * bulge -

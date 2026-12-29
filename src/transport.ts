@@ -1,5 +1,23 @@
-import {prices} from "./gift.ts";
-import { authorized,demand,travelStep,travelTime,validDriver,type Driver } from "./drive.ts";
+import {
+  beatsWalk,
+  boardingDirection,
+  journey,
+  maxCells,
+  onPlatform,
+  planLine,
+  stopFee,
+  stopsOf,
+  validRoute,
+} from "./multistop.ts";
+import { prices } from "./gift.ts";
+import {
+  authorized,
+  demand,
+  travelStep,
+  travelTime,
+  validDriver,
+  type Driver,
+} from "./drive.ts";
 import { cableBooked } from "./cable.ts";
 import { weatherHold } from "./hazards.ts";
 import { slowTransit } from "./climate.ts";
@@ -28,7 +46,8 @@ export type RideLine = {
   dwell: number;
   wait: number;
   wear: number;
-  queue: [Rider[], Rider[]];
+  stops?: number[];
+  queue: Rider[][];
   onboard: number[];
 };
 export type Transport = {
@@ -44,7 +63,8 @@ export type Transport = {
 };
 export const trackCost = (cells: number) => 180 + 22 * cells;
 const end = (l: RideLine) => (l.track.length - 1) * travelTicks;
-const terminal = (l: RideLine) => l.at === 0 || l.at === end(l);
+const terminal = (l: RideLine) =>
+  l.stops ? onPlatform(l) >= 0 : l.at === 0 || l.at === end(l);
 export function corridor(w: World, a: number, b: number) {
   if (![a, b].every((i) => Number.isInteger(i) && w.land[i]?.type === "步道"))
     return { error: "兩站都要設在步道上" } as const;
@@ -98,6 +118,21 @@ export function layLine(w: World, a: number, b: number) {
   if (w.transport?.line) return "已有接駁線，改線前請先停駛並拆線";
   const result = corridor(w, a, b);
   if (!result.track) return result.error;
+  return install(w, result);
+}
+export function layStops(w: World, stops: number[]) {
+  if (evacuating(w)) return "撤離期間暫停施工";
+  if (w.transport?.line) return "請先停駛並拆線";
+  if (stops.length < 3) return "至少需要三站";
+  const r = planLine(w, stops);
+  if (!r.track) return r.error;
+  return install(w, r, stops);
+}
+function install(
+  w: World,
+  result: { cost: number; track: number[] },
+  stops?: number[],
+) {
   if (w.cash < result.cost) return "施工尚缺 $" + (result.cost - w.cash);
   w.transport ??= {
     version: 1,
@@ -118,10 +153,44 @@ export function layLine(w: World, a: number, b: number) {
     dwell: 12,
     wait: 0,
     wear: 0,
-    queue: [[], []],
+    ...(stops ? { stops: stops.slice() } : {}),
+    queue: stops?.map(() => []) ?? [[], []],
     onboard: [],
   };
   pay(w, result.cost);
+  return "";
+}
+export function adjustStop(w: World, p: number) {
+  const l = w.transport?.line;
+  if (!l || running(l) || evacuating(w)) return "請先停駛並解除警報";
+  const i = l.track.indexOf(p);
+  if (i <= 0 || i >= l.track.length - 1) return "請選線內中途站";
+  const s = stopsOf(l);
+  const removing = s.includes(p);
+  const next = removing
+    ? s.filter((n) => n !== p)
+    : l.track.filter((n) => n === p || s.includes(n));
+  if (removing && i * travelTicks === l.at && l.mode !== "停駛")
+    return "請先恢復營運或保養";
+  if (next.length === 2) {
+    const base = corridor(w, next[0], next[1]).track;
+    if (
+      !base ||
+      base.length !== l.track.length ||
+      base.some((n, j) => l.track[j] !== n)
+    )
+      return "自訂彎道需保留至少一個中途站";
+    delete l.stops;
+  } else {
+    if (!validRoute(w, { ...l, stops: next }))
+      return "上限六站，兩站間至少留一格步道";
+    if (!removing) {
+      if (w.cash < stopFee) return "站臺施工資金不足";
+      pay(w, stopFee);
+    }
+    l.stops = next;
+  }
+  l.queue = next.map(() => []);
   return "";
 }
 export function running(l: RideLine) {
@@ -130,8 +199,8 @@ export function running(l: RideLine) {
 function unload(t: Transport) {
   const l = t.line!;
   delete l.driver;
-  t.released += l.onboard.length + l.queue[0].length + l.queue[1].length;
-  l.queue = [[], []];
+  t.released += l.onboard.length + l.queue.reduce((n, q) => n + q.length, 0);
+  l.queue = l.queue.map(() => []);
   l.onboard = [];
   l.wait = 0;
 }
@@ -185,12 +254,18 @@ export function setTerms(w: World, fare: number, dwell: number) {
   l.dwell = dwell;
   return "";
 }
-function stop(l: RideLine, g: Guest): 0 | 1 | undefined {
+function stop(l: RideLine, g: Guest): number | undefined {
+  if (l.stops) {
+    if (g.t || g.wait || !g.path.length) return;
+    const i = l.stops.indexOf(g.p);
+    return i < 0 ? undefined : i;
+  }
   if (g.t || g.wait || g.path.length < l.track.length - 1) return;
   if (g.p === l.track[0]) return 0;
   if (g.p === l.track.at(-1)) return 1;
 }
 function along(l: RideLine, g: Guest, i: number) {
+  if (l.stops) return !!journey(l, g);
   const start = i ? l.track.length - 1 : 0;
   for (let k = 1; k < l.track.length; k++)
     if (g.path[k - 1] !== l.track[start + (i ? -k : k)]) return false;
@@ -201,10 +276,17 @@ function wants(w: World, l: RideLine, g: Guest, i: number) {
   // is reserved when the next stop is a shop.
   if (
     l.queue[i].length >= waitingLimit ||
-    g.budget < l.fare + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0) ||
+    g.budget <
+      l.fare +
+        (g.phase === 1
+          ? w.land[g.goal]?.gift
+            ? prices[w.land[g.goal].gift!.product]
+            : 12
+          : 0) ||
     !along(l, g, i)
   )
     return false;
+  if (l.stops) return beatsWalk(l, g);
   const duration = travelTime(l, end(l)),
     dist = travelTime(l, i ? end(l) - l.at : l.at);
   const toward = (l.direction > 0 ? 1 : 0) === i;
@@ -220,9 +302,14 @@ function wants(w: World, l: RideLine, g: Guest, i: number) {
   const valueOfTime = 1.5 + (g.id % 4);
   return eta + duration + l.fare * valueOfTime < walk;
 }
-function depart(w: World, l: RideLine, t: Transport) {
-  const i = l.at === 0 ? 0 : 1;
-  if (!l.queue[0].length && !l.queue[1].length) return;
+function depart(
+  w: World,
+  l: RideLine,
+  t: Transport,
+  guests: Map<number, Guest>,
+) {
+  const i = onPlatform(l);
+  if (!demand(l)) return;
   if (w.cash < dispatchFee) {
     unload(t);
     l.mode = "欠費";
@@ -231,9 +318,17 @@ function depart(w: World, l: RideLine, t: Transport) {
   pay(w, dispatchFee);
   t.departures++;
   l.wear++;
-  l.onboard = l.queue[i].splice(0, capacity).map((q) => q.id);
-  t.boarded += l.onboard.length;
-  l.direction = i === 0 ? 1 : -1;
+  l.direction = l.stops ? boardingDirection(l, guests) : i === 0 ? 1 : -1;
+  l.queue[i] = l.queue[i].filter(({ id }) => {
+    if (
+      l.onboard.length >= capacity ||
+      (l.stops && journey(l, guests.get(id)!)?.d !== l.direction)
+    )
+      return true;
+    l.onboard.push(id);
+    t.boarded++;
+    return false;
+  });
   l.mode = "行駛";
 }
 export function shuttleTick(w: World) {
@@ -247,6 +342,7 @@ export function shuttleTick(w: World) {
   const held = new Set<number>();
   const released = new Set<number>();
   const guests = new Map(w.guests.map((g) => [g.id, g]));
+  for (const id of l.onboard) held.add(id);
   if (l.mode === "行駛") {
     const delayed = slowTransit(w) || !travelStep(l);
     if (!delayed) l.at += l.direction;
@@ -264,14 +360,15 @@ export function shuttleTick(w: World) {
             : travelTicks - (l.at % travelTicks)) / travelTicks;
     }
     if (!delayed && terminal(l)) {
-      for (const id of l.onboard) {
+      l.onboard = l.onboard.filter((id) => {
         const g = guests.get(id)!;
+        if (l.stops && journey(l, g)?.d === l.direction) return true;
         g.budget -= l.fare;
         t.completed++;
         w.cash += l.fare;
         t.income += l.fare;
-      }
-      l.onboard = [];
+        return false;
+      });
       if (l.wear >= serviceLimit) {
         unload(t);
         l.mode = "待修";
@@ -281,7 +378,7 @@ export function shuttleTick(w: World) {
       l.wait = l.dwell;
     }
   }
-  for (const i of [0, 1] as const) {
+  for (const i of l.queue.keys()) {
     l.queue[i] = l.queue[i].filter((q) => {
       const g = guests.get(q.id);
       if (!g || w.time - q.since >= 90 || stop(l, g) !== i || !along(l, g, i)) {
@@ -296,12 +393,12 @@ export function shuttleTick(w: World) {
   if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
     if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
-    if (w.cable?.line && cableBooked(w.cable.line,g.id)) continue;
+    if (w.cable?.line && cableBooked(w.cable.line, g.id)) continue;
     const i = stop(l, g);
     if (i === undefined || !wants(w, l, g, i)) continue;
     if (
       !l.queue[i].length &&
-      l.at === (i ? end(l) : 0) &&
+      onPlatform(l) === i &&
       l.mode === "停靠" &&
       l.wait === 0
     )
@@ -311,7 +408,7 @@ export function shuttleTick(w: World) {
   }
   if (l.mode === "停靠") {
     if (l.wait > 0) l.wait--;
-    if (l.wait === 0 && demand(l) && authorized(l)) depart(w, l, t);
+    if (l.wait === 0 && demand(l) && authorized(l)) depart(w, l, t, guests);
   }
   return held;
 }
@@ -349,11 +446,15 @@ export function validTransport(w: World) {
     !l ||
     !Array.isArray(l.track) ||
     l.track.length < 4 ||
-    l.track.length > N ||
+    l.track.length > (l.stops ? maxCells : N) ||
     !l.track.every((p) => whole(p) && p < N * N)
   )
     return false;
-  const expected = corridor(w, l.track[0], l.track.at(-1)!).track;
+  if (l.stops !== undefined && (!Array.isArray(l.stops) || !validRoute(w, l)))
+    return false;
+  const expected = l.stops
+    ? l.track
+    : corridor(w, l.track[0], l.track.at(-1)!).track;
   if (
     !expected ||
     expected.length !== l.track.length ||
@@ -373,6 +474,7 @@ export function validTransport(w: World) {
     l.wear > t.departures ||
     t.costs <
       trackCost(l.track.length) +
+        ((l.stops?.length ?? 2) - 2) * stopFee +
         dispatchFee * t.departures +
         serviceFee * t.services ||
     (l.mode === "停靠" && l.wear === serviceLimit) ||
@@ -390,9 +492,11 @@ export function validTransport(w: World) {
   if (
     !Array.isArray(l.onboard) ||
     l.onboard.length > capacity ||
-    (l.mode !== "行駛" && l.onboard.length) ||
+    (l.mode !== "行駛" &&
+      !(l.stops && l.mode === "停靠") &&
+      l.onboard.length) ||
     !Array.isArray(l.queue) ||
-    l.queue.length !== 2 ||
+    l.queue.length !== (l.stops?.length ?? 2) ||
     t.completed + l.onboard.length > t.boarded
   )
     return false;
@@ -404,7 +508,7 @@ export function validTransport(w: World) {
     if (g && g.budget >= l.fare && !g.wait && g.path.at(-1) === g.goal)
       return g;
   };
-  for (const i of [0, 1]) {
+  for (const i of l.queue.keys()) {
     const q = l.queue[i];
     if (
       !Array.isArray(q) ||
@@ -432,6 +536,15 @@ export function validTransport(w: World) {
     const g = claim(id);
     if (!g || g.t !== (s % travelTicks) / travelTicks) return false;
     const index = Math.floor(s / travelTicks);
+    if (l.stops) {
+      if (
+        g.p !==
+          l.track[l.direction === 1 ? index : l.track.length - 1 - index] ||
+        journey(l, g)?.d !== l.direction
+      )
+        return false;
+      continue;
+    }
     for (let j = index; j < l.track.length; j++) {
       const p = l.track[l.direction === 1 ? j : l.track.length - 1 - j];
       if ((j === index ? g.p : g.path[j - index - 1]) !== p) return false;

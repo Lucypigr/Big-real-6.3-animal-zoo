@@ -11,7 +11,9 @@ type Line = RideLine | CableLine;
 export type Driver = { slow: boolean; permit?: true; half?: true };
 export const moving = (l: Line) => l.mode === "行駛" || l.mode === "運行";
 export const parked = (l: Line) => l.mode === "候車" || l.mode === "停靠";
-export const demand = (l: Line) => l.queue[0].length + l.queue[1].length;
+export const demand = (l: Line) =>
+  l.queue.reduce((n, q) => n + q.length, 0) +
+  ("track" in l && l.stops ? l.onboard.length : 0);
 export const lineOf = (w: World, id: Vehicle) =>
   id === "接駁" ? w.transport?.line : w.cable?.line;
 export type Command = "手動" | "自動" | "放行" | "慢行" | "標準";

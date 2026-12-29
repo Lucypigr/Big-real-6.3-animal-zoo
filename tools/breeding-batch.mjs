@@ -62,7 +62,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.env.OUT || "docs/breeding-0211.json",
+  process.env.OUT || "docs/breeding-0212.json",
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((r) => r.issue).length);

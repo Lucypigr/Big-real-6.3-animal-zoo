@@ -43,6 +43,18 @@ const plates: Record<string, [string, string, string?]> = {
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",
   ],
+  tiger: [
+    "虎通常獨自行動，濃密植被能掩護牠伏擊獵物。每隻虎的黑色條紋排列都不同。",
+    adw + "Panthera_tigris/",
+  ],
+  leopard: [
+    "花豹常將獵物拖到樹上保存。身側的黑色環斑像玫瑰花，形成斷續的輪廓。",
+    adw + "Panthera_pardus/",
+  ],
+  cougar: [
+    "美洲獅的後肢強健，長尾協助跳躍和轉身時維持平衡。幼獸的斑點會隨成長消退。",
+    adw + "Puma_concolor/",
+  ],
   phocoena: [
     "港灣鼠海豚常在北半球的沿岸淺海出現。牠吻部短鈍，背鰭近三角形，靠頭頂單一呼吸孔換氣。",
     wiki + "Harbour_porpoise",

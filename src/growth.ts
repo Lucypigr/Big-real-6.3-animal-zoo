@@ -6,7 +6,7 @@ import { isMosasaur } from "./mosasaurs.ts";
 import { isPlesiosaur } from "./plesiosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
-import { den, burrows, isFox } from "./foxes.ts";
+import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isCervid, isGrazer, grazers, pasture } from "./equids.ts";
@@ -166,7 +166,7 @@ export function proportions(rig: Skeleton, species: Species) {
     head: p.head,
     [p.fin
       ? "fan"
-      : p.wing || isFox(species) || isGrazer(species)
+      : p.wing || isDigitigrade(species) || isGrazer(species)
         ? "tail_1"
         : "tail1"]: p.tail,
   };

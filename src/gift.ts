@@ -1,3 +1,4 @@
+import { discard } from "./cleaning.ts";
 import { allocate, openLedger } from "./finance.ts";
 import { limit, usedFacility } from "./personnel.ts";
 import { gate, route, serviceRules, type World } from "./world.ts";
@@ -173,6 +174,7 @@ export function checkout(w: World, g: Guest) {
     const item = s.product === "棲地明信片" ? "cards" : "carvings";
     r[item]++;
     s[item]++;
+    if (w.cleaning) discard(w,g.p);
     g.visit!.gift = s.product;
     if (w.personnel) usedFacility(w, g.p);
     else s.wear++;

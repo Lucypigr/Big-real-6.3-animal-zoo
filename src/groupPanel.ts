@@ -1,3 +1,5 @@
+import { prepare, relocate, kin } from "./relocate.ts";
+import { describe } from "./journal.ts";
 import { grant, status, setPolicy, policies } from "./alliance.ts";
 import {
   train,
@@ -22,6 +24,7 @@ export function groupPanel(
   action: (name: string, run: () => void) => HTMLButtonElement,
   back: () => void,
   change: (park: World) => void,
+  pause: () => void,
 ) {
   const section = p.parentElement!;
   let notice = "",
@@ -66,6 +69,7 @@ export function groupPanel(
     if (w.district) {
       action("本園經營政策", () => policy());
       action("保育履歷", () => history());
+      action("遷園紀錄", departures);
     }
     if ((w.peers?.length ?? 0) < 3)
       action("開設分園", () => {
@@ -115,6 +119,15 @@ export function groupPanel(
                       sex(x) +
                       " · 活力 " +
                       vigor(x) +
+                      (x.passport
+                        ? " · 原園 " +
+                          x.passport.park +
+                          " #" +
+                          x.passport.number +
+                          " · 已遷 " +
+                          x.passport.hop +
+                          " 次"
+                        : "") +
                       (x.parents
                         ? " 母#" + x.parents.dam + " 父#" + x.parents.sire
                         : ""),
@@ -304,6 +317,116 @@ export function groupPanel(
       detail(to);
     });
   }
+  function migration(to: World) {
+    pause();
+    notice = "";
+    page(
+      () =>
+        title(w) +
+        " → " +
+        title(to) +
+        " · 已暫停\n選擇個體。父母、子代及共同血親會一起移動。先試算現有棲地，確認後才會扣款並切園巡診。\n運輸 $100 加每隻 $40，接收園另付全區休養費。",
+    );
+    const seen = new Set<number>();
+    for (const a of w.animals) {
+      if (seen.has(a.id)) continue;
+      const members = kin(w, a.id);
+      members.forEach((b) => seen.add(b.id));
+      action(a.species + " #" + a.id + " · " + members.length + " 隻", () =>
+        preview(to, a.id, false),
+      );
+    }
+    if (!w.animals.length) action("園內尚無動物", () => detail(to));
+    action("返回分園資料", () => detail(to));
+  }
+  function preview(to: World, id: number, build: boolean) {
+    pause();
+    notice = "";
+    const snapshot = JSON.stringify(w);
+    const result = (build ? prepare : relocate)(w, to.district!.id, id);
+    const group = kin(w, id);
+    const names = group
+      .map(
+        (a, i) =>
+          a.species +
+          " " +
+          sex(a) +
+          " #" +
+          a.id +
+          (result.numbers ? " → #" + result.numbers[i] : ""),
+      )
+      .join("、");
+    const cost = (result.setup ?? 0) + (result.care ?? 0);
+    page(
+      () =>
+        title(to) +
+        " · 遷園預覽\n" +
+        names +
+        "\n" +
+        (result.error ||
+          "來源 $" +
+            result.fare +
+            " · 接收 $" +
+            cost +
+            "（休養 $" +
+            result.care +
+            "）\n" +
+            (build
+              ? "加設入口前 7×6 圍場，含兩座食臺、泳池、工作門、觀景臺及缺少的獸醫。"
+              : "使用既有棲地。") +
+            "安置座標 " +
+            result
+              .positions!.map(
+                (p) => 1 + (p % 15) + "・" + (1 + Math.floor(p / 15)),
+              )
+              .join("、") +
+            "。原有同區動物也須參與檢疫。到站後請按繼續，在獸醫巡診確認結案。"),
+    );
+    if (result.world)
+      action("確認遷園並切換", () => {
+        if (JSON.stringify(w) !== snapshot) {
+          notice = "園況已變動，請返回重新試算";
+          refresh();
+          return;
+        }
+        change(result.world!);
+      });
+    if (!build) action("試算新建接收區", () => preview(to, id, true));
+    action("返回遷園名單", () => migration(to));
+    action("取消", () => detail(to));
+  }
+  function departures() {
+    notice = "";
+    page(
+      () =>
+        [w, ...(w.peers ?? [])]
+          .flatMap((park) =>
+            (park.district?.departures ?? []).map(
+              (r) =>
+                title(park) +
+                " · " +
+                r.at / 10 +
+                " 秒\n" +
+                r.species +
+                " #" +
+                r.id +
+                " → 園 " +
+                r.to +
+                " #" +
+                r.next +
+                (r.parents
+                  ? " · 母 #" + r.parents.dam + " 父 #" + r.parents.sire
+                  : "") +
+                "\n" +
+                (r.journal ?? [])
+                  .map((e) => e.at / 10 + " 秒 " + describe(e))
+                  .join("、"),
+            ),
+          )
+          .join("\n\n") || "尚無遷園紀錄",
+    );
+    action("返回園區清單", home);
+  }
   function detail(to: World) {
     page(
       () =>
@@ -316,6 +439,7 @@ export function groupPanel(
       const next = visit(w, to.district!.id);
       if (next) change(next);
     });
+    action("園內動物遷園", () => migration(to));
     action("成果協作", () => {
       notice = "";
       cooperate(to);

@@ -4,7 +4,7 @@ import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isAirBreather } from "./ichthyosaurs.ts";
 import { reefMap, isCatshark } from "./catsharks.ts";
-import { den, burrows, isFox } from "./foxes.ts";
+import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isGrazer, grazers, pasture } from "./equids.ts";
@@ -17,12 +17,12 @@ export type Pattern = 0 | 1 | 2;
 export function pattern(w: World, a: Animal): Pattern {
   const alleles = new Map<number, number>();
   function pair(b: Animal): number {
-    if (!b.parents) return [0, 1, 3][b.id % 3];
+    if (!b.parents) return [0, 1, 3][(b.passport?.number ?? b.id) % 3];
     const known = alleles.get(b.id);
     if (known !== undefined) return known;
     const { dam, sire } = b.parents;
     const bits =
-      Math.imul(b.id, 0x9e3779b1) ^ Math.imul(b.rearedSince!, 0x85ebca6b);
+      Math.imul(b.passport?.number ?? b.id, 0x9e3779b1) ^ Math.imul(b.passport?.born ?? b.rearedSince!, 0x85ebca6b);
     const from = (id: number, shift: number) =>
       (pair(w.animals.find((x) => x.id === id)!) >>> ((bits >>> shift) & 1)) &
       1;
@@ -98,7 +98,7 @@ export function tint(
       warm ? 0.94 : 0.98,
       warm ? 0.83 : 1.04,
     );
-  if (isFox(species))
+  if (isDigitigrade(species))
     return warm ? scale(0.76, 1, 0.86, 0.77) : scale(0.76, 0.59, 0.72, 0.87);
   if (isPermian(species))
     return warm

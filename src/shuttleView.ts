@@ -1,3 +1,4 @@
+import { stopName, stopsOf } from "./multistop.ts";
 import { transitMesh } from "./transitMesh.ts";
 import { type Mesh, Vector3 as V, type Scene } from "@babylonjs/core";
 import { travelTicks, type RideLine } from "./transport.ts";
@@ -19,6 +20,8 @@ export function shuttleView(
     axles: Mesh[] = [],
     key = "",
     yaw = 0;
+  let angles: number[] = [];
+  let centres: V[] = [];
   const { box, round, batch } = transitMesh(scene, dynamic);
   function build() {
     box(dark, 0, 0.33, 0, 1.13, 0.22, 2.67);
@@ -110,6 +113,22 @@ export function shuttleView(
             0.048,
           ).rotation.x = -0.4 * f;
         box(cream, x, 2, -1.23, 0.012, 0.043, 0.18);
+      } else if (id !== "B") {
+        const digit = ["", "bc", "abdeg", "abcdg", "bcfg"][+id];
+        for (const [k, i] of ["a", "g", "d"].entries())
+          if (digit.includes(i))
+            box(cream, x, 2.2 - k * 0.16, -1.23, 0.012, 0.038, 0.19);
+        for (const [k, i] of ["b", "c", "f", "e"].entries())
+          if (digit.includes(i))
+            box(
+              cream,
+              x,
+              2.12 - (k % 2) * 0.16,
+              -1.23 + sign * (k < 2 ? 0.085 : -0.085),
+              0.012,
+              0.175,
+              0.04,
+            );
       } else {
         // Mirror the lettering for viewers on either side of the stop.
         const stroke = (y: number, z: number, dy: number, dz: number) => {
@@ -143,7 +162,7 @@ export function shuttleView(
     return batch("shuttle-stop-" + id);
   }
   return (l: RideLine | undefined, fraction: number) => {
-    const next = l ? l.track[0] + ":" + l.track.at(-1) : "";
+    const next = l ? l.track.join(",") + ":" + l.stops?.join(",") : "";
     if (next !== key) {
       car?.dispose();
       car = undefined;
@@ -152,24 +171,34 @@ export function shuttleView(
       stops = [];
       key = next;
       if (l) {
-        yaw = l.track[1] - l.track[0] === 1 ? Math.PI / 2 : 0;
-        stops = [station("A"), station("B")];
-        stops.forEach((s, i) => {
-          s.position.copyFrom(position(i ? l.track.at(-1)! : l.track[0]));
-          s.rotation.y = yaw;
+        centres = l.track.map((n) => position(n).clone());
+        angles = centres.map((v, i) => {
+          const t = centres[i + 1] ?? v;
+          const f = centres[i - 1] ?? v;
+          return Math.atan2(t.x - f.x, t.z - f.z);
+        });
+        const cells = stopsOf(l);
+        stops = cells.map((n, i) => {
+          const s = station(stopName(i, cells.length));
+          s.position.copyFrom(position(n));
+          s.rotation.y = angles[l.track.indexOf(n)];
+          return s;
         });
         build();
       }
     }
     if (!car || !l) return;
+    const progress =
+      (l.at + (l.mode === "行駛" ? fraction * l.direction : 0)) / travelTicks;
+    const metres = progress * pitch;
+    const from = Math.min(Math.floor(progress), centres.length - 2),
+      local = progress - from;
+    const delta = angles[from + 1] - angles[from];
+    yaw = angles[from] + local * Math.atan2(Math.sin(delta), Math.cos(delta));
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
-    const metres =
-      ((l.at + (l.mode === "行駛" ? fraction * l.direction : 0)) * pitch) /
-      travelTicks;
-    car.position
-      .copyFrom(stops[0].position)
-      .addInPlaceFromFloats(s * metres - c * 0.54, 0, c * metres + s * 0.54);
+    V.LerpToRef(centres[from], centres[from + 1], local, car.position);
+    car.position.addInPlaceFromFloats(-c * 0.54, 0, s * 0.54);
     car.rotation.y = yaw;
     for (const axle of axles) axle.rotation.x = metres / 0.253;
     return {

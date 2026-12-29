@@ -1,6 +1,6 @@
 import { isCetacean } from "./cetaceans.ts";
 import { isPlesiosaur } from "./plesiosaurs.ts";
-import { isFox } from "./foxes.ts";
+import { isDigitigrade } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { ease } from "./motion.ts";
 import { catalog, type World } from "./world.ts";
@@ -74,9 +74,9 @@ export function recoverPose(
     rotate("spine_3", -0.16 * weak + 0.105 * lift, 0.25 * scan);
     rotate("head", -0.19 * weak + 0.13 * lift, 0.57 * scan + 0.12 * flick);
     rotate("tail_1", 0.08 * weak, 0.085 * flick);
-  } else if (isFox(a.species) || isGrazer(a.species)) {
+  } else if (isDigitigrade(a.species) || isGrazer(a.species)) {
     rotate(
-      isFox(a.species) ? "spine_5" : "spine_6",
+      isDigitigrade(a.species) ? "spine_5" : "spine_6",
       -0.18 * weak + 0.12 * lift,
       0.14 * scan,
     );

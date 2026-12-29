@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.11
+# Goal 2 · 霧溪谷 0.2.12
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -520,3 +520,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - goal2 從 1e03157 接續。52 種可玩候選、19 組形態、16 組已跨種、0 正式。新增小型齒鯨、原地休養、檢疫熱圖、交接後保育追蹤、員工技能、沙盒開關與回程備份。操作入口見 README，驗收見 QUALITY 末尾。
 - npm run build、npm test（590 項）、python3 test/factory.py、node tools/batch-park.mjs、node tools/breeding-batch.mjs、tools/soak-compare.mjs 已驗。觸控重現用 tools/{ward,monitor,training-staff,sandbox}-touch.mjs 及 CETACEAN=1 node tools/reef.mjs。60 秒見 docs/festival-0211.json。軟體渲染遠低於手機目標，未驗真機。
 - 接續 Goal 2，約 26 組目標尚差約 7 組，優先陸生體型和跨種能力。依 QUALITY 補園內動物遷園、生命終點與歷史、員工職類、運輸、建築和災害。不可更動原 GDD、main 或直接發布候選。公開站仍為 0.1.117。
+
+## 0.2.12 · 2026-12-30
+- 從 goal2 69dda0e 接續。55 候選、20 母版、17 跨種、正式 0。主分支、GDD 和 Pages 0.1.117 保留。新入口見 README 前四項，逐項驗收見 QUALITY 末段。
+- src/relocate.ts 和 passport.ts 管理家系轉移。維持親代完整與遷出紀錄，不可將接收園新 ID 當成原始遺傳種子。新園自動建區只用空地，檢查獸醫路徑及成年空間。node tools/migration-batch.mjs 覆蓋全物種。
+- 下輪延伸未涵蓋骨架、家譜歷史、員工分區及交通，持續驗收動態接觸與典型、重載場景。勿以批次結果抵銷逐種正式驗收或真機缺口。

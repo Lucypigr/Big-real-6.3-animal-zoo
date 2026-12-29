@@ -33,6 +33,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "283f61",
       "dceee6",
       "ed7439",
+      "43af9c",
     ][style];
     const pants = [
       "414952",
@@ -43,6 +44,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "27354d",
       "3e746d",
       "2a4658",
+      "25444b",
     ][style];
     const skin = [
       "a5603c",
@@ -53,6 +55,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "cb8657",
       "a66545",
       "bb7f54",
+      "995234",
     ][style];
     const hair = [
       "342723",
@@ -63,6 +66,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "2b2521",
       "251e1d",
       "2e2118",
+      "212120",
     ][style];
     const trim = "e4dbc3",
       boot = "46362c";
@@ -478,6 +482,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
         "d9a12c",
         "148c84",
         "e57435",
+      "288d80",
       ][style];
       loft(coat, [
         [1.196, 0.337, 0.295, -0.049],
@@ -588,7 +593,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
   ) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
       const item = source(
-        id === -7 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
+        id === -8 ? 8 : id === -7 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
         kind,
         near,
         distant,

@@ -11,6 +11,7 @@ import {
 import { extinct } from "./institute.ts";
 
 export type District = {
+  departures?: import("./passport.ts").Departure[];
   id: number;
   region: number;
   seed: number;

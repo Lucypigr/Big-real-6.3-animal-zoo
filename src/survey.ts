@@ -28,6 +28,7 @@ export const layers = [
   "氣候",
   "補給",
   "檢疫",
+  "清潔",
 ] as const;
 export type Layer = (typeof layers)[number];
 export type Reading = {
@@ -51,6 +52,13 @@ export function survey(w: World, layer: Layer) {
       spots.set(p, { p, level, detail, destination, animal });
   }
   switch (layer) {
+    case "清潔": {
+      for (const [p,c] of w.land.entries()) if (c.type==="茶屋" || c.type==="禮品店") {
+        const d=w.cleaning?.sites[p], n=d?.loose??0;
+        add(p,n>=3?3:n?2:(d?.sorted??0)>=4?1:0,c.type+" · "+(!w.cleaning?"尚未啟用計畫":"散落 "+n+" · "+(d?.bin?"桶內 "+d.sorted+"/6":"未設桶")),"環境清潔")
+      }
+      break;
+    }
     case "檢疫": {
       const sources = contactSources(w);
       for (const a of w.animals) {

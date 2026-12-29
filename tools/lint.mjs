@@ -97,7 +97,14 @@ function inspect(file, dir, trees) {
     }
   }
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
-  const fox = contract.family === "fox",
+  const cat = contract.family === "felid";
+  if (cat) {
+    for (const joint of ["mystacial_l","mystacial_r","tail_5","tail_6","tail_7","tail_8"]) {
+      const index=g.skins[0].joints[bones.indexOf(joint)];
+      assert.ok(index!==undefined && g.animations[0].channels.some(c=>c.target.node===index && c.target.path==="rotation"),file+" missing "+joint);
+    }
+  }
+  const fox = cat || contract.family === "fox",
     deer = contract.family === "cervid",
     horse = contract.family === "equid" || deer,
     fish = contract.domain === "水生";

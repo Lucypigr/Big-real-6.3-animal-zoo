@@ -64,15 +64,17 @@ function aim(w: World, g: Guest) {
   }
   const line = w.transport?.line;
   if (line?.track.includes(p)) {
-    const waiting = line.queue[p === line.track[0] ? 0 : 1].findIndex(
-      (r) => r.id === g.id,
-    );
+    const index=line.track.indexOf(p);
+    const station=line.stops?line.stops.indexOf(p):index===0?0:1;
+    const waiting = line.queue[station]?.findIndex((r) => r.id === g.id)??-1;
+    const delta=index+1<line.track.length?line.track[index+1]-p:p-line.track[index-1];
+    const sign= Math.sign(delta);
     const offset = waiting < 0 ? 0.76 : 0.98;
-    if (line.track[1] - line.track[0] === 1) {
-      v = -offset;
+    if (Math.abs(delta) === 1) {
+      v = -offset*sign;
       if (waiting >= 0) u = (waiting - 1.5) * 0.6;
     } else {
-      u = offset;
+      u = offset*sign;
       if (waiting >= 0) v = (waiting - 1.5) * 0.6;
     }
   }

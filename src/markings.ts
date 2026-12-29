@@ -5,7 +5,8 @@ import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { marineModels, isAirBreather } from "./ichthyosaurs.ts";
 import { catsharkModels, isCatshark } from "./catsharks.ts";
-import { isFox } from "./foxes.ts";
+import { isFelid } from "./felids.ts";
+import { isDigitigrade } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isGrazer, isCervid } from "./equids.ts";
@@ -147,7 +148,11 @@ export function mark(
   }
   if (isGrazer(species) && species !== "普氏野馬")
     return [r * 1.08, g * 0.91, b * 0.74];
-  if (isFox(species))
+  if (isFelid(species)) {
+    const shade=species==="美洲獅" ? 1-.49*blend(.33,.53,y)*blend(.73,.99,Math.cos(26*x+4*Math.sin(9*y))*Math.cos(23*y+7*z)) : .854;
+    return [r*shade,g*shade,b*(shade+.083)];
+  }
+  if (isDigitigrade(species))
     return species === "赤狐"
       ? [r * 0.56, g * 0.66, b * 0.89]
       : [r * 0.52, g * 0.56, b * 0.61];
@@ -276,7 +281,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const neutral =
     species in raptors || isPterosaur(species) || isTerrapin(species) || isCeratopsian(species) || isDromaeosaur(species)
       ? neutralUV.plumage
-      : isFox(species) || isGrazer(species)
+      : isDigitigrade(species) || isGrazer(species)
         ? neutralUV.equid
         : species === "錦鯉" ||
             isSalmonid(species) ||

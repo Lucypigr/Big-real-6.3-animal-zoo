@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "虎": {
+      "asset": "tiger",
+      "latin": "Panthera tigris",
+      "length": 2.95,
+      "cost": 780,
+      "stride": 1.87,
+      "speed": 0.421,
+      "domain": "陸地"
+    },
+    "花豹": {
+      "asset": "leopard",
+      "latin": "Panthera pardus",
+      "length": 2.27,
+      "cost": 694,
+      "stride": 1.52,
+      "speed": 0.463,
+      "domain": "陸地"
+    },
+    "美洲獅": {
+      "asset": "cougar",
+      "latin": "Puma concolor",
+      "length": 2.35,
+      "cost": 652,
+      "stride": 1.63,
+      "speed": 0.432,
+      "domain": "陸地"
+    }
+  }
+}

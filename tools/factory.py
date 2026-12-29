@@ -35,6 +35,19 @@ def entries():
             if type(profile.get(field)) not in (float,int) or not lo<=profile[field]<=hi:
                 raise ValueError(f"Invalid {key} {field}")
         yield name,key,"fox",dict(profile,winter=p["winter"])
+    cats=json.loads(Path("src/felids.json").read_text())
+    bodies=json.loads(Path("tools/felids.json").read_text())
+    if cats["version"]!=1 or set(bodies)!={p["asset"] for p in cats["species"].values()}:
+        raise ValueError("Unmatched felid master")
+    for name,p in cats["species"].items():
+        key=p["asset"]
+        body=bodies[key]
+        for field,lo,hi in [("bulk",1,1.31),("ruff",1,1.35),("cheek",1,1.25),("ear",.49,.64),("muzzle",.51,.69),
+                            ("tail",2.15,2.39),("ankle",1.18,1.58),("cadence",-.032,.032),("curl",.13,.32)]:
+            if type(body.get(field)) not in (float,int) or not lo<=body[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+        if body.get("pattern") not in ("stripe","rosette","plain") or len(body["coat"])!=3 or not all(.012<v<.89 for v in body["coat"]):
+            raise ValueError("Invalid felid markings")
+        yield name,key,"felid",body
     from permian import stock
     yield from stock()
     herd=json.loads(Path("src/equids.json").read_text())
@@ -94,6 +107,8 @@ def plan():
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "catshark":["catsharks.py","catshark.py","denticle.py"],
+        "felid":["fox.mjs","felid.py","rig-library.mjs","dun.py",
+                 *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
         "fox":["fox.mjs","vulpes.py","rig-library.mjs","dun.py",
                *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
         "equid":["equid.py","equid.mjs","rig-library.mjs","steppe.py","dun.py",
@@ -177,7 +192,7 @@ def plan():
                 raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
-        if family in {"equid","fox","cervid"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
+        if family in {"equid","fox","felid","cervid"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()
     return inputs
@@ -193,7 +208,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -222,7 +237,7 @@ def build():
     if "plesiosaur" in families:run(sys.executable,"tools/plesiosaurs.py",*[k for _,k,f in pending if f=="plesiosaur"])
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
-    if "fox" in families:
+    if families & {"fox","felid"}:
         run("node","tools/fox.mjs")
         run(sys.executable,"tools/dun.py")
     if families & {"equid","cervid"}:
@@ -240,7 +255,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -259,6 +274,8 @@ def build():
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
+        cats=[key for _,key,family in pending if family=="felid"]
+        if cats:run(*blender,"test/felid.py",MODEL_STAGE=folder,BATCH_FELIDS=json.dumps(cats))
         foxes=[key for _,key,family in pending if family=="fox"]
         if foxes:run(*blender,"test/vulpes.py",MODEL_STAGE=folder,BATCH_FOXES=json.dumps(foxes))
         birds=[key for _,key,family in pending if family=="aviary"]

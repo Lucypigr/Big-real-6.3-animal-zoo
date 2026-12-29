@@ -30,6 +30,8 @@ import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { cleaningPanel } from "./cleaningPanel.ts";
+import { status as cleaningStatus } from "./cleaning.ts";
 import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
@@ -37,6 +39,7 @@ import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive } from "./transfer.ts";
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
+import { felids } from "./felids.ts";
 import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
 import { isGrazer } from "./equids.ts";
@@ -914,6 +917,13 @@ function render() {
       },
       note,
     );
+  } else if (tab === "環境清潔") {
+    refreshCare=cleaningPanel(w,p,action,()=>{tab="營運";render()},tile=>{
+      tab="";tool=null;
+      if (tile===undefined){v.focus(-8);focusIndex=-8}
+      else {v.visitSite(tile);focusIndex=-1}
+      render();
+    });
   } else if (tab === "員工管理") {
     refreshCare = personnelPanel(
       w,
@@ -1066,6 +1076,7 @@ function render() {
           note("已切換 · " + parkTitle(next));
         }
       },
+      () => { if (!paused) $("#pause").click(); },
     );
   } else if (tab === "財務") {
     refreshCare = financePanel(
@@ -1234,6 +1245,7 @@ function render() {
       tab = "接駁";
       render();
     });
+    action("環境清潔",()=>{tab="環境清潔";render()});
     action("員工管理", () => {
       tab = "員工管理";
       render();
@@ -2051,6 +2063,7 @@ function render() {
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
       ...foxes.map((name) => [name + "園", () => demo(name, mixed)] as const),
+      ...felids.map((name) => [name + "園", () => demo(name, mixed)] as const),
       ...fossilNames.map(
         (name) => [name + "園", () => demo(name, mixed)] as const,
       ),
@@ -2625,6 +2638,8 @@ async function start() {
         );
       else focusIndex = -1;
     }
+    if (focusIndex === -8 && !tool && !tab && w.cleaning)
+      note("清潔員 · "+cleaningStatus(w.cleaning)+" · 已交運 "+w.cleaning.trips+" 趟");
     if (focusIndex === -7 && !tool && !tab && w.personnel)
       note("維護員 · " + w.personnel.status + " · 已完成 " + w.personnel.repairs + " 件");
     if (focusIndex === -2 && !tool && !tab) {

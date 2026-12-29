@@ -1,7 +1,17 @@
+import {
+  planLine,
+  stationAt,
+  stopsOf,
+  stopFee,
+  stopName,
+  maxStops,
+} from "./multistop.ts";
 import { weatherHold } from "./hazards.ts";
 import type { World } from "./world.ts";
 import { x, z } from "./world.ts";
 import {
+  adjustStop,
+  layStops,
   capacity,
   corridor,
   dispatchFee,
@@ -39,6 +49,33 @@ export function ridePanel(
     );
     refresh();
   }
+  const list = (cells: number[]) =>
+    cells.map((n, i) => stopName(i, cells.length) + " " + coord(n)).join(" → ");
+  const editRoute = (draft: number[]) => {
+    const section = p.parentElement!;
+    section.replaceChildren(p);
+    section.scrollTop = 0;
+    const r = planLine(w, draft);
+    p.textContent =
+      "自訂接駁 · 3～6 站，每站間隔至少 1 格。沿同高步道自動轉彎，不重走車道。\n" +
+      (draft.length ? list(draft) : "選擇起站，依序加入沿途停靠點。") +
+      (r.track
+        ? "\n" + (r.track.length - 1) * 3 + " 公尺 · 現金 $" + w.cash
+        : "");
+    action(draft.length ? "加入下一站" : "選擇起站", () =>
+      pick("點選第 " + (draft.length + 1) + " 站步道", (tile) => {
+        const next = [...draft, tile];
+        const result = planLine(w, next);
+        if (!result.track) return note(result.error);
+        note("已加入 " + coord(tile) + " · 確認前不扣款");
+        editRoute(next);
+      }),
+    ).disabled = draft.length >= maxStops;
+    if (draft.length) action("撤回末站", () => editRoute(draft.slice(0, -1)));
+    if (r.track && draft.length >= 3)
+      action("確認多站建線 $" + r.cost, () => run(layStops(w, draft)));
+    action("取消規劃", refresh);
+  };
   const money = () =>
     w.transport
       ? "累計 " +
@@ -69,6 +106,7 @@ export function ridePanel(
       proposal = action("確認建線 $" + r.cost, () => run(layLine(w, a, b)));
       p.after(proposal);
     };
+    action("自訂多站路線", () => editRoute([]));
     action("建議最長路線", () => {
       const track = longest(w);
       if (!track.length) return note("請先鋪設四格以上的直線步道，連回入口");
@@ -100,10 +138,32 @@ export function ridePanel(
         line.dwell === d,
       ),
     );
+  controls.push(
+    action("增減中途站", () => {
+      pick(
+        "點選車道內側步道 · 增設站臺 $" + stopFee + "，移除不退費",
+        (tile) => {
+          const removing = line.stops?.includes(tile);
+          if (!line.track.slice(1, -1).includes(tile))
+            return note("請選線內的步道，兩端不可移除");
+          if (
+            confirm(
+              (removing
+                ? "移除中途站，不退款 "
+                : "增設中途站 $" + stopFee + " ") +
+                coord(tile) +
+                "？",
+            )
+          )
+            run(adjustStop(w, tile));
+        },
+      );
+    }),
+  );
   const service = action("保養 $" + serviceFee, () => run(maintain(w)));
   controls.push(
     action("拆除路線", () => {
-      if (confirm("確定拆除兩站及車輛？不退費，保留原步道。"))
+      if (confirm("確定拆除所有站臺及車輛？不退費，保留原步道。"))
         run(removeLine(w));
     }),
   );
@@ -114,16 +174,23 @@ export function ridePanel(
     for (const b of controls) b.disabled = active;
     service.disabled = active || !line.wear;
     p.textContent =
-      (line.driver ? "手動發車 · " : "") + (weatherHold(w)?"風暴停駛":line.mode) +
-      " · A " +
-      coord(line.track[0]) +
-      " 等候 " +
-      line.queue[0].length +
-      " 人 ⇄ B " +
-      coord(line.track.at(-1)!) +
-      " 等候 " +
-      line.queue[1].length +
-      " 人 · 乘車 " +
+      (line.driver ? "手動發車 · " : "") +
+      (weatherHold(w) ? "風暴停駛" : line.mode) +
+      " " +
+      stationAt(line) +
+      " · 等候人數\n" +
+      stopsOf(line)
+        .map(
+          (n, i) =>
+            stopName(i, line.queue.length) +
+            coord(n) +
+            " " +
+            line.queue[i].length,
+        )
+        .join(" ⇄ ") +
+      "\n" +
+      "續乘不加價" +
+      " · 乘車 " +
       line.onboard.length +
       "/" +
       capacity +
@@ -131,7 +198,7 @@ export function ridePanel(
       line.wear +
       "/" +
       serviceLimit +
-      "。每班 $" +
+      "。每次發車 $" +
       dispatchFee +
       "，到站才收車資。無客時待命，停駛改步行。" +
       money();

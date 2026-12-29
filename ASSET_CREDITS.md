@@ -404,3 +404,17 @@ docs/mosasaurs-g2.jpg 取自本專案三池 Chromium 遊戲實景，按物種拼
 
 docs/cetaceans-g2.jpg 由本專案三池的 Chromium 遊戲實景拼接。
 - docs/ward-g2.jpg、ward-map-g2.jpg、monitor-g2.jpg、training-staff-g2.jpg、sandbox-g2.jpg 均為本專案 Chromium 觸控模擬截圖或排列組圖。無額外素材費用。
+
+## 0.2.12 · 趾行長尾貓科 · 2026-12-30
+
+沿用 0.1.116 已核對的 [Mesh2Motion 貢獻者骨架與動作](https://github.com/Mesh2Motion/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/fox)，tools/fox/ 的 skeleton、walk、trot、idle、sneak、bite GLB 適用 [CC0 1.0](https://github.com/Mesh2Motion/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD)。授權文字存放在 tools/fox/LICENSE-CC0.MD。允許修改、散布及商用。沿用四肢繫結空間，重排尾骨並增加鬚墊關節，重新解算頸、顎和尾部曲線。tools/felid.py、tools/felids.json 及專案既有 tools/dun.py 生成原創模型、毛流與 PBR。未使用外部動物網格、貼圖或付費服務。
+
+下列 Animal Diversity Web 條目僅供形態、食性與生態參考，未重製圖文。體長、步幅與育成參數為遊戲設定。
+
+- [虎 Panthera tigris](https://animaldiversity.org/accounts/Panthera_tigris/) · 厚頸、寬足、頰毛與深色條紋。public/tiger.glb、tiger-mid.glb、tiger-far.glb。
+- [花豹 Panthera pardus](https://animaldiversity.org/accounts/Panthera_pardus/) · 相對細長尾、輕軀、玫瑰環斑。public/leopard.glb、leopard-mid.glb、leopard-far.glb。
+- [美洲獅 Puma concolor](https://animaldiversity.org/accounts/Puma_concolor/) · 圓耳、黃褐色背、口側黑斑、深色尾端及暫時性幼斑。public/cougar.glb、cougar-mid.glb、cougar-far.glb。
+
+docs/felids-g2.jpg 由本專案三個示範園的 Chromium 實景拼接。
+
+0.2.12 園內服務。src/cleaningView.ts 的垃圾桶、清運顯示及 src/shuttleView.ts 多站呈現沿用本專案原創程式和既有素材。docs/cleaning-g2.jpg、multistop-g2.jpg、relocate-g2.jpg 為專案實際渲染截圖拼版，無新增外部素材。

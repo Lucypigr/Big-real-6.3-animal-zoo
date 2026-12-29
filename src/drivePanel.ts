@@ -1,3 +1,4 @@
+import { stationAt, stopName } from "./multistop.ts";
 import type { World } from "./world.ts";
 import type { view } from "./view.ts";
 import {
@@ -108,19 +109,22 @@ export function drivePanel(
           ? 0
           : 1;
     const direction = "side" in line ? station === 0 : line.direction === 1;
-    const marker = moving(line)
-      ? direction
-        ? "→B"
-        : "→A"
-      : line.mode === "折返"
-        ? station
-          ? "→B"
-          : "→A"
-        : parked(line)
-          ? station
-            ? " B"
-            : " A"
-          : "";
+    const marker =
+      "track" in line && line.stops
+        ? stationAt(line)
+        : moving(line)
+          ? direction
+            ? "→B"
+            : "→A"
+          : line.mode === "折返"
+            ? station
+              ? "→B"
+              : "→A"
+            : parked(line)
+              ? station
+                ? " B"
+                : " A"
+              : "";
     const text =
       label +
       marker +
@@ -129,10 +133,10 @@ export function drivePanel(
       mode +
       " · " +
       cab.length +
-      " 人\nA 等 " +
-      line.queue[0].length +
-      " · B 等 " +
-      line.queue[1].length +
+      " 人\n" +
+      line.queue
+        .map((q, i) => stopName(i, line.queue.length) + " 等 " + q.length)
+        .join(" · ") +
       " · 耗損 " +
       line.wear +
       "/" +

@@ -1,5 +1,7 @@
+import { validPassports } from "./passport.ts";
 import { unloadTicks, validSkills } from "./staffSkill.ts";
 import { validCart } from "./circuit.ts";
+import { validCleaning } from "./cleaning.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
 import { validDay } from "./openDay.ts";
@@ -159,7 +161,7 @@ function parse(
             a.restEnergy >= 0 &&
             a.restEnergy <= a.energy)) &&
         (a.rearedSince === undefined ||
-          (int(a.rearedSince) && a.rearedSince <= w.time)) &&
+          ((int(a.rearedSince) || (!!a.passport && Number.isSafeInteger(a.rearedSince))) && a.rearedSince <= w.time)) &&
         (catalog[a.species].domain !== "飛行" ||
           [a.p, ...a.path].every((p) =>
             ["草地", "食臺"].includes(w.land[p].type),
@@ -422,6 +424,7 @@ function parse(
   requireValue(validPersonnel(w));
   requireValue(validSkills(w));
   requireValue(validRetail(w));
+  requireValue(validCleaning(w));
   requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
@@ -437,7 +440,7 @@ function parse(
           parse(JSON.stringify({ world, date: data.date }), true).world,
       );
     }
-    requireValue(validGroup(w));
+    requireValue(validGroup(w) && validPassports([w,...(w.peers??[])]));
   }
   return data;
 }

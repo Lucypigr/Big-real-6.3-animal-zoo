@@ -34,7 +34,7 @@ export function logEvent(
   if (list.length > limit) list.shift();
 }
 
-export function validJournal(a: Animal, now: number, aquatic: boolean) {
+export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSince"|"adultSince">, now: number, aquatic: boolean) {
   if (a.journal === undefined) return true;
   let prev = a.rearedSince ?? 0;
   return (

@@ -6,6 +6,8 @@ import { travelPhase } from "./drive.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { enrichmentView } from "./enrichmentView.ts";
 import { playAction } from "./enrichment.ts";
+import { workTicks } from "./cleaning.ts";
+import { wasteView } from "./cleaningView.ts";
 import { workTime } from "./personnel.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isPterosaur } from "./pterosaurs.ts";
@@ -21,7 +23,7 @@ import { shuttleView } from "./shuttleView.ts";
 import { slowTransit } from "./climate.ts";
 import { benthic, isCatshark } from "./catsharks.ts";
 import { rigContract, verifyClips } from "./fauna.ts";
-import { foxSize, isFox, burrows } from "./foxes.ts";
+import { foxSize, isDigitigrade, burrows } from "./foxes.ts";
 import {
   synapsid,
   isPermian,
@@ -770,6 +772,7 @@ export async function view(
   let inspected: number | undefined;
   const facilities = new Map<number, Mesh[]>();
   const visitor = visitors(scene, !!cache);
+  const bins = new Map<number,ReturnType<typeof wasteView>>();
   const tills = new Map<number, ReturnType<typeof giftDisplay>>();
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
@@ -787,6 +790,7 @@ export async function view(
     doors.clear();
     localTrees.clear();
     facilities.clear();
+    bins.clear();
     tills.clear();
     interiors.clear();
     inspected = undefined;
@@ -1083,6 +1087,7 @@ export async function view(
         portions.set(p, serve);
       }
       if (type === "禮品店" || type === "茶屋" || type === "入口" || type === "觀景臺") {
+        if(type==="茶屋"||type==="禮品店") bins.set(p,wasteView(part,p,piece));
         facilities.set(p, []);
         part.metadata = p;
         const design = world().land[p].house;
@@ -1476,7 +1481,7 @@ export async function view(
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
     const horse = binding?.family === "equid" || binding?.family === "cervid",
-      fox = isFox(binding?.species) ? binding.species : undefined;
+      fox = isDigitigrade(binding?.species) ? binding.species : undefined;
     const animal = !!asset;
     const bird = binding?.domain === "飛行",
       swimmer = binding?.domain === "水生";
@@ -1695,7 +1700,7 @@ export async function view(
       ? Math.sqrt(growth(subject, world().time).scale)
       : 1;
     cam.lowerRadiusLimit =
-      subject && (isFox(subject.species) || isTerrapin(subject.species))
+      subject && (isDigitigrade(subject.species) || isTerrapin(subject.species))
         ? 0.29 * framing
         : (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
@@ -1718,7 +1723,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -7) {
+    if (id === -7 || id === -8) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2128,6 +2133,7 @@ export async function view(
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
       ...(w.personnel ? [w.personnel.staff] : []),
+      ...(w.cleaning?.staff ? [w.cleaning.staff] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -2159,7 +2165,7 @@ export async function view(
       const origin = position(a.p),
         destination = position(to);
       const horse = animal && isGrazer(a.species),
-        fox = animal && isFox(a.species);
+        fox = animal && isDigitigrade(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const runner=animal && isDromaeosaur(a.species) ? catalog[a.species].length : 0;
       const crown=animal && isCeratopsian(a.species) ? catalog[a.species].length : 0;
@@ -3297,7 +3303,7 @@ export async function view(
         }
       } else if ("job" in a) {
         const unload = Math.sin(
-          (Math.PI * a.work) / (a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
+          (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
           const rise=ease((progress-.42)/.16);
@@ -3305,6 +3311,7 @@ export async function view(
           root.position.y+=.14*side;
           root.position.x+=.59*side;
         }
+        if (a.id === -8) root.position.z -= .72 * (1 - unload);
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
         if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
@@ -3316,7 +3323,9 @@ export async function view(
             root.rotation.y = Math.atan2(facing.x, facing.z);
           }
         }
-        if (a.job !== null && a.work) {
+        if (a.id === -8 && a.job !== null && a.work) {
+          root.rotation.y=Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
+        } else if (a.job !== null && a.work) {
           const face = position(a.job).subtract(position(a.p));
           root.rotation.y = Math.atan2(face.x, face.z);
           face.y = 0;
@@ -3602,6 +3611,7 @@ export async function view(
           : scope
             ? p !== scope.tile
             : !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
+      if (w.cleaning) bins.get(p)?.(w,visible||p===inspected);
       tills.get(p)?.(w,visible,fraction);
       for (const m of parts) {
         const inside = p === inspected;

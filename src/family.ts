@@ -6,7 +6,7 @@ import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { active } from "./expedition.ts";
 import { reefMap } from "./catsharks.ts";
-import { den, burrows, isFox } from "./foxes.ts";
+import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { isGrazer, grazers, pasture } from "./equids.ts";
@@ -50,12 +50,12 @@ export function sex(a: Animal): Sex {
   return a.sex ?? (a.id % 2 ? "雌" : "雄");
 }
 export function vigor(a: Animal) {
-  return a.parents?.vigor ?? 40 + ((Math.imul(a.id, 13) >>> 0) % 21);
+  return a.parents?.vigor ?? 40 + ((Math.imul(a.passport?.number ?? a.id, 13) >>> 0) % 21);
 }
 export function inherited(dam: Animal, sire: Animal, time: number) {
   const mutation =
-    (((Math.imul(dam.id, 31) ^
-      Math.imul(sire.id, 79) ^
+    (((Math.imul(dam.passport?.number ?? dam.id, 31) ^
+      Math.imul(sire.passport?.number ?? sire.id, 79) ^
       Math.imul(time, 113)) >>>
       0) %
       11) -
@@ -74,7 +74,7 @@ export function energyCost(a: Animal, now = 0) {
 export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
-    isFox(a.species) ||
+    isDigitigrade(a.species) ||
     isGrazer(a.species) ||
     catalog[a.species].domain === "飛行"
   );
@@ -343,7 +343,7 @@ export function validFamilies(w: World) {
   for (const a of w.animals) {
     if (
       a.adultSince !== undefined &&
-      (!validTime(a.adultSince) || a.rearedSince !== undefined)
+      (!(validTime(a.adultSince) || (a.passport && Number.isSafeInteger(a.adultSince) && a.adultSince<0)) || a.rearedSince !== undefined)
     )
       return false;
     if (
@@ -369,8 +369,8 @@ export function validFamilies(w: World) {
         growth(d, at).remaining ||
         growth(s, at).remaining ||
         related(w, d, s) ||
-        inherited(d, s, at) !== a.parents.vigor ||
-        (a.parents.traits !== undefined && !matches(a.parents.traits, offspring(d,s,at)))
+        inherited(d, s, a.passport?.born ?? at) !== a.parents.vigor ||
+        (a.parents.traits !== undefined && !matches(a.parents.traits, offspring(d,s,a.passport?.born ?? at)))
       )
         return false;
     }

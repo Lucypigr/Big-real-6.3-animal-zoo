@@ -7,6 +7,7 @@ import { scullingModels } from "./mosasaurs.ts";
 import { paddleModels } from "./plesiosaurs.ts";
 import { pelagicModels } from "./ichthyosaurs.ts";
 import { catsharkModels } from "./catsharks.ts";
+import { felineModels } from "./felids.ts";
 import { vulpines } from "./foxes.ts";
 import { reconstructions } from "./permian.ts";
 import { percidModels } from "./school.ts";
@@ -61,6 +62,7 @@ const masters = {
   plesiosaur: [paddleModels, "水生", 25, "HydrofoilAction"],
   mosasaur: [scullingModels, "水生", 27, "ScullingAction"],
   cetacean: [cetaceanModels, "水生", 21, "FlukingAction"],
+  felid: [felineModels, "陸地", 59, "Stalk"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

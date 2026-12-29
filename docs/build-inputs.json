@@ -47,6 +47,14 @@
     },
     "source": "f78d74199900f18eb2b38f668320f8b341f9ae20f1e8b4c7e4cdb4cd8f9947c8"
   },
+  "cougar": {
+    "outputs": {
+      "cougar-far.glb": "e4e9cd6ec8c579e5c9acc21382d7e691d6b96fc50ac2ce69a828ae9e48aecd87",
+      "cougar-mid.glb": "99d6531eb867a7b3ff1379e0d52881b0b7a8cbc3e7001763fd56d7cac2984519",
+      "cougar.glb": "39f7ef54476edc2790633326cc110acfacc5eaa0f7b92d947c0d6292968f407c"
+    },
+    "source": "8fdcd371e0059aaf35ccbac718b88aa056de4b538e416366c9c69e409ea366be"
+  },
   "ctenospondylus": {
     "outputs": {
       "ctenospondylus-far.glb": "ad9f0a63536fe31e25758941ff7522093aa4bc52696fc507d9ad1cc944fc7d25",
@@ -150,6 +158,14 @@
       "koi.glb": "7c7a9cba3e1dfd65586e2cb6b97b784a9c33b9efa060df09e7680ef693b7faa8"
     },
     "source": "f5bad636dbf276f3feb29a737f6b2c627240a6b23ec9c6455eaaa259cae04be5"
+  },
+  "leopard": {
+    "outputs": {
+      "leopard-far.glb": "785b58e3ef8a174b6903ad50f5f73651fd778185db885465660e01a641074767",
+      "leopard-mid.glb": "9789f418cf8d424c11af480e29a0ecec73b44c41a4be10ab967e115d5754cf4b",
+      "leopard.glb": "24c3048a0b82afb0498a563bfb24507913228ae6d1eb2db717012a2f0e50124a"
+    },
+    "source": "fea5cc2fb7260337703745ae06d4f59f19583a15fea0f238200277e9bc625a12"
   },
   "leopardcat": {
     "outputs": {
@@ -366,6 +382,14 @@
       "thalassiodracon.glb": "085cabd34f09a845eaf33e19c1cb1e6d643d734eccc655d1c953ae9c8721cfa1"
     },
     "source": "1e2d51831a38ae23798adedf0f2d88ce016d1f1bc06e5e558969d63b1d1c890a"
+  },
+  "tiger": {
+    "outputs": {
+      "tiger-far.glb": "316288d42d7a3af5f5754b109399784847a0ae0a48e77da49312eaa4eccb95f9",
+      "tiger-mid.glb": "bbb111a027780adea4d22e69faf2f97b7b21d3e4611e769116342e0d59eb4587",
+      "tiger.glb": "d50e6c519a0be8057741964db1da4d88b0e896eae8496c713d548eb256367b17"
+    },
+    "source": "332bf410b3d6903384279aac85731df431867b4ee85717b7b5904258dc271c6b"
   },
   "velociraptor": {
     "outputs": {

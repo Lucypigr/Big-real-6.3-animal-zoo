@@ -1,3 +1,4 @@
+import { felids } from "./felids.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
@@ -24,7 +25,7 @@ export type Mixing = {
   injuries: number;
   last?: Pair & { at: number };
 };
-const hunters = new Set<Species>([...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
+const hunters = new Set<Species>([...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
   isGrazer(s) || isCeratopsian(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export function shares(w: World, a: Species, b: Species) {
@@ -205,7 +206,10 @@ export function react(
 }
 export function mixingText(w: World) {
   const m = w.mixing;
-  const lookup = (id: number) => code(w.animals.find((a) => a.id === id)!);
+  const lookup = (id: number) => {
+    const a=w.animals.find(a=>a.id===id);
+    return a?code(a):w.district?.departures?.find(r=>r.id===id)?.species+" "+id+"（已遷園）";
+  };
   const list =
     m?.alerts.map(
       (e) =>
@@ -230,7 +234,7 @@ export function mixingText(w: World) {
     (m?.last
       ? "最近受傷 · " +
         lookup(m.last.target) +
-        (w.animals.find((a) => a.id === m.last!.target)!.health < 100
+        ((w.animals.find((a) => a.id === m.last!.target)?.health??100) < 100
           ? "，請安排巡診"
           : "，已恢復") +
         "\n"
@@ -257,8 +261,9 @@ export function validMixing(w: World) {
     return false;
   const index = new Map(w.animals.map((a) => [a.id, a]));
   function ok(e: Pair) {
-    const h = index.get(e?.hunter),
-      t = index.get(e?.target);
+    const past=(id:number)=>e===m?.last?w.district?.departures?.find(r=>r.id===id):undefined;
+    const h = index.get(e?.hunter)??past(e?.hunter),
+      t = index.get(e?.target)??past(e?.target);
     return (
       !!h &&
       !!t &&

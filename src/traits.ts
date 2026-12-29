@@ -6,7 +6,7 @@ export type Traits = Record<(typeof names)[number], number>;
 // Independent of the park random stream. Looking at a pedigree must not
 // change future visitor decisions or the next birth.
 function sample(a: Animal, salt: number, range: number) {
-  let n = Math.imul(a.id, 0x5bd1e995) ^ salt;
+  let n = Math.imul(a.passport?.number ?? a.id, 0x5bd1e995) ^ salt;
   for (const ch of a.species) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
   n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
   return ((n ^ (n >>> 16)) >>> 0) % range;
@@ -36,7 +36,7 @@ export function offspring(dam: Animal, sire: Animal, born: number) {
         avg[key] +
           sample(
             dam,
-            Math.imul(born, 131) ^ Math.imul(sire.id, 73) ^ (i * 977),
+            Math.imul(born, 131) ^ Math.imul(sire.passport?.number ?? sire.id, 73) ^ (i * 977),
             13,
           ) -
           6,

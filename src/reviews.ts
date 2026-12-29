@@ -5,6 +5,7 @@ export type Visit = {
   giftWait?: number;
   donation?: 3 | 8;
   rested?: true;
+  dirty?: true;
   discomfort?: boolean;
   evacuated?: boolean;
   learned?: boolean;
@@ -34,6 +35,7 @@ export function validVisit(v: Visit, at: number) {
   return (
     !!v &&
     (v.evacuated === undefined || v.evacuated === true) &&
+    (v.dirty === undefined || v.dirty === true) &&
     (v.rested === undefined || v.rested === true) &&
     (v.discomfort === undefined || typeof v.discomfort === "boolean") &&
     count(v.entered) &&
@@ -75,8 +77,8 @@ export function validReviews(rows: Review[], now: number) {
 // interest, buying a drink, and waiting at most 10s outside service.
 export function stars(v: Visit) {
   if (v.evacuated) return 1 + Number(v.views > 0);
-  return (
-    1 +
+  return Math.max(1,
+    1 - Number(!!v.dirty) +
     Number(v.views > 0) +
     Number(v.favorite || v.learned === true) +
     Number(v.tea || !!v.gift) +
@@ -123,6 +125,7 @@ export function feedback(rows: Review[]) {
     "有回訪意願 " + repeat + " 人（評價至少 4 星）",
     "看到偏好物種 " + favorites + " 人 · 未見動物 " + missed + " 人",
     (rows.some(v=>v.gift) ? "選購禮品 " + rows.filter(v=>v.gift).length + " 人 · " : "") + "買茶 " + cups + " 人 · 平均停留 " + seconds(duration) + " 秒",
+    ...(rows.some(v => v.dirty) ? ["沿路垃圾扣星 " + rows.filter(v => v.dirty && !v.evacuated).length + " 人"] : []),
     ...(rows.some(v => v.donation)
       ? ["出口捐款 " + rows.filter(v => v.donation).length + " 人 · 共 $" +
           rows.reduce((n,v) => n + (v.donation ?? 0), 0)]
