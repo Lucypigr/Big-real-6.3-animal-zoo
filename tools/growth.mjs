@@ -49,17 +49,51 @@ try {
           v.draw(0, 0);
           v.engine.endFrame();
         };
-        const shaped =
-          p.domain === "水生" || ["river", "sail", "takhi"].includes(p.asset);
+        const contours = [];
         const weights = [];
         const anatomy = (ratio) => {
-          if (!shaped) return;
           const mesh = (id) =>
             actor(id)
               .getChildMeshes()
               .find((m) => m.skeleton);
-          const target = mesh(subject).morphTargetManager?.getTarget(0);
-          const adult = mesh(2).morphTargetManager;
+          const current = mesh(subject);
+          const manager = current.morphTargetManager;
+          const other = mesh(2).morphTargetManager;
+          const adult = bird ? other?.numTargets !== 1 : other;
+          const target = manager?.getTarget(bird ? 1 : 0);
+          if (bird) {
+            if (
+              manager === other ||
+              manager?.getTarget(0).name !== "Mantle" ||
+              manager.numTargets !== (ratio === 1 ? 1 : 2)
+            )
+              throw Error("wing fold ownership " + p.asset);
+            if (ratio === 0) {
+              const xyz = current.getVerticesData("position");
+              const fold = manager.getTarget(0).getPositions();
+              const shape = target.getPositions();
+              let lift = 0,
+                wings = 0;
+              for (let i = 0; i < xyz.length; i += 3) {
+                const moved = (arr) =>
+                  arr[i] !== xyz[i] ||
+                  arr[i + 1] !== xyz[i + 1] ||
+                  arr[i + 2] !== xyz[i + 2];
+                if (moved(fold)) wings++;
+                if (
+                  moved(shape) &&
+                  (moved(fold) ||
+                    xyz[i + 1] < (p.span / 3.5) * 0.09 ||
+                    xyz[i] > (p.span / 3.5) * 0.63)
+                )
+                  throw Error("juvenile changed wing, foot or head " + p.asset);
+                lift = Math.max(lift, shape[i + 1] - xyz[i + 1]);
+              }
+              if (!(lift > 0.008 * p.span && wings > 100))
+                throw Error("missing breast shape " + p.asset);
+              contours.push({ lift, wings });
+            }
+          }
           const u = 1 - ratio;
           const value = target?.influence ?? 0;
           if (
@@ -182,7 +216,14 @@ try {
         }
         if (coatIds.size !== 3 || pigments.size !== 3)
           throw Error("coat progression did not change");
-        return { levels, records, shots, weights, colors: [...pigments] };
+        return {
+          levels,
+          records,
+          shots,
+          weights,
+          contours,
+          colors: [...pigments],
+        };
       },
       { w, p, profile },
     );

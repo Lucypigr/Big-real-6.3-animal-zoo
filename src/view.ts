@@ -1500,7 +1500,7 @@ export async function view(
         instance && !swimmer && !bird && lod !== "-far"
           ? contactRig(instance.skeletons[0])
           : undefined,
-      develop: undefined as ReturnType<typeof development>,
+      develop: undefined as ReturnType<typeof development> | undefined,
       coat: undefined as ReturnType<typeof coat> | undefined,
       fit: undefined as ReturnType<typeof proportions> | undefined,
       positioned: false,

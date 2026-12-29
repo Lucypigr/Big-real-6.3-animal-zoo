@@ -301,3 +301,7 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 ## 0.1.96 · 共用恢復反應
 src/recovery.ts 依既有活動紀錄重建狀態，src/view.ts 在骨架取樣後疊加姿勢。魚用 head、waist、peduncle、caudal，鳥用 spine_3、head、tail_1，馬用 spine_6、head、雙耳，灣鱷與異齒龍用 head、mandible、tail3。新家族須先映射實際關節並核對轉軸。進食、飲水、休息、飛行等動作保留優先權。無須重匯 GLB。
 以建置預覽網址設定 URL，另設 OUT 為輸出目錄。執行 RECOVERY=1 node tools/repose.mjs 批驗成年待機姿勢，ONLY 可指定逗號分隔的 asset。另執行 node tools/recovery-touch.mjs 驗證讀寫與觸控。姿勢樣本及限制見 QUALITY.md。
+
+## 0.1.97 · 已能飛行的幼鳥
+src/allometry.ts 的 profiles 用 Record 要求新增物種提供育成輪廓。猛禽沿用 tools/raptor.py 的 span / 3.5 還原座標，以 fledgling 校準胸骨下緣、胸寬。保留 GLB 的 Mantle 為索引 0，依其位移排除翼羽，再將 Juvenile 加入個體管理器。成年只移除 Juvenile，收翼繼續由動畫控制。三階表面按原始 geometry 快取，新引進的成年個體不建立額外目標。沒有重新匯出模型。
+以 URL 指向建置預覽，各自指定 OUT 目錄。node tools/growth.mjs 驗證全部育成，ONLY=kite,sea-eagle,haast 可只跑猛禽。JUVENILE=1 node tools/wings.mjs 從含幼體示範園檢查飛行、鏡頭與著陸。省略 JUVENILE 保留原成鳥測試。

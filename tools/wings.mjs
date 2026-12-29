@@ -1,4 +1,5 @@
 import { flightRadius, trackingRadius } from "../src/portrait.ts";
+import { growth } from "../src/growth.ts";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { demo, tick } from "../src/world.ts";
@@ -33,6 +34,7 @@ try {
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
   for (const [name, profile] of Object.entries(profiles)) {
     await tap("存檔");
+    if (process.env.JUVENILE) await tap("示範園含幼體");
     await tap(name + "園");
     await tap("追蹤");
     await page.waitForFunction(() => {
@@ -48,7 +50,11 @@ try {
         )
       );
     });
-    const w = demo(name);
+    const w = demo(name, !!process.env.JUVENILE);
+    assert.equal(
+      await page.evaluate(() => lab.world().animals[0].rearedSince),
+      w.animals[0].rearedSince,
+    );
     assert.equal(
       await page.evaluate(() => lab.world().animals[0].species),
       name,
@@ -99,6 +105,11 @@ try {
           const m = root.getChildMeshes().find((m) => m.skeleton);
           // Check the actual skinned mesh after a skipped approach, when the
           // fold weight alone can look correct while wings are still spread.
+          if (
+            w.animals[0].rearedSince !== undefined &&
+            !(m.morphTargetManager.getTarget(1)?.influence > 0.98)
+          )
+            throw Error("missing juvenile in flight");
           const xyz = m.getPositionData(true, true);
           let left = Infinity,
             right = -Infinity;
@@ -164,9 +175,10 @@ try {
         // The portrait clearance predates the landscape fit introduced in 0.1.64.
         const [aspect, fov, angle, beta] = lens;
         if (aspect <= 1) assert.ok(info[6] > profile.span * 2);
+        const size = growth(w.animals[0], w.time).scale;
         const expected = Math.max(
-          trackingRadius(name, 1, aspect, fov, beta),
-          flightRadius(profile.span, aspect, fov, angle, beta),
+          trackingRadius(name, size, aspect, fov, beta),
+          flightRadius(profile.span * size, aspect, fov, angle, beta),
         );
         assert.ok(
           Math.abs(info[6] - expected) < 1e-5,
@@ -188,7 +200,8 @@ try {
       if (process.env.CONTACT && ![15, meal + 10, meal + 14].includes(t))
         continue;
       if (capture) {
-        const path = "/tmp/" + profile.asset + t + ".jpg";
+        const path =
+          (process.env.OUT || "/tmp") + "/" + profile.asset + t + ".jpg";
         if (process.env.UI) await page.screenshot({ path });
         else fs.writeFileSync(path, Buffer.from(image, "base64"));
       }

@@ -6,6 +6,7 @@ import {
   type Mesh,
   type Geometry,
 } from "@babylonjs/core";
+import raptors from "./raptors.json" with { type: "json" };
 import salmonids from "./salmonids.json" with { type: "json" };
 import type { Species } from "./world.ts";
 
@@ -37,7 +38,25 @@ const juvenileFish: Record<keyof typeof salmonids, Section> = {
   北極紅點鮭: fry(salmonids.北極紅點鮭.length / 0.789, 0.31, 0.22, 0.107),
   北極茴魚: fry(salmonids.北極茴魚.length / 0.789, 0.27, 0.19, 0.081),
 };
-const profiles: Partial<Record<Species, Section>> = {
+// Independent fledglings have less pectoral bulk. Invert the authoring
+// scale in raptor.py, with the keel below the shoulder and ahead of the legs.
+function fledgling(span: number, keel: number, breadth: number): Section {
+  const scale = span / 3.5;
+  return (x, y) => {
+    const u = x / scale,
+      h = y / scale;
+    const chest = ramp(-0.12, 0.19, u) * ramp(0.63, 0.34, u);
+    const underside = ramp(0.49, 0.23, h) * ramp(0.09, 0.17, h);
+    return [
+      y + scale * keel * chest * underside,
+      1 - breadth * chest * ramp(0.12, 0.26, h) * ramp(0.62, 0.38, h),
+    ];
+  };
+}
+const profiles: Record<Species, Section> = {
+  黑鳶: fledgling(raptors.黑鳶.span, 0.043, 0.115),
+  白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
+  哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   普氏野馬(x, y) {
@@ -84,7 +103,7 @@ const profiles: Partial<Record<Species, Section>> = {
 };
 type Surface = { positions: Float32Array; normals: Float32Array };
 const cache = new WeakMap<Geometry, Surface>();
-function surface(base: Geometry, section: Section) {
+function surface(base: Geometry, section: Section, fold?: ArrayLike<number>) {
   const existing = cache.get(base);
   if (existing) return existing;
   const p = base.getVerticesData("position")!,
@@ -98,6 +117,15 @@ function surface(base: Geometry, section: Section) {
     const x = p[i],
       y = p[i + 1],
       z = p[i + 2];
+    // Mantle vertices belong to the articulated wing. Adding torso
+    // displacement to those vertices would deform the folded remiges twice.
+    if (fold && (fold[i] !== x || fold[i + 1] !== y || fold[i + 2] !== z)) {
+      for (let j = i; j < i + 3; j++) {
+        positions[j] = p[j];
+        normals[j] = n[j];
+      }
+      continue;
+    }
     const [h, width] = section(x, y);
     const [hx, wx] = section(x + d, y),
       [hy, wy] = section(x, y + d);
@@ -121,8 +149,32 @@ function surface(base: Geometry, section: Section) {
 // No manager, texture or vertex upload for animals introduced as adults.
 export function development(mesh: Mesh, species: Species) {
   const section = profiles[species];
-  if (!section) return;
   const base = mesh.geometry!;
+  const mantle = mesh.morphTargetManager;
+  if (species in raptors) {
+    if (mantle?.numTargets !== 1 || mantle.getTarget(0).name !== "Mantle")
+      throw Error("缺少收翼形變 " + species);
+    // ownMorphs owns the instance manager. Keep the animated first
+    // target and remove only our additional target at maturity.
+    let juvenile: MorphTarget | undefined;
+    return (weight: number) => {
+      if (!weight) {
+        if (juvenile) mantle.removeTarget(juvenile);
+        juvenile = undefined;
+      } else if (juvenile) juvenile.influence = weight;
+      else {
+        const data = surface(
+          base,
+          section,
+          mantle.getTarget(0).getPositions()!,
+        );
+        juvenile = new MorphTarget("Juvenile", weight, mesh.getScene());
+        juvenile.setPositions(data.positions);
+        juvenile.setNormals(data.normals);
+        mantle.addTarget(juvenile);
+      }
+    };
+  }
   let manager: MorphTargetManager | undefined;
   function release() {
     manager?.dispose();
