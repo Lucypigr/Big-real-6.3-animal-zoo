@@ -1279,3 +1279,68 @@ test("拒絕高票價不扣款不佔編號，降價恢復入園，舊檔沿用�
   Object.assign(w.pricing, { fee: 999 });
   assert.throws(() => decode(raw()));
 });
+
+import estates from "../src/estate.json" with { type: "json" };
+import { habitats, margins } from "../src/habitat.ts";
+test("八區沿圍欄生成，移動後重建維持分區、遠近索引和地表，不改存檔", () => {
+  const w = decode(
+    JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+  ).world;
+  const snapshot = structuredClone(w);
+  function renderMargins() {
+    const zones = habitats(w);
+    const m = marsh(w.land);
+    const start = m.indices.length;
+    const data = margins(w, zones, m);
+    return { zones, m, data, start };
+  }
+  const { zones, m, data, start } = renderMargins();
+  assert.deepEqual(w, snapshot);
+  assert.equal(new Set(zones.values()).size, 8);
+  assert.equal(m.colors.length * 3, m.positions.length * 4);
+  assert.ok(m.positions.every(Number.isFinite));
+  const total = m.positions.length / 3;
+  assert.ok(m.indices.every((i) => i >= 0 && i < total));
+  let far = 0;
+  for (const [id, indices] of data.distant) {
+    const full = new Set(m.indices.slice(m.ends[id - 1] ?? 0, m.ends[id]));
+    assert.ok(indices.every((i) => full.has(i)));
+    assert.equal(indices.length % 3, 0);
+    far += indices.length;
+  }
+  assert.ok(far > 0 && far < (m.indices.length - start) / 4);
+  for (let i = 0; i < 250; i++) tick(w);
+  assert.ok(w.animals.some((a, i) => a.p !== snapshot.animals[i].p));
+  const moved = renderMargins();
+  assert.deepEqual(moved.m, m);
+  assert.deepEqual(moved.data, data);
+});
+test("移除圍欄後清掉邊坡植栽，工作門、食臺、步道與高差邊界保持暢通", () => {
+  const w = fresh();
+  const a = demo().animals[0];
+  a.p = 80;
+  w.animals.push(a);
+  const count = () => margins(w, habitats(w), marsh(w.land)).patches.length;
+  w.land[81].type = "圍欄";
+  assert.ok(count() > 0);
+  w.land[81].h = 2;
+  assert.equal(count(), 0);
+  w.land[81].h = 0;
+  for (const type of ["步道", "工作門", "食臺", "草地"] as const) {
+    w.land[81].type = type;
+    assert.equal(count(), 0);
+  }
+});
+
+import { flank } from "../src/motion.ts";
+test("單體追蹤起始鏡位看見側身及頭部，取較靠近園內的一側", () => {
+  for (let yaw = -Math.PI; yaw <= Math.PI; yaw += 0.13) {
+    const facing = Math.PI - yaw;
+    const selected = flank(yaw, 18, -14);
+    const other = 2 * facing - selected;
+    const away = (alpha: number) => 18 * Math.cos(alpha) - 14 * Math.sin(alpha);
+    assert.ok(Math.cos(selected - facing) > 0.2);
+    assert.ok(Math.abs(Math.sin(selected - facing)) > 0.94);
+    assert.ok(away(selected) <= away(other) + 1e-8);
+  }
+});

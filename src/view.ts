@@ -1,3 +1,6 @@
+import { flank } from "./motion.ts";
+import { grain as mineralGrain, grainUV } from "./grain.ts";
+import { habitats, margins } from "./habitat.ts";
 import { initialWalk } from "./crowd.ts";
 import { pavilion } from "./pavilion.ts";
 import { groundCover } from "./groundCover.ts";
@@ -180,6 +183,8 @@ export async function view(
     power: 2.4,
   });
   const reeds = mat("fffef8");
+  reeds.diffuseTexture = mineralGrain(scene);
+  mat("594330").diffuseTexture = reeds.diffuseTexture;
   reeds.twoSidedLighting = true;
   reeds.backFaceCulling = false;
   reeds.specularColor = C.Black();
@@ -488,6 +493,7 @@ export async function view(
     cutReeds = undefined;
     waterMargins.clear();
     const shapeCoast = coast(world().land);
+    const zones = habitats(world());
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
@@ -648,10 +654,16 @@ export async function view(
           ((x(p) < 3 || x(p) > 11 || z(p) > 11) && rand() < 0.22) ||
           [153, 79].includes(p)
         ) {
+          const edge = near(p).find(
+            (i) => world().land[i].type === "圍欄" && world().land[i].h === h,
+          );
+          if (zones.has(p) && edge === undefined) return;
           const t = oak.createInstance("canopy");
           t.parent = part;
           localTrees.set(p, t);
           t.position.setAll(0);
+          if (edge !== undefined)
+            t.position.set((x(edge) - x(p)) * 1.17, 0, (z(edge) - z(p)) * 1.17);
           t.scaling.setAll(0.64 + rand() * 0.59);
           t.rotation.y = rand() * 6;
         }
@@ -814,23 +826,25 @@ export async function view(
         }
       }
     });
+    const plants = marsh(world().land);
+    shapeCoast.warp(plants.positions);
+    const { patches, distant } = margins(world(), zones, plants);
+    if (plants.indices.length) {
+      const normals: number[] = [];
+      VertexData.ComputeNormals(plants.positions, plants.indices, normals);
+      const mesh = new Mesh("marsh", scene);
+      const { ends, ...geometry } = plants;
+      Object.assign(new VertexData(), geometry, {
+        normals,
+        uvs: grainUV(geometry.positions),
+      }).applyToMesh(mesh);
+      cutReeds = blocks(mesh, ends, distant);
+      mesh.parent = details;
+      mesh.isPickable = false;
+      mesh.material = reeds;
+      mesh.receiveShadows = true;
+    }
     if (waterTiles.length) {
-      const plants = marsh(world().land);
-      if (plants.indices.length) {
-        shapeCoast.warp(plants.positions);
-        const normals: number[] = [];
-        VertexData.ComputeNormals(plants.positions, plants.indices, normals);
-        const mesh = new Mesh("marsh", scene);
-        const { ends, ...geometry } = plants;
-        Object.assign(new VertexData(), geometry, { normals }).applyToMesh(
-          mesh,
-        );
-        cutReeds = blocks(mesh, ends);
-        mesh.parent = details;
-        mesh.isPickable = false;
-        mesh.material = reeds;
-        mesh.receiveShadows = true;
-      }
       const bank = banks(world().land);
       shapeCoast.warp(bank.positions);
       const normals: number[] = [];
@@ -860,7 +874,7 @@ export async function view(
       shore.isPickable = false;
       shore.receiveShadows = true;
     }
-    groundShade.update(world().land, localTrees);
+    groundShade.update(world().land, localTrees, patches);
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
@@ -1135,6 +1149,14 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
+    const selected = actors.get(id)?.root;
+    if (subject && selected && !companion) {
+      cam.alpha = flank(
+        selected.rotation.y,
+        selected.position.x,
+        selected.position.z,
+      );
+    }
     if (!id && world().land.filter((c) => c.type === "觀景臺").length >= 6) {
       cam.alpha = -Math.PI / 2;
       cam.target.set(0, 0, -2);
@@ -1867,7 +1889,7 @@ export async function view(
         }
         return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
       };
-      if (cutReeds(null, false, tracked ? occluded : undefined))
+      if (cutReeds(null, false, tracked ? occluded : undefined, eye))
         cache?.invalidate();
     }
     if (w.keeper) {
@@ -1893,7 +1915,7 @@ export async function view(
     for (const [p, t] of localTrees) {
       let visible = true;
       if (follow) {
-        const offset = position(p).subtract(cam.target);
+        const offset = position(p).addInPlace(t.position).subtract(cam.target);
         const along =
           offset.x * Math.cos(cam.alpha) + offset.z * Math.sin(cam.alpha);
         const across = Math.abs(

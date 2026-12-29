@@ -79,3 +79,12 @@ export function waterDepth(start: boolean, end: boolean, progress: number) {
 export function trayRise(distance: number) {
   return 0.1 * ease(1 - distance / 0.4);
 }
+
+// Aim from one flank only at selection time. Leave subsequent orbit input alone.
+export function flank(yaw: number, x: number, z: number) {
+  const face = Math.PI - yaw;
+  const a = face + 1.27,
+    b = face - 1.27;
+  const outward = (angle: number) => x * Math.cos(angle) + z * Math.sin(angle);
+  return outward(a) < outward(b) ? a : b;
+}

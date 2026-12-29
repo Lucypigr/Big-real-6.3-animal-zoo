@@ -1,3 +1,4 @@
+import type { Patch } from "./habitat.ts";
 import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
 import { center, pitch } from "./terrain.ts";
 import { N, x, z, type World } from "./world.ts";
@@ -42,7 +43,11 @@ export function understory(scene: Scene) {
   }
   function update(
     land: World["land"],
-    trees: Map<number, { scaling: { y: number } }>,
+    trees: Map<
+      number,
+      { scaling: { y: number }; position: { x: number; z: number } }
+    >,
+    patches: Patch[],
   ) {
     const scale = size / (pitch * N);
     c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
@@ -59,9 +64,11 @@ export function understory(scene: Scene) {
       shade(u + a, v + b, 2.1 + b * 0.68, 1.9 + a * 0.57, 0.34, "74,118,50");
       if (a > 0) shade(u - b, v - a, 1.46, 0.94, 0.41, "228,173,102");
     });
+    for (const { u, v, r, tint } of patches)
+      shade(u, v, 1.23 * r, r, 0.66, tint);
     for (const [p, t] of trees) {
-      const a = center(x(p)),
-        b = center(z(p)),
+      const a = center(x(p)) + t.position.x,
+        b = center(z(p)) + t.position.z,
         s = t.scaling.y;
       shade(a, b, 3.45 * s, 3.24 * s, 0.31, "17,43,61");
       for (let j = 0; j < 9; j++) {

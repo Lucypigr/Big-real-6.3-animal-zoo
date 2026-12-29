@@ -48,3 +48,8 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 - tools/perch.py 在匯出階段重算共用鳥類動作庫的 0–28 待機和 30–40 步行。stride 是世界公尺，先除以骨架尺度，再計算支撐期反向平移與擺動期抬腳。髖位移與原本上腿姿態決定脛骨起點，兩節逆向運動學解出飛節，轉回父節點局部四元數。可達性或腳部正向驗算失敗會阻止整批替換。飛行和啄食的影格位置維持不變。
 - 調整單一猛禽的 stride 只重建該物種三個 LOD，改共用 perch.py 重建三種猛禽。sh tools/export.sh --plan 後執行 sh tools/export.sh。python3 test/factory.py 驗快取，blender -b -t 2 --python-exit-code 1 -P test/avian_stride.py 和同命令換 tools/stance.py 回讀 GLB。設定 REPORT 可保存鳥類數據。RIG_DIR 僅供取得舊版基準，不執行新版漂移門檻。
 - 預覽啟動後，URL 設為網址，OUT 設為輸出資料夾，node tools/steps.mjs 核對近景步行。BIRDS=1 僅驗猛禽。TRAY=1 node tools/wings.mjs 走示範園與追蹤按鈕驗證接近和進食。單格草地之間也能短飛，勿以沒有 passage 作為步行的唯一判準。
+
+## 0.1.25 棲地與追蹤批次檢查
+- 新物種在 src/habitat.ts 的 profiles 提供葉色、岩色、葉叢大小、相對起伏，使用 satisfies Record<Species,...> 在建置時檢查遺漏。美術參數不改變模擬。程式從最早入住的個體搜尋相連草地、水域和食臺，僅在同高圍欄內緣布置。沒有圍欄的空地不產生岩石帶。這是視覺分區，無法用來判斷封閉或混養福利。
+- 每簇有近景與精簡三角形索引，兩者共用頂點與材質。以 16／20 公尺切換，避免邊界反覆切換。調整幾何時保留 ends 對每簇的對應和攝影機遮擋剔除。
+- npm test、npm run build，靜態預覽後設定 URL、OUT。node tools/habitat.mjs 以固定全成體進度擷取五個鏡位，核對世界資料不變。node tools/roster.mjs 從存檔選八景園，以觸控循環檢查物種、近景骨架、貼圖和手動旋轉。兩者輸出分開存放。圖像須另行檢視。新增物種時需更新測試園的入住清單才能擴大覆蓋。

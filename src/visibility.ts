@@ -59,7 +59,11 @@ function visible({ lo, hi }: Bounds, planes: Plane[]) {
 
 // Only immutable, unpickable, world-space batches. Keep one draw per
 // material. The CPU copy and vertex order never change.
-export function blocks(mesh: Mesh, ends?: number[]) {
+export function blocks(
+  mesh: Mesh,
+  ends?: number[],
+  distant?: Map<number, number[]>,
+) {
   const original = mesh.getIndices()!,
     pos = mesh.getVerticesData("position")!;
   const Index = mesh.getTotalVertices() > 65535 ? Uint32Array : Uint16Array;
@@ -68,6 +72,8 @@ export function blocks(mesh: Mesh, ends?: number[]) {
   const groups: (Bounds & {
     data: Uint16Array | Uint32Array;
     active: boolean;
+    far?: Uint16Array | Uint32Array;
+    small: boolean;
   })[] = [];
   for (let i = 0; i < src.length;) {
     const end = ends?.[groups.length] ?? Math.min(src.length, i + 96);
@@ -78,7 +84,15 @@ export function blocks(mesh: Mesh, ends?: number[]) {
       lo.minimizeInPlaceFromFloats(pos[k], pos[k + 1], pos[k + 2]);
       hi.maximizeInPlaceFromFloats(pos[k], pos[k + 1], pos[k + 2]);
     }
-    groups.push({ lo, hi, data: src.subarray(i, end), active: true });
+    const simple = distant?.get(groups.length);
+    groups.push({
+      lo,
+      hi,
+      data: src.subarray(i, end),
+      active: true,
+      far: simple ? new Index(simple) : undefined,
+      small: false,
+    });
     i = end;
   }
   mesh.setIndices(src, null, true);
@@ -86,12 +100,20 @@ export function blocks(mesh: Mesh, ends?: number[]) {
     planes: Plane[] | null,
     force: boolean,
     obstructs?: (lo: Vector3, hi: Vector3) => boolean,
+    eye?: Vector3,
   ) => {
     let changed = force;
     for (const b of groups) {
       const active =
         (!planes || visible(b, planes)) && !obstructs?.(b.lo, b.hi);
-      if (active !== b.active) {
+      // Separate enter and exit distances avoid switching on every orbit near the threshold.
+      const small = !!(
+        eye &&
+        b.far &&
+        Vector3.DistanceSquared(eye, b.lo) > (b.small ? 16 * 16 : 20 * 20)
+      );
+      if (active !== b.active || small !== b.small) {
+        b.small = small;
         b.active = active;
         changed = true;
       }
@@ -100,8 +122,9 @@ export function blocks(mesh: Mesh, ends?: number[]) {
     let count = 0;
     for (const b of groups)
       if (b.active) {
-        dest.set(b.data, count);
-        count += b.data.length;
+        const selected = b.small ? b.far! : b.data;
+        dest.set(selected, count);
+        count += selected.length;
       }
     mesh.updateIndices(dest, 0, true);
     mesh.subMeshes[0].indexCount = count;

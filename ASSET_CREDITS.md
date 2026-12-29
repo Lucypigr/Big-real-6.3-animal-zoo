@@ -108,3 +108,6 @@ src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以
 
 ### 0.1.24
 八景園配置、營運資料與實景截圖為本專案產出。src/estate.json 由 tools/estate.mjs 執行四期藍圖及實際園區模擬生成。沿用原模型及材質，無新增外部素材或費用。
+
+### 0.1.25
+src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原創的固定種子程序幾何與紋理，於開園及改建時整合既有地景。對照與追蹤截圖由本專案 Chromium 實景擷取。無新增外部素材、授權或費用。
