@@ -453,3 +453,8 @@ section button:disabled {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+section .deck.on::first-line,
+section .deck:active::first-line {
+  color: inherit;
+}

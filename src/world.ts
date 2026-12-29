@@ -287,7 +287,7 @@ export function edit(
   } else if (tool === "補料") {
     if (!["食臺", "茶屋"].includes(c.type) || c.stock > 10)
       return "請點庫存不超過 10 的食臺或茶屋";
-    if (w.keeper?.requested === p) w.keeper.requested = null;
+    if (w.keeper) removeOrder(w.keeper, p);
     if (w.keeper?.job === p) recall(w.keeper);
     c.stock += 10;
   } else if (tool === "治療") {
@@ -378,7 +378,7 @@ export function edit(
       }
       k.path = k.t > 0 ? k.path.slice(0, 1) : [];
       if (k.job === p) recall(k);
-      if (k.requested === p) k.requested = null;
+      removeOrder(k, p);
     }
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
@@ -433,7 +433,28 @@ const newKeeper = () => ({
   delivered: 0,
   status: "入口待命",
 });
-export type Keeper = ReturnType<typeof newKeeper>;
+// Keep the original single-order field as the head for version 1 parks.
+export type Keeper = ReturnType<typeof newKeeper> & { backlog?: number[] };
+export function orders(k: Keeper | null): number[] {
+  return !k || k.requested === null ? [] : [k.requested, ...(k.backlog ?? [])];
+}
+function removeOrder(k: Keeper, p: number) {
+  if (k.requested === p) k.requested = k.backlog?.shift() ?? null;
+  else if (k.backlog) k.backlog = k.backlog.filter((q) => q !== p);
+  if (!k.backlog?.length) delete k.backlog;
+}
+export function cancelSupply(w: World, p: number) {
+  const k = w.keeper;
+  if (!k) return false;
+  if (k.job === p) recall(k);
+  else if (orders(k).includes(p)) removeOrder(k, p);
+  else return false;
+  return true;
+}
+export function scheduled(w: World, p: number) {
+  return w.keeper?.job === p || orders(w.keeper).includes(p);
+}
+
 export const serviceWay = (type: Tile) =>
   ["入口", "步道", "工作門", "草地"].includes(type);
 export function hire(w: World, on: boolean) {
@@ -441,6 +462,7 @@ export function hire(w: World, on: boolean) {
   if (on) w.keeper ??= newKeeper();
   else if (w.keeper) {
     w.keeper.requested = null;
+    delete w.keeper.backlog;
     recall(w.keeper);
   }
 }
@@ -456,12 +478,28 @@ export function supply(w: World, p: number) {
   const c = w.land[p];
   if (!c || !["茶屋", "食臺"].includes(c.type)) return "請選食臺或茶屋";
   if (c.stock > 10) return "庫存超過 10，暫不需補給";
-  if (k.job === p || k.requested === p) return "此處已排程";
-  if (k.requested !== null) return "請等候上一筆指定任務";
+  if (scheduled(w, p)) return "此處已排程";
   if (w.cash < 35) return "補貨需 $35";
   if (!deliveryPath(w, gate, p)) return "無法接近，請檢查工作門、道路與高低差";
-  k.requested = p;
+  if (k.requested === null) k.requested = p;
+  else (k.backlog ??= []).push(p);
   return "";
+}
+// Group selectable stations by need, then use a stable map order.
+export function supplySites(w: World) {
+  return w.land
+    .flatMap((c, p) => (["食臺", "茶屋"].includes(c.type) ? [p] : []))
+    .sort((a, b) => w.land[a].stock - w.land[b].stock || a - b);
+}
+export function supplyAll(w: World) {
+  const added: number[] = [],
+    blocked: number[] = [];
+  for (const p of supplySites(w)) {
+    if (w.land[p].stock > 10 || scheduled(w, p)) continue;
+    if (supply(w, p)) blocked.push(p);
+    else added.push(p);
+  }
+  return { added, blocked };
 }
 export function deliveryPath(
   w: World,
@@ -489,7 +527,9 @@ export function keeperText(w: World) {
     " · 已送 " +
     k.delivered +
     " 趟" +
-    (k.requested === null ? "" : " · 排程 " + station(k.requested))
+    (k.requested === null
+      ? ""
+      : " · 待送 " + orders(k).length + " 站 · 首筆 " + station(k.requested))
   );
 }
 function serviceTick(w: World, occupied: Map<number, number>) {
@@ -511,51 +551,52 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.keeper = null;
       return;
     }
-    if (k.requested !== null && w.land[k.requested].stock > 10)
-      k.requested = null;
+    for (const p of orders(k)) if (w.land[p].stock > 10) removeOrder(k, p);
     if (k.requested === null && w.time % 10 !== 0) return;
-    const jobs = w.land.flatMap((c, p) =>
-      ["茶屋", "食臺"].includes(c.type) &&
-      (p === k.requested ||
-        c.stock <= 2 ||
-        // Forecast only while open. Keep one delivery fee in reserve for care.
-        (c.type === "茶屋" &&
-          w.open &&
-          c.stock <= 10 &&
-          w.cash >= 70 &&
-          teaLoad(w, p).spare <= 2))
-        ? [p]
-        : [],
-    );
+    // Skip blocked stops without discarding them. Check only as far as the
+    // first reachable order rather than routing the entire backlog every trip.
+    const next = orders(k).find((p) => deliveryPath(w, gate, p));
+    const jobs =
+      next !== undefined
+        ? [next]
+        : w.land.flatMap((c, p) =>
+            ["茶屋", "食臺"].includes(c.type) &&
+            (c.stock <= 2 ||
+              // Forecast only while open. Keep one delivery fee in reserve for care.
+              (c.type === "茶屋" &&
+                w.open &&
+                c.stock <= 10 &&
+                w.cash >= 70 &&
+                teaLoad(w, p).spare <= 2))
+              ? [p]
+              : [],
+          );
     k.status = "入口待命";
-    if (!jobs.length) return;
+    if (!jobs.length && k.requested === null) return;
     if (w.cash < 35) {
       k.status = "待款 $35";
       return;
     }
     // One pack per trip. A manual order wins, then empty stations, diet
     // needs, remaining stock and route length. Never reserve twice.
-    const candidates = jobs
-      .map((p) => ({ p, path: deliveryPath(w, gate, p) }))
-      .filter((j) => j.path !== null);
+    const candidates = jobs.flatMap((p) => {
+      const distance = next === p ? 0 : deliveryPath(w, gate, p)?.length;
+      return distance === undefined ? [] : [{ p, distance }];
+    });
     const priority = (p: number) =>
-      p === k.requested
-        ? -100
-        : (w.land[p].stock === 0 ? -20 : 0) +
-          (w.land[p].type === "食臺" ? -5 : 0) +
-          w.land[p].stock;
+      (w.land[p].stock === 0 ? -20 : 0) +
+      (w.land[p].type === "食臺" ? -5 : 0) +
+      w.land[p].stock;
     candidates.sort(
       (a, b) =>
-        priority(a.p) - priority(b.p) ||
-        a.path!.length - b.path!.length ||
-        a.p - b.p,
+        priority(a.p) - priority(b.p) || a.distance - b.distance || a.p - b.p,
     );
     if (!candidates.length) {
       k.status = "無路可達，請設工作門或修整高差";
       return;
     }
     k.job = candidates[0].p;
-    if (k.job === k.requested) k.requested = null;
+    removeOrder(k, k.job);
   }
   if (k.job !== null && links(w, k.job).includes(k.p)) {
     k.path = [];

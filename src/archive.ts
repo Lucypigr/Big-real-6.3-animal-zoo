@@ -226,6 +226,18 @@ export function decode(raw: string): {
   if (k !== null) {
     const station = (p: number | null) =>
       p === null || (cell(p) && ["食臺", "茶屋"].includes(w.land[p].type));
+    if (Object.hasOwn(k, "backlog")) {
+      const rest = k.backlog;
+      requireValue(
+        Array.isArray(rest) &&
+          rest.length < N * N &&
+          k.requested !== null &&
+          new Set(rest).size === rest.length &&
+          rest.every(
+            (p) => p !== null && station(p) && p !== k.job && p !== k.requested,
+          ),
+      );
+    }
     requireValue(
       k.id === -1 &&
         cell(k.p) &&

@@ -1,3 +1,4 @@
+import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
@@ -29,6 +30,7 @@ import {
   gate,
   visibleAnimals,
   supply,
+  scheduled,
   keeperText,
   pondAccess,
   catalog,
@@ -441,6 +443,10 @@ function render() {
       render();
     });
     if (w.staff) {
+      action("補給排程", () => {
+        tab = "補給排程";
+        render();
+      });
       action("指定補貨", () => {
         tab = "";
         tool = "派工";
@@ -487,6 +493,17 @@ function render() {
       tab = "個體";
       render();
     });
+  } else if (tab === "補給排程") {
+    refreshCare = supplyPanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      note,
+    );
   } else if (tab === "家譜" || tab === "繁育") {
     refreshCare = familyPanel(
       w,
@@ -785,9 +802,7 @@ function render() {
     refreshCare = () => {
       const info = care(w, subject);
       station = info.tray;
-      const pending =
-        station !== undefined &&
-        (w.keeper?.job === station || w.keeper?.requested === station);
+      const pending = station !== undefined && scheduled(w, station);
       const text =
         subject.species +
         " " +
@@ -977,11 +992,7 @@ function updateTea() {
       c = w.land[i],
       q = teaReport(w, i);
     const supplyStatus =
-      w.keeper?.job === i
-        ? "送貨中"
-        : w.keeper?.requested === i
-          ? "已排程"
-          : q.status;
+      w.keeper?.job === i ? "送貨中" : scheduled(w, i) ? "已排程" : q.status;
     const label =
       "茶屋 " +
       (j + 1) +
@@ -1011,9 +1022,7 @@ function updateTea() {
     const order = section.querySelector<HTMLButtonElement>(
       '[data-dispatch="' + i + '"]',
     );
-    if (order)
-      order.disabled =
-        c.stock > 10 || w.keeper?.job === i || w.keeper?.requested === i;
+    if (order) order.disabled = c.stock > 10 || scheduled(w, i);
   });
 }
 function updateTraffic() {

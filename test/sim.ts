@@ -412,7 +412,7 @@ test("水陸過渡在岸線內下沉，反向出水對稱且不超過游泳深�
   assert.equal(waterDepth(false, false, 0.6), 0);
 });
 
-import { hire, supply, links } from "../src/world.ts";
+import { hire, supply, links, toolCost } from "../src/world.ts";
 function journey() {
   const w = fresh();
   edit(w, 52, "食臺");
@@ -3048,4 +3048,131 @@ test("忽略舊檔缺少的動作資料、錯誤路段與不可信轉向值", ()
     assert.equal(result.fraction, 0);
     assert.equal(result.saved.size, 0);
   }
+});
+
+import { orders, supplyAll, cancelSupply, scheduled } from "../src/world.ts";
+test("成體與混齡八景園批次送達，途中重載保留順序、卸貨和收支", () => {
+  for (const estate of estates) {
+    let w = unpack(estate);
+    const start = w.cash,
+      delivered = w.keeper!.delivered;
+    const { added, blocked } = supplyAll(w);
+    assert.deepEqual(blocked, []);
+    assert.equal(added.length, 7);
+    assert.deepEqual(orders(w.keeper), added);
+    assert.deepEqual(supplyAll(w), { added: [], blocked: [] });
+    assert.equal(w.cash, start);
+    const finished = [];
+    for (let i = 0; i < 2200 && finished.length < added.length; i++) {
+      const k = w.keeper!,
+        job = k.job,
+        prior = k.delivered;
+      const spent = w.spent;
+      const running =
+        (w.time + 1) % 100 === 0
+          ? w.land.filter((c) => c.type !== "草地").length + 20
+          : 0;
+      tick(w);
+      if (k.delivered !== prior) {
+        assert.ok(job !== null && links(w, job).includes(k.p));
+        finished.push(job);
+        assert.equal(w.spent - spent, 35 + running);
+        w = unpack(w);
+      } else assert.equal(w.spent - spent, running);
+      if (i === 35 || i === 480) w = unpack(w);
+    }
+    assert.deepEqual(finished, added);
+    assert.equal(w.keeper!.delivered, delivered + added.length);
+    assert.deepEqual(orders(w.keeper), []);
+    assert.ok(w.animals.every((a) => a.health === 100));
+  }
+});
+function depot() {
+  const w = fresh();
+  for (const p of [52, 53, 54, 55]) assert.equal(edit(w, p, "食臺"), "");
+  hire(w, true);
+  return w;
+}
+test("單筆舊存檔增派、取消、手動補料、拆臺及停聘均無殘留訂單", () => {
+  const old = depot();
+  assert.equal(supply(old, 52), "");
+  assert.ok(!Object.hasOwn(old.keeper!, "backlog"));
+  const w = unpack(old);
+  supplyAll(w);
+  assert.ok(supply(w, 53));
+  assert.equal(cancelSupply(w, 54), true);
+  assert.equal(cancelSupply(w, 54), false);
+  assert.deepEqual(orders(w.keeper), [52, 53, 55]);
+  assert.equal(edit(w, 53, "補料"), "");
+  assert.equal(edit(w, 52, "拆除"), "");
+  assert.deepEqual(orders(w.keeper), [55]);
+  assert.ok(!scheduled(w, 52));
+  assert.equal(supply(w, 54), "");
+  tick(w);
+  assert.equal(w.keeper!.job, 55);
+  hire(w, false);
+  assert.deepEqual(orders(unpack(w).keeper), []);
+  for (let i = 0; i < 120; i++) tick(w);
+  assert.equal(w.keeper, null);
+  assert.equal(w.land[55].stock, 10);
+});
+test("卸貨末刻撤單保留後續指定站，不重扣貨款", () => {
+  const w = depot(),
+    cash = w.cash;
+  supplyAll(w);
+  for (let i = 0; i < 90 && w.keeper!.work < 9; i++) tick(w);
+  assert.equal(w.keeper!.work, 9);
+  assert.ok(cancelSupply(w, 52));
+  assert.equal(w.keeper!.work, 0);
+  assert.deepEqual(orders(w.keeper), [53, 54, 55]);
+  tick(w);
+  assert.equal(w.cash, cash);
+  assert.equal(w.land[52].stock, 10);
+});
+test("封路後跳過不可達首站，通路復原再送，缺款時不提前出貨", () => {
+  const w = fresh();
+  for (let i = 0; i < N; i++) edit(w, N + i, i === 7 ? "工作門" : "圍欄");
+  for (const p of [52, 6])
+    assert.equal(edit(w, p, p === 6 ? "茶屋" : "食臺"), "");
+  hire(w, true);
+  for (const p of [52, 6]) assert.equal(supply(w, p), "");
+  assert.equal(edit(w, 22, "拆除"), "");
+  assert.equal(edit(w, 22, "圍欄"), "");
+  const cash = w.cash;
+  w.cash = 34;
+  tick(w);
+  assert.equal(w.keeper!.job, null);
+  assert.deepEqual(orders(w.keeper), [52, 6]);
+  w.cash = cash;
+  tick(w);
+  assert.equal(w.keeper!.job, 6);
+  assert.deepEqual(orders(w.keeper), [52]);
+  for (let i = 0; i < 12; i++) tick(w);
+  assert.equal(w.land[6].stock, 20);
+  assert.equal(w.keeper!.job, null);
+  assert.equal(edit(w, 22, "工作門"), "");
+  for (let i = 0; i < 65; i++) tick(w);
+  assert.equal(w.land[52].stock, 20);
+  assert.equal(w.cash, cash - 70 - toolCost("工作門"));
+});
+test("讀檔拒絕重複、無首站、越界及非設施排程", () => {
+  const w = depot();
+  supplyAll(w);
+  tick(w);
+  for (const backlog of [
+    null,
+    [52],
+    [53],
+    [55, 55],
+    [225],
+    [gate],
+    [null],
+    ["54"],
+  ]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.keeper!, { backlog });
+    assert.throws(() => unpack(bad));
+  }
+  w.keeper!.requested = null;
+  assert.throws(() => unpack(w));
 });
