@@ -314,3 +314,6 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 ## 0.1.101 · 鮭科繁殖外觀批次
 沿用九份模型和原有貼圖。src/nuptial.ts 依繁育計畫建立親魚索引，按物種體長換算為 tools/koi.py 的截面座標。先混合遺傳色，再套用局部遮罩。markings 依親魚角色、年齡和遺傳型共享色彩緩衝，角色切換才重算，不隨展鰭更新頂點。北極茴魚沿現有七根 dorsal 關節遞增加長後緣，每次取樣使用絕對倍率。
 新增同族魚時一併填 signals、核對遮罩及性別差異。npm test 以三階實載比對雙親和還原後的頂點色。建置後以 URL 指向本機服務執行 node tools/salmon-pair.mjs，輸出目錄由 OUT 指定。MOTION=1 只測北極茴魚連續姿態。驗收仍要查看實景和自然動作。
+
+## 0.1.102 · 跨物種氣候反應
+沿用 catalog 的移動域。飛行與陸地在相鄰同高林木的草地停留，兩棲優先使用避開食臺的水域，水生保留既有水下流程。新增特殊習性時核對 src/rain.ts 的通行與選位，以及 view.ts 的姿態分支。降雨和姿勢計時使用每秒十步的模擬時鐘。設定 URL 為建置服務，RAIN=1 OUT=/tmp/refuge node tools/repose.mjs 可批次取樣，RAIN=1 node tools/visitors.mjs 檢查雨具，node tools/rain-touch.mjs 驗收存讀與放晴。後兩者沿用既有 Chromium 環境。

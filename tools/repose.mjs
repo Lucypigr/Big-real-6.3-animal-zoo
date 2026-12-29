@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { demo, catalog, tick, edit } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const rain = !!process.env.RAIN;
 const swimAlert = !!process.env.SWIM_ALERT;
 const startled = !!process.env.ALERT;
 const recovering = !!process.env.RECOVERY;
@@ -33,10 +34,25 @@ try {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
       continue;
     if (swimAlert && c.domain !== "水生") continue;
+    if (rain && c.domain === "水生") continue;
     const w = demo(s, swimAlert),
       a = w.animals[0];
     const samples = [];
-    if (swimAlert) {
+    let focus = 1;
+    if (rain) {
+      assert.equal(edit(w, 111, "林木"), "");
+      w.rainUntil = 900;
+      const sheltered = () =>
+        w.animals.find(
+          (a) => a.action === "林緣避雨" || a.action === "雨中潛伏",
+        );
+      while (!sheltered() && w.time < 900) tick(w);
+      focus = sheltered().id;
+      for (let t = 0; t <= 22; t++) {
+        if ([0, 9, 22].includes(t)) samples.push(structuredClone(w));
+        tick(w);
+      }
+    } else if (swimAlert) {
       assert.equal(edit(w, 66, "拆除"), "");
       for (let t = 0; t <= 30; t++) {
         if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30].includes(t))
@@ -72,12 +88,13 @@ try {
     }
     const start = samples[0].time;
     const shots = await p.evaluate(
-      async ({ samples, c, swimAlert }) => {
+      async ({ samples, c, swimAlert, rain, focus }) => {
         const v = lab.v;
         const apply = (w) => Object.assign(lab.world(), w);
         apply(samples[0]);
         v.reset();
-        v.focus(1, 0, !swimAlert);
+        if (rain) v.weather(true);
+        v.focus(focus, 0, !swimAlert && !rain);
         function draw() {
           v.engine.beginFrame();
           v.draw(0, 0);
@@ -85,7 +102,7 @@ try {
         }
         const actor = () =>
           v.scene.transformNodes.find(
-            (n) => n.name === "actor" && n.metadata.id === 1,
+            (n) => n.name === "actor" && n.metadata.id === focus,
           );
         const ready = async () => {
           for (let r = 0; r < 120; r++) {
@@ -99,7 +116,7 @@ try {
         const bird = c.domain === "飛行",
           fish = c.domain === "水生";
         v.cam.alpha = Math.PI - actor().rotation.y + (bird ? -2.13 : 1.38);
-        if (!fish) v.cam.radius *= bird ? 0.86 : 0.74;
+        if (!fish && !rain) v.cam.radius *= bird ? 0.86 : 0.74;
         if (swimAlert) {
           v.cam.alpha = -Math.PI / 2;
           v.cam.beta = 0.76;
@@ -154,7 +171,7 @@ try {
         }
         return result;
       },
-      { samples, c, swimAlert },
+      { samples, c, swimAlert, rain, focus },
     );
     console.log(
       c.asset,
@@ -168,7 +185,9 @@ try {
         Buffer.from(shot, "base64"),
       ),
     );
-    if (swimAlert) {
+    if (rain) {
+      assert.equal(shots.length, 3);
+    } else if (swimAlert) {
       assert.ok(shots.length === 16 && shots.every((s) => !s.closed));
       assert.ok(
         Math.hypot(...shots.at(-1).head.map((v, i) => v - shots[0].head[i])) >

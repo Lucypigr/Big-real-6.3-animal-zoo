@@ -4943,3 +4943,95 @@ test("三種繁育池各八種種子，配對、重載、接觸、孵化、第�
     }
   }
 });
+
+import { sheltered, stopRain, showerTicks, rainCost } from "../src/rain.ts";
+test("十園降雨，抵達才避雨，存讀續跑至晴，照護與營運不中斷", () => {
+  for (const species of Object.keys(catalog) as Species[]) {
+    const w = demo(species);
+    if (catalog[species].domain !== "水生")
+      assert.equal(edit(w, 111, "林木"), "");
+    w.rainUntil = showerTicks;
+    let held = 0;
+    for (let i = 0; i < 450; i++) {
+      tick(w);
+      for (const a of w.animals) {
+        if (!["林緣避雨", "雨中潛伏"].includes(a.action)) continue;
+        held++;
+        assert.equal(a.t, 0);
+        assert.equal(a.path.length, 0);
+        assert.ok(
+          a.species === "灣鱷"
+            ? w.land[a.p].type === "池塘"
+            : sheltered(w, a.p),
+        );
+        assert.ok(
+          a.journal?.some((e) => e.kind === a.action && e.value === a.p),
+        );
+      }
+    }
+    assert.equal(held > 0, catalog[species].domain !== "水生", species);
+    const copy = roundTrip(w);
+    for (let i = 0; i < 490; i++) {
+      tick(w);
+      tick(copy);
+    }
+    assert.deepEqual(copy, w);
+    assert.equal(w.rainUntil, undefined);
+    assert.ok(
+      w.views && w.sales && w.animals.every((a) => a.health === 100),
+      species,
+    );
+    assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
+  }
+});
+test("雨中拆樹、提早放晴和異常期限，保留在途跨格", () => {
+  const w = demo("異齒龍");
+  assert.equal(edit(w, 111, "林木"), "");
+  assert.equal(rainCost(w, [96, 97]), 0);
+  for (const value of [0, 901, -1, 5.4, Infinity]) {
+    w.rainUntil = value;
+    assert.throws(() => roundTrip(w));
+  }
+  w.rainUntil = 900;
+  assert.equal(rainCost(w, [96, 97]), 10);
+  for (
+    let i = 0;
+    i < 400 && !w.animals.some((a) => a.action === "林緣避雨");
+    i++
+  )
+    tick(w);
+  const a = w.animals.find((a) => a.action === "林緣避雨")!;
+  assert.ok(a);
+  assert.equal(edit(w, 111, "拆除"), "");
+  tick(w);
+  assert.notEqual(a.action, "林緣避雨");
+  const other = demo();
+  other.rainUntil = 900;
+  const c = other.animals[0];
+  Object.assign(c, { action: "雨中入水", t: 0.5, path: [97] });
+  stopRain(other);
+  assert.equal(c.t, 0.5);
+  assert.deepEqual(c.path, [97]);
+  assert.equal(c.action, "巡遊");
+});
+test("同距觀景臺下雨時選林蔭路線，已付款的行程不因放晴改道", () => {
+  const w = demo();
+  for (const p of [36, 38, 35, 39]) assert.equal(edit(w, p, "步道"), "");
+  for (const p of [51, 52, 53]) {
+    assert.equal(edit(w, p, "拆除"), "");
+    assert.equal(edit(w, p, p === 52 ? "步道" : "觀景臺"), "");
+  }
+  assert.equal(edit(w, 23, "林木"), "");
+  const wet = roundTrip(w);
+  wet.rainUntil = 900;
+  for (let i = 0; i < 26; i++) {
+    tick(w);
+    tick(wet);
+  }
+  assert.equal(w.guests[0].goal, 51);
+  assert.equal(wet.guests[0].goal, 53);
+  assert.equal(wet.tickets, w.tickets);
+  const paid = structuredClone(wet.guests);
+  stopRain(wet);
+  assert.deepEqual(wet.guests, paid);
+});

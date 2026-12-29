@@ -1,3 +1,4 @@
+import { stopRain, showerTicks } from "./rain.ts";
 import { feedback } from "./reviews.ts";
 import { treatment } from "./recovery.ts";
 import {
@@ -203,6 +204,9 @@ function save(slot: string) {
     return false;
   }
 }
+function syncRain() {
+  audio.weather(v.weather(!!w.rainUntil));
+}
 function replace(next: World, motion?: unknown) {
   audio.clear();
   w = next;
@@ -211,6 +215,7 @@ function replace(next: World, motion?: unknown) {
   juvenile = false;
   mixed = false;
   const fraction = v.reset(motion);
+  syncRain();
   clock.reset(performance.now(), fraction);
   tool = null;
   tab = "";
@@ -504,10 +509,23 @@ function render() {
       render();
     });
     action("陣雨", () => {
+      if (w.rainUntil) return note("正在降雨，可選擇提早放晴");
       const wet = v.weather();
       audio.weather(wet);
       note(wet ? "預覽陣雨" : "雨停了");
     });
+    const event = action(
+      w.rainUntil ? "提早放晴" : "降雨 90 秒",
+      () => {
+        if (w.rainUntil) stopRain(w);
+        else w.rainUntil = w.time + showerTicks;
+        syncRain();
+        render();
+        note(w.rainUntil ? "降雨中 · 動物尋蔭，灣鱷入水" : "雨停了");
+      },
+      !!w.rainUntil,
+    );
+    event.id = "shower";
     const sound = action(
       "環境音",
       () => {
@@ -1252,7 +1270,15 @@ function updateReport() {
     "　淨額 $" +
     (w.cash - 6000) +
     "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
-    keeperText(w);
+    keeperText(w) +
+    (w.rainUntil
+      ? "\n降雨剩 " +
+        Math.ceil((w.rainUntil - w.time) / 10) +
+        " 秒 · " +
+        w.animals.filter((a) => ["林緣避雨", "雨中潛伏"].includes(a.action))
+          .length +
+        " 隻已避雨。遊客偏好有樹蔭的路線。"
+      : "");
 }
 function updateGuide() {
   const steps = guide(w);
@@ -1292,6 +1318,7 @@ async function start() {
     () => !tool && !tab,
     restored?.motion,
   );
+  syncRain();
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
   bind("#home", () => {
@@ -1372,7 +1399,13 @@ async function start() {
   let suspended = document.hidden;
   const advance = () =>
     clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
+      const wet = w.rainUntil;
       tick(w);
+      if (wet && !w.rainUntil) {
+        syncRain();
+        if (tab === "營運") render();
+        note("雨停了");
+      }
       audio.update(w, v.cam);
     });
   document.addEventListener("visibilitychange", () => {

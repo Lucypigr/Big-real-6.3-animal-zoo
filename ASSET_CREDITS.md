@@ -253,3 +253,6 @@ src/conifer.ts 的針葉筆觸、輪生分枝和群落位置函式為本專案�
 - [虹鱒](https://www.adfg.alaska.gov/index.cfm?adfg=steelhead.main) 成熟雄魚側線紅帶較鮮豔。
 - [北極紅點鮭](https://www.adfg.alaska.gov/index.cfm?adfg=arcticchar.main) 下腹與下鰭呈橙紅，鰭前緣帶白。
 - [北極茴魚](https://www.adfg.alaska.gov/index.cfm?adfg=arcticgrayling.main) 背鰭具紅邊及虹彩色斑。藍紫色強度、雄魚背鰭展幅、時序及配對至孵化的顯色期間為遊戲演繹。
+
+## 0.1.102 · 雨披、雨帽與動物雨中姿勢
+src/visitor.ts 原創截面網格、反光邊和帽帶，沿用人群布料、近遠兩階與共用實例。src/view.ts 依林緣避雨、雨中潛伏紀錄套用頭頸或浮力偏移。行為是遊戲設定，異齒龍、哈斯特鷹為推測。沿用既有天空、雨滴及音效，未匯入第三方資源。

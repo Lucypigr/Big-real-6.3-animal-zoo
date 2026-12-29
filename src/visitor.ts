@@ -275,6 +275,36 @@ export function visitors(scene: Scene, dynamic: boolean) {
             6,
           );
       }
+    } else if (kind === "slicker") {
+      // Short waterproof shoulder cape and sloping brim clear the existing
+      // backpacks and field hats. The free forearms still reach the counter.
+      const coat = ["e2a538", "447e81", "aa553a", "64799c", "b69145"][style];
+      loft(coat, [
+        [1.196, 0.337, 0.295, -0.049],
+        [1.209, 0.341, 0.296, -0.049],
+        [1.302, 0.346, 0.274, -0.042],
+        [1.389, 0.316, 0.226, -0.03],
+        [1.411, 0.258, 0.188, -0.024],
+        [1.442, 0.135, 0.128, -0.018],
+        [1.473, 0.107, 0.114, -0.018],
+      ]);
+      loft(trim, [
+        [1.227, 0.341, 0.294, -0.049],
+        [1.242, 0.339, 0.293, -0.049],
+      ]);
+      loft(coat, [
+        [1.611, 0.22, 0.255, 0.018],
+        [1.625, 0.224, 0.256, 0.018],
+        [1.686, 0.133, 0.158, 0.012],
+        [1.748, 0.114, 0.122],
+        [1.78, 0.073, 0.087],
+        [1.788, 0.001, 0.001],
+      ]);
+      if (near)
+        loft(pants, [
+          [1.683, 0.141, 0.166, 0.012],
+          [1.702, 0.132, 0.156, 0.01],
+        ]);
     } else if (kind === "arm") {
       loft(skin, [
         [-0.748, 0.016, 0.025, 0.093],
@@ -362,13 +392,17 @@ export function visitors(scene: Scene, dynamic: boolean) {
       return { side, hip, knee, arm };
     });
     root.scaling.setAll(id === -1 ? 1 : 0.918 + (id % 7) * 0.02);
+    let coat: ReturnType<typeof attach> | undefined;
     return function pose(
       distance: number,
       moving: boolean,
       observing: boolean,
       unload = 0,
       reach = 0,
+      wet = false,
     ) {
+      if (wet) coat ??= attach("slicker", body);
+      coat?.setEnabled(wet);
       const t = (distance * Math.PI * 2) / 1.5;
       const walk = moving ? 1 : 0;
       body.position.y = walk * (0.026 * Math.cos(2 * t) - 0.026);

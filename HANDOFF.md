@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.101
+# Goal 1 · 霧溪谷 0.1.102
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -372,3 +372,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ## 2026-12-29 · 0.1.101
 基準 ed2df70。存檔 → 三種鮭科繁育池 → 營運 → 繁育與家譜。保留原小池及擴充門檻。處理第三尾擋路和配偶相遇，沿用九份 GLB。24 組均孵化，212 項測試及四期經營通過。見 QUALITY.md 末段與 docs/field-0.1.101.zip。10 候選，0 正式。後續優先處理跨家族自然行為、環境接觸與園區需求，保留原 GDD，未部署或驗 iPhone。
+
+## 2026-12-29 · 0.1.102
+基準 aa89888。營運 → 降雨 90 秒，保留陣雨預覽。src/rain.ts、world、journal、archive、main、view 與 visitor 接入。215 項測試、觸控、十園降雨、六種三時點、四期營運、建置與 HTTP 包核對通過，詳 QUALITY.md 末段。docs/field-0.1.102.zip。10 種候選，0 正式，未部署。接續優先處理飲水動線。重現方式為 demo("灣鱷")，edit(w,111,"林木")，晴天跑 940 步，觀察第二隻在食臺與同伴互阻，禁止放寬健康檢查。原 GDD 不變。

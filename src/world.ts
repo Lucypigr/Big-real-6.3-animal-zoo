@@ -1,3 +1,4 @@
+import { rainCost, rainTick, seekCover } from "./rain.ts";
 import {
   startVisit,
   completeVisit,
@@ -164,7 +165,7 @@ export function displaySpecies(w: World) {
       for (const s of sightings(w, p)) reachable.add(s);
   return reachable;
 }
-export function fresh() {
+function initialWorld() {
   const land: Cell[] = Array.from({ length: N * N }, (_, p) => ({
     type: (p === gate ? "入口" : "草地") as Tile,
     h: 0,
@@ -192,7 +193,10 @@ export function fresh() {
     open: false,
   };
 }
-export type World = ReturnType<typeof fresh>;
+export type World = ReturnType<typeof initialWorld> & { rainUntil?: number };
+export function fresh(): World {
+  return initialWorld();
+}
 export const x = (p: number) => p % N,
   z = (p: number) => Math.floor(p / N);
 export const atEdge = (p: number) =>
@@ -739,6 +743,7 @@ export function upkeep(w: World) {
 }
 export function tick(w: World) {
   w.time++;
+  rainTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1149,6 +1154,14 @@ export function tick(w: World) {
       }
     }
     const mate = seeking?.get(a.id);
+    if (
+      w.rainUntil &&
+      !mate &&
+      !relative &&
+      !a.contact &&
+      seekCover(w, a, occupied)
+    )
+      continue;
     // A settled female waits outside the feeding lane. Avoid two swimmers
     // pursuing each other's previous cells while the male is en route.
     if (
@@ -1278,6 +1291,7 @@ export function tick(w: World) {
       // Compare travel and service time in ticks, allowing a longer walk for a favourite.
       const score =
         path.length / guestSpeed +
+        rainCost(w, path) +
         load * serviceRules.觀景臺.ticks -
         (interest && options.includes(interest) ? 120 : 0);
       if (score < cost) {

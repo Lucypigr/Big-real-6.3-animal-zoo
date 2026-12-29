@@ -1688,7 +1688,7 @@ export async function view(
     }
     down = undefined;
   });
-  // Local weather preview. Does not change the simulation seed or welfare.
+  // Preview and timed park rain share the same lighting and particle pass.
   const drops = M.CreateLineSystem(
     "rain",
     {
@@ -1705,9 +1705,10 @@ export async function view(
   drops.isPickable = false;
   drops.setEnabled(false);
 
-  function weather() {
+  function weather(wet = !raining) {
+    if (wet === raining) return raining;
     cache?.invalidate();
-    raining = !raining;
+    raining = wet;
     paintSky(dusk, raining);
     refreshShade();
     drops.setEnabled(raining);
@@ -2156,6 +2157,23 @@ export async function view(
             greeting = peerGaze(a, peer, delta, age);
             glance = 0;
           }
+        }
+        if (a.action === "林緣避雨" || a.action === "雨中潛伏") {
+          let since = now;
+          if (a.journal)
+            for (let i = a.journal.length - 1; i >= 0; i--) {
+              if (a.journal[i].kind === a.action) {
+                since = a.journal[i].at;
+                break;
+              }
+            }
+          const cover =
+            ease((now - since) / 9) * ease(((w.rainUntil ?? now) - now) / 9);
+          if (bird) carePitch -= cover * (0.22 + 0.04 * Math.cos(now * 0.12));
+          else if (pool)
+            root.position.y -=
+              cover * size * (0.044 + 0.007 * Math.sin(now * 0.15));
+          else pitch -= cover * (horse ? 0.21 : 0.134);
         }
         if (rest && !aquatic)
           pitch +=
@@ -2743,7 +2761,14 @@ export async function view(
           face.y = 0;
           root.position.addInPlace(face.normalize().scale(1.48 * unload));
         }
-        visual.pose!(progress * 3, !!a.path.length, false, unload);
+        visual.pose!(
+          progress * 3,
+          !!a.path.length,
+          false,
+          unload,
+          0,
+          !!w.rainUntil,
+        );
         if (a.id === follow && !companion)
           cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
       } else {
@@ -2782,7 +2807,14 @@ export async function view(
             if (!moving) reach = pose.reach;
           } else root.rotation.y = 0;
         }
-        visual.pose!(stride, moving, deck && k === 0 && !moving, 0, reach);
+        visual.pose!(
+          stride,
+          moving,
+          deck && k === 0 && !moving,
+          0,
+          reach,
+          !!w.rainUntil,
+        );
       }
       if (!animal && (rate || !visual.positioned) && a.path.length) {
         const yaw = Math.atan2(-dir.z, dir.x) + Math.PI / 2;

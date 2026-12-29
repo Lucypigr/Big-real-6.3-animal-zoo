@@ -11,6 +11,9 @@ try {
   page.setDefaultTimeout(90000);
   await page.goto((process.env.URL || "http://localhost:4173") + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.world().guests.length);
+  if (process.env.RAIN)
+    for (const name of ["營運", "降雨 90 秒", "營運"])
+      await page.getByRole("button", { name, exact: true }).click();
   for (const label of ["1×", "2×"])
     await page.getByText(label, { exact: true }).click();
   await page.waitForFunction(
@@ -43,7 +46,17 @@ try {
       ),
     );
     await page.waitForTimeout(2800);
-    await page.screenshot({ path: "/tmp/" + name + ".jpg" });
+    if (process.env.RAIN)
+      assert.ok(
+        await page.evaluate(() =>
+          lab.v.scene.meshes.some(
+            (m) => m.name === "visitor-slicker" && m.isEnabled(),
+          ),
+        ),
+      );
+    await page.screenshot({
+      path: "/tmp/" + (process.env.RAIN ? "rain-" : "") + name + ".jpg",
+    });
   }
   assert.deepEqual(errors, []);
 } finally {

@@ -1,3 +1,4 @@
+import { showerTicks } from "./rain.ts";
 import { validVisit, validReviews } from "./reviews.ts";
 import { eligible, shelfLife, familySlot } from "./sharing.ts";
 import { validObservation } from "./observation.ts";
@@ -39,6 +40,12 @@ export function decode(raw: string): {
   );
   requireValue(
     w.version === 1 && w.land.length === N * N && w.land[gate].type === "入口",
+  );
+  requireValue(
+    w.rainUntil === undefined ||
+      (int(w.rainUntil) &&
+        w.rainUntil > w.time &&
+        w.rainUntil - w.time <= showerTicks),
   );
   if (!Object.hasOwn(w, "reviews")) w.reviews = [];
   requireValue(validReviews(w.reviews, w.time));
