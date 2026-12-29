@@ -1918,7 +1918,7 @@ test("八物種實際配對、孵育重載及幼體獨立進食至成年，無�
     }
     assert.ok(meals > 1, sp);
     assert.equal(drinks > 0, catalog[sp].domain !== "水生");
-    assert.ok(child.health > 80, sp);
+    assert.equal(child.health, 100, sp);
     assert.equal(growth(child, w.time).stage, "成年");
     assert.equal(w.animals.length, n + 1);
     assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
@@ -1986,4 +1986,56 @@ test("同池兩對不能重複預留幼體空間，取消後釋出", () => {
   const old = demo("異齒龍");
   assert.equal(edit(old, 83, "異齒龍", false, "雄"), "");
   assert.equal(sex(roundTrip(old).animals[2]), "雄");
+});
+test("分流食臺保留幼體空間、縮短路程，父母分站進食，讀檔後幼體仍能取食", () => {
+  const w = demo("異齒龍"),
+    a = w.animals[0];
+  assert.equal(begin(w, 1, 2), "");
+  const old = assess(w, a),
+    initial = structuredClone(w);
+  assert.equal(old.reserved, 18);
+  assert.equal(old.coverage.longest, 9);
+  const plan = suggest(w, a)!;
+  assert.deepEqual(w, initial);
+  assert.equal(improve(w, plan), "");
+  const report = assess(w, a);
+  assert.equal(report.coverage.longest, 5);
+  assert.equal(report.coverage.route.length, 6);
+  assert.ok(report.space >= report.reserved);
+  assert.equal(report.distribute, false);
+  assert.equal(w.cash, initial.cash - 90);
+  const loaded = roundTrip(w);
+  assert.ok(improve(w, plan));
+  assert.deepEqual(w, loaded);
+  const fed = new Set<number>();
+  let childFed = false;
+  for (let i = 0; i < 6000; i++) {
+    const stock = loaded.land[plan.tile].stock;
+    tick(loaded);
+    for (const b of loaded.animals) {
+      const e = b.journal?.at(-1);
+      if (e?.at !== loaded.time || e.kind !== "進食") continue;
+      assert.equal(loaded.land[b.p].type, "食臺");
+      if (b.p === plan.tile) {
+        assert.equal(stock - loaded.land[plan.tile].stock, 1);
+        fed.add(b.id);
+      }
+      if (b.parents) childFed = true;
+    }
+  }
+  assert.ok(fed.has(1) && fed.has(2) && childFed);
+});
+test("取消繁育後分流提案失效，施工前資金不足也不得扣款", () => {
+  const w = demo("異齒龍");
+  assert.equal(begin(w, 1, 2), "");
+  const plan = suggest(w, w.animals[0])!;
+  const poor = structuredClone(w);
+  poor.cash = 89;
+  assert.ok(cancel(w, 1));
+  for (const park of [poor, w]) {
+    const previous = structuredClone(park);
+    assert.equal(suggest(park, park.animals[0]), undefined);
+    assert.ok(improve(park, plan));
+    assert.deepEqual(park, previous);
+  }
 });

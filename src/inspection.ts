@@ -51,9 +51,10 @@ function habitatMap(
   map: HTMLCanvasElement,
   w: World,
   a: Animal,
-  info: ReturnType<typeof assess>["info"],
+  report: ReturnType<typeof assess>,
   plan?: Proposal,
 ) {
+  const { info, coverage } = report;
   const c = map.getContext("2d")!;
   for (const [i, t] of w.land.entries()) {
     const u = x(i) * 20,
@@ -67,7 +68,8 @@ function habitatMap(
         : t.type === "池塘"
           ? "#aacbd2"
           : "#e0e1d3";
-    if (i === info.tray) c.fillStyle = "#b55c18";
+    if (coverage.trays.has(i))
+      c.fillStyle = w.land[i].stock ? "#b55c18" : "#8d3534";
     c.fillRect(u, v, 19, 19);
     if (plan?.tile === i) {
       c.fillStyle = "#482843";
@@ -76,6 +78,18 @@ function habitatMap(
       c.fillRect(u + 2, v + 8, 15, 3);
       c.fillRect(u + 8, v + 2, 3, 15);
     }
+  }
+  if (report.population >= 3 && coverage.longest && !plan) {
+    c.beginPath();
+    for (const [j, tile] of coverage.route.entries()) {
+      const px = x(tile) * 20 + 10,
+        py = (N - 1 - z(tile)) * 20 + 10;
+      if (!j) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.lineWidth = 5;
+    c.strokeStyle = "#ffe47f";
+    c.stroke();
   }
   const u = x(a.p) * 20 + 9.5,
     v = (N - 1 - z(a.p)) * 20 + 9.5;
@@ -107,8 +121,6 @@ export function inspection(
     status = document.createElement("p"),
     message = document.createElement("p");
   legend.className = "key";
-  legend.textContent =
-    "白點 個體　綠 可達陸地　橙 食臺　深藍 可達水域　淺藍 其他池塘";
   status.id = "advice";
   message.setAttribute("role", "status");
   message.hidden = true;
@@ -149,6 +161,8 @@ export function inspection(
       r.rows,
       r.issues,
       r.info.tray,
+      r.coverage.route,
+      [...r.coverage.trays].map((i) => [i, w.land[i].stock]),
       plan,
     ]);
     if (previous === key) return;
@@ -167,7 +181,12 @@ export function inspection(
       "aria-label",
       "個體位於 " + address(a.p) + "，可達 " + r.info.space + " 格",
     );
-    habitatMap(map, w, a, r.info, plan);
+    habitatMap(map, w, a, r, plan);
+    legend.textContent =
+      "白點 個體　綠 陸地　深藍 可達水域　橙 食臺　紅 缺料" +
+      (r.population >= 3 && r.coverage.longest && !plan
+        ? "　黃線 最遠取食路徑"
+        : "");
     readings.replaceChildren();
     for (const [label, value, ok] of r.rows) {
       const term = document.createElement("dt"),
@@ -180,6 +199,8 @@ export function inspection(
     status.textContent = r.issues.length
       ? r.issues.join("\n")
       : "目前各項需求穩定";
+    preview.textContent =
+      r.distribute && r.missing === "食臺" ? "分流選址" : "建議選址";
     preview.hidden = !!plan || !r.missing;
     confirm.hidden = cancel.hidden = !plan;
     if (plan)
@@ -187,7 +208,7 @@ export function inspection(
     detail.textContent =
       r.info.diet +
       "\n空間為可用格數／建議格數，全部成年預留 " +
-      r.adult +
+      r.reserved +
       " 格。時間與門檻為遊戲設定。";
   }
   refresh();

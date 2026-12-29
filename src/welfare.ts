@@ -1,3 +1,4 @@
+import { feedingArea } from "./nurserySite.ts";
 import { care } from "./care.ts";
 import {
   toolCost,
@@ -56,12 +57,23 @@ export function assess(w: World, a: Animal) {
     fish = model.domain === "水生",
     bird = model.domain === "飛行";
   const residents = w.animals.filter((b) => cells.has(b.p));
+  const population = residents.length + residents.filter((b) => b.brood).length;
+  const coverage = feedingArea(w, cells, fish);
+  const distribute =
+    population >= 3 &&
+    coverage.trays.size === 1 &&
+    coverage.longest > 3 &&
+    info.stock > 0;
   const required = residents.reduce(
     (sum, b) =>
       sum + Math.ceil(targets[b.species].area * growth(b, w.time).scale),
     0,
   );
   const adult = residents.reduce((sum, b) => sum + targets[b.species].area, 0);
+  const reserved = residents.reduce(
+    (sum, b) => sum + (b.brood ? targets[b.species].area : 0),
+    adult,
+  );
   const wet = [...cells].filter((p) => w.land[p].type === "池塘").length;
   // Bays separated by a dry strip cannot serve as one swimming lane.
   const connectedWater = profile.pool ? longest(w, cells, true) : 0;
@@ -122,6 +134,15 @@ export function assess(w: World, a: Animal) {
     info.peers + " 隻",
     !profile.social || info.peers > 0,
   ]);
+  if (population >= 3 && info.stock) {
+    rows.push([
+      "最遠取食",
+      coverage.longest + " 步 · " + coverage.trays.size + " 臺",
+      !distribute,
+    ]);
+    if (distribute)
+      issues.push("同區含繁育計畫共 " + population + " 隻，建議增設食臺分流");
+  }
   if (profile.social && !info.peers) issues.push("空間充足後可引進同種同伴");
   rows.push([
     fish ? "飢餓" : "飢餓與口渴",
@@ -150,6 +171,9 @@ export function assess(w: World, a: Animal) {
       : "現代";
   return {
     info,
+    coverage,
+    distribute,
+    population,
     stage,
     age,
     origin,
@@ -157,6 +181,7 @@ export function assess(w: World, a: Animal) {
     priority,
     required,
     adult,
+    reserved,
     space,
     wet,
     connectedWater,
@@ -166,7 +191,9 @@ export function assess(w: World, a: Animal) {
         ? ("食臺" as const)
         : connectedWater < profile.pool
           ? ("池塘" as const)
-          : undefined,
+          : distribute
+            ? ("食臺" as const)
+            : undefined,
     dry,
     line,
     issues: [...info.issues, ...issues],
@@ -208,7 +235,9 @@ function safe(w: World, plan: Proposal) {
   const after = assess(copy, copy.animals[w.animals.indexOf(a)]);
   if (
     kind === "食臺"
-      ? after.info.tray !== tile
+      ? !after.coverage.trays.has(tile) ||
+        (before.info.stock > 0 &&
+          after.coverage.longest >= before.coverage.longest)
       : !after.info.water ||
         (before.info.water && before.connectedWater >= after.connectedWater)
   )
@@ -222,7 +251,7 @@ function safe(w: World, plan: Proposal) {
       (old.info.stock && !next.info.stock) ||
       (old.info.water && !next.info.water) ||
       next.info.peers < old.info.peers ||
-      next.space < Math.min(old.required, old.space) ||
+      next.space < Math.min(old.reserved, old.space) ||
       next.line < Math.min(targets[b.species].line, old.line)
     )
       return false;
@@ -230,7 +259,7 @@ function safe(w: World, plan: Proposal) {
   return true;
 }
 export function suggest(w: World, a: Animal) {
-  const { info, missing: kind } = assess(w, a);
+  const { info, coverage, missing: kind } = assess(w, a);
   if (!kind) return;
   if (w.cash < toolCost(kind)) return;
   const candidates = new Set<number>();
@@ -238,8 +267,22 @@ export function suggest(w: World, a: Animal) {
     for (const q of near(p))
       if (w.land[q].type === "草地" && Math.abs(w.land[p].h - w.land[q].h) <= 1)
         candidates.add(q);
+  const fish = catalog[a.species].domain === "水生";
+  const ranked = [];
   for (const tile of candidates) {
     if (w.animals.some((b) => inUse(b, tile))) continue;
+    if (kind === "食臺" && info.stock) {
+      const test = feedingArea(w, info.cells, fish, tile);
+      if (
+        test.longest >= coverage.longest ||
+        test.lanes.size <= coverage.lanes.size
+      )
+        continue;
+      ranked.push({ tile, longest: test.longest, total: test.total });
+    } else ranked.push({ tile, longest: 0, total: 0 });
+  }
+  ranked.sort((a, b) => a.longest - b.longest || a.total - b.total);
+  for (const { tile } of ranked) {
     const proposal: Proposal = { tile, kind, id: a.id };
     if (safe(w, proposal)) return proposal;
   }

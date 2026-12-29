@@ -1,7 +1,7 @@
 import { catalog, type World, type Species, introduce } from "./world.ts";
 import { growth } from "./growth.ts";
 import { assess, targets } from "./welfare.ts";
-import { inUse } from "./flight.ts";
+import { nurserySite } from "./nurserySite.ts";
 import { recognitionTicks } from "./encounters.ts";
 type Animal = World["animals"][number];
 export type Sex = "雌" | "雄";
@@ -109,14 +109,6 @@ export function cancel(w: World, id: number) {
   delete dam.brood;
   return true;
 }
-export function site(w: World, dam: Animal) {
-  const fish = catalog[dam.species].domain === "水生";
-  for (const p of assess(w, dam).info.cells) {
-    if (w.land[p].type !== (fish ? "池塘" : "草地")) continue;
-    if (w.keeper && (w.keeper.p === p || w.keeper.path[0] === p)) continue;
-    if (!w.animals.some((b) => inUse(b, p))) return p;
-  }
-}
 export function hatch(w: World) {
   // Runs after movement. Newborns begin moving on the next tick.
   for (const dam of w.animals) {
@@ -138,7 +130,7 @@ export function hatch(w: World) {
     const total = incubation[dam.species];
     plan.elapsed = Math.min(total, plan.elapsed + 1);
     if (plan.elapsed < total) continue;
-    const p = site(w, dam);
+    const p = nurserySite(w, dam);
     if (p === undefined) continue;
     const child = introduce(w, p, dam.species, true);
     child.parents = {

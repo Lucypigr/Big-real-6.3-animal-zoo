@@ -1,3 +1,4 @@
+import { provisionTrip } from "./forage.ts";
 import {
   energyCost,
   tendsYoung,
@@ -631,6 +632,9 @@ export function tick(w: World) {
   // A queue is shared by all cells of one connected pond for this tick.
   // Paths that avoid moving bodies are still evaluated per swimmer.
   let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
+  const groups = new Map<Species, number>();
+  for (const b of w.animals)
+    groups.set(b.species, (groups.get(b.species) ?? 0) + 1);
   let seeking: Map<number, Animal> | undefined;
   for (const dam of w.animals)
     if (dam.brood && dam.brood.laid === undefined) {
@@ -668,6 +672,25 @@ export function tick(w: World) {
     delete a.mealSource;
     delete a.mealPortion;
     const { bird, allowed, food, drink } = accessRules(w, a);
+    const crowded = !fish && groups.get(a.species)! >= 3;
+    if (
+      crowded &&
+      a.t === 0 &&
+      !a.passage &&
+      a.path.length &&
+      (a.action === "社交" || a.action === "巡遊") &&
+      (a.hunger >= 45 || a.thirst >= 40) &&
+      route(
+        w,
+        a.p,
+        true,
+        (p) =>
+          (a.hunger >= 45 && food(p) !== undefined) ||
+          (a.thirst >= 40 && drink(p)),
+        allowed,
+      )
+    )
+      a.path = [];
     if (a.path.length && a.t === 0 && !a.passage) {
       const dest = a.path[0];
       if (occupied.has(dest)) {
@@ -686,6 +709,17 @@ export function tick(w: World) {
             a.action === "找水" ? drink : (p) => food(p) !== undefined,
             (t, p) => allowed(t, p) && !occupied.has(p),
           );
+          if (crowded && (!alternate || alternate.length > a.path.length + 1)) {
+            const blocker = w.animals.find((b) => b.p === dest);
+            if (
+              !blocker ||
+              blocker.t > 0 ||
+              blocker.timer > 0 ||
+              (blocker.path[0] !== a.p &&
+                (!blocker.path.length || !occupied.has(blocker.path[0])))
+            )
+              continue;
+          }
           // Wait one tick for an occupied feeding spot unless the
           // departing animal must cross our cell to leave.
           if (
@@ -887,6 +921,14 @@ export function tick(w: World) {
       a.action = "休息";
       continue;
     }
+    if (crowded) {
+      const trip = provisionTrip(w, a, occupied);
+      if (trip) {
+        a.path = trip.path;
+        a.action = trip.kind;
+        continue;
+      }
+    }
     const mate = seeking?.get(a.id);
     const young =
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
@@ -903,7 +945,8 @@ export function tick(w: World) {
             ? w.land[p].type !== "食臺" &&
               w.land[p].h === w.land[mate.p].h &&
               near(p).includes(mate.p)
-            : near(p).some(
+            : (!crowded || w.land[p].type !== "食臺") &&
+              near(p).some(
                 (n) =>
                   occupied.has(n) &&
                   occupied.get(n)! > 0 &&

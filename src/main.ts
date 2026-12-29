@@ -474,6 +474,11 @@ function render() {
         render();
       },
     );
+    if (tab === "繁育")
+      action("棲地評估", () => {
+        tab = "評估";
+        render();
+      });
   } else if (tab === "巡查") {
     dashboard(
       w,

@@ -1,0 +1,402 @@
+[
+  {
+    "species": "黑鳶",
+    "seed": 497,
+    "born": 1026,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 85,
+    "meals": 9,
+    "drinks": 14
+  },
+  {
+    "species": "黑鳶",
+    "seed": 20261228,
+    "born": 1026,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 9,
+    "drinks": 13
+  },
+  {
+    "species": "黑鳶",
+    "seed": 4294967295,
+    "born": 1026,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 9,
+    "drinks": 12
+  },
+  {
+    "species": "黑鳶",
+    "seed": 8671,
+    "born": 1026,
+    "health50s": 91.9,
+    "adult": 91.9,
+    "groupMinAtAdulthood": 91.9,
+    "meals": 8,
+    "drinks": 12
+  },
+  {
+    "species": "黑鳶",
+    "seed": 291704,
+    "born": 1026,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 9,
+    "drinks": 11
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 497,
+    "born": 1086,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 89.3,
+    "meals": 10,
+    "drinks": 16
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 20261228,
+    "born": 1086,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 13,
+    "drinks": 17
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 4294967295,
+    "born": 1086,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 18
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 8671,
+    "born": 1086,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 90.3,
+    "meals": 11,
+    "drinks": 17
+  },
+  {
+    "species": "白腹海鵰",
+    "seed": 291704,
+    "born": 1086,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 18
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 497,
+    "born": 1700,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 98.2,
+    "meals": 14,
+    "drinks": 18
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 20261228,
+    "born": 1700,
+    "health50s": 100,
+    "adult": 73.8,
+    "groupMinAtAdulthood": 73.8,
+    "meals": 13,
+    "drinks": 17
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 4294967295,
+    "born": 1700,
+    "health50s": 75.3,
+    "adult": 74.2,
+    "groupMinAtAdulthood": 74.2,
+    "meals": 13,
+    "drinks": 17
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 8671,
+    "born": 1700,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 13,
+    "drinks": 19
+  },
+  {
+    "species": "哈斯特鷹",
+    "seed": 291704,
+    "born": 1700,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 14,
+    "drinks": 20
+  },
+  {
+    "species": "虹鱒",
+    "seed": 497,
+    "born": 531,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 0
+  },
+  {
+    "species": "虹鱒",
+    "seed": 20261228,
+    "born": 463,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 0
+  },
+  {
+    "species": "虹鱒",
+    "seed": 4294967295,
+    "born": 499,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 0
+  },
+  {
+    "species": "虹鱒",
+    "seed": 8671,
+    "born": 463,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 0
+  },
+  {
+    "species": "虹鱒",
+    "seed": 291704,
+    "born": 463,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 12,
+    "drinks": 0
+  },
+  {
+    "species": "北極紅點鮭",
+    "seed": 497,
+    "born": 590,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "北極紅點鮭",
+    "seed": 20261228,
+    "born": 590,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 14,
+    "drinks": 0
+  },
+  {
+    "species": "北極紅點鮭",
+    "seed": 4294967295,
+    "born": 590,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "北極紅點鮭",
+    "seed": 8671,
+    "born": 590,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "北極紅點鮭",
+    "seed": 291704,
+    "born": 590,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 14,
+    "drinks": 0
+  },
+  {
+    "species": "錦鯉",
+    "seed": 497,
+    "born": 1461,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "錦鯉",
+    "seed": 20261228,
+    "born": 399,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "錦鯉",
+    "seed": 4294967295,
+    "born": 1934,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "錦鯉",
+    "seed": 8671,
+    "born": 399,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 16,
+    "drinks": 0
+  },
+  {
+    "species": "錦鯉",
+    "seed": 291704,
+    "born": 528,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 15,
+    "drinks": 0
+  },
+  {
+    "species": "異齒龍",
+    "seed": 497,
+    "born": 699,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 22,
+    "drinks": 32
+  },
+  {
+    "species": "異齒龍",
+    "seed": 20261228,
+    "born": 699,
+    "health50s": 100,
+    "adult": 85.8,
+    "groupMinAtAdulthood": 85.8,
+    "meals": 21,
+    "drinks": 30
+  },
+  {
+    "species": "異齒龍",
+    "seed": 4294967295,
+    "born": 699,
+    "health50s": 100,
+    "adult": 99.6,
+    "groupMinAtAdulthood": 99.6,
+    "meals": 21,
+    "drinks": 32
+  },
+  {
+    "species": "異齒龍",
+    "seed": 8671,
+    "born": 699,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 21,
+    "drinks": 31
+  },
+  {
+    "species": "異齒龍",
+    "seed": 291704,
+    "born": 699,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 21,
+    "drinks": 30
+  },
+  {
+    "species": "灣鱷",
+    "seed": 497,
+    "born": 1713,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 99.1,
+    "meals": 24,
+    "drinks": 33
+  },
+  {
+    "species": "灣鱷",
+    "seed": 20261228,
+    "born": 1713,
+    "health50s": 100,
+    "adult": 89.7,
+    "groupMinAtAdulthood": 89.7,
+    "meals": 26,
+    "drinks": 32
+  },
+  {
+    "species": "灣鱷",
+    "seed": 4294967295,
+    "born": 1713,
+    "health50s": 100,
+    "adult": 100,
+    "groupMinAtAdulthood": 100,
+    "meals": 25,
+    "drinks": 34
+  },
+  {
+    "species": "灣鱷",
+    "seed": 8671,
+    "born": 1713,
+    "health50s": 100,
+    "adult": 93.7,
+    "groupMinAtAdulthood": 82.8,
+    "meals": 25,
+    "drinks": 32
+  },
+  {
+    "species": "灣鱷",
+    "seed": 291704,
+    "born": 1713,
+    "health50s": 100,
+    "adult": 89.3,
+    "groupMinAtAdulthood": 89.3,
+    "meals": 25,
+    "drinks": 33
+  }
+]
