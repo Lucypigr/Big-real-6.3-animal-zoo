@@ -83,6 +83,7 @@ footer {
   bottom: var(--bottom);
 }
 section {
+  background: #fffbeffa;
   bottom: calc(var(--bottom) + 64px);
   left: var(--left);
   max-width: min(390px, 76vw);

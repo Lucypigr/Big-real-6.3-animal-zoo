@@ -1,3 +1,4 @@
+import { caregiver } from "./family.ts";
 import { pelletBatch } from "./surfaceFeed.ts";
 import { RigPool } from "./rigPool.ts";
 import { groundShadow } from "./groundShadow.ts";
@@ -1750,6 +1751,9 @@ export async function view(
         if (Math.abs(cam.radius - autoRadius) > 0.001) autoRadius = undefined;
         else {
           fitted = trackingRadius(a.species, size, aspect, cam.fov, cam.beta);
+          // Portrait genealogy shares the frame with the tool rail. Leave
+          // room for the foal's muzzle and for head movement near the edges.
+          if (familyOpen && aspect < 1) fitted *= 1.15;
           if (!bird) autoRadius = cam.radius = fitted;
         }
       }
@@ -1846,7 +1850,8 @@ export async function view(
                 ? 0.025
                 : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
         const peer = a.contact && partners.get(a.contact.peer);
-        let glance = 0;
+        let glance = 0,
+          carePitch = 0;
         if (peer && a.contact) {
           const other = V.Lerp(
             position(peer.p),
@@ -1865,10 +1870,24 @@ export async function view(
             ease((Math.PI - Math.abs(delta)) / 0.65) *
             Math.max(-0.52, Math.min(0.52, delta)) *
             (aquatic ? 0.33 : 1);
-          pitch +=
-            attention *
-            (aquatic ? 0.06 : 0.135) *
-            (0.7 + 0.3 * Math.sin(age * 0.42 + a.id));
+          // Parent looks down to the smaller animal, which lifts its head in
+          // response. Blend out with growth and avoid bowing to a peer behind.
+          const guarding = caregiver(peer, a, w.time);
+          const following = caregiver(a, peer, w.time);
+          if (guarding || following) {
+            const weight = growth(guarding ? peer : a, w.time).young;
+            carePitch =
+              attention *
+              ease((Math.PI - Math.abs(delta)) / 1.4) *
+              weight *
+              (guarding ? -0.26 : 0.19) *
+              (0.82 + 0.18 * Math.sin(age * 0.32 + (guarding ? 1 : 0)));
+            pitch += carePitch;
+          } else
+            pitch +=
+              attention *
+              (aquatic ? 0.06 : 0.135) *
+              (0.7 + 0.3 * Math.sin(age * 0.42 + a.id));
         }
         if (rest && !aquatic)
           pitch +=
@@ -2079,7 +2098,8 @@ export async function view(
                 );
                 aimHead(rig, yaw, look.pitch * 0.6, look.turn * 0.62);
               }
-              if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
+              if (glance || carePitch)
+                aimHead(instance!.skeletons[0], yaw, carePitch, glance);
               settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
               if (action === 3)
                 aimHead(

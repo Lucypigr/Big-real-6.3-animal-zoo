@@ -3598,3 +3598,90 @@ test("魚餌只在吻端前方，逐粒抵嘴後消失，重播不累積位移",
   assert.ok(grains.update(11)[6] < 0);
   assert.deepEqual(grains.update(0), start);
 });
+
+import { familyContact, attendance } from "../src/family.ts";
+test("異種近鄰不能誘發社交等待，包含已預約的移動格", () => {
+  const w = demo("普氏野馬");
+  const [a, b] = w.animals;
+  b.species = "異齒龍";
+  b.p = a.p - 1;
+  b.path = [b.p - 1];
+  b.t = 0.2;
+  a.hunger = a.thirst = 0;
+  w.seed = 1;
+  tick(w);
+  assert.equal(a.action, "巡遊");
+  assert.equal(a.timer, 0);
+});
+test("園內幼體與親代實際相遇、互動中重載、需求與亞成年解除照看", () => {
+  for (const species of [
+    "普氏野馬",
+    "灣鱷",
+    "黑鳶",
+    "白腹海鵰",
+    "哈斯特鷹",
+  ] as const) {
+    const w = demo(species);
+    assert.equal(begin(w, 1, 2), "");
+    while (w.animals.length < 3 && w.time < 3000) tick(w);
+    const child = w.animals[2];
+    assert.ok(child);
+    const byId = new Map(w.animals.map((a) => [a.id, a]));
+    assert.equal(attendance(w, byId).size, 0);
+    let seen = false;
+    while (growth(child, w.time).stage === "幼年") {
+      tick(w);
+      if (child.memory?.at !== w.time) continue;
+      const parent = byId.get(child.memory.peer)!;
+      if (!familyContact(child, parent, w.time)) continue;
+      assert.equal(familyContact(parent, child, w.time), "守護幼體");
+      assert.equal(parent.memory?.peer, child.id);
+      assert.equal(parent.contact?.peer, child.id);
+      assert.equal(child.contact!.since, w.time - 9);
+      const saved = roundTrip(w);
+      for (let i = 0; i < 50; i++) {
+        tick(w);
+        tick(saved);
+      }
+      assert.deepEqual(saved, w);
+      assert.equal(
+        familyContact(
+          child,
+          parent,
+          child.rearedSince! + nursery[species].minutes * 600 * 0.6,
+        ),
+        undefined,
+      );
+      seen = true;
+      break;
+    }
+    assert.ok(seen, species);
+  }
+});
+
+test("窄道迎面受阻時補給員退讓，途中讀檔保留訂單，馬群能繼續進食", () => {
+  const w = demo("普氏野馬");
+  w.seed = 8103;
+  assert.equal(begin(w, 1, 2), "");
+  while (w.time < 8200 && w.keeper?.status !== "側身讓路") tick(w);
+  assert.equal(w.keeper?.status, "側身讓路");
+  const k = w.keeper!,
+    job = k.job!,
+    count = k.delivered;
+  assert.ok(
+    k.t > 0 &&
+      !w.animals.some(
+        (a) => a.p === k.path[0] || (a.t > 0 && a.path[0] === k.path[0]),
+      ),
+  );
+  const saved = roundTrip(w);
+  while (w.time < 8200 && k.delivered === count) {
+    tick(w);
+    tick(saved);
+  }
+  assert.deepEqual(saved, w);
+  assert.equal(k.delivered, count + 1);
+  assert.ok(w.land[job].stock > 0);
+  while (w.time < 8200) tick(w);
+  assert.ok(w.animals.every((a) => a.health === 100));
+});

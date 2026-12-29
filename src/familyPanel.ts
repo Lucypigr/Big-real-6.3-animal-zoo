@@ -3,6 +3,7 @@ import {
   begin,
   energyCost,
   tendsYoung,
+  familyContact,
   cancel,
   condition,
   incubation,
@@ -111,7 +112,11 @@ export function familyPanel(
   const help = document.createElement("p");
   help.className = "key";
   help.textContent =
-    (tendsYoung(a) ? "幼年優先尋找雙親互動。" : "") +
+    (tendsYoung(a)
+      ? gestation || a.species === "灣鱷"
+        ? "幼年由母親照看。"
+        : "雙親可輪流照看幼鳥。"
+      : "") +
     (gestation ? "互動滿 1 秒後進入妊娠期，" : "互動滿 1 秒後產卵，孵育期間") +
     "需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
   section.append(help);
@@ -137,6 +142,11 @@ export function familyPanel(
       " · 子代 " +
       children.length +
       " 隻";
+    if (subject.contact) {
+      const peer = lookup(subject.contact.peer);
+      const kind = familyContact(subject, peer, w.time);
+      if (kind) p.textContent += "\n" + kind + " " + peer.id;
+    }
     if (dam?.brood) {
       const plan = dam.brood,
         sire = lookup(plan.sire),

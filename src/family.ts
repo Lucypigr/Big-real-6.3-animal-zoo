@@ -47,7 +47,56 @@ export function energyCost(a: Animal) {
   return a.parents ? 1 + (50 - a.parents.vigor) / 500 : 1;
 }
 export function tendsYoung(a: Animal) {
-  return a.species === "灣鱷" || catalog[a.species].domain === "飛行";
+  return (
+    a.species === "灣鱷" ||
+    a.species === "普氏野馬" ||
+    catalog[a.species].domain === "飛行"
+  );
+}
+// A foal seeks the mare. Both raptor parents can attend a fledgling.
+// A crocodile hatchling stays with the guarding female.
+export function caregiver(child: Animal, adult: Animal, time: number) {
+  return (
+    child.parents !== undefined &&
+    tendsYoung(child) &&
+    growth(child, time).stage === "幼年" &&
+    (child.parents.dam === adult.id ||
+      (catalog[child.species].domain === "飛行" &&
+        child.parents.sire === adult.id))
+  );
+}
+export function familyContact(a: Animal, b: Animal, time: number) {
+  if (caregiver(a, b, time))
+    return a.parents!.dam === b.id ? "靠近母親" : "靠近父親";
+  if (caregiver(b, a, time)) return "守護幼體";
+}
+
+// Schedule one short rendezvous at a time. Never interrupt an in-flight
+// reservation or advance the encounter clock before both bodies arrive.
+export function attendance(w: World, index: Map<number, Animal>) {
+  const pairs = new Map<number, Animal>();
+  const free = (a: Animal) =>
+    a.hunger < 42 &&
+    a.thirst < 37 &&
+    a.energy >= 20 &&
+    !a.brood &&
+    (!a.timer || a.action === "社交") &&
+    !pairs.has(a.id);
+  for (const child of w.animals) {
+    if (!child.parents || !tendsYoung(child) || !free(child)) continue;
+    const age = w.time - child.rearedSince!;
+    if (child.memory && w.time - child.memory.at < 300) continue;
+    const { dam, sire } = child.parents;
+    for (const id of Math.floor(age / 360) % 2 ? [sire, dam] : [dam, sire]) {
+      const parent = index.get(id);
+      if (!parent || !caregiver(child, parent, w.time) || !free(parent))
+        continue;
+      pairs.set(id, child);
+      pairs.set(child.id, parent);
+      break;
+    }
+  }
+  return pairs;
 }
 export function related(w: World, a: Animal, b: Animal) {
   const index = new Map(w.animals.map((x) => [x.id, x]));

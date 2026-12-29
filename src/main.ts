@@ -4,7 +4,7 @@ import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
-import type { Sex } from "./family.ts";
+import { familyContact, type Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
 import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
@@ -14,7 +14,7 @@ import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
 import { flightFrame, flightProgress } from "./flight.ts";
 import { partner } from "./observe.ts";
-import { behaviour } from "./encounters.ts";
+import { behaviour as activity } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
 import { ParkClock } from "./clock.ts";
@@ -60,6 +60,14 @@ let w = demo(),
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 let fromDeck = false;
+function behaviour(a: (typeof w.animals)[number]) {
+  if (a.contact) {
+    const b = w.animals.find((b) => b.id === a.contact!.peer);
+    const label = b && familyContact(a, b, w.time);
+    if (label) return label + " " + b!.id;
+  }
+  return activity(a);
+}
 function scopeReadout() {
   const scope = v.scope;
   if (!scope) return;
@@ -1415,7 +1423,7 @@ async function start() {
                 : "") +
               " · " +
               (a.contact?.peer === peer.id
-                ? "互動中"
+                ? (familyContact(a, peer, w.time) ?? "互動中")
                 : behaviour(a) + "／" + behaviour(peer)),
           );
         else note(line);

@@ -189,3 +189,7 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 ### 0.1.71 · 按解剖與動作共用修正
 - python3 tools/factory.py --family aviary 以 tools/perch.py 在 Flight 54–124 幀間漸入及解除跗蹠、足與趾旋轉，保留來源髖與飛行高度。test/mantle.py 回讀三段 GLB，80、96 幀以髖至尾根距離為尺度檢查左右足後收及趾端朝下。換骨架或動作剪輯先核對骨名、軸與時段。
 - 魚類共用 src/surfaceFeed.ts，一個可更新網格包含 12 粒餌，局部 -X 朝前。依體長和個體大小縮放，沿用原本 35 tick 交易。ALL_PONDS=1 KEYFRAMES=1 OUT=/tmp/pond node tools/swim-cycle.mjs 含錦鯉。OUT=/tmp/contact node tools/swim.mjs 檢查變形後吻端、實際餌粒與攝食動作。以上瀏覽器腳本設 URL=http://127.0.0.1:3000。
+
+### 0.1.72 · 親代回應
+- 家譜由 src/family.ts 的 caregiver 判斷。普氏野馬、灣鱷由雌性親代照看，猛禽可由雙親照看。這是遊戲規則，史前動物的行為有推測成分。其他家族新增時需先確認親代照護依據及頭頸骨架。幼年結束後退出照看，保留血緣。
+- 動作沿用現有頭骨和共用注視，依年齡、相對方向及接觸時間分配俯仰。沒有新增 clip。用 node tools/parent-care.mjs 重播五種實際繁育模擬，點選家譜和親子同框。ONLY=普氏野馬 可限縮檢查，OUT 指定畫面資料夾。

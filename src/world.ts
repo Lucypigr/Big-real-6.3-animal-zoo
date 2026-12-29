@@ -3,6 +3,8 @@ import { provisionTrip } from "./forage.ts";
 import {
   energyCost,
   tendsYoung,
+  attendance,
+  caregiver,
   hatch,
   type Sex,
   type Brood,
@@ -638,6 +640,28 @@ function serviceTick(w: World, occupied: Map<number, number>) {
         recall(k);
         return;
       }
+      // In a one-cell lane the animal may itself be waiting for our tile.
+      // Yield one legal step outside its route, keeping the order intact.
+      const oncoming = w.animals.find(
+        (a) =>
+          a.path[0] === k.p &&
+          a.t === 0 &&
+          (a.action === "覓食" || a.action === "找水"),
+      );
+      if (oncoming) {
+        const side = links(w, k.p).find(
+          (d) =>
+            serviceWay(w.land[d].type) &&
+            !occupied.has(d) &&
+            !oncoming.path.includes(d),
+        );
+        if (side !== undefined) {
+          k.path = [side];
+          k.status = "側身讓路";
+          move(k, keeperSpeed);
+          return;
+        }
+      }
       k.status = "等待動物讓路";
       return;
     }
@@ -701,8 +725,12 @@ export function tick(w: World) {
   // Paths that avoid moving bodies are still evaluated per swimmer.
   let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
   const groups = new Map<Species, number>();
-  for (const b of w.animals)
+  const index = new Map<number, Animal>();
+  for (const b of w.animals) {
     groups.set(b.species, (groups.get(b.species) ?? 0) + 1);
+    index.set(b.id, b);
+  }
+  const visits = attendance(w, index);
   let seeking: Map<number, Animal> | undefined;
   for (const dam of w.animals)
     if (dam.brood && dam.brood.laid === undefined) {
@@ -997,6 +1025,31 @@ export function tick(w: World) {
         continue;
       }
     }
+    const relative = visits.get(a.id);
+    if (relative && !seeking?.has(a.id) && !seeking?.has(relative.id)) {
+      const rendezvous =
+        bird && relative.t > 0 && !relative.passage
+          ? relative.path[0]
+          : relative.p;
+      const approach = route(
+        w,
+        a.p,
+        true,
+        (p) =>
+          near(p).includes(rendezvous) &&
+          w.land[p].h === w.land[rendezvous].h &&
+          w.land[p].type !== "食臺" &&
+          w.land[rendezvous].type !== "食臺",
+        (type, p) => allowed(type, p) && !occupied.has(p),
+      );
+      if (approach) {
+        a.action = "社交";
+        // Re-evaluate at each cell so we do not chase an old position.
+        a.path = approach.slice(0, 1);
+        if (!a.path.length) a.timer = 18;
+        continue;
+      }
+    }
     const mate = seeking?.get(a.id);
     const young =
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
@@ -1014,15 +1067,15 @@ export function tick(w: World) {
               w.land[p].h === w.land[mate.p].h &&
               near(p).includes(mate.p)
             : (!crowded || w.land[p].type !== "食臺") &&
-              near(p).some(
-                (n) =>
-                  occupied.has(n) &&
-                  occupied.get(n)! > 0 &&
-                  occupied.get(n) !== a.id &&
-                  (!young ||
-                    occupied.get(n) === young.dam ||
-                    occupied.get(n) === young.sire),
-              ),
+              near(p).some((n) => {
+                const other = index.get(occupied.get(n) ?? -1);
+                return (
+                  other &&
+                  other !== a &&
+                  other.species === a.species &&
+                  (!young || caregiver(a, other, w.time))
+                );
+              }),
       ],
     ];
     a.action = "巡遊";
