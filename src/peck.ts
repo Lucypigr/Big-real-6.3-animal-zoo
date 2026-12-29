@@ -33,7 +33,7 @@ export function stance(
   }
   return result;
 }
-export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
+function beak(rig: Skeleton, species: Species) {
   const c = catalog[species];
   if (!("span" in c)) throw Error("需要猛禽骨架");
   const unit = c.span / 3.5,
@@ -53,6 +53,60 @@ export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
     throat = anchor(-0.045, 0.5);
   const point = (a: V) =>
     V.TransformCoordinates(a, joint.computeWorldMatrix(true));
+  return { unit, hook, throat, point, bend: anchor(0.172, 0.48) };
+}
+
+// Leave the longest toe on the dry side of the 1.5 m cell boundary.
+export function shoreStance(species: Species, size: number) {
+  const c = catalog[species];
+  if (!("span" in c)) throw Error("需要猛禽骨架");
+  return 1.482 - (0.155 * size * c.span) / 3.5;
+}
+
+// The baked peck reaches a board. Pitch the upper body around the planted
+// hips to meet water instead. Only test the short arc of the beak, keeping
+// the lower body and the navigation root independent of the correction.
+export function sipRig(rig: Skeleton, species: Species) {
+  const { hook, bend, point } = beak(rig, species);
+  const chest = rig.bones
+    .find((b) => b.name === "spine_0")!
+    .getTransformNode()!;
+  return (
+    phase: number,
+    yaw: number,
+    origin: V,
+    water: (d: number) => number,
+  ) => {
+    const weight = ease((phase * 30 - 10) / 4) * ease((20 - phase * 30) / 4);
+    if (!weight) return;
+    const center = chest.computeWorldMatrix(true).getTranslation();
+    const forward = new V(-Math.cos(yaw), 0, Math.sin(yaw));
+    const start = V.Dot(center.subtract(origin), forward) - 1.5;
+    const height = center.y - origin.y;
+    const tips = [hook, bend].map((t) => {
+      const offset = point(t).subtract(center);
+      return { x: V.Dot(offset, forward), y: offset.y };
+    });
+    let lo = -0.33,
+      hi = 0.16;
+    for (let i = 0; i < 9; i++) {
+      const pitch = (lo + hi) / 2,
+        c = Math.cos(pitch),
+        s = Math.sin(pitch);
+      const gap = Math.min(
+        ...tips.map(
+          ({ x, y }) => height + x * s + y * c - water(start + x * c - y * s),
+        ),
+      );
+      if (gap > -0.004) hi = pitch;
+      else lo = pitch;
+    }
+    aimHead(rig, yaw, (weight * (lo + hi)) / 2, 0, "spine_0");
+  };
+}
+
+export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
+  const { unit, hook, throat, point } = beak(rig, species);
   return (phase: number, slot: number, tray: V, yaw: number, size: number) => {
     fish.setEnabled(phase >= 0 && phase < 0.88);
     if (!fish.isEnabled()) return;

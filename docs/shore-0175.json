@@ -1,0 +1,585 @@
+{
+  "unit": "m",
+  "immersion": "Rendered surface Y minus lowest bill-region vertex Y. Null outside water.",
+  "at": "Bill-region minimum relative to dry cell centre",
+  "feet": "Lowest toe-region Y relative to dry cell",
+  "extent": "Maximum toe-region horizontal distance from dry cell centre",
+  "samples": [
+    {
+      "profile": "kite",
+      "tick": 0,
+      "at": [
+        -0.0175,
+        0.2597,
+        0.3541
+      ],
+      "extent": 0.1435,
+      "feet": -0.0009,
+      "immersion": null
+    },
+    {
+      "profile": "kite",
+      "tick": 8,
+      "at": [
+        -0.0175,
+        0.2597,
+        1.767
+      ],
+      "extent": 1.5473,
+      "feet": -0.0009,
+      "immersion": -0.2252
+    },
+    {
+      "profile": "kite",
+      "tick": 11,
+      "at": [
+        0.0001,
+        0.0606,
+        1.6935
+      ],
+      "extent": 1.4797,
+      "feet": -0.0003,
+      "immersion": -0.0428
+    },
+    {
+      "profile": "kite",
+      "tick": 14,
+      "at": [
+        0.0001,
+        -0.0204,
+        1.6193
+      ],
+      "extent": 1.4797,
+      "feet": -0.0003,
+      "immersion": 0.0175
+    },
+    {
+      "profile": "kite",
+      "tick": 16,
+      "at": [
+        0.0001,
+        -0.0204,
+        1.6193
+      ],
+      "extent": 1.4797,
+      "feet": -0.0003,
+      "immersion": 0.0175
+    },
+    {
+      "profile": "kite",
+      "tick": 19,
+      "at": [
+        0.0001,
+        0.0606,
+        1.6935
+      ],
+      "extent": 1.4797,
+      "feet": -0.0003,
+      "immersion": -0.0428
+    },
+    {
+      "profile": "kite",
+      "tick": 22,
+      "at": [
+        0.0001,
+        0.1302,
+        1.7352
+      ],
+      "extent": 1.4797,
+      "feet": -0.0003,
+      "immersion": -0.1008
+    },
+    {
+      "profile": "kite",
+      "tick": 27,
+      "at": [
+        0.0001,
+        0.1302,
+        0.7694
+      ],
+      "extent": 0.5148,
+      "feet": -0.0003,
+      "immersion": null
+    },
+    {
+      "profile": "kite-young",
+      "tick": 0,
+      "at": [
+        -0.0139,
+        0.2033,
+        0.2961
+      ],
+      "extent": 0.1162,
+      "feet": -0.0007,
+      "immersion": null
+    },
+    {
+      "profile": "kite-young",
+      "tick": 8,
+      "at": [
+        -0.0139,
+        0.2033,
+        1.7222
+      ],
+      "extent": 1.5348,
+      "feet": -0.0007,
+      "immersion": -0.1776
+    },
+    {
+      "profile": "kite-young",
+      "tick": 11,
+      "at": [
+        0.0003,
+        0.037,
+        1.6513
+      ],
+      "extent": 1.4801,
+      "feet": -0.0003,
+      "immersion": -0.031
+    },
+    {
+      "profile": "kite-young",
+      "tick": 14,
+      "at": [
+        0.0003,
+        -0.0267,
+        1.5872
+      ],
+      "extent": 1.4801,
+      "feet": -0.0003,
+      "immersion": 0.0147
+    },
+    {
+      "profile": "kite-young",
+      "tick": 16,
+      "at": [
+        0.0003,
+        -0.0267,
+        1.5872
+      ],
+      "extent": 1.4801,
+      "feet": -0.0003,
+      "immersion": 0.0147
+    },
+    {
+      "profile": "kite-young",
+      "tick": 19,
+      "at": [
+        0.0003,
+        0.037,
+        1.6513
+      ],
+      "extent": 1.4801,
+      "feet": -0.0003,
+      "immersion": -0.031
+    },
+    {
+      "profile": "kite-young",
+      "tick": 22,
+      "at": [
+        0.0003,
+        0.0934,
+        1.6895
+      ],
+      "extent": 1.4801,
+      "feet": -0.0003,
+      "immersion": -0.0768
+    },
+    {
+      "profile": "kite-young",
+      "tick": 27,
+      "at": [
+        0.0003,
+        0.0934,
+        0.7147
+      ],
+      "extent": 0.5059,
+      "feet": -0.0003,
+      "immersion": null
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 0,
+      "at": [
+        -0.0228,
+        0.3447,
+        0.4947
+      ],
+      "extent": 0.1733,
+      "feet": -0.0009,
+      "immersion": null
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 8,
+      "at": [
+        -0.0228,
+        0.3447,
+        1.8837
+      ],
+      "extent": 1.5467,
+      "feet": -0.0009,
+      "immersion": -0.3039
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 11,
+      "at": [
+        0.0002,
+        0.0653,
+        1.7738
+      ],
+      "extent": 1.4792,
+      "feet": -0.0004,
+      "immersion": -0.0304
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 14,
+      "at": [
+        0.0002,
+        -0.0016,
+        1.6944
+      ],
+      "extent": 1.4792,
+      "feet": -0.0004,
+      "immersion": 0.0196
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 16,
+      "at": [
+        0.0002,
+        -0.0016,
+        1.6944
+      ],
+      "extent": 1.4792,
+      "feet": -0.0004,
+      "immersion": 0.0196
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 19,
+      "at": [
+        0.0002,
+        0.0653,
+        1.7738
+      ],
+      "extent": 1.4792,
+      "feet": -0.0004,
+      "immersion": -0.0304
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 22,
+      "at": [
+        0.0001,
+        0.1555,
+        1.8326
+      ],
+      "extent": 1.4792,
+      "feet": -0.0004,
+      "immersion": -0.1175
+    },
+    {
+      "profile": "sea-eagle",
+      "tick": 27,
+      "at": [
+        0.0001,
+        0.1555,
+        0.8831
+      ],
+      "extent": 0.5313,
+      "feet": -0.0004,
+      "immersion": null
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 0,
+      "at": [
+        -0.0188,
+        0.2811,
+        0.4275
+      ],
+      "extent": 0.1456,
+      "feet": -0.0008,
+      "immersion": null
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 8,
+      "at": [
+        -0.0188,
+        0.2811,
+        1.8314
+      ],
+      "extent": 1.5362,
+      "feet": -0.0008,
+      "immersion": -0.2431
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 11,
+      "at": [
+        0.0004,
+        0.0406,
+        1.7263
+      ],
+      "extent": 1.4795,
+      "feet": -0.0004,
+      "immersion": -0.0136
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 14,
+      "at": [
+        0.0004,
+        -0.0095,
+        1.6607
+      ],
+      "extent": 1.4795,
+      "feet": -0.0004,
+      "immersion": 0.0182
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 16,
+      "at": [
+        0.0004,
+        -0.0095,
+        1.6607
+      ],
+      "extent": 1.4795,
+      "feet": -0.0004,
+      "immersion": 0.0182
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 19,
+      "at": [
+        0.0004,
+        0.0406,
+        1.7263
+      ],
+      "extent": 1.4795,
+      "feet": -0.0004,
+      "immersion": -0.0136
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 22,
+      "at": [
+        0.0004,
+        0.1153,
+        1.78
+      ],
+      "extent": 1.4795,
+      "feet": -0.0004,
+      "immersion": -0.0801
+    },
+    {
+      "profile": "sea-eagle-young",
+      "tick": 27,
+      "at": [
+        0.0004,
+        0.1153,
+        0.8203
+      ],
+      "extent": 0.521,
+      "feet": -0.0004,
+      "immersion": null
+    },
+    {
+      "profile": "haast",
+      "tick": 0,
+      "at": [
+        -0.0302,
+        0.4167,
+        0.6326
+      ],
+      "extent": 0.2387,
+      "feet": -0.0012,
+      "immersion": null
+    },
+    {
+      "profile": "haast",
+      "tick": 8,
+      "at": [
+        -0.0302,
+        0.4167,
+        1.9959
+      ],
+      "extent": 1.5686,
+      "feet": -0.0012,
+      "immersion": -0.3699
+    },
+    {
+      "profile": "haast",
+      "tick": 11,
+      "at": [
+        0.0002,
+        0.0767,
+        1.846
+      ],
+      "extent": 1.4791,
+      "feet": -0.0006,
+      "immersion": -0.0379
+    },
+    {
+      "profile": "haast",
+      "tick": 14,
+      "at": [
+        0.0002,
+        0.0103,
+        1.7604
+      ],
+      "extent": 1.4791,
+      "feet": -0.0006,
+      "immersion": 0.0238
+    },
+    {
+      "profile": "haast",
+      "tick": 16,
+      "at": [
+        0.0002,
+        0.0103,
+        1.7604
+      ],
+      "extent": 1.4791,
+      "feet": -0.0006,
+      "immersion": 0.0238
+    },
+    {
+      "profile": "haast",
+      "tick": 19,
+      "at": [
+        0.0002,
+        0.0767,
+        1.846
+      ],
+      "extent": 1.4791,
+      "feet": -0.0006,
+      "immersion": -0.0379
+    },
+    {
+      "profile": "haast",
+      "tick": 22,
+      "at": [
+        0.0002,
+        0.1842,
+        1.9189
+      ],
+      "extent": 1.4791,
+      "feet": -0.0006,
+      "immersion": -0.1415
+    },
+    {
+      "profile": "haast",
+      "tick": 27,
+      "at": [
+        0.0002,
+        0.1842,
+        0.9869
+      ],
+      "extent": 0.5503,
+      "feet": -0.0006,
+      "immersion": null
+    },
+    {
+      "profile": "haast-young",
+      "tick": 0,
+      "at": [
+        -0.0234,
+        0.3138,
+        0.5191
+      ],
+      "extent": 0.1886,
+      "feet": -0.001,
+      "immersion": null
+    },
+    {
+      "profile": "haast-young",
+      "tick": 8,
+      "at": [
+        -0.0234,
+        0.3138,
+        1.9074
+      ],
+      "extent": 1.5501,
+      "feet": -0.001,
+      "immersion": -0.2718
+    },
+    {
+      "profile": "haast-young",
+      "tick": 11,
+      "at": [
+        0.0006,
+        0.0389,
+        1.7691
+      ],
+      "extent": 1.4794,
+      "feet": -0.0005,
+      "immersion": -0.0042
+    },
+    {
+      "profile": "haast-young",
+      "tick": 14,
+      "at": [
+        0.0006,
+        -0.0015,
+        1.7072
+      ],
+      "extent": 1.4794,
+      "feet": -0.0005,
+      "immersion": 0.0231
+    },
+    {
+      "profile": "haast-young",
+      "tick": 16,
+      "at": [
+        0.0006,
+        -0.0015,
+        1.7072
+      ],
+      "extent": 1.4794,
+      "feet": -0.0005,
+      "immersion": 0.0231
+    },
+    {
+      "profile": "haast-young",
+      "tick": 19,
+      "at": [
+        0.0006,
+        0.0389,
+        1.7691
+      ],
+      "extent": 1.4794,
+      "feet": -0.0005,
+      "immersion": -0.0042
+    },
+    {
+      "profile": "haast-young",
+      "tick": 22,
+      "at": [
+        0.0005,
+        0.1197,
+        1.8316
+      ],
+      "extent": 1.4794,
+      "feet": -0.0005,
+      "immersion": -0.0817
+    },
+    {
+      "profile": "haast-young",
+      "tick": 27,
+      "at": [
+        0.0005,
+        0.1197,
+        0.8826
+      ],
+      "extent": 0.5325,
+      "feet": -0.0005,
+      "immersion": null
+    }
+  ]
+}

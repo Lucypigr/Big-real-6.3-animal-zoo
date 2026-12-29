@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.74
+# Goal 1 · 霧溪谷 0.1.75
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -291,3 +291,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 0.1.74 · 2026-12-29（台灣）
 由 09555e3 接續，goal1 候選，未發布。存檔 → 草原試養園 → 追蹤。馬科三層與全園草地更新，10 種候選、0 種正式。npm test 164 項通過，建置與本機預覽 46 檔一致。詳見 QUALITY.md、docs/FACTORY.md 及 docs/QUALITY_GAPS.md。繼續以共用缺陷為優先，跨物種檢查地物遮擋、水岸和動作接觸，再處理馬科側面飲水與鬃毛。保留原 GDD。無 iPhone 結果。
+
+## 0.1.75 · 2026-12-29（台灣）
+接續 fa1c6e4，goal1 候選。存檔 → 黑鳶園 → 追蹤 → 特寫，水平手勢接管。三種猛禽成幼鳥共用水位適配與髖部過渡，未更改 GLB 或存檔。npm test 157 + 8、tools/sideview.mjs、tools/raptor-sip.mjs、tools/talon.mjs 及本地預覽比對見 QUALITY.md。10 種可玩候選、0 正式，尚未部署，未驗 iPhone，Notion 專案日誌未辨識。後續優先處理水岸硬線、共用植被及動物支撐，避免重錄同一拍攝角度。保留完整企劃與原版 main。

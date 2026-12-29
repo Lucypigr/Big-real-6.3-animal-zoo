@@ -6,13 +6,14 @@ import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
 import { counterPose, audience, notice, followGaze } from "./attention.ts";
-import { peckRig, stance } from "./peck.ts";
+import { peckRig, stance, sipRig, shoreStance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
 import {
   portrait,
+  contactOrbit,
   headAnchor,
   portraitFov,
   trackingRadius,
@@ -1279,6 +1280,7 @@ export async function view(
       blob,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
+      sip: undefined as ReturnType<typeof sipRig> | undefined,
       peck: undefined as ReturnType<typeof peckRig> | undefined,
       lids: undefined as ReturnType<typeof eyelids> | undefined,
       anchor: undefined as ReturnType<typeof headAnchor> | undefined,
@@ -1294,7 +1296,7 @@ export async function view(
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
-      playback: instance ? poseRig(instance.skeletons[0]) : undefined,
+      playback: instance ? poseRig(instance.skeletons[0], bird) : undefined,
       chest: bird
         ? instance!.skeletons[0].bones
             .find((b) => b.name === "spine_1")
@@ -1334,6 +1336,7 @@ export async function view(
     framePair: ReturnType<typeof pairCamera> | undefined;
   const normalFov = cam.fov;
   let close = false;
+  let cheek: ReturnType<typeof contactOrbit> | undefined;
   function focus(id = 0, peer = 0, face = false) {
     lens.stop();
     inspected = undefined;
@@ -1342,6 +1345,7 @@ export async function view(
     cam.panningSensibility = 85;
     cam.fov = normalFov;
     close = false;
+    cheek = undefined;
     const subject = world().animals.find((a) => a.id === id);
     companion =
       subject &&
@@ -1396,6 +1400,7 @@ export async function view(
     }
     if (face && subject && !companion) {
       close = true;
+      cheek = contactOrbit(cam.alpha, world().time);
       const shot = portrait(subject.species);
       cam.radius = shot.distance * framing;
       cam.lowerRadiusLimit = cam.radius * 0.64;
@@ -1632,6 +1637,7 @@ export async function view(
           : null;
       const size = age?.scale ?? 1,
         young = age?.young ?? 0;
+      let drinkBank: number | undefined;
       const reachTray =
         (horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
@@ -1676,6 +1682,7 @@ export async function view(
           const bank =
             candidates.find((p) => w.land[p].h === w.land[a.p].h) ??
             candidates[0];
+          drinkBank = bank;
           const at = position(a.p);
           const toward =
             bank === undefined ? new V(1, 0, 1) : position(bank).subtract(at);
@@ -1690,7 +1697,7 @@ export async function view(
                 horse
                   ? 1.01 + 0.8 * (1 - size)
                   : bird
-                    ? 1.21 + 0.28 * (1 - size)
+                    ? shoreStance(a.species, size)
                     : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
                       0.95 * (1 - size),
               ),
@@ -2113,6 +2120,25 @@ export async function view(
                 );
             },
           );
+          if (action === 4 && drinkBank !== undefined) {
+            const shore = waterMargins.get(drinkBank);
+            if (shore) {
+              visual.sip ??= sipRig(instance!.skeletons[0], a.species);
+              const base = position(a.p);
+              const dir = position(drinkBank).subtract(base).normalize();
+              // Sample the rendered quarter-metre grid, including its sloped rim.
+              const level = (d: number) =>
+                shore(dir.x * (d - 1.5), dir.z * (d - 1.5)).water;
+              const y0 = level(0),
+                y1 = level(0.25),
+                y2 = level(0.5);
+              visual.sip(phase, yaw, base, (d) =>
+                d < 0.25
+                  ? y0 + Math.max(0, d * 4) * (y1 - y0)
+                  : y1 + Math.min(1, d * 4 - 1) * (y2 - y1),
+              );
+            }
+          }
           if (action === 3 && !visual.peck) {
             const food = mouthful(scene, root, rationMaterial, !!cache);
             food.parent = null;
@@ -2319,6 +2345,13 @@ export async function view(
           );
         }
         if (single && close) {
+          if (cheek)
+            cam.alpha = cheek(
+              cam.alpha,
+              yaw,
+              now,
+              !a.path.length && (a.action === "飲水" || a.action === "進食"),
+            );
           visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
           visual.anchor(cam.target);
           cam.fov = portraitFov(engine!.getAspectRatio(cam));

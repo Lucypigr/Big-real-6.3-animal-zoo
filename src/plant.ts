@@ -173,8 +173,16 @@ export function contactRig(skeleton: Skeleton) {
 
 // Captured orientations belong to the old clip, not the GLB animation keys.
 // Names keep interpolation continuous when the mesh is replaced mid-blend.
-export type Blend = { action: number; begin: number; source: Map<string, Q> };
-export function poseRig(skeleton: Skeleton) {
+export type Blend = {
+  action: number;
+  begin: number;
+  source: Map<string, Q>;
+  shoreHip?: V;
+};
+export function poseRig(skeleton: Skeleton, bird = false) {
+  const hip = bird
+    ? skeleton.bones.find((b) => b.name === "hips")?.getTransformNode()
+    : undefined;
   const nodes = skeleton.bones
     .map((b) => ({ key: b.name, node: b.getTransformNode()! }))
     .filter((b) => b.node);
@@ -189,6 +197,14 @@ export function poseRig(skeleton: Skeleton) {
     sample: () => void,
   ) => {
     if (state.action !== action) {
+      // Grounded birds use different hip heights in the walk and peck clips.
+      // Blend the translation with the leg rotations, even on a skipped frame.
+      state.shoreHip =
+        hip &&
+        ((state.action === 0 && action === 4) ||
+          (state.action === 4 && action === 0))
+          ? hip.position.clone()
+          : undefined;
       state.source.clear();
       if (state.action !== -1)
         for (const { key, node } of nodes)
@@ -213,6 +229,8 @@ export function poseRig(skeleton: Skeleton) {
     }
     if (state.source.size) {
       const mix = ease((now - state.begin) / 2.6);
+      if (hip && state.shoreHip && mix < 1)
+        V.LerpToRef(state.shoreHip, hip.position, mix, hip.position);
       if (mix >= 1) state.source.clear();
       else
         for (const { key, node } of nodes) {

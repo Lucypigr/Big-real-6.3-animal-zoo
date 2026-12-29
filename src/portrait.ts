@@ -1,4 +1,5 @@
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
+import { angleDelta } from "./motion.ts";
 import { catalog, type Species } from "./world.ts";
 
 // Coordinates follow the bind surfaces in tools/{raptor,koi,river}.py.
@@ -6,7 +7,7 @@ import { catalog, type Species } from "./world.ts";
 export function portrait(species: Species) {
   const model = catalog[species];
   if (species === "普氏野馬")
-    return { point: new V(1.151, 1.578, 0), distance: 1.34, beta: 1.36 };
+    return { point: new V(1.238, 1.546, 0), distance: 1.61, beta: 1.36 };
   if ("span" in model) {
     const unit = model.span / 3.5;
     return {
@@ -96,4 +97,26 @@ export function flightRadius(
   );
   const vertical = 0.89 - 0.22 * wideBlend(aspect) * Math.sin(beta);
   return (span * Math.max(vertical, horizontal / aspect)) / Math.sin(fov / 2);
+}
+
+// During a stationary feeding/drinking bout keep the same cheek in view.
+// A horizontal swipe or mouse orbit takes ownership until the next portrait.
+// Integrate on the presentation clock so paused and duplicate frames stay still.
+export function contactOrbit(alpha: number, time: number) {
+  let side = 0;
+  let manual = false;
+  return (current: number, yaw: number, now: number, serving: boolean) => {
+    if (Math.abs(angleDelta(alpha, current)) > 1e-5) manual = true;
+    const elapsed = Math.max(0, Math.min(10, now - time));
+    time = now;
+    if (!serving) side = 0;
+    if (manual || !serving) return current;
+    const face = Math.PI - yaw;
+    if (!side) side = angleDelta(face, current) < 0 ? -1 : 1;
+    const delta = angleDelta(current, face + side * 1.27);
+    const limit = elapsed * 0.135;
+    const shift = delta * (1 - Math.exp(-elapsed * 0.45));
+    alpha = current + Math.max(-limit, Math.min(limit, shift));
+    return alpha;
+  };
 }

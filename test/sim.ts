@@ -3740,3 +3740,29 @@ test("三組壅塞案例從孵化至亞成年，親代和幼體均能及時進�
     );
   }
 });
+
+import { contactOrbit } from "../src/portrait.ts";
+test("進食特寫跨角度邊界跟隨同側，等待、暫停與手動轉向均不搶鏡", () => {
+  for (const sign of [-1, 1]) {
+    let alpha = sign * 1.27;
+    const orbit = contactOrbit(alpha, 0);
+    assert.equal(orbit(alpha, 0, 5, false), alpha);
+    assert.equal(orbit(alpha, Math.PI, 5, true), alpha);
+    for (let i = 1; i <= 30; i++) {
+      const turn = sign * Math.min(1.57, i * 0.14);
+      const yaw = Math.atan2(
+        Math.sin(Math.PI + turn),
+        Math.cos(Math.PI + turn),
+      );
+      const next = orbit(alpha, yaw, i + 5, true);
+      assert.ok(Math.abs(next - alpha) <= 0.135001);
+      assert.equal(orbit(next, yaw, i + 5, true), next);
+      alpha = next;
+    }
+    assert.ok(Math.abs(alpha - sign * (1.27 - 1.57)) < 0.001);
+    alpha += 1.2;
+    assert.equal(orbit(alpha, 0, 50, true), alpha);
+    assert.equal(orbit(alpha, Math.PI, 70, false), alpha);
+    assert.equal(orbit(alpha, Math.PI, 80, true), alpha);
+  }
+});

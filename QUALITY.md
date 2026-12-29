@@ -653,3 +653,9 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - npm run build 成功。npm test 通過 156 項模擬與 8 項資產檢查，0 失敗、0 跳過。python3 test/factory.py、30 檔 coat-budget、馬科重跑零差異均通過。python3 tools/package.py --preview 比對 46 檔與本地 HTTP 相符，壓縮檔 32146165 bytes。
 - Chromium WebGL2，844×390 觸控模擬，tools/paving.mjs 暫停後進入三棲谷地，平衡→高→極致→輕量→高→平衡，法線貼圖數 0→2→2→0→2→0，檔名及世界狀態正確，無頁面錯誤。
 - 800×500 SwiftShader，LAND=普氏野馬 TRACK=1 DURATION=12000 node tools/measure.mjs。起始園前四幀牆鐘 5090 ms，切園載入近模後取 48 幀，3.71 FPS，P95 394 ms，末次 JS heap 80335607 bytes，平均 18.94 次繪製。軟體渲染未達流暢，非 GPU 或 iPhone 結果，未測 WebGPU。
+
+## 0.1.75 · 2026-12-29（台灣）· 飲水與特寫
+- [玩家畫面左舊右新](docs/sideview-0175.jpg) 依序為普氏野馬飲水、進食、異齒龍飲水、虹鱒進食。Chromium WebGL2 SwiftShader 844×390 觸控模擬。tools/sideview.mjs 從存檔選園，點追蹤、特寫，按模擬時間抽樣。玩家原本看正面，0.1.74 頸部遮擋來自錄製腳本指定的另一個角度。已驗野馬橫向手勢接管、時間推進後不搶回方向、回全身。虹鱒原本即在側面，不強制改變角度。
+- [猛禽飲水](docs/drinking-0175.jpg) 由上而下為黑鳶、白腹海鵰、哈斯特鷹，各成鳥在前，幼鳥在後。三欄對應飲水第 11、14、19 tick。高畫質 692×394 的指定側面鏡位，從遊戲世界逐步模擬到八個取樣時點後渲染。接觸看變形後上喙區域最低頂點相對於水面三角形的高度，非單靠骨架位置。第 8、27 tick 檢查髖部轉場，第 14、16 tick 檢查接觸及腳趾。這些取樣未覆蓋每一幀、所有池岸方向或各 LOD。
+- tools/talon.mjs 在喙部共用定位後測試六組食臺動作，共 54 個時點，叼食、吞嚥和足部檢查通過。之後髖部修正只處理步行與飲水間的轉場，未改食臺動作。npm test 157 項模擬和 8 項資產測試通過，0 失敗、0 跳過。npm run build 成功。python3 tools/package.py --preview 核對 46 檔，32146829 bytes。未以這批取樣估算速度，未驗證 iPhone 實機或 WebGPU。
+- 最終 [48 點量測](docs/shore-0175.json) 六組在 14、16 tick 的喙區最低頂點低於水面 1.47–2.38 cm，支撐趾區在乾地邊界內。修正前哈斯特鷹退回時最低趾點低於地面 4.35 cm。修正後六組第 8、27 tick 的垂直誤差均小於 0.15 cm。進岸瞬間前伸爪尖仍可能越過岸線，不能推論全程無滑步。

@@ -201,3 +201,9 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 沿用 56 骨和原有動作。tools/steppe.py 在原曲面加入肩胛、股部、頰部輪廓，毛流分軀幹與鬃毛處理，按細節層級生成尾毛。執行 python3 tools/factory.py --family equid 只更新 takhi 三檔，次跑沒有差異。近、中、遠三角面分別由 45936、19212、8124 變成 48952、20356、8436。近模增 112060 bytes。其他 27 個 GLB 未動。用 node tools/coat-budget.mjs 檢查各層變體。
 
 五組地表掃描中選用 Leafy Grass。保留道路、光照 UV 與原材質取樣數，草皮重複間距 2.08 m。兩圖合計 2661443 bytes，平衡及輕量只請求基色，比原檔多 318810 bytes。test/skin.mjs 固定檔案 SHA256。URL 指向本地預覽後以 node tools/paving.mjs 檢查多次切換後的兩張法線名稱、數量和釋放。重拍對照可用 ONLY=takhi,kite,sail OUT=/tmp/portraits node tools/portraits.mjs。
+
+## 0.1.75 · 猛禽岸邊動作的批次驗收
+三種猛禽沿用同一套軀幹與喙骨。src/peck.ts 讓叼魚和飲水共用上喙定位，按翼展、喙長、頭骨比例和實際成長尺度求站位。src/view.ts 取岸邊三個實際網格水位，沿飲水方向內插。以胸椎為支點求喙尖與彎鉤接觸水面的俯角，限制修正幅度，保持腳掌支撐。沿用原有啄食動畫與三段 LOD，無須為六組另烘片段。
+
+- 設 URL 為本機建置網址，OUT 為輸出目錄，執行 node tools/raptor-sip.mjs。依 catalog 篩選飛行類，成年與幼鳥分開取樣，用實際 GLB 變形頂點與池面三角形量測，避免以定位公式本身驗證。新增不同骨架的飛行家族時應另定喙部及趾爪篩選條件。再用 node tools/talon.mjs 查叼魚回歸。
+- node tools/sideview.mjs 使用正常的觸控選單開啟特寫，暫停後只由外部推進世界時間。可用 ONLY=takhi,sail,kite,rainbow 選樣本。保留手動橫向旋轉，檢查退出全身。tools/swim-cycle.mjs 的固定拍攝方向仍可供對照，不能由該鏡位推論玩家鏡頭。
