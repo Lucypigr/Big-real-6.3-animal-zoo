@@ -1,5 +1,6 @@
 # 萬物紀元 · BIOSPHERE ERA
 繁中、單機、瀏覽器 3D 園區經營。0.1.117 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+[在 GitHub Pages 開啟 0.1.117](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [線上實測](docs/pages-01117.jpg)
 
 [下載 0.1.117 測試包](docs/field-0.1.117.zip) · [跨家族實景](docs/representatives-01117.jpg) · [八區園操作](docs/estate-01117.jpg) · [接續說明](HANDOFF.md)。解壓後用靜態 HTTP 服務開啟 index.html。
 

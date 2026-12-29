@@ -432,3 +432,6 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 本版共用登錄見 src/fauna.ts、tools/contract.mjs、tools/lint.mjs、src/view.ts。單獨 npm ci、npm run build 可建置遊戲，無須執行 Blender。製作端、資產來源與家族限制見 docs/FACTORY.md 及 ASSET_CREDITS.md。開發需保留 catalog 中文鍵、既有模型鍵和選單順序。
 - [測試包](docs/field-0.1.117.zip) 由 python3 tools/package.py --preview 產出，82 檔逐項核對，ZIP SHA256 833fc348b75933e7c9d3a330a98352330e5aa708a6532ab8d25e35288d17f7ea，dist/era.js SHA256 3e3b469272718c118a39a037af07c89303b72998bb9c1bf74aa93404f0757622。未部署，未變更 main。沒有 GitHub Actions 工作流程。
 - [實景](docs/representatives-01117.jpg)與[八區經營](docs/estate-01117.jpg)入口見 README，驗收命令、歷史快照差異、254 項回歸、長測與軟體基準見 QUALITY.md 末段。已完成本階段工程交接，未啟動 Goal 2。下一階段沿用本分支成果，保留個別美術驗收、手機實機與完整企劃功能缺口。先依 docs/QUALITY_GAPS.md 補接觸、生命階段與動態細節，同步擴展未覆蓋的解剖及經營系統。未證明 iPhone 流暢或達到正式發布條件。
+
+## 2026-12-29 · Pages 發布更新
+[公開入口](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) 已核對 0.1.117。程式 goal1 327d4d4，發布 gh-pages cd9a41d，部署及線上實測見 docs/DEVLOG.md。後續 goal1 提交不會自動發布，保持 gh-pages 僅存靜態產物與 .nojekyll。

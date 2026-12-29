@@ -458,3 +458,7 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 - 製作計畫、三階驗收及遊戲載入共用物種登錄。漏登、錯掛及動作順序異常可攔截。錯誤中景仍可使用已載入的遠景。沒有修改既有動物 GLB 或存檔格式。
 - [四批新增實景](representatives-01117.jpg) · [八區經營](estate-01117.jpg) · [工程測試包](field-0.1.117.zip)。22 種候選，9 組形態母版，6 組跨物種，正式 0。成體與混齡各自完成四期和 30 分鐘營運，最低健康 100。舊版快照差異以修改前版本重現，保留歷史樣本，按 0adafff 重播逐欄比對一致。
 - 254 項回歸通過。赤狐近景 800×500 SwiftShader WebGL2 平均 4.52 FPS，僅為軟體基準。iPhone、硬體 GPU、逐種正式美術與完整功能待驗。Goal 1 工程交接，未啟動 Goal 2、未部署或修改 main。額外成本 NT$0。
+
+## 2026-12-29 · 0.1.117 · GitHub Pages
+- [遊戲入口](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) 使用 goal1 327d4d4 的已驗收測試包。gh-pages 根目錄 cd9a41d9f49fd73b64bcac02eef0ff51404cbcb0 加入 .nojekyll。[部署成功](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52551838350)，main 未變。
+- 線上 index.html 逐位元一致，era.js SHA256 與 0.1.117 相符。Chromium 844×390 觸控模擬從公開網址暫停、存檔、赤狐園、追蹤。[線上畫面](pages-01117.jpg)及赤狐三階 GLB HTTP 200。iPhone 實機未驗。
