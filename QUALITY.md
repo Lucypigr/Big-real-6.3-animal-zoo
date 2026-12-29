@@ -16,7 +16,7 @@
 繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護、[生命紀念簿](docs/lifetime-g2.jpg)、[選育分析](docs/traits-g2.jpg) | 照護與營運 | family、growth、senior、lifetime、[79 園傳代](docs/breeding-0222.json) | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、個體體型外觀與族群管理
 科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、預約與退房、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
-工作調度 | 11 | [入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 同職多人協作、其餘職業技能、多倉調撥、士氣與人員替班
+工作調度 | 11 | [雙人維修](docs/tandem-0229.md)、[入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 其他職別多人協作、其餘職業技能、多倉調撥、士氣與人員替班
 土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | [圍欄巡檢](docs/fence-0227.md)、[跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 營運 → 員工管理、建造 → 路線施工 | personnel、plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
@@ -1154,3 +1154,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 0.2.28 · 一般圍欄事故
 [實景與批次](docs/breach-0228.md)。22 個相關測試檔通過，0 失敗及跳過。後續修正渲染朝向，再建置、核對靜態產物、執行 84 園批次及灣鱷觸控驗收。59 園完成越界、撤離、誘回和修補，25 水生園未錯走陸地。門閂、圍欄事故分開研究。仍須驗多人分工、多破口、大型動物淨空、真機效能與發行前全庫回歸。
+
+## 0.2.29 · 維護分工與破口淨空
+[玩家路徑、比較與取樣](docs/tandem-0229.md)。Node 24.22.3，23 個相關測試檔全過，含人事 13 案，無略過。首次觸控誤連舊版預覽而逾時，核對入口後改獨立埠通過。雙人觸控完成後調整斷梁並整理人事程式格式，最終再驗 23 檔、單雙人模擬、建置、靜態產物與四種動物 64 個姿勢，未重跑觸控或全庫。舊版單人出勤中檔案雙版本各跑 1200 刻相同。未驗 iPhone。

@@ -1117,11 +1117,11 @@ function render() {
         tab = "營運";
         render();
       },
-      () => {
+      (id) => {
         tab = "";
         tool = null;
-        v.focus(-7);
-        focusIndex = -7;
+        v.focus(id);
+        focusIndex = id;
         render();
       },
     );
@@ -3066,6 +3066,8 @@ async function start() {
       note("導覽員 · "+guideStatus(w)+" · 教材 "+w.docent.books);
     if (focusIndex === -8 && !tool && !tab && w.cleaning)
       note("清潔員 · "+cleaningStatus(w.cleaning)+" · 已交運 "+w.cleaning.trips+" 趟");
+    if (focusIndex === -15 && !tool && !tab && w.personnel?.partner)
+      note("維護乙 · " + w.personnel.partner.status + " · 已完成 " + w.personnel.partner.repairs + " 件");
     if (focusIndex === -7 && !tool && !tab && w.personnel)
       note("維護員 · " + w.personnel.status + " · 已完成 " + w.personnel.repairs + " 件");
     if (focusIndex === -2 && !tool && !tab) {

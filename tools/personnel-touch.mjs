@@ -43,6 +43,12 @@ try {
       // Keep existing panel references while advancing the same park.
       const k = w.personnel.staff;
       Object.assign(k, snapshot.personnel.staff);
+      if(w.personnel.partner){
+        const partner=w.personnel.partner;
+        Object.assign(partner.staff,snapshot.personnel.partner.staff);
+        Object.assign(partner,snapshot.personnel.partner,{staff:partner.staff});
+        snapshot.personnel.partner=partner;
+      }
       Object.assign(w.personnel, snapshot.personnel, { staff: k });
       Object.assign(w, snapshot, { personnel: w.personnel });
     }, w);
@@ -59,7 +65,39 @@ try {
   };
   await staff();
   await tap("招募維護員 $90");
-  if (process.env.FENCE) {
+  if (process.env.TANDEM) {
+    for(const b of ["排班與工作區","停班","返回值勤","增聘維護乙 $90","排班與工作區","停班","返回值勤","圍欄巡檢","圍欄 (6,5) 加入巡檢","圍欄 (10,5) 加入巡檢"]) await tap(b);
+    await advance(w=>w.time>=100);
+    await tap(/圍欄 .*6,5.*指定檢修/);
+    await tap(/圍欄 .*10,5.*指定檢修/);
+    for(const b of ["返回值勤","排班與工作區","全天","維護甲","全天","返回值勤","維護乙","跟拍維護員"]) await tap(b);
+    const pair=await advance(w=>w.personnel.staff.p===51 && w.personnel.partner.staff.p===53);
+    assert.equal(pair.personnel.staff.job,65);
+    assert.equal(pair.personnel.partner.staff.job,69);
+    await p.waitForFunction(()=>[-7,-15].every(id=>lab.v.scene.transformNodes.some(n=>n.name==="actor" && n.metadata?.id===id)));
+    for(const b of ["存檔","存入甲","空地新園","存檔","載入甲"])await tap(b);
+    assert.deepEqual(await state(),pair);
+    await staff();
+    await shot("pair");
+    await tap("維護乙");
+    await tap("跟拍維護員");
+    await p.setViewportSize({width:844,height:390});
+    const both=await advance(w=>w.personnel.staff.work===10);
+    assert.equal(both.personnel.partner.staff.work,10);
+    const first=await p.evaluate(()=>lab.frames.length);
+    await p.waitForFunction(n=>lab.frames.length>n+3,first);
+    await p.screenshot({path:out+"/service.jpg"});
+    const done=await advance(w=>w.personnel.partner.repairs===1);
+    assert.equal(done.personnel.repairs,1);
+    assert.equal(done.personnel.stock,1);
+    await staff();
+    await tap("維護乙");
+    await tap("排班與工作區");
+    await tap("停班");
+    await shot("roster");
+    assert.deepEqual(errors,[]);
+    console.log("PASS tandem",pair.time,both.time,done.time);
+  } else if (process.env.FENCE) {
     await tap("排班與工作區");
     await tap("停班");
     await tap("返回值勤");

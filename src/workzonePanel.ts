@@ -201,7 +201,7 @@ export function workzonePanel(
         (site ? " site" : "") +
         (site && urgent(i) ? " urgent" : "") +
         (i === first ? " origin" : "") +
-        (worker?.p === i ? " here" : "");
+        (worker?.p === i || (r==="維護員" && w.personnel?.partner?.staff.p===i) ? " here" : "");
       if (c.className !== cls) c.className = cls;
     }
   }

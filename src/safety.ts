@@ -1,4 +1,4 @@
-import { fencePressure, sealFence, limit } from "./personnel.ts";
+import { claimed, fencePressure, sealFence, limit } from "./personnel.ts";
 import {validSluice, type Sluice} from "./sluice.ts";
 import {isAirBreather,pelagic,surfaceTicks} from "./ichthyosaurs.ts";
 import {logEvent} from "./journal.ts";
@@ -152,7 +152,7 @@ function shore(w:World,site:Station) {
 }
 function candidate(w: World, fences: boolean) {
   const sites = stations(w, fences).filter(({door}) => !fences ||
-    (w.personnel?.wear[door] === limit && w.personnel.staff.job !== door));
+    (w.personnel?.wear[door] === limit && !claimed(w.personnel,door)));
   if (!sites.length) return;
   const k = w.keeper;
   for (const a of w.animals) {

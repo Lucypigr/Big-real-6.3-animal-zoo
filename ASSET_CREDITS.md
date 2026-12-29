@@ -566,3 +566,6 @@ docs/fence-0227.jpg、fixed-0227.jpg 來自本專案 Chromium 模擬。gallop-02
 
 ## 0.2.28 · 圍欄破口
 斷梁、木質斷面與警示柱沿用專案材質及 Babylon.js 組件，由 src/view.ts 程序建模。docs/breach-0228.jpg 與 breach-alert-0228.jpg 為本專案本機觸控實景。無新增外部素材。
+
+## 0.2.29 · 雙人維修與斷欄
+維護乙沿用 src/visitor.ts 原有維護員制服、步行與作業骨架，獨立演算路徑與姿勢。src/view.ts 調整斷梁與警示柱的位置。docs/team-0229.jpg、team-shift-0229.jpg 和 breach-fit-0229.jpg 為本專案 Chromium 畫面，無新增外部資產。

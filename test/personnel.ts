@@ -284,3 +284,136 @@ test("雨天同段加速磨損，區內自動派工到場後恢復巡檢",()=>{
   advance(w,100);
   assert.ok(w.personnel!.wear[65]);
 });
+
+import { recruitPartner, reserved } from "../src/personnel.ts";
+
+function tandem(){
+ const w=demo();
+ assert.ok(recruitPartner(w));
+ recruit(w);
+ const before=w.cash;
+ assert.ok(recruitPartner({...w,cash:89}));
+ assert.equal(recruitPartner(w),"");
+ assert.ok(recruitPartner(w));
+ assert.equal(w.cash,before-90);
+ const a=w.personnel!;
+ a.shift=a.partner!.shift="停班";
+ for(const p of [65,69]) assert.equal(inspectFence(w,p),"");
+ advance(w,100);
+ for(const p of [65,69]) assert.equal(dispatch(w,p),"");
+ a.shift=a.partner!.shift="全天";
+ return w;
+}
+
+test("雙人分領兩單，返站計薪與途中讀檔，禁止重複派工、外包、改路或偽造同一目標",()=>{
+ let w=tandem();
+ advance(w,40);
+ const team=w.personnel!, b=team.partner!;
+ assert.deepEqual([team.staff.job,b.staff.job],[65,69]);
+ assert.equal(reserved(team),2);
+ assert.equal(team.stock,3);
+ assert.ok(dispatch(w,69));
+ assert.ok(outsource(w,69));
+ assert.ok(edit(w,54,"拆除"));
+ assert.ok(edit(w,69,"工作門"));
+ for(const mutate of [
+   (c:typeof b)=>c.staff.id=-7,
+   (c:typeof b)=>c.staff=structuredClone({...team.staff,id:-15}),
+   (c:typeof b)=>c.paid=16,
+   (c:typeof b)=>c.staff.path=[0]
+ ]){
+   const fake=structuredClone(w);
+   mutate(fake.personnel!.partner!);
+   assert.throws(()=>load(fake));
+ }
+ team.shift=b.shift="停班";
+ const control=structuredClone(w);
+ w=load(w);
+ advance(w,60);
+ assert.equal(w.personnel!.stock,3);
+ assert.ok(w.personnel!.staff.work && w.personnel!.partner!.staff.work);
+ assert.deepEqual(load(w),w);
+ advance(w,120);
+ advance(control,180);
+ assert.deepEqual(control,w);
+ const a=w.personnel!;
+ assert.equal(a.stock,1);
+ assert.equal(a.partner!.repairs,1);
+ assert.equal(a.repairs,1);
+ assert.equal(reserved(a),0);
+ assert.equal(a.staff.p,gate);
+ assert.equal(a.partner!.staff.p,gate);
+ assert.equal(a.paid,16);
+ assert.equal(a.partner!.paid,16);
+ assert.deepEqual(load(w),w);
+});
+
+test("僅一份零件時保留後單，補貨後乙接手，完成數與庫存守恆",()=>{
+ const w=tandem(),a=w.personnel!;
+ advance(w,106);
+ a.shift=a.partner!.shift="停班";
+ advance(w,201);
+ assert.equal(a.stock,1);
+ for(const p of [65,69])assert.equal(dispatch(w,p),"");
+ a.shift=a.partner!.shift="全天";
+ tick(w);
+ assert.equal(reserved(a),1);
+ assert.deepEqual(a.queue,[69]);
+ assert.equal(a.partner!.staff.job,null);
+ assert.deepEqual(load(w),w);
+ assert.equal(refill(w),"");
+ tick(w);
+ assert.equal(a.partner!.staff.job,69);
+ assert.equal(reserved(a),2);
+ advance(w,110);
+ assert.equal(a.stock,2);
+ assert.equal(a.repairs+a.partner!.repairs,4);
+ assert.deepEqual(load(w),w);
+});
+
+test("乙獨立排班、受訓、休息，甲停班不攔截待辦",()=>{
+ const w=tandem(),a=w.personnel!,b=a.partner!;
+ a.shift="停班";
+ assert.equal(course(w,true),"");
+ advance(w,50);
+ b.shift="停班";
+ advance(w,50);
+ assert.equal(b.course,50);
+ assert.equal(a.course,0);
+ assert.deepEqual(load(w),w);
+ b.shift="全天";
+ advance(w,51);
+ assert.equal(b.trained,true);
+ assert.equal(b.staff.job,65);
+ assert.ok(requestBreak(w,true)==="");
+ assert.equal(a.rest,0);
+ assert.equal(a.staff.job,null);
+ assert.deepEqual(load(w),w);
+});
+
+test("甲停班時乙能獨立按工作區自動接單，接手後不得重複觸發圍欄救援", async()=>{
+ const {startWatch}=await import("../src/safety.ts");
+ const w=demo();
+ w.open=false; // Keep unrelated tea-house traffic out of this isolated shift test.
+ recruit(w);
+ recruitPartner(w);
+ startWatch(w);
+ const a=w.personnel!,b=a.partner!;
+ a.shift="停班";
+ a.zone="西區";
+ inspectFence(w,69);
+ until(w,()=>a.wear[69]===12);
+ assert.equal(b.staff.job,null);
+ a.zone="東區";
+ // A manually requested job can start before the next security check.
+ assert.equal(dispatch(w,69),"");
+ tick(w);
+ assert.equal(b.staff.job,69);
+ until(w,()=>!a.wear[69]);
+ assert.equal(w.watch!.accidents,0);
+ assert.equal(w.watch!.incident,undefined);
+ assert.equal(b.repairs,1);
+ assert.deepEqual(load(w),w);
+ until(w,()=>b.staff.job===69);
+ assert.equal(a.wear[69],8);
+});

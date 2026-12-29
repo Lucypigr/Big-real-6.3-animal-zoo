@@ -53,14 +53,14 @@ export function stationPlot(w: World, p: number) {
     w.guests.some((g) => g.p === p || g.goal === p || g.path.includes(p)) ||
     [
       w.keeper,
-      w.personnel?.staff,
+      w.personnel?.staff, w.personnel?.partner?.staff,
       w.cleaning?.staff,
       w.docent?.staff,
       w.vet?.staff,
       w.watch?.officer,
     ].some((k) => k && (k.p === p || k.path.includes(p))) ||
     w.keeper?.job === p ||
-    w.personnel?.staff.job === p
+    w.personnel?.staff.job === p || w.personnel?.partner?.staff.job === p
   )
     return { error: "仍有訪客或員工使用中" } as const;
   const next = structuredClone(w);

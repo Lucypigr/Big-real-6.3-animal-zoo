@@ -1,49 +1,49 @@
 import { installed } from "./incidents.ts";
-import {assigned} from "./workzones.ts";
-import { crewRoute,crewWay } from "./staffRoad.ts";
+import { assigned } from "./workzones.ts";
+import { crewRoute, crewWay } from "./staffRoad.ts";
 import { allocate, openLedger } from "./finance.ts";
-import {
-  gate,
-  keeperSpeed,
-  links,
-  move,
-  x,
-  z,
-  type World,
-} from "./world.ts";
+import { gate, keeperSpeed, links, move, x, z, type World } from "./world.ts";
 
 export const shifts = ["全天", "早班", "晚班", "停班"] as const;
 export const districts = ["全園", "西區", "東區"] as const;
-export const priorities = ["緊急優先", "茶屋優先", "驛站優先", "禮品店優先"] as const;
+export const priorities = [
+  "緊急優先",
+  "茶屋優先",
+  "驛站優先",
+  "禮品店優先",
+] as const;
 export const limit = 12;
-export type Personnel = {
-  version: 1;
+type Mechanic = {
   since: number;
   shift: (typeof shifts)[number];
-  zone: (typeof districts)[number];
-  priority: (typeof priorities)[number];
   staff: {
-    id: -7;
+    id: -7 | -15;
     p: number;
     t: number;
     path: number[];
     job: number | null;
     work: number;
   };
-  queue: number[];
-  fences?: Record<number, number>; // park tick when inspection began
-  wear: Record<number, number>;
   status: string;
   fatigue: number;
   morale: number;
   rest: number;
   course: number;
   trained: boolean;
-  stock: number;
-  refills: number;
   paid: number;
   hours: number;
   repairs: number;
+};
+export type Personnel = Mechanic & {
+  version: 1;
+  partner?: Mechanic;
+  zone: (typeof districts)[number];
+  priority: (typeof priorities)[number];
+  queue: number[];
+  fences?: Record<number, number>;
+  wear: Record<number, number>;
+  stock: number;
+  refills: number;
   outsourced: number;
 };
 const site = (w: World, p: number) =>
@@ -52,11 +52,16 @@ const site = (w: World, p: number) =>
 
 export function inspectFence(w: World, p: number) {
   const a = w.personnel;
-  if (!a || !Number.isInteger(p) || w.land[p]?.type !== "圍欄" || w.watch?.sluice?.door === p)
+  if (
+    !a ||
+    !Number.isInteger(p) ||
+    w.land[p]?.type !== "圍欄" ||
+    w.watch?.sluice?.door === p
+  )
     return "請選一般圍欄並先招募維護員";
   if (w.watch?.incident?.door === p) return "請先等保全返站";
   if (a.fences?.[p] !== undefined) {
-    if (a.wear[p] || a.staff.job === p) return "請先完成檢修";
+    if (a.wear[p] || claimed(a, p)) return "請先完成檢修";
     delete a.fences[p];
     if (!Object.keys(a.fences).length) delete a.fences;
     return "";
@@ -68,20 +73,36 @@ export function inspectFence(w: World, p: number) {
 export function fencePressure(w: World) {
   const a = w.personnel;
   if (!a?.fences || !w.animals.length) return 0;
-  return Math.min(6, Object.keys(a.fences).reduce((sum, key) =>
-    sum + ((a.wear[+key] ?? 0) >= limit ? 3 : (a.wear[+key] ?? 0) >= 8 ? 1 : 0), 0));
+  return Math.min(
+    6,
+    Object.keys(a.fences).reduce(
+      (sum, key) =>
+        sum +
+        ((a.wear[+key] ?? 0) >= limit ? 3 : (a.wear[+key] ?? 0) >= 8 ? 1 : 0),
+      0,
+    ),
+  );
 }
 function weatherFences(w: World, a: Personnel) {
   if (!a.fences) return;
   for (const [key, since] of Object.entries(a.fences)) {
     if (w.time <= since || (w.time - since) % 100) continue;
-    const p = +key, adjacent = links(w, p);
-    const stress = 1 + Number(!!w.rainUntil && !installed(w, "圍欄")) + Number(w.animals.some(b => adjacent.includes(b.p)));
+    const p = +key,
+      adjacent = links(w, p);
+    const stress =
+      1 +
+      Number(!!w.rainUntil && !installed(w, "圍欄")) +
+      Number(w.animals.some((b) => adjacent.includes(b.p)));
     a.wear[p] = Math.min(limit, (a.wear[p] ?? 0) + stress);
   }
 }
 export const label = (w: World, p: number) =>
-  (w.amenities?.sites[p]?.kind??w.land[p].type) + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
+  (w.amenities?.sites[p]?.kind ?? w.land[p].type) +
+  " (" +
+  (x(p) + 1) +
+  "," +
+  (z(p) + 1) +
+  ")";
 export function closedForRepair(w: World, p: number) {
   return (w.personnel?.wear[p] ?? 0) >= limit;
 }
@@ -94,6 +115,37 @@ function pay(w: World, fee: number, kind: "maintenance" | "wages") {
   w.spent += fee;
   allocate(w, kind, fee);
 }
+export function claimed(a: Personnel, p: number) {
+  return a.staff.job === p || a.partner?.staff.job === p;
+}
+export function reserved(a: Personnel) {
+  return Number(a.staff.job !== null) + Number(a.partner?.staff.job != null);
+}
+function mechanic(w: World, id: -7 | -15): Mechanic {
+  return {
+    since: w.time,
+    shift: "全天",
+    staff: { id, p: gate, t: 0, path: [], job: null, work: 0 },
+    status: "入口待命",
+    fatigue: 0,
+    morale: 70,
+    rest: 0,
+    course: 0,
+    trained: false,
+    paid: 0,
+    hours: 0,
+    repairs: 0,
+  };
+}
+export function recruitPartner(w: World) {
+  const a = w.personnel;
+  if (!a) return "請先招募維護員";
+  if (a.partner) return "已有第二位維護員";
+  if (w.cash < 90) return "招募需要 $90";
+  pay(w, 90, "wages");
+  a.partner = mechanic(w, -15);
+  return "";
+}
 export function recruit(w: World) {
   if (w.personnel) return "已有維護員";
   if (w.cash < 90) return "招募需要 $90";
@@ -101,35 +153,24 @@ export function recruit(w: World) {
   pay(w, 90, "wages");
   w.personnel = {
     version: 1,
-    since: w.time,
-    shift: "全天",
+    ...mechanic(w, -7),
     zone: "全園",
     priority: "緊急優先",
-    staff: { id: -7, p: gate, t: 0, path: [], job: null, work: 0 },
     queue: [],
     wear: {},
-    status: "入口待命",
-    fatigue: 0,
-    morale: 70,
-    rest: 0,
-    course: 0,
-    trained: false,
     stock: 3,
     refills: 0,
-    paid: 0,
-    hours: 0,
-    repairs: 0,
     outsourced: 0,
   };
-  for(const p of w.retail?.sites ?? []) {
-    const g=w.land[p].gift!;
-    if (g.wear) w.personnel.wear[p]=g.wear;
-    g.wear=0;
+  for (const p of w.retail?.sites ?? []) {
+    const g = w.land[p].gift!;
+    if (g.wear) w.personnel.wear[p] = g.wear;
+    g.wear = 0;
   }
   return "";
 }
-export function working(w: World) {
-  const s = w.personnel?.shift;
+export function working(w: World, member: Mechanic | undefined = w.personnel) {
+  const s = member?.shift;
   return s === "全天" || s === (w.time % 600 < 300 ? "早班" : "晚班");
 }
 export function refill(w: World) {
@@ -142,12 +183,12 @@ export function refill(w: World) {
   a.stock += 3;
   return "";
 }
-function home(a: Personnel) {
+function home(a: Mechanic) {
   const k = a.staff;
   return k.p === gate && !k.path.length && k.job === null;
 }
-export function course(w: World) {
-  const a = w.personnel;
+export function course(w: World, second = false) {
+  const a = second ? w.personnel?.partner : w.personnel;
   if (!a) return "請先招募";
   if (a.trained || a.course) return "已安排培訓";
   if (!home(a) || a.rest || a.fatigue >= 300) return "請待返回入口並完成休息";
@@ -156,8 +197,8 @@ export function course(w: World) {
   a.course = 100;
   return "";
 }
-export function requestBreak(w: World) {
-  const a = w.personnel;
+export function requestBreak(w: World, second = false) {
+  const a = second ? w.personnel?.partner : w.personnel;
   if (!a) return "請先招募";
   if (a.rest || a.course) return "已安排休息或培訓";
   a.rest = 60;
@@ -171,7 +212,7 @@ export function dispatch(w: World, p: number) {
   const a = w.personnel;
   if (w.watch?.incident?.door === p) return "破口由保全接手";
   if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
-  if (a.queue.includes(p) || a.staff.job === p) return "已有工單";
+  if (a.queue.includes(p) || claimed(a, p)) return "已有工單";
   if (!path(w, gate, p)) return "入口不通，請接通步道";
   a.queue.push(p);
   return "";
@@ -180,7 +221,7 @@ export function outsource(w: World, p: number) {
   const a = w.personnel;
   if (w.watch?.incident?.door === p) return "破口由保全接手";
   if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
-  if (a.staff.job === p) return "維護員已出發";
+  if (claimed(a, p)) return "維護員已出發";
   if (!path(w, gate, p)) return "入口不通，請接通步道";
   if (w.cash < 40) return "外包需要 $40";
   pay(w, 40, "maintenance");
@@ -208,8 +249,9 @@ function clearWork(w: World, a: Personnel, p: number) {
   a.queue = a.queue.filter((n) => n !== p);
 }
 export function inUse(w: World, p: number) {
-  const k = w.personnel?.staff;
-  return !!k && (k.p === p || k.path.includes(p) || k.job === p);
+  return [w.personnel?.staff, w.personnel?.partner?.staff].some(
+    (k) => !!k && (k.p === p || k.path.includes(p) || k.job === p),
+  );
 }
 export function candidates(w: World) {
   const a = w.personnel!;
@@ -223,8 +265,8 @@ export function candidates(w: World) {
       (p) =>
         w.watch?.incident?.door !== p &&
         a.wear[p] >= 8 &&
-        assigned(w,"維護員",p) &&
-        a.staff.job !== p &&
+        assigned(w, "維護員", p) &&
+        !claimed(a, p) &&
         !a.queue.includes(p),
     );
   return [
@@ -237,17 +279,22 @@ export function candidates(w: World) {
     ),
   ];
 }
-export function workTime(a: Personnel) {
+export function workTime(a: Mechanic) {
   return (a.trained ? 10 : 20) + (a.morale < 40 ? 10 : 0);
 }
 // A shift change stops new assignments. Trips already in progress, including
 // the return walk, remain paid, so switching shifts cannot erase labour.
 export function personnelTick(w: World) {
-  const a = w.personnel!,
-    k = a.staff;
-  weatherFences(w, a);
+  const team = w.personnel!;
+  weatherFences(w, team);
+  // Claim each order immediately. Reserve one part per trip until completion.
+  workTick(w, team, team);
+  if (team.partner) workTick(w, team, team.partner);
+}
+function workTick(w: World, team: Personnel, a: Mechanic) {
+  const k = a.staff;
   const atBase = home(a),
-    duty = working(w);
+    duty = working(w, a);
   if (duty || !atBase) {
     if (++a.hours % 100 === 0) {
       pay(w, 16, "wages");
@@ -274,11 +321,11 @@ export function personnelTick(w: World) {
       a.status = a.course ? "培訓中" : "培訓完成";
       return;
     }
-    if (!a.queue.length && w.time % 10 !== 0) return;
+    if (!team.queue.length && w.time % 10 !== 0) return;
     const jobs = candidates(w);
     a.status = "入口待命";
     if (!jobs.length) return;
-    if (!a.stock) {
+    if (team.stock <= reserved(team)) {
       a.status = "缺零件，請補充";
       return;
     }
@@ -287,7 +334,7 @@ export function personnelTick(w: World) {
       if (!way) continue;
       k.job = p;
       k.path = way;
-      a.queue = a.queue.filter((n) => n !== p);
+      team.queue = team.queue.filter((n) => n !== p);
       break;
     }
     if (k.job === null) {
@@ -310,8 +357,8 @@ export function personnelTick(w: World) {
   a.status = "檢修中";
   if (++k.work >= workTime(a)) {
     a.repairs++;
-    a.stock--;
-    clearWork(w, a, k.job);
+    team.stock--;
+    clearWork(w, team, k.job);
     k.work = 0;
     k.job = null;
     k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
@@ -327,37 +374,11 @@ export function validPersonnel(w: World) {
     !a ||
     a.version !== 1 ||
     !totals ||
-    !shifts.includes(a.shift) ||
     !districts.includes(a.zone) ||
     !priorities.includes(a.priority) ||
-    typeof a.status !== "string" ||
-    a.status.length > 40 ||
-    typeof a.trained !== "boolean" ||
-    ![
-      a.since,
-      a.hours,
-      a.rest,
-      a.course,
-      a.stock,
-      a.fatigue,
-      a.morale,
-      a.paid,
-      a.refills,
-      a.repairs,
-      a.outsourced,
-    ].every(nat) ||
-    a.since + a.hours > w.time ||
-    a.fatigue > a.hours ||
-    a.hours <
-      (a.trained ? 100 : a.course ? 100 - a.course : 0) +
-        a.repairs * (a.trained ? 10 : 20) ||
-    a.morale > 100 ||
-    a.rest > 60 ||
-    a.course > 100 ||
-    a.paid !== 16 * Math.floor(a.hours / 100) ||
+    ![a.stock, a.refills, a.outsourced].every(nat) ||
     a.stock > 6 ||
-    a.stock + a.repairs !== 3 + 3 * a.refills ||
-    totals.wages < 90 + a.paid + (a.course || a.trained ? 90 : 0) ||
+    (a.partner !== undefined && (!a.partner || a.partner.since < a.since)) ||
     totals.maintenance < 36 * a.refills + 40 * a.outsourced ||
     !a.wear ||
     typeof a.wear !== "object" ||
@@ -368,11 +389,20 @@ export function validPersonnel(w: World) {
   )
     return false;
   if (a.fences !== undefined) {
-    if (!a.fences || typeof a.fences !== "object" || Array.isArray(a.fences)) return false;
+    if (!a.fences || typeof a.fences !== "object" || Array.isArray(a.fences))
+      return false;
     for (const [key, start] of Object.entries(a.fences)) {
       const p = Number(key);
-      if (!nat(p) || String(p) !== key || w.land[p]?.type !== "圍欄" || w.watch?.sluice?.door === p ||
-          !nat(start) || start < a.since || start > w.time) return false;
+      if (
+        !nat(p) ||
+        String(p) !== key ||
+        w.land[p]?.type !== "圍欄" ||
+        w.watch?.sluice?.door === p ||
+        !nat(start) ||
+        start < a.since ||
+        start > w.time
+      )
+        return false;
       const periods = Math.floor((w.time - start) / 100);
       const wear = a.wear[p] ?? 0;
       if (wear < Math.min(limit, periods) || wear > periods * 3) return false;
@@ -388,40 +418,93 @@ export function validPersonnel(w: World) {
       !nat(n) ||
       !n ||
       n > limit ||
-      c.type !== "圍欄" && n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0) + (c.amenityUses ?? 0))
+      (c.type !== "圍欄" &&
+        n >
+          (c.gift
+            ? c.gift.cards + c.gift.carvings
+            : c.type === "茶屋"
+              ? (c.cups ?? 0)
+              : (c.rested ?? 0) + (c.amenityUses ?? 0)))
     )
       return false;
   }
-  const k = a.staff;
-  const valid = (p: number) => nat(p) && site(w, p) && !!a.wear[p] && p !== w.watch?.incident?.door;
-  const accessible = (p: number) =>
-    nat(p) && !!w.land[p] && crewWay(w.land[p].type);
-  if (
-    !k ||
-    k.id !== -7 ||
-    !accessible(k.p) ||
-    !Number.isFinite(k.t) ||
-    k.t < 0 ||
-    k.t >= 1 ||
-    !Array.isArray(k.path) ||
-    k.path.length >= w.land.length ||
-    (!k.path.length && k.t > 0) ||
-    !k.path.every(
-      (p, i) => accessible(p) && links(w, i ? k.path[i - 1] : k.p).includes(p),
-    ) ||
-    !a.queue.every((p) => valid(p) && p !== k.job) ||
-    !nat(k.work) ||
-    k.work >= workTime(a) ||
-    (a.course && (a.trained || a.rest || a.fatigue >= 300 || !home(a))) ||
-    !crewRoute(w, k.p, (p) => p === gate)
-  )
-    return false;
-  const end = k.path.at(-1) ?? k.p;
-  if (k.job === null) return !k.work && end === gate;
+  const workers = a.partner ? [a, a.partner] : [a];
+  let wages = 0,
+    completed = 0;
+  for (const [i, m] of workers.entries()) {
+    if (
+      !shifts.includes(m.shift) ||
+      typeof m.status !== "string" ||
+      m.status.length > 40 ||
+      typeof m.trained !== "boolean" ||
+      ![
+        m.since,
+        m.hours,
+        m.rest,
+        m.course,
+        m.fatigue,
+        m.morale,
+        m.paid,
+        m.repairs,
+      ].every(nat) ||
+      m.since + m.hours > w.time ||
+      m.fatigue > m.hours ||
+      m.hours <
+        (m.trained ? 100 : m.course ? 100 - m.course : 0) +
+          m.repairs * (m.trained ? 10 : 20) ||
+      m.morale > 100 ||
+      m.rest > 60 ||
+      m.course > 100 ||
+      m.paid !== 16 * Math.floor(m.hours / 100)
+    )
+      return false;
+    wages += 90 + m.paid + (m.course || m.trained ? 90 : 0);
+    completed += m.repairs;
+    if (!validTrip(m, i === 0 ? -7 : -15)) return false;
+  }
   return (
-    !!a.stock &&
-    valid(k.job) &&
-    (!k.work || !k.path.length) &&
-    links(w, k.job).includes(end)
+    totals.wages >= wages &&
+    a.stock + completed === 3 + 3 * a.refills &&
+    reserved(a) <= a.stock &&
+    (a.staff.job === null || a.staff.job !== a.partner?.staff.job)
   );
+
+  function validTrip(m: Mechanic, id: number) {
+    const a = w.personnel!;
+    const k = m.staff;
+
+    const valid = (p: number) =>
+      nat(p) && site(w, p) && !!a.wear[p] && p !== w.watch?.incident?.door;
+    const accessible = (p: number) =>
+      nat(p) && !!w.land[p] && crewWay(w.land[p].type);
+    if (
+      !k ||
+      k.id !== id ||
+      !accessible(k.p) ||
+      !Number.isFinite(k.t) ||
+      k.t < 0 ||
+      k.t >= 1 ||
+      !Array.isArray(k.path) ||
+      k.path.length >= w.land.length ||
+      (!k.path.length && k.t > 0) ||
+      !k.path.every(
+        (p, i) =>
+          accessible(p) && links(w, i ? k.path[i - 1] : k.p).includes(p),
+      ) ||
+      !a.queue.every((p) => valid(p) && p !== k.job) ||
+      !nat(k.work) ||
+      k.work >= workTime(m) ||
+      (m.course && (m.trained || m.rest || m.fatigue >= 300 || !home(m))) ||
+      !crewRoute(w, k.p, (p) => p === gate)
+    )
+      return false;
+    const end = k.path.at(-1) ?? k.p;
+    if (k.job === null) return !k.work && end === gate;
+    return (
+      !!a.stock &&
+      valid(k.job) &&
+      (!k.work || !k.path.length) &&
+      links(w, k.job).includes(end)
+    );
+  }
 }

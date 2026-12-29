@@ -246,7 +246,7 @@ export function planHouse(w: World, p: number, h: House, remove = false) {
     (c.queue.length ||
       c.service ||
       w.guests.some((g) => g.goal === p || g.p === p || g.path.includes(p)) ||
-      [w.keeper, w.cleaning?.staff, w.personnel?.staff, w.docent?.staff].some(
+      [w.keeper, w.cleaning?.staff, w.personnel?.staff, w.personnel?.partner?.staff, w.docent?.staff].some(
         (k) => k && (k.p === p || k.job === p || k.path.includes(p)),
       ) ||
       (w.watch && safetyLock(w, p)))

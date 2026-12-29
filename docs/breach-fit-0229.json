@@ -1,0 +1,578 @@
+[
+  {
+    "species": "非洲草原象",
+    "key": "越界0",
+    "time": 1398,
+    "vertices": 36349,
+    "count": 363,
+    "max": 0.26874218900974967,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界1",
+    "time": 1405,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界2",
+    "time": 1412,
+    "vertices": 36349,
+    "count": 599,
+    "max": 0.8149995849534211,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界3",
+    "time": 1419,
+    "vertices": 36349,
+    "count": 844,
+    "max": 0.8640137911587642,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界4",
+    "time": 1426,
+    "vertices": 36349,
+    "count": 61,
+    "max": 0.7286015486616595,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界5",
+    "time": 1433,
+    "vertices": 36349,
+    "count": 179,
+    "max": 0.8190388518955594,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界6",
+    "time": 1440,
+    "vertices": 36349,
+    "count": 303,
+    "max": 0.9263111960802828,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "越界7",
+    "time": 1447,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導0",
+    "time": 1495,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導1",
+    "time": 1502,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導2",
+    "time": 1509,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導3",
+    "time": 1516,
+    "vertices": 36349,
+    "count": 897,
+    "max": 1.1110351387173658,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導4",
+    "time": 1523,
+    "vertices": 36349,
+    "count": 61,
+    "max": 0.6793266909664286,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導5",
+    "time": 1530,
+    "vertices": 36349,
+    "count": 1584,
+    "max": 0.8584648379522255,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導6",
+    "time": 1537,
+    "vertices": 36349,
+    "count": 1799,
+    "max": 0.8987536333220261,
+    "lod": ""
+  },
+  {
+    "species": "非洲草原象",
+    "key": "引導7",
+    "time": 1544,
+    "vertices": 36349,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界0",
+    "time": 1307,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界1",
+    "time": 1314,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界2",
+    "time": 1320,
+    "vertices": 36720,
+    "count": 451,
+    "max": 0.6202332539342894,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界3",
+    "time": 1327,
+    "vertices": 36720,
+    "count": 806,
+    "max": 0.7230063596854537,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界4",
+    "time": 1333,
+    "vertices": 36720,
+    "count": 131,
+    "max": 0.7221730550249719,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界5",
+    "time": 1340,
+    "vertices": 36720,
+    "count": 1090,
+    "max": 0.745554297738372,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界6",
+    "time": 1346,
+    "vertices": 36720,
+    "count": 893,
+    "max": 0.7167633607613224,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "越界7",
+    "time": 1353,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導0",
+    "time": 1400,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導1",
+    "time": 1407,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導2",
+    "time": 1413,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導3",
+    "time": 1420,
+    "vertices": 36720,
+    "count": 1601,
+    "max": 1.0270483764597529,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導4",
+    "time": 1426,
+    "vertices": 36720,
+    "count": 131,
+    "max": 0.7638607105413096,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導5",
+    "time": 1433,
+    "vertices": 36720,
+    "count": 1021,
+    "max": 0.7707902648386789,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導6",
+    "time": 1439,
+    "vertices": 36720,
+    "count": 1374,
+    "max": 0.6643748626053201,
+    "lod": ""
+  },
+  {
+    "species": "阿馬加龍",
+    "key": "引導7",
+    "time": 1446,
+    "vertices": 36720,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界0",
+    "time": 890,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界1",
+    "time": 901,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界2",
+    "time": 910,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界3",
+    "time": 920,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界4",
+    "time": 930,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界5",
+    "time": 940,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界6",
+    "time": 950,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "越界7",
+    "time": 960,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導0",
+    "time": 1011,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導1",
+    "time": 1022,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導2",
+    "time": 1031,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導3",
+    "time": 1041,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導4",
+    "time": 1051,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導5",
+    "time": 1061,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導6",
+    "time": 1071,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "矛頜翼龍",
+    "key": "引導7",
+    "time": 1081,
+    "vertices": 23630,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界0",
+    "time": 1259,
+    "vertices": 30083,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界1",
+    "time": 1268,
+    "vertices": 30083,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界2",
+    "time": 1277,
+    "vertices": 30083,
+    "count": 2444,
+    "max": 0.16569960117340132,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界3",
+    "time": 1286,
+    "vertices": 30083,
+    "count": 1354,
+    "max": 0.5704981684684753,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界4",
+    "time": 1295,
+    "vertices": 30083,
+    "count": 1431,
+    "max": 0.40947267413139343,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界5",
+    "time": 1304,
+    "vertices": 30083,
+    "count": 1919,
+    "max": 0.5890617370605469,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界6",
+    "time": 1313,
+    "vertices": 30083,
+    "count": 782,
+    "max": 0.26835048198699996,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "越界7",
+    "time": 1322,
+    "vertices": 30083,
+    "count": 438,
+    "max": 0.39567035436630205,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導0",
+    "time": 1372,
+    "vertices": 30083,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導1",
+    "time": 1381,
+    "vertices": 30083,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導2",
+    "time": 1390,
+    "vertices": 30083,
+    "count": 0,
+    "max": 0,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導3",
+    "time": 1399,
+    "vertices": 30083,
+    "count": 3174,
+    "max": 0.2550133764743805,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導4",
+    "time": 1408,
+    "vertices": 30083,
+    "count": 1429,
+    "max": 0.4125085771083832,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導5",
+    "time": 1417,
+    "vertices": 30083,
+    "count": 2118,
+    "max": 0.5959408283233643,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導6",
+    "time": 1426,
+    "vertices": 30083,
+    "count": 780,
+    "max": 0.22011302411556288,
+    "lod": ""
+  },
+  {
+    "species": "灣鱷",
+    "key": "引導7",
+    "time": 1435,
+    "vertices": 30083,
+    "count": 497,
+    "max": 0.2588882148265834,
+    "lod": ""
+  }
+]

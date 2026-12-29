@@ -1,0 +1,40 @@
+[
+  {
+    "workers": 1,
+    "finishes": [
+      {
+        "p": 65,
+        "elapsed": 105
+      },
+      {
+        "p": 69,
+        "elapsed": 295
+      }
+    ],
+    "initial": 1780,
+    "remaining": 1693,
+    "hire": 0,
+    "wages": 96,
+    "partsUsed": 3,
+    "sales": 144
+  },
+  {
+    "workers": 2,
+    "finishes": [
+      {
+        "p": 65,
+        "elapsed": 105
+      },
+      {
+        "p": 69,
+        "elapsed": 105
+      }
+    ],
+    "initial": 1780,
+    "remaining": 1543,
+    "hire": 90,
+    "wages": 192,
+    "partsUsed": 3,
+    "sales": 180
+  }
+]

@@ -1090,16 +1090,17 @@ export async function view(
             const rail = (color:string, offset:number, y:number, length:number, height:number, depth:number) =>
               box(color, horizontal ? side*offset : 0, y, horizontal ? 0 : side*offset,
                 horizontal ? length : depth, height, horizontal ? depth : length);
-            rail("795238",1.32,.69,.14,1.38,.16);
-            for(const y of [.98,1.23]) rail("f4af42",1.32,y,.16,.12,.18);
+            // Keep the centre 2.5 units clear through the entire rail stack.
+            rail("795238",1.4,.69,.14,1.38,.16);
+            for(const y of [.98,1.23]) rail("f4af42",1.4,y,.16,.12,.18);
             for (let j=0;j<6;j++) {
               const drop = .12 + ((j*7+side+1)%5)*.06;
-              const len = .55 + (j%3)*.08;
+              const len = .14 + (j%3)*.025;
               const y = .22+j*.23;
               const angle = side*drop*(horizontal ? 1 : -1);
               const axis = horizontal ? "z" : "x";
-              rail("554538",1.5-len/2,y-drop*.29,len,.05,.05).rotation[axis]=angle;
-              rail("ca9a63",1.5-len,y-drop*.6,.08,.048,.046).rotation[axis]=angle;
+              rail("554538",1.5-len/2,y-drop*len*.5,len,.05,.05).rotation[axis]=angle;
+              rail("ca9a63",1.5-len,y-drop*len,.08,.048,.046).rotation[axis]=angle;
             }
           }
           return;
@@ -1847,7 +1848,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -7 || id === -8 || id===-9) {
+    if (id === -15 || id === -7 || id === -8 || id===-9) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2338,6 +2339,7 @@ export async function view(
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
       ...(w.personnel ? [w.personnel.staff] : []),
+      ...(w.personnel?.partner ? [w.personnel.partner.staff] : []),
       ...(w.cleaning?.staff ? [w.cleaning.staff] : []),
       ...(w.docent ? [w.docent.staff] : []),
     ]) {
@@ -3573,7 +3575,7 @@ export async function view(
         }
       } else if ("job" in a) {
         const unload = Math.sin(
-          (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
+          (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
           const rise=ease((progress-.42)/.16);
@@ -3595,6 +3597,7 @@ export async function view(
           }
         }
         if (a.id === -8) root.position.z -= .72 * (1 - unload);
+        if (a.id === -15) { root.position.z -= .56 * (1 - unload); root.position.x += .71 * (1 - unload); }
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
         if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
