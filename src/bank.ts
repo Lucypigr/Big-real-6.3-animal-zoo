@@ -100,7 +100,15 @@ export function inlet(land: World["land"], p: number) {
     const lip = access
       ? -d * 1.36
       : crest - 1.35 * Math.max(0, margin - edge) - ford * 0.21;
-    const gravel = d === 0 ? 0 : lip * (1 - fall) - 1.335 * fall;
+    // Match the existing ford, feeding shelf and raised lip. Below them
+    // spread the descent across both 25 cm intervals instead of one cliff.
+    const mid = Math.max(0, 1 - Math.abs(d - 0.5) * 4);
+    const slope = -0.71 + 0.122 * noise + 0.11 * Math.max(0, d - margin);
+    const gravel =
+      d === 0
+        ? 0
+        : Math.min(lip, lip * (1 - mid) + slope * mid) * (1 - fall) -
+          1.335 * fall;
     const height =
       toe > 0 && d > 0 && !access
         ? Math.max(gravel, crest + 0.025 - (crest + 0.185) * ford) - rim
@@ -109,7 +117,7 @@ export function inlet(land: World["land"], p: number) {
     return { d, margin, height, water, noise, fall, access, ford, rim, toe };
   };
 }
-export function banks(land: World["land"]) {
+export function banks(land: World["land"], natural = false) {
   const positions: number[] = [],
     indices: number[] = [],
     uvs: number[] = [],
@@ -130,7 +138,10 @@ export function banks(land: World["land"]) {
       const value = (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
       const moss = Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24));
       grid[k] = positions.length / 3;
-      positions.push(a, y + height, b);
+      const [sx, sz] = natural
+        ? toeShift(a, b, Math.min(-height, d * 1.8))
+        : [a, b];
+      positions.push(sx, y + height, sz);
       colors.push(
         value * (1.15 - 0.47 * moss) * (1 - fall) + 0.353 * fall,
         value * (1 - fall) + 0.46 * fall,
@@ -152,4 +163,60 @@ export function banks(land: World["land"]) {
       }
   });
   return { positions, indices, uvs, colors };
+}
+
+// UV islands per dominant face axis. Keep smooth shared normals at seams.
+// Do this after warping the bank, so even narrow curved inlets retain scale.
+export function projectBank(g: ReturnType<typeof banks>, normals: number[]) {
+  const positions: number[] = [],
+    uvs: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [],
+    smooth: number[] = [];
+  const cache = new Map<number, number>();
+  const pos = g.positions;
+  for (let i = 0; i < g.indices.length; i += 3) {
+    const a = g.indices[i] * 3,
+      b = g.indices[i + 1] * 3,
+      c = g.indices[i + 2] * 3;
+    const ex = pos[b] - pos[a],
+      ey = pos[b + 1] - pos[a + 1],
+      ez = pos[b + 2] - pos[a + 2];
+    const fx = pos[c] - pos[a],
+      fy = pos[c + 1] - pos[a + 1],
+      fz = pos[c + 2] - pos[a + 2];
+    const nx = Math.abs(ey * fz - ez * fy),
+      ny = Math.abs(ez * fx - ex * fz),
+      nz = Math.abs(ex * fy - ey * fx);
+    const plane = ny >= nx && ny >= nz ? 1 : nx > nz ? 0 : 2;
+    for (let k = i; k < i + 3; k++) {
+      const vertex = g.indices[k],
+        key = 3 * vertex + plane;
+      let id = cache.get(key);
+      if (id === undefined) {
+        id = positions.length / 3;
+        cache.set(key, id);
+        const j = vertex * 3,
+          x = pos[j],
+          y = pos[j + 1],
+          z = pos[j + 2];
+        positions.push(x, y, z);
+        colors.push(...g.colors.slice(vertex * 4, vertex * 4 + 4));
+        smooth.push(normals[j], normals[j + 1], normals[j + 2]);
+        uvs.push((plane === 0 ? z : x) / 15, (plane === 1 ? z : y) / 15);
+      }
+      indices.push(id);
+    }
+  }
+  return { positions, uvs, colors, indices, normals: smooth };
+}
+
+// Keep the pickable surface, ford and lip intact. Break up the straight
+// submerged toe with one continuous displacement in world coordinates.
+export function toeShift(a: number, b: number, depth: number) {
+  const t = Math.min(1, Math.max(0, (depth - 0.38) / 0.93));
+  return [
+    a + t * (0.081 * Math.sin(b * 3.6 + a) + 0.05 * Math.cos(a * 6 - b * 2)),
+    b + t * (0.092 * Math.cos(a * 4.1 - b) + 0.036 * Math.sin(a + b * 7)),
+  ];
 }

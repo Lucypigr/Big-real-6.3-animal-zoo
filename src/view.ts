@@ -1,3 +1,4 @@
+import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
 import { habitats, margins } from "./habitat.ts";
@@ -12,7 +13,7 @@ import { pairCamera } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
-import { banks, inlet } from "./bank.ts";
+import { banks, inlet, projectBank } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
 import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
@@ -845,12 +846,12 @@ export async function view(
       mesh.receiveShadows = true;
     }
     if (waterTiles.length) {
-      const bank = banks(world().land);
+      const bank = banks(world().land, true);
       shapeCoast.warp(bank.positions);
       const normals: number[] = [];
       VertexData.ComputeNormals(bank.positions, bank.indices, normals);
       const gravelMesh = new Mesh("gravel bank", scene);
-      Object.assign(new VertexData(), bank, { normals }).applyToMesh(
+      Object.assign(new VertexData(), projectBank(bank, normals)).applyToMesh(
         gravelMesh,
       );
       gravelMesh.parent = details;
@@ -862,6 +863,8 @@ export async function view(
       const faces = waterTiles[0].getTotalIndices() / 3;
       const lake = Mesh.MergeMeshes(waterTiles, true, true)!;
       lake.name = "pondSurface";
+      // Draw translucent water before the surface ripples and floating pellets.
+      lake.alphaIndex = 5;
       lake.metadata = { cells, faces };
       if (cache) lake.renderingGroupId = 1;
       lake.parent = details;
@@ -978,6 +981,28 @@ export async function view(
   }
   ringMap.hasAlpha = true;
   ringMap.update();
+  const foam = mat("c1ebe1");
+  foam.backFaceCulling = false;
+  foam.disableLighting = true;
+  foam.emissiveColor = new C(0.76, 0.96, 0.91);
+  foam.alpha = 0.88;
+  function bow(root: TransformNode) {
+    const mesh = new Mesh("bow wave", scene);
+    const positions = new Float32Array(wakeVertices * 3),
+      colors = new Float32Array(wakeVertices * 4).fill(1);
+    const geometry = new VertexData();
+    geometry.positions = positions;
+    geometry.colors = colors;
+    geometry.indices = wakeIndices();
+    geometry.applyToMesh(mesh, true);
+    mesh.hasVertexAlpha = true;
+    mesh.material = foam;
+    mesh.alphaIndex = 11;
+    mesh.isPickable = false;
+    if (cache) mesh.renderingGroupId = 1;
+    root.onDisposeObservable.add(() => mesh.dispose());
+    return { mesh, positions, colors };
+  }
   const glint = mat("daf5f4");
   glint.diffuseTexture = ringMap;
   glint.useAlphaFromDiffuseTexture = true;
@@ -1047,6 +1072,7 @@ export async function view(
       scene,
     );
     blob.material = contact;
+    blob.alphaIndex = 4;
     blob.parent = root;
     blob.position.y = 0.018;
     let ration: Mesh | undefined;
@@ -1082,6 +1108,7 @@ export async function view(
       blob,
       bite,
       wake: undefined as Mesh | undefined,
+      bow: undefined as ReturnType<typeof bow> | undefined,
       ration,
       instance,
       pose,
@@ -1542,14 +1569,25 @@ export async function view(
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
-        if (!aquatic)
-          root.position.y -=
-            size * waterDepth(!!waterAt(a.p), !!waterAt(to), progress);
+        let wetT = progress;
+        if (!aquatic) {
+          const start = !!waterAt(a.p),
+            end = !!waterAt(to);
+          if (start !== end) {
+            const at = position(end ? to : a.p);
+            wetT = wetProgress(
+              start,
+              end,
+              Math.hypot(root.position.x - at.x, root.position.z - at.z),
+            );
+          }
+          root.position.y -= size * waterDepth(start, end, wetT);
+        }
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
         const clip = instance!.animationGroups[0];
-        const swimming = waterAt(progress > 0.5 ? to : a.p) > 0;
+        const swimming = waterAt(wetT > 0.5 ? to : a.p) > 0;
         const action =
           (a.path.length && !waiting) || stepping
             ? swimming
@@ -1697,6 +1735,27 @@ export async function view(
               position(a.p),
               yaw,
             );
+          const movingInWater = action === 1 && !aquatic && dist < 19;
+          if (movingInWater) {
+            const { mesh, positions, colors } = (visual.bow ??= bow(root));
+            const show = bowWave(
+              w.land,
+              waterMargins,
+              root.position.x,
+              root.position.y,
+              root.position.z,
+              yaw,
+              size,
+              now,
+              positions,
+              colors,
+            );
+            mesh.setEnabled(show);
+            if (show) {
+              mesh.updateVerticesData("position", positions, true);
+              mesh.updateVerticesData("color", colors);
+            }
+          } else visual.bow?.mesh.setEnabled(false);
           if (visual.wake) visual.wake.setEnabled(false);
           if (action === 4 && visual.bite) {
             const tip = visual.bite.tip();

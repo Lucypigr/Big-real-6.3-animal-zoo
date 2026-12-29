@@ -111,3 +111,6 @@ src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以
 
 ### 0.1.25
 src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原創的固定種子程序幾何與紋理，於開園及改建時整合既有地景。對照與追蹤截圖由本專案 Chromium 實景擷取。無新增外部素材、授權或費用。
+
+### 0.1.26
+沉水草、卵石與動態水波由本專案 src/shallows.ts、src/wake.ts 生成。水下斜坡重用原有程序碎石貼圖。實景為本專案八景園的 WebGL2 渲染。沒有新增第三方授權或費用。

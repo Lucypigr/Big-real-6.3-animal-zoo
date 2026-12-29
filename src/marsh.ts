@@ -1,3 +1,4 @@
+import { shallows } from "./shallows.ts";
 import { inlet } from "./bank.ts";
 import { center, step } from "./terrain.ts";
 import { x, z, type World } from "./world.ts";
@@ -23,6 +24,7 @@ export function marsh(land: World["land"]) {
   }
   land.forEach((cell, p) => {
     if (cell.type !== "池塘") return;
+    shallows(land, p, { positions, indices, colors, ends });
     const sample = inlet(land, p),
       cx = center(x(p)),
       cz = center(z(p)),

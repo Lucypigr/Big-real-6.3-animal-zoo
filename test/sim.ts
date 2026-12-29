@@ -1344,3 +1344,103 @@ test("單體追蹤起始鏡位看見側身及頭部，取較靠近園內的一�
     assert.ok(away(selected) <= away(other) + 1e-8);
   }
 });
+
+import { projectBank } from "../src/bank.ts";
+import {
+  bowWave,
+  openWater,
+  wakeVertices,
+  wakeIndices,
+  wetProgress,
+} from "../src/wake.ts";
+test("實際曲岸投射保留三角形，所有陡坡的碎石紋理面積至少保留原面的 57%", () => {
+  const w = decode(
+    JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+  ).world;
+  const bank = banks(w.land, true);
+  coast(w.land).warp(bank.positions);
+  const g = projectBank(
+    bank,
+    bank.positions.map(() => 0),
+  );
+  assert.equal(g.indices.length, bank.indices.length);
+  const p = g.positions,
+    uv = g.uvs;
+  let slopes = 0;
+  for (let k = 0; k < g.indices.length; k += 3) {
+    const [i, j, l] = g.indices.slice(k, k + 3);
+    const [a, b, c] = [i, j, l].map((i) => 3 * i);
+    const u = p[b] - p[a],
+      v = p[b + 1] - p[a + 1],
+      r = p[b + 2] - p[a + 2],
+      x = p[c] - p[a],
+      y = p[c + 1] - p[a + 1],
+      z = p[c + 2] - p[a + 2];
+    const face = Math.hypot(v * z - r * y, r * x - u * z, u * y - v * x);
+    assert.ok(u * z - r * x > 0);
+    if (u * z - r * x < 0.45 * face) slopes++;
+    const area =
+      Math.abs(
+        (uv[2 * j] - uv[2 * i]) * (uv[2 * l + 1] - uv[2 * i + 1]) -
+          (uv[2 * j + 1] - uv[2 * i + 1]) * (uv[2 * l] - uv[2 * i]),
+      ) * 225;
+    assert.ok(area > face * 0.57);
+  }
+  assert.ok(slopes > 0);
+});
+test("水波沿開放水面移動，暫停不變，離水後消失", () => {
+  const { land } = fresh();
+  land[112].type = "池塘";
+  land[113].type = "池塘";
+  const margins = new Map([112, 113].map((p) => [p, inlet(land, p)] as const));
+  assert.ok(openWater(land, margins, 1.5, 0));
+  assert.equal(openWater(land, margins, -1.48, 0), undefined);
+  assert.equal(openWater(land, margins, 0, 3), undefined);
+  const run = (time: number, y = -0.26) => {
+    const positions = new Float32Array(wakeVertices * 3),
+      colors = new Float32Array(wakeVertices * 4);
+    const visible = bowWave(
+      land,
+      margins,
+      0,
+      y,
+      0,
+      0,
+      1,
+      time,
+      positions,
+      colors,
+    );
+    return { positions, colors, visible };
+  };
+  const w = run(32);
+  assert.ok(w.visible);
+  assert.deepEqual(w, run(32));
+  assert.notDeepEqual(w.positions, run(33).positions);
+  assert.ok(!run(32, 0).visible);
+  assert.ok(wakeIndices().every((i) => i >= 0 && i < wakeVertices));
+  for (let i = 0; i < wakeVertices; i++)
+    if (w.colors[4 * i + 3]) {
+      const surface = openWater(
+        land,
+        margins,
+        w.positions[i * 3],
+        w.positions[i * 3 + 2],
+      );
+      assert.ok(
+        surface &&
+          Math.abs(surface.height + 0.014 - w.positions[i * 3 + 1]) < 1e-5,
+      );
+    }
+});
+test("接近食臺時按身體到水格中心的距離上岸，離開食臺時反向對稱", () => {
+  for (const d of [0, 0.45, 0.93, 1.2, 1.5, 1.62]) {
+    const exit = waterDepth(true, false, wetProgress(true, false, d));
+    assert.ok(
+      Math.abs(exit - waterDepth(false, true, wetProgress(false, true, d))) <
+        1e-6,
+    );
+    if (d < 1) assert.ok(exit > 0.1);
+    if (d >= 1.5) assert.equal(exit, 0);
+  }
+});
