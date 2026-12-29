@@ -1,0 +1,169 @@
+import {
+  begin,
+  energyCost,
+  tendsYoung,
+  cancel,
+  condition,
+  incubation,
+  mother,
+  sex,
+  vigor,
+} from "./family.ts";
+import { growth } from "./growth.ts";
+import type { World } from "./world.ts";
+type Animal = World["animals"][number];
+type Button = (label: string, click: () => void) => HTMLButtonElement;
+const title = (a: Animal) => a.species + " " + a.id + " · " + sex(a);
+export function familyPanel(
+  w: World,
+  a: Animal | undefined,
+  section: HTMLElement,
+  p: HTMLElement,
+  action: Button,
+  select: (a: Animal | undefined) => void,
+  back: () => void,
+  follow: (peer?: number) => void,
+) {
+  p.id = "family";
+  const count = w.animals.length;
+  const refresh = () => {
+    if (count !== w.animals.length) select(a);
+  };
+  if (!a) {
+    p.textContent =
+      "繁育與家譜 · " +
+      w.animals.length +
+      " 隻\n" +
+      (count
+        ? "選擇成年雌雄，確認空間與照護。每次計畫只培育一隻。"
+        : "請先從照護引進同種雌雄。");
+    action("返回營運", back);
+    for (const x of w.animals) {
+      const d = mother(w, x);
+      const label = d
+        ? d.brood!.laid === undefined
+          ? "配對中"
+          : "孵育中"
+        : growth(x, w.time).stage;
+      action(title(x) + " · " + label, () => select(x)).className = "deck";
+    }
+    const snapshot = w.animals
+      .map((x) => [growth(x, w.time).stage, x.brood?.laid].join())
+      .join();
+    return () => {
+      if (
+        count !== w.animals.length ||
+        snapshot !==
+          w.animals
+            .map((x) => [growth(x, w.time).stage, x.brood?.laid].join())
+            .join()
+      )
+        select(undefined);
+    };
+  }
+  const dam = mother(w, a);
+  const summary = document.createElement("p");
+  summary.id = "brood";
+  const lookup = (id: number) => w.animals.find((x) => x.id === id)!;
+  const children = w.animals.filter(
+    (x) => x.parents?.dam === a.id || x.parents?.sire === a.id,
+  );
+  action("家譜清單", () => select(undefined));
+  action("追蹤個體", () => follow());
+  section.append(summary);
+  const bar = document.createElement("progress");
+  bar.setAttribute("aria-label", "孵育進度");
+  bar.max = incubation[a.species];
+  bar.hidden = true;
+  section.append(bar);
+  const buttons = new Map<Animal, HTMLButtonElement>();
+  let stop: HTMLButtonElement | undefined;
+  if (dam) {
+    stop = action("取消配對", () => {
+      if (cancel(w, dam.id)) select(a);
+    });
+  } else {
+    for (const mate of w.animals) {
+      if (mate === a || mate.species !== a.species || sex(mate) === sex(a))
+        continue;
+      const button = action("與 " + sex(mate) + " " + mate.id + " 配對", () => {
+        const err = begin(w, a.id, mate.id);
+        if (err) summary.textContent = err;
+        else select(a);
+      });
+      buttons.set(mate, button);
+    }
+  }
+  if (a.parents) {
+    const { sire, dam } = a.parents;
+    action("與母同框", () => follow(dam));
+    action("與父同框", () => follow(sire));
+    action("母系 " + dam, () => select(lookup(dam)));
+    action("父系 " + sire, () => select(lookup(sire)));
+  }
+  for (const child of children)
+    action("子代 " + child.id + " · " + sex(child), () => select(child));
+  const help = document.createElement("p");
+  help.className = "key";
+  help.textContent =
+    (tendsYoung(a) ? "幼年優先尋找雙親互動。" : "") +
+    "互動滿 1 秒後產卵，孵育期間需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
+  section.append(help);
+  const subject = a;
+  function update() {
+    if (count !== w.animals.length) return refresh();
+    p.textContent =
+      title(subject) +
+      " · " +
+      growth(subject, w.time).stage +
+      "\n" +
+      (subject.parents
+        ? "園內孵化 · 活力 " +
+          vigor(subject) +
+          " · 行動耗能 " +
+          (100 * energyCost(subject)).toFixed(1) +
+          "%"
+        : "引進個體 · 遺傳活力 " + vigor(subject)) +
+      "\n子代 " +
+      children.length +
+      " 隻";
+    if (dam?.brood) {
+      const plan = dam.brood,
+        sire = lookup(plan.sire),
+        laid = plan.laid !== undefined;
+      const reason = condition(w, dam, sire);
+      bar.hidden = !laid;
+      bar.value = plan.elapsed;
+      stop!.hidden = laid;
+      summary.textContent =
+        "雌 " +
+        dam.id +
+        " × 雄 " +
+        sire.id +
+        "\n" +
+        (reason
+          ? "暫緩 · " + reason
+          : !laid
+            ? "配對中 · 等待雙方實際靠近互動"
+            : plan.elapsed === bar.max
+              ? "請留出未占用的幼體落腳處"
+              : "孵育中 · 尚餘 " + (bar.max - plan.elapsed) + " 秒（1×）");
+    } else {
+      const reasons = [];
+      for (const [mate, button] of buttons) {
+        const err = mother(w, mate) ? "已有配對" : condition(w, subject, mate);
+        button.disabled = !!err;
+        if (err) reasons.push(sex(mate) + " " + mate.id + " · " + err);
+      }
+      summary.textContent = growth(subject, w.time).remaining
+        ? "尚未成年，請維持食物與空間。"
+        : !buttons.size
+          ? "請從照護引進同種" +
+            (sex(subject) === "雄" ? "雌" : "雄") +
+            "性個體"
+          : reasons.join("\n") || "可安排配對 · 孵育 " + bar.max + " 秒（1×）";
+    }
+  }
+  update();
+  return update;
+}

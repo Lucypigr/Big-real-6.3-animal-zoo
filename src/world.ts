@@ -1,3 +1,11 @@
+import {
+  energyCost,
+  tendsYoung,
+  hatch,
+  type Sex,
+  type Brood,
+  type Pedigree,
+} from "./family.ts";
 import { logEvent, type EventEntry } from "./journal.ts";
 import { crowdStep, type Walk } from "./crowd.ts";
 import { inUse, held, runway, pace, type Passage } from "./flight.ts";
@@ -66,6 +74,9 @@ type Animal = Mobile & {
   species: keyof typeof catalog;
   passage?: Passage;
   rearedSince?: number;
+  sex?: Sex;
+  brood?: Brood;
+  parents?: Pedigree;
   arrivalFrom?: number;
   mealSource?: number;
   mealPortion?: number;
@@ -215,7 +226,36 @@ export function toolCost(tool: Tool) {
           ? price[tool as Tile]
           : 10;
 }
-export function edit(w: World, p: number, tool: Tool, juvenile = false) {
+export function introduce(
+  w: World,
+  p: number,
+  tool: Species,
+  juvenile: boolean,
+) {
+  const a: Animal = {
+    id: w.next++,
+    species: tool,
+    ...(juvenile ? { rearedSince: w.time } : {}),
+    p,
+    path: [],
+    t: 0,
+    hunger: 64,
+    thirst: catalog[tool].domain === "水生" ? 0 : 55,
+    health: 100,
+    energy: 74,
+    timer: 0,
+    action: "適應",
+  };
+  w.animals.push(a);
+  return a;
+}
+export function edit(
+  w: World,
+  p: number,
+  tool: Tool,
+  juvenile = false,
+  preference?: Sex,
+) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
   const cost = toolCost(tool);
@@ -234,20 +274,8 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
     );
     if (other.size && route(w, p, true, (d) => other.has(d)))
       return "請用圍欄分隔不同物種";
-    w.animals.push({
-      id: w.next++,
-      species: tool,
-      ...(juvenile ? { rearedSince: w.time } : {}),
-      p,
-      path: [],
-      t: 0,
-      hunger: 64,
-      thirst: catalog[tool].domain === "水生" ? 0 : 55,
-      health: 100,
-      energy: 74,
-      timer: 0,
-      action: "適應",
-    });
+    const a = introduce(w, p, tool, juvenile);
+    if (preference) a.sex = preference;
   } else if (tool === "補料") {
     if (!["食臺", "茶屋"].includes(c.type) || c.stock > 10)
       return "請點庫存不超過 10 的食臺或茶屋";
@@ -603,6 +631,14 @@ export function tick(w: World) {
   // A queue is shared by all cells of one connected pond for this tick.
   // Paths that avoid moving bodies are still evaluated per swimmer.
   let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
+  let seeking: Map<number, Animal> | undefined;
+  for (const dam of w.animals)
+    if (dam.brood && dam.brood.laid === undefined) {
+      const sire = w.animals.find((b) => b.id === dam.brood!.sire)!;
+      seeking ??= new Map();
+      seeking.set(sire.id, dam);
+      seeking.set(dam.id, sire);
+    }
   // Advance all hunger clocks before comparing swimmers in one queue.
   for (const a of w.animals) {
     const stage = milestone(a, w.time);
@@ -691,7 +727,10 @@ export function tick(w: World) {
           delete a.passage;
         if (fish) queues?.clear();
       }
-      a.energy = Math.max(0, a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)));
+      a.energy = Math.max(
+        0,
+        a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)) * energyCost(a),
+      );
       if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
         continue;
     }
@@ -802,7 +841,24 @@ export function tick(w: World) {
               : undefined);
           if (
             away !== undefined &&
-            (next.length <= 1 || block?.includes(a.p))
+            (next.length <= 1 ||
+              block?.includes(a.p) ||
+              // Let the second row clear a side pocket when the leader's
+              // lane is boxed in by two or more waiting fish.
+              (!openLane &&
+                leader &&
+                !leader.path.length &&
+                block?.some(
+                  (p) =>
+                    occupied.has(p) &&
+                    near(p).includes(a.p) &&
+                    !near(p).some(
+                      (q) => clear(q) && !feeding(q) && !block.includes(q),
+                    ) &&
+                    w.animals.some(
+                      (b) => b.p === p && !b.path.length && !b.timer,
+                    ),
+                )))
           ) {
             a.action = "讓出水道";
             a.path = [away];
@@ -831,19 +887,31 @@ export function tick(w: World) {
       a.action = "休息";
       continue;
     }
+    const mate = seeking?.get(a.id);
+    const young =
+      a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
+        ? a.parents
+        : undefined;
     const choices: [number, string, (p: number) => boolean][] = [
       [fish ? -1 : a.hunger - 45, "覓食", (p) => food(p) !== undefined],
       [a.thirst - 40, "找水", drink],
       [
-        random(w) < 0.3 ? 0 : -1,
+        mate || random(w) < (young ? 0.55 : 0.3) ? 0 : -1,
         "社交",
         (p) =>
-          near(p).some(
-            (n) =>
-              occupied.has(n) &&
-              occupied.get(n)! > 0 &&
-              occupied.get(n) !== a.id,
-          ),
+          mate
+            ? w.land[p].type !== "食臺" &&
+              w.land[p].h === w.land[mate.p].h &&
+              near(p).includes(mate.p)
+            : near(p).some(
+                (n) =>
+                  occupied.has(n) &&
+                  occupied.get(n)! > 0 &&
+                  occupied.get(n) !== a.id &&
+                  (!young ||
+                    occupied.get(n) === young.dam ||
+                    occupied.get(n) === young.sire),
+              ),
       ],
     ];
     a.action = "巡遊";
@@ -879,6 +947,7 @@ export function tick(w: World) {
     }
   }
   encounters(w);
+  hatch(w);
   // Lazily share sight lines across admissions and service completions this tick.
   let decks: number[] | undefined;
   const visible = new Map<number, Species[]>();

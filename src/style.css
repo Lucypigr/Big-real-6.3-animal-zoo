@@ -427,3 +427,19 @@ section .key {
     grid-template-columns: 1fr 1fr;
   }
 }
+#family {
+  font-weight: 700;
+}
+#brood {
+  color: #724825;
+  font-size: 14px;
+}
+#brood + progress {
+  width: 95%;
+  margin: 4px 8px;
+  accent-color: #226655;
+}
+section button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

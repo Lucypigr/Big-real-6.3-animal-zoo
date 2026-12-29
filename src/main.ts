@@ -1,3 +1,5 @@
+import { familyPanel } from "./familyPanel.ts";
+import type { Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
 import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
@@ -39,6 +41,7 @@ import {
 } from "./world.ts";
 import { view } from "./view.ts";
 const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+let preference: Sex | undefined;
 let juvenile = false,
   mixed = false;
 let w = demo(),
@@ -76,7 +79,7 @@ function pick(p: number) {
     return;
   }
   if (tool) {
-    const error = edit(w, p, tool, juvenile);
+    const error = edit(w, p, tool, juvenile, preference);
     if (error) return note(error);
     audio.build();
     v.rebuild();
@@ -143,6 +146,7 @@ function replace(next: World) {
   clock.reset(performance.now());
   audio.clear();
   w = next;
+  preference = undefined;
   juvenile = false;
   mixed = false;
   v.reset();
@@ -225,6 +229,16 @@ function render() {
           juvenile === young,
         );
         toggle.setAttribute("aria-pressed", String(juvenile === young));
+      }
+      for (const choice of [undefined, "雌", "雄"] as const) {
+        action(
+          choice ? "引進" + choice + "性" : "自動性別",
+          () => {
+            preference = choice;
+            render();
+          },
+          preference === choice,
+        ).setAttribute("aria-pressed", String(preference === choice));
       }
       if (juvenile)
         p.textContent = "幼體已能自行覓食，較常進食與休息。" + p.textContent;
@@ -331,6 +345,10 @@ function render() {
       tab = "巡查";
       render();
     });
+    action("繁育與家譜", () => {
+      tab = "家譜";
+      render();
+    });
     action("門票設定", () => {
       tab = "票價";
       render();
@@ -431,6 +449,31 @@ function render() {
       tab = "個體";
       render();
     });
+  } else if (tab === "家譜" || tab === "繁育") {
+    refreshCare = familyPanel(
+      w,
+      tab === "繁育" ? w.animals[focusIndex] : undefined,
+      section,
+      p,
+      action,
+      (a) => {
+        if (a) {
+          focusIndex = w.animals.indexOf(a);
+          v.focus(a.id);
+        }
+        tab = a ? "繁育" : "家譜";
+        render();
+      },
+      () => {
+        tab = "營運";
+        render();
+      },
+      (peer) => {
+        if (peer) v.focus(w.animals[focusIndex].id, peer);
+        tab = "";
+        render();
+      },
+    );
   } else if (tab === "巡查") {
     dashboard(
       w,
@@ -661,6 +704,10 @@ function render() {
       tab = "活動";
       render();
     });
+    const family = action("繁育與家譜", () => {
+      tab = "繁育";
+      render();
+    });
     const close = action("頭部特寫", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -679,7 +726,12 @@ function render() {
     });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
-      close.hidden = habitat.hidden = journal.hidden = inspect.hidden = !a;
+      family.hidden =
+        close.hidden =
+        habitat.hidden =
+        journal.hidden =
+        inspect.hidden =
+          !a;
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
@@ -882,7 +934,9 @@ async function start() {
   bind("#home", () => {
     v.focus();
     focusIndex = -1;
-    if (["個體", "檢查", "活動", "評估", "巡查"].includes(tab)) {
+    if (
+      ["個體", "檢查", "活動", "評估", "巡查", "繁育", "家譜"].includes(tab)
+    ) {
       tab = "";
       render();
     }

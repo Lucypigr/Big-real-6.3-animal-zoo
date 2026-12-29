@@ -1,3 +1,4 @@
+import { validFamilies } from "./family.ts";
 import { validJournal } from "./journal.ts";
 import { validWalk } from "./crowd.ts";
 import { maxRun, runway, held } from "./flight.ts";
@@ -111,6 +112,7 @@ export function decode(raw: string): { world: World; date: string } {
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
+  requireValue(validFamilies(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
     if (a.passage === undefined) continue;

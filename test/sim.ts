@@ -1865,3 +1865,125 @@ test("直向特寫保留相同的短邊取景範圍", () => {
     );
   }
 });
+
+import {
+  begin,
+  cancel,
+  condition,
+  related,
+  incubation,
+  sex,
+  energyCost,
+} from "../src/family.ts";
+
+test("八物種實際配對、孵育重載及幼體獨立進食至成年，無重複孵化", () => {
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const w = demo(sp),
+      n = w.animals.length;
+    if (sp === "北極紅點鮭" || sp === "虹鱒") {
+      assert.match(begin(w, 1, 2), /擴充/);
+      // Leave one tray cut off from the keeper to exercise second-row yielding.
+      for (const p of [99, 100, 115, 126, 127, 128, 129])
+        assert.equal(edit(w, p, "池塘"), "");
+    }
+    const [dam, sire] = w.animals;
+    assert.equal(begin(w, 2, 1), "");
+    assert.ok(begin(w, 1, 2));
+    for (let i = 0; i < 2000 && dam.brood?.laid === undefined; i++) tick(w);
+    assert.ok(dam.brood?.laid, sp);
+    assert.equal(dam.contact?.peer, sire.id);
+    assert.equal(cancel(w, 1), false);
+    const saved = roundTrip(w);
+    for (let i = 0; i < incubation[sp] * 10; i++) {
+      tick(w);
+      tick(saved);
+    }
+    assert.deepEqual(saved, w);
+    assert.equal(w.animals.length, n + 1, sp);
+    const child = w.animals[n];
+    assert.equal(child.rearedSince, w.time);
+    assert.equal(child.parents?.dam, 1);
+    assert.equal(child.parents?.sire, 2);
+    assert.equal(growth(child, w.time).stage, "幼年");
+    assert.equal(new Set(w.animals.map((a) => a.p)).size, n + 1);
+    let meals = 0,
+      drinks = 0;
+    for (let i = 0; i < nursery[sp].minutes * 600; i++) {
+      tick(w);
+      const entry = child.journal?.at(-1);
+      if (entry?.at === w.time) {
+        if (entry.kind === "進食") meals++;
+        if (entry.kind === "飲水") drinks++;
+      }
+    }
+    assert.ok(meals > 1, sp);
+    assert.equal(drinks > 0, catalog[sp].domain !== "水生");
+    assert.ok(child.health > 80, sp);
+    assert.equal(growth(child, w.time).stage, "成年");
+    assert.equal(w.animals.length, n + 1);
+    assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
+    assert.ok(w.sales > 0);
+    assert.match(condition(w, child, sex(child) === "雄" ? dam : sire), /血親/);
+    assert.deepEqual(roundTrip(w), w);
+  }
+});
+test("取消配對、未成年、同一性別及先祖鏈不允許配對", () => {
+  const w = demo("黑鳶");
+  const initial = structuredClone(w);
+  assert.equal(begin(w, 1, 2), "");
+  assert.ok(cancel(w, 1));
+  assert.deepEqual(w, initial);
+  assert.equal(edit(w, 82, "黑鳶", false, "雌"), "");
+  assert.equal(sex(w.animals[2]), "雌");
+  assert.match(begin(w, 1, 3), /雌雄/);
+  assert.equal(begin(w, 1, 2), "");
+  assert.ok(begin(w, 3, 2));
+  assert.match(begin(demo("灣鱷", true), 1, 2), /成年/);
+  const other = demo("錦鯉");
+  assert.equal(begin(other, 1, 2), "");
+  const invalid = structuredClone(other);
+  invalid.animals[2].brood = { sire: 2, elapsed: 0, started: 0 };
+  assert.throws(() => roundTrip(invalid));
+});
+test("孵育缺料會暫停，補料可恢復，損壞的進度、家譜與遺傳值拒載", () => {
+  const w = demo("異齒龍");
+  assert.equal(begin(w, 1, 2), "");
+  const dam = w.animals[0];
+  while (w.time < 900 && dam.brood?.laid === undefined) tick(w);
+  assert.ok(dam.brood?.laid);
+  const broken = structuredClone(w);
+  broken.animals[0].brood!.elapsed = 2;
+  assert.throws(() => roundTrip(broken));
+  const tray = w.land.findIndex((t) => t.type === "食臺");
+  w.land[tray].stock = 0;
+  for (let i = 0; i < 10; i++) tick(w);
+  assert.equal(dam.brood.elapsed, 0);
+  assert.equal(edit(w, tray, "補料"), "");
+  for (let i = 0; i < incubation.異齒龍 * 10; i++) tick(w);
+  const child = w.animals[2];
+  assert.ok(child.parents);
+  assert.ok(related(w, child, dam));
+  assert.equal(energyCost(child), 1 + (50 - child.parents.vigor) / 500);
+  for (const patch of [
+    { dam: child.id },
+    { sire: 123456 },
+    { vigor: child.parents.vigor + 1 },
+  ]) {
+    const copy = structuredClone(w);
+    Object.assign(copy.animals[2].parents!, patch);
+    assert.throws(() => roundTrip(copy));
+  }
+});
+test("同池兩對不能重複預留幼體空間，取消後釋出", () => {
+  const w = demo("錦鯉");
+  assert.equal(edit(w, 83, "錦鯉", false, "雄"), "");
+  assert.equal(edit(w, 99, "池塘"), "");
+  assert.equal(begin(w, 1, 2), "");
+  assert.match(begin(w, 3, 4), /擴充/);
+  assert.ok(cancel(w, 1));
+  assert.equal(begin(w, 3, 4), "");
+  assert.deepEqual(roundTrip(w), w);
+  const old = demo("異齒龍");
+  assert.equal(edit(old, 83, "異齒龍", false, "雄"), "");
+  assert.equal(sex(roundTrip(old).animals[2]), "雄");
+});
