@@ -3203,3 +3203,37 @@ test("八區地表依棲地著色，僅同高鄰水草地加濕，拆池還原",
   Object.assign(land[111], { type: "草地", h: 0 });
   assert.deepEqual(patch(), before);
 });
+
+import { sites, readSite } from "../src/serviceMap.ts";
+test("營運圖依實際隊列、庫存與補給單更新，讀取不改存檔", () => {
+  const w = decode(
+    JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+  ).world;
+  const snapshot = structuredClone(w);
+  const stops = sites(w);
+  assert.equal(stops.length, 17);
+  const at = (p: number) =>
+    readSite(
+      w,
+      stops.find((s) => s.p === p)!,
+    );
+  assert.equal(at(6).warning, "客滿");
+  assert.equal(at(51).canSend, false);
+  assert.equal(at(35).badge, 4);
+  assert.equal(at(35).canSend, true);
+  assert.deepEqual(w, snapshot);
+  w.keeper!.requested = 35;
+  assert.equal(at(35).order, "排程 1");
+  assert.equal(at(35).canSend, false);
+  w.keeper!.requested = null;
+  w.cash = 34;
+  assert.equal(at(35).canSend, false);
+  w.land[35].stock = 0;
+  assert.equal(at(35).warning, "缺貨");
+  w.land[6].queue = [];
+  assert.equal(at(6).badge, 0);
+  assert.equal(
+    readSite(w, { ...stops.find((s) => s.p === 35)!, access: false }).warning,
+    "補給路阻斷",
+  );
+});

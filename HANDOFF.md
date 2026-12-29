@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.60
+# Goal 1 · 霧溪谷 0.1.61
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -241,3 +241,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.60 · goal1
 自 1c104c5 接續，八景園草地依區域及鄰水狀態著色。src/habitat.ts、understory.ts、view.ts。測試及圖見 QUALITY，候選包已核對，未發布。八種可玩，正式寫實驗收 0/8。下一批檢查營運中遊客、員工、設施服務狀態在手機畫面能否辨識，保留全園回歸與實機驗收。
+
+## 2026-12-29 · 0.1.61 · goal1
+由 9321afe 接續。營運 → 即時營運圖檢視設施、派工和看現場。src/serviceMap.ts 共用 world.ts 的隊伍、路徑及訂單，面板內不能改建，開啟時快取通路，操作時重新確認派單條件。npm test、npm run build、node tools/map-touch.mjs 和 37 檔預覽包通過，見 QUALITY。尚未發布。八種已可玩，商業級寫實驗收仍 0/8。下一批可從 docs/visit-0161.jpg 茶屋隊伍受屋簷遮擋與擁擠切入，檢查人群站位、服務動作和建物遮擋。保留原費用、佇列與存檔。真機、WebGPU 和重大版本回歸待驗證。

@@ -1,3 +1,4 @@
+import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
@@ -374,9 +375,33 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "營運圖") {
+    refreshCare = serviceMap(
+      w,
+      p,
+      action,
+      (i) => {
+        focusIndex = -1;
+        v.focus();
+        v.cam.target.copyFrom(v.position(i));
+        v.cam.radius = 11;
+        v.cam.beta = 0.79;
+        tab = "";
+        render();
+        note(w.land[i].type + " · " + (x(i) + 1) + "," + (z(i) + 1));
+      },
+      () => {
+        tab = "營運";
+        render();
+      },
+    );
   } else if (tab === "營運") {
     p.id = "report";
     updateReport();
+    action("即時營運圖", () => {
+      tab = "營運圖";
+      render();
+    });
     action("福利巡查", () => {
       tab = "巡查";
       render();

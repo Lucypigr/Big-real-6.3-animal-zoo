@@ -235,3 +235,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ### 2026-12-29 · 0.1.60 · goal1
 接續 1c104c5。存檔 → 八景園，草地依八種分區及同高度池岸變色。重用 512² 遮蔽圖，不改福利、導航、金流與存檔。npm test 135 + 5 通過，零失敗與跳過。npm run build、五鏡 WebGL2、python3 tools/package.py --preview 37 檔逐一核對通過。未發布，真機待測。
+
+### 2026-12-29 · 0.1.61 · goal1
+9321afe → 即時營運圖整合人流、庫存、送貨路線與派單、現場跳轉。新增 src/serviceMap.ts、tools/map-touch.mjs，接入 main.ts、style.css 與 test/sim.ts。沿用既有訂單、計費與存檔，原創 CSS、SVG，未引入第三方資產。npm test 136 + 5 通過，零失敗與跳過，npm run build 成功。手機觸控模擬證據見 QUALITY。python3 tools/package.py --preview 驗證 docs/field-0.1.61.zip 與本機預覽 37 檔一致。未發布。
