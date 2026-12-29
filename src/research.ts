@@ -87,6 +87,7 @@ type RecordBase = {
   started: number;
   duration: number;
   sample: number;
+  source?: number;
 };
 type Done = RecordBase & { at: number };
 type Study = RecordBase & {
@@ -177,7 +178,15 @@ export function evidence(w: World, topic: Discipline) {
       };
   }
 }
-export function ready(w: World, topic: Discipline) {
+export function publication(w: World, topic: Discipline, id: number) {
+  if (!w.district || id === w.district.id) return;
+  return w.peers
+    ?.find((p) => p.district?.id === id)
+    ?.research?.completed.find(
+      (r) => r.topic === topic && r.source === undefined,
+    );
+}
+export function ready(w: World, topic: Discipline, source?: number) {
   const s = w.institute,
     r = w.research,
     d = researchTree[topic];
@@ -187,17 +196,21 @@ export function ready(w: World, topic: Discipline) {
   const missing = d.needs.filter((n) => !discovered(w, n));
   if (missing.length) return "前置研究 · " + missing.join("、");
   if (!r.roles.includes(d.role)) return "缺少專長 · " + d.role;
-  const proof = evidence(w, topic);
-  if (!proof.count) return proof.source;
+  if (source !== undefined) {
+    if (!publication(w, topic, source)) return "查無來源園的原始成果";
+  } else {
+    const proof = evidence(w, topic);
+    if (!proof.count) return proof.source;
+  }
   if (!supplied(w, gate)) return "研究站水電中斷";
   if (s.materials < 1) return "缺耗材，請補貨";
   if (s.points < d.points) return "保育點不足，請開設解說或完成放歸";
   if (w.cash < d.fund) return "資金不足";
   return "";
 }
-export function launch(w: World, topic: Discipline) {
+export function launch(w: World, topic: Discipline, source?: number) {
   if (!disciplines.includes(topic)) return "找不到研究項目";
-  const issue = ready(w, topic);
+  const issue = ready(w, topic, source);
   if (issue) return issue;
   const r = w.research!,
     s = w.institute!,
@@ -207,9 +220,13 @@ export function launch(w: World, topic: Discipline) {
   s.materials--;
   r.current = {
     topic,
-    sample: evidence(w, topic).count,
+    sample:
+      source === undefined
+        ? evidence(w, topic).count
+        : publication(w, topic, source)!.sample,
+    ...(source === undefined ? {} : { source }),
     started: w.time,
-    duration: studyTime(w, topic),
+    duration: studyTime(w, topic) / (source === undefined ? 1 : 2),
     progress: 0,
     second: false,
     paused: false,
@@ -245,6 +262,7 @@ export function studyTick(w: World) {
   r.completed.push({
     topic: c.topic,
     sample: c.sample,
+    ...(c.source === undefined ? {} : { source: c.source }),
     started: c.started,
     duration: c.duration,
     at: w.time,
@@ -285,12 +303,18 @@ export function validResearch(w: World) {
       !d.sample ||
       d.started < last ||
       d.started > w.time ||
-      d.duration !== studyTime(w, d.topic)
+      (d.source !== undefined &&
+        (!w.district || !nat(d.source) || d.source === w.district.id)) ||
+      d.duration !== studyTime(w, d.topic) / (d.source === undefined ? 1 : 2)
     )
       return false;
     // A retired keeper takes their delivery count with them. Other
     // evidence totals are cumulative and cannot fall below the receipt.
-    if (d.topic !== "設施" && d.sample > evidence(w, d.topic).count)
+    if (
+      d.source === undefined &&
+      d.topic !== "設施" &&
+      d.sample > evidence(w, d.topic).count
+    )
       return false;
     const spec = researchTree[d.topic];
     if (!spec.needs.every((n) => seen.has(n)) || !r.roles.includes(spec.role))

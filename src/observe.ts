@@ -1,3 +1,4 @@
+import { isTerrapin } from "./terrapins.ts";
 import type { ArcRotateCamera, Vector3 } from "@babylonjs/core";
 import {
   catalog,
@@ -60,7 +61,7 @@ export function pairCamera(species: Species, perched = false) {
     const midpoint = p.add(q);
     for (const body of extra) midpoint.addInPlace(body);
     midpoint.scaleInPlace(1 / bodies.length);
-    midpoint.y += fish ? 0 : species === "灣鱷" ? 0.3 : 0.7;
+    midpoint.y += fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : 0.7;
     const span = catalog[species].length;
     const reframe = initial || aspect > 1 !== lastAspect > 1;
     const ease =
@@ -121,7 +122,7 @@ export function pairCamera(species: Species, perched = false) {
         const dx = body.x - cam.target.x,
           dz = body.z - cam.target.z,
           dy =
-            body.y - cam.target.y + (fish ? 0 : species === "灣鱷" ? 0.3 : 0.7);
+            body.y - cam.target.y + (fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : 0.7);
         const along = dx * ca + dz * sa;
         const toward = along * sb + dy * cb;
         required = Math.max(

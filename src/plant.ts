@@ -117,6 +117,8 @@ export function contactRig(skeleton: Skeleton) {
       }
     };
   }
+  const shell = byName.has("neck2");
+  const pad = shell ? Math.abs(skeleton.bones.find(b=>b.name==="fore1Foot")!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation().y) : .052;
   const legs = ["fore-1", "hind-1", "fore1", "hind1"].map((name) => ({
     name,
     hip: byName.get(name)!,
@@ -154,12 +156,12 @@ export function contactRig(skeleton: Skeleton) {
           Math.abs(p.x - board.x) - 0.72,
           Math.abs(p.z - board.z) - 0.48,
         );
-        const boardHeight = 0.126 * ease((0.085 * size - edge) / (0.11 * size));
+        const boardHeight = shell ? 0 : 0.126 * ease((0.085 * size - edge) / (0.11 * size));
         p.y =
           floor +
-          0.052 * size +
+          pad * size +
           boardHeight +
-          0.074 *
+          (shell ? pad : 0.074) *
             size *
             Math.min(1, length / (0.12 * size)) *
             Math.sin(Math.PI * swing);
@@ -170,8 +172,8 @@ export function contactRig(skeleton: Skeleton) {
         // A rotation blend is not a linear trajectory of the end effector.
         // Guard the sole against the flat surface during the blend.
         const point = ankle.computeWorldMatrix(true).getTranslation();
-        // The pad and digit contact planes share the same 52 mm ankle datum.
-        const min = (ground?.(point.x, point.z) ?? floor) + 0.052 * size;
+        // Webbed feet use the ankle height from the species bind pose.
+        const min = (ground?.(point.x, point.z) ?? floor) + pad * size;
         if (point.y < min - 0.0001) {
           point.y = min;
           solve(hip, knee, ankle, point);
@@ -188,7 +190,7 @@ export function contactRig(skeleton: Skeleton) {
         if (t > 0.73) supports.delete(name);
         else if (t <= 0.5) supports.set(name, { point, cycle });
         if (ground) {
-          const y = ground(point.x, point.z) + 0.052 * size;
+          const y = ground(point.x, point.z) + pad * size;
           if (t <= 0.5 || point.y < y)
             solve(hip, knee, ankle, new V(point.x, y, point.z));
         }
@@ -203,7 +205,7 @@ export function contactRig(skeleton: Skeleton) {
       delta.y = 0;
       if (ground) {
         const dy =
-          ground(point.x + delta.x, point.z + delta.z) + 0.052 * size - point.y;
+          ground(point.x + delta.x, point.z + delta.z) + pad * size - point.y;
         delta.y = dy >= 0 ? dy : dy * (1 - ease((t - 0.52) / 0.21));
       }
       if (delta.lengthSquared() > 0.00000025)

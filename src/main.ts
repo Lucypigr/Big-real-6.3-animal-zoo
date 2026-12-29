@@ -1,3 +1,8 @@
+import { setMixing, divert, mixingText } from "./mixing.ts";
+import { terrapins } from "./terrapins.ts";
+import { BrushPanel } from "./brushPanel.ts";
+import { exchangePanel } from "./exchangePanel.ts";
+import { saveKey as key, rotate, resume, fits, fileLimit } from "./storage.ts";
 import { cablePanel, cableStatus } from "./cablePanel.ts";
 import { WorkshopPanel } from "./workshopPanel.ts";
 import { outingReport } from "./outing.ts";
@@ -108,6 +113,21 @@ let w = demo(),
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 const edits = new BuildHistory();
+const brush = new BrushPanel(section, {
+  view: () => v,
+  world: () => w,
+  notify: note,
+  back: () => {
+    tab = "地景";
+    render();
+  },
+  commit: (next) => {
+    if (tab !== "區域筆刷" || !paused) return;
+    edits.record(w, JSON.stringify(w), next);
+    applyLayout(next, "地景完成 · 暫停時可從地景撤銷");
+    audio.build();
+  },
+});
 const workshop = new WorkshopPanel(section, {
   world: () => w,
   notify: note,
@@ -210,6 +230,7 @@ function pick(p: number) {
     stationPick = undefined;
     return choose?.(p);
   }
+  if (tab === "區域筆刷") return brush.pick(p);
   if (tab === "模組茶屋") return workshop.pick(p);
   if (tab === "自訂藍圖") return drafts.pick(p);
   const c = w.land[p];
@@ -276,7 +297,7 @@ let v: Awaited<ReturnType<typeof view>>;
 function bind(s: string, fn: () => void) {
   $(s).onclick = fn;
 }
-const key = "biosphere.1.";
+
 function serialize() {
   return JSON.stringify({
     date: new Date().toISOString(),
@@ -284,28 +305,20 @@ function serialize() {
     motion: v.motion(),
   });
 }
+let pauseAutosave = false;
 function save(slot: string) {
   try {
     const raw = serialize();
-    if (raw.length > 3000000) {
-      note("存檔過大，已保留舊檔");
-      return false;
-    }
-    const id = key + slot,
-      old = localStorage.getItem(id);
-    if (old) {
-      try {
-        decode(old);
-        localStorage.setItem(id + ".bak", old);
-      } catch {
-        localStorage.setItem(id + ".invalid." + Date.now(), old);
-      }
-    }
-    localStorage.setItem(id, raw);
+    rotate(localStorage, key + slot, raw);
+    if (slot === "甲" || slot === "乙") pauseAutosave = false;
     if (slot !== "自動") note("已儲存 " + slot);
     return true;
-  } catch {
-    note("存檔空間不足或瀏覽器限制");
+  } catch (e) {
+    note(
+      e instanceof Error && !(e instanceof DOMException)
+        ? e.message
+        : "存檔空間不足或瀏覽器限制",
+    );
     return false;
   }
 }
@@ -417,6 +430,7 @@ function direct(dt: number) {
 function render() {
   if (tool === "車站") tool = null;
   stationPick = undefined;
+  brush.leave();
   workshop.leave();
   drafts.leave();
   closeForecast?.();
@@ -491,6 +505,15 @@ function render() {
       if (juvenile)
         p.textContent = "幼體已能自行覓食，較常進食與休息。" + p.textContent;
     }
+    if (tab === "地景")
+      action("區域筆刷", () => {
+        if (!paused) $("#pause").click();
+        tool = null;
+        v.focus();
+        focusIndex = -1;
+        tab = "區域筆刷";
+        render();
+      });
     if (tab === "照護") section.append(document.createElement("hr"));
     if (tab === "建造")
       action("模組茶屋", () => {
@@ -557,6 +580,8 @@ function render() {
         : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
       section.append(tip);
     }
+  } else if (tab === "區域筆刷") {
+    brush.open();
   } else if (tab === "模組茶屋") {
     workshop.open();
   } else if (tab === "自訂藍圖") {
@@ -927,7 +952,38 @@ function render() {
         note("點選棲地安置幼體 · 點選下方選單取消");
       },
     );
+  } else if (tab === "混養") {
+    refreshCare = () => {
+      const text = mixingText(w);
+      if (p.textContent !== text) p.textContent = text;
+    };
+    refreshCare();
+    for (const mode of ["分隔", "草食共棲", "風險管理"] as const)
+      action(
+        mode,
+        () => {
+          const error = setMixing(w, mode);
+          if (error) return note(error);
+          edits.clear();
+          render();
+        },
+        mode === (w.mixing?.mode ?? "分隔"),
+      );
+    action("緊急分流 $30", () => {
+      const err = divert(w);
+      if (err) return note(err);
+      edits.clear();
+      render();
+    });
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
   } else if (tab === "營運") {
+    action("混養管理", () => {
+      tab = "混養";
+      render();
+    });
     p.id = "report";
     if (w.expedition)
       action(
@@ -1027,7 +1083,7 @@ function render() {
         else w.rainUntil = w.time + showerTicks;
         syncRain();
         render();
-        note(w.rainUntil ? "降雨中 · 動物尋蔭，灣鱷入水" : "雨停了");
+        note(w.rainUntil ? "降雨中 · 動物尋蔭，半水棲動物入水" : "雨停了");
       },
       !!w.rainUntil,
     );
@@ -1639,7 +1695,34 @@ function render() {
         note("已暫停 · 按繼續開始計時");
       },
     );
+  } else if (tab === "交換") {
+    exchangePanel(
+      w,
+      p,
+      action,
+      (next) => {
+        if (!save("切換前")) return;
+        replace(next);
+        paused = true;
+        $("#pause").textContent = "繼續";
+        speed = 1;
+        $("#speed").textContent = "1×";
+        if (w.expedition) {
+          tab = "旅程";
+          render();
+        }
+        note("已備份並開啟，按繼續開始計時");
+      },
+      () => {
+        tab = "存檔";
+        render();
+      },
+    );
   } else if (tab === "存檔") {
+    action("園區與情境交換", () => {
+      tab = "交換";
+      render();
+    });
     action(
       "新遊戲",
       () => {
@@ -1649,17 +1732,20 @@ function render() {
       },
       true,
     );
-    p.textContent =
-      "每 60 秒自動存檔。手動存檔保留前一版。八景園是四期營運存檔，含八種九隻動物。";
+    p.textContent = pauseAutosave
+      ? "自動存檔與備份均無法載入。原檔保留，請先存入甲或乙以恢復自動儲存。"
+      : "每 60 秒自動存檔。手動存檔保留前一版。八景園是四期營運存檔，含八種九隻動物。";
     for (const s of ["甲", "乙"]) {
       action("存入" + s, () => save(s));
       action("載入" + s, () => read(s));
       action(s + "備份", () => read(s + ".bak"));
     }
     action("匯出", () => {
+      const raw = serialize();
+      if (!fits(raw)) return note("匯出檔超過 3 MB，已保留目前園區");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
-        new Blob([serialize()], { type: "application/json" }),
+        new Blob([raw], { type: "application/json" }),
       );
       a.download = "霧溪谷-" + w.time + ".json";
       a.click();
@@ -1673,7 +1759,7 @@ function render() {
         const data = file.files?.[0];
         if (!data) return;
         try {
-          if (data.size > 3000000) throw Error();
+          if (data.size > fileLimit) throw Error();
           const next = decode(await data.text());
           if (confirm("匯入園區並備份目前進度？") && save("切換前"))
             replace(next.world, next.motion);
@@ -1684,6 +1770,7 @@ function render() {
       file.click();
     });
     action("讀自動檔", () => read("自動"));
+    action("自動備份", () => read("自動.bak"));
     action("切換前", () => read("切換前"));
     section.append(document.createElement("hr"));
     for (const young of [false, true]) {
@@ -1710,6 +1797,7 @@ function render() {
       ],
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
+      ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
       ...foxes.map((name) => [name + "園", () => demo(name, mixed)] as const),
@@ -1947,20 +2035,21 @@ async function start() {
   };
   // Choose the park before loading assets, including a valid empty park.
   let restored: ReturnType<typeof decode> | undefined;
-  let invalid = false;
+  let invalid = false,
+    recovered = false;
   try {
-    const raw = localStorage.getItem(key + "自動");
-    if (raw) {
-      restored = decode(raw);
-      w = restored.world;
-    }
+    const result = resume(localStorage);
+    restored = result.data;
+    invalid = result.invalid;
+    recovered = result.backup;
+    if (restored) w = restored.world;
   } catch {
     invalid = true;
   }
   progress("啟動繪圖引擎");
   v = await view(
     document.querySelector("canvas")!,
-    () => w,
+    () => brush.preview ?? w,
     pick,
     progress,
     () => !tool && !tab,
@@ -2074,6 +2163,9 @@ async function start() {
         if (tab === "營運") render();
         note(w.rainUntil ? "園區開始降雨" : "雨停了");
       }
+      if (w.mixing?.alerts.some((e) => e.since === w.time))
+        note("混養追逐預警 · 營運 → 混養管理");
+      if (w.mixing?.last?.at === w.time) note("混養受傷 · 營運 → 獸醫巡診");
       const event = w.hazards?.current;
       if (event !== previous || event?.start === w.time)
         note(
@@ -2095,7 +2187,7 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "自訂藍圖" || tab === "模組茶屋") {
+    if (tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束藍圖編輯");
@@ -2344,9 +2436,14 @@ async function start() {
   }, 250);
   if (restored) {
     v.focus();
-    note("已接續自動存檔");
-  } else if (invalid) note("自動存檔異常，已保留原檔");
-  setInterval(() => save("自動"), 60000);
+    note(recovered ? "已從自動備份復原，手動存檔未變更" : "已接續自動存檔");
+  } else if (invalid) {
+    pauseAutosave = true;
+    note("自動存檔異常，暫停自動寫入。請至存檔查看。");
+  }
+  setInterval(() => {
+    if (!pauseAutosave) save("自動");
+  }, 60000);
 }
 start().catch((e) => {
   window.dispatchEvent(new Event("booterror"));

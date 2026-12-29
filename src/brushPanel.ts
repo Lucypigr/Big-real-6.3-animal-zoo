@@ -1,0 +1,398 @@
+import {
+  Color3,
+  Mesh,
+  StandardMaterial,
+  VertexData,
+  Constants,
+} from "@babylonjs/core";
+import type { view } from "./view.ts";
+import { location } from "./plots.ts";
+import { x, z, type World } from "./world.ts";
+import { center, pitch, step } from "./terrain.ts";
+import {
+  quoteBrush,
+  shiftBrush,
+  shapes,
+  strokes,
+  type Brush,
+  type BrushQuote,
+} from "./brush.ts";
+
+type View = Awaited<ReturnType<typeof view>>;
+type Hooks = {
+  view: () => View;
+  world: () => World;
+  notify: (s: string) => void;
+  back: () => void;
+  commit: (w: World) => void;
+};
+
+// A single overlay mesh marks the selected cells, errors and untouched
+// gaps. Use world space so the outline stays attached during pinch and pan.
+function mark(v: View, cells: number[], q?: BrushQuote) {
+  const positions: number[] = [],
+    indices: number[] = [],
+    colors: number[] = [];
+  const affected = new Set(q?.changed ?? cells);
+  for (const p of cells) {
+    const base = v.position(p);
+    const tint = q?.errors.has(p)
+      ? [1, 0.18, 0.11]
+      : affected.has(p)
+        ? [1, 0.81, 0.24]
+        : [0.63, 0.89, 0.83];
+    const offset = positions.length / 3;
+    for (const radius of [1.46, 1.33])
+      for (const [sx, sz] of [
+        [-1, -1],
+        [-1, 1],
+        [1, 1],
+        [1, -1],
+      ]) {
+        positions.push(
+          base.x + sx * radius,
+          base.y + 0.098,
+          base.z + sz * radius,
+        );
+        colors.push(...tint, affected.has(p) ? 0.93 : 0.44);
+      }
+    for (let i = 0; i < 4; i++) {
+      const a = offset + i,
+        b = offset + ((i + 1) % 4);
+      indices.push(a, b, a + 4, a + 4, b, b + 4);
+    }
+  }
+  const m = new Mesh("brush-range", v.scene),
+    mat = new StandardMaterial("brush-outline", v.scene);
+  Object.assign(new VertexData(), { positions, indices, colors }).applyToMesh(
+    m,
+  );
+  mat.disableLighting = true;
+  mat.emissiveColor = Color3.White();
+  mat.backFaceCulling = false;
+  mat.depthFunction = Constants.ALWAYS;
+  mat.disableDepthWrite = true;
+  m.material = mat;
+  m.hasVertexAlpha = true;
+  m.isPickable = false;
+  m.renderingGroupId = 1;
+  return m;
+}
+const levelName = (h: number) =>
+  h === 0 ? "平地" : (h > 0 ? "+" : "") + h + " 階";
+const instruction = {
+  矩形: "另一個對角",
+  圓形: "圓周上的一格",
+  連線: "線段終點",
+};
+export class BrushPanel {
+  private panel: HTMLElement;
+  private hooks: Hooks;
+  private options: Brush = {
+    stroke: "抬升",
+    shape: "矩形",
+    a: 0,
+    b: 0,
+    level: 0,
+  };
+  private selection?: BrushQuote;
+  private marker?: Mesh;
+  private picking: 0 | 1 | 2 = 0;
+  private active = false;
+  private chosen = false;
+  private generation = 0;
+  private source = "";
+  private comparing = false;
+  // Only the renderer receives this copy. The clock, saves, history and
+  // ledger continue to use the actual park until the player confirms.
+  preview?: World;
+  constructor(panel: HTMLElement, hooks: Hooks) {
+    this.panel = panel;
+    this.hooks = hooks;
+  }
+  open() {
+    this.active = true;
+    this.options = { stroke: "抬升", shape: "矩形", a: 0, b: 0, level: 0 };
+    this.show();
+  }
+  leave(commit = false) {
+    if (!this.active) return;
+    this.active = false;
+    this.generation++;
+    this.marker?.dispose(false, true);
+    this.marker = undefined;
+    this.picking = 0;
+    this.chosen = false;
+    this.source = "";
+    this.selection = undefined;
+    this.panel.classList.remove("brush-kit", "brush-live");
+    if (this.comparing && !commit) this.restore();
+    this.comparing = false;
+    this.preview = undefined;
+  }
+  private restore() {
+    const v = this.hooks.view();
+    if (this.preview) {
+      this.preview = undefined;
+      v.rebuild();
+    }
+    v.focus();
+    this.comparing = false;
+  }
+  private listen() {
+    this.marker?.dispose(false, true);
+    this.marker = undefined;
+    this.picking = 1;
+    this.panel.hidden = true;
+    this.hooks.notify(
+      this.options.shape === "圓形"
+        ? "點選圓心"
+        : "點選第一格，再點" + instruction[this.options.shape],
+    );
+  }
+  pick(p: number) {
+    if (!this.picking) return;
+    const b = this.options;
+    if (this.picking === 1) {
+      b.a = p;
+      b.level = this.hooks.world().land[p].h;
+      this.picking = 2;
+      this.marker = mark(this.hooks.view(), [p]);
+      this.hooks.notify(location(p) + " 已選 · 點選" + instruction[b.shape]);
+      return;
+    }
+    b.b = p;
+    this.picking = 0;
+    this.chosen = true;
+    this.show();
+  }
+  private compare(after: boolean, frame = false) {
+    const v = this.hooks.view(),
+      q = this.selection!;
+    this.comparing = true;
+    this.preview = after ? q.world : undefined;
+    this.marker?.dispose(false, true);
+    this.marker = undefined;
+    v.rebuild();
+    if (frame) {
+      v.focus();
+      const cols = q.cells.map(x),
+        rows = q.cells.map(z);
+      const x0 = Math.min(...cols),
+        x1 = Math.max(...cols),
+        z0 = Math.min(...rows),
+        z1 = Math.max(...rows);
+      const width = (x1 - x0 + 1) * pitch,
+        depth = (z1 - z0 + 1) * pitch;
+      const aspect = v.engine.getAspectRatio(v.cam);
+      v.cam.alpha = -Math.PI / 2;
+      v.cam.beta = 0.72;
+      v.cam.radius = Math.min(
+        76,
+        Math.max(15, Math.max(width / aspect, depth) * 1.69 + 6),
+      );
+      v.cam.target.set(
+        center((x0 + x1) / 2),
+        step * this.options.level,
+        center((z0 + z1) / 2),
+      );
+    }
+    this.show();
+  }
+  private submit() {
+    const w = this.hooks.world();
+    if (this.source !== JSON.stringify(w)) {
+      this.restore();
+      this.show();
+      this.hooks.notify("園區已更新，請核對新報價");
+      return;
+    }
+    const q = quoteBrush(w, this.options);
+    if (!q.world) {
+      this.restore();
+      this.show();
+      return;
+    }
+    this.leave(true);
+    this.hooks.commit(q.world);
+  }
+  private show() {
+    const root = this.panel,
+      b = this.options,
+      w = this.hooks.world(),
+      generation = ++this.generation;
+    const make = <T extends keyof HTMLElementTagNameMap>(
+      tag: T,
+      s: string,
+      wrap: HTMLElement = root,
+    ) => {
+      const el = document.createElement(tag);
+      el.textContent = s;
+      wrap.append(el);
+      return el;
+    };
+    const btn = (
+      s: string,
+      fn: () => void,
+      active = false,
+      parent: HTMLElement = root,
+    ) => {
+      const el = make("button", s, parent);
+      el.classList.toggle("on", active);
+      el.onclick = () => {
+        if (this.active && generation === this.generation) fn();
+      };
+      return el;
+    };
+    root.replaceChildren();
+    root.hidden = false;
+    root.scrollTop = 0;
+    root.classList.add("brush-kit");
+    root.classList.toggle("brush-live", this.comparing);
+    if (this.comparing) {
+      const q = this.selection!;
+      make("strong", this.preview ? "施工預覽" : "原始地景");
+      btn(this.preview ? "比較原景" : "查看完工", () =>
+        this.compare(!this.preview),
+      );
+      btn("返回調整", () => {
+        this.restore();
+        this.show();
+      });
+      if (this.preview) btn("整區施工 $" + q.price, () => this.submit(), true);
+      this.hooks.notify(
+        "尚未施工 · " + b.stroke + " " + q.changed.length + " 格",
+      );
+      return;
+    }
+    this.marker?.dispose(false, true);
+    this.marker = undefined;
+    if (this.chosen) {
+      this.source = JSON.stringify(w);
+      const q = (this.selection = quoteBrush(w, b));
+      this.marker = mark(this.hooks.view(), q.cells, q);
+      make(
+        "strong",
+        b.shape +
+          " · " +
+          location(b.a) +
+          " 至 " +
+          location(b.b) +
+          " · " +
+          b.stroke,
+      );
+      const summary = make(
+        "p",
+        "選取 " +
+          q.cells.length +
+          " 格 · 變更 " +
+          q.changed.length +
+          " 格" +
+          (b.stroke === "平整" || b.stroke === "蓄水"
+            ? " · " + levelName(b.level)
+            : ""),
+      );
+      if (q.world)
+        summary.textContent +=
+          "\n總計 $" +
+          q.price +
+          "（整地 $" +
+          q.earth +
+          "）· 餘 $" +
+          q.world.cash;
+      for (const [p, error] of [...q.errors].slice(0, 2))
+        make("small", location(p) + " · " + error).setAttribute(
+          "role",
+          "alert",
+        );
+      if (q.errors.size > 2)
+        make("small", "另有 " + (q.errors.size - 2) + " 格受限，請改選範圍。");
+      for (const warning of q.warnings.slice(0, 3)) make("small", warning);
+      if (q.world) {
+        btn("預覽地景", () => this.compare(true, true));
+        btn("整區施工 $" + q.price, () => this.submit(), true);
+      }
+      btn("重選範圍", () => this.listen());
+      const moves = make("div", "");
+      moves.className = "brush-controls";
+      for (const [label, dx, dz] of [
+        ["←", -1, 0],
+        ["↑", 0, 1],
+        ["↓", 0, -1],
+        ["→", 1, 0],
+      ] as const) {
+        const target = shiftBrush(b, dx, dz);
+        btn(
+          label,
+          () => {
+            if (target) {
+              this.options = target;
+              this.show();
+            }
+          },
+          false,
+          moves,
+        ).disabled = !target;
+      }
+      if (b.stroke === "蓄水" || b.stroke === "平整") {
+        const level = make("div", "");
+        level.className = "brush-controls";
+        btn(
+          "降一階",
+          () => {
+            b.level--;
+            this.show();
+          },
+          false,
+          level,
+        ).disabled = b.level <= -3;
+        make("b", levelName(b.level), level);
+        btn(
+          "升一階",
+          () => {
+            b.level++;
+            this.show();
+          },
+          false,
+          level,
+        ).disabled = b.level >= 3;
+      }
+    } else {
+      make("strong", "區域筆刷");
+      make(
+        "p",
+        "選工具與形狀，再點地圖兩格。平整與蓄水預設沿用第一格高度，可在報價時調整。",
+      );
+    }
+    const tools = make("div", "");
+    tools.className = "brush-tools";
+    for (const stroke of strokes)
+      btn(
+        stroke,
+        () => {
+          b.stroke = stroke;
+          this.show();
+        },
+        b.stroke === stroke,
+        tools,
+      );
+    for (const shape of shapes)
+      btn(
+        shape,
+        () => {
+          b.shape = shape;
+          this.show();
+        },
+        b.shape === shape,
+      );
+    if (!this.chosen) btn("圈選範圍", () => this.listen(), true);
+    btn("取消筆刷", () => this.hooks.back());
+    make(
+      "p",
+      "疏植採交錯排列。柔化每次把高低差往鄰格平均移一階。金框是施工範圍，灰綠框略過，紅框需修正。",
+    );
+    this.hooks.notify(
+      this.chosen ? "暫停中 · 確認前不扣款" : "地景筆刷 · 已暫停",
+    );
+  }
+}

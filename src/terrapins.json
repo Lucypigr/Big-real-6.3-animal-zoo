@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "巴西龜": {
+      "asset": "slider",
+      "latin": "Trachemys scripta elegans",
+      "length": 0.505,
+      "speed": 0.245,
+      "stride": 0.108,
+      "cost": 230,
+      "domain": "兩棲"
+    },
+    "錦龜": {
+      "asset": "painted",
+      "latin": "Chrysemys picta",
+      "length": 0.402,
+      "speed": 0.238,
+      "stride": 0.083,
+      "cost": 255,
+      "domain": "兩棲"
+    },
+    "鑽紋龜": {
+      "asset": "diamondback",
+      "latin": "Malaclemys terrapin",
+      "length": 0.45,
+      "speed": 0.262,
+      "stride": 0.098,
+      "cost": 325,
+      "domain": "兩棲"
+    }
+  }
+}

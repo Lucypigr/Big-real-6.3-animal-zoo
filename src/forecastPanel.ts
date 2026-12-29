@@ -67,8 +67,10 @@ export function forecastPanel(
               admissions,
               tickets,
               sales,
-              rides,cable,
+              rides,
+              cable,
               spent,
+              grant,
               repayments,
               net,
               lowest,
@@ -98,6 +100,7 @@ export function forecastPanel(
               (rides ? " · 車資 $" + rides : "") +
               " · 支出 $" +
               spent +
+              (grant ? " · 自動撥出 $" + grant : "") +
               (repayments ? " · 還本 $" + repayments : "") +
               (lowest < 35 ? "\n資金低點 $" + lowest + "，注意補貨" : "");
           },

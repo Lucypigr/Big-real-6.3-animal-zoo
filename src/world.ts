@@ -1,3 +1,12 @@
+import {
+  shares,
+  react,
+  participants,
+  mixingTick,
+  type Mixing,
+} from "./mixing.ts";
+import { isTerrapin } from "./terrapins.ts";
+import { grantTick } from "./alliance.ts";
 import { cableBooked, cableTick, type Cable } from "./cable.ts";
 import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import {
@@ -226,6 +235,7 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  mixing?: Mixing;
   district?: import("./federation.ts").District;
   peers?: World[];
   cable?: Cable;
@@ -383,7 +393,7 @@ export function edit(
     if (c.type === "池塘" && ["陸地", "飛行"].includes(catalog[tool].domain))
       return "陸生物種請放在岸上";
     const other = new Set(
-      w.animals.filter((a) => a.species !== tool).map((a) => a.p),
+      w.animals.filter((a) => !shares(w, a.species, tool)).map((a) => a.p),
     );
     if (other.size && route(w, p, true, (d) => other.has(d)))
       return "請用圍欄分隔不同物種";
@@ -473,7 +483,7 @@ export function edit(
             w,
             a.p,
             true,
-            (d) => occupied.has(d) && occupied.get(d) !== a.species,
+            (d) => occupied.has(d) && !shares(w, a.species, occupied.get(d)!),
           ),
         )
       ) {
@@ -941,6 +951,8 @@ export function tick(w: World) {
     groups.set(b.species, (groups.get(b.species) ?? 0) + 1);
     index.set(b.id, b);
   }
+  if (w.mixing) mixingTick(w);
+  const encountersById = participants(w);
   expireShares(w, index);
   const visits = attendance(w, index);
   const nesting = new Set<number>();
@@ -997,6 +1009,11 @@ export function tick(w: World) {
     }
     delete a.mealSource;
     delete a.mealPortion;
+    if (
+      encountersById &&
+      react(w, a, index, occupied, encountersById.get(a.id))
+    )
+      continue;
     const { bird, allowed, food, drink } = accessRules(w, a);
     const crowded = !fish && groups.get(a.species)! >= 3;
     // Use a reachable water stop along a feeding trip before queuing or
@@ -1883,6 +1900,7 @@ export function tick(w: World) {
   crowdStep(w);
   if (w.utilities) utilitiesTick(w);
   if (w.finance?.loan) collectDue(w);
+  if (w.district?.grant) grantTick(w);
   if (w.expedition) judge(w);
 }
 export function visibleAnimals(w: World, p: number) {
@@ -1965,7 +1983,8 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isFox(species)) edit(w, 8 + 5 * N, "食臺");
+  if (isPermian(species) || isFox(species) || isTerrapin(species))
+    edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
     if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");
@@ -1974,7 +1993,8 @@ export function demo(
   // A second approach away from the takeoff lane keeps the small
   // fossil pair from queuing on the same corner while courting.
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
-  if (species === "喙嘴翼龍") edit(w, 4 + 8 * N, "食臺");
+  if (species === "喙嘴翼龍" || species === "鑽紋龜")
+    edit(w, 4 + 8 * N, "食臺");
   edit(
     w,
     (catalog[species].domain === "飛行" ? 9 : 7) + 5 * N,

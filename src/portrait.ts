@@ -1,3 +1,4 @@
+import { isTerrapin } from "./terrapins.ts";
 import { isIchthyosaur, pelagic } from "./ichthyosaurs.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
@@ -11,6 +12,7 @@ import { catalog, type Species } from "./world.ts";
 // The orbit target sits between the eyes, slightly toward the muzzle.
 export function portrait(species: Species) {
   const model = catalog[species];
+  if (isTerrapin(species)) return {point:new V(.462,.222,0).scaleInPlace(model.length),distance:.672*model.length,beta:1.25};
   if (isFox(species))
     return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
   if (isGrazer(species))
@@ -91,7 +93,7 @@ export function trackingRadius(
     length = m.length;
   const bird = m.domain === "飛行",
     fish = m.domain === "水生";
-  const base = fish ? 1.32 : bird ? 2.1 + length : 5.3;
+  const base = isTerrapin(species) ? length*2.34 : fish ? 1.32 : bird ? 2.1 + length : 5.3;
   const narrow = Math.max(
     base * Math.sqrt(size),
     (length * size * 0.6) / (Math.min(1, aspect) * Math.sin(fov / 2)),
@@ -99,7 +101,7 @@ export function trackingRadius(
   if (aspect <= 1) return narrow;
   // When looking down the body axis, the screen height must also fit
   // its projected length. Avoid zooming back and forth during turns.
-  const minimum = fish ? 1.04 : bird ? length * 1.92 : 4.36;
+  const minimum = isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
   const extent = Math.max(1 / aspect, Math.cos(beta));
   const wide = Math.max(
     minimum * Math.sqrt(size),

@@ -1,3 +1,4 @@
+import { isTerrapin, terrapinModels } from "./terrapins.ts";
 import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
 import { pelagicModels, isIchthyosaur } from "./ichthyosaurs.ts";
 import { catsharkModels, isCatshark } from "./catsharks.ts";
@@ -67,6 +68,10 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isTerrapin(species)) {
+    const spot=.91+.12*Math.sin((x*67+y*91)/terrapinModels[species].length);
+    return [r*spot,g*(spot+.1),b*.85];
+  }
   if (isPterosaur(species)) {
     const u = Math.abs(z) * 3.5 / pterosaurModels[species].span;
     const dapple = .79 + .12 * Math.cos(25 * u + 19 * x);
@@ -249,7 +254,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   // Neutral atlas samples carry anatomy, not fleece or flank pigment.
   // Fin display during breeding is applied separately below.
   const neutral =
-    species in raptors || isPterosaur(species)
+    species in raptors || isPterosaur(species) || isTerrapin(species)
       ? neutralUV.plumage
       : isFox(species) || isGrazer(species)
         ? neutralUV.equid

@@ -334,3 +334,13 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 
 ### 0.2.3 · 纜車與暴雨積水
 - 本專案原創程序幾何與材質。雙向艙體、拉索、導輪、塔架、升降台以 src/cableView.ts、src/transitMesh.ts 生成，與遊園接駁重用材質和幾何程序。src/runoff.ts 依步道高差繪製積水。無新增第三方圖檔、音樂、付費服務或額外署名要求。docs/cable-g2.jpg、storm-g2.jpg、senior-g2.jpg、research-tree-g2.jpg 為本版遊戲的 Chromium 模擬截圖。
+
+### 0.2.4 · 半水棲澤龜
+
+原創骨架、甲片網格、頭頸與趾蹼、蒙皮、程序材質及動畫採專案授權，未匯入第三方圖像、文字、模型或動作。tools/terrapin.py、tools/terrapins.py、tools/terrapins.json、tools/scute.py 使用 Blender 4.3.2、NumPy、SciPy、Pillow。下列密西根大學 Animal Diversity Web 頁面僅作自然史參考。取食、產卵和成熟時間採遊戲簡化。實際入口為存檔內各龜園或動物引進，遊戲顯示使用 public/ 內三階成品。
+
+- [巴西龜 Trachemys scripta elegans](https://animaldiversity.org/accounts/Trachemys_scripta/) 採紅耳亞種的眼後紅帶、黃綠條紋和橄欖色背甲。slider.glb、slider-mid.glb、slider-far.glb。
+- [錦龜 Chrysemys picta](https://animaldiversity.org/accounts/Chrysemys_picta/) 低平深色背甲與紅色緣盾。painted.glb、painted-mid.glb、painted-far.glb。
+- [鑽紋龜 Malaclemys terrapin](https://animaldiversity.org/accounts/Malaclemys_terrapin/) 較高背甲、脊稜結節、淺色皮膚黑斑與白唇。diamondback.glb、diamondback-mid.glb、diamondback-far.glb。
+
+0.2.4 區域筆刷預覽由專案程式生成。docs 下 brush、exchange、alliance、terrapins、mixing 的 g2 圖片為本專案遊戲實景，沿用已列資產及其條款。

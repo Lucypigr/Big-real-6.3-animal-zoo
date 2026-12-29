@@ -1,3 +1,4 @@
+import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { active } from "./expedition.ts";
@@ -30,6 +31,7 @@ export const incubation: Record<Species, number> = {
   ...percidMap((p) => p.incubation),
   ...reefMap((p) => p.incubation),
   ...cliffMap((p) => p.incubation),
+  ...shoalsMap((p) => p.incubation),
   ...pelagicMap((p) => p.gestation),
   黑鳶: 30,
   白腹海鵰: 36,

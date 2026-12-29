@@ -1,0 +1,281 @@
+import { isGrazer } from "./equids.ts";
+import { active } from "./expedition.ts";
+import {
+  catalog,
+  links,
+  x,
+  z,
+  route,
+  type World,
+  type Species,
+} from "./world.ts";
+import { allocate } from "./finance.ts";
+import { youth } from "./growth.ts";
+type Animal = World["animals"][number];
+type Pair = { hunter: number; target: number; since: number };
+export type Mixing = {
+  version: 1;
+  mode: "草食共棲" | "風險管理" | "分隔";
+  alerts: Pair[];
+  until: number;
+  rescues: number;
+  injuries: number;
+  last?: Pair & { at: number };
+};
+const hunters = new Set<Species>(["異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
+const prey = (s: Species) =>
+  isGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
+export function shares(w: World, a: Species, b: Species) {
+  if (a === b) return true;
+  const mode = w.mixing?.mode;
+  if (!mode || mode === "分隔") return false;
+  if (isGrazer(a) && isGrazer(b)) return true;
+  return (
+    mode === "風險管理" &&
+    ((hunters.has(a) && prey(b)) || (hunters.has(b) && prey(a)))
+  );
+}
+export function setMixing(w: World, mode: Mixing["mode"]) {
+  const state = w.mixing;
+  w.mixing = {
+    version: 1,
+    mode,
+    alerts: [],
+    until: 0,
+    rescues: 0,
+    injuries: 0,
+    ...state,
+  };
+  w.mixing.mode = mode;
+  const used = new Map(w.animals.map((a) => [a.p, a.species]));
+  if (
+    w.animals.some((a) =>
+      route(
+        w,
+        a.p,
+        true,
+        (p) => used.has(p) && !shares(w, a.species, used.get(p)!),
+      ),
+    )
+  ) {
+    if (state) w.mixing = state;
+    else delete w.mixing;
+    return "請先用圍欄完全隔開不相容的物種";
+  }
+  if (mode !== "風險管理") w.mixing.alerts = [];
+  return "";
+}
+export function divert(w: World) {
+  const m = w.mixing;
+  if (!m?.alerts.length) return "目前沒有追逐預警";
+  if (w.cash < 30) return "需 $30，也可暫停並築起圍欄";
+  w.cash -= 30;
+  w.spent += 30;
+  allocate(w, "safety", 30);
+  m.rescues++;
+  m.until = w.time + 300;
+  m.alerts = [];
+  return "";
+}
+const land = (t: string) => t === "草地" || t === "食臺";
+const gap = (a: number, b: number) =>
+  Math.abs(x(a) - x(b)) + Math.abs(z(a) - z(b));
+const code = (a: Animal) => a.species + " " + a.id;
+// One short, terrain-aware search per hungry terrestrial hunter per second.
+// Occupancy reservations and step interpolation remain owned by world.tick.
+export function mixingTick(w: World) {
+  const m = w.mixing!;
+  if (m.mode !== "風險管理" || w.time % 10) return;
+  if (w.watch?.incident || w.time < m.until) {
+    m.alerts = [];
+    return;
+  }
+  const targets = new Map(
+    w.animals.filter((a) => prey(a.species)).map((a) => [a.p, a]),
+  );
+  const claims = new Set<number>(),
+    next: Pair[] = [];
+  for (const h of w.animals) {
+    if (
+      !hunters.has(h.species) ||
+      h.hunger < 55 ||
+      h.health < 50 ||
+      youth(h, w.time) > 0
+    )
+      continue;
+    const depth = new Map([[h.p, 0]]);
+    let victim: Animal | undefined;
+    for (const [p, d] of depth) {
+      const v = targets.get(p);
+      if (v && !claims.has(v.id)) {
+        victim = v;
+        break;
+      }
+      if (d >= 4) continue;
+      for (const q of links(w, p))
+        if (land(w.land[q].type) && !depth.has(q)) depth.set(q, d + 1);
+    }
+    if (!victim) continue;
+    const t = victim;
+    claims.add(t.id);
+    const pair = m.alerts.find(
+      (e) => e.hunter === h.id && e.target === t.id,
+    ) ?? { hunter: h.id, target: t.id, since: w.time };
+    if (
+      w.time - pair.since >= 60 &&
+      depth.get(t.p) === 1 &&
+      h.t === 0 &&
+      t.t === 0 &&
+      !h.timer &&
+      !t.timer &&
+      !h.path.length &&
+      !t.path.length &&
+      h.action === "追逐" &&
+      t.action === "警戒"
+    ) {
+      if (!active(w, "福利保護") && t.health > 20) {
+        const damage = Math.round(
+          6 +
+            Math.min(
+              10,
+              (catalog[h.species].length / catalog[t.species].length) * 2,
+            ) +
+            youth(t, w.time) * 4,
+        );
+        t.health = Math.max(20, t.health - damage);
+        m.last = { ...pair, at: w.time };
+        m.injuries++;
+      }
+      m.until = w.time + 200;
+      m.alerts = [];
+      return;
+    }
+    next.push(pair);
+  }
+  m.alerts = next;
+}
+export function participants(w: World) {
+  const pairs = w.mixing?.alerts;
+  if (!pairs?.length || w.watch?.incident) return;
+  const byAnimal = new Map<number, Pair>();
+  for (const pair of pairs) {
+    byAnimal.set(pair.hunter, pair);
+    byAnimal.set(pair.target, pair);
+  }
+  return byAnimal;
+}
+export function react(
+  w: World,
+  a: Animal,
+  index: Map<number, Animal>,
+  occupied: Map<number, number>,
+  e: Pair | undefined,
+) {
+  if (
+    !e ||
+    a.t ||
+    a.timer ||
+    a.energy < 18 ||
+    a.hunger >= 85 ||
+    a.thirst >= 85 ||
+    a.brood
+  )
+    return;
+  const h = index.get(e.hunter)!,
+    t = index.get(e.target)!;
+  if (h.hunger < 55 || h.health < 50) return;
+  const path = route(w, h.p, true, (p) => p === t.p, land);
+  if (!path || path.length > 4) return;
+  if (a === t) {
+    const exits = links(w, a.p).filter(
+      (p) =>
+        land(w.land[p].type) && !occupied.has(p) && gap(p, h.p) > gap(a.p, h.p),
+    );
+    exits.sort((p, q) => gap(q, h.p) - gap(p, h.p));
+    a.path = exits.slice(0, 1);
+    a.action = exits.length ? "逃避" : "警戒";
+  } else {
+    if (w.time - e.since < 20) return;
+    a.path = path.length > 1 && !occupied.has(path[0]) ? [path[0]] : [];
+    a.action = "追逐";
+  }
+  return !a.path.length;
+}
+export function mixingText(w: World) {
+  const m = w.mixing;
+  const lookup = (id: number) => code(w.animals.find((a) => a.id === id)!);
+  const list =
+    m?.alerts.map(
+      (e) =>
+        lookup(e.hunter) +
+        " → " +
+        lookup(e.target) +
+        " · " +
+        Math.max(0, Math.ceil((e.since + 60 - w.time) / 10)) +
+        " 秒後有受傷風險",
+    ) ?? [];
+  return (
+    (m?.mode ?? "分隔") +
+    " · 分流 " +
+    (m?.rescues ?? 0) +
+    " 次，受傷 " +
+    (m?.injuries ?? 0) +
+    " 次\n" +
+    (m && m.until > w.time
+      ? "冷靜期剩 " + Math.ceil((m.until - w.time) / 10) + " 秒\n"
+      : "") +
+    (list.length ? list.join("\n") + "\n" : "") +
+    (m?.last
+      ? "最近受傷 · " +
+        lookup(m.last.target) +
+        (w.animals.find((a) => a.id === m.last!.target)!.health < 100
+          ? "，請安排巡診"
+          : "，已恢復") +
+        "\n"
+      : "") +
+    "草食共棲允許鹿與馬科。風險管理另允許異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、狐或基龍同區。飢餓達 55 可能追逐。先分區並保持供食，緊急分流暫停追逐 30 秒。"
+  );
+}
+export function validMixing(w: World) {
+  const m = w.mixing;
+  if (m === undefined) return true;
+  const n = (v: number) => Number.isSafeInteger(v) && v >= 0;
+  if (
+    !m ||
+    m.version !== 1 ||
+    !["草食共棲", "風險管理", "分隔"].includes(m.mode) ||
+    !n(m.injuries) ||
+    !n(m.rescues) ||
+    !n(m.until) ||
+    m.until > w.time + 300 ||
+    !Array.isArray(m.alerts) ||
+    m.alerts.length > w.animals.length ||
+    ((m.mode !== "風險管理" || m.until > w.time) && m.alerts.length)
+  )
+    return false;
+  const index = new Map(w.animals.map((a) => [a.id, a]));
+  function ok(e: Pair) {
+    const h = index.get(e?.hunter),
+      t = index.get(e?.target);
+    return (
+      !!h &&
+      !!t &&
+      hunters.has(h.species) &&
+      prey(t.species) &&
+      n(e.since) &&
+      e.since <= w.time
+    );
+  }
+  return (
+    m.alerts.every(ok) &&
+    new Set(m.alerts.map((a) => a.hunter)).size === m.alerts.length &&
+    new Set(m.alerts.map((a) => a.target)).size === m.alerts.length &&
+    (m.last === undefined
+      ? m.injuries === 0
+      : m.injuries > 0 &&
+        ok(m.last) &&
+        n(m.last.at) &&
+        m.last.at >= m.last.since + 60 &&
+        m.last.at <= w.time)
+  );
+}

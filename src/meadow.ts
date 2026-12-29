@@ -1,3 +1,4 @@
+import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
@@ -27,6 +28,7 @@ const palette = {
   ...percidMap((p) => p.grass),
   ...reefMap((p) => p.grass),
   ...cliffMap((p) => p.grass),
+  ...shoalsMap((p) => p.grass),
   ...pelagicMap((p) => p.grass),
 } satisfies Record<Species, number[]>;
 

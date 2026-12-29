@@ -1,0 +1,57 @@
+{
+  "version": "0.2.4",
+  "command": "ESTATE=1 node tools/measure.mjs",
+  "viewport": [
+    800,
+    500
+  ],
+  "seconds": 60,
+  "initial": [
+    11498,
+    651815299,
+    9,
+    20
+  ],
+  "runs": [
+    {
+      "sha256": "1f0f7026b20d83d54261b695a5ff3414e604718dc15d8d00c8409dedef4325d9",
+      "load": "同步建置及回歸，龜足修正前",
+      "result": {
+        "api": "WebGL",
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "n": 574,
+        "fps": 9.465511896204443,
+        "p95": 352.40000000596046,
+        "heap": 92158223,
+        "tri": 66517,
+        "meanDraws": 84.28745644599303,
+        "sim": 12109,
+        "cache": {
+          "captures": 3,
+          "reuses": 642,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "sha256": "0e160aea23e78e82ee58efd3b9b5018bee3aaa95d98992b7475e4837d2212987",
+      "load": "最終建置，開始時工廠測試尚在收尾",
+      "result": {
+        "api": "WebGL",
+        "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "n": 1327,
+        "fps": 22.08071190744295,
+        "p95": 76.8999999910593,
+        "heap": 107296640,
+        "tri": 67359,
+        "meanDraws": 83.90655614167295,
+        "sim": 12099,
+        "cache": {
+          "captures": 3,
+          "reuses": 1394,
+          "disabled": false
+        }
+      }
+    }
+  ]
+}

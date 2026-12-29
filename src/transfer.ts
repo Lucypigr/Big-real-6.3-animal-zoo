@@ -8,6 +8,7 @@ export function receive(w: World, p: number) {
   const station = w.institute,
     c = station?.current;
   if (!station || !c || c.phase !== "可安置") return "請先完成檢疫";
+  if (c.sponsor !== undefined) return "聯合保育個體僅能放歸或轉送保護區";
   if (w.animals.length >= 225) return "園區已滿";
   const draft = structuredClone(w);
   draft.cash = Math.max(0, w.cash) + catalog[c.species].cost;

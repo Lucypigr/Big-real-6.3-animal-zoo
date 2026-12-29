@@ -1,3 +1,4 @@
+import { shoalsMap, terrapinModels } from "./terrapins.ts";
 import { cliffMap, pterosaurModels } from "./pterosaurs.ts";
 import { pelagicMap, pelagicModels } from "./ichthyosaurs.ts";
 import { catsharkModels, reefMap } from "./catsharks.ts";
@@ -107,6 +108,11 @@ const profiles: Record<Species, Section> = {
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
+  ...shoalsMap<Section>((_,n)=>(x,y)=>{
+    const L=terrapinModels[n].length;
+    const shell=ramp(.34,.23,Math.abs(x)/L)*ramp(.1,.18,y/L);
+    return [y-.039*L*shell,1+.117*shell];
+  }),
   ...cliffMap((_,n)=>fledgling(pterosaurModels[n].span,.031,.092)),
   ...pelagicMap((p, n) => fry(pelagicModels[n].length / 0.789, ...p.body)),
   ...reefMap((p, n) => fry(catsharkModels[n].length / 0.789, ...p.body)),

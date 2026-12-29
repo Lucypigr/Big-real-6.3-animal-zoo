@@ -7,6 +7,18 @@ const wiki = "https://en.wikipedia.org/wiki/";
 // Sources are optional external reading. The game never fetches images or
 // requires a connection for the original short descriptions.
 const plates: Record<string, [string, string, string?]> = {
+  slider: [
+    "巴西龜又稱紅耳龜，眼後有紅帶，善於游水，也常爬上木頭或岸邊曬背。不可任意棄養或野放。",
+    adw + "Trachemys_scripta/",
+  ],
+  painted: [
+    "錦龜背甲低而平滑，深色甲緣可見紅黃斑紋。牠們常在淺水間覓食。",
+    adw + "Chrysemys_picta/",
+  ],
+  diamondback: [
+    "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
+    adw + "Malaclemys_terrapin/",
+  ],
   ichthyosaurus: [
     "魚龍是以肺呼吸的海生爬行動物。寬闊的前肢由多列指骨支撐，尾鰭左右擺動。",
     wiki + "Ichthyosaurus",

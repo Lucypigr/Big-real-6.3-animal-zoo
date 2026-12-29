@@ -1,3 +1,4 @@
+import { validMixing } from "./mixing.ts";
 import { validCable } from "./cable.ts";
 import { isIchthyosaur, surfaceTicks } from "./ichthyosaurs.ts";
 import { validOutings } from "./outing.ts";
@@ -174,7 +175,7 @@ function parse(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
-  requireValue(validFamilies(w));
+  requireValue(validFamilies(w) && validMixing(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
     if (a.passage === undefined) continue;

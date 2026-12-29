@@ -12,6 +12,7 @@ import {
   launch,
   ready,
   researchTree,
+  publication,
   studyTime,
   train,
   training,
@@ -98,6 +99,23 @@ export function researchPanel(
       const d = researchTree[selected],
         proof = evidence(w, selected);
       lines.push(selected + "　／　" + d.title, d.impact);
+      const source =
+        completed?.source ?? (c?.topic === selected ? c.source : undefined);
+      if (source !== undefined)
+        lines.push(
+          "合作來源 · " +
+            (source ? "分園 " + source : "本園") +
+            " · 複核工時減半",
+        );
+      else if (
+        !completed &&
+        !c &&
+        w.peers?.some((p) => publication(w, selected, p.district!.id))
+      )
+        lines.push(
+          "聯營園有原始成果，可至多園區選擇合作園，再按「成果協作」。",
+        );
+
       if (completed)
         lines.push(
           "已完成 · 園區時間 " + completed.at / 10 + " 秒起生效",

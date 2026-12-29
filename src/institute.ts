@@ -1,3 +1,4 @@
+import { premium, completePledge } from "./alliance.ts";
 import { discovered } from "./research.ts";
 import { shared } from "./federation.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
@@ -22,6 +23,7 @@ type Task = keyof typeof projects;
 type Status =
   (typeof projects)[Task]["result"] | "待治療" | "線索中斷" | "培育中止";
 type Case = {
+  sponsor?: number;
   species: Species;
   attempt: number;
   phase: Task | Status;
@@ -138,9 +140,12 @@ export function chance(t: Task, careful: boolean) {
         : 70
       : 100;
 }
+export const commissionCost = (w: World, t: Task) =>
+  projects[t].cost + (premium(w, t) ? 15 : 0);
 export function duration(w: World, n: Species, t: Task) {
   return Math.ceil(
     projects[t].ticks *
+      (premium(w, t) ? 0.75 : 1) *
       (((t === "檢疫" || t === "康復") && discovered(w, "醫療")) ||
       (t === "培育" && discovered(w, "遺傳"))
         ? 0.75
@@ -159,13 +164,13 @@ export function commission(w: World, n: Species, t: Task, careful = false) {
     return "請先完成現有委託";
   if (careful && chance(t, false) === 100) return "這項工作不需覆核";
   if (!supplied(w, gate)) return "研究站水電中斷，請先至營運檢修";
-  const job = projects[t];
+  const cost = commissionCost(w, t);
   if (s.materials < 1) return "耗材用完了，請補貨";
   if (s.points < Number(careful)) return "保育點不足，請先開設解說";
-  if (w.cash < job.cost) return "資金不足，請先改善營收";
-  w.cash -= job.cost;
-  w.spent += job.cost;
-  allocate(w, "research", job.cost);
+  if (w.cash < cost) return "資金不足，請先改善營收";
+  w.cash -= cost;
+  w.spent += cost;
+  allocate(w, "research", cost);
   s.materials--;
   s.points -= Number(careful);
   s.current = {
@@ -173,6 +178,7 @@ export function commission(w: World, n: Species, t: Task, careful = false) {
     phase: t,
     due: w.time + duration(w, n, t),
     attempt: ++s.attempts,
+    ...(s.current?.sponsor !== undefined ? { sponsor: s.current.sponsor } : {}),
     careful,
   };
   return "";
@@ -208,9 +214,16 @@ export function reserve(w: World, mode: "放歸" | "保護區") {
   if (!s || !c || c.phase !== "可安置") return "尚未完成檢疫";
   if ((mode === "放歸") !== canRelease(c.species))
     return "不適合野放，請轉交保護區";
+  const joint = c.sponsor !== undefined;
+  if (c.sponsor !== undefined && !completePledge(w, c.sponsor, c.species))
+    return "缺少聯合保育委託，請確認聯營存檔";
   entry(s, c.species).restored++;
-  s.points += 2;
-  s.last = c.species + " · " + mode + " · +2 保育點";
+  s.points += joint ? 1 : 2;
+  s.last =
+    c.species +
+    " · " +
+    mode +
+    (joint ? " · 聯合保育，各得 1 點" : " · +2 保育點");
   delete s.current;
   return "";
 }

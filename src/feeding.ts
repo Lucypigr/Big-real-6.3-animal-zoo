@@ -19,8 +19,21 @@ export function biteStance(
   sail: boolean,
   t: number,
   fox = false,
+  shell = 0,
 ) {
   const { x, z } = traySlot(slot);
+  if (shell) {
+    // A short neck cannot reach the outer row from outside the board.
+    // Keep the supporting feet inboard and point the beak toward the ration.
+    const outward = Math.atan2(z, -x);
+    const radius = 0.49 * shell * size;
+    const weight = ease(t / 11) * ease((35 - t) / 10);
+    return {
+      dx: x + radius * Math.cos(outward) - reach * Math.cos(yaw),
+      dz: z - radius * Math.sin(outward) + reach * Math.sin(yaw),
+      weight, turn: 0, pitch: 0, bodyTurn: weight * angleDelta(yaw, outward),
+    };
+  }
   const side = x * Math.sin(yaw) + z * Math.cos(yaw);
   const neck = 0.883 * size * (1 + (sail ? 0.13 : 0.17) * young);
   const turn = Math.asin(Math.max(-0.43, Math.min(0.43, side / neck)));
@@ -47,6 +60,7 @@ export function bitePose(
   sail: boolean,
   fish: Mesh,
   foxLip?: number,
+  shell = 0,
 ) {
   function lip(name: string) {
     const bone = rig.bones.find((b) => b.name === name)!;
@@ -65,7 +79,7 @@ export function bitePose(
     if (!fish.isEnabled()) return;
     const pull = ease((t - 0.52) / 0.29);
     const x = 1.598 - 0.081 * ease((t - 0.27) / 0.16) - 0.46 * pull;
-    const bind = foxLip
+    const bind = shell ? new V((.514-.076*pull)*shell,.179*shell,0) : foxLip
       ? new V(foxLip - 0.2 * pull, 1.163 + 0.064 * pull, 0)
       : new V(x, sail ? 0.328 + 0.091 * pull : 0.321, 0);
     const target = V.Lerp(top(bind), bottom(bind), 0.5);
@@ -78,13 +92,13 @@ export function bitePose(
     fish.rotation.z = 0.19 * Math.sin(Math.PI * pickup);
     fish.scaling
       .set(start.length, 1, start.depth)
-      .scaleInPlace(1 - 0.83 * pull);
+      .scaleInPlace((1 - 0.83 * pull)*(shell ? 1-.63*pickup : 1));
   };
   return {
     serve,
     tip: () =>
       bottom(
-        foxLip ? new V(foxLip, 1.155, 0) : new V(1.598, sail ? 0.302 : 0.3, 0),
+        shell ? new V(.517*shell,.179*shell,0) : foxLip ? new V(foxLip, 1.155, 0) : new V(1.598, sail ? 0.302 : 0.3, 0),
       ),
   };
 }

@@ -1,6 +1,6 @@
 import { supplied } from "./utilities.ts";
 import { researchPanel, researchStatus } from "./researchPanel.ts";
-import { covered, duration } from "./institute.ts";
+import { covered, duration, commissionCost } from "./institute.ts";
 import { gate, catalog, type Species, type World } from "./world.ts";
 import { targets } from "./welfare.ts";
 import { notes } from "./care.ts";
@@ -162,6 +162,7 @@ export function fieldPanel(
       const t = nextTask(w, n);
       if (t) {
         const job = projects[t],
+          fee = commissionCost(w, t),
           odds = chance(t, false);
         const outcome =
           c?.phase === "待治療"
@@ -178,15 +179,16 @@ export function fieldPanel(
             " · " +
             duration(w, n, t) / 10 +
             " 秒 · 耗材 1" +
+            (fee !== job.cost ? " · 已含增援 $15" : "") +
             (odds < 100 ? " · 成功率 " + odds + "%" : ""),
         );
         action(
-          t + " $" + job.cost,
+          t + " $" + fee,
           () => run(() => commission(w, n, t), "已委託" + job.role),
           true,
         );
         if (odds < 100)
-          action("覆核 " + chance(t, true) + "% · 1 點 + $" + job.cost, () =>
+          action("覆核 " + chance(t, true) + "% · 1 點 + $" + fee, () =>
             run(() => commission(w, n, t, true), "已委託覆核"),
           );
         if (c && extinct(n) && !["檢疫", "康復"].includes(t))
@@ -194,9 +196,11 @@ export function fieldPanel(
       } else if (c?.phase === "可安置") {
         add(
           "p",
-          "已通過隔離觀察。請選封閉棲地，備妥食水與成年空間。也可交由合作單位接手，獲 2 點。",
+          c.sponsor !== undefined
+            ? "聯合保育委託。交接後兩園各得 1 點。"
+            : "已通過隔離觀察。請選封閉棲地，備妥食水與成年空間。也可交由合作單位接手，獲 2 點。",
         );
-        action("轉入園區", place, true);
+        if (c.sponsor === undefined) action("轉入園區", place, true);
         const mode = canRelease(n) ? "放歸" : "保護區";
         action(mode === "放歸" ? "原棲地放歸" : "轉送保護區", () => {
           if (confirm("確認交由合作單位接手？完成後無法取回。"))

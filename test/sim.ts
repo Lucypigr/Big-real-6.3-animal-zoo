@@ -1665,7 +1665,7 @@ test("植栽批次依鏡頭切換，橫跨邊界者保留，陰影模式還原�
 });
 
 import { assess, patrol, improve, suggest, targets } from "../src/welfare.ts";
-test("八物種選址不扣款，確認只扣一次，施工後動物到站進食飲水且存讀一致", () => {
+test("全物種選址不扣款，確認只扣一次，施工後動物到站進食飲水且存讀一致", () => {
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = fresh(),
       fish = catalog[sp].domain === "水生";
@@ -1677,7 +1677,10 @@ test("八物種選址不扣款，確認只扣一次，施工後動物到站進�
       assess(w, a).required,
       Math.ceil(targets[sp].area * nursery[sp].size),
     );
-    for (let i = 0; i < (fish ? 1 : sp === "灣鱷" ? 3 : 2); i++) {
+    // Feeding station plus the connected swim length (one drinking cell for land animals).
+    const ponds = fish ? 0 : Math.max(1, targets[sp].pool);
+    const beforeWorks = w.cash;
+    for (let i = 0; i < 1 + ponds; i++) {
       const before = structuredClone(w),
         plan = suggest(w, a);
       assert.ok(plan, sp);
@@ -1688,6 +1691,8 @@ test("八物種選址不扣款，確認只扣一次，施工後動物到站進�
       assert.ok(improve(w, plan));
       assert.deepEqual(w, done);
     }
+    assert.equal(w.cash, beforeWorks - 90 - ponds * 80);
+    if (targets[sp].pool) assert.equal(assess(w,a).connectedWater, targets[sp].pool);
     assert.equal(assess(w, a).missing, undefined);
     for (let i = 0; i < 200; i++) tick(w);
     assert.ok(
@@ -3340,13 +3345,14 @@ test("游魚俯仰時陰影貼住池底，擺尾只改尾影，光向隨雨天�
   }
 });
 
+import { isTerrapin } from "../src/terrapins.ts";
 import { trackingRadius } from "../src/portrait.ts";
 test("全物種自動追蹤橫向拉近，直向保留原距離，俯視保留身長", () => {
   const fov = 0.8;
   for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const m = catalog[species];
     const base =
-      m.domain === "飛行" ? 2.1 + m.length : m.domain === "水生" ? 1.32 : 5.3;
+      isTerrapin(species) ? m.length * 2.34 : m.domain === "飛行" ? 2.1 + m.length : m.domain === "水生" ? 1.32 : 5.3;
     for (const size of [0.55, 1]) {
       const fit = (aspect: number, beta = 1.24) =>
         trackingRadius(species, size, aspect, fov, beta);
@@ -5006,7 +5012,7 @@ test("三種繁育池各八種種子，配對、重載、接觸、孵化、第�
 });
 
 import { sheltered, stopRain, showerTicks, rainCost } from "../src/rain.ts";
-test("十園降雨，抵達才避雨，存讀續跑至晴，照護與營運不中斷", () => {
+test("全物種降雨，抵達才避雨，存讀續跑至晴，照護與營運不中斷", () => {
   for (const species of Object.keys(catalog) as Species[]) {
     const w = demo(species);
     if (catalog[species].domain !== "水生")
@@ -5021,8 +5027,8 @@ test("十園降雨，抵達才避雨，存讀續跑至晴，照護與營運不�
         assert.equal(a.t, 0);
         assert.equal(a.path.length, 0);
         assert.ok(
-          a.species === "灣鱷"
-            ? w.land[a.p].type === "池塘"
+          catalog[a.species].domain === "兩棲"
+            ? w.land[a.p].type === "池塘" && a.action === "雨中潛伏"
             : sheltered(w, a.p),
         );
         assert.ok(

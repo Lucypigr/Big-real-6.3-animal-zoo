@@ -2,6 +2,12 @@ import type { World, Species } from "./world.ts";
 import { regions } from "./expedition.ts";
 import { newPark } from "./regions.ts";
 import { allocate, openLedger } from "./finance.ts";
+import {
+  validAlliance,
+  type Policy,
+  type Grant,
+  type Pledge,
+} from "./alliance.ts";
 import { extinct } from "./institute.ts";
 
 export type District = {
@@ -12,6 +18,9 @@ export type District = {
   pointsOut: number;
   workIn: number;
   workOut: number;
+  policy?: Policy;
+  grant?: Grant;
+  pledges?: Pledge[];
 };
 function district(id: number, region: number, seed: number): District {
   return { id, region, seed, pointsIn: 0, pointsOut: 0, workIn: 0, workOut: 0 };
@@ -57,7 +66,11 @@ export function visit(w: World, id: number) {
   next.peers = peers.sort((a, b) => a.district!.id - b.district!.id);
   return next;
 }
-export function remit(w: World, to: World, kind: "資金" | "保育點" | "轉運") {
+export function remit(
+  w: World,
+  to: World,
+  kind: "資金" | "保育點" | "轉運" | "聯合保育",
+) {
   if (!w.peers?.includes(to) || !w.district || !to.district) return "查無分園";
   if (kind === "資金") {
     if (w.finance?.loan || w.cash < 570) return "請先清償借款並保留 $70 補貨金";
@@ -80,10 +93,24 @@ export function remit(w: World, to: World, kind: "資金" | "保育點" | "轉�
   }
   const c = a.current;
   if (c?.phase !== "可安置" || b.current) return "來源需完成檢疫，接收站須空置";
-  if (w.cash < 100) return "轉運費不足";
-  w.cash -= 100;
-  w.spent += 100;
-  allocate(w, "research", 100);
+  if (c.sponsor !== undefined) return "委託保育個體不可再轉運";
+  const joint = kind === "聯合保育",
+    fee = joint ? 130 : 100;
+  if (joint && w.district.pledges?.some((p) => p.species === c.species))
+    return "本園已委託此物種，每種限一次";
+  if (w.cash < fee) return "轉運費不足";
+  if (joint) {
+    (w.district.pledges ??= []).push({
+      species: c.species,
+      to: to.district.id,
+      sent: w.time,
+      accepted: to.time,
+    });
+    openLedger(w);
+  }
+  w.cash -= fee;
+  w.spent += fee;
+  allocate(w, "research", fee);
   // Carry the work already done before quarantine without inventing local rolls.
   const effort = extinct(c.species) ? 3 : 1;
   w.district.workOut += effort;
@@ -92,6 +119,7 @@ export function remit(w: World, to: World, kind: "資金" | "保育點" | "轉�
     species: c.species,
     phase: "待檢疫",
     attempt: b.attempts,
+    ...(joint ? { sponsor: w.district.id } : {}),
     careful: false,
   };
   a.last = c.species + " → " + title(to);
@@ -119,7 +147,8 @@ export function validGroup(w: World) {
   for (const p of all) {
     const t = p.finance?.totals,
       d = p.district;
-    if (all.length === 1) return d === undefined && !t?.received && !t?.sent;
+    if (all.length === 1)
+      return d === undefined && !t?.received && !t?.sent && validAlliance(all);
     if (
       !d ||
       p.expedition ||
@@ -141,5 +170,5 @@ export function validGroup(w: World) {
     points += d.pointsIn - d.pointsOut;
     work += d.workIn - d.workOut;
   }
-  return money === 0 && points === 0 && work === 0;
+  return money === 0 && points === 0 && work === 0 && validAlliance(all);
 }

@@ -31,6 +31,14 @@
     },
     "source": "dcf979a6cfeabdb49a626aed07d2ac05578aedb2557af5bdba21ad73723625cb"
   },
+  "diamondback": {
+    "outputs": {
+      "diamondback-far.glb": "1a28bbaea622d2de7da985586cb6affbbf2ceabcd277ca5614c4aa66e5b68a72",
+      "diamondback-mid.glb": "8b86e009882407eb9bf998ee6fcbdf12a1e6bd4ad746cdc6705050cd3462887a",
+      "diamondback.glb": "525097ef1365993f57b32c25c13b24b7a7cdd3fb990251af5ed41c7d3aa17cb3"
+    },
+    "source": "7effb2d6f221af00bd583cfb3f65a4e8acf4c37505c3202b6d4f4890f5605a05"
+  },
   "dorygnathus": {
     "outputs": {
       "dorygnathus-far.glb": "40fa482cde0e4c394b901332b32035f943a5046281d39749a8b3287d4b6cf2fa",
@@ -127,6 +135,14 @@
     },
     "source": "2c1066b1967af2f894dca0dfe4f64417f565fadd6f81f5e5045bcccf9c965e92"
   },
+  "painted": {
+    "outputs": {
+      "painted-far.glb": "f2fc9550f661436da31a4b269321585d8d503fea655ddb85ab7ed8f293881b3d",
+      "painted-mid.glb": "648392fb22ef3bd10a8ed689045fd51f9534de66f12222ec09fbd48b3b5b26d1",
+      "painted.glb": "2822cae5b022fb80ca8704ee446f70080ad69eb19d05e82d67d1896d2a1b1ad3"
+    },
+    "source": "abf2e33aa9521a95fff2ea8a407567dccae281120c3032d5f2f62d14a1b81426"
+  },
   "perch": {
     "outputs": {
       "perch-far.glb": "255f3461c32954c415a7d4b217fa2c8f0de8168decb9a2d70ad1dab8355a4ed2",
@@ -214,6 +230,14 @@
       "sika.glb": "85e41a099d7330d9efcaa7377ee73aaac57169ac8d12737995966605ea9c48c0"
     },
     "source": "053dfb38fa076191497ffcae8214527b5ea03c890eee4e3caa46f7e5f873fbd3"
+  },
+  "slider": {
+    "outputs": {
+      "slider-far.glb": "102c7c9875a6ad8ebdf917d93fed33d91354f6f94a83ec8db34a04f069f8ddd0",
+      "slider-mid.glb": "ba6023cd4ab8700d37749325bbb008244c8e1938a607444b1026cf86eb8b48c7",
+      "slider.glb": "4b593b64bfc0d99ea790374dafff70e6618fcc77188933892439372c0f873936"
+    },
+    "source": "977090ecd50f6ecbfac145d86d3d02a8998a90360885a210afec6ae7c42e6f56"
   },
   "smallspotted": {
     "outputs": {

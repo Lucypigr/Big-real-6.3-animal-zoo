@@ -1,3 +1,4 @@
+import { isTerrapin } from "./terrapins.ts";
 import { isFox, burrows } from "./foxes.ts";
 import { synapsid, cranial, isPermian } from "./permian.ts";
 import { isGrazer } from "./equids.ts";
@@ -104,7 +105,10 @@ export function eyelids(
               rim *
               (lid * (1 - amount * f) - (bird ? 0.19 : 0.09) * amount * f);
             const bulge = Math.max(0, 1 - x * x - y * y);
-            if (isFox(species)) {
+            if(isTerrapin(species)){
+              const radius=species==="巴西龜"?.066:species==="鑽紋龜"?.076:.056;
+              point.set(.474+.018*x,.224+.017*y,side*(.764*radius+.008+.013*bulge)).scaleInPlace(model.length);
+            } else if (isFox(species)) {
               point.set(
                 (species === "赤狐" ? 1.225 : 1.234) +
                   0.02 * bulge -

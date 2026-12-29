@@ -1,3 +1,5 @@
+import { isGrazer } from "./equids.ts";
+import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
@@ -37,10 +39,16 @@ export const targets: Record<Species, Plan> = {
   ...percidMap((p) => p.space),
   ...reefMap((p) => p.space),
   ...cliffMap((p) => p.space),
+  ...shoalsMap((p) => p.space),
   ...pelagicMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
-  ...grazers((n) => ({ area: pasture[n].area, line: 0, pool: 0, social: true })),
+  ...grazers((n) => ({
+    area: pasture[n].area,
+    line: 0,
+    pool: 0,
+    social: true,
+  })),
   異齒龍: { area: 6, line: 0, pool: 0, social: false },
   黑鳶: { area: 4, line: 3, pool: 0, social: false },
   白腹海鵰: { area: 5, line: 4, pool: 0, social: false },
@@ -100,6 +108,20 @@ export function assess(w: World, a: Animal) {
   const rows = [
     ["活動空間", space + " / " + required + " 格", space >= required],
   ] as [string, string, boolean][];
+  if (w.mixing) {
+    const mixed = residents.filter((b) => b.species !== a.species);
+    if (mixed.length) {
+      const risk = mixed.some(
+        (b) => !isGrazer(a.species) || !isGrazer(b.species),
+      );
+      rows.push([
+        "混養",
+        mixed.length + " 隻異種 · " + (risk ? "有追逐風險" : "共用草場"),
+        !risk,
+      ]);
+      if (risk) issues.push("分隔獵食者並補足食臺");
+    }
+  }
   const boundary = [...cells].filter(atEdge);
   rows.push([
     "園界通達",

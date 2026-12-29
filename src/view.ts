@@ -1,3 +1,4 @@
+import { isTerrapin } from "./terrapins.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { cableView,cableYaw } from "./cableView.ts";
 import {runoffView} from "./runoff.ts";
@@ -1498,6 +1499,8 @@ export async function view(
       blob.visibility = 0.5;
     }
     let bite: ReturnType<typeof bitePose> | undefined;
+    const shellLength = isTerrapin(binding?.species) ? catalog[binding.species].length : 0;
+    if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
       const plant = !!fossilAsset(asset)?.grazer;
@@ -1515,6 +1518,7 @@ export async function view(
         asset === "sail" || !!fossilAsset(asset),
         food,
         fox ? burrows[fox].lip : undefined,
+        shellLength,
       );
     }
     blob.isPickable = false;
@@ -1636,7 +1640,7 @@ export async function view(
       ? Math.sqrt(growth(subject, world().time).scale)
       : 1;
     cam.lowerRadiusLimit =
-      subject && isFox(subject.species)
+      subject && (isFox(subject.species) || isTerrapin(subject.species))
         ? 0.29 * framing
         : (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
@@ -2080,6 +2084,7 @@ export async function view(
       const horse = animal && isGrazer(a.species),
         fox = animal && isFox(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
+      const shell=animal && isTerrapin(a.species) ? catalog[a.species].length : 0;
       const age =
         animal && a.rearedSince !== undefined
           ? growth(a, w.time + fraction)
@@ -2093,7 +2098,7 @@ export async function view(
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
       const reachTray =
-        (horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       let clearance: ReturnType<typeof trayClearance>;
@@ -2242,7 +2247,7 @@ export async function view(
       let incline = 0;
       if (slope && ground) {
         // The forward axis of the imported terrestrial rigs is local -X.
-        const span = (horse ? 0.64 : 0.52) * size;
+        const span = (shell ? shell*.2 : horse ? 0.64 : 0.52) * size;
         const dx = span * Math.cos(yaw),
           dz = -span * Math.sin(yaw);
         const front = ground(current.x - dx, current.z - dz),
@@ -2268,7 +2273,9 @@ export async function view(
           synapsid(a.species),
           35 - a.timer + fraction,
           fox,
+          shell,
         );
+        yaw += meal.bodyTurn ?? 0;
         current.x += meal.dx * meal.weight;
         current.z += meal.dz * meal.weight;
       }
@@ -2445,7 +2452,7 @@ export async function view(
         const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
         const pool = w.land[a.p].type === "池塘";
         const drop =
-          horse || fox
+          horse || fox || shell
             ? 0
             : rest *
               size *
@@ -2605,7 +2612,11 @@ export async function view(
               Math.hypot(root.position.x - at.x, root.position.z - at.z),
             );
           }
-          root.position.y -= size * waterDepth(start, end, wetT);
+          root.position.y -= size * waterDepth(start, end, wetT) * (shell ? (.177*shell)/.26 : 1);
+          if(shell) {
+            const board=(tile:number)=>w.land[tile].type==="食臺"?1:0;
+            root.position.y+=.096*(board(a.p)*ease(1-progress*4)+board(to)*ease((progress-.75)*4));
+          }
         }
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
@@ -2971,7 +2982,7 @@ export async function view(
               root.position.y,
               root.position.z,
               yaw,
-              size,
+              shell ? size*shell/3 : size,
               now,
               positions,
               colors,
@@ -3048,16 +3059,16 @@ export async function view(
         if (grassMotion && !aquatic && dist < 10) {
           for (const foot of visual.feet) {
             const m = foot.computeWorldMatrix(true).m;
-            grassMotion.touch(m[12], m[13], m[14], (bird ? 0.24 : 0.3) * size);
+            grassMotion.touch(m[12], m[13], m[14], (shell ? shell*.15 : bird ? 0.24 : 0.3) * size);
           }
           if (!bird && !swimming) {
             const p = root.position;
-            for (const offset of [-0.52, 0, 0.52]) {
+            for (const offset of shell ? [0] : [-0.52, 0, 0.52]) {
               grassMotion.touch(
                 p.x + Math.cos(yaw) * offset * size,
                 p.y + 0.075 * size,
                 p.z - Math.sin(yaw) * offset * size,
-                0.49 * size,
+                (shell ? shell*.34 : 0.49) * size,
               );
             }
           }
@@ -3093,7 +3104,7 @@ export async function view(
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
-                      : 0.36) * size;
+                      : shell ? .16*shell : 0.36) * size;
           }
         }
         if (age || fox || isCervid(a.species) || isPermian(a.species))
@@ -3167,7 +3178,7 @@ export async function view(
                       ? 0.97
                       : synapsid(a.species)
                         ? 0.79
-                        : 0.38) *
+                        : shell ? .16*shell : 0.38) *
                   size +
                   drop,
                 0,

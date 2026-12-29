@@ -1,3 +1,4 @@
+@import "./brush.css";
 @import "./workshop.css";
 @import "./draft.css";
 @import "./access.css";
@@ -712,3 +713,9 @@ section:has(#journey){width:min(390px,76vw)}
 #journey ~ label{padding:6px 8px;display:inline-block}
 #journey ~ label input{width:8em;padding:8px 4px;font:16px system-ui;background:#fffdf7;color:#163f33;border:1px solid #83957a;border-radius:6px}
 #siteMap button[data-kind="驛站"]::before {content:"◆"}
+.exchange { padding:9px; background:#e4ecdc; border-radius:12px; }
+.exchange label { display:grid;align-items:center;grid-template-columns:5em 1fr;margin:5px 0; }
+.exchange input,.exchange select { width:100%;min-width:0;min-height:44px;border-radius:7px;border:1px solid #79957e;background:#fffef8;color:#163e32;font:16px system-ui;padding:6px; }
+.exchange summary { padding:11px 0;cursor:pointer;font-weight:bold; }
+.exchange + p { overflow-wrap:anywhere;white-space:pre-line; }
+.exchange + p:not(:empty) { margin:6px;padding:10px;border-radius:10px;background:#174637;color:#fff4d2; }
