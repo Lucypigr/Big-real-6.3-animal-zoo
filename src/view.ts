@@ -44,6 +44,7 @@ import {
 import "@babylonjs/loaders/glTF";
 import {
   keeperSpeed,
+  visibleAnimals,
   catalog,
   pondAccess,
   near,
@@ -1030,7 +1031,7 @@ export async function view(
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
   let follow = 0;
-  let autoBirdRadius: number | undefined;
+  let autoRadius: number | undefined;
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
   function focus(id = 0, peer = 0) {
@@ -1074,7 +1075,7 @@ export async function view(
           ? 5.3
           : 46;
     cam.radius *= framing;
-    autoBirdRadius = bird && !companion ? cam.radius : undefined;
+    autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
   }
@@ -1297,14 +1298,32 @@ export async function view(
         a.path.length ? destination : origin,
         progress,
       );
+      const single = animal && a.id === follow && !companion;
+      const shortAxis = single ? Math.min(1, engine!.getAspectRatio(cam)) : 1;
+      let fitted = 0;
+      if (single && autoRadius !== undefined) {
+        if (Math.abs(cam.radius - autoRadius) > 0.001) autoRadius = undefined;
+        else {
+          const length = catalog[a.species].length;
+          const base =
+            (aquatic ? 1.32 : bird ? 2.1 + length : 5.3) * Math.sqrt(size);
+          // Keep snout and tail inside the short axis after a phone rotation.
+          fitted = Math.max(
+            base,
+            (length * size * 0.6) / (shortAxis * Math.sin(cam.fov / 2)),
+          );
+          if (!bird) autoRadius = cam.radius = fitted;
+        }
+      }
       const dist =
         a.id === follow ? cam.radius : V.Distance(current, cam.position);
       // Portrait pairs occupy a large fraction of the short axis even
       // when the fitted camera has to move farther from the subjects.
       const trackedPair = companion && (a.id === follow || a.id === companion);
       const detailDistance =
-        dist *
-        (aquatic ? 2.8 : 1) *
+        (single && autoRadius !== undefined
+          ? Math.min(4.4, dist * shortAxis * (aquatic ? 2.8 : 1))
+          : dist * (aquatic ? 2.8 : 1)) *
         (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
       const wanted = level(detailDistance, previous?.lod, animal);
       let lod = wanted;
@@ -1501,21 +1520,15 @@ export async function view(
           const flightLift = fly ? ease(u / 0.32) * ease((1 - u) / 0.32) : 0;
           // The wings can extend well above the body. Pull back throughout
           // the approach to full spread, unless the player has taken control.
-          if (a.id === follow && autoBirdRadius !== undefined) {
-            if (Math.abs(cam.radius - autoBirdRadius) > 0.001)
-              autoBirdRadius = undefined;
-            else {
-              const profile = catalog[a.species];
-              if ("span" in profile) {
-                const aspect = Math.min(1, engine!.getAspectRatio(cam));
-                const base = (2.1 + profile.length) * Math.sqrt(size);
-                const spread =
-                  (profile.span * size * 0.89) /
-                  (aspect * Math.sin(cam.fov / 2));
-                const open = ease(u / 0.21) * ease((1 - u) / 0.21);
-                autoBirdRadius = cam.radius =
-                  base + (fly ? open : 0) * Math.max(0, spread - base);
-              }
+          if (single && autoRadius !== undefined) {
+            const profile = catalog[a.species];
+            if ("span" in profile) {
+              const spread =
+                (profile.span * size * 0.89) /
+                (shortAxis * Math.sin(cam.fov / 2));
+              const open = ease(u / 0.21) * ease((1 - u) / 0.21);
+              autoRadius = cam.radius =
+                fitted + (fly ? open : 0) * Math.max(0, spread - fitted);
             }
           }
           const tray =
@@ -1662,7 +1675,21 @@ export async function view(
         root.position.z +=
           k >= 0 ? (deck ? 0.52 : -0.34) - Math.floor(k / 3) * 0.7 : 0;
         if (deck) root.position.y += 0.14;
-        if (k >= 0) root.rotation.y = 0;
+        if (k >= 0) {
+          const onView = deck
+            ? visibleAnimals(w, a.p).filter((b) => b.species !== a.seen)
+            : [];
+          const watching =
+            onView.find((b) => b.species === a.interest) ?? onView[0];
+          if (watching) {
+            const aim = V.Lerp(
+              position(watching.p),
+              position(watching.path[0] ?? watching.p),
+              watching.t,
+            ).subtract(root.position);
+            root.rotation.y = Math.atan2(aim.x, aim.z);
+          } else root.rotation.y = 0;
+        }
         // At 0.065 cells/tick and 3 m/cell, two complete strides per cell.
         visual.pose!(progress * 3, !!a.path.length, deck && k === 0);
       }

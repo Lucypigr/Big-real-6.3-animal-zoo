@@ -285,3 +285,16 @@ section hr {
 #needs {
   font-variant-numeric: tabular-nums;
 }
+section .deck {
+  display: block;
+  text-align: left;
+  white-space: pre-line;
+  width: calc(100% - 6px);
+  padding: 9px 12px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+section .deck::first-line {
+  color: #146358;
+  font-weight: 750;
+}

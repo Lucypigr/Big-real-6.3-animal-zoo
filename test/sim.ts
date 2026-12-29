@@ -969,3 +969,83 @@ for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
     assert.equal(a.passage, undefined);
   });
 }
+
+import { valley } from "../src/reserve.ts";
+test("三棲谷地共享補給，三站實際觀賞、跨站存讀與閉園疏散", () => {
+  for (const seed of [497, 123, 876]) {
+    const w = valley(true);
+    w.seed = seed;
+    const jobs = new Set<number>(),
+      decks = w.land.flatMap((c, p) => (c.type === "觀景臺" ? [p] : []));
+    const serviced = w.land.flatMap((c, p) =>
+      ["食臺", "茶屋"].includes(c.type) ? [p] : [],
+    );
+    let copy: typeof w | undefined;
+    for (let t = 0; t < 12000; t++) {
+      tick(w);
+      if (copy && t < 500) tick(copy);
+      const k = w.keeper!;
+      if (k.work && k.job !== null) jobs.add(k.job);
+      if (
+        !copy &&
+        w.guests.some((g) => g.phase === 0 && g.seen && g.firstDeck !== g.goal)
+      ) {
+        copy = decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+      }
+      if (t === 499) assert.deepEqual(copy, w);
+      if (t % 50 === 0) {
+        assert.ok(w.cash >= 0 && w.animals.every((a) => a.health > 90));
+        assert.equal(w.cash, 6000 + w.sales + w.tickets - w.spent);
+        assert.equal(
+          w.views,
+          decks.reduce((sum, p) => sum + (w.land[p].sightings ?? 0), 0),
+        );
+        for (const d of decks)
+          assert.ok(
+            w.guests.filter((g) => g.phase === 0 && g.goal === d).length <= 6,
+          );
+      }
+    }
+    assert.ok(w.views > w.tickets / 25 && w.sales > 0);
+    assert.ok(decks.every((d) => w.land[d].sightings));
+    assert.deepEqual(jobs, new Set(serviced));
+    assert.ok(guide(w).every(([done]) => done));
+    w.open = false;
+    const tickets = w.tickets;
+    for (let i = 0; i < 1500; i++) tick(w);
+    assert.equal(w.tickets, tickets);
+    assert.equal(w.guests.length, 0);
+    assert.ok(w.land.every((c) => !c.queue.length));
+  }
+});
+test("首站未見動物不計數，改道後只收一次門票，舊客無偏好也能讀檔", () => {
+  const w = valley();
+  for (let i = 0; i < 26; i++) tick(w);
+  w.open = false;
+  const g = w.guests[0];
+  assert.equal(w.guests.length, 1);
+  delete g.interest;
+  const save = () =>
+    decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+  assert.deepEqual(save(), w);
+  const first = g.goal;
+  for (let i = 0; i < 250 && g.wait === 0; i++) tick(w);
+  assert.ok(g.wait);
+  const animals = w.animals;
+  w.animals = animals.filter((a) => a.species === "錦鯉");
+  assert.equal(first, 142);
+  for (let i = 0; i < 40 && g.firstDeck === undefined; i++) tick(w);
+  assert.equal(g.firstDeck, first);
+  assert.equal(g.goal, 98);
+  assert.equal(g.phase, 0);
+  assert.equal(w.views, 0);
+  assert.equal(w.land[first].sightings, undefined);
+  w.animals = animals;
+  w.land[first].sightings = 1;
+  assert.throws(save);
+  delete w.land[first].sightings;
+  for (let t = 0; t < 500; t++) tick(w);
+  assert.equal(w.views, 1);
+  assert.equal(w.tickets, 25);
+  assert.equal(w.guests.length, 0);
+});

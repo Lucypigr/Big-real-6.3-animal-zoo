@@ -1,3 +1,4 @@
+import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
 import { flightFrame, flightProgress } from "./flight.ts";
 import { partner } from "./observe.ts";
@@ -11,6 +12,10 @@ const audio = nature();
 import { decode } from "./archive.ts";
 import {
   hire,
+  sightings,
+  route,
+  gate,
+  visibleAnimals,
   supply,
   keeperText,
   pondAccess,
@@ -218,6 +223,10 @@ function render() {
   } else if (tab === "營運") {
     p.id = "report";
     updateReport();
+    action("展區客流", () => {
+      tab = "客流";
+      render();
+    });
     action("陣雨", () => note(v.weather() ? "預覽陣雨" : "雨停了"));
     action("環境音", () =>
       note(audio.toggle() ? "環境音已開啟" : "環境音已關閉"),
@@ -275,6 +284,38 @@ function render() {
     });
     action("動物清單", () => {
       tab = "個體";
+      render();
+    });
+  } else if (tab === "客流") {
+    p.id = "traffic";
+    let n = 0;
+    for (const [i, c] of w.land.entries())
+      if (c.type === "觀景臺") {
+        const index = ++n;
+        const button = action("觀景臺 " + index, () => {
+          const animal = visibleAnimals(w, i)[0];
+          focusIndex = animal ? w.animals.indexOf(animal) : -1;
+          v.focus(animal?.id);
+          if (!animal) {
+            v.cam.target.copyFrom(v.position(i));
+            v.cam.radius = 13;
+            v.cam.beta = 0.73;
+          }
+          tab = "";
+          render();
+          note(
+            "觀景臺 " +
+              index +
+              " · " +
+              (animal ? "追蹤 " + animal.species : "目前看不到動物"),
+          );
+        });
+        button.dataset.deck = String(i);
+        button.className = "deck";
+      }
+    updateTraffic();
+    action("返回營運", () => {
+      tab = "營運";
       render();
     });
   } else if (tab === "指引") {
@@ -378,6 +419,7 @@ function render() {
     }
     for (const [name, fn] of [
       ["空地新園", fresh],
+      ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["二疊紀園", () => demo("異齒龍", mixed)],
@@ -404,6 +446,34 @@ function render() {
         }
       });
   }
+}
+function updateTraffic() {
+  const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
+  $("#traffic").textContent = decks.length
+    ? "點選觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
+    : "從入口鋪步道，接上觀景臺。";
+  decks.forEach((button, index) => {
+    const i = Number(button.dataset.deck),
+      c = w.land[i];
+    const connected = route(w, gate, false, (d) => d === i);
+    const species = sightings(w, i);
+    const inbound = w.guests.filter(
+      (g) => g.phase === 0 && g.goal === i && !c.queue.includes(g.id),
+    ).length;
+    const label =
+      "觀景臺 " +
+      (index + 1) +
+      "　" +
+      (connected ? species.join("、") || "暫無動物可看" : "道路未通入口") +
+      "\n前往 " +
+      inbound +
+      "　等候及觀看 " +
+      c.queue.length +
+      "　累計 " +
+      (c.sightings ?? 0) +
+      " 次";
+    if (button.textContent !== label) button.textContent = label;
+  });
 }
 function updateReport() {
   $("#report").textContent =
@@ -522,6 +592,7 @@ async function start() {
       w.animals.length;
     if (tab === "指引") updateGuide();
     if (tab === "營運") updateReport();
+    if (tab === "客流") updateTraffic();
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {
         focusIndex = -1;

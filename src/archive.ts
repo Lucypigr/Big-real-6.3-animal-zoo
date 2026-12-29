@@ -162,6 +162,10 @@ export function decode(raw: string): { world: World; date: string } {
   for (const g of w.guests)
     requireValue(
       cell(g.goal) &&
+        (g.interest === undefined || Object.hasOwn(catalog, g.interest)) &&
+        (g.firstDeck === undefined || cell(g.firstDeck)) &&
+        (g.seen === undefined ||
+          (g.firstDeck !== undefined && Object.hasOwn(catalog, g.seen))) &&
         int(g.phase) &&
         g.phase <= 2 &&
         int(g.wait) &&
@@ -175,6 +179,10 @@ export function decode(raw: string): { world: World; date: string } {
         Number.isInteger(c.h) &&
         Math.abs(c.h) <= 3 &&
         int(c.service) &&
+        (c.sightings === undefined ||
+          (c.type === "觀景臺" &&
+            int(c.sightings) &&
+            c.sightings <= w.views)) &&
         int(c.stock) &&
         c.stock <= 20 &&
         Array.isArray(c.queue) &&

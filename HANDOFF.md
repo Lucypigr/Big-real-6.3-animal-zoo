@@ -113,3 +113,6 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.17 · 2026-12-29
 基準 0a28b6b。存檔 → 任一猛禽園 → 追蹤。首隻先喝水，沿岸飛過三格，再走向食臺。src/flight.ts 統一跨格進度、速度和預約範圍。舊檔無 passage 時仍按原單段落地，下一次規劃才合併。保留直線、最多四格、同高草地和落地轉向。編輯航線以外的後續路段也必須保留預約至落地。驗證 npm test、npm run build、URL=http://localhost:4173 node tools/wings.mjs。下一步集中改善整體棲地景觀、可營運多展區與八種正式美術。仍在 Goal 1。
+
+## 0.1.18 · 2026-12-29
+基準 24a625d。存檔 → 三棲谷地，營運 → 展區客流。src/reserve.ts 走正式建造與引進，src/world.ts 管遊客兩站決策、排隊與觀賞。interest、firstDeck、seen、sightings 均為可省略欄位。跨站讀檔與閉園測試見 test/sim.ts，手機操作見 tools/valley.mjs。56 測試、建置及私人預覽檔案一致性通過，詳 QUALITY。下一步優先改善三區景觀、方形池岸與環境資產批次品質，保留選格、喝水、視線及補給。八種正式仍 0/8，未驗真機。限 goal1。

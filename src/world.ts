@@ -77,13 +77,24 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  interest?: Species;
+  firstDeck?: number;
+  seen?: Species;
   phase: number;
   goal: number;
   budget: number;
   wait: number;
 };
+type Cell = {
+  type: Tile;
+  h: number;
+  stock: number;
+  queue: number[];
+  service: number;
+  sightings?: number;
+};
 export function fresh() {
-  const land = Array.from({ length: N * N }, (_, p) => ({
+  const land: Cell[] = Array.from({ length: N * N }, (_, p) => ({
     type: (p === gate ? "入口" : "草地") as Tile,
     h: 0,
     stock: 0,
@@ -244,6 +255,7 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
       )
         return "請先拆除原設施";
       if (tool === "拆除" && c.type === "草地") return "此處沒有設施";
+      delete c.sightings;
       c.type = tool === "拆除" ? "草地" : tool;
       c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
     }
@@ -814,34 +826,57 @@ export function tick(w: World) {
     }
   }
   encounters(w);
-  // Sight uses actual locations, never reserved future cells.
-  const present = new Set(w.animals.map((a) => a.p));
-  const visible = (p: number) => {
-    for (let i = -3; i <= 3; i++)
-      for (let j = -3; j <= 3; j++)
-        if (
-          i * i + j * j <= 10 &&
-          x(p) + i >= 0 &&
-          x(p) + i < N &&
-          present.has(p + i + j * N) &&
-          clearSight(w, p, p + i + j * N)
-        )
-          return true;
-    return false;
-  };
-  function target(p: number, stage: number) {
-    return route(w, p, false, (d) => {
-      const c = w.land[d];
-      return stage === 2
-        ? d === gate
-        : c.queue.length < (service(c.type)?.limit ?? 0) &&
-            (stage === 0
-              ? c.type === "觀景臺" && visible(d)
-              : c.type === "茶屋" && c.stock > 0);
-    });
+  // Lazily share sight lines across admissions and service completions this tick.
+  let decks: number[] | undefined;
+  const visible = new Map<number, Species[]>();
+  function subjects(p: number) {
+    if (!visible.has(p)) visible.set(p, sightings(w, p));
+    return visible.get(p)!;
+  }
+  function target(
+    p: number,
+    stage: number,
+    interest?: Species,
+    firstDeck?: number,
+    seen?: Species,
+  ) {
+    if (stage === 2) return route(w, p, false, (d) => d === gate);
+    if (stage === 1)
+      return route(w, p, false, (d) => {
+        const c = w.land[d];
+        return (
+          c.type === "茶屋" &&
+          c.stock > 0 &&
+          c.queue.length < serviceRules.茶屋.limit
+        );
+      });
+    decks ??= w.land.flatMap((c, i) => (c.type === "觀景臺" ? [i] : []));
+    let best: number[] | null = null,
+      cost = Infinity;
+    for (const d of decks) {
+      if (d === firstDeck) continue;
+      const options = subjects(d).filter((s) => s !== seen);
+      if (!options.length) continue;
+      const load = w.guests.filter((g) => g.phase === 0 && g.goal === d).length;
+      if (load >= serviceRules.觀景臺.limit) continue;
+      const path = route(w, p, false, (n) => n === d);
+      if (!path?.length) continue;
+      // Compare travel and service time in ticks, allowing a longer walk for a favourite.
+      const score =
+        path.length / 0.065 +
+        load * serviceRules.觀景臺.ticks -
+        (interest && options.includes(interest) ? 120 : 0);
+      if (score < cost) {
+        cost = score;
+        best = path;
+      }
+    }
+    return best;
   }
   if (w.open && w.time % 26 === 0 && w.guests.length < 200) {
-    const path = target(gate, 0);
+    const species = [...new Set(w.animals.map((a) => a.species))];
+    const interest = species[w.next % species.length];
+    const path = target(gate, 0, interest);
     if (path?.length) {
       w.guests.push({
         p: gate,
@@ -851,6 +886,7 @@ export function tick(w: World) {
         t: 0,
         phase: 0,
         budget: 45,
+        interest,
         wait: 0,
       });
       w.tickets += 25;
@@ -878,7 +914,16 @@ export function tick(w: World) {
       c.queue.push(g.id);
     if (c.queue.includes(g.id) && ++g.wait < 400) {
       if (c.queue[0] !== g.id || ++c.service < rules.ticks) continue;
-      if (!g.phase && visible(g.p)) w.views++;
+      if (!g.phase) {
+        const options = subjects(g.p).filter((s) => s !== g.seen);
+        const watched =
+          g.interest && options.includes(g.interest) ? g.interest : options[0];
+        if (watched) {
+          w.views++;
+          c.sightings = (c.sightings ?? 0) + 1;
+          if (g.firstDeck === undefined) g.seen = watched;
+        }
+      }
       if (
         g.phase === 1 &&
         rules.requiresStock &&
@@ -894,8 +939,15 @@ export function tick(w: World) {
     if (c.queue[0] === g.id) c.service = 0;
     c.queue = c.queue.filter((i) => i !== g.id);
     g.wait = 0;
-    g.phase++;
-    let path = target(g.p, g.phase);
+    let path: number[] | null = null;
+    if (!g.phase && g.firstDeck === undefined) {
+      g.firstDeck = g.p;
+      path = target(g.p, 0, g.interest, g.firstDeck, g.seen);
+    }
+    if (!path) {
+      g.phase++;
+      path = target(g.p, g.phase);
+    }
     if (!path) {
       g.phase = 2;
       path = target(g.p, 2);
@@ -904,6 +956,16 @@ export function tick(w: World) {
     g.path = path ?? [];
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
+}
+export function visibleAnimals(w: World, p: number) {
+  return w.animals.filter(
+    (a) =>
+      (x(a.p) - x(p)) ** 2 + (z(a.p) - z(p)) ** 2 <= 10 &&
+      clearSight(w, p, a.p),
+  );
+}
+export function sightings(w: World, p: number) {
+  return [...new Set(visibleAnimals(w, p).map((a) => a.species))];
 }
 export function clearSight(w: World, p: number, d: number) {
   const dx = x(d) - x(p),
