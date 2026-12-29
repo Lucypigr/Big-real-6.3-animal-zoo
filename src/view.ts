@@ -1,3 +1,4 @@
+import { peckRig, stance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
@@ -788,6 +789,22 @@ export async function view(
         if (!door) box("795238", 0, 0.78, 0, 0.21, 1.56, 0.21);
       }
       if (type === "食臺") {
+        // Provide a landing surface beyond the food rim for the raptors'
+        // hind claws. Keep the board tops level with the planted pad datum.
+        const resident = zones.get(p);
+        if (resident && catalog[resident].domain === "飛行") {
+          for (const side of [-1, 1]) {
+            box("68482d", 0, 0.025, side * 0.68, 1.9, 0.05, 0.43);
+            for (let j = 0; j < 3; j++) {
+              const z = side * (0.551 + j * 0.155);
+              box(j === 1 ? "875b3d" : "966944", 0, 0.074, z, 1.9, 0.048, 0.15);
+              for (const end of [-1, 1])
+                box("68482d", end * 0.853, 0.098, z, 0.026, 0.003, 0.026);
+            }
+            box("68482d", side * 0.833, 0.025, 0, 0.22, 0.05, 0.95);
+            box("875b3d", side * 0.837, 0.074, 0, 0.22, 0.048, 0.944);
+          }
+        }
         for (const side of [-1, 1]) {
           box("68482d", side * 0.51, 0.019, 0, 0.13, 0.038, 0.94);
           box("875b3d", 0, 0.085, side * 0.449, 1.44, 0.084, 0.058);
@@ -1215,6 +1232,7 @@ export async function view(
       root,
       blob,
       bite,
+      peck: undefined as ReturnType<typeof peckRig> | undefined,
       lids: undefined as ReturnType<typeof eyelids> | undefined,
       anchor: undefined as ReturnType<typeof headAnchor> | undefined,
       wake: undefined as Mesh | undefined,
@@ -1600,6 +1618,24 @@ export async function view(
         a.path.length ? destination : origin,
         progress,
       );
+      let footwork: number | undefined;
+      if (bird && a.action === "進食" && !a.path.length) {
+        const t = 35 - a.timer + fraction;
+        const weight = ease(t / 9) * ease((35 - t) / 8);
+        const c = catalog[a.species];
+        if ("span" in c) {
+          const offset = stance(
+            a.mealPortion ?? w.land[a.p].stock,
+            yaw,
+            reachTray,
+            (c.span / 3.5) * size * (0.578 - 0.045 * young),
+          );
+          current.x += weight * offset.dx;
+          current.z += weight * offset.dz;
+          yaw += weight * offset.turn;
+          if (t < 9 || t > 27) footwork = weight;
+        }
+      }
       const single = animal && a.id === follow && !companion;
       const shortAxis = single ? Math.min(1, engine!.getAspectRatio(cam)) : 1;
       let fitted = 0;
@@ -1829,13 +1865,20 @@ export async function view(
             w.land[to].type === "草地" &&
             w.land[a.p].type === "草地";
           const u = flightProgress(a, progress);
-          const frame = fly
-            ? flightFrame(u).frame
-            : action === 0
-              ? 30 + 10 * phase
-              : action === 3 || action === 4
-                ? 148 + 24 * phase
-                : 28 * ((now / 12 + a.id * 0.3) % 1);
+          const frame =
+            footwork !== undefined
+              ? 30 + 10 * footwork
+              : fly
+                ? flightFrame(u).frame
+                : action === 0
+                  ? 30 + 10 * phase
+                  : action === 3 || action === 4
+                    ? 148 +
+                      24 *
+                        (action === 3
+                          ? Math.max(0, Math.min(1, (phase * 35 - 9) / 17))
+                          : phase)
+                    : 28 * ((now / 12 + a.id * 0.3) % 1);
           const flightLift = fly ? ease(u / 0.32) * ease((1 - u) / 0.32) : 0;
           // The wings can extend well above the body. Pull back throughout
           // the approach to full spread, unless the player has taken control.
@@ -1877,6 +1920,8 @@ export async function view(
           const flightClip = 6;
           if ((visual.blend.action === flightClip) !== fly)
             visual.blend.action = -1;
+          // The tray turn and peck are a single gesture. A second hip blend
+          // between them sinks the planted toes into the boards.
           visual.playback!(
             visual.blend,
             now,
@@ -1890,7 +1935,31 @@ export async function view(
               visual.fit?.(young);
               if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
               settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
+              if (action === 3)
+                aimHead(
+                  instance!.skeletons[0],
+                  yaw,
+                  -0.22 *
+                    ease((phase - 0.25) / 0.15) *
+                    ease((0.84 - phase) / 0.16),
+                  0,
+                  "mouth_lower",
+                );
             },
+          );
+          if (action === 3 && !visual.peck) {
+            const food = mouthful(scene, root, rationMaterial, !!cache);
+            food.parent = null;
+            food.metadata = { recipient: a.id };
+            root.onDisposeObservable.add(() => food.dispose());
+            visual.peck = peckRig(instance!.skeletons[0], a.species, food);
+          }
+          visual.peck?.(
+            action === 3 ? phase : -1,
+            a.mealPortion ?? w.land[a.p].stock,
+            position(a.p),
+            yaw,
+            size,
           );
         } else {
           visual.playback!(

@@ -1,0 +1,85 @@
+import { Vector3 as V, type Mesh, type Skeleton } from "@babylonjs/core";
+import { aimHead } from "./feeding.ts";
+import { angleDelta, ease } from "./motion.ts";
+import { traySlot } from "./provisions.ts";
+import { catalog, type Species } from "./world.ts";
+
+// Choose a stance around the reserved serving. Prefer short turns, but leave
+// space on the boards for both talons even when the meal is on the near edge.
+export function stance(
+  slot: number,
+  facing: number,
+  approach: number,
+  reach: number,
+) {
+  const { x, z } = traySlot(slot);
+  const startX = approach * Math.cos(facing),
+    startZ = -approach * Math.sin(facing);
+  let best = Infinity;
+  let result = { dx: 0, dz: 0, turn: 0 };
+  for (let k = -36; k <= 36; k++) {
+    const turn = (k * Math.PI) / 36;
+    const yaw = facing + turn;
+    const px = x + reach * Math.cos(yaw),
+      pz = z - reach * Math.sin(yaw);
+    const dx = px - startX,
+      dz = pz - startZ;
+    const edge = Math.max(0, Math.abs(px) - 0.5, Math.abs(pz) - 0.27);
+    const score = dx * dx + dz * dz + 0.033 * turn * turn + 80 * edge * edge;
+    if (score < best) {
+      best = score;
+      result = { dx, dz, turn };
+    }
+  }
+  return result;
+}
+export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
+  const c = catalog[species];
+  if (!("span" in c)) throw Error("需要猛禽骨架");
+  const unit = c.span / 3.5,
+    skull = "skull" in c ? c.skull : 1;
+  const upper = rig.bones.find((b) => b.name === "mouth_upper")!;
+  const joint = upper.getTransformNode()!;
+  const anchor = (x: number, h: number) =>
+    V.TransformCoordinates(
+      new V(
+        0.846 + x * c.bill * 0.89,
+        0.56 + (h - 0.56) * skull,
+        0,
+      ).scaleInPlace(unit),
+      upper.getAbsoluteInverseBindMatrix(),
+    );
+  const hook = anchor(0.152, 0.461),
+    throat = anchor(-0.045, 0.5);
+  const point = (a: V) =>
+    V.TransformCoordinates(a, joint.computeWorldMatrix(true));
+  return (phase: number, slot: number, tray: V, yaw: number, size: number) => {
+    fish.setEnabled(phase >= 0 && phase < 0.88);
+    if (!fish.isEnabled()) return;
+    const contact = ease((phase - 0.38) / 0.105) * ease((0.62 - phase) / 0.105);
+    const pickup = ease((phase - 0.465) / 0.055);
+    const swallow = ease((phase - 0.71) / 0.17);
+    const start = traySlot(slot);
+    fish.position.set(tray.x + start.x, tray.y + 0.105, tray.z + start.z);
+    if (contact) {
+      const excess = point(hook).y - tray.y - 0.117;
+      aimHead(
+        rig,
+        yaw,
+        -contact *
+          Math.max(-0.12, Math.min(0.23, excess / (unit * size * 0.62))),
+        0,
+        "spine_0",
+      );
+    }
+    if (pickup) {
+      const target = V.Lerp(point(hook), point(throat), swallow);
+      target.y -= 0.009 * (1 - swallow);
+      V.LerpToRef(fish.position, target, pickup, fish.position);
+    }
+    const angle = start.cell % 2 ? Math.PI : 0;
+    fish.rotation.y = angle + angleDelta(angle, yaw + Math.PI / 2) * pickup;
+    fish.rotation.z = 0.33 * Math.sin(Math.PI * pickup) + swallow * 0.54;
+    fish.scaling.setAll(1 - 0.92 * swallow);
+  };
+}

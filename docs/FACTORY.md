@@ -103,3 +103,8 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 - 猛禽沿用 spine_2、spine_3、head。姿勢在取樣原動作、套用幼體比例後，以身體座標系轉動三節，沿用原翅膀和足部動畫。轉向由個體 ID 決定。四足保留原休息姿勢。沒有眼瞼的三種魚保持睜眼。
 - src/repose.ts 的眼眶定位依 tools/raptor.py、tools/river.py 的 bind space。猛禽依翼展與 skull 修正，四足依兩套頭型定位。新增不同頭型、骨架或具眼瞼的水生動物需另建定位規格。只在近景第一次閉眼時建立左右眼合批網格，與頭骨同步釋放。
 - 啟動預覽後，URL=http://127.0.0.1:3000 OUT=/tmp/rest45 node tools/repose.mjs。以遊戲模擬自然進入休息後取樣 0、6、20、64、70 tick。可用 ONLY=kite,haast 限縮重驗。核對眼部遮蓋、翼頸交界及重繪漂移。另以 node tools/repose-touch.mjs 驗證匯入、追蹤與存讀。
+
+## 0.1.46 · 猛禽進食
+- src/peck.ts 依翼展、bill、skull 及成長比例計算上喙鉤端與口腔定位，依照 tools/raptor.py 的 GLB 綁定座標，使用 mouth_upper、mouth_lower、spine_0。新增鳥種若改喙型或骨架，需要重新核對定位。三種 LOD 均用同一套取樣。魚類及四足有各自的取食方式。
+- 進食共 35 tick，從已扣除的 mealPortion 盤位取走動態餌魚。轉身、低頭、銜取、抬起、吞嚥、歸位都用進食倒數，讀檔不需新增欄位。盤位角度以步距、轉身量以及臺面邊界選擇。實際生效、補貨及扣料一律由 world.ts 處理。
+- URL=http://127.0.0.1:3000 OUT=/tmp/peck46c node tools/talon.mjs 逐一檢查三種猛禽及幼鳥的足端高度、食物位置、喙端接觸和吞嚥後清除。PECK=1 node tools/repose-touch.mjs 透過匯入與甲槽重載進食中的哈斯特鷹園。

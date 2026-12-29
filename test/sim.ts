@@ -2370,3 +2370,53 @@ test("休息時五種有眼瞼的動物閉眼，魚保持睜眼，眨眼跟隨�
     }
   }
 });
+
+import { stance } from "../src/peck.ts";
+import { traySlot } from "../src/provisions.ts";
+test("猛禽沿四個方向接近二十個盤位，成幼體都能在臺面內對準口糧", () => {
+  for (const c of Object.values(catalog)) {
+    if (!("span" in c)) continue;
+    for (const young of [0, 1])
+      for (let side = 0; side < 4; side++)
+        for (let i = 0; i < 20; i++) {
+          const size = young ? 0.79 : 1;
+          const a = c.length * 0.42 * size * (1 + 0.08 * young),
+            r = (c.span / 3.5) * size * (0.578 - 0.045 * young);
+          const yaw = (side * Math.PI) / 2;
+          const { dx, dz, turn } = stance(i, yaw, a, r);
+          const x = a * Math.cos(yaw) + dx,
+            z = -a * Math.sin(yaw) + dz;
+          const slot = traySlot(i);
+          assert.ok(Math.abs(x) < 0.54 && Math.abs(z) < 0.31);
+          assert.ok(
+            Math.hypot(
+              x - r * Math.cos(yaw + turn) - slot.x,
+              z + r * Math.sin(yaw + turn) - slot.z,
+            ) < 1e-6,
+          );
+        }
+  }
+});
+test("三種猛禽在取食中補料、讀檔後保留原份數與原盤位，不會重複扣料", () => {
+  for (const s of ["黑鳶", "白腹海鵰", "哈斯特鷹"] as const) {
+    const w = demo(s),
+      a = w.animals[0];
+    while (w.time < 500 && a.action !== "進食") tick(w);
+    assert.equal(a.action, "進食");
+    const p = a.p,
+      slot = w.land[p].stock;
+    assert.equal(a.mealPortion, slot);
+    edit(w, p, "補料");
+    assert.equal(w.land[p].stock, slot + 10);
+    const resumed = decode(
+      JSON.stringify({ world: w, date: "2026-12-29" }),
+    ).world;
+    for (let k = 0; k < 35; k++) {
+      assert.equal(resumed.animals[0].mealPortion, slot);
+      tick(w);
+      tick(resumed);
+    }
+    assert.deepEqual(resumed, w);
+    assert.equal(w.land[p].stock, slot + 10);
+  }
+});
