@@ -3535,3 +3535,49 @@ test("模型失敗保留遠景，冷卻後自動重試，手動重試不重抓�
   assert.ok(pool.ready.has("river") && !pool.failed("river"));
   assert.equal(pool.ready.get("river-far"), base);
 });
+
+test("全園保留各物種遠景，追蹤只淘汰各級最早閒置的模型", async () => {
+  const disposed: string[] = [];
+  const names = ["river", "kite", "sea-eagle", "takhi", "grayling"];
+  const pool = new RigPool(async (key) => ({
+    dispose() {
+      disposed.push(key);
+    },
+  }));
+  await pool.prime(new Set(names), () => {});
+  const live = new Set<string>();
+  for (const name of names) {
+    for (const key of [name, name + "-mid"]) {
+      pool.request(key);
+      live.add(key);
+    }
+    await Promise.resolve();
+  }
+  pool.sweep(live);
+  assert.equal(pool.ready.size, 15);
+  for (const name of names) {
+    live.delete(name);
+    if (name !== "river") live.delete(name + "-mid");
+    pool.sweep(live);
+  }
+  assert.deepEqual(disposed, [
+    "river",
+    "kite",
+    "kite-mid",
+    "sea-eagle",
+    "sea-eagle-mid",
+  ]);
+  assert.equal(pool.ready.size, 10);
+  assert.ok(pool.ready.has("river-mid"));
+  for (const name of names) assert.ok(pool.ready.has(name + "-far"));
+  pool.sweep(new Set(["takhi"]));
+  assert.ok(pool.ready.has("river-mid"));
+  pool.request("river");
+  await Promise.resolve();
+  pool.sweep(new Set());
+  assert.ok(pool.ready.has("takhi") && !pool.ready.has("grayling"));
+  pool.retain(new Set());
+  pool.sweep(new Set());
+  assert.equal(disposed.length, 16);
+  assert.equal(pool.ready.size, 0);
+});

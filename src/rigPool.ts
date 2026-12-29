@@ -6,6 +6,8 @@ export class RigPool<T extends { dispose(): void }> {
   private readonly retryAt = new Map<string, number>();
   private readonly pending = new Set<string>();
   private readonly waiting = new Set<string>();
+  // Map insertion order is the time an unused template became idle.
+  private readonly idle = new Map<string, boolean>();
   private running = 0;
   private readonly load: (file: string) => Promise<T>;
   private readonly now: () => number;
@@ -30,6 +32,7 @@ export class RigPool<T extends { dispose(): void }> {
     for (const asset of assets) this.active.add(asset);
     for (const [key, rig] of this.ready)
       if (!this.needed(key)) {
+        this.idle.delete(key);
         this.ready.delete(key);
         rig.dispose();
       }
@@ -37,6 +40,29 @@ export class RigPool<T extends { dispose(): void }> {
       if (!this.needed(key)) this.retryAt.delete(key);
     for (const key of this.waiting)
       if (!this.needed(key)) this.waiting.delete(key);
+  }
+  // Called after retiring actors. Never evict a live instance's shared
+  // buffers or a requested fallback. Keep two spare templates per detail tier
+  // for returning to a recent pair without fetching their skins again.
+  sweep(pinned: ReadonlySet<string>) {
+    for (const key of this.ready.keys()) {
+      if (key.endsWith("-far")) continue;
+      if (pinned.has(key)) this.idle.delete(key);
+      else if (!this.idle.has(key)) this.idle.set(key, key.endsWith("-mid"));
+    }
+    if (this.idle.size <= 2) return;
+    let mid = 0;
+    for (const isMid of this.idle.values()) if (isMid) mid++;
+    let near = this.idle.size - mid;
+    for (const [key, isMid] of this.idle) {
+      if ((isMid ? mid : near) <= 2) continue;
+      if (isMid) mid--;
+      else near--;
+      const rig = this.ready.get(key)!;
+      this.ready.delete(key);
+      this.idle.delete(key);
+      rig.dispose();
+    }
   }
   failed(key: string) {
     return this.retryAt.has(key);

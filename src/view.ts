@@ -1227,6 +1227,7 @@ export async function view(
     progress("載入動物 · " + n + " / " + initial.size),
   );
   const active = new Set<string>();
+  const pinned = new Set<string>();
   const absent = new Set<string>();
   const degraded = new Set<string>();
   function modelStatus() {
@@ -1577,6 +1578,7 @@ export async function view(
     const w = world(),
       seen = new Set<number>();
     active.clear();
+    pinned.clear();
     absent.clear();
     degraded.clear();
     scope?.sync(w);
@@ -1794,9 +1796,14 @@ export async function view(
       let lod = wanted;
       if (animal) {
         const asset = catalog[a.species].asset;
-        if (detailDistance < 14 && wanted !== "" && previous?.lod !== "")
+        if (detailDistance < 14 && wanted !== "" && previous?.lod !== "") {
+          pinned.add(asset + "-mid");
           pool.request(asset + "-mid");
-        if (detailDistance < 4.85 || wanted === "") pool.request(asset);
+        }
+        if (detailDistance < 4.85 || wanted === "") {
+          pinned.add(asset);
+          pool.request(asset);
+        }
         if (!libraries.has(asset + wanted)) {
           if (pool.failed(asset + wanted)) degraded.add(a.species);
           if (libraries.has(asset + "-mid")) lod = "-mid";
@@ -1809,6 +1816,7 @@ export async function view(
             continue;
           }
         }
+        if (lod !== "-far") pinned.add(asset + lod);
         pendingMotion.delete(a.id);
       }
       if (!previous || lod !== previous.lod) {
@@ -2410,6 +2418,7 @@ export async function view(
         a.root.dispose();
         actors.delete(id);
       }
+    pool.sweep(pinned);
     scope?.update();
     flushGrass?.(w.time + fraction);
     if (framePair) {

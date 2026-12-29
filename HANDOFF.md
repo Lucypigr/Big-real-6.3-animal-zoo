@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.68
+# Goal 1 · 霧溪谷 0.1.69
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -268,3 +268,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 基準 fa7fd4e。存檔 → 草原試養園 → 追蹤。普氏野馬可從照護引進，接入食草、福利、妊娠繁育、親子家譜與成長。10 個獨立候選，正式 0。見 docs/FACTORY.md、docs/batch-0168.json、docs/QUALITY_GAPS.md 及 QUALITY.md。新版本仍在 goal1，無正式發布。
 - npm test 149 + 6，npm run build，python3 test/factory.py，python3 tools/factory.py --force --check --family equid，node tools/batch-index.mjs，python3 tools/package.py --preview 已通過。重播 docs/takhi-0168.mp4，抽查飲水、轉向、走到食臺及低頭。低腹拉伸修正後通過三段檢查。馬匹在飲水時前肢張幅大，食臺邊緣及轉彎仍需查接觸。避免立即擴編同族。
 - 後續仍在 Goal 1。先處理跨家族代表近景與步態接觸的品質落差，利用已存動態畫面分批判讀。並行考量園區的遠近景資源及植被負載，將高負載局部與空園分開測。既有空地起建四期營運和存讀證據保留。未驗 iPhone、WebGPU，未同步 Notion 專案日誌。
+
+## 0.1.69 · 2026-12-29 · 同園巡覽
+基準 6142d51。src/rigPool.ts 和 src/view.ts 按實例與預取需求保留模型，每種遠景常駐，閒置近中景分別保留最近兩個。重看較久未看的個體可能需要重新解碼。docs/FACTORY.md 記載 tools/rig-tour.mjs 操作，docs/tour-0169.json、QUALITY.md 記載實測。npm test 150 + 6 通過，npm run build、觸控換園、重訪與 44 檔預覽核對通過。未改動 GDD、存檔、動物檔案或品質設定。仍為 10 種候選、正式 0。近景圖見 docs/tour-0169.jpg，先用現成畫面批次改善鮭科辨識及猛禽羽片。真機、WebGPU 和正式發布待驗。未同步 Notion。

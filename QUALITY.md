@@ -618,3 +618,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - Node 24.22.3，npm test 模擬與整合 149 項、蒙皮 6 項，0 失敗、0 跳過。首輪焦點超界、幼體低健康、配對超時均已修正。第二供草點分散交通，未降低成年、健康或配對條件。新增檢查可攔截權重總和正確但腹側錯綁腿骨的資產。npm run build 成功，python3 tools/package.py --preview 的 44 檔逐一與 dist、本機 HTTP 相符。
 - 844×390 Chromium WebGL2 觸控模擬，FISH=普氏野馬 node tools/play.mjs。從空園建路、觀景臺、茶屋、圍欄、升降地、池塘、補料、引進、聘員、開園、進食、飲水、觀景、消費與甲槽重載通過。此操作證據在同版後續試養園第二食臺、模型和相機修正前取得。固定步重播用最終建置，800×460，模擬每步 100 ms，不能作為實際 FPS。
 - LAND=普氏野馬 TRACK=1 DURATION=12000，800×500 Chromium WebGL2 SwiftShader。啟動至 4 幀 6,987 ms，切園追蹤後 49 幀平均 3.91 FPS、P95 355.2 ms、末次 JS heap 128,575,367 bytes、平均 19.22 draw calls。軟體渲染明顯卡頓，非手機實測。固定步影片抽查每 5 幀及關鍵局部，原行走腹側拉扯已消除。飲水張腿與前蹄靠近食臺邊緣仍待改進。
+
+## 0.1.69 · 2026-12-29 · 同園近景回收
+- 從 6142d51 接續。八景園 8 種 9 隻，Chromium WebGL2 SwiftShader 648×360，暫停後逐種開特寫，回全園、重訪錦鯉、再回全園。兩版各用相同腳本、相同遊戲存檔入口及完整靜態包。逐站確認實例、景別、載入狀態、錯誤和模擬狀態。asset 為 null 代表回全園。[兩版資料](docs/tour-0169.json) · [近景對照](docs/tour-0169.jpg)。
+- 最後回全園，模型容器 22 → 12、引擎貼圖快取 107 → 61、幾何 178 → 168。首輪未控制 GC，JS heap 171,395,437 → 191,773,081 bytes。解壓建置包同條件取樣並強制 GC 後，Runtime.getHeapUsage usedSize 95,171,808 → 72,429,956 bytes，backingStorageSize 43,248,814 → 20,108,922 bytes。這兩項不相加。單次數據僅代表本機 Chromium，沒有量測 GPU 常駐量、FPS 改善或 iPhone 真機。
+- npm test 150 + 6，失敗與跳過皆 0。首輪新增測試預期中景與近景淘汰次序寫反，按各自閒置時間修正預期後全跑通過。npm run build 成功。node tools/rig-switch.mjs 直向觸控 390×844 斷線、重試、換園、空園、遲到回應與同 ID 恢復都通過。python3 tools/package.py --preview 核對 44 檔。
