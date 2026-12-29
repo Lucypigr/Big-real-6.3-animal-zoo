@@ -99,3 +99,70 @@ export function bowWave(
     }
   return visible;
 }
+
+// Shoreline mouths lie close to the tile centre lines. Interpolate the
+// displaced ground triangles, including the short downslope at each bank.
+// Search the nearest triangle pair first; a warped seam can shift the bin.
+export function waterSheet(
+  vertices: ArrayLike<number>,
+  indices: ArrayLike<number>,
+  base: number,
+) {
+  const n = 12;
+  return (x: number, z: number) => {
+    const col = Math.max(0, Math.min(n - 1, Math.floor((x + 1.5) * 4)));
+    const row = Math.max(0, Math.min(n - 1, Math.floor((1.5 - z) * 4)));
+    for (let ring = 0; ring <= 1; ring++) {
+      for (
+        let i = Math.max(0, row - ring);
+        i <= Math.min(n - 1, row + ring);
+        i++
+      )
+        for (
+          let j = Math.max(0, col - ring);
+          j <= Math.min(n - 1, col + ring);
+          j++
+        ) {
+          if (ring && i === row && j === col) continue;
+          for (let k = 0; k < 2; k++) {
+            const t = (i * n + j) * 6 + k * 3,
+              a = indices[t] * 3,
+              b = indices[t + 1] * 3,
+              c = indices[t + 2] * 3;
+            const u = vertices[b] - vertices[a],
+              v = vertices[b + 2] - vertices[a + 2],
+              s = vertices[c] - vertices[a],
+              r = vertices[c + 2] - vertices[a + 2];
+            const det = u * r - v * s;
+            if (Math.abs(det) < 1e-9) continue;
+            const dx = x - vertices[a],
+              dz = z - vertices[a + 2],
+              f = (dx * r - dz * s) / det,
+              g = (dz * u - dx * v) / det;
+            if (f >= -1e-6 && g >= -1e-6 && f + g <= 1.000001)
+              return (
+                base +
+                vertices[a + 1] * (1 - f - g) +
+                vertices[b + 1] * f +
+                vertices[c + 1] * g
+              );
+          }
+        }
+    }
+  };
+}
+
+export function contactPulse(
+  gap: number,
+  margin: number,
+  phase: number,
+  span: number,
+) {
+  if (gap >= 0.025 || margin < 0.047) return;
+  const pulse = phase - Math.floor(phase);
+  const diameter = Math.min(margin * 1.76, span * (0.32 + 0.62 * pulse));
+  const opacity =
+    0.87 * ease((0.025 - gap) / 0.029) * Math.sin(Math.PI * pulse);
+  if (opacity <= 0.01) return;
+  return { diameter, opacity };
+}

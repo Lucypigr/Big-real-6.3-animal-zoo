@@ -3,7 +3,8 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 const peck = process.env.PECK === "1";
-const mode = peck ? "進食" : "休息";
+const drink = process.env.DRINK === "1";
+const mode = drink ? "飲水" : peck ? "進食" : "休息";
 const out =
   process.env.OUT || (peck ? "/tmp/peck-touch46" : "/tmp/repose-touch45");
 fs.mkdirSync(out, { recursive: true });
@@ -31,7 +32,7 @@ try {
   const world = demo("哈斯特鷹");
   while (world.time < 2000 && world.animals[0].action !== mode) tick(world);
   for (let i = 0; i < (peck ? 24 : 15); i++) tick(world);
-  assert.equal(world.animals[0].timer, peck ? 11 : 55);
+  assert.equal(world.animals[0].timer, drink ? 15 : peck ? 11 : 55);
   const chooser = p.waitForEvent("filechooser");
   await tap("匯入");
   await (
@@ -47,7 +48,16 @@ try {
   const frame = async () => {
     await tap("追蹤");
     await tap("特寫");
-    if (peck)
+    if (drink)
+      await p.waitForFunction(
+        () =>
+          lab.v.close &&
+          lab.v.scene.isReady() &&
+          lab.v.scene.meshes.some(
+            (m) => m.name === "sip" && m.isEnabled() && m.visibility > 0.02,
+          ),
+      );
+    else if (peck)
       await p.waitForFunction(
         () =>
           lab.v.close &&
@@ -80,7 +90,7 @@ try {
   };
   await frame();
   await shot("from-save");
-  if (!peck) {
+  if (!peck && !drink) {
     await tap("暮色");
     await shot("sunset");
   }
@@ -97,6 +107,10 @@ try {
   await p.waitForFunction((m) => lab.world().animals[0].action !== m, mode);
   await tap("暫停");
   await shot("awake");
+  if (drink)
+    await p.waitForFunction(
+      () => !lab.v.scene.meshes.some((m) => m.name === "sip" && m.isEnabled()),
+    );
   const end = await state();
   assert.ok(end.animals[0].journal.some((e) => e.kind === mode));
   if (peck) {

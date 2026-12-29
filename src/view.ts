@@ -27,7 +27,14 @@ import {
   trackingRadius,
   flightRadius,
 } from "./portrait.ts";
-import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
+import {
+  waterSheet,
+  contactPulse,
+  bowWave,
+  wakeVertices,
+  wakeIndices,
+  wetProgress,
+} from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
 import { meadow } from "./meadow.ts";
@@ -285,6 +292,7 @@ export async function view(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
+  const sheets = new Map<number, ReturnType<typeof waterSheet>>();
   const waterMargins = new Map<number, ReturnType<typeof inlet>>();
   const portions = new Map<number, ReturnType<typeof provisions>>();
   const rationMaterial = mat("fffcf8");
@@ -696,6 +704,7 @@ export async function view(
     flushGrass = undefined;
     cutRush = undefined;
     waterMargins.clear();
+    sheets.clear();
     const shapeCoast = coast(world().land);
     const zones = habitats(world());
     let ordinal = 0;
@@ -824,6 +833,7 @@ export async function view(
             }
           }
         }
+        sheets.set(p, waterSheet(verts, pool.getIndices()!, base.y));
         pool.setVerticesData("position", verts);
         pool.setVerticesData("uv", coords);
         pool.setVerticesData("color", shades);
@@ -1217,16 +1227,38 @@ export async function view(
   const hull = VertexData.CreateSphere({ segments: 1, diameter: 2 });
   const grains = mat("e3a358");
   const { t: ringMap, ctx: rings } = surface("surface tension", 128);
-  for (const radius of [33, 44, 58]) {
-    rings.lineWidth = 2;
-    rings.strokeStyle = "#efffffbe";
-    for (let k = 0; k < 3; k++) {
-      const start = radius + k * 2.094;
-      rings.beginPath();
-      rings.arc(64, 64, radius, start, start + 1.63);
-      rings.stroke();
-    }
+  // Bake broken specular crests and their darker troughs once. Vary
+  // phase around the rim so the reflected light does not form a target.
+  const ripples = rings.createImageData(128, 128);
+  for (let i = 0; i < 128 * 128; i++) {
+    const dx = (i % 128) - 63.5,
+      dz = Math.floor(i / 128) - 63.5;
+    const angle = Math.atan2(dz, dx);
+    const radius = Math.hypot(dx, dz);
+    if (radius < 18 || radius > 63) continue;
+    const band = radius < 35 ? 27 : radius < 50 ? 43 : 56;
+    const offset =
+      radius -
+      band -
+      1.25 * Math.sin(4 * angle + band) -
+      0.75 * Math.cos(9 * angle - band) -
+      0.48 * Math.sin(17 * angle);
+    const light =
+      0.52 +
+      0.26 * Math.cos(2 * angle + band) +
+      0.15 * Math.cos(13 * angle) +
+      0.07 * Math.sin(37 * angle + band);
+    const crest = Math.exp(-0.65 * offset * offset);
+    const trough = Math.exp(-0.28 * (offset + 2.2) ** 2);
+    const alpha =
+      light * (0.92 * crest + 0.56 * trough) * (band === 56 ? 0.72 : 1);
+    const tint = crest / (crest + trough * 0.53);
+    ripples.data.set(
+      [21 + 230 * tint, 51 + 204 * tint, 52 + 203 * tint, 255 * alpha],
+      4 * i,
+    );
   }
+  rings.putImageData(ripples, 0, 0);
   ringMap.hasAlpha = true;
   ringMap.update();
   const foam = mat("c1ebe1");
@@ -1254,6 +1286,20 @@ export async function view(
   const glint = mat("daf5f4");
   glint.diffuseTexture = ringMap;
   glint.useAlphaFromDiffuseTexture = true;
+  function makeRipple(root: TransformNode) {
+    const mesh = M.CreateGround(
+      "sip",
+      { width: 1, height: 1, subdivisions: 8, updatable: true },
+      scene,
+    );
+    mesh.material = glint;
+    mesh.isPickable = false;
+    mesh.alphaIndex = 12;
+    if (cache) mesh.renderingGroupId = 1;
+    root.onDisposeObservable.add(() => mesh.dispose());
+    const pts = mesh.getVerticesData("position")!;
+    return { mesh, pts };
+  }
   // Only the coarse rigs are needed at the overview. Camera approach
   // requests additional detail. Failures retain a usable, animated animal.
   const pool = new RigPool(async (file) => {
@@ -1364,7 +1410,7 @@ export async function view(
       peck: undefined as ReturnType<typeof peckRig> | undefined,
       lids: undefined as ReturnType<typeof eyelids> | undefined,
       anchor: undefined as ReturnType<typeof headAnchor> | undefined,
-      wake: undefined as Mesh | undefined,
+      wake: undefined as ReturnType<typeof makeRipple> | undefined,
       bow: undefined as ReturnType<typeof bow> | undefined,
       ration,
       pellets,
@@ -2131,6 +2177,7 @@ export async function view(
           pitch += look.pitch;
           glance += look.turn;
         }
+        let rippleTip: V | undefined;
         if (bird) {
           const fly =
             action === 0 &&
@@ -2248,7 +2295,7 @@ export async function view(
               const y0 = level(0),
                 y1 = level(0.25),
                 y2 = level(0.5);
-              visual.sip(phase, yaw, base, (d) =>
+              rippleTip = visual.sip(phase, yaw, base, (d) =>
                 d < 0.25
                   ? y0 + Math.max(0, d * 4) * (y1 - y0)
                   : y1 + Math.min(1, d * 4 - 1) * (y2 - y1),
@@ -2294,11 +2341,22 @@ export async function view(
             );
             const mouth = visual.lip();
             const feed = visual.ration!.position;
+            // The 25 cm shoreline grid drops toward the feeder. Keep
+            // the pellets on that surface as the snout advances.
+            feed.x += (mouth.x - feed.x) * rise;
+            feed.z += (mouth.z - feed.z) * rise;
+            const level = sheets.get(a.p)?.(
+              feed.x - origin.x,
+              feed.z - origin.z,
+            );
+            if (level !== undefined) feed.y = level + 0.004;
             const correction = (feed.y - mouth.y) * rise;
             root.position.y += correction;
             visual.blob.position.y -= correction;
-            feed.x += (mouth.x - feed.x) * rise;
-            feed.z += (mouth.z - feed.z) * rise;
+            if (rise > 0.91) {
+              mouth.y += correction;
+              rippleTip = mouth;
+            }
           }
           if (action === 2 && !pool && !aquatic) {
             visual.plant ??= contactRig(instance!.skeletons[0]);
@@ -2353,44 +2411,66 @@ export async function view(
               mesh.updateVerticesData("color", colors);
             }
           } else visual.bow?.mesh.setEnabled(false);
-          if (visual.wake) visual.wake.setEnabled(false);
-          if (action === 4 && visual.bite) {
-            const tip = visual.bite.tip();
-            const col = Math.round((tip.x - axis(0)) / 3),
-              row = Math.round((tip.z - axis(0)) / 3);
-            const pond = w.land[col + row * N];
-            if (col >= 0 && col < N && pond?.type === "池塘") {
-              const surfaceY = pond.h * step + 0.047;
-              // Shared tile boundaries are open water, not banks.
-              const margin =
-                waterMargins.get(col + row * N)?.(
-                  tip.x - axis(col),
-                  tip.z - axis(row),
-                )?.margin ?? 0;
-              if (tip.y < surfaceY + 0.025 && margin > 0.11) {
-                if (!visual.wake) {
-                  const wake = M.CreateGround(
-                    "sip",
-                    { width: 1, height: 1 },
-                    scene,
-                  );
-                  wake.material = glint;
-                  wake.isPickable = false;
-                  wake.alphaIndex = 12;
-                  if (cache) wake.renderingGroupId = 1;
-                  root.onDisposeObservable.add(() => wake.dispose());
-                  visual.wake = wake;
+          if (action === 4) {
+            if (horse) {
+              const head = instance!.skeletons[0].bones.find(
+                (b) => b.name === "head",
+              )!;
+              const bind = V.TransformCoordinates(
+                new V(1.43, 1.277, 0),
+                head.getAbsoluteInverseBindMatrix(),
+              );
+              rippleTip = V.TransformCoordinates(
+                bind,
+                head.getTransformNode()!.computeWorldMatrix(true),
+              );
+            } else rippleTip = visual.bite?.tip();
+          }
+        }
+        visual.wake?.mesh.setEnabled(false);
+        if (rippleTip && remaining > 0 && dist < 16) {
+          const tip = rippleTip;
+          const col = Math.round((tip.x - axis(0)) / 3),
+            row = Math.round((tip.z - axis(0)) / 3);
+          const tile = col + row * N;
+          const sheet = col >= 0 && col < N ? sheets.get(tile) : undefined;
+          if (sheet) {
+            const u = tip.x - axis(col),
+              v = tip.z - axis(row),
+              y = sheet(u, v);
+            const margin = waterMargins.get(tile)!(u, v).margin;
+            const pulse = contactPulse(
+              tip.y - (y ?? -Infinity),
+              margin,
+              aquatic ? (35 - remaining) / 8 : phase * 2.5,
+              size * (bird ? 0.36 : aquatic ? 0.45 : horse ? 0.66 : 1),
+            );
+            if (pulse && y !== undefined) {
+              const { mesh, pts } = (visual.wake ??= makeRipple(root));
+              mesh.setEnabled(true);
+              mesh.position.set(tip.x, y + 0.005, tip.z);
+              mesh.scaling.set(pulse.diameter, 1, pulse.diameter);
+              mesh.visibility = pulse.opacity * ease(remaining / 3);
+              for (let i = 0; i < pts.length; i += 3) {
+                const px = u + pts[i] * pulse.diameter,
+                  pz = v + pts[i + 2] * pulse.diameter;
+                let height = sheet(px, pz);
+                if (height === undefined) {
+                  const dx = Math.round(px / 3),
+                    dz = Math.round(pz / 3);
+                  if (
+                    col + dx >= 0 &&
+                    col + dx < N &&
+                    w.land[tile + dx + dz * N]?.h === w.land[tile].h
+                  )
+                    height = sheets.get(tile + dx + dz * N)?.(
+                      px - 3 * dx,
+                      pz - 3 * dz,
+                    );
                 }
-                const wake = visual.wake;
-                const pulse = (phase * 2.5) % 1;
-                wake.setEnabled(true);
-                wake.position.set(tip.x, surfaceY + 0.008, tip.z);
-                wake.scaling.setAll(Math.min(margin * 2, 0.35 + 0.54 * pulse));
-                wake.visibility =
-                  0.8 *
-                  ease((surfaceY + 0.025 - tip.y) / 0.04) *
-                  Math.sin(Math.PI * pulse);
+                pts[i + 1] = height === undefined ? -0.07 : height - y;
               }
+              mesh.updateVerticesData("position", pts, true);
             }
           }
         }

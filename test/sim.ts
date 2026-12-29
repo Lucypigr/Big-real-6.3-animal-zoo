@@ -1373,6 +1373,8 @@ test("單體追蹤起始鏡位看見側身及頭部，取較靠近園內的一�
 import { projectBank } from "../src/bank.ts";
 import {
   bowWave,
+  contactPulse,
+  waterSheet,
   openWater,
   wakeVertices,
   wakeIndices,
@@ -4278,4 +4280,39 @@ test("第三尾決定取景範圍，保留玩家變焦和旋轉，直橫切換�
     scene.dispose();
     engine.dispose();
   }
+});
+
+test("水波使用扭曲池面三角形與池塘高度，岸外不延伸", () => {
+  const data = VertexData.CreateGround({
+    width: 3,
+    height: 3,
+    subdivisions: 12,
+  });
+  const p = data.positions!,
+    faces = data.indices!;
+  for (let j = 0; j < p.length; j += 3) {
+    p[j] += 0.135 * Math.sin(p[j + 2] * 2);
+    p[j + 1] = 0.047 - 0.08 * Math.max(0, Math.abs(p[j]) - 0.81);
+  }
+  const sample = waterSheet(p, faces, 0.52);
+  for (let i = 0; i < faces.length; i += 3) {
+    const avg = (k: number) =>
+      (p[faces[i] * 3 + k] +
+        p[faces[i + 1] * 3 + k] +
+        p[faces[i + 2] * 3 + k]) /
+      3;
+    assert.ok(Math.abs(sample(avg(0), avg(2))! - 0.52 - avg(1)) < 1e-6);
+  }
+  assert.equal(sample(1.9, 0.1), undefined);
+  assert.equal(sample(0, -2), undefined);
+});
+test("吻端高於水面或岸緣不足時無水波，暫停定格並隨體型和岸距限幅", () => {
+  assert.equal(contactPulse(0.03, 1, 0.5, 0.5), undefined);
+  assert.equal(contactPulse(0, 0.01, 0.5, 0.5), undefined);
+  assert.equal(contactPulse(0, 1, 1, 0.5), undefined);
+  const wave = contactPulse(-0.01, 1, 0.5, 0.5)!;
+  assert.deepEqual(wave, contactPulse(-0.01, 1, 0.5, 0.5));
+  assert.ok(wave.diameter > contactPulse(-0.01, 1, 0.5, 0.25)!.diameter);
+  assert.ok(contactPulse(-0.01, 0.1, 0.5, 0.5)!.diameter < 0.2);
+  assert.ok(wave.opacity > contactPulse(0.015, 1, 0.5, 0.5)!.opacity);
 });

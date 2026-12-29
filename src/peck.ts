@@ -102,6 +102,9 @@ export function sipRig(rig: Skeleton, species: Species) {
       else lo = pitch;
     }
     aimHead(rig, yaw, (weight * (lo + hi)) / 2, 0, "spine_0");
+    const front = point(hook),
+      curve = point(bend);
+    return front.y < curve.y ? front : curve;
   };
 }
 
