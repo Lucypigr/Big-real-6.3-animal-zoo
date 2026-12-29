@@ -98,3 +98,8 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 
 ## 0.1.42 · 草地接觸與飛行追蹤
 新四足骨架須對應四個 Foot 結尾的足部節點，現有鳥類使用 Foot_L、Foot_R 與胸部 spine_1。src/tread.ts 依草葉五個頂點、九個索引分段，調整草葉拓撲時須同步調整。每片草葉受力取最大值，依模擬 tick 回復。以 OUT 指定暫存目錄，node tools/tread.mjs 批次驗證各種起降、步行或水域樣本、根部與 GPU 頂點資料。ONLY 可傳入逗號分隔的 asset。node tools/tread-touch.mjs 操作哈斯特鷹園。改動遊戲輸入或鏡頭後應重測觸控路徑。
+
+## 0.1.45 · 休息動作共用規格
+- 猛禽沿用 spine_2、spine_3、head。姿勢在取樣原動作、套用幼體比例後，以身體座標系轉動三節，沿用原翅膀和足部動畫。轉向由個體 ID 決定。四足保留原休息姿勢。沒有眼瞼的三種魚保持睜眼。
+- src/repose.ts 的眼眶定位依 tools/raptor.py、tools/river.py 的 bind space。猛禽依翼展與 skull 修正，四足依兩套頭型定位。新增不同頭型、骨架或具眼瞼的水生動物需另建定位規格。只在近景第一次閉眼時建立左右眼合批網格，與頭骨同步釋放。
+- 啟動預覽後，URL=http://127.0.0.1:3000 OUT=/tmp/rest45 node tools/repose.mjs。以遊戲模擬自然進入休息後取樣 0、6、20、64、70 tick。可用 ONLY=kite,haast 限縮重驗。核對眼部遮蓋、翼頸交界及重繪漂移。另以 node tools/repose-touch.mjs 驗證匯入、追蹤與存讀。

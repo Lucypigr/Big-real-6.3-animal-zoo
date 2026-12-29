@@ -51,8 +51,14 @@ export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
 
 // Rotate in the rig parent's coordinates, including GLB handedness.
 // The feet stay on dry land even when the pond is a terrace away.
-export function aimHead(rig: Skeleton, yaw: number, pitch: number, turn = 0) {
-  const head = rig.bones.find((b) => b.name === "head")!.getTransformNode()!;
+export function aimHead(
+  rig: Skeleton,
+  yaw: number,
+  pitch: number,
+  turn = 0,
+  joint = "head",
+) {
+  const head = rig.bones.find((b) => b.name === joint)!.getTransformNode()!;
   const parent = head.parent!.computeWorldMatrix(true);
   const axis = V.Cross(new V(-Math.cos(yaw), 0, Math.sin(yaw)), V.Up());
   const local = V.TransformNormal(axis, Matrix.Invert(parent)).normalize();

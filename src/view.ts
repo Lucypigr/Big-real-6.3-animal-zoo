@@ -1,3 +1,4 @@
+import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
@@ -1146,6 +1147,10 @@ export async function view(
   await Promise.all(
     Object.values(catalog).map((c) => requestRig(c.asset + "-far", true)),
   );
+  const lidMaterial = new StandardMaterial("orbital skin", scene);
+  lidMaterial.backFaceCulling = false;
+  lidMaterial.disableLighting = true;
+  lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
     const animal = !!asset;
@@ -1210,6 +1215,7 @@ export async function view(
       root,
       blob,
       bite,
+      lids: undefined as ReturnType<typeof eyelids> | undefined,
       anchor: undefined as ReturnType<typeof headAnchor> | undefined,
       wake: undefined as Mesh | undefined,
       bow: undefined as ReturnType<typeof bow> | undefined,
@@ -1413,6 +1419,10 @@ export async function view(
   }
   let dusk = false;
   function updateSky() {
+    // Match ambient exposure without adding light variants to the small lid mesh.
+    lidMaterial.emissiveColor
+      .set(dusk ? 0.83 : 1, dusk ? 0.65 : 1, dusk ? 0.53 : 1)
+      .scaleInPlace(raining ? 0.77 : 1);
     scene.environmentIntensity = (dusk ? 0.21 : 0.44) * (raining ? 0.72 : 1);
   }
   function light() {
@@ -1879,6 +1889,7 @@ export async function view(
                 );
               visual.fit?.(young);
               if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
+              settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
             },
           );
         } else {
@@ -2022,6 +2033,17 @@ export async function view(
               );
             }
           }
+        }
+        if (!aquatic && lod === "") {
+          const amount = closure(a.species, a.id, now, rest);
+          if (amount > 0.001)
+            visual.lids ??= eyelids(
+              instance!.skeletons[0],
+              a.species,
+              lidMaterial,
+              cache ? 1 : 0,
+            );
+          visual.lids?.(amount);
         }
         if (scope?.id === a.id && scope.automatic) {
           if (visual.chest)

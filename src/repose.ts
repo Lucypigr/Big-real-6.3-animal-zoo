@@ -1,0 +1,152 @@
+import {
+  Mesh,
+  Vector3 as V,
+  VertexData,
+  type Skeleton,
+  type Material,
+} from "@babylonjs/core";
+import { catalog, type Species } from "./world.ts";
+import { ease } from "./motion.ts";
+import { aimHead } from "./feeding.ts";
+
+// A deterministic phase per individual. No mutation of simulation RNG or clock.
+export function closure(
+  species: Species,
+  id: number,
+  now: number,
+  rest: number,
+) {
+  if (catalog[species].domain === "水生") return 0;
+  const bird = catalog[species].domain === "飛行";
+  const interval = (bird ? 46 : 86) + ((id * 17) % 27);
+  const phase = (now + id * 31) % interval;
+  const duration = bird ? 2.4 : 4.1;
+  const blink =
+    ease(phase / (duration * 0.4)) *
+    ease((duration - phase) / (duration * 0.6));
+  return Math.max(blink, ease((rest - 0.14) / 0.7));
+}
+
+// Rotate in the actor's anatomical axes after sampling the idle clip.
+// Spread the turn over the cervical chain, leaving the folded wings and feet alone.
+export function settleBird(
+  rig: Skeleton,
+  yaw: number,
+  id: number,
+  rest: number,
+  breath: number,
+) {
+  if (!rest) return;
+  const turn = (id % 2 ? 1 : -1) * rest;
+  aimHead(rig, yaw, rest * (0.28 + 0.023 * breath), 0.22 * turn, "spine_2");
+  aimHead(rig, yaw, 0.11 * rest, 0.46 * turn, "spine_3");
+  aimHead(rig, yaw, -0.86 * rest, 0.87 * turn);
+}
+
+// The bind-space orbital profiles match tools/raptor.py and tools/river.py.
+// Both lids and both eyes share one mesh, attached directly to the animated head.
+export function eyelids(
+  rig: Skeleton,
+  species: Species,
+  material: Material,
+  group: number,
+) {
+  const model = catalog[species];
+  const bird = "span" in model;
+  if (model.domain === "水生") throw Error("魚類不使用眼瞼");
+  const head = rig.bones.find((b) => b.name === "head")!;
+  const inverse = head.getAbsoluteInverseBindMatrix();
+  const joint = head.getTransformNode()!;
+  const mesh = new Mesh("eyelids", joint.getScene());
+  mesh.parent = joint;
+  mesh.material = material;
+  mesh.renderingGroupId = group;
+  mesh.isPickable = false;
+  const sail = species === "異齒龍";
+  const tint = bird
+    ? model.head
+    : sail
+      ? [0.222, 0.12, 0.051]
+      : [0.118, 0.121, 0.051];
+  const width = bird ? 0.028 : 0.038,
+    height = bird ? 0.027 : 0.021;
+  const unit = bird ? model.span / 3.5 : 1;
+  const skull = "skull" in model ? model.skull : 1;
+  const pos: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
+  const columns = 16,
+    rows = 4;
+  let last = -1;
+  const point = new V();
+  function pose(amount: number) {
+    let k = 0;
+    for (const side of [-1, 1])
+      for (const lid of [-1, 1]) {
+        for (let j = 0; j <= rows; j++)
+          for (let i = 0; i <= columns; i++) {
+            const x = Math.sin(Math.PI * (i / columns - 0.5)),
+              f = j / rows;
+            const rim =
+              Math.sqrt(Math.max(0, 1 - x * x)) *
+              (bird ? 1 : 1 - 0.36 * Math.abs(x));
+            const y =
+              rim *
+              (lid * (1 - amount * f) - (bird ? 0.19 : 0.09) * amount * f);
+            const bulge = Math.max(0, 1 - x * x - y * y);
+            if (bird) {
+              point
+                .set(
+                  0.818 + width * x,
+                  0.56 + (0.026 + height * y) * skull,
+                  side * skull * (0.114 - 0.48 * width * x + 0.016 * bulge),
+                )
+                .scaleInPlace(unit);
+            } else {
+              point.set(
+                (sail ? 1.069 : 1.003) + width * x,
+                (sail ? 0.602 : 0.469) + height * y + 0.003 * x,
+                side * ((sail ? 0.211 : 0.208) + 0.005 + 0.008 * bulge),
+              );
+            }
+            V.TransformCoordinatesToRef(point, inverse, point);
+            point.toArray(pos, k * 3);
+            if (last < 0) {
+              const shade =
+                j === rows
+                  ? 0.25
+                  : 0.72 + 0.23 * bulge + 0.08 * Math.sin(i * 13 + j * 5);
+              colors.push(...tint.map((v) => Math.pow(v, 0.5) * shade), 1);
+              if (i && j)
+                indices.push(
+                  k - columns - 2,
+                  k - 1,
+                  k,
+                  k - columns - 2,
+                  k,
+                  k - columns - 1,
+                );
+            }
+            k++;
+          }
+      }
+  }
+  pose(1);
+  const normals: number[] = [];
+  VertexData.ComputeNormals(pos, indices, normals);
+  Object.assign(new VertexData(), {
+    positions: pos,
+    indices,
+    colors,
+    normals,
+  }).applyToMesh(mesh, true);
+  // Unlit vertex tints keep the lid edge visible from either side of the face.
+  last = 1;
+  return (amount: number) => {
+    mesh.setEnabled(amount > 0.001);
+    if (amount <= 0.001 || last === amount) return;
+    pose(amount);
+    mesh.updateVerticesData("position", pos);
+    last = amount;
+  };
+}

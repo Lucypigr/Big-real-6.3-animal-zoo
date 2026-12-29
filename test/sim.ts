@@ -2347,3 +2347,26 @@ test("相接水池共用岸坡頂點，合併後不重疊，拆池後恢復原�
   land[113].type = "草地";
   assert.deepEqual(banks(land, true), initial);
 });
+
+import { closure } from "../src/repose.ts";
+test("休息時五種有眼瞼的動物閉眼，魚保持睜眼，眨眼跟隨模擬時間和個體", () => {
+  for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const fish = catalog[species].domain === "水生";
+    const sample = (id: number) =>
+      Array.from({ length: 1200 }, (_, i) => closure(species, id, i / 10, 0));
+    const first = sample(1);
+    assert.deepEqual(first, sample(1));
+    assert.equal(closure(species, 1, 123, 1), fish ? 0 : 1);
+    if (fish) assert.ok(first.every((v) => v === 0));
+    else {
+      assert.ok(first.some((v) => v > 0.98) && first.some((v) => v === 0));
+      assert.notDeepEqual(first, sample(2));
+      assert.ok(
+        first.every(
+          (v, i) =>
+            v >= 0 && v <= 1 && (!i || Math.abs(v - first[i - 1]) < 0.17),
+        ),
+      );
+    }
+  }
+});

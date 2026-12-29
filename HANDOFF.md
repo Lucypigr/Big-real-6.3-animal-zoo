@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.44
+# Goal 1 · 霧溪谷 0.1.45
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -194,3 +194,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.44
 基準 f073804，src/bank.ts、shallows.ts、pond.ts 完成水岸沉積與池床共享貼圖。重製材質見 ASSET_CREDITS。npm test 103 通過，建置、SHORE=1 node tools/scope.mjs、FISH=虹鱒 node tools/play.mjs、封包預覽比對通過，瀏覽器 URL 見 QUALITY。未部署。下一批回到八物種共同近景與動作的批次驗收，優先處理多物種可見缺陷，保留現有骨架及版本化量產入口。商業級近景 0/8，真機及重大版回歸待驗收。
+
+## 2026-12-29 · 0.1.45
+基準 1bc3979。src/repose.ts 新增近景眼瞼與猛禽休息姿勢。沿用原模擬、GLB 和存檔格式。從哈斯特鷹園追蹤、特寫，1× 約 64 秒第一次休息。npm test 104 通過，建置、預覽核對、八種休息及哈斯特鷹園存讀通過，指令見 docs/FACTORY.md。未部署。下一批優先比對移動與進食時身體和場景的接觸，避免重錄同組證據。八種商業級美術及最終回歸、真機待驗收。
