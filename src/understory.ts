@@ -1,7 +1,7 @@
-import type { Patch } from "./habitat.ts";
+import { substrate, type Patch } from "./habitat.ts";
 import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
 import { center, pitch } from "./terrain.ts";
-import { N, x, z, type World } from "./world.ts";
+import { N, x, z, type Species, type World } from "./world.ts";
 
 // The first UV set scales per material. The second UV set instead spans the
 // entire park, including vertical faces at the edge of raised plots.
@@ -47,6 +47,7 @@ export function understory(scene: Scene) {
       { scaling: { y: number }; position: { x: number; z: number } }
     >,
     patches: Patch[],
+    zones: ReadonlyMap<number, Species>,
   ) {
     const scale = size / (pitch * N);
     c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
@@ -60,6 +61,22 @@ export function understory(scene: Scene) {
         v = center(z(p));
       const a = Math.sin(p * 22.614),
         b = Math.cos(p * 17.31);
+      const species = zones.get(p);
+      const bed = species && substrate(land, p, species);
+      if (bed) {
+        shade(
+          u + a * 0.28,
+          v + b * 0.28,
+          2.64 + b * 0.25,
+          2.52 + a * 0.24,
+          0.83,
+          bed.base,
+        );
+        shade(u - b * 0.84, v - a * 0.85, 1.48, 0.94, 0.64, bed.fleck);
+        if (bed.wet)
+          shade(u + a * 0.72, v + b * 0.72, 1.38, 1.22, 0.36, "72,91,54");
+        return;
+      }
       shade(u + a, v + b, 2.1 + b * 0.68, 1.9 + a * 0.57, 0.34, "74,118,50");
       if (a > 0) shade(u - b, v - a, 1.46, 0.94, 0.41, "228,173,102");
     });

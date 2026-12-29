@@ -232,3 +232,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ### 2026-12-29 · 0.1.59 · goal1
 從 982f0c0 批次更新四足軀幹與吻部貼圖、鼻緣和口部。六個模型 7,794,956 → 7,633,384 bytes，24 檔骨架檢查與四足回讀通過。npm test 134 + 5 全過，npm run build 成功，docs/field-0.1.59.zip 為未發布候選。近景及步態見 QUALITY。未重跑長測，WebGPU、iPhone 實機及正式驗收待辦。
+
+### 2026-12-29 · 0.1.60 · goal1
+接續 1c104c5。存檔 → 八景園，草地依八種分區及同高度池岸變色。重用 512² 遮蔽圖，不改福利、導航、金流與存檔。npm test 135 + 5 通過，零失敗與跳過。npm run build、五鏡 WebGL2、python3 tools/package.py --preview 37 檔逐一核對通過。未發布，真機待測。

@@ -3176,3 +3176,30 @@ test("讀檔拒絕重複、無首站、越界及非設施排程", () => {
   w.keeper!.requested = null;
   assert.throws(() => unpack(w));
 });
+
+import { substrate } from "../src/habitat.ts";
+test("八區地表依棲地著色，僅同高鄰水草地加濕，拆池還原", () => {
+  const w = decode(
+    JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+  ).world;
+  const zones = habitats(w);
+  const bases = new Set<string>();
+  for (const [p, s] of zones) {
+    const bed = substrate(w.land, p, s);
+    if (w.land[p].type === "草地") bases.add(bed!.base);
+    else assert.equal(bed, undefined);
+  }
+  assert.equal(bases.size, 8);
+  const land = demo().land;
+  for (const p of [112, 111, 113, 112 - N, 112 + N])
+    Object.assign(land[p], { type: "草地", h: 0 });
+  const patch = () => substrate(land, 112, "灣鱷");
+  const before = patch();
+  assert.equal(before?.wet, false);
+  land[111].type = "池塘";
+  assert.equal(patch()?.wet, true);
+  land[111].h = 1;
+  assert.deepEqual(patch(), before);
+  Object.assign(land[111], { type: "草地", h: 0 });
+  assert.deepEqual(patch(), before);
+});

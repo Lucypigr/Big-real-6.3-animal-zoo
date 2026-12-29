@@ -1020,7 +1020,7 @@ export async function view(
       mesh.receiveShadows = true;
       cutMeadow = blocks(mesh, ends);
     }
-    groundShade.update(world().land, localTrees, patches.concat(litter));
+    groundShade.update(world().land, localTrees, patches.concat(litter), zones);
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {

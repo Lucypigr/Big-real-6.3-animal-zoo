@@ -161,3 +161,5 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 黑鳶、白腹海鵰、哈斯特鷹的曲面、眼周色帶、頭頸胸覆羽及法線生成為本專案原創。來源 tools/raptor.py 和 src/raptors.json，輸出 public 下 kite、sea-eagle、haast 各三階 GLB。沿用原創 vane 圖集及已列的 Mesh2Motion Avian 骨架和動作。哈斯特鷹色彩與覆羽為推測復原。無新增第三方素材或費用。
 
 0.1.59 · 2026-12-29 · 本專案原創，沿用四足家族既有來源與權利。tools/river.py、tools/hide.py 生成 public/river、sail 三級 GLB 的環形表皮貼圖、唇色、鼻緣和凹陷暗面。鼻部為美術推演，未模擬鼻腔內部。未新增外部授權或費用。
+
+0.1.60 · 2026-12-29 · 專案原創地表配色與鄰水漸層，沿用既有 grass_ground 掃描圖及權利，執行時寫入原有遮蔽圖。無新增第三方素材。

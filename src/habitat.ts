@@ -206,3 +206,25 @@ export function margins(
   }
   return { patches, distant };
 }
+
+// Multipliers for the existing grass scan. Pair broad substrate colour with
+// narrower deposits, leaving the ground's fine normals and litter intact.
+const soil = {
+  錦鯉: ["152,209,96", "235,205,111"],
+  虹鱒: ["169,213,173", "175,191,218"],
+  北極紅點鮭: ["167,205,235", "184,213,167"],
+  異齒龍: ["255,170,83", "239,119,62"],
+  灣鱷: ["91,190,92", "100,140,92"],
+  黑鳶: ["249,221,93", "200,187,72"],
+  白腹海鵰: ["197,222,210", "154,198,166"],
+  哈斯特鷹: ["119,196,80", "74,151,91"],
+} as const satisfies Record<Species, readonly [string, string]>;
+
+export function substrate(land: World["land"], p: number, species: Species) {
+  if (land[p].type !== "草地") return;
+  const wet = near(p).some(
+    (q) => land[q].type === "池塘" && land[q].h === land[p].h,
+  );
+  const [base, fleck] = soil[species];
+  return { base, fleck, wet };
+}
