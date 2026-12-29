@@ -1,0 +1,50 @@
+{
+  "rhamphorhynchus": {
+    "chord": 0.943,
+    "sweep": 0.117,
+    "torso": 0.942,
+    "tail": 1.363,
+    "vane": 0.122,
+    "tooth": 0.034,
+    "teeth": 10,
+    "height": 0.034,
+    "crest": 0.024,
+    "stroke": 0.76,
+    "pelt": [0.24, 0.115, 0.057],
+    "membrane": [0.395, 0.141, 0.066],
+    "seed": 198,
+    "bars": 4
+  },
+  "dorygnathus": {
+    "chord": 1.144,
+    "sweep": 0.208,
+    "torso": 1.077,
+    "tail": 1.121,
+    "vane": 0.061,
+    "tooth": 0.057,
+    "teeth": 13,
+    "height": 0.061,
+    "crest": 0.011,
+    "stroke": 0.93,
+    "pelt": [0.069, 0.114, 0.126],
+    "membrane": [0.176, 0.305, 0.305],
+    "seed": 197,
+    "bars": 2
+  },
+  "eudimorphodon": {
+    "chord": 1.032,
+    "sweep": 0.061,
+    "torso": 1.12,
+    "tail": 1.054,
+    "vane": 0.087,
+    "tooth": 0.026,
+    "teeth": 24,
+    "height": 0.075,
+    "crest": 0.004,
+    "stroke": 1.06,
+    "pelt": [0.228, 0.141, 0.041],
+    "membrane": [0.417, 0.312, 0.132],
+    "seed": 196,
+    "bars": 6
+  }
+}

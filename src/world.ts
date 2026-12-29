@@ -1,3 +1,4 @@
+import { cableBooked, cableTick, type Cable } from "./cable.ts";
 import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import {
   outing,
@@ -18,6 +19,7 @@ import {
   vetWay,
   type Vet,
 } from "./vet.ts";
+import { disasterTick, extreme, submerged, type Hazards } from "./hazards.ts";
 import { climateTick, type Climate } from "./climate.ts";
 import {
   safetyLock,
@@ -35,7 +37,8 @@ import {
 } from "./utilities.ts";
 import { active, judge, type Expedition } from "./expedition.ts";
 import { isCatshark } from "./catsharks.ts";
-import { fieldTick, lesson, type Institute } from "./institute.ts";
+import { discovered, studyTick, type Research } from "./research.ts";
+import { covered, fieldTick, lesson, type Institute } from "./institute.ts";
 import {
   allocate,
   collectDue,
@@ -131,6 +134,8 @@ type Animal = Mobile & {
   species: keyof typeof catalog;
   passage?: Passage;
   rearedSince?: number;
+  adultSince?: number;
+  contraception?: true;
   sex?: Sex;
   brood?: Brood;
   parents?: Pedigree;
@@ -223,12 +228,15 @@ function initialWorld() {
 export type World = ReturnType<typeof initialWorld> & {
   district?: import("./federation.ts").District;
   peers?: World[];
+  cable?: Cable;
   transport?: Transport;
   salvage?: number;
   expedition?: Expedition;
   institute?: Institute;
+  research?: Research;
   training?: import("./tutorial.ts").Training;
   parties?: true;
+  hazards?: Hazards;
   climate?: Climate;
   rainUntil?: number;
   vet?: Vet;
@@ -326,7 +334,7 @@ export function introduce(
   const a: Animal = {
     id: w.next++,
     species: tool,
-    ...(juvenile ? { rearedSince: w.time } : {}),
+    ...(juvenile ? { rearedSince: w.time } : { adultSince: w.time }),
     ...(isIchthyosaur(tool) ? { lastAir: w.time } : {}),
     p,
     path: [],
@@ -403,6 +411,13 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    const lift = w.cable?.line;
+    if (lift?.stops.includes(p)) return "纜車站使用中，請先拆線";
+    if (
+      lift &&
+      w.guests.some((g) => g.path.includes(p) && cableBooked(lift, g.id))
+    )
+      return "請保留纜車乘客的步行備援路線";
     const line = w.transport?.line;
     if (
       line &&
@@ -862,7 +877,12 @@ export function accessRules(w: World, a: Animal) {
   return { bird, fish, allowed, food, drink, bank, landOnly };
 }
 export function upkeep(w: World) {
-  return w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0);
+  const base = w.land.filter((l) => l.type !== "草地").length;
+  return (
+    base -
+    (discovered(w, "設施") ? Math.floor(base / 10) : 0) +
+    (w.staff ? 20 : 0)
+  );
 }
 export function tick(w: World) {
   if (w.finance) rollLedger(w);
@@ -871,7 +891,10 @@ export function tick(w: World) {
     w.rainUntil = w.time + showerTicks;
   rainTick(w);
   const sky = climateTick(w);
+  if (w.hazards) disasterTick(w);
+  const danger = extreme(w);
   fieldTick(w);
+  if (w.research?.current) studyTick(w);
   if (w.watch) watchTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
@@ -941,7 +964,7 @@ export function tick(w: World) {
     a.hunger = Math.min(
       100,
       a.hunger +
-        (sky && sky.temp < 5 ? 0.11 : 0.09) *
+        (danger === "寒流" ? 0.2 : sky && sky.temp < 5 ? 0.11 : 0.09) *
           (1 + nursery[a.species].appetite * youth(a, w.time)),
     );
   }
@@ -950,7 +973,11 @@ export function tick(w: World) {
     const fish = catalog[a.species].domain === "水生";
     a.thirst = fish
       ? 0
-      : Math.min(100, a.thirst + (sky && sky.temp >= 30 ? 0.16 : 0.12));
+      : Math.min(
+          100,
+          a.thirst +
+            (danger === "熱浪" ? 0.3 : sky && sky.temp >= 30 ? 0.16 : 0.12),
+        );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
     if (w.watch?.incident && rescueTick(w, a)) continue;
@@ -1205,7 +1232,7 @@ export function tick(w: World) {
       }
       a.energy = Math.max(
         0,
-        a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)) * energyCost(a),
+        a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)) * energyCost(a, w.time),
       );
       if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
         continue;
@@ -1664,7 +1691,7 @@ export function tick(w: World) {
         load * serviceRules.觀景臺.ticks * (kind === "朋友" ? 1.6 : 1) -
         (kind === "研習" &&
         w.institute?.exhibition &&
-        options.includes(w.institute.exhibition)
+        options.some((n) => covered(w, n))
           ? 180
           : 0) -
         (interest && options.includes(interest) ? 120 : 0);
@@ -1723,10 +1750,16 @@ export function tick(w: World) {
     }
   }
   const passengers = w.transport?.line ? shuttleTick(w) : undefined;
+  const aerial = w.cable?.line ? cableTick(w, passengers) : undefined;
   for (const g of w.guests) {
     if (g.outing) needs(w, g);
-    if (passengers?.has(g.id) || (g.outing && together(w, g))) continue;
-    if (move(g, guestSpeed)) continue;
+    if (
+      aerial?.has(g.id) ||
+      passengers?.has(g.id) ||
+      (g.outing && together(w, g))
+    )
+      continue;
+    if (move(g, submerged(w, g.p) ? guestSpeed * 0.55 : guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
       continue;
@@ -1938,6 +1971,10 @@ export function demo(
     if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");
   }
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
+  // A second approach away from the takeoff lane keeps the small
+  // fossil pair from queuing on the same corner while courting.
+  if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
+  if (species === "喙嘴翼龍") edit(w, 4 + 8 * N, "食臺");
   edit(
     w,
     (catalog[species].domain === "飛行" ? 9 : 7) + 5 * N,

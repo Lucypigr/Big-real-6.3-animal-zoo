@@ -19,6 +19,18 @@ const plates: Record<string, [string, string, string?]> = {
     "三疊紀的混魚龍有較長的尾段與低矮的尾鰭，外形與後來的侏羅紀魚龍不同。",
     wiki + "Mixosaurus",
   ],
+  rhamphorhynchus: [
+    "細長的前傾牙齒適合捕魚，長尾由韌帶加強，尾端有葉狀軟組織。翼膜由特別長的第四指支撐。",
+    wiki + "Rhamphorhynchus",
+  ],
+  dorygnathus: [
+    "矛頜翼龍的吻端有突出長牙，閉口時上下交錯。頜後牙齒較小而直。",
+    wiki + "Dorygnathus",
+  ],
+  eudimorphodon: [
+    "三疊紀的真雙型齒翼龍具有不同形狀的牙齒，頜後的多尖齒與前端長牙形成對比。",
+    wiki + "Eudimorphodon",
+  ],
   river: [
     "眼、耳和鼻孔位於頭頂附近，露出一小部分頭部就能留意水面。",
     adw + "Crocodylus_porosus/",

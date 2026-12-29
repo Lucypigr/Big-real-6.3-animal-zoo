@@ -1,3 +1,4 @@
+import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
@@ -35,6 +36,7 @@ export const targets: Record<Species, Plan> = {
   ...stock("space"),
   ...percidMap((p) => p.space),
   ...reefMap((p) => p.space),
+  ...cliffMap((p) => p.space),
   ...pelagicMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),

@@ -323,3 +323,14 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 
 ### 0.2.2 · 驛站、獸醫與模組茶屋
 - src/lodge.ts 以原創幾何構成木格洗手間、門牌、長椅、遮棚及飲水機。獸醫在 src/visitor.ts 延用本專案角色骨架與自製制服。src/teaHouse.ts、workshop.ts 的牆、窗、門、柱、屋面、家具和飾面均由本專案參數化建構。未增加外部美術依賴。引擎及既有材質授權沿用上文。
+
+### 0.2.3 · 史前長尾翼龍
+
+模型、骨架、蒙皮、動作、毛被與翼膜貼圖均為本專案原創，沿用專案授權。tools/pterosaur.py、tools/pterosaurs.py、tools/pterosaurs.json、tools/patagium.py 搭配 Blender 4.3.2、NumPy、SciPy、Pillow 製作。遊戲載入下列 public/ 三階成品。參考頁只用於核對形態，未採用其圖像、文字、模型或動畫。復原色彩、軟組織、步態、育幼及行為含推測。
+
+- [喙嘴翼龍 Rhamphorhynchus muensteri](https://en.wikipedia.org/wiki/Rhamphorhynchus) 的長尾尾葉、前斜尖牙和無齒吻端。rhamphorhynchus.glb、rhamphorhynchus-mid.glb、rhamphorhynchus-far.glb。
+- [矛頜翼龍 Dorygnathus banthensis](https://en.wikipedia.org/wiki/Dorygnathus) 的交錯突出長牙與後排短牙。dorygnathus.glb、dorygnathus-mid.glb、dorygnathus-far.glb。
+- [真雙型齒翼龍 Eudimorphodon ranzii](https://en.wikipedia.org/wiki/Eudimorphodon) 的前牙與複合多尖後牙。eudimorphodon.glb、eudimorphodon-mid.glb、eudimorphodon-far.glb。
+
+### 0.2.3 · 纜車與暴雨積水
+- 本專案原創程序幾何與材質。雙向艙體、拉索、導輪、塔架、升降台以 src/cableView.ts、src/transitMesh.ts 生成，與遊園接駁重用材質和幾何程序。src/runoff.ts 依步道高差繪製積水。無新增第三方圖檔、音樂、付費服務或額外署名要求。docs/cable-g2.jpg、storm-g2.jpg、senior-g2.jpg、research-tree-g2.jpg 為本版遊戲的 Chromium 模擬截圖。

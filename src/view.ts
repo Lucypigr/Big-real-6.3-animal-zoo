@@ -1,3 +1,6 @@
+import { isPterosaur } from "./pterosaurs.ts";
+import { cableView,cableYaw } from "./cableView.ts";
+import {runoffView} from "./runoff.ts";
 import { teaHouse } from "./teaHouse.ts";
 import type { House } from "./workshop.ts";
 import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
@@ -1436,6 +1439,7 @@ export async function view(
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
   const drawShuttle = shuttleView(scene, !!cache, position);
+  const drawCable = cableView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
     const horse = binding?.family === "equid" || binding?.family === "cervid",
@@ -1658,6 +1662,12 @@ export async function view(
     if (id === -4) {
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 13.5 : 8.25;
       cam.beta = 0.96;
+    }
+    if (id === -5 || id === -6) {
+      const lift = world().cable?.line;
+      cam.alpha = (id===-5 ? -.46 : Math.PI-.46) - (lift?cableYaw(lift,position):0);
+      cam.radius = engine!.getAspectRatio(cam) < .85 ? 9.8 : 6.25;
+      cam.beta = 1.12;
     }
     if (id === -3) {
       const track = world().transport?.line?.track;
@@ -1932,6 +1942,7 @@ export async function view(
     -1,
     true,
   );
+  const drawRunoff = runoffView(scene);
   function draw(
     rate: number,
     fraction: number,
@@ -1943,6 +1954,7 @@ export async function view(
     const w = world(),
       seen = new Set<number>();
     season(w, fraction);
+    drawRunoff(w);
     active.clear();
     pinned.clear();
     absent.clear();
@@ -1953,6 +1965,11 @@ export async function view(
       line,
       line && slowTransit(w, w.time + 1) ? 0 : fraction,
     );
+    const lift=drawCable(w.cable?.line,fraction);
+    if (follow===-5||follow===-6){
+      if(lift)cam.target.copyFrom(lift.cars[follow===-5?0:1].position.add(new V(0,1.05,0)));
+      else focus();
+    }
     if (follow === -3) {
       if (bus) cam.target.copyFrom(bus.position.add(new V(0, 1, 0)));
       else focus();
@@ -2265,7 +2282,8 @@ export async function view(
             a.mealPortion ?? w.land[a.p].stock,
             yaw,
             reachTray,
-            (c.span / 3.5) * size * (0.578 - 0.045 * young),
+            (c.span / 3.5) * size * (isPterosaur(a.species)
+              ? .738 + .135 * c.bill : 0.578 - 0.045 * young),
           );
           current.x += weight * offset.dx;
           current.z += weight * offset.dz;
@@ -3291,6 +3309,13 @@ export async function view(
           visual.pose!(0, false, false, 0, 0, false, true);
           visual.blob.setEnabled(false);
         }
+        const chair=lift?.seat(a.id,root.scaling.y);
+        if(chair){
+          visual.blob.setEnabled(false);
+          root.position=chair.position;
+          root.rotation.y=chair.yaw;
+          visual.pose!(0,false,false,0,0,false,!chair.standing);
+        }
         if (seat >= 0 && bus) {
           root.position = bus.seat(seat, root.scaling.y);
           root.rotation.y = bus.yaw + Math.PI / 2;
@@ -3484,7 +3509,7 @@ export async function view(
     for (const g of w.guests) {
       const root = actors.get(g.id)!.root;
       root.setEnabled(
-        line?.onboard.includes(g.id) || !obstructs(root.position, 0.78, 1.9),
+        line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9),
       );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game

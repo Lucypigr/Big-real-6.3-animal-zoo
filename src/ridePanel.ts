@@ -1,3 +1,4 @@
+import { weatherHold } from "./hazards.ts";
 import type { World } from "./world.ts";
 import { x, z } from "./world.ts";
 import {
@@ -113,7 +114,7 @@ export function ridePanel(
     for (const b of controls) b.disabled = active;
     service.disabled = active || !line.wear;
     p.textContent =
-      line.mode +
+      (weatherHold(w)?"風暴停駛":line.mode) +
       " · A " +
       coord(line.track[0]) +
       " 等候 " +

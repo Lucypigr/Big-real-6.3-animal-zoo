@@ -1,4 +1,5 @@
 import { fresh, hire, tick, displaySpecies } from "../src/world.ts";
+import { seniorAt } from "../src/growth.ts";
 import { phases, expand } from "../src/blueprint.ts";
 import { decode } from "../src/archive.ts";
 import fs from "node:fs";
@@ -128,14 +129,61 @@ for (const world of [...legacy, ...historic]) {
   );
 }
 // 0adafff includes guest visits, full-stay observation and construction reactions.
-assert.deepEqual(
-  JSON.parse(fs.readFileSync("test/fixtures/estate-0adafff.json", "utf8")),
-  parks,
+// Derive adult arrival dates from the original construction report, not
+// the current run. Historical save files themselves must stay untouched.
+const baseline = JSON.parse(
+  fs.readFileSync("test/fixtures/estate-0adafff.json", "utf8"),
 );
-assert.deepEqual(
-  JSON.parse(fs.readFileSync("docs/estate-01116.json", "utf8")),
-  report,
+const operations = JSON.parse(
+  fs.readFileSync("docs/estate-01116.json", "utf8"),
 );
+for (const [i, park] of baseline.entries()) {
+  for (const a of park.animals) {
+    if (a.rearedSince !== undefined) continue;
+    const phase = phases.find((q) => q.lots.some((l) => l.tool === a.species));
+    a.adultSince = operations[i].stages[phase.index].tick;
+  }
+}
+assert.deepEqual(baseline, parks);
+// Compare new operations against an independent reference for the senior
+// schedule. The same parks without arrival dates retain the historical
+// adult costs and must still reproduce the complete original 30-minute run.
+const seniorReport = JSON.parse(
+  fs.readFileSync("docs/estate-023.json", "utf8"),
+);
+assert.deepEqual(seniorReport, report);
+for (const [i, w] of JSON.parse(
+  fs.readFileSync("test/fixtures/estate-0adafff.json", "utf8"),
+).entries()) {
+  const old = operations[i],
+    current = report[i];
+  for (const k of [
+    "mixed",
+    "stages",
+    "snapshot",
+    "stations",
+    "visible",
+    "fed",
+    "drank",
+    "lowest",
+  ])
+    assert.deepEqual(current[k], old[k]);
+  const firstSenior = Math.min(...parks[i].animals.map(seniorAt));
+  assert.ok(firstSenior > w.time && firstSenior < old.after30min.tick);
+  for (let step = 0; step < 18000; step++) tick(w);
+  assert.deepEqual(old.after30min, {
+    tick: w.time,
+    cash: w.cash,
+    admissions: w.tickets,
+    sales: w.sales,
+    spent: w.spent,
+    refused: w.pricing.declined,
+    views: w.views,
+    decks: w.land.filter((c) => c.type === "觀景臺").map((c) => c.sightings),
+    delivered: w.keeper.delivered,
+    health: Math.min(...w.animals.map((a) => a.health)),
+  });
+}
 
 // Keep the export workflow separate from the shipped save and the test oracle.
 if (process.argv.includes("--write")) {

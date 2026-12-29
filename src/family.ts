@@ -1,3 +1,4 @@
+import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { active } from "./expedition.ts";
 import { reefMap } from "./catsharks.ts";
@@ -7,7 +8,7 @@ import { percidMap } from "./school.ts";
 import { isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, catalog, type World, type Species, introduce } from "./world.ts";
-import { growth } from "./growth.ts";
+import { growth, seniorAt } from "./growth.ts";
 import { assess, targets } from "./welfare.ts";
 import { nurserySite } from "./nurserySite.ts";
 import type { EventEntry } from "./journal.ts";
@@ -28,6 +29,7 @@ export const incubation: Record<Species, number> = {
   ...stock("incubation"),
   ...percidMap((p) => p.incubation),
   ...reefMap((p) => p.incubation),
+  ...cliffMap((p) => p.incubation),
   ...pelagicMap((p) => p.gestation),
   黑鳶: 30,
   白腹海鵰: 36,
@@ -56,8 +58,11 @@ export function inherited(dam: Animal, sire: Animal, time: number) {
     Math.max(0, Math.round((vigor(dam) + vigor(sire)) / 2) + mutation),
   );
 }
-export function energyCost(a: Animal) {
-  return a.parents ? 1 + (50 - a.parents.vigor) / 500 : 1;
+export function energyCost(a: Animal, now = 0) {
+  return (
+    (a.parents ? 1 + (50 - a.parents.vigor) / 500 : 1) *
+    (now >= seniorAt(a) ? 1.15 : 1)
+  );
 }
 export function tendsYoung(a: Animal) {
   return (
@@ -234,11 +239,25 @@ export function familySpace(w: World, a: Animal, report = assess(w, a)) {
     gap: Math.max(0, demand - report.space),
   };
 }
+export function familyPolicy(w: World, a: Animal) {
+  if (mother(w, a)) return "請先完成繁育計畫";
+  if (a.contraception) delete a.contraception;
+  else a.contraception = true;
+  return "";
+}
 export function condition(w: World, a: Animal, b: Animal) {
   if (a.species !== b.species || a === b || sex(a) === sex(b))
     return "請選同種雌雄各一隻";
   if (growth(a, w.time).remaining || growth(b, w.time).remaining)
     return "雙方成年後才能配對";
+  if (a.contraception || b.contraception) return "個體節育中，請至家譜解除";
+  // Let existing pregnancies and clutches finish across a birthday.
+  if (
+    (w.time >= seniorAt(a) || w.time >= seniorAt(b)) &&
+    a.brood?.sire !== b.id &&
+    b.brood?.sire !== a.id
+  )
+    return "高齡個體停止新配對";
   if (related(w, a, b)) return "有共同血親，請選其他個體";
   const report = assess(w, a);
   if (!report.info.cells.has(b.p)) return "請接通雙方棲地";
@@ -255,7 +274,8 @@ export function condition(w: World, a: Animal, b: Animal) {
   return "";
 }
 export function begin(w: World, first: number, second: number) {
-  if (w.watch?.incident && [first,second].includes(w.watch.incident.id)) return "救援結案後才能配對";
+  if (w.watch?.incident && [first, second].includes(w.watch.incident.id))
+    return "救援結案後才能配對";
   if (active(w, "節育")) return "本園已啟用節育";
   const a = w.animals.find((x) => x.id === first),
     b = w.animals.find((x) => x.id === second);
@@ -312,6 +332,16 @@ export function validFamilies(w: World) {
   const validTime = (t: number) =>
     Number.isSafeInteger(t) && t >= 0 && t <= w.time;
   for (const a of w.animals) {
+    if (
+      a.adultSince !== undefined &&
+      (!validTime(a.adultSince) || a.rearedSince !== undefined)
+    )
+      return false;
+    if (
+      a.contraception !== undefined &&
+      (a.contraception !== true || mother(w, a))
+    )
+      return false;
     if (a.sex !== undefined && a.sex !== "雌" && a.sex !== "雄") return false;
     if (a.parents !== undefined) {
       const d = byId.get(a.parents?.dam),
@@ -364,4 +394,30 @@ export function validFamilies(w: World) {
     }
   }
   return true;
+}
+
+// Sum expected founder contributions over the active population. IDs precede
+// offspring, so we can distribute weight backwards without expanding a tree.
+export function founderBalance(w: World, species: Species) {
+  const members = w.animals
+    .filter((a) => a.species === species)
+    .sort((a, b) => b.id - a.id);
+  const share = new Map<number, number>();
+  if (!members.length) return { founders: 0, effective: 0, largest: 0 };
+  for (const a of members) {
+    const amount = (share.get(a.id) ?? 0) + 1 / members.length;
+    if (!a.parents) {
+      share.set(a.id, amount);
+      continue;
+    }
+    share.delete(a.id);
+    for (const id of [a.parents.dam, a.parents.sire])
+      share.set(id, (share.get(id) ?? 0) + amount / 2);
+  }
+  const weights = [...share.values()];
+  return {
+    founders: share.size,
+    effective: 1 / weights.reduce((s, x) => s + x * x, 0),
+    largest: Math.max(...weights),
+  };
 }

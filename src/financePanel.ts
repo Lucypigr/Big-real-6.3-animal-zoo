@@ -87,6 +87,8 @@ export function financePanel(
           "　" +
           line("車資", d("fares")) +
           "　" +
+          line("纜車", d("cable")) +
+          "　" +
           line("回收", d("salvage")) +
           "\n" +
           line("撥入", d("received")) +
@@ -110,7 +112,11 @@ export function financePanel(
           "　" +
           line("補貨", d("supplies")),
         line("補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
-        line("交通", d("transport")) + "　" + line("安全", d("safety")),
+        line("防災", d("disaster")) +
+          "　" +
+          line("交通", d("transport")) +
+          "　" +
+          line("安全", d("safety")),
         line("科研", d("research")) + "　" + line("水電", d("utilities")),
         line("利息", d("interest")) + "　" + line("其他", r.unclassified),
         ...(r.sites.length
@@ -259,6 +265,7 @@ export function financePanel(
           w.sales +
             w.tickets +
             (w.transport?.income ?? 0) +
+            (w.cable?.income ?? 0) +
             (w.salvage ?? 0) -
             w.spent,
         ) +

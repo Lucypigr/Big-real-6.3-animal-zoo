@@ -95,7 +95,7 @@ function leave(w: World, g: Guest) {
   g.path = route(w, g.p, false, (d) => d === gate) ?? [];
   if (a.size > 1 && g.p !== gate) a.regroup = w.time + 85;
   if (g.visit)
-    g.visit.discomfort =
+    g.visit.discomfort ||=
       a.comfort < 65 || Math.max(a.bladder, a.hunger, a.fatigue, a.thirst) > 87;
 }
 export function finalStop(w: World, g: Guest) {

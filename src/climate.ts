@@ -7,6 +7,7 @@ const humidity = [52, 69, 88, 85, 19, 62, 79, 65];
 export function enableClimate(w: World) {
   if (w.climate) {
     delete w.climate;
+    if(w.hazards) w.hazards.enabled=false;
     return;
   }
   const region = w.expedition?.region ?? w.district?.region ?? 1;

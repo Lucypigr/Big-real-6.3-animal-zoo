@@ -1,3 +1,4 @@
+import { discovered } from "./research.ts";
 import { shared } from "./federation.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
 import { active } from "./expedition.ts";
@@ -93,9 +94,17 @@ export function exhibit(w: World, n: Species) {
   s.exhibition = n;
   return "";
 }
+export function covered(w: World, n: Species) {
+  const subject = w.institute?.exhibition;
+  return (
+    !!subject &&
+    (subject === n ||
+      (discovered(w, "生態") && catalog[subject].domain === catalog[n].domain))
+  );
+}
 export function lesson(w: World, n: Species) {
   const s = w.institute;
-  if (!s || s.exhibition !== n || !supplied(w, gate)) return false;
+  if (!s || !covered(w, n) || !supplied(w, gate)) return false;
   const log = entry(s, n);
   if (++log.lessons % 5 === 0) s.points++;
   return true;
@@ -132,6 +141,10 @@ export function chance(t: Task, careful: boolean) {
 export function duration(w: World, n: Species, t: Task) {
   return Math.ceil(
     projects[t].ticks *
+      (((t === "檢疫" || t === "康復") && discovered(w, "醫療")) ||
+      (t === "培育" && discovered(w, "遺傳"))
+        ? 0.75
+        : 1) *
       (active(w, "快速研究")
         ? 0.5
         : shared(w, n) && (t === "考證" || t === "救援")

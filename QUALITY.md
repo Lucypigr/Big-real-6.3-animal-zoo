@@ -1,31 +1,31 @@
 # 霧溪谷 · Goal 2 驗收
-目前 31 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
+目前 34 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
 
 功能類別 | 章 | 玩家行為 | 入口 | 證據 | 動態與效能 | 狀態 | 缺口
 ---|---|---|---|---|---|---|---
 核心循環與原創性 | 01–02 | 建園與看動物 | 首頁 | sim | 待實機 | 進行中 | 深度與品質
 生涯、挑戰、沙盒、多園區、地圖 | 03 | 六站通關、重試、八地形、同檔四園與撥款 | 存檔 → 新遊戲、營運 → 多園區 | journey、parks | [模式](docs/journey-g2.jpg)、[分園](docs/parks-g2.jpg) | 進行中 | 園內既有個體遷園、地域深化與沙盒完整開關
 社群及藍圖交換 | 03、12 | 署名、本機儲存及離線 JSON 交換 | 建造 → 自訂藍圖 | plots | drafts-touch | 進行中 | 線上持久服務未確認、情境交換
-物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 93 個 GLB | [鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
+物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 102 個 GLB | [長尾翼龍](docs/pterosaurs-g2.jpg)、[魚龍](docs/ichthyosaurs-g2.jpg)、[鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
 動物 AI／生態 | 05 | [取食](docs/meal-0195.jpg)、[食水讓路](docs/lanes-01106.jpg)、飲水、休息、[施工警戒](docs/startle-01100.jpg) | 照護、福利巡查 | sim、[水面接觸](docs/contact-0186.jpg)、[單列水道](docs/channel-0178.jpg) | 追蹤 | 進行中 | 完整氣候、日夜與動作同步
 個體／社群 | 05 | 接近同伴、互動紀錄、魚群同框 | 營運 → 動物清單 | sim、memory | [先後回望](docs/greetings-0188.jpg) | 進行中 | 長期關係、群體決策、身體避讓
 移動域 | 05 | [四足草坡](docs/grade-01105.jpg)、涉水、魚群游動與[猛禽起落](docs/flight-adult-01104.jpg)、[越坡](docs/ridge-01110.jpg) | 追蹤 | sim | 高度插值與動作取樣 | 進行中 | 游泳步態、空中轉向、攀爬、潛水
 棲地混養 | 06 | 隔離、檢視園界通達與擴地 | 福利巡查 | extension | 兩園營運 | 進行中 | 完整圍護安全性、混養適配
 福利與獸醫 | 07 | 補給、[巡診](docs/vet-g2.jpg)、治療與追蹤 | 照護檢查 | vet、sim、recovery-touch | [姿勢](docs/recovery-0196.jpg) | 進行中 | 檢疫、診斷、壽命
 救援放歸 | 07 | 委託救援、檢疫、康復、安置或送返 | 圖鑑與研究 | institute | [救援](docs/research-g2.jpg) | 進行中 | 運輸路線與長期追蹤
-繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜 | 照護與營運 | family、growth | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年、直接餵養、多性狀及族群管理
-科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute | field-touch | 進行中 | 科技樹、實體培育中心、專員路線
+繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護 | 照護與營運 | family、growth、senior | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、多性狀及族群管理
+科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
 遊客需求隊列消費 | 10 | [團客與驛站](docs/outing-g2.jpg)、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
 工作調度 | 11 | 獸醫分區、補給員、自動與手動多站派工、工作門、到站卸貨 | 營運、建造 | sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 多員工與分區、專業技能、倉儲、輪班和疲勞
 土地水域植被 | 12 | 升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | 建拆、暫停時撤銷重做 | 建造 | plots | drafts-touch | 進行中 | 曲線、樓梯、門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖 | plots | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
 展場與服務 | 13 | 觀賞、用餐、驛站休息 | 建造 | sim | — | 進行中 | 正式套組及其餘服務
-交通與路線 | 14 | 雙站選線、排隊、收費、停駛維修 | 營運 → 遊園接駁 | transport | [乘車](docs/shuttle-g2.jpg) | 進行中 | 轉乘、其他載具與路網
-逃逸撤離修復 | 15 | 巡檢、疏散、隔離、修門、復園 | 營運 → 安全中心 | safety | [演練](docs/safety-g2.jpg) | 進行中 | 飛行水生、一般牆體破損、災害
+交通與路線 | 14 | 雙站選線、排隊、收費、停駛維修、[纜車轉乘](docs/cable-g2.jpg) | 營運 → 遊園接駁、雲谷纜車 | transport、cable | [乘車](docs/shuttle-g2.jpg) | 進行中 | 多站路網及其他載具
+逃逸撤離修復 | 15 | 巡檢、疏散、隔離、修門、復園、[防災](docs/storm-g2.jpg) | 營運 → 安全中心、園區氣象 | safety、hazards | [演練](docs/safety-g2.jpg) | 進行中 | 飛行水生、一般牆體破損、分區避難
 供應財務 | 16 | 補貨、門票試算、帳本及六期貸款 | 營運 | finance | [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | 管線、容量、備援、停機、修復、水質 | 水電管網 | utilities | utilities-touch | 進行中 | 分區清運、回收、暖通
-季節與氣候 | 17 | 四季、晝夜、降水、溫度、用電與客流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 季相植被、水位與災害
+季節與氣候 | 17 | 四季、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 季相植被、連續水位與排水網
 手機操作與鏡頭 | 18 | 點選、旋轉、縮放、特寫景深與拍照 | 畫布與營運 → 自然導覽 | play、lens-touch、tour | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | 十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | climate-touch | 進行中 | 全十課連續觸控回歸、步驟定位提示
@@ -940,3 +940,10 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 新增團體入園與驛站、單格模組茶屋、分區獸醫巡診和沙盒開局選項。操作與觸控實景見 README。舊園可自行啟用分組。改寫密集人群配對索引，保留迭代次序與五輪避碰。壓測限制見 docs/crowd-022.md。
 - npm run build、npm test 20 組 364 通過、0 失敗及跳過，node tools/lint.mjs、python3 test/factory.py 通過。node tools/integrated-park.mjs 兩園各 9,000 步、148 次重載，均完成封園復園。驛站服務 187／190 人，接駁 91／100 人次。
 - Chromium 觸控模擬見 tools/{outing,workshop,vet}-touch.mjs。未部署，無 iPhone 實機。仍需補動作接觸、持續高負載、進階遊客需求、多格建築、醫院及更多家族。獸醫曾等候動物讓路 45.2 秒。未重跑本版 15 分鐘渲染。
+
+## 2026-12-30 · Goal 2 · 0.2.3 · 基準 a269dbd
+- goal2 候選。新增喙嘴翼龍、矛頜翼龍及真雙型齒翼龍，49 骨翼膜與腕足支撐。34 種可玩候選、102 個 GLB、13 組形態母版、10 組跨物種、0 正式。全庫頭骨特寫重驗，喙嘴翼龍幼體健康 99.9 的競食問題透過增設分流食臺修復，保留 100 驗收。三園 18 幀是取樣，完整動作接觸與 iPhone 待驗。
+- 新增六類研究、雲谷纜車與接駁轉乘、自動氣象預警與演練、個體節育、創始血系占比和高齡照護。觸控入口與實景見 README。tools/{cable,research,hazards,senior}-touch.mjs 使用 Chromium 844×390，研究另測 390×844。每園限一條兩站纜車，研究人員為站內職務。積水最多八格，未模擬連續水位。演練仍會產生費用，風災後需復駛與檢修。
+- 到園日已知的成年動物經四倍育幼期進入老年，移動耗能增加 15%，只停止新配對，舊檔成年日期不明可手動開始追蹤。這是時間壓縮的遊戲規則。尚無壽終與歷代祖先封存。node tools/estate.mjs 兩園四期建造逐欄核對。保留原始舊存檔再跑各 18,000 步，完全重現 docs/estate-01116.json。新建園區跨入老年後休息時點影響觀賞與購茶，現金各為 8,079 及 7,845，見 docs/estate-023.json。
+- node tools/integrated-park.mjs 兩園各 9,000 步及 148 次重載，完成設施研究、風暴搶險、疏散復園、切換分園，逐步核對現金。纜車 149／152、人群驛站 161／170、接駁 231／226 人次。以上為純模擬，無實機效能結論。
+- npm run build、npm test 25 組 394 項全數通過、0 跳過，node tools/lint.mjs 102 GLB、python3 test/factory.py 通過。候選未部署，Pages 維持 0.1.117。接續離線交換、擴增母版與跨系統驗收。不可將候選數視為正式通過數。

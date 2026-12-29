@@ -1,3 +1,4 @@
+import { discovered } from "./research.ts";
 import { skyAt } from "./climate.ts";
 import { active } from "./expedition.ts";
 import { allocate } from "./finance.ts";
@@ -72,7 +73,10 @@ function buildGrid(w: World, u: Utilities): Grid {
     for (const n of cells) byCell.set(n, site);
   }
   // Keep quarantined animals first, then pond life support, then retail.
-  if (w.institute) add("研究站", gate, [gate], 2, 4);
+  if (w.institute) {
+    const delta=w.research ? discovered(w,"環保")?-1:1:0;
+    add("研究站", gate, [gate], 2+delta, 4+delta);
+  }
   const visited = new Set<number>();
   for (let p = 0; p < w.land.length; p++) {
     if (w.land[p].type !== "池塘" || visited.has(p)) continue;

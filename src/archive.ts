@@ -1,7 +1,9 @@
+import { validCable } from "./cable.ts";
 import { isIchthyosaur, surfaceTicks } from "./ichthyosaurs.ts";
 import { validOutings } from "./outing.ts";
 import { validWorkshop } from "./workshop.ts";
 import { validTraining } from "./tutorial.ts";
+import { validHazards } from "./hazards.ts";
 import { validClimate } from "./climate.ts";
 import { validTransport } from "./transport.ts";
 import { validGroup } from "./federation.ts";
@@ -9,6 +11,7 @@ import { validVet } from "./vet.ts";
 import { validWatch } from "./safety.ts";
 import { validUtilities } from "./utilities.ts";
 import { validExpedition, capital } from "./expedition.ts";
+import { validResearch } from "./research.ts";
 import { validInstitute } from "./institute.ts";
 import { validFinance, upgradeLedger, transfers } from "./finance.ts";
 import { showerTicks } from "./rain.ts";
@@ -86,6 +89,7 @@ function parse(
       w.cash ===
         capital(w.expedition) +
           transfers(w) +
+          (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
           w.sales +
@@ -393,13 +397,15 @@ function parse(
     );
   } else requireValue(!w.staff);
   requireValue(validInstitute(w));
+  requireValue(validResearch(w));
   requireValue(validOutings(w));
   requireValue(validTraining(w));
-  requireValue(validClimate(w));
+  requireValue(validClimate(w) && validHazards(w));
   requireValue(validUtilities(w));
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validTransport(w));
+  requireValue(validCable(w));
   requireValue(validWorkshop(w));
   if (child) requireValue(w.peers === undefined);
   else {

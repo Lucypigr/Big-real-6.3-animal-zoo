@@ -20,9 +20,12 @@ const extra = [
     JSON.parse(fs.readFileSync("src/ichthyosaurs.json", "utf8")).species,
   ),
 ];
-const birds = Object.values(
-  JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
-);
+const birds = [
+  ...Object.values(
+    JSON.parse(fs.readFileSync("src/pterosaurs.json", "utf8")).species,
+  ),
+  ...Object.values(JSON.parse(fs.readFileSync("src/raptors.json", "utf8"))),
+];
 function inspect(file, dir) {
   const key = file.replace(/\.glb$/, "");
   const contract = rigContract(key);
@@ -82,6 +85,29 @@ function inspect(file, dir) {
     assert.equal(clips.length, 1);
     const t = g.accessors[g.animations[0].samplers[0].input];
     assert.ok(Math.abs(t.max[0] - t.min[0] - 248 / 30) < 0.001);
+  } else if (contract.family === "pterosaur") {
+    assert.equal(g.animations.length, 1, file);
+    const a = g.animations[0];
+    assert.ok(
+      Math.abs(g.accessors[a.samplers[0].input].max[0] - 172 / 24) < 0.001,
+      file,
+    );
+    for (const side of ["_L", "_R"])
+      for (const joint of [
+        "manus",
+        "wing_tip",
+        "wing_3",
+        "web_3",
+        "web_6",
+        "Toes",
+        "Foot",
+      ]) {
+        const id = g.skins[0].joints[bones.indexOf(joint + side)];
+        assert.ok(
+          id !== undefined && a.channels.some((c) => c.target.node === id),
+          file + " missing " + joint + side,
+        );
+      }
   } else if (bird) {
     assert.ok(bones.includes("wing_tip_R") && bones.includes("wing_tip_L"));
     assert.equal(g.animations.length, 2);

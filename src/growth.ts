@@ -1,3 +1,4 @@
+import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
@@ -56,6 +57,7 @@ export const nursery = {
   ...stock("nursery"),
   ...percidMap((p) => p.nursery),
   ...reefMap((p) => p.nursery),
+  ...cliffMap((p) => p.nursery),
   ...pelagicMap((p) => p.nursery),
   黑鳶: {
     minutes: 8,
@@ -82,7 +84,21 @@ export const nursery = {
     wing: -0.1,
   },
 } satisfies Record<Species, Profile>;
-type Animal = { species: Species; rearedSince?: number };
+type Animal = { species: Species; rearedSince?: number; adultSince?: number };
+// Fictional care schedule. No age is inferred for adult imports from old saves.
+export function seniorAt(a: Animal) {
+  const span = nursery[a.species].minutes * 600;
+  const adult =
+    a.rearedSince === undefined ? a.adultSince : a.rearedSince + span;
+  return adult === undefined ? Infinity : adult + span * 4;
+}
+export function ageReport(a: Animal, now: number) {
+  const start = seniorAt(a);
+  if (start === Infinity) return "未記錄成年日期，可從現在開始追蹤";
+  if (now >= start)
+    return "高齡照護 · 行動多耗 15% 體力，停止新配對。請縮短補給距離。";
+  return "距老年約 " + Math.ceil((start - now) / 600) + " 分（1× 遊戲時間）";
+}
 export function youth(a: Animal, now: number) {
   if (a.rearedSince === undefined) return 0;
   return Math.max(
@@ -94,6 +110,7 @@ function subadult(a: Animal) {
   return Math.ceil(nursery[a.species].minutes * 600 * 0.52);
 }
 export function milestone(a: Animal, now: number) {
+  if (now === seniorAt(a)) return "老年";
   if (a.rearedSince === undefined) return;
   const elapsed = now - a.rearedSince,
     total = nursery[a.species].minutes * 600;
@@ -111,7 +128,9 @@ export function growth(a: Animal, now: number) {
     scale: 1 - (1 - p.size) * young,
     stage:
       remaining === 0
-        ? "成年"
+        ? now >= seniorAt(a)
+          ? "老年"
+          : "成年"
         : a.rearedSince !== undefined && now - a.rearedSince >= subadult(a)
           ? "亞成年"
           : "幼年",

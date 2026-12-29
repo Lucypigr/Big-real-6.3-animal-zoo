@@ -1,4 +1,6 @@
+import { suspendCable } from "./cable.ts";
 import { active } from "./expedition.ts";
+import { discovered } from "./research.ts";
 import { growth } from "./growth.ts";
 import { allocate } from "./finance.ts";
 import { evacuateRide } from "./transport.ts";
@@ -161,6 +163,7 @@ function candidate(w: World) {
 function clearVisitors(w: World) {
   w.open = false;
   evacuateRide(w);
+  suspendCable(w);
   for (const c of w.land) {
     c.queue = [];
     c.service = 0;
@@ -231,11 +234,11 @@ export function riskRate(w: World) {
     (a) => a.health < 90 || Math.max(a.hunger, a.thirst) > 80,
   );
   const exposed = w.rainUntil !== undefined;
-  return (
+  return Math.max(0,
     (w.animals.length ? 2 : 0) +
     (tired ? 3 : 0) +
     (exposed ? 4 : 0) +
-    (w.guests.length > 15 ? 1 : 0)
+    (w.guests.length > 15 ? 1 : 0) - Number(discovered(w,"安全"))
   );
 }
 function move(a: { path: number[]; p: number; t: number }, speed: number) {

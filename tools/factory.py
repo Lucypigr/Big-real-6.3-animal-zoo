@@ -63,11 +63,15 @@ def entries():
     from ichthyosaurs import profiles as marine
     for name,p in marine():yield name,p["asset"],"ichthyosaur",p
 
+    from pterosaurs import profiles as cliff
+    for name,p in cliff():yield name,p["asset"],"pterosaur",p
+
 def output(key,lod):
     return key+("" if lod=="near" else "-"+lod)+".glb"
 
 def plan():
     families = {
+        "pterosaur":["pterosaurs.py","pterosaur.py","patagium.py"],
         "ichthyosaur":["ichthyosaurs.py","ichthyosaur.py","pelagic.py"],
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
@@ -171,7 +175,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -191,6 +195,7 @@ def build():
     families={f for _,_,f in pending}
     if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
+    if "pterosaur" in families:run(sys.executable,"tools/patagium.py",*[k for _,k,f in pending if f=="pterosaur"])
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
     if "fox" in families:
@@ -211,7 +216,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -240,6 +245,8 @@ def build():
         if deer:run(*blender,"test/cervid.py",MODEL_STAGE=folder,BATCH_DEER=json.dumps(deer))
         marine=[k for _,k,f in pending if f=="ichthyosaur"]
         if marine:run(*blender,"test/ichthyosaur.py",MODEL_STAGE=folder,BATCH_MARINE=json.dumps(marine))
+        pteros=[k for _,k,f in pending if f=="pterosaur"]
+        if pteros:run(*blender,"test/pterosaur.py",MODEL_STAGE=folder,BATCH_PTERO=json.dumps(pteros))
         if inputs!=plan():sys.exit("Source changed during batch, discarding")
         print("Different outputs:",changed)
         if options.check:return

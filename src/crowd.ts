@@ -76,6 +76,11 @@ function aim(w: World, g: Guest) {
       if (waiting >= 0) v = (waiting - 1.5) * 0.6;
     }
   }
+  const lift=w.cable?.line;
+  if(lift?.stops.includes(p)){
+    const n=lift.queue[lift.stops[0]===p?0:1].findIndex(a=>a.id===g.id);
+    if(n>=0){u=.98-.63*Math.floor(n/3);v=(n%3-1)*.65}
+  }
   const sx = ax + u,
     sz = az + v;
   const old = g.walk;
@@ -141,7 +146,9 @@ function separate(a: Agent, b: Agent) {
 }
 export function crowdStep(w: World) {
   if (!w.guests.length) return;
-  const seats = w.transport?.line?.onboard;
+  const lift=w.cable?.line;
+  const bus=w.transport?.line?.onboard;
+  const seats=lift?[...lift.riders[0],...lift.riders[1],...(bus??[])]:bus;
   const walkers = seats?.length
     ? w.guests.filter((g) => {
         if (!seats.includes(g.id)) return true;

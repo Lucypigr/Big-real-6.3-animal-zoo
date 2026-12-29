@@ -1,3 +1,7 @@
+import { buildCable, switchCable, maintainCable } from "../src/cable.ts";
+import { drill, protect, weatherHold } from "../src/hazards.ts";
+import { establish } from "../src/institute.ts";
+import { install, train, launch, discovered } from "../src/research.ts";
 import { decode } from "../src/archive.ts";
 import { edit, tick } from "../src/world.ts";
 import { layLine, operate, maintain } from "../src/transport.ts";
@@ -17,7 +21,7 @@ for (const map of maps) {
   openLedger(w);
   enableClimate(w);
   assert.equal(edit(w, 8, "驛站"), "");
-  assert.equal(layLine(w, 22, 187), "");
+  assert.equal(layLine(w, 22, 97), "");
   assert.equal(operate(w), "");
   assert.equal(recruit(w), "");
   assert.equal(startWatch(w), "");
@@ -25,7 +29,31 @@ for (const map of maps) {
     loads = 0,
     peak = w.guests.length;
   for (let i = 0; i < 9000; i++) {
+    if (!w.cable && w.cash > 1000) {
+      assert.equal(buildCable(w, 97, 187), "");
+      assert.equal(switchCable(w), "");
+    }
+    if (w.cable && !w.institute && w.cash > 1000) {
+      assert.equal(establish(w), "");
+      assert.equal(install(w), "");
+      assert.equal(train(w, "技術研究員"), "");
+      assert.equal(launch(w, "設施"), "");
+    }
+    if (i === 4300) drill(w);
+    if (i === 4420) protect(w);
     tick(w);
+    if (
+      w.cable &&
+      w.open &&
+      !w.watch?.incident &&
+      !weatherHold(w) &&
+      w.cash > 100
+    ) {
+      const l = w.cable.line;
+      if (l.mode === "待修") assert.equal(maintainCable(w), "");
+      if (["停駛", "風停", "欠費"].includes(l.mode)) switchCable(w);
+      if (w.transport.line.mode === "停駛") operate(w);
+    }
     if (w.transport.line.mode === "待修" && w.cash > 100) {
       assert.equal(maintain(w), "");
       if (w.transport.line.mode !== "行駛" && w.transport.line.mode !== "停靠")
@@ -52,6 +80,12 @@ for (const map of maps) {
   }
   assert.equal(w.time - from, 9000);
   assert.ok(w.transport.completed > 0 && w.land[8].rested > 0 && reopened > 0);
+  assert.equal(w.hazards?.completed, 1);
+  assert.ok(w.hazards.last.protected);
+  assert.ok(
+    w.cable?.completed > 0 && discovered(w, "設施"),
+    JSON.stringify([w.cable?.completed, w.cash, w.research?.completed]),
+  );
   if (w.cash >= 1200) {
     assert.equal(found(w, 6), "");
     const satellite = visit(copy(w), 1);
@@ -65,6 +99,7 @@ for (const map of maps) {
     loads,
     peak,
     reopened,
+    cable: w.cable.completed,
     served: w.land[8].rested,
     rides: w.transport.completed,
     cash: w.cash,

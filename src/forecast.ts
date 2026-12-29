@@ -18,6 +18,7 @@ export function forecast(w: World) {
       tickets,
       admissions: tickets / fee,
       sales: trial.sales - w.sales,
+      ...(w.cable ? { cable: (trial.cable?.income ?? 0) - w.cable.income } : {}),
       ...(w.transport
         ? { rides: (trial.transport?.income ?? 0) - w.transport.income }
         : {}),

@@ -1,3 +1,4 @@
+import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isIchthyosaur } from "./ichthyosaurs.ts";
 import { reefMap, isCatshark } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
@@ -35,6 +36,7 @@ const palettes: Record<Species, string[]> = {
   ...stock("coats"),
   ...percidMap((p) => p.coats),
   ...reefMap((p) => p.coats),
+  ...cliffMap((p) => p.coats),
   ...pelagicMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...grazers((n) => pasture[n].coats),
@@ -67,6 +69,8 @@ export function tint(
     b * (1 + k * (blue - 1)),
   ];
   if (!variant) return [r, g, b];
+  if (isPterosaur(species))
+    return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);
   if (isPercid(species) || isCatshark(species) || isIchthyosaur(species))
     return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {

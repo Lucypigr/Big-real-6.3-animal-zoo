@@ -67,7 +67,7 @@ export function forecastPanel(
               admissions,
               tickets,
               sales,
-              rides,
+              rides,cable,
               spent,
               repayments,
               net,
@@ -94,6 +94,7 @@ export function forecastPanel(
               tickets +
               " · 茶飲 $" +
               sales +
+              (cable ? " · 纜車 $" + cable : "") +
               (rides ? " · 車資 $" + rides : "") +
               " · 支出 $" +
               spent +

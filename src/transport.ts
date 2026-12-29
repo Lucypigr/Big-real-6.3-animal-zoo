@@ -1,3 +1,5 @@
+import { cableBooked } from "./cable.ts";
+import { weatherHold } from "./hazards.ts";
 import { slowTransit } from "./climate.ts";
 import { allocate } from "./finance.ts";
 import { evacuating } from "./safety.ts";
@@ -145,6 +147,7 @@ export function operate(w: World) {
     return "";
   }
   if (evacuating(w)) return "撤離期間不可發車";
+  if (weatherHold(w)) return "強風停駛，風暴結束後可恢復";
   if (l.wear >= serviceLimit) return "車輛待修，請先保養";
   if (w.cash < dispatchFee) return "資金不足，請先準備發車費";
   l.mode = terminal(l) ? "停靠" : "行駛";
@@ -233,7 +236,7 @@ export function shuttleTick(w: World) {
   const t = w.transport!,
     l = t.line!;
   if (!running(l)) return;
-  if (evacuating(w)) {
+  if (evacuating(w) || weatherHold(w)) {
     evacuateRide(w);
     return;
   }
@@ -288,6 +291,7 @@ export function shuttleTick(w: World) {
   }
   for (const g of w.guests) {
     if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
+    if (w.cable?.line && cableBooked(w.cable.line,g.id)) continue;
     const i = stop(l, g);
     if (i === undefined || !wants(l, g, i)) continue;
     if (

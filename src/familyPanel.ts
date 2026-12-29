@@ -1,3 +1,4 @@
+import { isPterosaur } from "./pterosaurs.ts";
 import { isIchthyosaur } from "./ichthyosaurs.ts";
 import { isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
@@ -9,6 +10,8 @@ import { shelfLife } from "./sharing.ts";
 import { pigmentLabel } from "./pigment.ts";
 import {
   begin,
+  familyPolicy,
+  founderBalance,
   energyCost,
   tendsYoung,
   familyContact,
@@ -21,7 +24,7 @@ import {
   sex,
   vigor,
 } from "./family.ts";
-import { growth } from "./growth.ts";
+import { ageReport, seniorAt, growth } from "./growth.ts";
 import type { World } from "./world.ts";
 type Animal = World["animals"][number];
 type Button = (label: string, click: () => void) => HTMLButtonElement;
@@ -75,7 +78,8 @@ export function familyPanel(
         select(undefined);
     };
   }
-  const gestation = isFox(a.species) || isGrazer(a.species) || isIchthyosaur(a.species);
+  const gestation =
+    isFox(a.species) || isGrazer(a.species) || isIchthyosaur(a.species);
   const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");
@@ -146,12 +150,25 @@ export function familyPanel(
     (tendsYoung(a)
       ? gestation || a.species === "灣鱷"
         ? "幼年由母親照看。"
-        : "雙親可在食臺為幼鳥留魚，缺糧時同伴可取用。"
+        : isPterosaur(a.species)
+          ? "雙親可在食臺為幼翼龍留魚，屬遊戲推測。"
+          : "雙親可在食臺為幼鳥留魚，缺糧時同伴可取用。"
       : "") +
     (gestation ? "互動滿 1 秒後進入妊娠期，" : "互動滿 1 秒後產卵，孵育期間") +
     "需保持健康、供食與空間。幼體可自行取食。性別、活力和時間均為遊戲設定。";
   section.append(help);
+  const balance = founderBalance(w, a.species);
   const subject = a;
+  if (seniorAt(a) === Infinity)
+    action("從今天追蹤成年期", () => {
+      a.adultSince = w.time;
+      select(a);
+    });
+  if (!dam)
+    action(a.contraception ? "解除個體節育" : "啟用個體節育", () => {
+      familyPolicy(w, a);
+      select(a);
+    });
   const label = pigmentLabel(w, a);
   function update() {
     if (count !== w.animals.length) return refresh();
@@ -159,13 +176,16 @@ export function familyPanel(
       title(subject) +
       " · " +
       growth(subject, w.time).stage +
+      (subject.contraception ? " · 已節育" : "") +
+      "\n" +
+      ageReport(subject, w.time) +
       "\n" +
       (subject.parents
         ? (gestation ? "園內出生" : "園內孵化") +
           " · 活力 " +
           vigor(subject) +
           " · 行動耗能 " +
-          (100 * energyCost(subject)).toFixed(1) +
+          (100 * energyCost(subject, w.time)).toFixed(1) +
           "%"
         : "引進個體 · 遺傳活力 " + vigor(subject)) +
       "\n體色 " +
@@ -272,7 +292,16 @@ export function familyPanel(
           : reasons.join("\n") ||
             "可安排配對 · " + term + " " + bar.max + " 秒（1×）";
     }
-    summary.textContent += "\n" + forecast;
+    summary.textContent +=
+      "\n" +
+      forecast +
+      "\n同種創始個體 " +
+      balance.founders +
+      " 隻 · 等效 " +
+      balance.effective.toFixed(2) +
+      " 隻 · 最高血緣占比 " +
+      (balance.largest * 100).toFixed(1) +
+      "%\n按家譜各承雙親一半估算。引進無親緣個體可增加血系。";
   }
   update();
   return update;

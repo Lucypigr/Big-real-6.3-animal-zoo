@@ -1,6 +1,8 @@
+import { cablePanel, cableStatus } from "./cablePanel.ts";
 import { WorkshopPanel } from "./workshopPanel.ts";
 import { outingReport } from "./outing.ts";
 import { begin, handbook } from "./tutorial.ts";
+import { hazardText, toggleDisasters, drill, protect } from "./hazards.ts";
 import { bulletin, enableClimate } from "./climate.ts";
 import { ridePanel } from "./ridePanel.ts";
 import { groupPanel } from "./groupPanel.ts";
@@ -708,6 +710,36 @@ function render() {
         render();
       },
     );
+  } else if (tab === "纜車") {
+    refreshCare = cablePanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      () => {
+        edits.clear();
+        render();
+      },
+      (id) => {
+        tab = "";
+        tool = null;
+        focusIndex = id;
+        v.focus(id);
+        render();
+      },
+      (label, choose) => {
+        tool = "車站";
+        stationPick = choose;
+        v.focus();
+        focusIndex = -1;
+        section.hidden = true;
+        note(label);
+      },
+      note,
+    );
   } else if (tab === "接駁") {
     refreshCare = ridePanel(
       w,
@@ -781,10 +813,23 @@ function render() {
     refreshCare = () => {
       const value =
         bulletin(w) +
+        "\n" +
+        hazardText(w) +
         "\n每 60 秒一天，三天一季。熱天加快口渴，寒天加快飢餓。夜間、降雪或暴雨時來客減半，夜間照明及冷暖設備耗電。大霧、雪、暴雨會影響接駁。";
       if (p.textContent !== value) p.textContent = value;
     };
     refreshCare();
+    const respond = (fn: (world: typeof w) => string) => {
+      edits.clear();
+      note(fn(w));
+      render();
+    };
+    if (w.climate)
+      action(w.hazards?.enabled ? "關閉自動預警" : "開啟自動預警", () =>
+        respond(toggleDisasters),
+      );
+    action("風暴演練 30 秒", () => respond(drill));
+    action("部署防護或搶險", () => respond(protect));
     action(w.climate ? "停止四季循環" : "啟用四季循環", () => {
       edits.clear();
       enableClimate(w);
@@ -923,6 +968,10 @@ function render() {
     });
     action("門票設定", () => {
       tab = "票價";
+      render();
+    });
+    action("雲谷纜車", () => {
+      tab = "纜車";
       render();
     });
     action("遊園接駁", () => {
@@ -1853,10 +1902,12 @@ function updateReport() {
     "　淨額 $" +
     (w.tickets +
       w.sales +
+      (w.cable?.income ?? 0) +
       (w.transport?.income ?? 0) +
       (w.salvage ?? 0) -
       w.spent) +
     (w.salvage ? " · 回收 $" + w.salvage : "") +
+    (w.cable ? " · 纜車票 $" + w.cable.income : "") +
     (w.transport ? " · 車資 $" + w.transport.income : "") +
     (w.climate ? "\n" + bulletin(w) : "") +
     (w.finance?.loan ? " · 待還 $" + w.finance.loan.balance : "") +
@@ -2013,7 +2064,8 @@ async function start() {
   let suspended = document.hidden;
   const advance = () =>
     clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
-      const wet = w.rainUntil;
+      const wet = w.rainUntil,
+        previous = w.hazards?.current;
       tick(w);
       if (w.expedition?.finished === w.time)
         note(w.expedition.result + " · 營運 → 旅程目標");
@@ -2022,6 +2074,15 @@ async function start() {
         if (tab === "營運") render();
         note(w.rainUntil ? "園區開始降雨" : "雨停了");
       }
+      const event = w.hazards?.current;
+      if (event !== previous || event?.start === w.time)
+        note(
+          event
+            ? event.kind +
+                (event.start === w.time ? "來襲" : "預警") +
+                " · 營運 → 園區氣象"
+            : "警報解除 · 請檢查水電與交通",
+        );
       audio.update(w, v.cam);
     });
   document.addEventListener("visibilitychange", () => {
@@ -2182,6 +2243,11 @@ async function start() {
     if (tab === "客流") updateTraffic();
     if (tab === "茶屋調度") updateTea();
     refreshCare?.();
+    if ((focusIndex === -5 || focusIndex === -6) && !tool && !tab) {
+      const l = w.cable?.line;
+      if (l) note(cableStatus(w, l));
+      else focusIndex = -1;
+    }
     if (focusIndex === -3 && !tool && !tab) {
       const l = w.transport?.line;
       if (l)

@@ -1,5 +1,6 @@
 import { supplied } from "./utilities.ts";
-import { duration } from "./institute.ts";
+import { researchPanel, researchStatus } from "./researchPanel.ts";
+import { covered, duration } from "./institute.ts";
 import { gate, catalog, type Species, type World } from "./world.ts";
 import { targets } from "./welfare.ts";
 import { notes } from "./care.ts";
@@ -26,6 +27,7 @@ type Action = (
   active?: boolean,
 ) => HTMLButtonElement;
 export type FieldState = {
+  research?: boolean;
   species?: Species;
   filter: "全錄" | "園內" | "現代" | "史前";
   message?: string;
@@ -40,6 +42,12 @@ export function fieldPanel(
   focus: (id: number) => void,
   place: () => void,
 ) {
+  if (state.research)
+    return researchPanel(w, p, action, () => {
+      state.research = false;
+      state.message = "";
+      refresh();
+    });
   const section = p.parentElement!;
   const add = <K extends keyof HTMLElementTagNameMap>(
     kind: K,
@@ -74,6 +82,7 @@ export function fieldPanel(
         ? "入口研究站   耗材 " + s.materials + "/15   保育點 " + s.points
         : "霧溪谷   /   自然研究所") +
       (s && !supplied(w, gate) ? "\n水電中斷 · 研究與解說暫停" : "") +
+      researchStatus(w) +
       (status ? "\n" + status : "") +
       (state.message ? "\n" + state.message : "")
     );
@@ -95,11 +104,16 @@ export function fieldPanel(
     action("補充 5 份 $" + shipment, () =>
       run(() => supplies(w), "已補充耗材"),
     );
+  if (s)
+    action("園區研究樹", () => {
+      state.research = true;
+      refresh();
+    });
   if (!n) {
     add(
       "p",
       s
-        ? "研究站同時受理一案，費用含專員工資。園區暫停時工作也會暫停。"
+        ? "研究站可同時受理一件物種委託及一件分析室專案，費用含專員工資。園區暫停時工作也會暫停。"
         : "點選物種查閱習性、定位個體。入口設站後可受理救援與虛構復育，並為觀景臺選定解說物種。",
     );
     for (const k of ["全錄", "園內", "現代", "史前"] as const)
@@ -127,7 +141,7 @@ export function fieldPanel(
           "　" +
             catalog[name].domain +
             (count ? " · " + count + " 隻" : "") +
-            (s?.exhibition === name ? " · 解說中" : ""),
+            (covered(w, name) ? " · 解說中" : ""),
         ),
       );
     }
@@ -208,7 +222,8 @@ export function fieldPanel(
           (record?.admitted ?? 0) +
           " · 交接 " +
           (record?.restored ?? 0) +
-          "\n觀景臺見到指定物種才計入。每 5 次得 1 點，可替代偏好加星。",
+          (covered(w, n) ? "\n解說中。" : "\n尚未開設解說。") +
+          "觀景臺見到解說物種才計入。每 5 次得 1 點，可替代偏好加星。",
       );
     add("small", page.era);
     add("p", page.description);
@@ -228,9 +243,10 @@ export function fieldPanel(
         model.cost,
     );
   }
-  const phase = c?.phase;
+  const phase = c?.phase,
+    studied = w.research?.completed.length;
   return () => {
-    if (c?.phase !== phase) {
+    if (c?.phase !== phase || studied !== w.research?.completed.length) {
       state.message = "";
       refresh();
       return;

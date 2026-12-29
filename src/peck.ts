@@ -1,3 +1,4 @@
+import { isPterosaur } from "./pterosaurs.ts";
 import { Vector3 as V, type Mesh, type Skeleton } from "@babylonjs/core";
 import { aimHead } from "./feeding.ts";
 import { angleDelta, ease } from "./motion.ts";
@@ -53,14 +54,20 @@ function beak(rig: Skeleton, species: Species) {
     throat = anchor(-0.045, 0.5);
   const point = (a: V) =>
     V.TransformCoordinates(a, joint.computeWorldMatrix(true));
-  return { unit, hook, throat, point, bend: anchor(0.172, 0.48) };
+  return {
+    unit,
+    hook,
+    throat,
+    point,
+    bend: isPterosaur(species) ? anchor(0.142, 0.468) : anchor(0.172, 0.48),
+  };
 }
 
 // Leave the longest toe on the dry side of the 1.5 m cell boundary.
 export function shoreStance(species: Species, size: number) {
   const c = catalog[species];
   if (!("span" in c)) throw Error("需要猛禽骨架");
-  return 1.482 - (0.155 * size * c.span) / 3.5;
+  return 1.482 - ((isPterosaur(species) ? 0.41 : 0.155) * size * c.span) / 3.5;
 }
 
 // The baked peck reaches a board. Pitch the upper body around the planted

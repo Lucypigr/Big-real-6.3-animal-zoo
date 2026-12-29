@@ -31,6 +31,14 @@
     },
     "source": "dcf979a6cfeabdb49a626aed07d2ac05578aedb2557af5bdba21ad73723625cb"
   },
+  "dorygnathus": {
+    "outputs": {
+      "dorygnathus-far.glb": "40fa482cde0e4c394b901332b32035f943a5046281d39749a8b3287d4b6cf2fa",
+      "dorygnathus-mid.glb": "5905ffd65e548105216b167b88352320c2e2dd8a5acd9aa4c3e42cde8b054c27",
+      "dorygnathus.glb": "0067a3d7b9d0b0793d668403431b4021921daaff24b427c320a3e280060aac22"
+    },
+    "source": "0b73fc4b277c988116323f6db7097a70c0f76122cd20b1ff4ec0c9d8b194132a"
+  },
   "edaphosaurus": {
     "outputs": {
       "edaphosaurus-far.glb": "9cfe260ab06cb9514ee1268d23977f12465e60422227c782eead466ae0fd3972",
@@ -38,6 +46,14 @@
       "edaphosaurus.glb": "d0a2f8917096ba689439d4d4c5b89940cd10a9eabc20cb03e96ef5c728777db3"
     },
     "source": "ba2cfb33e56aec49fe8fe822628d7adcbf935b594953419fb72661a7d85bb762"
+  },
+  "eudimorphodon": {
+    "outputs": {
+      "eudimorphodon-far.glb": "e2fff68ab53bfcbac5ae3532408a0830a743008537874ab140109e0c1258059f",
+      "eudimorphodon-mid.glb": "6c7307daa0e9bdcd49171843495f873333e29f2e0c8f36dddc36ab643f8a71d5",
+      "eudimorphodon.glb": "6a4217064c2ba6a37ecc14e3773a40e4fa56bf6c30f379dc853ec15b150c0b30"
+    },
+    "source": "4a53ac68c74e8134cfd9163546b6de16f2d1ac1203bb49c2d71536c6fe0aecf1"
   },
   "grayling": {
     "outputs": {
@@ -150,6 +166,14 @@
       "red-fox.glb": "27569b10a2c17a02df6967ca9e1b2c5dd4535ec304819c758e3a60d2b5f6fffd"
     },
     "source": "31d02f2bee604ab9bfd8b7ec5bb0fb928a1ce367bd15e127026e87eae16c4e6b"
+  },
+  "rhamphorhynchus": {
+    "outputs": {
+      "rhamphorhynchus-far.glb": "700c82a3d4ad27649eaf4c517986f235217c4c64094fff50672c755b5909eec7",
+      "rhamphorhynchus-mid.glb": "f84c287278c12c31edc7f8ed28658a879f64b1eae0255d2fab2d59395bd19fa9",
+      "rhamphorhynchus.glb": "e8b5600028728083a24bdca26e60dcacb2539c0bcaedb226700f86df994d163a"
+    },
+    "source": "990bba873b0f1c720672e0ec60c7ea7dd659b5450daa8ebdd634050b651e82b9"
   },
   "river": {
     "outputs": {

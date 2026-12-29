@@ -7,6 +7,7 @@ export const supplyReserve = 70;
 export const relief = 600;
 type Loan = { amount: number; balance: number; due: number; extended: boolean };
 type Costs =
+  | "disaster"
   | "vet"
   | "safety"
   | "transport"
@@ -19,6 +20,7 @@ type Costs =
   | "wages"
   | "maintenance";
 const counters = () => ({
+  disaster: 0,
   vet: 0,
   safety: 0,
   transport: 0,
@@ -42,6 +44,7 @@ type Counters = ReturnType<typeof counters>;
 type Snapshot = Counters & {
   tick: number;
   fares: number;
+  cable: number;
   salvage: number;
   tickets: number;
   sales: number;
@@ -62,6 +65,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     deliveries: { ...totals.deliveries },
     tick: w.time,
     fares: w.transport?.income ?? 0,
+    cable: w.cable?.income ?? 0,
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
     sales: w.sales,
@@ -164,10 +168,15 @@ export function statement(w: World, monthly = false, ago = 0) {
     to[key] - from[key];
   const spent = delta("spent");
   const income =
-    delta("tickets") + delta("sales") + delta("fares") + delta("salvage");
+    delta("tickets") +
+    delta("sales") +
+    delta("fares") +
+    delta("salvage") +
+    delta("cable");
   const opening =
     w.cash -
     ((w.transport?.income ?? 0) - from.fares) -
+    ((w.cable?.income ?? 0) - from.cable) -
     ((w.salvage ?? 0) - from.salvage) -
     (f.totals.received - from.received) +
     (f.totals.sent - from.sent) -
@@ -185,6 +194,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("repayments");
   const unclassified =
     spent -
+    delta("disaster") -
     delta("vet") -
     delta("safety") -
     delta("transport") -
@@ -257,6 +267,7 @@ function validTotals(t: Counters, w: World, sales: number, spent: number) {
     t.received % 500 === 0 &&
     t.interest +
       t.transport +
+      t.disaster +
       t.vet +
       t.safety +
       t.utilities +
@@ -316,7 +327,9 @@ export function validFinance(w: World) {
       if (
         !s ||
         s.tick !== Math.max(f.opened, (current - rows.length + 1 + i) * step) ||
-        ![s.salvage, s.fares, s.tickets, s.sales, s.spent].every(nat) ||
+        ![s.cable, s.salvage, s.fares, s.tickets, s.sales, s.spent].every(
+          nat,
+        ) ||
         !validTotals(s, w, s.sales, s.spent)
       )
         return false;
@@ -351,6 +364,18 @@ export function upgradeLedger(w: World) {
   ) {
     f.totals.vet = 0;
     for (const r of rows) Object.assign(r, { vet: 0, salvage: 0 });
+  }
+  // v0.2.2 predates cable fares and disaster prevention contracts.
+  if (
+    !w.hazards &&
+    !w.cable &&
+    !Object.hasOwn(f.totals, "disaster") &&
+    rows.every(
+      (r) => !Object.hasOwn(r, "disaster") && !Object.hasOwn(r, "cable"),
+    )
+  ) {
+    f.totals.disaster = 0;
+    for (const r of rows) Object.assign(r, { disaster: 0, cable: 0 });
   }
 }
 export function transfers(w: World) {
