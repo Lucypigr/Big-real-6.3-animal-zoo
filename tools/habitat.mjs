@@ -61,6 +61,10 @@ try {
         }
         if (!v.scene.isReady()) throw Error(name + " materials");
         draw();
+        const grass = v.scene.getMeshByName("meadow");
+        const visible = grass.subMeshes[0].indexCount;
+        if (grass.isPickable || (name === "park" ? visible !== 0 : !visible))
+          throw Error(name + " meadow range " + visible);
         shots.push([
           name,
           v.scene.getActiveIndices(),
@@ -68,6 +72,7 @@ try {
             .getRenderingCanvas()
             .toDataURL("image/jpeg", 0.95)
             .split(",")[1],
+          visible / 3,
         ]);
       }
       if (JSON.stringify(w) !== JSON.stringify(lab.world()))
@@ -76,9 +81,9 @@ try {
     },
     { w: world, only: process.env.ONLY },
   );
-  for (const [name, indices, image] of photos) {
+  for (const [name, indices, image, blades] of photos) {
     fs.writeFileSync(out + "/" + name + ".jpg", Buffer.from(image, "base64"));
-    console.log(name, indices);
+    console.log(name, indices, blades);
   }
   assert.deepEqual(errors, []);
 } finally {

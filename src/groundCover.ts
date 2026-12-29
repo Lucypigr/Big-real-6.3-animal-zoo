@@ -17,7 +17,7 @@ export function groundCover(
       material: turf,
       file: "grass_ground",
       repeat: 15 / 2.51,
-      tone: new Color3(0.88, 1.23, 0.68),
+      tone: new Color3(1.02, 1.57, 0.78),
       relief: 0.47,
     },
     {

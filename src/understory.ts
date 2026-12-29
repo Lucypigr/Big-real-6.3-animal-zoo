@@ -5,13 +5,12 @@ import { N, x, z, type World } from "./world.ts";
 
 // The first UV set scales per material. The second UV set instead spans the
 // entire park, including vertical faces at the edge of raised plots.
-export function shadeUV(positions: number[]) {
-  const uv = [];
-  for (let i = 0; i < positions.length; i += 3)
-    uv.push(
-      0.5 + positions[i] / (pitch * N),
-      0.5 + positions[i + 2] / (pitch * N),
-    );
+export function shadeUV(positions: ArrayLike<number>) {
+  const uv = new Float32Array((positions.length / 3) * 2);
+  for (let i = 0; i < positions.length; i += 3) {
+    uv[(i / 3) * 2] = 0.5 + positions[i] / (pitch * N);
+    uv[(i / 3) * 2 + 1] = 0.5 + positions[i + 2] / (pitch * N);
+  }
   return uv;
 }
 export function understory(scene: Scene) {
@@ -64,8 +63,8 @@ export function understory(scene: Scene) {
       shade(u + a, v + b, 2.1 + b * 0.68, 1.9 + a * 0.57, 0.34, "74,118,50");
       if (a > 0) shade(u - b, v - a, 1.46, 0.94, 0.41, "228,173,102");
     });
-    for (const { u, v, r, tint } of patches)
-      shade(u, v, 1.23 * r, r, 0.66, tint);
+    for (const { u, v, r, tint, opacity } of patches)
+      shade(u, v, 1.23 * r, r, opacity ?? 0.66, tint);
     for (const [p, t] of trees) {
       const a = center(x(p)) + t.position.x,
         b = center(z(p)) + t.position.z,

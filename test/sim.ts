@@ -1444,3 +1444,41 @@ test("接近食臺時按身體到水格中心的距離上岸，離開食臺時�
     if (d >= 1.5) assert.equal(exit, 0);
   }
 });
+
+import { meadow } from "../src/meadow.ts";
+test("植被按格重建，水面、食臺及遊客道路不長草，地形升高後草根貼地", () => {
+  const w = fresh();
+  for (const c of w.land) c.type = "步道";
+  w.land[111].type = "食臺";
+  w.land[113].type = "池塘";
+  const zones = new Map([[112, "灣鱷" as const]]);
+  const build = () => meadow(w.land, zones, coast(w.land).shift);
+  assert.equal(build().positions.length, 0);
+  w.land[112].type = "草地";
+  w.land[112].h = 2;
+  const snapshot = structuredClone(w),
+    first = build();
+  assert.deepEqual(w, snapshot);
+  assert.deepEqual(first.ends, [first.indices.length]);
+  assert.ok(first.indices.length > 0);
+  assert.ok(
+    first.indices.every((i) => i >= 0 && i < first.positions.length / 3),
+  );
+  for (let i = 0; i < first.positions.length; i += 15) {
+    assert.ok(
+      Math.abs(first.positions[i]) < 1.5 &&
+        Math.abs(first.positions[i + 2]) < 1.5,
+    );
+    assert.ok(
+      first.positions[i + 1] < 2 * step && first.positions[i + 13] > 2 * step,
+    );
+  }
+  w.land[0].type = "林木";
+  const second = build();
+  assert.equal(second.ends.length, 2);
+  assert.deepEqual(
+    second.positions.slice(-first.positions.length),
+    first.positions,
+  );
+  assert.deepEqual(second.colors.slice(-first.colors.length), first.colors);
+});

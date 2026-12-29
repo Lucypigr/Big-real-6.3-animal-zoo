@@ -44,6 +44,24 @@ let w = demo(),
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
+function visitDeck(i: number, index: number) {
+  const animal = visibleAnimals(w, i)[0];
+  focusIndex = animal ? w.animals.indexOf(animal) : -1;
+  v.focus(animal?.id);
+  if (!animal) {
+    v.cam.target.copyFrom(v.position(i));
+    v.cam.radius = 13;
+    v.cam.beta = 0.73;
+  }
+  tab = "";
+  render();
+  note(
+    "觀景臺 " +
+      index +
+      " · " +
+      (animal ? "追蹤 " + animal.species : "目前看不到動物"),
+  );
+}
 function pick(p: number) {
   const c = w.land[p];
   if (tool === "派工") {
@@ -61,6 +79,11 @@ function pick(p: number) {
       tool +
         (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
         " ✓ · 點選其他區塊可繼續",
+    );
+  } else if (c.type === "觀景臺" && !tab) {
+    visitDeck(
+      p,
+      w.land.slice(0, p + 1).filter((c) => c.type === "觀景臺").length,
     );
   } else if (c.type === "池塘") {
     const { cells, count, stations } = pondAccess(w, p);
@@ -365,22 +388,7 @@ function render() {
       if (c.type === "觀景臺") {
         const index = ++n;
         const button = action("觀景臺 " + index, () => {
-          const animal = visibleAnimals(w, i)[0];
-          focusIndex = animal ? w.animals.indexOf(animal) : -1;
-          v.focus(animal?.id);
-          if (!animal) {
-            v.cam.target.copyFrom(v.position(i));
-            v.cam.radius = 13;
-            v.cam.beta = 0.73;
-          }
-          tab = "";
-          render();
-          note(
-            "觀景臺 " +
-              index +
-              " · " +
-              (animal ? "追蹤 " + animal.species : "目前看不到動物"),
-          );
+          visitDeck(i, index);
         });
         button.dataset.deck = String(i);
         button.className = "deck";
@@ -533,7 +541,7 @@ function render() {
 function updateTraffic() {
   const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
   $("#traffic").textContent = decks.length
-    ? "點選觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
+    ? "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
     : "從入口鋪步道，接上觀景臺。";
   decks.forEach((button, index) => {
     const i = Number(button.dataset.deck),
@@ -610,12 +618,24 @@ async function start() {
     if (!$("#arrival").dataset.failed) $("#stage").textContent = text;
   };
   progress("啟動繪圖引擎");
-  v = await view(document.querySelector("canvas")!, () => w, pick, progress);
+  v = await view(
+    document.querySelector("canvas")!,
+    () => w,
+    pick,
+    progress,
+    () => !tool && !tab,
+  );
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
   bind("#home", () => {
     v.focus();
     focusIndex = -1;
+    if (!tool && !tab)
+      note(
+        w.land.some((c) => c.type === "觀景臺")
+          ? "點選觀景臺追蹤動物"
+          : "從入口鋪步道，接上觀景臺",
+      );
   });
   bind("#track", () => {
     if (!w.animals.length) return note("請先引進動物");

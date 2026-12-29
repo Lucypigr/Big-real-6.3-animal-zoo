@@ -1,0 +1,123 @@
+import { x, z, type World, type Species } from "./world.ts";
+import { center, step } from "./terrain.ts";
+import type { coast } from "./coast.ts";
+import type { Patch } from "./habitat.ts";
+
+// Leaf-tip RGB, height and dry stem fraction. Litter and blade colour
+// share the same seed so the ground keeps its pattern beyond grass range.
+const palette = {
+  灣鱷: [112, 161, 68, 0.23, 0.09],
+  異齒龍: [177, 156, 71, 0.16, 0.42],
+  黑鳶: [166, 169, 78, 0.15, 0.31],
+  白腹海鵰: [126, 161, 104, 0.14, 0.17],
+  哈斯特鷹: [97, 148, 79, 0.19, 0.14],
+  錦鯉: [119, 162, 66, 0.22, 0.17],
+  虹鱒: [131, 160, 95, 0.2, 0.23],
+  北極紅點鮭: [139, 173, 127, 0.16, 0.28],
+} satisfies Record<Species, number[]>;
+
+export function meadow(
+  land: World["land"],
+  zones: Map<number, Species>,
+  shift: ReturnType<typeof coast>["shift"],
+) {
+  // Size buffers once per rebuild. Empty parcels only need sparse tufts.
+  const blades = land.reduce(
+    (n, c, p) =>
+      n +
+      (c.type !== "草地" && c.type !== "林木" ? 0 : zones.has(p) ? 140 : 30),
+    0,
+  );
+  const positions = new Float32Array(blades * 15),
+    normals = new Float32Array(blades * 15),
+    colors = new Float32Array(blades * 20),
+    indices =
+      blades * 5 > 65535
+        ? new Uint32Array(blades * 9)
+        : new Uint16Array(blades * 9),
+    ends: number[] = [];
+  let vertex = 0,
+    index = 0;
+  const sections = [
+    [0, -1, 0.22],
+    [0, 1, 0.22],
+    [0.63, -0.68, 0.78],
+    [0.63, 0.68, 0.78],
+    [1, 0, 1.18],
+  ];
+  const patches: Patch[] = [];
+  land.forEach(({ type, h }, p) => {
+    if (type !== "草地" && type !== "林木") return;
+    let seed = Math.imul(p + 11, 1597334677);
+    const rnd = () =>
+      (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const species = zones.get(p);
+    const [r, g, b, size, dry] = species
+      ? palette[species]
+      : [144, 172, 70, 0.21, 0.2];
+    const base = h * step;
+    for (let i = 0; i < (species ? 10 : 5); i++) {
+      const a = rnd() * 6.283,
+        radius = 0.38 + rnd() * 0.89;
+      const dx = Math.cos(a) * radius,
+        dz = Math.sin(a) * radius;
+      const [u, v] = shift(center(x(p)) + dx, center(z(p)) + dz);
+      const straw = rnd() < dry;
+      const tint = straw ? [208, 167, 91] : [r, g, b];
+      const extent = 0.19 + 0.21 * rnd();
+      if (i < (species ? 5 : 2))
+        patches.push({
+          u,
+          v,
+          r: extent * 1.75,
+          opacity: 0.25,
+          tint: straw ? "217,160,77" : "51,142,43",
+        });
+      // Short grazed runs along the two axes between neighbouring tile centres.
+      const height =
+        size *
+        (0.67 + 0.72 * rnd()) *
+        (species
+          ? Math.min(1, 0.26 + Math.min(Math.abs(dx), Math.abs(dz)) * 1.65)
+          : 1);
+      const count = species ? 14 : 6;
+      for (let j = 0; j < count; j++) {
+        const angle = a + j * 2.4,
+          sx = Math.cos(angle),
+          sz = Math.sin(angle);
+        const scatter = rnd() * extent;
+        const [px, pz] = shift(
+          center(x(p)) + Math.max(-1.42, Math.min(1.42, dx + sx * scatter)),
+          center(z(p)) + Math.max(-1.42, Math.min(1.42, dz + sz * scatter)),
+        );
+        const length = height * (0.55 + rnd() * 0.6);
+        const width = (0.007 + rnd() * 0.009) * (straw ? 0.74 : 1);
+        const bow = length * (0.3 + 0.65 * rnd());
+        const tone = (0.78 + 0.39 * rnd()) / 255;
+        const k = vertex;
+        for (const [t, side, light] of sections) {
+          const p3 = vertex * 3,
+            p4 = vertex * 4;
+          positions[p3] = px + sx * bow * t * t - sz * width * side + 0.036 * t;
+          positions[p3 + 1] = base + (t ? length * t : -0.013);
+          positions[p3 + 2] = pz + sz * bow * t * t + sx * width * side;
+          normals[p3] = sx * 0.36;
+          normals[p3 + 1] = 0.933;
+          normals[p3 + 2] = sz * 0.36;
+          colors[p4] = tint[0] * tone * light;
+          colors[p4 + 1] = tint[1] * tone * light;
+          colors[p4 + 2] = tint[2] * tone * light;
+          colors[p4 + 3] = 1;
+          vertex++;
+        }
+        indices.set(
+          [k, k + 1, k + 2, k + 2, k + 1, k + 3, k + 2, k + 3, k + 4],
+          index,
+        );
+        index += 9;
+      }
+    }
+    ends.push(index);
+  });
+  return { positions, indices, normals, colors, ends, patches };
+}

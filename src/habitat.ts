@@ -31,7 +31,13 @@ export function habitats(w: World) {
   }
   return map;
 }
-export type Patch = { u: number; v: number; r: number; tint: string };
+export type Patch = {
+  u: number;
+  v: number;
+  r: number;
+  tint: string;
+  opacity?: number;
+};
 export function margins(
   w: World,
   map: Map<number, Species>,

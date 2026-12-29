@@ -1,6 +1,7 @@
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
+import { meadow } from "./meadow.ts";
 import { habitats, margins } from "./habitat.ts";
 import { initialWalk } from "./crowd.ts";
 import { pavilion } from "./pavilion.ts";
@@ -23,7 +24,7 @@ import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { marsh } from "./marsh.ts";
 import { gravel, wind } from "./pond.ts";
 import { level, type Level } from "./detail.ts";
-import { finishes } from "./finishes.ts";
+import { finishes, lookouts } from "./finishes.ts";
 import { visitors } from "./visitor.ts";
 import { bindTouch } from "./touch.ts";
 import { valley } from "./valley.ts";
@@ -71,6 +72,7 @@ export async function view(
   world: () => World,
   select: (p: number) => void,
   progress: (text: string) => void,
+  browse: () => boolean,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   if (!location.search.includes("gl2") && (await WebGPUEngine.IsSupportedAsync))
@@ -170,6 +172,7 @@ export async function view(
     return mats.get(color)!;
   }
   const sign = finishes(scene, mat);
+  const lookout = lookouts(scene, mat);
   const groundShade = understory(scene);
   const turf = mat("a8bb77");
   const setGroundDetail = groundCover(scene, turf, mat("857463"));
@@ -476,6 +479,11 @@ export async function view(
     grass.isPickable = false;
   }
   const details = new TransformNode("buildings", scene);
+  const leavesLow = mat("fffef9");
+  leavesLow.backFaceCulling = false;
+  leavesLow.specularColor = C.Black();
+  leavesLow.ambientTexture = groundShade.texture;
+  let cutMeadow: ReturnType<typeof blocks> | undefined;
   let cutReeds: ReturnType<typeof blocks> | undefined;
   const cull = visibility(scene, cam);
   const position = (p: number) => at(p, world().land[p].h * step);
@@ -492,9 +500,11 @@ export async function view(
 
     portions.clear();
     cutReeds = undefined;
+    cutMeadow = undefined;
     waterMargins.clear();
     const shapeCoast = coast(world().land);
     const zones = habitats(world());
+    let ordinal = 0;
     const blades: number[] = [];
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
@@ -628,29 +638,9 @@ export async function view(
         waterTiles.push(pool);
       }
       if (type === "草地") {
-        for (let k = 0; k < 8; k++) {
-          const dx = rand() * 3 - 1.5,
-            dz = rand() * 3 - 1.5;
-          for (let j = 0; j < 4; j++) {
-            const s = 0.18 + rand() * 0.55;
-            const tilt = Quaternion.RotationYawPitchRoll(
-              j * 2.4,
-              rand() - 0.5,
-              rand() - 0.5,
-            );
-            const [gx, gz] = shapeCoast.shift(
-              base.x + dx + rand() * 0.14,
-              base.z + dz + rand() * 0.14,
-            );
-            blades.push(
-              ...Matrix.Compose(
-                new V(s, s, s),
-                tilt,
-                new V(gx, base.y + 0.21 * s, gz),
-              ).asArray(),
-            );
-          }
-        }
+        // Advance the old tile seed by 8 * (2 + 4 * 5) draws.
+        // Existing saves keep their tree placements after the meadow upgrade.
+        seed = (Math.imul(seed, 129736385) + 1378274160) >>> 0;
         if (
           ((x(p) < 3 || x(p) > 11 || z(p) > 11) && rand() < 0.22) ||
           [153, 79].includes(p)
@@ -822,6 +812,8 @@ export async function view(
               }
           }
         } else {
+          box("694630", 0, 3.366, -1.136, 1.52, 0.77, 0.084).rotation.x = 0.78;
+          lookout(part, ordinal++);
           for (let i = -6; i <= 6; i++)
             box("966944", i * 0.23, 0.07, 0, 0.21, 0.14, 3);
         }
@@ -877,7 +869,23 @@ export async function view(
       shore.isPickable = false;
       shore.receiveShadows = true;
     }
-    groundShade.update(world().land, localTrees, patches);
+    const {
+      ends,
+      patches: litter,
+      ...cover
+    } = meadow(world().land, zones, shapeCoast.shift);
+    if (ends.length) {
+      const mesh = new Mesh("meadow", scene);
+      Object.assign(new VertexData(), cover, {
+        uvs2: shadeUV(cover.positions),
+      }).applyToMesh(mesh);
+      mesh.parent = details;
+      mesh.material = leavesLow;
+      mesh.isPickable = false;
+      mesh.receiveShadows = true;
+      cutMeadow = blocks(mesh, ends);
+    }
+    groundShade.update(world().land, localTrees, patches.concat(litter));
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
@@ -906,12 +914,15 @@ export async function view(
       if (m.name === "nameboard") facilities.get(m.parent!.metadata)?.push(m);
     }
     for (const ms of groups.values()) {
-      const facility = facilities.get(ms[0].parent?.metadata);
+      const tile = ms[0].parent?.metadata;
+      const facility = facilities.get(tile);
       const m = Mesh.MergeMeshes(ms, true, true)!;
       m.parent = details;
       m.isPickable = false;
       m.receiveShadows = true;
       shadow.addShadowCaster(m);
+      if (facility && world().land[tile]?.type === "觀景臺")
+        m.metadata = { deck: tile };
       facility?.push(m);
     }
     makeGrass(blades);
@@ -1191,11 +1202,17 @@ export async function view(
     }
   }
   function pickPlot(px: number, py: number) {
+    const inspect = browse();
     const hit = scene.pick(
       px,
       py,
-      (m) => m.name === "plot" || m.name === "pondSurface",
+      (m) =>
+        m.name === "plot" ||
+        m.name === "pondSurface" ||
+        (inspect && m.isVisible && m.metadata?.deck !== undefined),
     );
+    if (hit.pickedMesh?.metadata?.deck !== undefined)
+      return select(hit.pickedMesh.metadata.deck);
     if (hit.pickedMesh?.name === "pondSurface") {
       const { cells, faces } = hit.pickedMesh.metadata;
       return select(cells[Math.floor(hit.faceId / faces)]);
@@ -1241,7 +1258,6 @@ export async function view(
     raining = !raining;
     paintSky(dusk, raining);
     drops.setEnabled(raining);
-    scene.fogDensity = raining ? 0.028 : 0.012;
     sun.intensity = raining ? 0.52 : 1.44;
     updateSky();
     return raining;
@@ -1685,14 +1701,20 @@ export async function view(
           const flightClip = 6;
           if ((visual.blend.action === flightClip) !== fly)
             visual.blend.action = -1;
-          visual.playback!(visual.blend, now, fly ? flightClip : action, 0, () => {
-            for (const group of instance!.animationGroups)
-              group.goToFrame(
-                group.from + ((group.to - group.from) * frame) / 172,
-              );
-            visual.fit?.(young);
-            if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
-          });
+          visual.playback!(
+            visual.blend,
+            now,
+            fly ? flightClip : action,
+            0,
+            () => {
+              for (const group of instance!.animationGroups)
+                group.goToFrame(
+                  group.from + ((group.to - group.from) * frame) / 172,
+                );
+              visual.fit?.(young);
+              if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
+            },
+          );
         } else {
           visual.playback!(
             visual.blend,
@@ -1922,7 +1944,7 @@ export async function view(
         Math.max(0, along - width) / Math.tan(cam.beta) - delta.y < height
       );
     };
-    if (cutReeds) {
+    if (cutReeds || cutMeadow) {
       const tracked = actors.get(follow);
       const tip = tracked?.bite?.tip();
       const eye = cam.target.add(
@@ -1954,7 +1976,17 @@ export async function view(
         }
         return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
       };
-      if (cutReeds(null, false, tracked ? occluded : undefined, eye))
+      const range = [10, 14, 17, 7][setting];
+      if (
+        cutMeadow?.(null, false, (lo, hi) => {
+          const dx = Math.max(0, lo.x - eye.x, eye.x - hi.x);
+          const dy = Math.max(0, lo.y - eye.y, eye.y - hi.y);
+          const dz = Math.max(0, lo.z - eye.z, eye.z - hi.z);
+          return dx * dx + dy * dy + dz * dz > range * range;
+        })
+      )
+        cache?.invalidate();
+      if (cutReeds?.(null, false, tracked ? occluded : undefined, eye))
         cache?.invalidate();
     }
     if (w.keeper) {
@@ -2000,6 +2032,8 @@ export async function view(
         cache?.invalidate();
       }
     }
+    // Preserve mist on the horizon without washing out the management view.
+    scene.fogDensity = (raining ? 0.028 : 0.012) / Math.max(1, cam.radius / 26);
     pan();
     ripple.uOffset = w.time * 0.0009;
     normalMap.vOffset = (w.time + fraction) * 0.0018;

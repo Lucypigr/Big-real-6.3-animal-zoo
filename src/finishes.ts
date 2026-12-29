@@ -95,3 +95,55 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     sign.isPickable = false;
   };
 }
+
+// One shared plate atlas for the 15-by-15 park. The ordinal follows the
+// traffic panel's row-major order, including when a deck is removed.
+export function lookouts(scene: Scene, mat: (hex: string) => StandardMaterial) {
+  const surface = mat("fffbed");
+  surface.emissiveColor.set(0.08, 0.07, 0.04);
+  return (root: TransformNode, ordinal: number) => {
+    if (!surface.diffuseTexture) {
+      const atlas = new DynamicTexture(
+        "lookouts",
+        { width: 1024, height: 512 },
+        scene,
+        true,
+      );
+      const c = atlas.getContext() as CanvasRenderingContext2D;
+      c.textAlign = "center";
+      c.font = "bold 23px sans-serif";
+      for (let i = 0; i < 225; i++) {
+        const u = (i % 16) * 64,
+          v = Math.floor(i / 16) * 32;
+        c.fillStyle = ["#174a41", "#7e432d", "#275164", "#54452f"][
+          Math.floor(i / 2) % 4
+        ];
+        c.fillRect(u, v, 64, 32);
+        c.strokeStyle = "#d8b472";
+        c.strokeRect(u + 2.5, v + 2.5, 59, 27);
+        c.fillStyle = "#fff1c5";
+        c.fillText(String(i + 1).padStart(2, "0"), u + 32, v + 24);
+      }
+      atlas.update();
+      surface.diffuseTexture = atlas;
+    }
+    const sign = MeshBuilder.CreatePlane(
+      "nameboard",
+      { width: 1.45, height: 0.725 },
+      scene,
+    );
+    sign.parent = root;
+    sign.material = surface;
+    sign.isPickable = false;
+    sign.position.set(0, 3.4, -1.17);
+    sign.metadata = {deck:root.metadata};
+    sign.rotation.x = 0.78;
+    const uv = sign.getVerticesData("uv")!;
+    for (let j = 0; j < uv.length; j += 2) {
+      uv[j] = ((ordinal % 16) + (1 + 62 * uv[j]) / 64) / 16;
+      uv[j + 1] =
+        1 - (Math.floor(ordinal / 16) + (31 - 30 * uv[j + 1]) / 32) / 16;
+    }
+    sign.setVerticesData("uv", uv);
+  };
+}
