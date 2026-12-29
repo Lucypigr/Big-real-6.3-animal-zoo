@@ -1,0 +1,17 @@
+{
+  "version": "0.2.23",
+  "localOnly": true,
+  "bytes": 427708578,
+  "count": 268,
+  "largest": "era.js",
+  "maxBytes": 9188074,
+  "models": 252,
+  "runtime": {
+    "assets/index-CLK-fmFe.js": "3549ab7dd590ed45a46ce97fb0beafe9d04d352cfd6c00cfc52e067d4b3933c8",
+    "assets/index-V7gfh6ST.css": "6ddb32722ea5841eb3823107167af6db20f4db67e97103b8c76de9d116354053",
+    "era.js": "bb79b9a4335399c6eb7917d4adabafa4736b74737678e951d2fd042988dc584e",
+    "forecast.worker.js": "6cdde0b4ad2125ef3fa6683052c2015bfc25bca472c3b303567ecacc7842ccd2",
+    "index.html": "ca101e4f2758e2a8b3f9761f38d636e898e3f6843c3139afa729cebf918375b8"
+  },
+  "tree": "f8a641632d309f0f971d3dede9dd05b558e3a9cc4784ca889f52d69e366d2a27"
+}

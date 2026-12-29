@@ -1,3 +1,6 @@
+import {rescueFlight} from "./safety.ts";
+import {isFelid} from "./felids.ts";
+import {predatorPair} from "./mixing.ts";
 import { clinicDisplay } from "./clinicView.ts";
 import {climbPose,crossingTurn} from "./climb.ts";
 import {isPrimate} from "./primates.ts";
@@ -1760,7 +1763,8 @@ export async function view(
       subject &&
       peer !== id &&
       world().animals.some(
-        (a) => a.id === peer && a.species === subject.species,
+        (a) => a.id === peer && (a.species === subject.species ||
+          (world().mixing?.mode==="風險管理" && predatorPair(subject.species,a.species))),
       )
         ? peer
         : 0;
@@ -2379,6 +2383,10 @@ export async function view(
       const steer = previous?.steer ?? steering(resume?.turn);
       const prevTime = primate ? steer.snapshot()?.last : undefined;
       const jumped = prevTime !== undefined && (w.time + fraction - prevTime > 3 || w.time + fraction < prevTime);
+      const crossing=bird ? rescueFlight(w,a) : undefined;
+      const alertPair = animal && (a.action==="伏低觀察" || a.action==="追逐" || a.action==="警戒")
+        ? w.mixing?.alerts.find(e=>e.hunter===a.id || e.target===a.id) : undefined;
+      const rival = alertPair && w.animals.find(b=>b.id===(alertPair.hunter===a.id?alertPair.target:alertPair.hunter));
       let yaw = 0,
         turn = 0,
         bend = 0;
@@ -2386,6 +2394,7 @@ export async function view(
         let facing = a.path.length
           ? destination.subtract(origin)
           : feedingDirection;
+        if (rival && !a.path.length) facing=position(rival.p).subtract(origin);
         if (playing) facing = new V(-1, 0, 1);
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
@@ -2449,7 +2458,9 @@ export async function view(
         const result = steer(
           w.time + fraction,
           a.climb ? Math.PI : facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
-          progress,
+          // A skipped frame may first show the bird at the lintel. It
+          // already travelled one full tile in the current direction.
+          crossing === 1 ? 1 : progress,
           aquatic || bird,
           pace(a, catalog[a.species].speed),
         );
@@ -2466,9 +2477,9 @@ export async function view(
         }
         turn = result.turn;
         bend = result.bend;
-        progress = result.travel;
+        if(crossing===undefined) progress = result.travel;
       }
-      const arc =
+      const arc = crossing!==undefined ? flightArc(progress,2,crossing) :
         bird &&
         !waiting &&
         !stepping &&
@@ -2792,6 +2803,15 @@ export async function view(
             glance = 0;
           }
         }
+        // Look at the moving opponent, while retaining the path heading for planted paws.
+        const stalk = rival && alertPair && a.action==="伏低觀察" && isFelid(a.species)
+          ? ease((now-alertPair.since)/6)*ease((alertPair.since+24-now)/6) : 0;
+        if (rival && !peer) {
+          const at=V.Lerp(position(rival.p),position(rival.path[0]??rival.p),rival.t);
+          const delta=angleDelta(yaw,Math.atan2(current.z-at.z,at.x-current.x)+Math.PI);
+          glance= Math.max(-.46,Math.min(.46,delta))*ease((Math.PI-Math.abs(delta))/.75);
+          pitch+=.12*stalk;
+        }
         if (a.action === "林緣避雨" || a.action === "雨中潛伏") {
           let since = now;
           if (a.journal)
@@ -3040,7 +3060,7 @@ export async function view(
             a.passage?.crest === undefined
               ? Math.max(origin.y, destination.y)
               : a.passage.crest * step;
-          const lift = altitude(
+          const lift = crossing!==undefined ? flightLift*3.85 : altitude(
             flightLift,
             a.passage?.length ?? 1,
             current.y,
@@ -3156,6 +3176,7 @@ export async function view(
                   : 0,
                 sex(a) === "雄",
               );
+              if(stalk) aimHead(instance!.skeletons[0],yaw,-.21*stalk,0,"spine_4");
               if (terrace && visual.bite)
                 terraceNeck(
                   instance!.skeletons[0],

@@ -191,7 +191,10 @@ function parse(
           ((int(a.rearedSince) || (!!a.passport && Number.isSafeInteger(a.rearedSince))) && a.rearedSince <= w.time)) &&
         (catalog[a.species].domain !== "飛行" ||
           [a.p, ...a.path].every((p) =>
-            ["草地", "食臺"].includes(w.land[p].type),
+            ["草地", "食臺"].includes(w.land[p].type) ||
+            // validWatch checks the exact route and occupation for each stage.
+            (w.watch?.incident?.id===a.id && ["越界","引導","隔離"].includes(w.watch.incident.stage) &&
+              (p===w.watch.incident.door||p===w.watch.incident.outside)),
           )) &&
         typeof a.action === "string" &&
         (a.arrivalFrom === undefined || near(a.p).includes(a.arrivalFrom)) &&

@@ -1,3 +1,4 @@
+import {boundaryPark,partition} from "./partition.ts";
 import { clinicPanel } from "./clinicPanel.ts";
 import {grovePanel} from "./grove.ts";
 import {climbPose,recallClimber,bridgeProgress} from "./climb.ts";
@@ -39,7 +40,7 @@ import {canopyPanel} from "./canopyPanel.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
-import { setMixing, divert, mixingText } from "./mixing.ts";
+import { setMixing, divert, mixingText, firstThreat } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
 import { BrushPanel } from "./brushPanel.ts";
 import { exchangePanel } from "./exchangePanel.ts";
@@ -1320,6 +1321,35 @@ function render() {
         note("點選棲地安置幼體 · 點選下方選單取消");
       },
     );
+  } else if (tab === "邊界演練") {
+    p.textContent="雙區演練 · 左側獵食者，右側梅花鹿。兩側各有食臺、水源、工作門及觀景臺。中央 H8 尚未封閉，繼續後可能追逐受傷。選擇即施工並啟用風險管理。";
+    for(const species of [...felids,"異齒龍"] as const){
+      const plan=boundaryPark(w,species);
+      if(!plan.world){p.textContent+="\n"+species+" · "+plan.error;continue}
+      const next=plan.world;
+      action(species+"與梅花鹿 $"+plan.cost,()=>{
+        if(!paused||tab!=="邊界演練")return;
+        edits.record(w,JSON.stringify(w),next);
+        applyLayout(next,"演練園完工 · 營運 → 混養管理可永久隔離");
+        audio.build();
+        tab="混養";render();
+      });
+    }
+    action("返回混養",()=>{tab="混養";render()});
+  } else if (tab === "隔離試算") {
+    const plan=partition(w);
+    p.textContent=plan.error||("封閉 "+plan.cells!.map(plotName).join("、")+" · $"+plan.cost+" · 兩側可飲水及配送\n"+plan.detail+"\n施工後全園模式 · "+plan.world!.mixing!.mode);
+    if(plan.world){
+      const next=plan.world;
+      const snapshot=JSON.stringify(w);
+      action("修築隔離圍欄 $"+plan.cost,()=>{
+        if(!paused||tab!=="隔離試算"||JSON.stringify(w)!==snapshot)return note("園況已變，請重新試算");
+        edits.record(w,snapshot,next);
+        applyLayout(next,"隔離完成 · 暫停時可從建造撤銷");
+        audio.build();
+      });
+    }
+    action("返回混養",()=>{tab="混養";render()});
   } else if (tab === "混養") {
     refreshCare = () => {
       const text = mixingText(w);
@@ -1337,6 +1367,22 @@ function render() {
         },
         mode === (w.mixing?.mode ?? "分隔"),
       );
+    action("追蹤獵食者與獵物",()=>{
+      const pair=firstThreat(w);
+      if(!pair)return note("沒有連通的獵食者與獵物");
+      focusIndex=w.animals.findIndex(a=>a.id===pair.hunter);
+      v.focus(pair.hunter,pair.target);
+      tab="";render();
+      note("混養同框 · 可暫停後至混養管理隔離");
+    });
+    action("隔離試算",()=>{
+      if(!paused) $("#pause").click();
+      tab="隔離試算";render();
+    });
+    if(!w.animals.length)action("雙區演練園",()=>{
+      if(!paused) $("#pause").click();
+      tab="邊界演練";render();
+    });
     action("緊急分流 $30", () => {
       const err = divert(w);
       if (err) return note(err);
@@ -3036,7 +3082,7 @@ async function start() {
             a.species +
               " " +
               a.id +
-              " ＋ " +
+              (a.species===peer.species?" ＋ ":" → "+peer.species+" ") +
               peer.id +
               (a.rearedSince !== undefined || peer.rearedSince !== undefined
                 ? " · " +

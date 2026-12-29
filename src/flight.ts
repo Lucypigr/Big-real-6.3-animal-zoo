@@ -73,8 +73,13 @@ export function altitude(
 export function flightProgress(a: Animal, t: number) {
   return a.passage ? (a.passage.crossed + t) / a.passage.length : t;
 }
+// Relative effort for short approaches on the park grid, not wild top speeds.
+const rush: Partial<Record<Animal["species"],number>>={虎:1.42,花豹:1.5,美洲獅:1.46,獵豹:1.86,雪豹:1.32};
+export function effort(a:Animal){
+ return a.action === "追逐" ? (rush[a.species] ?? 1) : 1;
+}
 export function pace(a: Animal, speed: number) {
-  return a.passage ? speed * (1 + 0.55 * (a.passage.length - 1)) : speed;
+  return a.passage ? speed * (1 + 0.55 * (a.passage.length - 1)) : speed * effort(a);
 }
 // Source animation windows at 24 fps, sampled over a whole flight.
 export function flightFrame(t: number) {

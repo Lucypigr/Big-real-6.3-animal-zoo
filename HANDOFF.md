@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.22
+# Goal 2 · 霧溪谷 0.2.23
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -580,3 +580,10 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 存檔 → 空地新園 → 建造 → 樹冠猴園。自建路線從「樹棲攀爬架 → 樹冠棧道」開始。src/grove.ts、treetop.ts、climb.ts 共同處理建造、預約、跨架及召回。驗證與限制見 docs/grove-0222.md。營運 → 獸醫巡診 → 園區診療站，src/clinic.ts 以實際抵站完成領藥為扣款時點。
 - 回歸用 node test/grove.ts、node test/treetop.ts、node test/clinic.ts、node test/felidShape.ts 和 npm run test:parks。npm run build 之後以 node tools/verify-static.mjs 核對產物。Pages 保留 0.1.117，勿將本機子路徑通過記為上線。
 - 下一輪優先跨域圍護與逃逸救援、主動防災、肉食動物追逐與混養風險。延續逐種動作、坡面與幼體接觸驗收。舊外環壓力負例不可刪除。iPhone 實機未驗，程序見 docs/DEVICE.md。保持原 GDD、舊檔與 main。
+
+## 2026-12-30 · 0.2.23 · goal2
+- 基準 39031fd。84 種可玩候選、29 組母版、26 組跨種使用、252 份模型、0 種正式驗收。本輪沿用現有成品，更新追逐、棲地隔離及救援。詳見 docs/boundary-0223.md。
+- 空地新園 → 營運 → 混養管理 → 雙區演練園。src/partition.ts 透過正常 edit 施工並使用完整園區快照撤銷。src/mixing.ts、flight.ts 與 view.ts 共用追逐狀態及速度。避免把大貓調校套回所有獵物，會改變棕熊與鹿相遇的時點。
+- 黑鳶園 → 營運 → 安全中心 → 聘請保全 → 封園演練。src/safety.ts 以既有六階段進度控制跨門，src/archive.ts 僅在事故目標的核准路線上接受門與步道。飛行動物已在普通飛行途中時要等落地。不要放寬一般存檔的棲地限制。
+- 驗證用 node test/partition.ts、node test/safety.ts、node test/bears.ts、node tools/boundary-study.mjs。npm run build 後設定 URL 執行 tools/air-rescue-touch.mjs 與 tools/boundary-touch.mjs。完整 GDD 不變。未改 main 或部署。舊壓力園的供應負例仍保留。
+- 後續優先水生圍護與水閘救援、一般圍牆維護、大貓完整疾跑動作。尚缺 iPhone 真機及正式物種驗收，細項見 QUALITY.md 與 docs/QUALITY_GAPS.md。

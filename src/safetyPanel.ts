@@ -85,7 +85,7 @@ export function safetyPanel(
           (s.monitor ? " 監測器已減緩損耗。" : ""),
       );
       if (s.risk === 100)
-        rows.push("損耗達上限，陸生或兩棲成體可到達故障門時將通報。");
+        rows.push("損耗達上限，陸生、兩棲或飛行成體可到達故障門時將通報。");
       if (r)
         rows.push(
           "已結案 · " +
@@ -108,7 +108,7 @@ export function safetyPanel(
         );
       if (confirm)
         rows.push(
-          "封園並疏散所有遊客。演練會中斷評價行程，救援 $45、修門 $65，資金不足仍扣款。需可從工作門走上步道的成體。",
+          "封園並疏散所有遊客。演練會中斷評價行程，救援 $45、修門 $65，資金不足仍扣款。陸生或兩棲成體需可從工作門走上步道。飛行成體需已落地，門內空草地、門與門外步道等高。",
         );
     }
     if(w.shelters)rows.push((e&&e.stage!=="返回"?"已入所 "+w.guests.filter(g=>sheltered(w,g)).length:"安全離所 "+w.shelters.sheltered)+" 人 · 改道 "+w.shelters.diverted+" 人次");

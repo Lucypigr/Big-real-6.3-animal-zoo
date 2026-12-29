@@ -230,3 +230,74 @@ test("拒絕跨格巡查、虛假救援目標、成本或階段及非法開園�
   }
   assert.equal(load(w).watch!.incident!.stage, "清場");
 });
+
+test("飛行動物跨門須清場，從空中重載保留去回方向，誘回後才結案", async () => {
+  const { demo, catalog } = await import("../src/world.ts");
+  const { rescueFlight } = await import("../src/safety.ts");
+  const { flightArc } = await import("../src/flight.ts");
+  for (const name of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    if (catalog[name].domain !== "飛行") continue;
+    const w = demo(name);
+    assert.equal(startWatch(w), "");
+    run(w, 400);
+    const visitors = w.guests.length;
+    assert.ok(visitors);
+    assert.equal(alarm(w), "");
+    const stages = new Set<string>();
+    let restored: World | undefined;
+    for (let i = 0; i < 900 && w.watch!.incident; i++) {
+      const e = w.watch!.incident;
+      const a = w.animals.find((b) => b.id === e.id)!;
+      const crossed = rescueFlight(w, a);
+      if (crossed !== undefined) {
+        assert.equal(w.guests.length, 0);
+        assert.equal(a.path.at(-1), e.stage === "越界" ? e.outside : e.inside);
+        if (a.p === e.door && a.t === 0) {
+          assert.equal(crossed, 1);
+          assert.equal(flightArc(a.t, 2, crossed).lift, 1);
+          stages.add(e.stage);
+          restored = load(w);
+          const forged = structuredClone(w);
+          forged.animals.find((b) => b.id === a.id)!.path = [
+            e.stage === "越界" ? e.inside : e.outside,
+          ];
+          assert.throws(() => load(forged));
+          const plain = structuredClone(w);
+          delete plain.watch;
+          assert.throws(() => load(plain));
+        }
+      }
+      tick(w);
+      if (restored) {
+        tick(restored);
+        if (i % 39 === 0) assert.deepEqual(restored, w);
+      }
+    }
+    assert.deepEqual([...stages], ["越界", "引導"]);
+    assert.deepEqual(restored, w);
+    assert.equal(w.watch!.report!.cost, 110);
+    assert.equal(w.watch!.report!.count, visitors);
+    assert.equal(w.open, false);
+    w.open = true;
+    const tickets = w.tickets;
+    run(w, 250);
+    assert.ok(w.tickets > tickets);
+  }
+});
+test("飛行門內坡差阻止起飛，平整後可由實際失巡觸發警報", async () => {
+  const { demo } = await import("../src/world.ts");
+  const w = demo("黑鳶");
+  assert.equal(startWatch(w), "");
+  assert.equal(edit(w, 79, "升高"), "");
+  const before = structuredClone(w);
+  assert.ok(alarm(w));
+  assert.deepEqual(w, before);
+  assert.equal(edit(w, 79, "降低"), "");
+  w.watch!.patrol = false;
+  w.watch!.risk = 99;
+  run(w, 100);
+  for (let i = 0; i < 600 && !w.watch!.incident; i++) tick(w);
+  assert.equal(w.watch!.incident!.drill, false);
+  for (let i = 0; i < 1000 && w.watch!.incident; i++) tick(w);
+  assert.equal(load(w).watch!.accidents, 1);
+});

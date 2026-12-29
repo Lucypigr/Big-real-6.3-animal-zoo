@@ -3,6 +3,10 @@ import { familyContact } from "./family.ts";
 type Animal = World["animals"][number];
 type Guest = World["guests"][number];
 const actions = [
+  "伏低觀察",
+  "逃避",
+  "警戒",
+  "追逐",
   "巡遊",
   "適應",
   "避讓",

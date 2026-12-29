@@ -1,4 +1,4 @@
-import { felids } from "./felids.ts";
+import { felids, isFelid } from "./felids.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { isSauropod } from "./sauropods.ts";
@@ -30,6 +30,7 @@ export type Mixing = {
 const hunters = new Set<Species>(["棕熊", ...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
   (isGrazer(s) && !isElephant(s) && !isSauropod(s)) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
+export const predatorPair=(hunter:Species,target:Species)=>hunters.has(hunter)&&prey(target);
 export function shares(w: World, a: Species, b: Species) {
   if (a === b) return true;
   const mode = w.mixing?.mode;
@@ -37,7 +38,7 @@ export function shares(w: World, a: Species, b: Species) {
   if ((isGrazer(a) || isBeakedGrazer(a)) && (isGrazer(b) || isBeakedGrazer(b))) return true;
   return (
     mode === "風險管理" &&
-    ((hunters.has(a) && prey(b)) || (hunters.has(b) && prey(a)))
+    (predatorPair(a,b) || predatorPair(b,a))
   );
 }
 export function setMixing(w: World, mode: Mixing["mode"]) {
@@ -200,11 +201,27 @@ export function react(
     a.path = exits.slice(0, 1);
     a.action = exits.length ? "逃避" : "警戒";
   } else {
-    if (w.time - e.since < 20) return;
+    if (w.time - e.since < 20) {
+      // A stalking cat holds the launch position after finishing its step.
+      // A short warning never cancels a meal already in progress.
+      if (!isFelid(h.species)) return;
+      a.action = "伏低觀察";
+      a.path = [];
+      return true;
+    }
     a.path = path.length > 1 && !occupied.has(path[0]) ? [path[0]] : [];
     a.action = "追逐";
   }
   return !a.path.length;
+}
+export function firstThreat(w:World){
+ const e=w.mixing?.alerts[0];
+ if(e)return e;
+ if(w.mixing?.mode!=="風險管理")return;
+ for(const h of w.animals){
+ if(!hunters.has(h.species))continue;
+ for(const t of w.animals)if(prey(t.species)&&route(w,h.p,true,p=>p===t.p,land))return {hunter:h.id,target:t.id};
+ }
 }
 export function mixingText(w: World) {
   const m = w.mixing;
@@ -242,7 +259,7 @@ export function mixingText(w: World) {
           : "，已恢復") +
         "\n"
       : "") +
-    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。先分區並保持供食，緊急分流暫停追逐 30 秒。"
+    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許大型貓科、棕熊、馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。大型貓科先觀察，預警兩秒後可加速接近。先分區並保持供食，緊急分流暫停追逐 30 秒。"
   );
 }
 export function validMixing(w: World) {

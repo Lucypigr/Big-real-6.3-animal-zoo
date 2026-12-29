@@ -1,3 +1,4 @@
+import {effort} from "./flight.ts";
 import { type Trends, rollTrends, evaluate, quote } from "./trends.ts";
 import {depotTick,deliveryPrice,type Depot} from "./depot.ts";
 import { type Incidents, investigateTick } from "./incidents.ts";
@@ -1469,7 +1470,7 @@ export function tick(w: World) {
       }
       a.energy = Math.max(
         0,
-        a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)) * energyCost(a, w.time),
+        a.energy - 0.12 * effort(a) ** 2 * (1 + 0.23 * youth(a, w.time)) * energyCost(a, w.time),
       );
       if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
         continue;

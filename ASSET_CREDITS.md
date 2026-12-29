@@ -548,3 +548,6 @@ docs/climb-0221.mp4 是 tools/climb-film.mjs 使用 Chromium、專案原創獼�
 - 棧道木板、支柱、繩欄與磨耗標記由 src/treetopView.ts 和既有攀爬架材質產生。下垂曲線沿用 src/treetop.ts 的通行高度。
 - 診療站的站牌、櫃檯和藥品陳設由 src/clinicView.ts 接到既有驛站。不含外部圖像或商標。
 - 兩者皆為專案程式產生，無第三方新增授權或費用。docs 下實景與回放只供查驗，未隨遊戲下載。
+
+### 0.2.23 · 追逐與跨門救援
+src/view.ts 和 src/flight.ts 沿用專案既有貓科及飛行骨架與動作，依目標方向調整注視、頸部及跨門軌跡。src/partition.ts 沿用既有圍欄、食臺及觀景臺。沒有新增外部素材、授權或付費服務。docs/boundary-g2.jpg 與 docs/air-rescue-g2.jpg 為遊戲操作紀錄。

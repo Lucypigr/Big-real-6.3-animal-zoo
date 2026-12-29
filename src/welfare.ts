@@ -3,7 +3,7 @@ import {isPrimate} from "./primates.ts";
 import {companions} from "./bonds.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
-import { isGrazer } from "./equids.ts";
+import { predatorPair } from "./mixing.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
@@ -124,7 +124,7 @@ export function assess(w: World, a: Animal) {
     const mixed = residents.filter((b) => b.species !== a.species);
     if (mixed.length) {
       const risk = mixed.some(
-        (b) => !isGrazer(a.species) || !isGrazer(b.species),
+        (b) => predatorPair(a.species,b.species) || predatorPair(b.species,a.species),
       );
       rows.push([
         "混養",

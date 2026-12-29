@@ -1,3 +1,4 @@
+import {underBridge} from "./treetop.ts";
 import { installed, logCase } from "./incidents.ts";
 import { cancelRoom } from "./inn.ts";
 import {beginEvacuation,checkRoutes,releaseShelters,sheltered} from "./shelter.ts";
@@ -120,6 +121,19 @@ function stations(w: World) {
   }
   return result;
 }
+// An emergency flight goes from level grass to a cleared path, over
+// the crossbar. Only the incident owns this exceptional two-cell transit.
+function clearAir(w:World,site:Station) {
+ const {inside,door,outside}=site;
+ return w.land[inside].type==="草地" && w.land[inside].h===w.land[door].h &&
+   w.land[door].h===w.land[outside].h && !w.canopy?.sites[inside] &&
+   !w.enrichment?.[inside] && !underBridge(w,inside);
+}
+export function rescueFlight(w:World,a:Animal){
+ const e=w.watch?.incident;
+ return e?.id===a.id && (e.stage==="越界"||e.stage==="引導") && a.path.length>0 &&
+   catalog[a.species].domain==="飛行" ? 2-a.path.length : undefined;
+}
 function candidate(w: World) {
   const sites = stations(w);
   const k = w.keeper;
@@ -127,7 +141,6 @@ function candidate(w: World) {
     const domain = catalog[a.species].domain;
     if (
       domain === "水生" ||
-      domain === "飛行" ||
       a.climb ||
       a.brood ||
       w.vet?.target === a.id ||
@@ -157,6 +170,7 @@ function candidate(w: World) {
     if (blocked.has(start)) continue;
     const { allowed } = accessRules(w, a);
     for (const site of sites) {
+      if(domain==="飛行"&&!clearAir(w,site))continue;
       if ([site.inside, site.outside, site.door].some((n) => blocked.has(n)))
         continue;
       const path = route(
@@ -206,7 +220,7 @@ export function alarm(w: World, drill = true) {
   if (!drill && active(w, "安全門閂")) return "沙盒已啟用安全門閂";
   const chosen = candidate(w);
   if (!chosen)
-    return "找不到可通行的陸生或兩棲成體。可用二疊紀藍圖一期，並稍候同伴與補給員讓路。";
+    return "找不到可通行的成體。飛行動物需門內空草地與門外步道同高，請等落地及人員讓路。";
   const { a, site, path } = chosen;
   const g = s.officer;
   delete s.destination;
@@ -224,6 +238,7 @@ export function alarm(w: World, drill = true) {
     work: 0,
     cost: 0,
   };
+  if(w.mixing)w.mixing.alerts=[];
   a.path = path;
   a.action = "接近故障門";
   a.timer = 0;
@@ -360,6 +375,7 @@ export function rescueTick(w: World, a: Animal) {
     e = s?.incident;
   if (!s || !e || a.id !== e.id || e.stage === "返回") return false;
   const g = s.officer;
+  const bird=catalog[a.species].domain==="飛行";
   if (a.path.length) {
     const prior = a.p;
     a.energy = Math.max(0, a.energy - 0.12);
@@ -372,11 +388,11 @@ export function rescueTick(w: World, a: Animal) {
     if (w.guests.some(v=>!sheltered(w,v)) || g.p === e.outside || g.path.includes(e.outside))
       return true;
     e.stage = "越界";
-    a.action = "離開故障門";
+    a.action = bird ? "飛越故障門" : "離開故障門";
     a.path = [e.door, e.outside];
   } else if (e.stage === "越界") {
     e.stage = "隔離";
-    a.action = "警戒隔離";
+    a.action = bird ? "落地待援" : "警戒隔離";
   } else if (e.stage === "隔離" && arrived && e.responding) {
     // Care and repair are mandatory emergency expenses. Allow a deficit
     // instead of locking a distressed park out of its only recovery route.
@@ -385,7 +401,7 @@ export function rescueTick(w: World, a: Animal) {
       e.cost += 45;
       e.work = 0;
       e.stage = "引導";
-      a.action = "引導回欄";
+      a.action = bird ? "誘導飛回" : "引導回欄";
       a.path = [e.door, e.inside];
     }
   } else if (e.stage === "引導") {
@@ -511,7 +527,15 @@ export function validWatch(w: World) {
   )
     return false;
   const a = w.animals.find((a) => a.id === e.id);
-  if (!a || ["水生", "飛行"].includes(catalog[a.species].domain)) return false;
+  if (!a || catalog[a.species].domain==="水生") return false;
+  if (catalog[a.species].domain==="飛行" && e.stage!=="返回") {
+    if (!clearAir(w,e) || a.passage || growth(a,w.time).remaining) return false;
+    if(e.stage==="檢修" && (a.path.length || a.p!==e.inside))return false;
+    if(e.stage==="隔離" && a.action!=="落地待援")return false;
+    if(e.stage==="隔離" && a.path.length)return false;
+    if(e.stage==="越界"&&a.action!=="飛越故障門")return false;
+    if(e.stage==="引導"&&a.action!=="誘導飛回")return false;
+  }
   if (e.stage === "返回") return e.cost === 110;
   if (a.brood || w.animals.some((b) => b.brood?.sire === a.id)) return false;
   if (e.cost !== (["引導", "檢修"].includes(e.stage) ? 45 : 0) || a.timer)
