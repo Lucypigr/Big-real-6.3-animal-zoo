@@ -267,3 +267,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 
 ### 0.1.89 觀景驗收
 新物種沿用 subject 的興趣、已看過物種與同時可見條件。互動紀錄僅保存時間、個體 ID 和活動，無模型引用。以 tools/observations.mjs 檢查單次與雙隻目擊及重載，以 tools/scope.mjs 核對既有觀景臺視角與換臺。
+
+### 0.1.90 食臺通道檢查
+- OUT=/tmp/clearance.json node tools/clearance.mjs 以各示範園 4000 tick 掃描移動軸向的投影範圍。這是找取樣點的近似，未套用轉身，非實際穿插次數。新家族需確認前後長度、食臺距離、移動域及翼展，不自動套用長尾轉身。
+- 提供 dist 於 3000，OUT=/tmp/paths node tools/passing.mjs 由模擬狀態重播灣鱷與異齒龍。每幀從蒙皮後的頂點算世界座標，兩隻在相同 5 cm 水平格內的高度範圍相交時計一欄。LOD、視角與採樣時刻影響結果，須同時看畫面，細小穿插可能漏判。OUT=/tmp/inspect node tools/clearance-touch.mjs 由動物清單觸控切換至近景同框。
+- src/trayClearance.ts 僅接入 river、sail。以同伴在後方一格的進度和成長比例調整轉角。空側須同高、可站立、未被別人佔用。進食保留原姿勢。轉身只影響表現，不得改變權威格位、配給或存檔。

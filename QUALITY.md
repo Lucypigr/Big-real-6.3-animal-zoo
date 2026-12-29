@@ -752,3 +752,9 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - tools/observations.mjs 以草原試養園模擬至 tick 1579，目擊普氏野馬 1 與 26 親子互動。tick 1614 最新目擊改為巡遊，先後兩次存入甲、空地新園、載入甲均比對完整狀態。核對初始按鈕停用、最近互動與實際同框個體。[390×844 觸控畫面](docs/visits-0189.jpg)。tools/scope.mjs [844×390 八臺實景](docs/decks-0189.jpg)，切換主角、放大、直向拖曳再對準、等待異齒龍進入與離開視角均通過。Chromium WebGL2 SwiftShader，未驗 iPhone。
 - 以 887bdd6 的 src/world.ts 與候選版各自推進 estate.json 第一園，種子 497、8103、651815299 各 2400 tick。候選於 1200 tick 存讀，每 120 tick 除 lastView、lastPair 外逐欄全狀態一致。八臺共增加 184、178、178 次目擊，期末現金均 2105。歷史舊檔無互動欄位也可載入。拆建測試初次因補給員占用工地失敗，改由正式撤回流程等候，保留道路斷開拒拆及紀錄還原斷言。
 - npm test 180+12 通過，0 失敗、0 跳過。npm run build、python3 tools/package.py --preview 通過，HTTP 比對 46 檔，ZIP 32,476,463 bytes。
+
+## 0.1.90 · 食臺後方通道
+- 十個示範園各 4000 tick。以身長投影初篩，灣鱷與異齒龍在食臺旁風險最高。核對時發現前一隻休息時尾巴伸進通道，後一隻的頭和胸部會穿過牠。現在後方有同伴靠近時，沿食臺轉向同高的空草地，休息時短暫踏步再停下。第一版出發時誤認自己預留的下一格為障礙，異齒龍在 tick 839 及 851 再度交疊，已修正。
+- [左 95e301d、右候選版](docs/clearance-0190.jpg) 與 [新版分段動作](docs/passing-0190.jpg)。tools/passing.mjs 760×428 採樣，灣鱷 835–919、異齒龍 719–863 各 13 幀，另測異齒龍 1364–1400 七幀。近似重疊由 8+8+0 幀降為 0+0+0 幀。檢查了新版 33 幀、舊版代表畫面及[比較數據](docs/clearance-0190.json)。雙隻自動取景使用中遠景，非逐幀連續碰撞證明。無空側或進食中仍可能穿插。
+- [觸控近景](docs/tray-touch-0190.jpg)。tools/clearance-touch.mjs 使用相同模擬狀態，844×390 營運 → 動物清單 → 灣鱷 1 或異齒龍 2 → 雙隻同框 → 連按放大三次。核對兩隻近景模型及完整園區狀態。放大後可裁掉頭尾，用於觀察交會處。Chromium WebGL2 SwiftShader，iPhone 未驗。
+- npm test 182+12 通過，失敗、跳過均 0。npm run build、python3 tools/package.py --preview 成功，46 檔 HTTP 一致，ZIP 32,476,928 bytes。無長跑或實機效能結論。

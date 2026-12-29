@@ -1,0 +1,500 @@
+{
+  "base": "95e301d",
+  "version": "0.1.90",
+  "ticks": 4000,
+  "columnMetres": 0.05,
+  "scan": [
+    {
+      "name": "黑鳶",
+      "min": 2.6329199999999986,
+      "possible": 0
+    },
+    {
+      "name": "白腹海鵰",
+      "min": 2.5060800000000008,
+      "possible": 0
+    },
+    {
+      "name": "哈斯特鷹",
+      "min": 2.3741999999999983,
+      "possible": 0
+    },
+    {
+      "name": "虹鱒",
+      "min": 3,
+      "possible": 0
+    },
+    {
+      "name": "北極紅點鮭",
+      "min": 3,
+      "possible": 0
+    },
+    {
+      "name": "北極茴魚",
+      "min": 3,
+      "possible": 0
+    },
+    {
+      "name": "錦鯉",
+      "min": 3,
+      "possible": 0
+    },
+    {
+      "name": "普氏野馬",
+      "min": 2.0100000000000016,
+      "possible": 0
+    },
+    {
+      "name": "異齒龍",
+      "min": 1.620000000000001,
+      "possible": 345,
+      "worst": {
+        "time": 779,
+        "gap": -2.379999999999999,
+        "a": {
+          "x": 18,
+          "z": 21,
+          "dx": 0,
+          "dz": -1,
+          "id": 1,
+          "p": 111,
+          "from": 111,
+          "to": 96,
+          "t": 0,
+          "action": "覓食",
+          "tray": true,
+          "len": 4
+        },
+        "b": {
+          "x": 18,
+          "z": 19.38,
+          "dx": 0,
+          "dz": -1,
+          "id": 2,
+          "p": 96,
+          "from": 111,
+          "to": 96,
+          "t": 0,
+          "action": "休息",
+          "tray": true,
+          "len": 4
+        }
+      },
+      "open": {
+        "time": 1376,
+        "gap": -0.9999999999999998,
+        "a": {
+          "x": 21,
+          "z": 15,
+          "dx": -1,
+          "dz": 0,
+          "id": 1,
+          "p": 82,
+          "from": 83,
+          "to": 82,
+          "t": 0,
+          "action": "社交",
+          "tray": false,
+          "len": 4
+        },
+        "b": {
+          "x": 18,
+          "z": 15,
+          "dx": -1,
+          "dz": 0,
+          "id": 2,
+          "p": 81,
+          "from": 81,
+          "to": 80,
+          "t": 0,
+          "action": "巡遊",
+          "tray": false,
+          "len": 4
+        }
+      }
+    },
+    {
+      "name": "灣鱷",
+      "min": 1.620000000000001,
+      "possible": 278,
+      "worst": {
+        "time": 871,
+        "gap": -2.379999999999999,
+        "a": {
+          "x": 18,
+          "z": 19.38,
+          "dx": 0,
+          "dz": -1,
+          "id": 1,
+          "p": 96,
+          "from": 111,
+          "to": 96,
+          "t": 0,
+          "action": "休息",
+          "tray": true,
+          "len": 4
+        },
+        "b": {
+          "x": 18,
+          "z": 21,
+          "dx": 0,
+          "dz": -1,
+          "id": 2,
+          "p": 111,
+          "from": 111,
+          "to": 96,
+          "t": 0,
+          "action": "覓食",
+          "tray": true,
+          "len": 4
+        }
+      },
+      "open": {
+        "time": 3543,
+        "gap": -1.0479999999999992,
+        "a": {
+          "x": 21,
+          "z": 21,
+          "dx": 0,
+          "dz": -1,
+          "id": 1,
+          "p": 112,
+          "from": 112,
+          "to": 97,
+          "t": 0,
+          "action": "巡遊",
+          "tray": false,
+          "len": 4
+        },
+        "b": {
+          "x": 21,
+          "z": 24.672,
+          "dx": 0,
+          "dz": 1,
+          "id": 2,
+          "p": 127,
+          "from": 127,
+          "to": 142,
+          "t": 0.224,
+          "action": "巡遊",
+          "tray": false,
+          "len": 4
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "name": "灣鱷",
+      "rows": [
+        {
+          "tick": 835,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 847,
+          "original": 2,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 859,
+          "original": 68,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 865,
+          "original": 129,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 871,
+          "original": 178,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 877,
+          "original": 122,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 883,
+          "original": 37,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 889,
+          "original": 11,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 895,
+          "original": 4,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 901,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 907,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 913,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 919,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "異齒龍",
+      "rows": [
+        {
+          "tick": 719,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 731,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 743,
+          "original": 25,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-mid"
+          ]
+        },
+        {
+          "tick": 755,
+          "original": 26,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 767,
+          "original": 17,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 779,
+          "original": 20,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 791,
+          "original": 97,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 803,
+          "original": 92,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 815,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 827,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 839,
+          "original": 4,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 851,
+          "original": 3,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        },
+        {
+          "tick": 863,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "異齒龍",
+      "rows": [
+        {
+          "tick": 1364,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1370,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1376,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1382,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1388,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1394,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-mid",
+            "-far"
+          ]
+        },
+        {
+          "tick": 1400,
+          "original": 0,
+          "updated": 0,
+          "lod": [
+            "-far",
+            "-far"
+          ]
+        }
+      ]
+    }
+  ]
+}

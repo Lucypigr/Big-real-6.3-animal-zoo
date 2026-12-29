@@ -4490,3 +4490,60 @@ test("觀景結束後才保存最近雙隻，單隻目擊保留歷史，舊檔�
   assert.equal(deck.sightings, undefined);
   assert.deepEqual(roundTrip(w), w);
 });
+
+import { trayClearance } from "../src/trayClearance.ts";
+test("灣鱷跟進食臺時前方同伴循序轉向草地，暫停及重載相同，不改園區", () => {
+  const w = demo("灣鱷");
+  while (w.time < 835) tick(w);
+  const a = w.animals[0];
+  assert.equal(a.action, "休息");
+  const angle = (f: number) => trayClearance(w, a, f, new Set())?.angle ?? 0;
+  assert.equal(angle(0), 0);
+  let last = 0;
+  while (w.time < 871) {
+    tick(w);
+    const next = angle(0);
+    assert.ok(next <= last && last - next < 0.1);
+    if (w.time === 847) {
+      const snapshot = structuredClone(w);
+      assert.ok(angle(0.5) < next && angle(0.5) > angle(0.9));
+      const loaded = roundTrip(w);
+      assert.deepEqual(
+        trayClearance(loaded, loaded.animals[0], 0.5, new Set()),
+        trayClearance(w, a, 0.5, new Set()),
+      );
+      assert.deepEqual(w, snapshot);
+    }
+    last = next;
+  }
+  assert.ok(last < -1.2);
+  assert.equal(trayClearance(w, a, 0, new Set([95])), undefined);
+  w.land[95].h++;
+  assert.equal(angle(0), 0);
+  w.land[95].h--;
+  a.action = "進食";
+  assert.equal(angle(0), 0);
+});
+test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋而回彈，幼體及其他骨架分開處理", () => {
+  const w = demo("異齒龍");
+  while (w.time < 835) tick(w);
+  const a = w.animals[1];
+  const angle = () =>
+    trayClearance(w, a, 0, new Set(a.t ? [a.path[0]] : []))?.angle ?? 0;
+  const initial = angle();
+  assert.ok(initial < -1);
+  tick(w);
+  assert.ok(a.t > 0);
+  assert.equal(angle(), initial);
+  a.rearedSince = w.time;
+  w.animals[0].rearedSince = w.time;
+  assert.equal(angle(), 0);
+  for (const species of Object.keys(catalog) as Species[]) {
+    if (["灣鱷", "異齒龍"].includes(species)) continue;
+    for (const b of w.animals) {
+      b.species = species;
+      delete b.rearedSince;
+    }
+    assert.equal(angle(), 0);
+  }
+});

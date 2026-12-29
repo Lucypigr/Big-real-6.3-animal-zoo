@@ -1,3 +1,4 @@
+import { trayClearance } from "./trayClearance.ts";
 import { development } from "./allometry.ts";
 import { spray, stand, whorls } from "./conifer.ts";
 import { caregiver } from "./family.ts";
@@ -1791,6 +1792,7 @@ export async function view(
         (horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
+      let clearance: ReturnType<typeof trayClearance>;
       let feedingDirection: V | undefined;
       let stepping = false,
         pitch = 0;
@@ -1802,6 +1804,16 @@ export async function view(
               : origin.subtract(position(a.arrivalFrom));
           approach.y = 0;
           feedingDirection = approach.normalize();
+          clearance = trayClearance(w, a, fraction, reserved);
+          if (clearance) {
+            const cos = Math.cos(clearance.angle),
+              sin = Math.sin(clearance.angle);
+            feedingDirection = new V(
+              feedingDirection.x * cos + feedingDirection.z * sin,
+              0,
+              feedingDirection.z * cos - feedingDirection.x * sin,
+            );
+          }
           origin.subtractInPlace(feedingDirection.scale(reachTray));
         }
         if (to !== a.p && w.land[to].type === "食臺") {
@@ -1872,6 +1884,11 @@ export async function view(
           pace(a, catalog[a.species].speed),
         );
         yaw = result.heading;
+        if (clearance && !a.path.length && a.action !== "飲水") {
+          // The approach is already eased. Do not lag the head behind the pivot.
+          yaw = Math.atan2(-feedingDirection!.z, feedingDirection!.x) + Math.PI;
+          stepping = clearance.stepping;
+        }
         turn = result.turn;
         bend = result.bend;
         progress = result.travel;
@@ -1996,7 +2013,7 @@ export async function view(
         }
         const remaining = a.timer - fraction;
         const rest =
-          a.action === "休息"
+          a.action === "休息" && !stepping
             ? ease((restTicks - remaining) / 12) * ease(remaining / 12)
             : 0;
         const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
