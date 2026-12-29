@@ -3237,3 +3237,36 @@ test("營運圖依實際隊列、庫存與補給單更新，讀取不改存檔",
     "補給路阻斷",
   );
 });
+
+import { counterPose } from "../src/attention.ts";
+test("六位茶客沿折返隊伍面向前一位，僅隊首取茶，反向入口左右對調", () => {
+  const w = decode(
+    JSON.stringify({ date: "2026-12-29", world: estates[0] }),
+  ).world;
+  const c = w.land[6],
+    guests = c.queue.map((id) => w.guests.find((g) => g.id === id)!);
+  const pose = () => guests.map((g, i) => counterPose(w, g, i, 0));
+  const old = structuredClone(w);
+  assert.deepEqual(
+    pose().map((a) => Math.sign(a.yaw)),
+    [0, 1, 1, 0, -1, -1],
+  );
+  assert.deepEqual(
+    pose().map((a) => a.reach),
+    [1, 0, 0, 0, 0, 0],
+  );
+  assert.deepEqual(old, w);
+  w.land[5].type = "步道";
+  assert.equal(pose()[0].reach, -1);
+  assert.equal(pose()[1].yaw, -1.15);
+  const head = (n: number) => {
+    c.service = n;
+    return Math.abs(pose()[0].reach);
+  };
+  assert.equal(head(8), 0);
+  assert.ok(head(20) > 0 && head(20) < 1);
+  assert.equal(head(25), 1);
+  assert.ok(head(35) < 0.06);
+  c.stock = 0;
+  assert.equal(head(26), 0);
+});

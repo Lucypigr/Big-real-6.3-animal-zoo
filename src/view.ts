@@ -1,7 +1,7 @@
 import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
-import { audience, notice, followGaze } from "./attention.ts";
+import { counterPose, audience, notice, followGaze } from "./attention.ts";
 import { peckRig, stance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
@@ -13,7 +13,7 @@ import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
 import { meadow } from "./meadow.ts";
 import { habitats, margins } from "./habitat.ts";
-import { initialWalk } from "./crowd.ts";
+import { initialWalk, teaSide } from "./crowd.ts";
 import { pavilion } from "./pavilion.ts";
 import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
@@ -586,6 +586,10 @@ export async function view(
   let cutReeds: ReturnType<typeof blocks> | undefined;
   const cull = visibility(scene, cam);
   const position = (p: number) => at(p, world().land[p].h * step);
+  // Keep roofs at the end of each existing material batch. During a
+  // facility inspection draw only its lower prefix, without a second mesh.
+  const interiors = new Map<Mesh, number>();
+  let inspected: number | undefined;
   const facilities = new Map<number, Mesh[]>();
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
@@ -593,6 +597,8 @@ export async function view(
     doors.clear();
     localTrees.clear();
     facilities.clear();
+    interiors.clear();
+    inspected = undefined;
     cache?.invalidate();
     seed = 321;
     for (const child of details.getChildren()) child.dispose();
@@ -1055,6 +1061,18 @@ export async function view(
     for (const ms of groups.values()) {
       const tile = ms[0].parent?.metadata;
       const facility = facilities.get(tile);
+      const kind = world().land[tile]?.type;
+      let lower: number | undefined;
+      if (kind === "茶屋" || kind === "觀景臺") {
+        const overhead = (part: Mesh) =>
+          Number(part.position.y > 2.42 || part.scaling.y > 2.8);
+        ms.sort((a, b) => overhead(a) - overhead(b));
+        if (overhead(ms[ms.length - 1]))
+          lower = ms.reduce(
+            (n, m) => n + (overhead(m) ? 0 : m.getTotalIndices()),
+            0,
+          );
+      }
       const finish = finishesByCode.get(ms[0].material as StandardMaterial);
       const spans = finish
         ? ms.map((part) => ({
@@ -1063,6 +1081,7 @@ export async function view(
           }))
         : undefined;
       const m = Mesh.MergeMeshes(ms, true, true)!;
+      if (lower !== undefined) interiors.set(m, lower);
       if (finish && spans) {
         const colors = new Float32Array(m.getTotalVertices() * 4);
         let i = 0;
@@ -1335,6 +1354,7 @@ export async function view(
   let close = false;
   function focus(id = 0, peer = 0, face = false) {
     lens.stop();
+    inspected = undefined;
     scope = undefined;
     cam.lowerBetaLimit = 0.08;
     cam.panningSensibility = 85;
@@ -1412,6 +1432,21 @@ export async function view(
         cam.radius = fit.radius;
         cam.fov = fit.fov;
       }
+    }
+  }
+  function visitSite(tile: number) {
+    focus();
+    cam.target.copyFrom(position(tile));
+    const type = world().land[tile].type;
+    if (type === "茶屋" || type === "觀景臺") {
+      inspected = tile;
+      cam.radius = engine!.getAspectRatio(cam) < 0.8 ? 9 : 6.6;
+      cam.beta = 0.59;
+      cam.alpha =
+        type === "茶屋" ? -Math.PI / 2 - teaSide(world(), tile) * 0.35 : -1.95;
+    } else {
+      cam.radius = 11;
+      cam.beta = 0.79;
     }
   }
   function atDeck(tile: number) {
@@ -2284,6 +2319,7 @@ export async function view(
         const rise = ease((progress - 0.42) / 0.16);
         root.position.y +=
           0.14 * ((deck ? 1 - rise : 0) + (nextDeck ? rise : 0));
+        let reach = 0;
         if (k >= 0) {
           const watching = subjects.get(a.id);
           if (watching) {
@@ -2293,9 +2329,13 @@ export async function view(
               watching.t,
             ).subtract(root.position);
             root.rotation.y = Math.atan2(aim.x, aim.z);
+          } else if (!deck) {
+            const pose = counterPose(w, a, k, fraction);
+            root.rotation.y = pose.yaw;
+            if (!moving) reach = pose.reach;
           } else root.rotation.y = 0;
         }
-        visual.pose!(stride, moving, deck && k === 0 && !moving);
+        visual.pose!(stride, moving, deck && k === 0 && !moving, 0, reach);
       }
       if (!animal && (rate || !visual.positioned) && a.path.length) {
         const yaw = Math.atan2(-dir.z, dir.x) + Math.PI / 2;
@@ -2436,15 +2476,33 @@ export async function view(
         follow === -1 || !obstructs(worker.position, 0.78, 1.9),
       );
     }
+    if (
+      inspected !== undefined &&
+      (cam.radius > 13 ||
+        V.DistanceSquared(position(inspected), cam.target) > 4)
+    )
+      inspected = undefined;
     for (const [p, parts] of facilities) {
       const visible = scope
         ? p !== scope.tile
         : !obstructs(position(p), 2.5, 3.8);
-      for (const m of parts)
-        if (m.isVisible !== visible) {
-          m.isVisible = visible;
+      for (const m of parts) {
+        const inside = p === inspected;
+        const low = interiors.get(m);
+        if (low !== undefined) {
+          const count = inside ? low : m.getTotalIndices();
+          if (m.subMeshes[0].indexCount !== count) {
+            m.subMeshes[0].indexCount = count;
+            cache?.invalidate();
+          }
+        }
+        const show =
+          visible && (!inside || (low !== 0 && m.name !== "nameboard"));
+        if (m.isVisible !== show) {
+          m.isVisible = show;
           cache?.invalidate();
         }
+      }
     }
     for (const g of w.guests) {
       const root = actors.get(g.id)!.root;
@@ -2562,6 +2620,7 @@ export async function view(
   return {
     lens,
     atDeck,
+    visitSite,
     get scope() {
       return scope;
     },

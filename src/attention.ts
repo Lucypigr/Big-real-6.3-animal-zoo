@@ -1,6 +1,6 @@
 import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
 import { angleDelta, ease } from "./motion.ts";
-import { initialWalk } from "./crowd.ts";
+import { initialWalk, teaSide } from "./crowd.ts";
 import { step } from "./terrain.ts";
 
 type Guest = World["guests"][number];
@@ -88,5 +88,30 @@ export function followGaze() {
     turn = approach(turn, desired?.turn ?? 0, 0.24);
     pitch = approach(pitch, desired?.pitch ?? 0, 0.075);
     if (turn || pitch) return { turn, pitch };
+  };
+}
+
+// The tea counter faces -Z. The cashier serves the outermost cup on
+// the side of the queue head. Service, stock and payment stay in tick().
+export function counterPose(
+  w: World,
+  g: Guest,
+  index: number,
+  fraction: number,
+) {
+  const c = w.land[g.p];
+  if (c.type !== "茶屋" || index < 0) return { yaw: 0, reach: 0 };
+  const side = teaSide(w, g.p);
+  if (index > 0) {
+    const heading = (index < 3 ? 1 : index === 3 ? 0 : -1) * side;
+    return { yaw: heading * 1.15, reach: 0 };
+  }
+  const t = (c.service + fraction) / serviceRules.茶屋.ticks;
+  return {
+    yaw: 0,
+    reach:
+      c.stock && c.service
+        ? side * ease((t - 0.4) / 0.28) * ease((1 - t) / 0.21)
+        : 0,
   };
 }

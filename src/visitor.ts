@@ -367,6 +367,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       moving: boolean,
       observing: boolean,
       unload = 0,
+      reach = 0,
     ) {
       const t = (distance * Math.PI * 2) / 1.5;
       const walk = moving ? 1 : 0;
@@ -381,6 +382,12 @@ export function visitors(scene: Scene, dynamic: boolean) {
           walk * (0.12 + 0.69 * Math.max(0, side * Math.sin(t)));
         arm.rotation.x =
           -0.98 * unload + 0.31 * swing - (observing ? 0.3 : 0.04);
+        // Wrist height at the counter is independent of visitor stature.
+        if (side * reach > 0) {
+          const target = 1.16 / root.scaling.y;
+          const angle = Math.acos((1.324 - target) / 0.7) - 0.125;
+          arm.rotation.x -= (angle - 0.04) * Math.abs(reach);
+        }
       }
     };
   };

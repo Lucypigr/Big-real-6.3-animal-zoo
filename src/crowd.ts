@@ -12,6 +12,9 @@ export type Walk = {
   metres: number;
 };
 const clamp = (n: number, r: number) => Math.min(r, Math.max(-r, n));
+export function teaSide(w: World, p: number) {
+  return x(p) > 0 && publicWay(w.land[p - 1].type) ? -1 : 1;
+}
 function aim(w: World, g: Guest) {
   const p = g.p,
     q = g.path[0] ?? p;
@@ -39,7 +42,7 @@ function aim(w: World, g: Guest) {
   if (w.land[q].type === "茶屋" && dx) v = -0.25;
   if (cell.type === "茶屋") {
     v = Math.min(v, -0.25); // Put the head of the line next to the open side of the counter.
-    if (k >= 0 && !(x(p) > 0 && publicWay(w.land[p - 1].type))) u = -u;
+    if (k >= 0) u *= -teaSide(w, p);
   }
   const sx = ax + u,
     sz = az + v;

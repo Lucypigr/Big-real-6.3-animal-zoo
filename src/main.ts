@@ -382,10 +382,7 @@ function render() {
       action,
       (i) => {
         focusIndex = -1;
-        v.focus();
-        v.cam.target.copyFrom(v.position(i));
-        v.cam.radius = 11;
-        v.cam.beta = 0.79;
+        v.visitSite(i);
         tab = "";
         render();
         note(w.land[i].type + " · " + (x(i) + 1) + "," + (z(i) + 1));
@@ -601,12 +598,7 @@ function render() {
     const sites = w.land.flatMap((c, i) => (c.type === "茶屋" ? [i] : []));
     sites.forEach((i, index) => {
       const card = action("", () => {
-        v.focus();
-        v.cam.target.copyFrom(v.position(i));
-        v.cam.target.y += 1.35;
-        v.cam.radius = 9;
-        v.cam.beta = 1.4;
-        v.cam.alpha = -1.48;
+        v.visitSite(i);
         focusIndex = -1;
         tab = "";
         render();
