@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.55
+# Goal 1 · 霧溪谷 0.1.56
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -227,3 +227,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.55 · goal1
 從 d142946 接續。存檔外層新增可選 motion，src/view.ts 及 src/motion.ts 還原個體轉向和步態，保留原 World v1。轉向回歸與 GLB 逐頂點批次檢查用法在 docs/FACTORY.md，結果見 QUALITY。八種轉向可續，正式美術仍 0/8。下一批先按家族核對近景可讀性、動作及相鄰個體遮擋，集中修正後再做重大候選回歸。沿用未變更素材，無須重錄本次轉彎。未發布。
+
+## 2026-12-29 · 0.1.56 · goal1
+由 adb59f8 接續。src/portrait.ts 與 src/view.ts 根據拍攝方向調整飛行全身追蹤距離，手動縮放沿用既有接管。批次檢查與投影取樣見 docs/FACTORY.md。黑鳶單園從空地至消費重載通過。仍為 0/8 正式美術，下一批優先處理共用模型可辨識度、自然生態與園區容量的主要缺口。保留既有八種與混齡園，避免重錄未變更動作。未發布。

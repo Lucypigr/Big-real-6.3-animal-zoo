@@ -1,5 +1,6 @@
 import { checkSkin } from "./skin-check.mjs";
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
@@ -7,12 +8,12 @@ const extra = Object.values(stock);
 const birds = Object.values(
   JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
 );
-function inspect(file) {
+function inspect(file, dir) {
   const bird = birds.find(
     (e) => file.replace(/(-far|-mid)?\.glb$/, "") === e.asset,
   );
   const p = extra.find((e) => file.split(/[.-]/)[0] === e.asset);
-  const dir = process.env.MODEL_STAGE || "public";
+
   const raw = fs.readFileSync(dir + "/" + file);
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
@@ -108,23 +109,58 @@ function inspect(file) {
     clips,
   };
 }
-const models = [];
-for (const name of [
-  "river",
-  "sail",
-  "koi",
-  ...extra.map((e) => e.asset),
-  ...birds.map((e) => e.asset),
-]) {
-  const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
-    inspect,
-  );
-  models.push(...all);
-  assert.deepEqual(all[0].bones, all[1].bones);
-  assert.deepEqual(all[0].clips, all[1].clips);
-  assert.deepEqual(all[0].bones, all[2].bones);
-  assert.deepEqual(all[0].clips, all[2].clips);
-  assert.ok(all[1].triangles < all[0].triangles * 0.6);
-  assert.ok(all[2].triangles < all[0].triangles / 4);
+export function inspectBatch(dir) {
+  const models = [],
+    failures = [];
+  function collect(label, check) {
+    try {
+      return check();
+    } catch (e) {
+      failures.push(label + " — " + e.message);
+      return null;
+    }
+  }
+  for (const name of [
+    "river",
+    "sail",
+    "koi",
+    ...extra.map((e) => e.asset),
+    ...birds.map((e) => e.asset),
+  ]) {
+    const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
+      (file) => collect(file, () => inspect(file, dir)),
+    );
+    models.push(...all);
+    const [near, mid, far] = all;
+    for (const [other, limit] of [
+      [mid, 0.6],
+      [far, 0.25],
+    ]) {
+      if (!near || !other) continue;
+      for (const field of ["bones", "clips"])
+        collect(other.file + " " + field, () =>
+          assert.deepEqual(other[field], near[field]),
+        );
+      collect(other.file + " triangles", () =>
+        assert.ok(
+          other.triangles < near.triangles * limit,
+          other.triangles + " / " + near.triangles + " must be below " + limit,
+        ),
+      );
+    }
+  }
+  return { failures, models: failures.length ? null : models };
 }
-console.log(JSON.stringify(models, null, 2));
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const { failures, models } = inspectBatch(
+    process.env.MODEL_STAGE || "public",
+  );
+  // Never emit a partial manifest. The factory promotes only a successful batch.
+  if (failures.length) {
+    console.error(failures.join("\n"));
+    process.exitCode = 1;
+  } else console.log(JSON.stringify(models, null, 2));
+}

@@ -40,3 +40,19 @@ export function headAnchor(rig: Skeleton, species: Species) {
 export function portraitFov(aspect: number) {
   return 2 * Math.atan(0.31 / Math.max(0.43, Math.min(1, aspect)));
 }
+
+// In portrait orientation the wing span is only fully visible head-on.
+// Bound the horizontal silhouette with a padded ellipse around the chest.
+// Keep the landscape vertical clearance throughout the wing beat.
+export function flightRadius(
+  span: number,
+  shortAxis: number,
+  fov: number,
+  azimuth: number,
+) {
+  const along = Math.cos(azimuth);
+  const horizontal = Math.sqrt(
+    0.47 ** 2 + (0.68 ** 2 - 0.47 ** 2) * along * along,
+  );
+  return (span * Math.max(0.89, horizontal / shortAxis)) / Math.sin(fov / 2);
+}

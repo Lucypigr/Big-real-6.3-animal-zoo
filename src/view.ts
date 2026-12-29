@@ -7,7 +7,7 @@ import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
 import { pattern } from "./pigment.ts";
-import { portrait, headAnchor, portraitFov } from "./portrait.ts";
+import { portrait, headAnchor, portraitFov, flightRadius } from "./portrait.ts";
 import { bowWave, wakeVertices, wakeIndices, wetProgress } from "./wake.ts";
 import { flank } from "./motion.ts";
 import { grain as mineralGrain, grainUV } from "./grain.ts";
@@ -1966,9 +1966,12 @@ export async function view(
           if (single && autoRadius !== undefined) {
             const profile = catalog[a.species];
             if ("span" in profile) {
-              const spread =
-                (profile.span * size * 0.89) /
-                (shortAxis * Math.sin(cam.fov / 2));
+              const spread = flightRadius(
+                profile.span * size,
+                shortAxis,
+                cam.fov,
+                cam.alpha + yaw,
+              );
               const open = ease(u / 0.21) * ease((1 - u) / 0.21);
               autoRadius = cam.radius =
                 fitted + (fly ? open : 0) * Math.max(0, spread - fitted);

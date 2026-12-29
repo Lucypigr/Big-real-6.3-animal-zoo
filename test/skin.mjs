@@ -29,3 +29,26 @@ for (const [field, value] of [
     );
   });
 }
+
+import os from "node:os";
+import path from "node:path";
+import { inspectBatch } from "../tools/lint.mjs";
+test("量產一次列出跨骨架及同種不同 LOD 的錯誤，不輸出殘缺清單", () => {
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), "era-check-"));
+  try {
+    const bad = ["river.glb", "river-mid.glb", "koi-far.glb", "kite-mid.glb"];
+    for (const file of fs
+      .readdirSync("public")
+      .filter((f) => f.endsWith(".glb"))) {
+      const to = path.join(stage, file);
+      if (bad.includes(file)) fs.writeFileSync(to, "invalid");
+      else fs.copyFileSync(path.join("public", file), to);
+    }
+    const { failures, models } = inspectBatch(stage);
+    assert.equal(models, null);
+    const lines = failures.map((line) => line.split(" — ")[0]);
+    assert.deepEqual(lines.sort(), bad.sort());
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});

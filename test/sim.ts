@@ -1807,8 +1807,38 @@ test("九種音效雙取樣率振幅有效且無削波，風雨循環兩端歸�
   }
 });
 
-import { portrait, portraitFov } from "../src/portrait.ts";
+import { portrait, portraitFov, flightRadius } from "../src/portrait.ts";
 import { readFileSync } from "node:fs";
+test("猛禽直向側拍依投影縮短距離，旋轉和橫向仍保有翼展空間", () => {
+  for (const profile of Object.values(catalog)) {
+    if (!("span" in profile)) continue;
+    for (const growth of [0.62, 1]) {
+      const span = profile.span * growth,
+        fov = 0.8;
+      const wide = (span * 0.89) / Math.sin(fov / 2);
+      for (const aspect of [390 / 844, 0.6, 0.75, 1]) {
+        let prev = Number.POSITIVE_INFINITY;
+        for (let i = 0; i <= 90; i++) {
+          const theta = (i * Math.PI) / 180;
+          const distance = flightRadius(span, aspect, fov, theta);
+          assert.ok(distance <= prev + 1e-10 && distance >= wide - 1e-10);
+          assert.ok(
+            distance * aspect * Math.sin(fov / 2) >=
+              span * 0.5 * Math.abs(Math.cos(theta)),
+          );
+          assert.ok(
+            Math.abs(
+              distance - flightRadius(span, aspect, fov, theta + Math.PI),
+            ) < 1e-10,
+          );
+          if (aspect === 1) assert.ok(Math.abs(distance - wide) < 1e-10);
+          prev = distance;
+        }
+        if (aspect < 0.5) assert.ok(prev < (0.65 * wide) / aspect);
+      }
+    }
+  }
+});
 test("特寫焦點落在八物種各級 GLB 頭骨權重包圍盒內", () => {
   for (const name of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const shot = portrait(name);

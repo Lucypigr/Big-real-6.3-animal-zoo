@@ -128,3 +128,7 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 ## 0.1.55 批次匯出與轉向驗收
 - Blender 產物在 tools/factory.py 的暫存區由 tools/lint.mjs 呼叫 tools/skin-check.mjs，直接檢查每個 primitive 的 POSITION、NORMAL、JOINTS_0 和 WEIGHTS_0。支援現行 float 權重和法線、U8/U16 骨索引及交錯 stride。若將來引入量化或壓縮，先對應解碼再驗收。npm run lint:assets 可獨立檢查既有成品。node test/skin.mjs 在記憶體破壞四份副本，確保檢查有效。
 - 共用動作、讀檔或新增物種時，在建置預覽執行 OUT=/tmp/turns URL=http://127.0.0.1:3000 node tools/turns.mjs。依 catalog 逐種從示範園找首次非食臺直角路線，以實際移動片段暖機、套用近景模型、觸控存讀後核對世界資料及根節點角度與位置。找不到路線即報錯，須為新移動域補代表案例。同步檢視 before / after 圖，不以位置相符推論全部關節正確。
+
+## 0.1.56 批次診斷及飛行追蹤
+- tools/lint.mjs 逐檔收集首個結構錯誤，並分別比較可讀取的近中、近遠景骨名、片段及面數。失敗時將檔名與診斷送 stderr，exit 1，不寫出部分清單。成功時 stdout 保持 docs/assets.json 格式。tools/factory.py 既有暫存驗證共用同一入口。
+- 共用飛行或鏡頭修改後，啟動建置預覽，再執行 OUT=/tmp/flight-fit URL=http://127.0.0.1:3000 node tools/flight-fit.mjs。使用 390×844 視窗，依 src/raptors.json 遍歷三種猛禽。取示範園首段三格飛行的 13 個時點，從正前、側面和斜後方檢查近景蒙皮頂點投影界限。另核對側面中段畫寬至少四成，避免動物過小卻通過入鏡判斷。新鳥若改動航線、速度或體型需核對時點及構圖。輸出 report.json 與四姿影像。實際遊戲只需一次視角估算，逐頂點投影只在離線驗收執行。
