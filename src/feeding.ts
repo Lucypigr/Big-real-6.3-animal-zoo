@@ -221,3 +221,20 @@ export function terraceNeck(
     "cervical",
   );
 }
+
+// The distal pad picks up the ration, then the baked trunk coils under the lip.
+export function trunkPose(rig: Skeleton, food: Mesh) {
+  const link = rig.bones.find((b) => b.name === "trunk11")!;
+  const local = V.TransformCoordinates(new V(2.891, .089, 0), link.getAbsoluteInverseBindMatrix());
+  function tip() {
+    return V.TransformCoordinates(local,link.getTransformNode()!.computeWorldMatrix(true));
+  }
+  return {tip,serve(t:number,slot:number,tray:V,yaw:number) {
+    food.setEnabled(t>=0 && t<.807);
+    if(!food.isEnabled()) return;
+    const from=traySlot(slot), weight=ease((t-.22)/.141);
+    V.LerpToRef(tray.add(new V(from.x,.105,from.z)),tip(),weight,food.position);
+    food.rotation.y=from.yaw+angleDelta(from.yaw,yaw)*weight;
+    food.scaling.set(from.length,1,from.depth).scaleInPlace(1-ease((t-.721)/.086));
+  }};
+}

@@ -394,6 +394,7 @@ export function shuttleTick(w: World) {
   if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
     if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
+    if(g.boatPass&&(w.boat?.line?.riders.includes(g.id)||w.boat?.line?.queue.some(q=>q.id===g.id)))continue;
     if(g.skyPass&&(w.balloon?.line?.riders.includes(g.id)||w.balloon?.line?.queue.some(q=>q.id===g.id)))continue;
     if (w.cable?.line && cableBooked(w.cable.line, g.id)) continue;
     const i = stop(l, g);

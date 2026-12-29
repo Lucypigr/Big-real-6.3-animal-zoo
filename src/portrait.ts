@@ -9,6 +9,7 @@ import { isSkate } from "./skates.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isDenMammal } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
+import { isElephant } from "./elephants.ts";
 import { isGrazer } from "./equids.ts";
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
 import { angleDelta } from "./motion.ts";
@@ -26,6 +27,7 @@ export function portrait(species: Species) {
   if (isDromaeosaur(species)) return {point:new V(.338,.362,0).scaleInPlace(model.length),distance:.434*model.length,beta:1.3};
   if (isDenMammal(species))
     return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
+  if (isElephant(species)) return {point:new V(2.29,2.513,0),distance:3.059,beta:1.41};
   if (isGrazer(species))
     return { point: new V(1.238, 1.546, 0), distance: 1.61, beta: 1.36 };
   if ("span" in model) {

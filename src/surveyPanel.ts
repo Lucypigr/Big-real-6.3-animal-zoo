@@ -69,6 +69,14 @@ export function surveyPanel(
       error || (w.quiet ? "開始記錄人聲壓力" : "已停用並清除壓力");
     refresh(true);
   });
+  const vehicles=action("納入交通噪音",()=>{
+    if(!w.quiet)return;
+    if(w.quiet.traffic) delete w.quiet.traffic;
+    else w.quiet.traffic=true;
+    changed();
+    message.textContent=w.quiet.traffic?"行駛中的車船與纜車驅動站會增加壓力。告示只降低人聲，可調整班距或停駛。":"只計人聲，既有壓力逐步恢復";
+    refresh(true);
+  });
   let site: number | undefined,
     install = true;
   const quiet = action("設安靜區", () => {
@@ -84,7 +92,7 @@ export function surveyPanel(
     if (suggested !== undefined) select(suggested);
   });
   const back = action("返回營運", () => go("營運"));
-  group.append(help, quiet, pinpoint, study, jump, handle, repair, back);
+  group.append(help, quiet, pinpoint, study, vehicles, jump, handle, repair, back);
   function select(p: number) {
     selected = p;
     tracked = report.find((r) => r.p === p)?.animal;
@@ -202,9 +210,11 @@ export function surveyPanel(
         current?.animal,
       );
     study.hidden = help.hidden = layer !== "噪音";
+    vehicles.hidden=layer!=="噪音"||!w.quiet;
+    vehicles.textContent=w.quiet?.traffic?"只計人聲":"納入交通噪音";
     study.textContent = w.quiet ? "停用並清除壓力" : "啟用噪音模擬";
     help.textContent = w.quiet
-      ? "人聲達 22 會累積壓力，壓力達 25 時巡遊會避開人群。告示讓本格和上下左右的人聲減少 75%。"
+      ? "音量指數達 22 會累積壓力，壓力達 25 時巡遊會避開聲源。告示讓本格和上下左右的人聲減少 75%。"
       : "目前僅預覽。啟用後動物會避開持續的喧鬧聲。";
     const hot = layer === "噪音" ? suggestion(w) : undefined;
     suggested = hot?.[0];

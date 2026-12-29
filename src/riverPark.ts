@@ -1,3 +1,4 @@
+import { boatPlan, dispatchBoat } from "./boat.ts";
 import { enableHerd } from "./herd.ts";
 import { edit, gate, hire, N, upkeep, type World, type Tool } from "./world.ts";
 import { estimateRoad } from "./roads.ts";
@@ -92,6 +93,19 @@ export function herdPark(source: World): Quote {
   const error = edit(w, 140, "食臺") || edit(w, 139, "旋角羚", false, "雌");
   if (error) return { error };
   enableHerd(w, true);
+  return { world: w, cost: w.spent - source.spent, upkeep: upkeep(w) };
+}
+
+export function cruisePark(source: World): Quote {
+  const base = riverPark(source, true);
+  if (!base.world) return base;
+  const error = edit(base.world, 34, "池塘");
+  if (error) return { error };
+  const built = boatPlan(base.world, 49, 34, 36);
+  if (!built.world) return { error: built.error };
+  const w = built.world;
+  const start = dispatchBoat(w);
+  if (start) return { error: start };
   return { world: w, cost: w.spent - source.spent, upkeep: upkeep(w) };
 }
 
@@ -190,5 +204,23 @@ export function riverPanel(
       }
       apply(current.world);
     });
+  const cruise = cruisePark(w);
+  const dock = document.createElement("p");
+  dock.textContent =
+    "遊船方案含管理，茶屋旁增設碼頭，開園後自動候客。每人 $8，每航次 $5，每 8 航次需檢修。" +
+    (cruise.error ?? "");
+  section.append(dock);
+  if (cruise.world)
+    action(
+      "水岸遊船方案 $" + cruise.cost + " · 餘 $" + cruise.world.cash,
+      () => {
+        const current = cruisePark(w);
+        if (!current.world || current.cost !== cruise.cost) {
+          dock.textContent = current.error ?? "請返回重新預覽";
+          return;
+        }
+        apply(current.world);
+      },
+    );
   action("返回建造", back);
 }

@@ -1,8 +1,11 @@
+import { progress } from "./boat.ts";
+import { travelTicks } from "./transport.ts";
 import { N, x, z, publicWay, type World } from "./world.ts";
 import { allocate, openLedger } from "./finance.ts";
 export type QuietPlan = {
   version: 1;
   zones: number[];
+  traffic?: boolean;
   recent?: [number, number[]][];
 };
 export const signPrice = 45;
@@ -40,7 +43,8 @@ export function walkers(w: World) {
   const aboard = new Set([
     ...(w.transport?.line?.onboard ?? []),
     ...(w.cable?.line?.riders.flat() ?? []),
-    ...(w.balloon?.line?.riders??[]),
+    ...(w.boat?.line?.riders ?? []),
+    ...(w.balloon?.line?.riders ?? []),
   ]);
   const count = new Map<number, number>();
   for (const g of w.guests)
@@ -49,6 +53,34 @@ export function walkers(w: World) {
       count.set(p, (count.get(p) ?? 0) + 1);
     }
   return count;
+}
+// Relative game volumes per source, not measured decibels. Cable drives
+// are stationary. Road and river motors move with the actual vehicles.
+export function motors(w: World) {
+  const active = new Map<number, { name: string; volume: number }>();
+  if (!w.quiet?.traffic) return active;
+  const car = w.transport?.line,
+    boat = w.boat?.line,
+    rope = w.cable?.line;
+  if (car?.mode === "行駛")
+    active.set(car.track[Math.round(car.at / travelTicks)], {
+      name: "接駁車",
+      volume: 1.9,
+    });
+  if (boat?.elapsed) {
+    const at = progress(boat, boat.elapsed);
+    if (at > 0 && at < boat.path.length - 1)
+      active.set(boat.path[Math.round(at)], { name: "觀光船", volume: 2.2 });
+  }
+  if (rope?.mode === "運行" || rope?.mode === "折返")
+    for (const p of rope.stops) {
+      const other = active.get(p);
+      active.set(p, {
+        name: other ? other.name + "、纜車" : "纜車",
+        volume: (other?.volume ?? 0) + 1.3,
+      });
+    }
+  return active;
 }
 export function sound(w: World) {
   const people = walkers(w);
@@ -59,8 +91,9 @@ export function sound(w: World) {
   for (const q of w.quiet?.zones ?? [])
     for (const d of [q, q - N, q + N, q + 1, q - 1])
       if (w.land[d] && distance(d, q) <= 1) hushed.add(d);
-  for (const [p, count] of people) {
-    const volume = count * (hushed.has(p) ? 0.25 : 1);
+  const traffic = motors(w);
+  const dominant = new Uint8Array(N * N);
+  function spread(p: number, volume: number, motor: boolean) {
     for (let j = Math.max(0, z(p) - 4); j <= Math.min(N - 1, z(p) + 4); j++)
       for (let i = Math.max(0, x(p) - 4); i <= Math.min(N - 1, x(p) + 4); i++) {
         const d = i + j * N,
@@ -82,19 +115,23 @@ export function sound(w: World) {
         if (n > peak[d]) {
           peak[d] = n;
           source[d] = p;
+          dominant[d] = Number(motor);
         }
       }
   }
+  for (const [p, count] of people)
+    spread(p, count * (hushed.has(p) ? 0.25 : 1), false);
+  for (const [p, m] of traffic) spread(p, m.volume, true);
   const index = power.map((v) => Math.min(100, Math.round(v)));
-  return { people, index, source, hushed };
+  return { people, index, source, hushed, traffic, dominant };
 }
 export function hear(w: World) {
   if (!w.quiet) return;
-  const { index, source } = sound(w);
+  const { index, source, dominant } = sound(w);
   const loud = new Set<number>();
   for (const a of w.animals) {
     const pressure = index[a.p];
-    if (pressure >= 22) loud.add(source[a.p]);
+    if (pressure >= 22 && !dominant[a.p]) loud.add(source[a.p]);
     const next = Math.min(
       100,
       (a.tension ?? 0) +
@@ -158,6 +195,7 @@ export function validSound(w: World) {
     (q === undefined ||
       (!!q &&
         q.version === 1 &&
+        (q.traffic === undefined || typeof q.traffic === "boolean") &&
         validRecent(w, q.recent) &&
         Array.isArray(q.zones) &&
         q.zones.length <= N * N &&

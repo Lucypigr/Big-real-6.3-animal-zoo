@@ -1,3 +1,4 @@
+import {canopy} from "./phenology.ts";
 import type { World } from "./world.ts";
 export type Climate = { version: 1; seed: number; region: number };
 const seasons = ["春", "夏", "秋", "冬"];
@@ -117,7 +118,7 @@ export function bulletin(w: World) {
     now.rh +
     "% · 風速 " +
     now.wind +
-    " m/s\n明日 " +
+    " m/s\n林相 · "+canopy(w.climate.region,w.time).label+" · 明日 " +
     next.forecast +
     " · " +
     next.temp +

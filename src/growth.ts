@@ -10,6 +10,7 @@ import { den, burrows, isDenMammal } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isHadrosaur } from "./hadrosaurs.ts";
+import { isElephant } from "./elephants.ts";
 import { isBovid } from "./bovids.ts";
 import { isCervid, isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -193,6 +194,8 @@ export function proportions(rig: Skeleton, species: Species) {
         return joint;
       })
     : [];
+  const nose=isElephant(species) ? rig.bones.find(b=>b.name==="nose")!.getTransformNode()!:undefined;
+  const tusks=isElephant(species)?["l","r"].map(side=>rig.bones.find(b=>b.name==="tusk_"+side)!.getTransformNode()!):[];
   const permanent=isBovid(species);
   const crown = permanent || isCervid(species)
     ? ["l", "r"].map((side) => {
@@ -204,6 +207,8 @@ export function proportions(rig: Skeleton, species: Species) {
       })
     : [];
   return (young: number, flare = 0, male = false) => {
+    nose?.scaling.setAll(1/(1+p.head*young));
+    for(const tusk of tusks) tusk.scaling.setAll(Math.max(.005,(1-1.14*young)*(male?1:species==="亞洲象"?.06:.78)));
     // Does lack antlers. These oryx and addax retain horns in both sexes.
     for (const node of crown)
       node.scaling.setAll(

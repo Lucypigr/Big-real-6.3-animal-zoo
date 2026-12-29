@@ -1,0 +1,44 @@
+{
+  "savanna-elephant": {
+    "bulk": 1,
+    "hump": 0.12,
+    "dome": 0.01,
+    "ear": 1.12,
+    "tusk": 1.43,
+    "rake": 0.43,
+    "paw": 1.01,
+    "coat": [0.239, 0.206, 0.179],
+    "wool": 0,
+    "step": 0.224,
+    "fore": 4,
+    "hind": 3
+  },
+  "asian-elephant": {
+    "bulk": 0.966,
+    "hump": -0.068,
+    "dome": 0.192,
+    "ear": 0.774,
+    "tusk": 0.962,
+    "rake": 0.318,
+    "paw": 0.92,
+    "coat": [0.178, 0.147, 0.131],
+    "wool": 0,
+    "step": 0.218,
+    "fore": 5,
+    "hind": 4
+  },
+  "woolly-mammoth": {
+    "bulk": 1.082,
+    "hump": 0.388,
+    "dome": 0.27,
+    "ear": 0.487,
+    "tusk": 2.168,
+    "rake": 1.08,
+    "paw": 1.09,
+    "coat": [0.174, 0.077, 0.039],
+    "wool": 0.189,
+    "step": 0.252,
+    "fore": 5,
+    "hind": 4
+  }
+}

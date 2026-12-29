@@ -82,7 +82,7 @@ function snapshot(w: World, totals: Counters, register=w.finance?.register): Sna
     cups: { ...totals.cups },
     deliveries: { ...totals.deliveries },
     tick: w.time,
-    fares: w.transport?.income ?? 0,
+    fares: (w.transport?.income ?? 0) + (w.boat?.income ?? 0),
     cable: (w.cable?.income ?? 0)+(w.balloon?.income ?? 0),
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
@@ -217,7 +217,7 @@ export function statement(w: World, monthly = false, ago = 0) {
   const opening =
     w.cash -
     (cashSupport(w) - (from.float ?? 0) - (from.sponsored ?? 0)) -
-    ((w.transport?.income ?? 0) - from.fares) -
+    ((w.transport?.income ?? 0) + (w.boat?.income ?? 0) - from.fares) -
     ((w.cable?.income ?? 0)+(w.balloon?.income ?? 0) - from.cable) -
     ((w.salvage ?? 0) - from.salvage) -
     (f.totals.received - from.received) +

@@ -96,7 +96,7 @@ try {
   const save = await stored();
   assert(save);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("**/era.js", (r) => r.abort(), { times: 1 });
+  await page.route(/\/era\.js(?:\?v=[a-f0-9]+)?$/, (r) => r.abort(), { times: 1 });
   await page.reload();
   await page.waitForFunction(() =>
     document.querySelector("#stage")?.textContent.includes("無法載入"),

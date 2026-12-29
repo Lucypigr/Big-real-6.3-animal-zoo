@@ -495,3 +495,17 @@ docs/bears-g2.jpg 為本專案遊戲畫面。無新增第三方素材或費用�
 src/amenityView.ts 的公廁與飲水站立面、指標與設備為本專案程序建模。docs/wc-g2.jpg、drink-g2.jpg、entrance-g2.jpg、herd-g2.jpg、herd-study-g2.jpg、profits-g2.jpg 取自遊戲操作畫面，園內既有資源與字體沿用前述授權。無新增第三方素材與費用。
 
 docs/moon-0218.jpg 是本專案增設觀景臺後的六幀亞洲黑熊實景，縮圖拼版供檢視。
+
+### 0.2.19 長鼻目 · 2026-12-30
+
+本專案以 Blender 4.3.2、tools/elephant.py、tools/elephants.json 及 src/elephants.json 生成原創模型、50 骨骨架、蒙皮、象鼻與耳廓動作。沿用專案 tools/bear.py 的體素融合、四肢姿態和毛束方法，另建鼻環、眼眶、象牙、甲片和耳扇。現代象的細紋、粗皺褶、法線和粗糙度由 tools/wrinkles.py 計算，長毛象沿用 tools/dun.py 並加入長毛幾何。陰影沿用 tools/cavity.py。下列英文維基百科頁面僅作形態及圖鑑資料參考，未擷取或散布圖片、模型、動作或文章內容。
+
+- [非洲草原象 Loxodonta africana](https://en.wikipedia.org/wiki/African_bush_elephant) · 寬耳、雙指狀鼻端、前四後三枚外露趾甲。public/savanna-elephant.glb、savanna-elephant-mid.glb、savanna-elephant-far.glb。
+- [亞洲象 Elephas maximus](https://en.wikipedia.org/wiki/Asian_elephant) · 雙額隆、較小耳廓、單指狀鼻端。鼻部粉斑與牙長為代表個體設定。public/asian-elephant.glb、asian-elephant-mid.glb、asian-elephant-far.glb。
+- [長毛象 Mammuthus primigenius](https://en.wikipedia.org/wiki/Woolly_mammoth) · 高肩隆、斜背、小耳、彎曲長牙與厚毛。軟組織、毛色與行為為推測重建。public/woolly-mammoth.glb、woolly-mammoth-mid.glb、woolly-mammoth-far.glb。
+
+docs/elephants-g2.jpg 取自本專案三園遊戲畫面。無外部素材或新增費用。
+
+## 0.2.19 · 水岸遊船與季相
+- 觀光船、遮棚與棧台由本專案以 src/boatView.ts 和既有 Babylon.js 材質建構。src/phenology.ts 對既有枝葉與針葉材質進行季節著色。原素材授權延續，無外部新增模型、貼圖、音樂或生成費用。
+- docs/boat-g2.jpg、motors-g2.jpg、incidents-g2.jpg、season-g2.jpg 為本專案 Chromium 實景並排，分別來自 tools/boat-touch.mjs、motors-touch.mjs、incidents-touch.mjs、cruise-touch.mjs。沿用遊戲所列素材權利。

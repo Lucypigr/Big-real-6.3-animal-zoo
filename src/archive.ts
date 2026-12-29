@@ -1,6 +1,8 @@
+import { validIncidents } from "./incidents.ts";
 import {validStudy} from "./herdStudy.ts";
 import {validAmenities} from "./amenities.ts";
 import { validInns } from "./inn.ts";
+import {validBoat} from "./boat.ts";
 import {validBalloon} from "./balloon.ts";
 import { validShifts } from "./shifts.ts";
 import {validBridges} from "./bridge.ts";
@@ -116,6 +118,7 @@ function parse(
         capital(w.expedition) +
           cashSupport(w) +
           transfers(w) +
+          (w.boat?.income ?? 0) +
           (w.balloon?.income ?? 0) +
           (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
@@ -441,6 +444,7 @@ function parse(
   requireValue(validClimate(w) && validHazards(w));
   requireValue(validUtilities(w));
   requireValue(validWatch(w));
+  requireValue(validIncidents(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
   requireValue(validSociety(w)&&validStudy(w));
@@ -458,6 +462,7 @@ function parse(
   requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
+  requireValue(validBoat(w));
   requireValue(validBalloon(w));
   requireValue(validWorkshop(w));
   requireValue(validBridges(w));

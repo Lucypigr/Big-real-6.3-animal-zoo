@@ -1,4 +1,6 @@
+import {canopy,sway} from "./phenology.ts";
 import {amenityDisplay}from "./amenityView.ts";
+import {boatView} from "./boatView.ts";
 import {balloonView} from "./balloonView.ts";
 import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
 import { staffMark } from "./staffRoad.ts";
@@ -39,6 +41,9 @@ import {
   fossilSize,
   herbivore,
 } from "./permian.ts";
+import { isElephant } from "./elephants.ts";
+import { trunkPose } from "./feeding.ts";
+import { traySlot } from "./provisions.ts";
 import { isBovid } from "./bovids.ts";
 import { isGrazer, isCervid, deerSize } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
@@ -1508,6 +1513,7 @@ export async function view(
   foot.isPickable = false;
   if (cache) foot.renderingGroupId = 1;
   const drawShuttle = shuttleView(scene, !!cache, position);
+  const drawBoat=boatView(scene,!!cache,position);
   const drawBalloon=balloonView(scene,!!cache,position);
   const drawCable = cableView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
@@ -1571,7 +1577,7 @@ export async function view(
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
+      const plant = binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
       const food = mouthful(
         scene,
         root,
@@ -1581,7 +1587,7 @@ export async function view(
       );
       food.parent = null;
       root.onDisposeObservable.add(() => food.dispose());
-      bite = bitePose(
+      bite = binding?.family==="elephant" ? trunkPose(instance.skeletons[0],food) : bitePose(
         instance.skeletons[0],
         asset === "sail" || !!fossilAsset(asset),
         food,
@@ -1765,6 +1771,11 @@ export async function view(
     if (id === -4) {
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 13.5 : 8.25;
       cam.beta = 0.96;
+    }
+    if(id===-13||id===-14){
+      cam.alpha=-1.12;cam.beta=1.14;
+      cam.radius=engine!.getAspectRatio(cam)<.85?9.4:5.65;
+      if(id===-14)board(1);
     }
     if(id===-11||id===-12){
       cam.alpha=1.13;
@@ -1963,9 +1974,29 @@ export async function view(
   let lastSky = "",
     mist = false,
     snow: typeof drops | undefined;
-  function season(w: World, fraction: number) {
+  let leafPhase = "";
+  const springOak = foliage.diffuseColor.clone(), springFir = evergreen.diffuseColor.clone();
+  function season(w: World, fraction: number, reduced:boolean) {
     if (!w.climate && !lastSky) return;
     const info = w.climate && skyAt(w.climate, w.time);
+    const phase = w.climate ? w.climate.region + "/" + Math.floor(w.time%7200/10) : "";
+    if(phase !== leafPhase){
+      leafPhase = phase;
+      cache?.invalidate();
+      if(w.climate){
+        const tone=canopy(w.climate.region,w.time-w.time%10);
+        foliage.diffuseColor.fromArray(tone.oak);
+        evergreen.diffuseColor.fromArray(tone.fir);
+      }else{
+        foliage.diffuseColor.copyFrom(springOak);
+        evergreen.diffuseColor.copyFrom(springFir);
+      }
+    }
+    for(const [site,tree] of localTrees){
+      const lean=info&&!cache&&!reduced?sway(w.time+fraction,site,info.wind):0;
+      tree.rotation.z = lean*Math.cos(tree.rotation.y);
+      tree.rotation.x = -lean*Math.sin(tree.rotation.y);
+    }
     const flakes = info?.weather === "降雪" && !raining;
     const id = info ? [info.light, info.weather, raining].join("/") : "";
     if (lastSky !== id) {
@@ -2075,10 +2106,11 @@ export async function view(
     sidePanel = 0,
     rightRail = 0,
     shot?: Shot,
+    reduced=false,
   ) {
     const w = world(),
       seen = new Set<number>();
-    season(w, fraction);
+    season(w, fraction,reduced);
     drawRunoff(w);
     drawEnrichment(w, fraction);
     active.clear();
@@ -2091,6 +2123,12 @@ export async function view(
       line,
       line ? travelPhase(line, fraction, slowTransit(w, w.time + 1)) : fraction,
     );
+    const boat=drawBoat(w.boat?.line,fraction);
+    if(follow===-13||follow===-14){
+      if(!boat)focus();
+      else if(follow===-14)carWindow(boat.center,boat.yaw,false);
+      else cam.target.copyFrom(boat.center.add(new V(0,.91,0)));
+    }
     const balloon=drawBalloon(w.balloon?.line,fraction);
     if(follow===-11||follow===-12){
       if(balloon)cam.target.copyFrom(balloon.center.add(new V(0,follow===-11?4.4:1.05,0)));
@@ -2217,6 +2255,7 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
+      const elephant = animal && isElephant(a.species);
       const horse = animal && isGrazer(a.species),
         fox = animal && isDenMammal(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
@@ -2236,7 +2275,7 @@ export async function view(
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
       const naturalReach =
-        (runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (elephant ? 2.725 : runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       const reachTray = animal && isHadrosaur(a.species)
@@ -2290,7 +2329,7 @@ export async function view(
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
-              Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox ? 1 : 0),
+              Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox && !elephant ? 1 : 0),
           );
           const bank =
             candidates.find((p) => w.land[p].h === w.land[a.p].h) ??
@@ -2316,7 +2355,7 @@ export async function view(
               );
             const edge = at.add(
               facing.scale(
-                runner ? 1.79-.34*runner*size : crown ? 1.79-.367*crown*size : fox
+                elephant ? 1.79-2.891*size : runner ? 1.79-.34*runner*size : crown ? 1.79-.367*crown*size : fox
                   ? 1.81 - 1.26 * size
                   : terrace
                     ? terrace.distance
@@ -2392,7 +2431,7 @@ export async function view(
       let incline = 0;
       if (slope && ground) {
         // The forward axis of the imported terrestrial rigs is local -X.
-        const span = (shell ? shell*.2 : horse ? 0.64 : 0.52) * size;
+        const span = (elephant ? 1.19 : shell ? shell*.2 : horse ? 0.64 : 0.52) * size;
         const dx = span * Math.cos(yaw),
           dz = -span * Math.sin(yaw);
         const front = ground(current.x - dx, current.z - dz),
@@ -2425,6 +2464,13 @@ export async function view(
         yaw += meal.bodyTurn ?? 0;
         current.x += meal.dx * meal.weight;
         current.z += meal.dz * meal.weight;
+      }
+      if(elephant && a.action==="進食" && !a.path.length){
+        const slot=traySlot(a.mealPortion ?? w.land[a.p].stock);
+        const weight=ease((35-a.timer+fraction)/8)*ease((a.timer-fraction)/8);
+        const reach=2.891*size-reachTray;
+        current.x+=weight*(slot.x+Math.cos(yaw)*reach);
+        current.z+=weight*(slot.z-Math.sin(yaw)*reach);
       }
       let footwork: number | undefined;
       if (bird && a.action === "進食" && !a.path.length) {
@@ -2507,7 +2553,7 @@ export async function view(
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
         // Keep a tracked long-bodied grazer at the same projected detail as a 2.84 m grazer.
-        animal && a.id === follow && (isStegosaur(a.species) || isAnkylosaur(a.species) || isHadrosaur(a.species))
+        animal && a.id === follow && (elephant || isStegosaur(a.species) || isAnkylosaur(a.species) || isHadrosaur(a.species))
           ? 2.84 / catalog[a.species].length
           :
         animal && isAirBreather(a.species)
@@ -2594,7 +2640,7 @@ export async function view(
         if (
           age ||
           fox ||
-          isCervid(a.species) || isBovid(a.species) ||
+          elephant || isCervid(a.species) || isBovid(a.species) ||
           isPermian(a.species) ||
           a.species === "北極茴魚"
         ) {
@@ -3151,7 +3197,7 @@ export async function view(
             }
           } else visual.bow?.mesh.setEnabled(false);
           if (action === 4) {
-            if (horse) {
+            if (horse && !elephant) {
               const head = instance!.skeletons[0].bones.find(
                 (b) => b.name === "head",
               )!;
@@ -3257,14 +3303,14 @@ export async function view(
                 ? 0
                 : bird
                   ? 0.29
-                  : fox || horse
+                  : elephant ? 1.779 : fox || horse
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
                       : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
-        if (age || fox || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
+        if (age || fox || elephant || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
           visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
@@ -3331,7 +3377,7 @@ export async function view(
                   ? 0
                   : bird
                     ? 0.29
-                    : fox || horse
+                    : elephant ? 1.779 : fox || horse
                       ? (isBovid(a.species) ? 1.35 : 0.97)
                       : synapsid(a.species)
                         ? 0.79
@@ -3519,7 +3565,7 @@ export async function view(
           visual.pose!(0,false,false,0,0,false,true);
           visual.blob.setEnabled(false);
         }
-        const chair=lift?.seat(a.id,root.scaling.y);
+        const chair=boat?.seat(a.id,root.scaling.y)??lift?.seat(a.id,root.scaling.y);
         if(chair){
           visual.blob.setEnabled(false);
           root.position=chair.position;
@@ -3724,7 +3770,7 @@ export async function view(
       const root = actors.get(g.id)!.root;
       root.setEnabled(
         !(w.amenities?.sites[g.p]?.kind==="公廁" && w.land[g.p].queue[0]===g.id && w.land[g.p].service>3) &&
-        (g.p===amenityTarget || w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9)),
+        (g.p===amenityTarget || w.boat?.line?.riders.includes(g.id) || w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9)),
       );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game

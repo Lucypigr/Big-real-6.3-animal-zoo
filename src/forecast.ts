@@ -31,8 +31,9 @@ export function forecast(w: World) {
       ...(w.cable
         ? { cable: (trial.cable?.income ?? 0) - w.cable.income }
         : {}),
-      ...(w.transport
-        ? { rides: (trial.transport?.income ?? 0) - w.transport.income }
+      ...(w.transport || w.boat
+        ? { rides: (trial.transport?.income ?? 0) - (w.transport?.income ?? 0) +
+            (trial.boat?.income ?? 0) - (w.boat?.income ?? 0) }
         : {}),
       ...(w.district?.grant
         ? {

@@ -1,4 +1,6 @@
+import { installed, logCase } from "./incidents.ts";
 import { cancelRoom } from "./inn.ts";
+import {recallBoat} from "./boat.ts";
 import {land as landBalloon} from "./balloon.ts";
 import { onShift } from "./shifts.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
@@ -169,6 +171,7 @@ function clearVisitors(w: World) {
   w.open = false;
   evacuateRide(w);
   suspendCable(w);
+  recallBoat(w);
   landBalloon(w);
   for (const c of w.land) {
     c.queue = [];
@@ -247,7 +250,7 @@ export function riskRate(w: World) {
     (w.animals.length ? 2 : 0) +
     (tired ? 3 : 0) +
     (exposed ? 4 : 0) +
-    (w.guests.length > 15 ? 1 : 0) - Number(applied(w,"安全"))
+    (w.guests.length > 15 ? 1 : 0) - Number(applied(w,"安全")) - Number(installed(w,"門閂"))
   );
 }
 function move(a: { path: number[]; p: number; t: number }, speed: number) {
@@ -334,6 +337,7 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
       cost: e.cost,
       elapsed: w.time - e.since,
     };
+    logCase(w,"gate");
     s.risk = 0;
     delete s.incident;
     g.job = null;

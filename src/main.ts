@@ -1,5 +1,7 @@
+import { incidentsPanel } from "./incidentsPanel.ts";
 import {amenityPanel} from "./amenityPanel.ts";
 import {lodgePanel} from "./riverLodge.ts";
+import {boatPanel,boatStatus} from "./boatPanel.ts";
 import {balloonPanel,balloonStatus} from "./balloonPanel.ts";
 import {meter,measurePanel,interrupt} from "./meter.ts";
 import {riverPanel} from "./riverPark.ts";
@@ -951,6 +953,14 @@ function render() {
     }, note, () => edits.clear());
     leaveDrive = active.leave;
     refreshCare = active.update;
+  } else if (tab==="觀光船"){
+    refreshCare=boatPanel(w,p,action,()=>{tab="營運";render()},()=>{edits.clear();render()},
+      id=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
+      note,next=>{
+        edits.clear();applyLayout(next,next.boat?.line?"碼頭完工":"已拆除碼頭");audio.build();
+        tab="觀光船";render();
+      });
   } else if (tab==="繫留氣球"){
     refreshCare=balloonPanel(w,p,action,()=>{tab="營運";render()},()=>{edits.clear();render()},
       (id)=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
@@ -1074,6 +1084,8 @@ function render() {
       vetSelection,
     );
     vetSelection = undefined;
+  } else if (tab === "事故調查") {
+    refreshCare = incidentsPanel(w, p, action, next => { tab=next; render(); }, () => edits.clear());
   } else if (tab === "安全中心") {
     refreshCare = safetyPanel(
       w,
@@ -1090,6 +1102,7 @@ function render() {
         render();
         if (id === -2) note("保全 · 巡查與救援");
       },
+      () => { tab="事故調查"; render(); },
     );
   } else if (tab === "水電") {
     refreshCare = utilityPanel(w, p, action, () => {
@@ -1121,6 +1134,7 @@ function render() {
       );
     action("風暴演練 30 秒", () => respond(drill));
     action("部署防護或搶險", () => respond(protect));
+    action("事故調查", () => { tab="事故調查"; render(); });
     action(w.climate ? "停止四季循環" : "啟用四季循環", () => {
       edits.clear();
       enableClimate(w);
@@ -1360,6 +1374,7 @@ function render() {
       tab = "票價";
       render();
     });
+    action("觀光船",()=>{tab="觀光船";render()});
     action("繫留氣球",()=>{tab="繫留氣球";render()});
     action("雲谷纜車", () => {
       tab = "纜車";
@@ -2452,12 +2467,14 @@ function updateReport() {
       (w.docent?.income ?? 0) +
       (w.retail?.income ?? 0) +
       w.sales +
+      (w.boat?.income ?? 0) +
       (w.balloon?.income ?? 0) +
       (w.cable?.income ?? 0) +
       (w.transport?.income ?? 0) +
       (w.salvage ?? 0) -
       w.spent) +
     (w.salvage ? " · 回收 $" + w.salvage : "") +
+    (w.boat?" · 船票 $"+w.boat.income:"")+
     (w.balloon?" · 氣球票 $"+w.balloon.income:"")+
     (w.cable ? " · 纜車票 $" + w.cable.income : "") +
     (w.transport ? " · 車資 $" + w.transport.income : "") +
@@ -2780,6 +2797,7 @@ async function start() {
           ? 1 - $("#home").getBoundingClientRect().left / innerWidth
           : 0,
         direct(dt),
+        access.reduced(),
       );
       meter?.(w,paused?0:speed,now,after-before,performance.now()-after);
       updateSchool();
@@ -2842,6 +2860,7 @@ async function start() {
     if (tab === "客流") updateTraffic();
     if (tab === "茶屋調度") updateTea();
     refreshCare?.();
+    if ((focusIndex===-13||focusIndex===-14)&&!tool&&!tab)note(boatStatus(w));
     if ((focusIndex===-11||focusIndex===-12)&&!tool&&!tab)note(balloonStatus(w));
     if ((focusIndex === -5 || focusIndex === -6) && !tool && !tab) {
       const l = w.cable?.line;

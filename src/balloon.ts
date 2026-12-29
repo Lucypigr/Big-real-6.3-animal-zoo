@@ -240,6 +240,7 @@ export function balloonTick(w: World, road?: Set<number>, lift?: Set<number>) {
   for (const q of l.queue) held.add(q.id);
   for (const g of w.guests) {
     if (l.queue.length >= limit || l.wear >= wearLimit) break;
+    if(g.boatPass&&(w.boat?.line?.riders.includes(g.id)||w.boat?.line?.queue.some(q=>q.id===g.id)))continue;
     if (
       g.p !== l.stop ||
       g.t ||

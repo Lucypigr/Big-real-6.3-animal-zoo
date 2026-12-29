@@ -106,17 +106,19 @@ export function survey(w: World, layer: Layer) {
       }
       break;
     case "噪音": {
-      const {people,index,source,hushed} = sound(w);
-      const label=(p:number)=>"人聲 "+index[p]+"/100";
+      const {people,index,source,hushed,traffic,dominant} = sound(w);
+      const label=(p:number)=>(w.quiet?.traffic?"合計 ":"人聲 ")+index[p]+"/100"+(traffic.has(p)?" · "+traffic.get(p)!.name:"");
       const level=(v:number)=>v>=50?3:v>=22?2:v>=14?1:0;
       for (const [p,c] of w.land.entries()) if(publicWay(c.type)) {
         add(p,level(index[p]), c.type+" · "+(people.get(p)??0)+" 人 · "+label(p)+(w.quiet?.zones.includes(p)?" · 已設告示":hushed.has(p)?" · 安靜區":""),"團客");
         spots.get(p)!.emitter=p;
       }
+      for(const [p,m] of traffic)if(!publicWay(w.land[p].type))
+        add(p,level(index[p]),label(p),m.name);
       for (const a of w.animals) {
         const p=a.p, q=source[p], pressure=a.tension??0;
-        add(p,Math.max(level(index[p]),pressure>=60?3:pressure>=25?2:0),a.species+" #"+a.id+" · "+label(p)+(w.quiet?" · 壓力 "+pressure:"")+(q>=0?" · 主聲源 "+coord(q)+" "+w.land[q].type:" · 周圍無人"),"評估",a.id);
-        if(q>=0)spots.get(p)!.emitter=q;
+        add(p,Math.max(level(index[p]),pressure>=60?3:pressure>=25?2:0),a.species+" #"+a.id+" · "+label(p)+(w.quiet?" · 壓力 "+pressure:"")+(q>=0?" · 主聲源 "+coord(q)+" "+(dominant[p]?traffic.get(q)?.name:w.land[q].type):" · 周圍無人"),"評估",a.id);
+        if(q>=0&&!dominant[p])spots.get(p)!.emitter=q;
       }
       break;
     }

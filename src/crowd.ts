@@ -88,7 +88,8 @@ function aim(w: World, g: Guest) {
     const n=lift.queue[lift.stops[0]===p?0:1].findIndex(a=>a.id===g.id);
     if(n>=0){u=.98-.63*Math.floor(n/3);v=(n%3-1)*.65}
   }
-  const lineUp=w.balloon?.line;
+  const ferry=w.boat?.line;
+  const lineUp=ferry?.queue.some(r=>r.id===g.id)?ferry:w.balloon?.line;
   if(lineUp?.stop===p){
     const n=lineUp.queue.findIndex(q=>q.id===g.id);
     if(n>=0){
@@ -164,7 +165,8 @@ export function crowdStep(w: World) {
   const lift=w.cable?.line;
   const bus=w.transport?.line?.onboard;
   const balloon=w.balloon?.line?.riders;
-  const seats=lift||balloon?.length?[...(lift?.riders.flat()??[]),...(balloon??[]),...(bus??[])]:bus;
+  const boat=w.boat?.line?.riders;
+  const seats=lift||boat?.length||balloon?.length?[...(boat??[]),...(lift?.riders.flat()??[]),...(balloon??[]),...(bus??[])]:bus;
   const walkers = seats?.length
     ? w.guests.filter((g) => {
         if (!seats.includes(g.id)) return true;

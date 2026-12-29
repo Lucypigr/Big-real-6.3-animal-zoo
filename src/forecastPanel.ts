@@ -42,7 +42,7 @@ export function forecastPanel(
     }
     try {
       const task = new Worker(
-        new URL("./forecast.worker.js", import.meta.url),
+        new URL("./forecast.worker.js" + new URL(import.meta.url).search, import.meta.url),
         { type: "module" },
       );
       worker = task;
@@ -113,7 +113,7 @@ export function forecastPanel(
               (donations ? " · 捐款 $" + donations : "") +
               (balloon?" · 氣球 $"+balloon:"")+
               (cable ? " · 纜車 $" + cable : "") +
-              (rides ? " · 車資 $" + rides : "") +
+              (rides ? " · 車船票 $" + rides : "") +
               " · 支出 $" +
               spent +
               (grant ? " · 自動撥出 $" + grant : "") +

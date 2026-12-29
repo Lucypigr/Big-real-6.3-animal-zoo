@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.18
+# Goal 2 · 霧溪谷 0.2.19
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -557,3 +557,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 存檔 → 亞洲黑熊園有側臺，混齡養成的供應回歸已修。建造 → 雙岸羚谷 → 群居方案，開園後營運 → 動物清單 → 同伴關係。帶隊與觀察只影響已啟用園區，離群距離由通行格計算。觀察進度保存在 society.study。
 - 入口雙站與巡迴配送、跨園損益見 docs/entrance-0218.md。按店收入與成本分列，舊期未歸店的交易不回填。不要替玩家自動調價，推車加低價會有現金耗盡風險。完整測試入口 npm test、npm run test:parks、npm run build、node tools/lint.mjs、python3 test/factory.py、python3 test/promotion.py。詳細限制與證據見 QUALITY.md。
 - 延續 Goal 2 雙軌，接續剩餘形態、群體行為深度、水上交通及撤離等 GDD 缺口。原 GDD、main、公開站不變。尚未取得實機與正式美術驗收。
+
+## 0.2.19 · 2026-12-30
+- goal2 從 fcb334a 接續。76 種候選（現代 41、史前 35）、228 GLB、27 個形態母版、24 跨種，0 正式。長鼻象進入存檔選單。剩餘原計畫以攀爬靈長與長頸蜥腳為主，步態域不同，勿直接套用大型草食獸。
+- 由建造 → 雙岸羚谷 → 水岸遊船方案，至營運開園。噪音圖層可選車船纜車聲。營運 → 園區氣象開四季，安全中心 → 事故調查。重現與限制詳 docs/water-0219.md。舊檔不自動啟用機械聲及調查。
+- 延續 Goal 2，保留 GDD、main、公開站和舊檔。下一批同時推進剩餘形態與分區避難、動態避讓等功能缺口，持續改善正式美術。保留實機與正式物種審查。批次可選 --resume，參見 docs/FACTORY.md。增量驗證命令見 QUALITY.md。

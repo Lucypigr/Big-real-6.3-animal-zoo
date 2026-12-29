@@ -1,7 +1,9 @@
+import { type Incidents, investigateTick } from "./incidents.ts";
 import {herdStudyTick} from "./herdStudy.ts";
 import {herds,regroup,eligible} from "./herd.ts";
 import { fixedCosts } from "./register.ts";
 import { roomTick, type Inns } from "./inn.ts";
+import {boatTick,type Boat} from "./boat.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
 import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
 import {bridgeAnchor,type Span} from "./bridge.ts";
@@ -89,6 +91,7 @@ import {
 import { isDenMammal } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
+import { isElephant } from "./elephants.ts";
 import { isGrazer, pasture } from "./equids.ts";
 import { showerTicks, rainCost, rainTick, seekCover } from "./rain.ts";
 import {
@@ -203,6 +206,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  boatPass?:true;
   skyPass?:true;
   outing?: Outing;
   visit?: Visit;
@@ -278,6 +282,7 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  boat?:Boat;
   balloon?:Balloon;
   amenities?:import("./amenities.ts").Amenities;
   society?: Society;
@@ -312,6 +317,7 @@ export type World = ReturnType<typeof initialWorld> & {
   rainUntil?: number;
   vet?: Vet;
   watch?: Watch;
+  incidents?: Incidents;
   utilities?: Utilities;
   finance?: Finance;
 };
@@ -437,6 +443,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (w.boat?.line && (w.boat.line.stop===p || w.boat.line.path.includes(p)) && tool!=="治療") return "請先於觀光船停航拆除碼頭，保留整段航道";
   if (tool==="繫留坪" && w.balloon?.line?.site!==p) return "請至營運的繫留氣球選址";
   if(tool==="拆除"&&(w.balloon?.line?.site===p||w.balloon?.line?.stop===p))return "請先於營運停航並拆除繫留坪";
   if ((tool==="棧橋"&&!bridge?.span)||(tool==="拆除"&&!bridge&&(c.span || (c.type==="步道"&&bridgeAnchor(w,p)))))
@@ -1028,7 +1035,7 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && !isDenMammal(a.species) && Math.abs(delta) === 1)
+      if (!levelOnly && !bird && !isDenMammal(a.species) && !isElephant(a.species) && Math.abs(delta) === 1)
         steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
@@ -1066,6 +1073,7 @@ export function tick(w: World) {
   if (w.research?.current) studyTick(w);
   if (w.watch) watchTick(w, w.shifts ? clock : undefined);
   else if (w.shifts) clock(w);
+  if (w.incidents) investigateTick(w);
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
   if (w.inns) roomTick(w);
@@ -2000,10 +2008,12 @@ export function tick(w: World) {
   }
   const passengers = w.transport?.line ? shuttleTick(w) : undefined;
   const aerial = w.cable?.line ? cableTick(w, passengers) : undefined;
+  const afloat=w.boat?.line?boatTick(w,passengers,aerial):undefined;
   const skyRiders=w.balloon?.line?balloonTick(w,passengers,aerial):undefined;
   for (const g of w.guests) {
     if (g.outing) needs(w, g);
     if (
+      afloat?.has(g.id) ||
       skyRiders?.has(g.id) ||
       aerial?.has(g.id) ||
       passengers?.has(g.id) ||
@@ -2207,7 +2217,7 @@ export function demo(
   const south =
     11 +
     (isGrazer(species)
-      ? Math.max(0, Math.ceil((3 * pasture[species].area - 26) / 7))
+      ? Math.max(0, Math.ceil((3 * pasture[species].area - (isElephant(species) ? 24 : 26)) / 7))
       : 0);
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= south; j++)
@@ -2220,7 +2230,7 @@ export function demo(
           // Let keepers reach the eastern feeding ledge after expanding the pool.
           j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
-            : (species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
+            : (isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2270,7 +2280,7 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
   if (species === "亞洲黑熊" || species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(

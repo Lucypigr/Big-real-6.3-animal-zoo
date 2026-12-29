@@ -266,6 +266,7 @@ export function cableTick(w: World, shuttle?: Set<number>) {
     });
   if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
+    if(g.boatPass&&(w.boat?.line?.riders.includes(g.id)||w.boat?.line?.queue.some(q=>q.id===g.id)))continue;
     if(g.skyPass&&(w.balloon?.line?.riders.includes(g.id)||w.balloon?.line?.queue.some(q=>q.id===g.id)))continue;
     if (shuttle?.has(g.id) || reserved.has(g.id) || released.has(g.id))
       continue;

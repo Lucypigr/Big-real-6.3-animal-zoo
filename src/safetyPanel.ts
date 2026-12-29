@@ -14,6 +14,7 @@ export function safetyPanel(
   action: Action,
   back: () => void,
   focus: (id: number) => void,
+  cases: () => void,
 ) {
   const section = p.parentElement!;
   let message = "",
@@ -147,6 +148,7 @@ export function safetyPanel(
         rebuild();
       });
     }
+    action("事故調查", cases);
     action("返回營運", back);
   }
   refresh();

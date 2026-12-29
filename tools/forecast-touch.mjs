@@ -21,7 +21,7 @@ try {
   const initial = await state();
   await tap("營運");
   await tap("門票設定");
-  const url = "**/forecast.worker.js";
+  const url = /\/forecast\.worker\.js(?:\?v=[a-f0-9]+)?$/;
   await p.route(url, (r) => r.abort());
   await tap("試算 60 秒收支");
   await p.getByText(/試算未完成/).waitFor();

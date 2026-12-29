@@ -58,6 +58,17 @@ def entries():
             if type(shape.get(field)) not in (float,int) or not lo<=shape[field]<=hi:raise ValueError(f"Invalid {key} {field}")
         if len(shape["coat"])!=3 or not all(.01<v<.72 for v in shape["coat"]):raise ValueError("Invalid bear coat")
         yield name,key,"bear",dict(p,**shape)
+    elephants=json.loads(Path("src/elephants.json").read_text())
+    profiles=json.loads(Path("tools/elephants.json").read_text())
+    if elephants["version"]!=1 or set(profiles)!={p["asset"] for p in elephants["species"].values()}:raise ValueError("Unmatched proboscidean master")
+    for name,p in elephants["species"].items():
+        key=p["asset"]
+        shape=profiles[key]
+        for field,lo,hi in [("bulk",.91,1.11),("hump",-.13,.454),("dome",0,.34),("ear",.398,1.21),("tusk",.681,2.32),("rake",.122,1.29),("paw",.852,1.21),("step",.17,.33),("wool",0,.24)]:
+            if type(shape.get(field)) not in (float,int) or not lo<=shape[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+        if len(shape["coat"])!=3 or not all(.01<v<.74 for v in shape["coat"]):raise ValueError("Invalid elephant coat")
+        if not all(type(shape.get(k)) is int and 3<=shape[k]<=5 for k in ["fore","hind"]):raise ValueError("Invalid elephant nails")
+        yield name,key,"elephant",dict(p,**shape)
     from permian import stock
     yield from stock()
     herd=json.loads(Path("src/equids.json").read_text())
@@ -121,6 +132,7 @@ def output(key,lod):
 def plan():
     families = {
         "dromaeosaur":["dromaeosaurs.py","dromaeosaur.py","pennon.py"],
+        "elephant":["elephant.py"],
         "bear":["bear.py","dun.py"],
         "hadrosaur":["hadrosaur.py","hadrosaurs.py","pebble.py"],
         "ankylosaur":["ankylosaur.py","ankylosaurs.py","pebble.py"],
@@ -165,6 +177,10 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:source_digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="elephant":
+            weave="dun.py" if p["wool"] else "wrinkles.py"
+            sources[weave]=source_digest(Path("tools")/weave)
+            params["stride"]=p["stride"]
         if family in {"bear","permian","stegosaur","ankylosaur","hadrosaur"}:params["stride"]=p["stride"]
         if family=="bovid":
             for field,lo,hi in [("horn",.85,1.43),("tail",.43,.79),("bend",.1,1.3),("twist",0,.084),("hoof",.9,1.34),("mane",.11,.43),("cadence",-.04,.04),*((k,.63,1.3) for k in ("rib","neck","cheek","ear"))]:
@@ -238,6 +254,8 @@ def plan():
 
 def run(*args,**env):
     clean = dict(os.environ)
+    # Blender resolves relative -P scripts from PWD even after chdir.
+    clean["PWD"] = str(root)
     for k in ["CHECK","ASSET_OUT","FISH","BIRD","SPECIES","LOD","RIVER_LOD","MODEL_STAGE"]:
         clean.pop(k,None)
     return subprocess.run(args,check=True,env={**clean,**env})
@@ -245,9 +263,13 @@ def run(*args,**env):
 def build():
     parser=argparse.ArgumentParser()
     parser.add_argument("--force",action="store_true")
+    parser.add_argument("--resume",action="store_true",
+                        help="Reuse unchanged staged exports after failure. All QA still runs.")
+    from draft_cache import save, restore
+    drafts = root / "generated" / "drafts"
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["bear","hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["elephant","bear","hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     parser.add_argument("--species",action="append",default=[],metavar="NAME",
                         help="Chinese name or asset key. Repeat to select a subset.")
     options=parser.parse_args()
@@ -293,6 +315,10 @@ def build():
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "skate" in families:run(sys.executable,"tools/skates.py",*[k for _,k,f in pending if f=="skate"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
+    if "elephant" in families:
+        pelts=json.loads(Path("tools/elephants.json").read_text())
+        for weave in sorted({"dun" if pelts[k]["wool"] else "wrinkles" for _,k,f in pending if f=="elephant"}):
+            run(sys.executable,"tools/"+weave+".py")
     if "bear" in families and not families & {"fox","felid"}:run(sys.executable,"tools/dun.py")
     if families & {"fox","felid"}:
         run("node","tools/fox.mjs")
@@ -311,14 +337,23 @@ def build():
         stage=Path(folder)
         failed=[]
         changed=[]
+        fresh=[]
         for name,key,family in pending:
-            script={"bear":"bear","hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"elephant":"elephant","bear":"bear","hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
+                if (options.resume and not options.force and not options.check
+                        and restore(drafts,stage/f,inputs[key])):
+                    print("Resumed draft:",f,flush=True)
+                    continue
                 try:
                     run(*blender,"tools/"+script+".py",ASSET_OUT=folder,LOD=lod,RIVER_LOD=lod,SPECIES=key,FISH=name,BIRD=name)
                     if not (stage/f).is_file():failed.append(f)
+                    else:fresh.append((key,stage/f))
                 except subprocess.CalledProcessError:failed.append(f)
+        if options.resume and fresh:
+            if inputs!=plan():sys.exit("Source changed during export, discarding drafts")
+            for key,model in fresh:save(drafts,model,inputs[key])
         if failed:sys.exit("Failed builds: "+str(failed))
         for key in inputs:
             for lod in lods:
@@ -331,6 +366,8 @@ def build():
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
+        elephants=[key for _,key,family in pending if family=="elephant"]
+        if elephants:run(*blender,"test/elephant.py",MODEL_STAGE=folder,BATCH_ELEPHANTS=json.dumps(elephants))
         bears=[key for _,key,family in pending if family=="bear"]
         if bears:run(*blender,"test/bear.py",MODEL_STAGE=folder,BATCH_BEARS=json.dumps(bears))
         cats=[key for _,key,family in pending if family=="felid"]

@@ -1,3 +1,4 @@
+import { installed, logCase } from "./incidents.ts";
 import { clearEmergency, warningDepth, wetRoads } from "./drainage.ts";
 import { skyAt } from "./climate.ts";
 import { allocate } from "./finance.ts";
@@ -116,6 +117,7 @@ export function disasterTick(w: World) {
     h.completed++;
     if (i.protected && !i.disrupted && !i.exposed) h.prevented++;
     h.last = i;
+    logCase(w, "weather");
     delete h.current;
     return;
   }
@@ -127,7 +129,7 @@ export function disasterTick(w: World) {
     const u = w.utilities;
     if (dt === 50 && u && u.wear < lifespan) {
       // A maintained grid tolerates the surge. Backup uses the normal charge clock.
-      u.wear = Math.min(lifespan, u.wear + 3000);
+      u.wear = Math.min(lifespan, u.wear + (installed(w,"風暴") ? 750 : 3000));
       i.disrupted = u.wear === lifespan;
       invalidateGrid(w);
     }
@@ -143,7 +145,7 @@ export function disasterTick(w: World) {
     if (i.kind !== "風暴" && !active(w, "福利保護")) {
       for (const a of w.animals) {
         const value = i.kind === "熱浪" ? a.thirst : a.hunger;
-        if (value > 75) a.health = Math.max(0, a.health - 1);
+        if (value > 75 && (!installed(w,i.kind) || dt % 40 === 0)) a.health = Math.max(0, a.health - 1);
       }
     }
   }
@@ -184,7 +186,7 @@ export function hazardText(w: World) {
       : "中，剩 " + Math.ceil((200 + left) / 10) + " 秒") +
     "\n" +
     (i.kind === "風暴"
-      ? "高風停駛 · 低窪步道減速 · 第 5 秒電網磨耗 +3000，備援可接手"
+      ? "高風停駛 · 低窪步道減速 · 第 5 秒電網磨耗 +" + (installed(w,"風暴") ? 750 : 3000) + "，備援可接手"
       : i.kind === "熱浪"
         ? "口渴加快，超過 75 損害健康"
         : "飢餓加快，超過 75 損害健康") +

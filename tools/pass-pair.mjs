@@ -54,7 +54,7 @@ try {
     p.on("dialog", (d) => d.accept());
     p.on("pageerror", (e) => errors.push(e.message));
     if (tag === "before")
-      await p.route("**/era.js", (r) =>
+      await p.route(/\/era\.js(?:\?v=[a-f0-9]+)?$/, (r) =>
         r.fulfill({ body: read("era.js"), contentType: "text/javascript" }),
       );
     await p.goto(process.env.URL + "/?lab&gl2&fullrender");

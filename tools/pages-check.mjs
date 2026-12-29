@@ -8,6 +8,10 @@ import { extinct } from "../src/institute.ts";
 const base = new URL(process.env.URL);
 if (!base.pathname.endsWith("/")) base.pathname += "/";
 assert.ok(base.pathname.endsWith("/Big-real-6.3-animal-zoo/"));
+const revision = createHash("sha256")
+  .update(readFileSync("dist/era.js"))
+  .update(readFileSync("dist/forecast.worker.js"))
+  .digest("hex").slice(0,16);
 const errors = [],
   seen = new Set();
 const browser = await chromium.launch({
@@ -26,6 +30,9 @@ try {
     if (!r.url().startsWith("http")) return;
     if (!r.ok() || !r.url().startsWith(base.href))
       errors.push(r.status() + " " + r.url());
+    const loaded = new URL(r.url());
+    if(loaded.pathname.endsWith("/era.js")&&loaded.searchParams.get("v")!==revision)
+      errors.push("stale runtime URL " + loaded.href);
     seen.add(new URL(r.url()).pathname.slice(base.pathname.length));
   });
   page.on("dialog", (d) => d.accept());

@@ -1,6 +1,7 @@
 import { felids } from "./felids.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
+import { isElephant } from "./elephants.ts";
 import { isGrazer } from "./equids.ts";
 import { active } from "./expedition.ts";
 import {
@@ -27,7 +28,7 @@ export type Mixing = {
 };
 const hunters = new Set<Species>(["棕熊", ...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
-  isGrazer(s) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
+  (isGrazer(s) && !isElephant(s)) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export function shares(w: World, a: Species, b: Species) {
   if (a === b) return true;
   const mode = w.mixing?.mode;

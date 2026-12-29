@@ -23,6 +23,14 @@
     },
     "source": "71fa643be950b88fbecd57d9a9caa28d90ec0831dcf9b7a61e0acbbeca5edd97"
   },
+  "asian-elephant": {
+    "outputs": {
+      "asian-elephant-far.glb": "a523b1352f232c777c056b07c84e9e1c438eed700dfb73ebb63862b93aac827d",
+      "asian-elephant-mid.glb": "b818cbc47c0b2f6748284d6a64dd6c45f12bcd9c9fa3a8970a8321ec5c384e32",
+      "asian-elephant.glb": "d2117c729f6a7a2b8041bae28dcdd8a6017c0b1453ae8563fc1fef5c192a8b7e"
+    },
+    "source": "28d984272fd02d093f6a73e102cdd79c83b23591af5b6cff308be56918574c95"
+  },
   "brown-bear": {
     "outputs": {
       "brown-bear-far.glb": "29ee50f1fc70c8023784ea571407e958527d1842392679c01df552da5d37b9dd",
@@ -423,6 +431,14 @@
     },
     "source": "2a4abbfb10e128354586d8cf4641c9bb167cfe45e7a819d361b952403419d4cd"
   },
+  "savanna-elephant": {
+    "outputs": {
+      "savanna-elephant-far.glb": "adbab57e500aa38658b7465a2d729382b5b82df13d3c5f96694d9385084818c9",
+      "savanna-elephant-mid.glb": "64866d6ee75848c30afbdf50eed71a8a67cd4268eeb7be37a4a2b47904cad43a",
+      "savanna-elephant.glb": "32c93a68890bbdcea11d1dad8179afb30735d37927584e3a39f9428d5a506173"
+    },
+    "source": "04504a2609021278ebe47d7b328f7acd8bbced6eff6eaed0389163ca25decfb0"
+  },
   "scimitar": {
     "outputs": {
       "scimitar-far.glb": "720b8658c8934cadb01a749d2298d25f1b8573fa33252db8ff45b238ac0b2bc0",
@@ -550,6 +566,14 @@
       "whitetail.glb": "f05dce1caa09a6e8c6ec1fd62e70d0c1a1b8936ec492c4a1c7ac80b0171500f7"
     },
     "source": "8661a87a1cd6ca4f4b4aa3614aa80cd02a8cd8ec226f892f95caad7343514e30"
+  },
+  "woolly-mammoth": {
+    "outputs": {
+      "woolly-mammoth-far.glb": "1d00065add98f67a09ffc834bf185e052f54a0a108046f7aa1a8995466b171f2",
+      "woolly-mammoth-mid.glb": "1244fa33e0677cbda5f42c1451c4b199f381ebd7f902f490d780a1e319793e47",
+      "woolly-mammoth.glb": "4a093a674b2aaf3409a9c03d8f20e3f102513299b96d18812859e5f5850b8dce"
+    },
+    "source": "53a55494b48a4c8864311ab655c6dd4693a60b68e8e6e52a874cd7646e483713"
   },
   "yellowperch": {
     "outputs": {

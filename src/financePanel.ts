@@ -95,7 +95,7 @@ export function financePanel(
           (w.docent ? "　" + line("現場導覽", d("education")) : "") +
           (w.retail ? "　" + line("禮品", d("gifts")) : "") +
           "　" +
-          line("車資", d("fares")) +
+          line("車船票", d("fares")) +
           "　" +
           line(w.balloon?"空中交通":"纜車", d("cable")) +
           "　" +
@@ -286,6 +286,7 @@ export function financePanel(
           w.sales +
             w.tickets +
             (w.transport?.income ?? 0) +
+            (w.boat?.income ?? 0) +
             (w.balloon?.income ?? 0) +
             (w.cable?.income ?? 0) +
             (w.salvage ?? 0) -
