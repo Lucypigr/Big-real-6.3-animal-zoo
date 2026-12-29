@@ -17,7 +17,6 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
   ) => {
     const t = new DynamicTexture(name, { width: w, height: h }, scene, true);
     paint(t.getContext() as CanvasRenderingContext2D);
-    if (name === "pavers") t.wrapU = t.wrapV = 1;
     t.update();
     return t;
   };
@@ -43,20 +42,6 @@ export function finishes(scene: Scene, mat: (hex: string) => StandardMaterial) {
     "554538",
   ])
     mat(color).diffuseTexture = timber;
-  mat("857463").diffuseTexture = fabric("pavers", 512, 512, (c) => {
-    c.fillStyle = "#806d55";
-    c.fillRect(0, 0, 512, 512);
-    for (let j = 0; j < 16; j++)
-      for (let i = 0; i <= 8; i++) {
-        const v = Math.round(182 + 26 * rand());
-        c.fillStyle = "rgb(" + [v, v - 5, v - 14] + ")";
-        c.fillRect(i * 64 - (j % 2) * 32, j * 32, 63, 31);
-      }
-    for (let i = 0; i < 35000; i++) {
-      c.fillStyle = i % 2 ? "#442f211f" : "#fff4df25";
-      c.fillRect(rand() * 512, rand() * 512, rand() * 3, rand() * 2);
-    }
-  });
   for (const [code, title, sub] of [
     ["b6bc9e", "霧 溪 谷", "M I S T   V A L L E Y"],
     ["ada185", "溪 畔 茶 屋", "T E A    •    $ 1 2"],

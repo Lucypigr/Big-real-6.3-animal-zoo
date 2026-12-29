@@ -1,5 +1,7 @@
 # 萬物紀元 · BIOSPHERE ERA
-繁中、單機、瀏覽器 3D 園區經營。0.1.20 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+繁中、單機、瀏覽器 3D 園區經營。0.1.21 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+
+「存檔 → 三棲谷地」可看木格柵觀景臺、斜屋頂茶屋與石板步道。鄰接可通行步道時，觀景臺會在該側留出入口。「營運」可切換畫質。[五個鏡位，每列左舊右新](docs/walkway-0121.jpg)
 
 在「存檔」選示範園後按「追蹤」。用「放大」看羽片和鱗甲，用「暮色」和「營運 → 陣雨」切換光線。[八種動物同機位對照，每對左舊右新](docs/skins-0120.jpg) · [手機尺寸縮放與天候](docs/light-0120.jpg)
 
@@ -27,7 +29,7 @@
 啟動時會顯示載入步驟，若檔案下載失敗，可在網路恢復後點「重新載入」。在「營運」切換「輕量、平衡、高畫質、極致」。輕量降低 3D 解析度，文字與按鈕仍維持原尺寸。選擇儲存在此瀏覽器，不會改動園區存檔。
 
 [畫質選單](docs/options-0110.jpg) · [輕量跟拍](docs/light-0110.jpg) · [啟動重試](docs/retry-0110.jpg)
-[高岸調整前後](docs/shore-019.jpg) · [四向飲水](docs/shore-directions-019.jpg) · [進食與飲水（19 秒）](docs/bite-019.mp4) · [三種動物近景（離線取樣）](docs/wildlife-0112.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.20.zip)
+[高岸調整前後](docs/shore-019.jpg) · [四向飲水](docs/shore-directions-019.jpg) · [進食與飲水（19 秒）](docs/bite-019.mp4) · [三種動物近景（離線取樣）](docs/wildlife-0112.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.21.zip)
 
 錦鯉需要相連的同高池塘。從「照護」放入錦鯉，每尾 $180，岸邊設同高食臺。保留空水道，三尾建議分兩岸投餌。
 

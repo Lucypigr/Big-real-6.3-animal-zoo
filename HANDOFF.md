@@ -122,3 +122,6 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.20 · 2026-12-29
 基準 911f8ef，限 goal1。八種批次烘焙與靜態環境光已接入。存檔 → 白腹海鵰園 → 追蹤。工具步驟見 docs/FACTORY.md，對照圖與測試見 QUALITY.md。未改模擬或存檔。59 項測試及建置通過，私人預覽已核對。下一批優先補全園地表、設施與遊客的近景品質，並按家族改善動物形態和承重姿態。保留八種成果，正式驗收仍 0/8。未驗 iPhone、WebGPU 和本版長時間效能，勿提前進入 Goal 2 或合併 main。
+
+## 0.1.21 · 2026-12-29
+基準 bea439a，限 goal1。存檔 → 三棲谷地 → 營運 → 展區客流。src/pavilion.ts、groundCover.ts、visitor.ts 與 view.ts 已整合，步道改建沿用 links 與 publicWay，不改存檔。npm test 60/60、npm run build、tools/valley.mjs、walkway.mjs 及畫質切換見 QUALITY。未改動物模型，無待重建。下一批處理遊客交會重疊，保留到站、排隊、觀看、消費、存讀及畫面效能，再按家族強化四足和猛禽動作形態。八種正式仍 0/8，未驗真機、無公開部署，保護 main 及完整 GDD。

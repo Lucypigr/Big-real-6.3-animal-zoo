@@ -2,7 +2,7 @@ import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
 import { center, pitch } from "./terrain.ts";
 import { N, x, z, type World } from "./world.ts";
 
-// The ground texture repeats every 15 m. The second UV set instead spans the
+// The first UV set scales per material. The second UV set instead spans the
 // entire park, including vertical faces at the edge of raised plots.
 export function shadeUV(positions: number[]) {
   const uv = [];
@@ -48,6 +48,17 @@ export function understory(scene: Scene) {
     c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
     c.fillStyle = "#fff";
     c.fillRect(-pitch * N, -pitch * N, pitch * N * 2, pitch * N * 2);
+    // Break up the scan repeat without a new texture or an extra draw.
+    // Seed by plot so rebuilding a neighbouring path keeps the same patches.
+    land.forEach(({ type }, p) => {
+      if (type !== "草地" && type !== "林木") return;
+      const u = center(x(p)),
+        v = center(z(p));
+      const a = Math.sin(p * 22.614),
+        b = Math.cos(p * 17.31);
+      shade(u + a, v + b, 2.1 + b * 0.68, 1.9 + a * 0.57, 0.34, "74,118,50");
+      if (a > 0) shade(u - b, v - a, 1.46, 0.94, 0.41, "228,173,102");
+    });
     for (const [p, t] of trees) {
       const a = center(x(p)),
         b = center(z(p)),

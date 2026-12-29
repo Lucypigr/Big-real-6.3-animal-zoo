@@ -1,3 +1,5 @@
+import { pavilion } from "./pavilion.ts";
+import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
@@ -165,8 +167,7 @@ export async function view(
   const sign = finishes(scene, mat);
   const groundShade = understory(scene);
   const turf = mat("a8bb77");
-  turf.diffuseTexture = new Texture("./grass.jpg", scene);
-  turf.diffuseTexture.wrapU = 1;
+  const setGroundDetail = groundCover(scene, turf, mat("857463"));
   const water = mat("276c68");
   water.specularColor = new C(0.82, 0.94, 0.95);
   water.specularPower = 115;
@@ -413,7 +414,7 @@ export async function view(
       (order.get(a.getMesh().name) ?? 0) - (order.get(b.getMesh().name) ?? 0),
   );
   const earth = mat("819052");
-  const floorTexture = turf.diffuseTexture.clone() as Texture;
+  const floorTexture = new Texture("./grass.jpg", scene);
   floorTexture.uScale = floorTexture.vScale = 12;
   earth.diffuseTexture = floorTexture;
   field.material = earth;
@@ -440,13 +441,16 @@ export async function view(
       );
       for (let j = 0; j < 3; j++) {
         const tip = j === 2;
-        const width = tip ? 0.048 : j === 0 ? -0.014 : 0.014;
+        const width = tip ? 0.062 : j === 0 ? -0.023 : 0.023;
         const height = tip ? 0.208 : -0.22;
         for (let k = 0; k < 3; k++) {
           positions[i * 9 + j * 3 + k] =
             matrices[m + 12 + k] +
             width * matrices[m + k] +
             height * matrices[m + 4 + k];
+          // A leaning blade must still start below the ground plane.
+          if (k === 1 && !tip)
+            positions[i * 9 + j * 3 + k] = matrices[m + 13] - 0.22 * length;
           normals[i * 9 + j * 3 + k] = matrices[m + 4 + k] / length;
         }
         colors.set(
@@ -621,17 +625,20 @@ export async function view(
             dz = rand() * 3 - 1.5;
           for (let j = 0; j < 4; j++) {
             const s = 0.18 + rand() * 0.55;
+            const tilt = Quaternion.RotationYawPitchRoll(
+              j * 2.4,
+              rand() - 0.5,
+              rand() - 0.5,
+            );
+            const [gx, gz] = shapeCoast.shift(
+              base.x + dx + rand() * 0.14,
+              base.z + dz + rand() * 0.14,
+            );
             blades.push(
               ...Matrix.Compose(
                 new V(s, s, s),
-                Quaternion.RotationYawPitchRoll(
-                  j * 2.4,
-                  rand() - 0.5,
-                  rand() - 0.5,
-                ),
-                base.add(
-                  new V(dx + rand() * 0.14, 0.21 * s, dz + rand() * 0.14),
-                ),
+                tilt,
+                new V(gx, base.y + 0.21 * s, gz),
               ).asArray(),
             );
           }
@@ -744,20 +751,11 @@ export async function view(
       if (type === "茶屋" || type === "入口" || type === "觀景臺") {
         facilities.set(p, []);
         part.metadata = p;
+        pavilion(world(), p, box);
         for (const i of [-1, 1])
           for (const j of [-1, 1])
             box("694630", i * 1.24, 1.46, j * 1.2, 0.16, 2.92, 0.16);
         if (type !== "觀景臺") {
-          for (let j = -6; j <= 6; j++)
-            box(
-              type === "入口" ? "314e47" : "a25434",
-              0,
-              3.46 - Math.abs(j) * 0.09,
-              j * 0.26,
-              3.6,
-              0.16,
-              0.28,
-            );
           box("694630", 0, 2.55, -1.25, 2.38, 0.65, 0.14);
           sign(part, type === "茶屋");
           if (type === "茶屋") {
@@ -812,7 +810,6 @@ export async function view(
         } else {
           for (let i = -6; i <= 6; i++)
             box("966944", i * 0.23, 0.07, 0, 0.21, 0.14, 3);
-          box("68482d", 0, 1.2, 1.23, 2.9, 0.1, 0.1);
         }
       }
     });
@@ -1899,7 +1896,6 @@ export async function view(
   const sceneryMaps = [
     leaves,
     groundShade.texture,
-    turf.diffuseTexture,
     bed.diffuseTexture,
     floorTexture,
     ripple,
@@ -1909,6 +1905,7 @@ export async function view(
     const mode = presets[level];
     if (!mode) return;
     setting = level;
+    setGroundDetail(mode.shadows, mode.filter);
     for (const texture of sceneryMaps)
       texture.anisotropicFilteringLevel = mode.filter;
     cache?.invalidate();

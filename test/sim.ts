@@ -1134,3 +1134,30 @@ test("曲岸和岸壁共用取樣點，雙面索引可選格，不翻面或移�
   for (let i = 0; i <= 12; i++)
     assert.ok(vertices.has(shift(center(6) + i / 4 - 1.5, -1.5).join()));
 });
+
+import { railSides } from "../src/pavilion.ts";
+test("觀景臺欄杆保留可通行的出入口，轉向、園界和改建不留舊缺口", () => {
+  const w = valley();
+  for (const [p, dx, dz] of [
+    [66, 1, 0],
+    [98, -1, 0],
+    [142, 0, -1],
+  ]) {
+    const sides = railSides(w, p);
+    assert.ok(!sides.some(([i, j]) => i === dx && j === dz));
+    assert.ok(sides.some(([i, j]) => i === -dx && j === -dz));
+  }
+  const end = 142;
+  assert.ok(railSides(w, end).some(([i]) => i === 1));
+  assert.equal(edit(w, end + 1, "步道"), "");
+  assert.ok(!railSides(w, end).some(([i]) => i === 1));
+  assert.equal(edit(w, end + 1, "拆除"), "");
+  assert.ok(railSides(w, end).some(([i]) => i === 1));
+  const edge = valley();
+  assert.deepEqual(railSides(edge, 0), [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]);
+});

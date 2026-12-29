@@ -93,3 +93,9 @@ src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以
 
 ## 0.1.20 · 2026-12-29
 本專案原創生成。tools/cavity.py 的短距離遮蔽烘焙套用於八種動物。tools/hide.py、tools/vane.py 產出鱗甲、羽枝、覆羽和對應的 PBR 圖層，嵌入 public 的近中距 GLB。tools/skyprobe.py 以解析天空、地表和林線函式產生 public/valley.env，無外部 HDR 影像。猛禽骨架和動作沿用上列 Mesh2Motion 來源及條款。未新增外購或外部生成服務。
+
+## 0.1.21 · 2026-12-29
+下列四張原始 1k JPG 以 [Poly Haven CC0](https://polyhaven.com/license) 取得，允許商用、修改、再散布，免強制署名。匯入時逐檔比對 Poly Haven files API 的 md5 與檔案來源，僅改檔名，色調與取樣比例在 src/groundCover.ts 調整。
+- [Grass Ground](https://polyhaven.com/a/grass_ground)，Charlotte Baglioni。public/grass_ground.jpg [基色](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg)、public/grass_ground-n.jpg [法線](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg)。可編輯地面，每 2.51 m 重複。林外保留 Rob Tuytel 原空拍圖。
+- [Grassy Cobblestone](https://polyhaven.com/a/grassy_cobblestone)，Charlotte Baglioni 攝影、Dario Barresi 處理。public/grassy_cobblestone.jpg [基色](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_diff_1k.jpg)、public/grassy_cobblestone-n.jpg [法線](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_nor_gl_1k.jpg)。步道及公共設施鋪面，每 2 m 重複。
+- 木架、斜撐、金屬立縫屋面、遊客服飾與背包細節為本專案生成，沿用既有建築材質與角色網格生成方式。
