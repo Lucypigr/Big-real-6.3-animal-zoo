@@ -1,3 +1,4 @@
+import { cloudCover } from "./clouds.ts";
 import {
   Color3,
   Mesh,
@@ -90,16 +91,16 @@ export function valley(scene: Scene) {
   sky.isPickable = false;
   sky.applyFog = false;
   const material = new StandardMaterial("sky gradient", scene);
-  const map = new DynamicTexture(
-    "sky paint",
-    { width: 16, height: 512 },
-    scene,
-    false,
-  );
+  const width = 1024,
+    height = 512;
+  const clouds = cloudCover(width, height);
+  const map = new DynamicTexture("sky paint", { width, height }, scene, false);
   map.wrapV = Texture.CLAMP_ADDRESSMODE;
   material.disableLighting = true;
   material.emissiveTexture = map;
-  material.emissiveColor = Color3.White();
+  // Babylon adds the constant emissive term to the map. White clips
+  // every sky pixel, including the sunset and the overcast palette.
+  material.emissiveColor = Color3.Black();
   sky.material = material;
   const paint = (dusk: boolean, wet: boolean) => {
     const palette = wet
@@ -115,8 +116,38 @@ export function valley(scene: Scene) {
     gradient.addColorStop(0.76, palette[1]);
     gradient.addColorStop(1, palette[2]);
     ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 16, 512);
-    map.update();
+    ctx.fillRect(0, 0, width, height);
+    const half = ctx.getImageData(0, 0, width, height / 2);
+    const shade = wet
+      ? dusk
+        ? [87, 76, 85]
+        : [91, 111, 126]
+      : dusk
+        ? [219, 139, 121]
+        : [206, 223, 234];
+    const glow = dusk ? [255, 213, 157] : [255, 253, 242];
+    for (let i = 0; i < clouds.length; i++) {
+      const alpha = clouds[i] / 255;
+      if (!alpha) continue;
+      const rim =
+        Math.max(
+          0,
+          Math.min(
+            1,
+            0.58 -
+              alpha * 0.4 +
+              (clouds[i] - clouds[Math.max(0, i - 3 * width)]) / 140,
+          ),
+        ) * (wet ? 0.34 : 1);
+      const mix = alpha * (wet ? 0.9 : 0.8);
+      for (let c = 0; c < 3; c++) {
+        const cloud = shade[c] + (glow[c] - shade[c]) * rim;
+        half.data[4 * i + c] += (cloud - half.data[4 * i + c]) * mix;
+      }
+    }
+    ctx.putImageData(half, 0, 0);
+    // Sphere UV v=0 is the zenith.
+    map.update(false);
   };
   paint(false, false);
   return paint;

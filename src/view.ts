@@ -142,7 +142,7 @@ export async function view(
   const gl = cacheRequested ? canvas.getContext("webgl2") : null;
   const cache = gl ? staticScenery(scene, gl) : null;
   if (cache) scene.setRenderingAutoClearDepthStencil(1, false);
-  scene.clearColor = new Color4(0.6, 0.78, 0.87, 1);
+  scene.clearColor = new Color4(0.78, 0.86, 0.84, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogDensity = 0.012;
   scene.fogColor = new C(0.78, 0.86, 0.84);
@@ -330,7 +330,7 @@ export async function view(
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(ex, ey);
-    ctx.lineWidth = n * 0.9;
+    ctx.lineWidth = Math.max(0.65, n * 0.9);
     ctx.strokeStyle = "#493822";
     ctx.stroke();
     if (n > 0) {
@@ -344,17 +344,33 @@ export async function view(
         );
     } else
       for (let i = 0; i < 18; i++) {
+        // Opposite leaf pairs attached to the last twig. Six draws per
+        // leaf preserve downstream tree placement and the saved habitat.
+        const along = (Math.floor(i / 2) + rand()) / 9;
+        const a =
+          angle + (i % 2 ? 1 : -1) * (0.53 + rand() * 0.87) + 0.32 * along;
+        const l = 14 + 13 * rand(),
+          width = 3.8 + rand() * 4.7;
+        const x = ex - Math.cos(angle) * length * along;
+        const y = ey - Math.sin(angle) * length * along;
+        const dx = Math.cos(a),
+          dy = Math.sin(a);
+        const bend = 0.5 + rand() * 0.6;
         ctx.beginPath();
-        ctx.ellipse(
-          ex + rand() * 54 - 27,
-          ey + rand() * 48 - 24,
-          3 + rand() * 4,
-          7 + rand() * 7,
-          rand() * 3,
-          0,
-          6.29,
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(
+          x + dx * l * 0.42 - dy * width * bend,
+          y + dy * l * 0.42 + dx * width * bend,
+          x + dx * l,
+          y + dy * l,
         );
-        ctx.fillStyle = ["#394619", "#607429", "#7e943f", "#34441a", "#a4af59"][
+        ctx.quadraticCurveTo(
+          x + dx * l * 0.59 + dy * width,
+          y + dy * l * 0.59 - dx * width,
+          x,
+          y,
+        );
+        ctx.fillStyle = ["#384a22", "#6f8638", "#95a953", "#455d26", "#b4bd64"][
           Math.floor(rand() * 5)
         ];
         ctx.fill();
@@ -424,14 +440,16 @@ export async function view(
         // in the reduced mesh. Keep the seed consumption identical.
         const crown = j >= 6 && k === 0;
         if (distant && j % 3 !== 0 && k !== (j >= 6 ? 0 : j % 2)) continue;
-        const m = M.CreatePlane("branch", { width: 3.75, height: 3.35 }, scene);
+        const width = 3.78 + 0.64 * Math.cos(2.9 * j + k),
+          height = 3.36 + 0.54 * Math.sin(4 * j + 2 * k + tilt);
+        const m = M.CreatePlane("branch", { width, height }, scene);
         m.material = foliage;
         m.parent = root;
         // Attach the painted branch base to the limb, even after tilt.
         m.rotation.set(
           crown ? -1.02 - tilt * 0.3 : k ? tilt : -tilt,
           f.yaw + Math.PI / 2,
-          crown ? 0.08 : k ? 0.35 : -0.3,
+          (crown ? 0.08 : k ? 0.35 : -0.3) + 0.18 * Math.sin(j * 3.6 + k),
         );
         const matrix = Matrix.RotationYawPitchRoll(
           m.rotation.y,
@@ -439,7 +457,7 @@ export async function view(
           m.rotation.z,
         );
         const offset = V.TransformNormal(
-          new V(0, 3.35 * (510 / 512 - 0.5), 0),
+          new V(0, height * (510 / 512 - 0.5), 0),
           matrix,
         );
         m.position
@@ -1524,6 +1542,14 @@ export async function view(
   }
   let dusk = false;
   function updateSky() {
+    scene.fogColor = raining
+      ? dusk
+        ? new C(0.6, 0.45, 0.44)
+        : new C(0.59, 0.67, 0.7)
+      : dusk
+        ? new C(0.98, 0.61, 0.42)
+        : new C(0.78, 0.86, 0.84);
+    scene.clearColor = Color4.FromColor3(scene.fogColor);
     // Match ambient exposure without adding light variants to the small lid mesh.
     lidMaterial.emissiveColor
       .set(dusk ? 0.83 : 1, dusk ? 0.65 : 1, dusk ? 0.53 : 1)
@@ -1538,11 +1564,9 @@ export async function view(
     dusk = !dusk;
     updateSky();
     paintSky(dusk, raining);
-    sun.direction = new V(0.64, dusk ? -0.35 : -1, 0.44);
+    sun.direction = new V(dusk ? 0.64 : 0.53, dusk ? -0.35 : -1, 0.44);
     sun.diffuse = dusk ? new C(1, 0.49, 0.19) : new C(1, 0.88, 0.68);
     sky.intensity = dusk ? 0.45 : 0.74;
-    scene.fogColor = dusk ? new C(0.98, 0.61, 0.42) : new C(0.78, 0.86, 0.84);
-    scene.clearColor = Color4.FromColor3(scene.fogColor);
   }
   // Run with the camera’s current frustum, before software scenery can be reused.
   // Shadow casters outside the viewport still matter in high quality modes.

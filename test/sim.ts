@@ -3766,3 +3766,61 @@ test("進食特寫跨角度邊界跟隨同側，等待、暫停與手動轉向�
     assert.equal(orbit(alpha, Math.PI, 80, true), alpha);
   }
 });
+
+test("碎石灘只沿同高草地延伸，改建和升降後不殘留，不更動水線", () => {
+  const { land } = fresh();
+  land[112].type = "池塘";
+  const baseline = structuredClone(land);
+  const edge = (p: number) => {
+    const dx = (p - 112) % N,
+      dz = (p - 112 - dx) / N;
+    const g = banks(land, true);
+    const strip = [];
+    for (let i = 0; i < g.positions.length; i += 3) {
+      const [x, h, z] = g.positions.slice(i, i + 3);
+      const d = x * dx + z * dz - 1.5;
+      if (d > 0) strip.push({ d, h });
+    }
+    return strip;
+  };
+  const sample = inlet(land, 112);
+  const water = [0, 0.25, 0.5].map((d) => sample(1.5 - d, 0).water);
+  const beach = banks(land, true);
+  assert.deepEqual(land, baseline);
+  assert.deepEqual(
+    [0, 0.25, 0.5].map((d) => inlet(land, 112)(1.5 - d, 0).water),
+    water,
+  );
+  for (const p of [111, 113, 97, 127]) {
+    const sand = edge(p);
+    assert.ok(
+      sand.length > 0 &&
+        sand.every(({ d, h }) => d < 0.22 && Math.abs(h) < 0.01),
+    );
+    assert.ok(sand.some((t) => t.h > 0) && sand.some((t) => t.h < 0));
+    for (const type of ["食臺", "步道", "圍欄"] as const) {
+      land[p].type = type;
+      assert.deepEqual(edge(p), []);
+    }
+    land[p].type = "草地";
+    for (const h of [-1, 1]) {
+      land[p].h = h;
+      assert.deepEqual(edge(p), []);
+    }
+    land[p].h = 0;
+  }
+  assert.deepEqual(banks(land, true), beach);
+});
+
+import { cloudCover } from "../src/clouds.ts";
+test("環景雲量在方位接縫連續，天頂一致且不因切換天候重新抽樣", () => {
+  const width = 512,
+    height = 256;
+  const cover = cloudCover(width, height);
+  assert.equal(cover.length, (width * height) / 2);
+  assert.deepEqual(cover, cloudCover(width, height));
+  assert.ok(cover.subarray(0, width).every((c) => c === 0));
+  assert.ok(cover.some((c) => c > 180));
+  for (let row = 0; row < height / 2; row++)
+    assert.equal(cover[row * width], cover[(row + 1) * width - 1]);
+});

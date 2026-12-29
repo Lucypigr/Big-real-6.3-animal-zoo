@@ -207,3 +207,8 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 
 - 設 URL 為本機建置網址，OUT 為輸出目錄，執行 node tools/raptor-sip.mjs。依 catalog 篩選飛行類，成年與幼鳥分開取樣，用實際 GLB 變形頂點與池面三角形量測，避免以定位公式本身驗證。新增不同骨架的飛行家族時應另定喙部及趾爪篩選條件。再用 node tools/talon.mjs 查叼魚回歸。
 - node tools/sideview.mjs 使用正常的觸控選單開啟特寫，暫停後只由外部推進世界時間。可用 ONLY=takhi,sail,kite,rainbow 選樣本。保留手動橫向旋轉，檢查退出全身。tools/swim-cycle.mjs 的固定拍攝方向仍可供對照，不能由該鏡位推論玩家鏡頭。
+
+## 0.1.76 · 共用水岸量測和環境比較
+- tools/surface-probe.mjs 將實際世界座標三角形按 1 m 方格索引。跨格三角形在兩邊都登記，保留共邊查詢的原順序。由 Playwright 測試頁載入，遊戲端不載入。猛禽和異齒龍共用同一套重心座標量測。
+- URL 指向本機預覽，OUT 指向新的輸出目錄。MEASURE=1 node tools/raptor-sip.mjs 和 MEASURE=1 node tools/shore-contact.mjs 保留實際渲染、蒙皮、取樣與斷言，省略 JPEG 編碼及存檔。取消 MEASURE 即可保留原圖。異齒龍預設四方向，ONE=1 只跑一方向三種高差。
+- OUT 指向新的輸出目錄，執行 node tools/horizon.mjs 比較晴天、暮色、暮雨、日雨及恢復，固定第一座觀景臺並俯仰到相同角度。node tools/tide.mjs 比較水岸和水面反射，SHORE=1 node tools/scope.mjs 用觸控進入三座魚池觀景臺。雲量只在建立場景時產生，切換天候沿用同一份資料重繪天空貼圖。動物和水面用預濾光照，不逐幀捕捉雲層。

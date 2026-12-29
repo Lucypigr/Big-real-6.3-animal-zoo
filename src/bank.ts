@@ -1,5 +1,5 @@
 import { center, step } from "./terrain.ts";
-import { N, x, z, type World } from "./world.ts";
+import { N, near, x, z, type World } from "./world.ts";
 // Distance to the nearest dry (or different-level) square, including
 // diagonal neighbours. Sampling in world space keeps L-shaped joins closed.
 export function shoreline(land: World["land"], p: number) {
@@ -160,11 +160,16 @@ export function banks(land: World["land"], natural = false) {
         if (existing !== undefined) return (grid[k] = existing);
         shared.set(key, positions.length / 3);
       }
-      // Dampen the exposed silt next to turf, preserving the deeper bed.
-      const wetBand = natural ? Math.min(1, 0.54 + d * 1.64) : 1;
+      // Exposed gravel shares the bed texture. Avoid multiplying its
+      // shadows by the full underwater tint at the top of a steep bank.
+      const wetBand = natural
+        ? 1 + Math.max(0, 1 - 4 * d) * (0.12 + noise * 0.12)
+        : 1;
       const value =
         wetBand * (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
-      const moss = Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24));
+      const moss =
+        Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24)) *
+        (natural ? Math.min(1, 0.29 + d * 2.84) : 1);
       grid[k] = positions.length / 3;
       const [sx, sz] = natural
         ? toeShift(a, b, Math.min(-height, d * 1.8))
@@ -191,6 +196,57 @@ export function banks(land: World["land"], natural = false) {
           d = at(k + 13);
         indices.push(a, b, c, a, c, d);
       }
+
+    if (!natural) return;
+    // Extend the SAME mesh onto level turf. Reuse the wet edge so the
+    // normals remain continuous. Ends tuck beneath the ground before
+    // reaching a corner, even when two banks meet on the same dry plot.
+    for (const q of near(p)) {
+      if (land[q].type !== "草地" || land[q].h !== h) continue;
+      const dx = x(q) - x(p),
+        dz = z(q) - z(p);
+      let previous: number[] = [];
+      for (let k = -5; k <= 5; k++) {
+        const u = 1.5 * dx - (k * dz) / 4,
+          v = 1.5 * dz + (k * dx) / 4;
+        const site = sample(u, v);
+        if (site.access || site.toe || site.height !== 0) {
+          previous = [];
+          continue;
+        }
+        const a = center(x(p)) + u,
+          b = center(z(p)) + v;
+        const grain =
+          0.5 + 0.5 * Math.sin(a * 46.8 + b * 37.4 + 3 * site.noise);
+        const width =
+          (0.129 + 0.058 * site.noise + 0.048 * grain) *
+          (Math.abs(k) === 5 ? 0.25 : 1);
+        const row = [at(6 + u * 4 + 13 * (6 + v * 4))];
+        for (const outer of [false, true]) {
+          const reach = width * (outer ? 1 : 0.44);
+          const px = a + dx * reach,
+            pz = b + dz * reach;
+          const lift = outer ? -0.006 : 0.004 + 0.005 * grain;
+          const tone = (outer ? 0.68 : 0.93) + 0.17 * grain;
+          row.push(positions.length / 3);
+          positions.push(px, y + lift, pz);
+          colors.push(tone * 1.03, tone, tone * (outer ? 0.53 : 0.74), 1);
+          uvs.push(px / 15, pz / 15);
+        }
+        if (previous.length)
+          for (let r = 0; r < 2; r++) {
+            indices.push(
+              previous[r],
+              previous[r + 1],
+              row[r + 1],
+              previous[r],
+              row[r + 1],
+              row[r],
+            );
+          }
+        previous = row;
+      }
+    }
   });
   return { positions, indices, uvs, colors };
 }

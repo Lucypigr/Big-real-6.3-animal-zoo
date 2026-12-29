@@ -1,7 +1,9 @@
+import { installSurfaceProbe } from "./surface-probe.mjs";
 import { chromium } from "playwright";
 import { demo, catalog, tick } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const capture = !process.env.MEASURE;
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -19,6 +21,7 @@ try {
     if (m.type() === "error") errors.push(m.text().slice(0, 240));
   });
   p.setDefaultTimeout(80000);
+  await p.addInitScript(installSurfaceProbe);
   await p.goto((process.env.URL || "http://localhost:4173") + "/?gl2&lab");
   await p.waitForFunction(() => window.lab?.frames.length > 2);
   await p.tap("#pause");
@@ -41,7 +44,7 @@ try {
         tick(w);
       }
       const rows = await p.evaluate(
-        async ({ states, c }) => {
+        async ({ states, c, capture }) => {
           const v = lab.v;
           const apply = (w) => Object.assign(lab.world(), w);
           const actor = () =>
@@ -65,47 +68,7 @@ try {
           v.cam.beta = 1.32;
           v.cam.radius *= 1.25;
           const V = actor().position.constructor;
-          const height = (name) => {
-            const surface = v.scene.meshes.find((m) => m.name === name);
-            const pts = surface.getVerticesData("position"),
-              tri = surface.getIndices(),
-              world = surface.computeWorldMatrix(true);
-            const vertices = Array.from({ length: pts.length / 3 }, (_, i) =>
-              V.TransformCoordinates(V.FromArray(pts, i * 3), world),
-            );
-            const faces = [];
-            for (let i = 0; i < tri.length; i += 3) {
-              const a = vertices[tri[i]],
-                b = vertices[tri[i + 1]],
-                c = vertices[tri[i + 2]];
-              const d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
-              if (Math.abs(d) > 1e-8)
-                faces.push({
-                  a,
-                  b,
-                  c,
-                  d,
-                  x0: Math.min(a.x, b.x, c.x),
-                  x1: Math.max(a.x, b.x, c.x),
-                  z0: Math.min(a.z, b.z, c.z),
-                  z1: Math.max(a.z, b.z, c.z),
-                });
-            }
-            return (p) => {
-              for (const f of faces) {
-                if (p.x < f.x0 || p.x > f.x1 || p.z < f.z0 || p.z > f.z1)
-                  continue;
-                const { a, b, c, d } = f;
-                const u =
-                  ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.z - c.z)) / d;
-                const t =
-                  ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.z - c.z)) / d;
-                if (u >= -1e-7 && t >= -1e-7 && u + t <= 1.0000001)
-                  return u * a.y + t * b.y + (1 - u - t) * c.y;
-              }
-              return -Infinity;
-            };
-          };
+          const height = (name) => window.surfaceProbe(v, V, name);
           const water = height("pondSurface");
           const result = [];
           for (const w of states) {
@@ -140,21 +103,24 @@ try {
               extent,
               feet,
               immersion: water(V.FromArray(at).add(tray)) - low - tray.y,
-              shot: v.engine
-                .getRenderingCanvas()
-                .toDataURL("image/jpeg", 0.96)
-                .split(",")[1],
+              shot:
+                capture &&
+                v.engine
+                  .getRenderingCanvas()
+                  .toDataURL("image/jpeg", 0.96)
+                  .split(",")[1],
             });
           }
           return result;
         },
-        { states, c },
+        { states, c, capture },
       );
       rows.forEach(({ shot, ...row }, i) => {
-        fs.writeFileSync(
-          out + "/" + name + times[i] + ".jpg",
-          Buffer.from(shot, "base64"),
-        );
+        if (shot)
+          fs.writeFileSync(
+            out + "/" + name + times[i] + ".jpg",
+            Buffer.from(shot, "base64"),
+          );
         console.log(
           name,
           times[i],

@@ -1,9 +1,11 @@
+import { installSurfaceProbe } from "./surface-probe.mjs";
 // Compare skinned vertices against rendered triangles, independent of the
 // procedural height formulas. Include approach and retreat, not just the sip.
 import { chromium } from "playwright";
 import { demo, tick, N } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const capture = !process.env.MEASURE;
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
@@ -18,6 +20,7 @@ try {
   const errors = [],
     summary = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(installSurfaceProbe);
   await page.goto(process.env.URL + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 5);
   await page.tap("#pause");
@@ -66,86 +69,50 @@ try {
             n.name === "actor" && n.metadata.id === 1 && n.metadata.lod === "",
         );
       });
-      const data = await page.evaluate((frames) => {
-        const { v } = lab;
-        const root = v.scene.transformNodes.find(
-          (n) => n.name === "actor" && n.metadata.id === 1,
-        );
-        const mesh = root.getChildMeshes().find((m) => m.skeleton);
-        const base = mesh.getVerticesData("position"),
-          V = root.position.constructor;
-        const height = (name) => {
-          const surface = v.scene.meshes.find((m) => m.name === name);
-          const pts = surface.getVerticesData("position"),
-            tri = surface.getIndices(),
-            world = surface.computeWorldMatrix(true);
-          const vertices = Array.from({ length: pts.length / 3 }, (_, i) =>
-            V.TransformCoordinates(V.FromArray(pts, i * 3), world),
+      const data = await page.evaluate(
+        ({ frames, capture }) => {
+          const { v } = lab;
+          const root = v.scene.transformNodes.find(
+            (n) => n.name === "actor" && n.metadata.id === 1,
           );
-          const faces = [];
-          for (let i = 0; i < tri.length; i += 3) {
-            const a = vertices[tri[i]],
-              b = vertices[tri[i + 1]],
-              c = vertices[tri[i + 2]];
-            const d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
-            if (Math.abs(d) > 1e-8)
-              faces.push({
-                a,
-                b,
-                c,
-                d,
-                x0: Math.min(a.x, b.x, c.x),
-                x1: Math.max(a.x, b.x, c.x),
-                z0: Math.min(a.z, b.z, c.z),
-                z1: Math.max(a.z, b.z, c.z),
-              });
-          }
-          return (p) => {
-            for (const f of faces) {
-              if (p.x < f.x0 || p.x > f.x1 || p.z < f.z0 || p.z > f.z1)
-                continue;
-              const { a, b, c, d } = f;
-              const u =
-                ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.z - c.z)) / d;
-              const t =
-                ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.z - c.z)) / d;
-              if (u >= -1e-7 && t >= -1e-7 && u + t <= 1.0000001)
-                return u * a.y + t * b.y + (1 - u - t) * c.y;
+          const mesh = root.getChildMeshes().find((m) => m.skeleton);
+          const base = mesh.getVerticesData("position"),
+            V = root.position.constructor;
+          const height = (name) => window.surfaceProbe(v, V, name);
+          const bank = height("gravel bank"),
+            water = height("pondSurface");
+          return frames.map((w, i) => {
+            Object.assign(lab.world(), w);
+            v.engine.beginFrame();
+            v.draw(1, 0);
+            v.engine.endFrame();
+            const points = mesh.getPositionData(true),
+              world = mesh.getWorldMatrix();
+            let overlap = 0,
+              immersion = 0;
+            for (let j = 0; j < base.length; j += 3) {
+              if (base[j] < 0.88) continue;
+              const p = V.TransformCoordinates(V.FromArray(points, j), world);
+              overlap = Math.max(overlap, bank(p) - p.y);
+              if (base[j] > 1.596)
+                immersion = Math.max(immersion, water(p) - p.y);
             }
-            return -Infinity;
-          };
-        };
-        const bank = height("gravel bank"),
-          water = height("pondSurface");
-        return frames.map((w, i) => {
-          Object.assign(lab.world(), w);
-          v.engine.beginFrame();
-          v.draw(1, 0);
-          v.engine.endFrame();
-          const points = mesh.getPositionData(true),
-            world = mesh.getWorldMatrix();
-          let overlap = 0,
-            immersion = 0;
-          for (let j = 0; j < base.length; j += 3) {
-            if (base[j] < 0.88) continue;
-            const p = V.TransformCoordinates(V.FromArray(points, j), world);
-            overlap = Math.max(overlap, bank(p) - p.y);
-            if (base[j] > 1.596)
-              immersion = Math.max(immersion, water(p) - p.y);
-          }
-          return {
-            overlap,
-            immersion,
-            y: root.position.y,
-            image: [0, 6, 13, 17, 24, 29].includes(i)
-              ? v.engine
-                  .getRenderingCanvas()
-                  .toDataURL("image/jpeg", 0.94)
-                  .split(",")[1]
-              : null,
-          };
-        });
-      }, frames);
+            return {
+              overlap,
+              immersion,
+              y: root.position.y,
+              image:
+                capture && [0, 6, 13, 17, 24, 29].includes(i)
+                  ? v.engine
+                      .getRenderingCanvas()
+                      .toDataURL("image/jpeg", 0.94)
+                      .split(",")[1]
+                  : null,
+            };
+          });
+        },
+        { frames, capture },
+      );
       const tag = dir + "_" + rise;
       data.forEach(({ image }, i) => {
         if (image)
