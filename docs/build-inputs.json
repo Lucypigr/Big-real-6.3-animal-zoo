@@ -71,6 +71,14 @@
     },
     "source": "4b9c050578946263edc03f0300178770eab8a215d2619124617db16cc66ca988"
   },
+  "cheetah": {
+    "outputs": {
+      "cheetah-far.glb": "5f66624b6b9a9c7b26ae24a4f345ad40de6ade40e512f98da4cb9fc4b1c08127",
+      "cheetah-mid.glb": "7143dbe4e52eee84cf382906e993598821074535bcd61661167a88c166f0f8e6",
+      "cheetah.glb": "37de391d82f3e3e4063666e8c7e1dbb6df62f506aeb5bc036c849aba059c8b86"
+    },
+    "source": "096621e53cb28d9f7f4af7c468406895cfba938f9a5aec7bb41402d56f38a74d"
+  },
   "chital": {
     "outputs": {
       "chital-far.glb": "d17ec54675d106fd73d05f1b6d53dbe939c4c5637e5477cbae698155e5991bcd",
@@ -125,7 +133,7 @@
       "cougar-mid.glb": "99d6531eb867a7b3ff1379e0d52881b0b7a8cbc3e7001763fd56d7cac2984519",
       "cougar.glb": "39f7ef54476edc2790633326cc110acfacc5eaa0f7b92d947c0d6292968f407c"
     },
-    "source": "8fdcd371e0059aaf35ccbac718b88aa056de4b538e416366c9c69e409ea366be"
+    "source": "4d2efa66045833880777d3c8c0d7972eee19e7238180da3799383fed3a8f6df3"
   },
   "ctenospondylus": {
     "outputs": {
@@ -301,7 +309,7 @@
       "leopard-mid.glb": "9789f418cf8d424c11af480e29a0ecec73b44c41a4be10ab967e115d5754cf4b",
       "leopard.glb": "24c3048a0b82afb0498a563bfb24507913228ae6d1eb2db717012a2f0e50124a"
     },
-    "source": "fea5cc2fb7260337703745ae06d4f59f19583a15fea0f238200277e9bc625a12"
+    "source": "91c138ff0dbdf94ed200cd96f31780a4ee0b8680b12e2ac2ae7f8eb5c4477be7"
   },
   "leopardcat": {
     "outputs": {
@@ -543,6 +551,14 @@
     },
     "source": "4cdb4012994a9835c1daedbe4653cd8bbca379a16c734f713f541923b0ddd885"
   },
+  "snow-leopard": {
+    "outputs": {
+      "snow-leopard-far.glb": "85d47f47ae2a2042ee5f35d6114ed124ffd6ea67738a889318ec2e27e81a310b",
+      "snow-leopard-mid.glb": "379e414d123a1c3155979fbaff6f26d52993bee0c5acd4a20080c2de2cd48d71",
+      "snow-leopard.glb": "b32a77f613475b037d38948a39ec476e0d051bfa5f33400e9e54648bd942bb7f"
+    },
+    "source": "d132f463b42410e3dbcfe4b78366d019c2ccfc47cbee6d502b8324aab607b746"
+  },
   "sphenacodon": {
     "outputs": {
       "sphenacodon-far.glb": "3639bb70869e91b20bc38200bd3b5e281e76a80eed5b769d8bacd8e6f84af56c",
@@ -581,7 +597,7 @@
       "tiger-mid.glb": "bbb111a027780adea4d22e69faf2f97b7b21d3e4611e769116342e0d59eb4587",
       "tiger.glb": "d50e6c519a0be8057741964db1da4d88b0e896eae8496c713d548eb256367b17"
     },
-    "source": "332bf410b3d6903384279aac85731df431867b4ee85717b7b5904258dc271c6b"
+    "source": "47f28a853e3925666d2f712fde36c2ba01a37de606a89e216d3696394ea9cb7d"
   },
   "undulata": {
     "outputs": {

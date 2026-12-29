@@ -1,0 +1,186 @@
+[
+  {
+    "cart": false,
+    "tariff": [
+      0,
+      2
+    ],
+    "start": 2574,
+    "initial": 1040,
+    "low": 332,
+    "closing": 1523,
+    "minHealth": 81.4,
+    "emptyTicks": 0,
+    "reloads": 52,
+    "days": 30,
+    "served": 590,
+    "income": 660,
+    "deliveries": 112,
+    "sites": [
+      {
+        "p": 6,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 0,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 910,
+        "gross": 0,
+        "cost": 910,
+        "balance": -910
+      },
+      {
+        "p": 8,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 660,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 1155,
+        "gross": 660,
+        "cost": 1155,
+        "balance": -495
+      }
+    ]
+  },
+  {
+    "cart": false,
+    "tariff": [
+      4,
+      4
+    ],
+    "start": 2574,
+    "initial": 1040,
+    "low": 334,
+    "closing": 3223,
+    "minHealth": 81.4,
+    "emptyTicks": 0,
+    "reloads": 52,
+    "days": 30,
+    "served": 590,
+    "income": 2360,
+    "deliveries": 112,
+    "sites": [
+      {
+        "p": 6,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 1040,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 910,
+        "gross": 1040,
+        "cost": 910,
+        "balance": 130
+      },
+      {
+        "p": 8,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 1320,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 1155,
+        "gross": 1320,
+        "cost": 1155,
+        "balance": 165
+      }
+    ]
+  },
+  {
+    "cart": true,
+    "tariff": [
+      0,
+      2
+    ],
+    "start": 2574,
+    "initial": 1040,
+    "low": -1572,
+    "closing": -1572,
+    "minHealth": 0,
+    "emptyTicks": 2802,
+    "reloads": 52,
+    "days": 30,
+    "served": 210,
+    "income": 220,
+    "deliveries": 41,
+    "sites": [
+      {
+        "p": 6,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 0,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 315,
+        "gross": 0,
+        "cost": 315,
+        "balance": -315
+      },
+      {
+        "p": 8,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 220,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 350,
+        "gross": 220,
+        "cost": 350,
+        "balance": -130
+      }
+    ]
+  },
+  {
+    "cart": true,
+    "tariff": [
+      4,
+      4
+    ],
+    "start": 2574,
+    "initial": 1040,
+    "low": 107,
+    "closing": 1782,
+    "minHealth": 100,
+    "emptyTicks": 0,
+    "reloads": 52,
+    "days": 30,
+    "served": 686,
+    "income": 2744,
+    "deliveries": 126,
+    "sites": [
+      {
+        "p": 6,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 1256,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 1085,
+        "gross": 1256,
+        "cost": 1085,
+        "balance": 171
+      },
+      {
+        "p": 8,
+        "gifts": 0,
+        "rooms": 0,
+        "amenities": 1488,
+        "sales": 0,
+        "hiring": 0,
+        "repairs": 0,
+        "supplies": 1295,
+        "gross": 1488,
+        "cost": 1295,
+        "balance": 193
+      }
+    ]
+  }
+]

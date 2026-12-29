@@ -1,0 +1,180 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  demo,
+  tick,
+  edit,
+  supply,
+  hire,
+  gate,
+  type World,
+} from "../src/world.ts";
+import { decode } from "../src/archive.ts";
+import {
+  clinicPlan,
+  removeClinic,
+  serviceClinic,
+  requestPack,
+  blocked,
+  recallPack,
+} from "../src/clinic.ts";
+import { recruit, provision, request, shift } from "../src/vet.ts";
+import { amenityPlan } from "../src/amenities.ts";
+import { upgradeInn } from "../src/inn.ts";
+import { upgrade, breaker } from "../src/utilities.ts";
+import { borrow, statement } from "../src/finance.ts";
+const load = (world: World) =>
+  decode(JSON.stringify({ world, date: "2026-12-31" })).world;
+function until(w: World, f: () => boolean, n = 1800) {
+  while (!f() && n-- > 0) tick(w);
+  assert.ok(f(), JSON.stringify(w.vet));
+}
+function setup() {
+  const w = demo("赤狐");
+  recruit(w);
+  const q = clinicPlan(w, 21);
+  assert.ok(q.world, q.error);
+  q.world.vet!.auto = false;
+  return load(q.world);
+}
+const home = (w: World) =>
+  w.vet!.staff.p === gate &&
+  w.vet!.staff.t === 0 &&
+  w.vet!.target === undefined;
+test("可預覽新建或改裝，舊園保留入口補藥；不得重複使用、強拆或複製既有服務", () => {
+  const w = demo();
+  assert.ok(clinicPlan(w, 21).error);
+  recruit(w);
+  assert.equal(load(w).vet!.clinic, undefined);
+  const cash = w.cash;
+  assert.equal(provision(w, "補藥"), "");
+  assert.equal(w.cash, cash - 60);
+  const prior = structuredClone(w);
+  assert.equal(clinicPlan(w, 21).cost, 410);
+  assert.deepEqual(w, prior);
+  assert.equal(edit(w, 21, "驛站"), "");
+  const q = clinicPlan(w, 21);
+  assert.equal(q.cost, 170);
+  const s = load(q.world!);
+  assert.equal(s.land[21].stock, 10);
+  assert.ok(upgradeInn(s, 21));
+  assert.ok(amenityPlan(s, 21, "公廁").error);
+  assert.ok(clinicPlan(s, 23).error);
+  assert.match(edit(s, 21, "拆除"), /診療站/);
+  assert.equal(removeClinic(s), "");
+  assert.equal(load(s).vet!.clinic, undefined);
+  assert.ok(amenityPlan(s, 21, "公廁").world);
+});
+test("領藥須實際行走，到站前不扣費，重載與直接出診僅入帳一次", () => {
+  const w = setup(),
+    v = w.vet!,
+    a = w.animals[0];
+  w.open = false;
+  const cash = w.cash;
+  assert.equal(requestPack(w), "");
+  assert.ok(requestPack(w));
+  assert.ok(provision(w, "補藥"));
+  a.health = 52;
+  assert.equal(request(w, a.id), "");
+  tick(w);
+  assert.equal(v.staff.path[0], 22);
+  until(w, () => v.clinic!.trip?.work === 29);
+  assert.equal(v.staff.p, 22);
+  assert.equal(v.stock, 2);
+  assert.equal(w.cash, cash);
+  assert.equal(w.land[21].stock, 10);
+  const r = load(w);
+  for (const p of [w, r]) {
+    tick(p);
+    assert.equal(p.vet!.stock, 5);
+    assert.equal(p.cash, cash - 30);
+    assert.equal(p.vet!.target, a.id);
+    assert.equal(p.vet!.staff.p, 22);
+    assert.equal(p.land[21].stock, 7);
+    assert.equal(p.finance!.totals.vet, 30);
+    until(p, () => p.vet!.treatments === 1);
+    assert.equal(p.vet!.stock, 4);
+    assert.equal(statement(p)!.closing, p.cash);
+  }
+  assert.deepEqual(w, r);
+  assert.deepEqual(load(w), w);
+});
+test("停電、缺款、取消與排休不吞藥材；修復後派補給員沿路補貨", () => {
+  const w = setup();
+  assert.equal(upgrade(w, 0), "");
+  assert.equal(upgrade(w, 1), "");
+  const v = w.vet!;
+  assert.equal(requestPack(w), "");
+  until(w, () => v.clinic!.trip?.work === 12);
+  breaker(w);
+  tick(w);
+  assert.equal(v.clinic!.trip, undefined);
+  assert.equal(w.land[21].stock, 10);
+  assert.equal(v.stock, 2);
+  assert.match(blocked(w), /水電/);
+  breaker(w);
+  until(w, () => home(w));
+  assert.deepEqual(load(w), w);
+  const cash = w.cash;
+  w.cash = 15;
+  assert.match(requestPack(w), /30/);
+  w.cash = cash;
+  assert.equal(requestPack(w), "");
+  recallPack(w);
+  assert.equal(v.clinic!.trip, undefined);
+  requestPack(w);
+  tick(w);
+  shift(w);
+  assert.equal(v.clinic!.trip, undefined);
+  assert.deepEqual(load(w), w);
+  until(w, () => home(w));
+  shift(w);
+  assert.equal(requestPack(w), "");
+  until(w, () => v.stock === 5);
+  assert.equal(w.land[21].stock, 7);
+  assert.equal(supply(w, 21), "");
+  until(w, () => w.land[21].stock === 17);
+  assert.equal(w.finance!.totals.deliveries[21], 35);
+  assert.deepEqual(load(w), w);
+});
+test("三批真實用藥與自動補給，站內設備停機，保養與補貨後恢復", () => {
+  const w = setup(),
+    v = w.vet!,
+    c = v.clinic!,
+    a = w.animals[0];
+  borrow(w, 3600);
+  hire(w, false);
+  w.open = true;
+  c.auto = true;
+  a.action = "休息";
+  a.timer = 6500;
+  for (let k = 1; k <= 7; k++) {
+    a.health = 50;
+    a.hunger = 15;
+    a.thirst = 15;
+    assert.equal(request(w, a.id), "");
+    until(w, () => v.treatments === k);
+    until(w, () => home(w));
+    if (v.wear === 4) assert.equal(provision(w, "保養"), "");
+    if (k === 1 || k === 4 || k === 7) {
+      until(w, () => c.loads === (k + 2) / 3);
+      until(w, () => home(w));
+    }
+  }
+  assert.equal(v.stock, 4);
+  assert.equal(w.land[21].stock, 1);
+  assert.equal(c.loads, 3);
+  assert.match(blocked(w), /保養/);
+  const cash = w.cash;
+  assert.equal(serviceClinic(w), "");
+  assert.equal(w.cash, cash - 25);
+  assert.ok(serviceClinic(w));
+  assert.match(blocked(w), /補給/);
+  hire(w, true);
+  assert.equal(supply(w, 21), "");
+  until(w, () => w.land[21].stock === 11);
+  assert.deepEqual(load(w), w);
+  const r = load(w);
+  r.vet!.clinic!.loads++;
+  assert.throws(() => load(r));
+});

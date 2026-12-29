@@ -1,0 +1,878 @@
+[
+  {
+    "seed": 497,
+    "active": false,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 3.348888888888889,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 86,
+        "contact": 2,
+        "cash": 564,
+        "views": 14,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 149,
+        "contact": 4,
+        "cash": 722,
+        "views": 31,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 234,
+        "contact": 5,
+        "cash": 845,
+        "views": 48,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 328,
+        "contact": 6,
+        "cash": 968,
+        "views": 66,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 448,
+        "contact": 8,
+        "cash": 753,
+        "views": 71,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 536,
+        "contact": 8,
+        "cash": 840,
+        "views": 83,
+        "min": 100,
+        "delivered": 8
+      },
+      {
+        "time": 4200,
+        "far": 575,
+        "contact": 14,
+        "cash": 842,
+        "views": 100,
+        "min": 100,
+        "delivered": 10
+      },
+      {
+        "time": 4800,
+        "far": 631,
+        "contact": 14,
+        "cash": 990,
+        "views": 117,
+        "min": 100,
+        "delivered": 12
+      },
+      {
+        "time": 5400,
+        "far": 707,
+        "contact": 14,
+        "cash": 1113,
+        "views": 135,
+        "min": 100,
+        "delivered": 14
+      },
+      {
+        "time": 6000,
+        "far": 753,
+        "contact": 14,
+        "cash": 1167,
+        "views": 152,
+        "min": 100,
+        "delivered": 15
+      },
+      {
+        "time": 6600,
+        "far": 832,
+        "contact": 14,
+        "cash": 1322,
+        "views": 169,
+        "min": 100,
+        "delivered": 17
+      },
+      {
+        "time": 7200,
+        "far": 907,
+        "contact": 14,
+        "cash": 1401,
+        "views": 186,
+        "min": 100,
+        "delivered": 19
+      },
+      {
+        "time": 7800,
+        "far": 979,
+        "contact": 14,
+        "cash": 1501,
+        "views": 203,
+        "min": 100,
+        "delivered": 21
+      },
+      {
+        "time": 8400,
+        "far": 1022,
+        "contact": 15,
+        "cash": 1624,
+        "views": 220,
+        "min": 100,
+        "delivered": 23
+      },
+      {
+        "time": 9000,
+        "far": 1079,
+        "contact": 15,
+        "cash": 1782,
+        "views": 237,
+        "min": 94.50000000000031,
+        "delivered": 24
+      }
+    ]
+  },
+  {
+    "seed": 497,
+    "active": true,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 2.826111111111111,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 82,
+        "contact": 3,
+        "cash": 564,
+        "views": 14,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 153,
+        "contact": 9,
+        "cash": 647,
+        "views": 30,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 211,
+        "contact": 13,
+        "cash": 771,
+        "views": 44,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 273,
+        "contact": 15,
+        "cash": 781,
+        "views": 57,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 367,
+        "contact": 16,
+        "cash": 978,
+        "views": 71,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 455,
+        "contact": 16,
+        "cash": 1017,
+        "views": 88,
+        "min": 100,
+        "delivered": 9
+      },
+      {
+        "time": 4200,
+        "far": 499,
+        "contact": 18,
+        "cash": 1140,
+        "views": 106,
+        "min": 100,
+        "delivered": 11
+      },
+      {
+        "time": 4800,
+        "far": 540,
+        "contact": 18,
+        "cash": 1263,
+        "views": 123,
+        "min": 100,
+        "delivered": 13
+      },
+      {
+        "time": 5400,
+        "far": 568,
+        "contact": 24,
+        "cash": 1433,
+        "views": 140,
+        "min": 100,
+        "delivered": 14
+      },
+      {
+        "time": 6000,
+        "far": 607,
+        "contact": 28,
+        "cash": 1452,
+        "views": 157,
+        "min": 100,
+        "delivered": 16
+      },
+      {
+        "time": 6600,
+        "far": 705,
+        "contact": 32,
+        "cash": 1620,
+        "views": 174,
+        "min": 100,
+        "delivered": 18
+      },
+      {
+        "time": 7200,
+        "far": 767,
+        "contact": 34,
+        "cash": 1723,
+        "views": 191,
+        "min": 100,
+        "delivered": 20
+      },
+      {
+        "time": 7800,
+        "far": 829,
+        "contact": 34,
+        "cash": 1846,
+        "views": 208,
+        "min": 100,
+        "delivered": 22
+      },
+      {
+        "time": 8400,
+        "far": 867,
+        "contact": 40,
+        "cash": 1934,
+        "views": 226,
+        "min": 100,
+        "delivered": 24
+      },
+      {
+        "time": 9000,
+        "far": 950,
+        "contact": 40,
+        "cash": 2068,
+        "views": 243,
+        "min": 100,
+        "delivered": 25
+      }
+    ]
+  },
+  {
+    "seed": 20261228,
+    "active": false,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 3.1455555555555557,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 66,
+        "contact": 2,
+        "cash": 539,
+        "views": 14,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 125,
+        "contact": 7,
+        "cash": 722,
+        "views": 31,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 202,
+        "contact": 7,
+        "cash": 845,
+        "views": 48,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 255,
+        "contact": 9,
+        "cash": 868,
+        "views": 62,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 318,
+        "contact": 10,
+        "cash": 916,
+        "views": 73,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 383,
+        "contact": 10,
+        "cash": 952,
+        "views": 83,
+        "min": 100,
+        "delivered": 9
+      },
+      {
+        "time": 4200,
+        "far": 441,
+        "contact": 10,
+        "cash": 1077,
+        "views": 100,
+        "min": 100,
+        "delivered": 11
+      },
+      {
+        "time": 4800,
+        "far": 532,
+        "contact": 14,
+        "cash": 1200,
+        "views": 118,
+        "min": 100,
+        "delivered": 13
+      },
+      {
+        "time": 5400,
+        "far": 593,
+        "contact": 16,
+        "cash": 1358,
+        "views": 135,
+        "min": 100,
+        "delivered": 14
+      },
+      {
+        "time": 6000,
+        "far": 675,
+        "contact": 16,
+        "cash": 1493,
+        "views": 152,
+        "min": 100,
+        "delivered": 16
+      },
+      {
+        "time": 6600,
+        "far": 748,
+        "contact": 22,
+        "cash": 1592,
+        "views": 169,
+        "min": 100,
+        "delivered": 18
+      },
+      {
+        "time": 7200,
+        "far": 848,
+        "contact": 22,
+        "cash": 1623,
+        "views": 186,
+        "min": 100,
+        "delivered": 20
+      },
+      {
+        "time": 7800,
+        "far": 930,
+        "contact": 24,
+        "cash": 1699,
+        "views": 203,
+        "min": 100,
+        "delivered": 22
+      },
+      {
+        "time": 8400,
+        "far": 993,
+        "contact": 24,
+        "cash": 1822,
+        "views": 220,
+        "min": 100,
+        "delivered": 24
+      },
+      {
+        "time": 9000,
+        "far": 1048,
+        "contact": 25,
+        "cash": 1980,
+        "views": 238,
+        "min": 100,
+        "delivered": 25
+      }
+    ]
+  },
+  {
+    "seed": 20261228,
+    "active": true,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 3.0694444444444446,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 93,
+        "contact": 2,
+        "cash": 564,
+        "views": 14,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 158,
+        "contact": 10,
+        "cash": 722,
+        "views": 31,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 216,
+        "contact": 12,
+        "cash": 845,
+        "views": 48,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 312,
+        "contact": 12,
+        "cash": 968,
+        "views": 66,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 382,
+        "contact": 12,
+        "cash": 1126,
+        "views": 83,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 452,
+        "contact": 12,
+        "cash": 1249,
+        "views": 100,
+        "min": 100,
+        "delivered": 9
+      },
+      {
+        "time": 4200,
+        "far": 526,
+        "contact": 13,
+        "cash": 1301,
+        "views": 117,
+        "min": 100,
+        "delivered": 11
+      },
+      {
+        "time": 4800,
+        "far": 579,
+        "contact": 16,
+        "cash": 1424,
+        "views": 134,
+        "min": 100,
+        "delivered": 13
+      },
+      {
+        "time": 5400,
+        "far": 617,
+        "contact": 16,
+        "cash": 1547,
+        "views": 149,
+        "min": 100,
+        "delivered": 15
+      },
+      {
+        "time": 6000,
+        "far": 707,
+        "contact": 16,
+        "cash": 1705,
+        "views": 166,
+        "min": 100,
+        "delivered": 16
+      },
+      {
+        "time": 6600,
+        "far": 778,
+        "contact": 16,
+        "cash": 1828,
+        "views": 183,
+        "min": 100,
+        "delivered": 18
+      },
+      {
+        "time": 7200,
+        "far": 841,
+        "contact": 18,
+        "cash": 1847,
+        "views": 201,
+        "min": 100,
+        "delivered": 20
+      },
+      {
+        "time": 7800,
+        "far": 910,
+        "contact": 27,
+        "cash": 1947,
+        "views": 218,
+        "min": 100,
+        "delivered": 22
+      },
+      {
+        "time": 8400,
+        "far": 967,
+        "contact": 27,
+        "cash": 2082,
+        "views": 235,
+        "min": 100,
+        "delivered": 24
+      },
+      {
+        "time": 9000,
+        "far": 995,
+        "contact": 38,
+        "cash": 2205,
+        "views": 252,
+        "min": 100,
+        "delivered": 26
+      }
+    ]
+  },
+  {
+    "seed": 4294967295,
+    "active": false,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 3.341666666666667,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 90,
+        "contact": 1,
+        "cash": 564,
+        "views": 14,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 160,
+        "contact": 1,
+        "cash": 722,
+        "views": 31,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 232,
+        "contact": 1,
+        "cash": 720,
+        "views": 41,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 331,
+        "contact": 5,
+        "cash": 857,
+        "views": 57,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 398,
+        "contact": 10,
+        "cash": 990,
+        "views": 72,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 459,
+        "contact": 13,
+        "cash": 992,
+        "views": 85,
+        "min": 100,
+        "delivered": 10
+      },
+      {
+        "time": 4200,
+        "far": 553,
+        "contact": 13,
+        "cash": 1151,
+        "views": 102,
+        "min": 100,
+        "delivered": 11
+      },
+      {
+        "time": 4800,
+        "far": 623,
+        "contact": 15,
+        "cash": 1299,
+        "views": 119,
+        "min": 100,
+        "delivered": 13
+      },
+      {
+        "time": 5400,
+        "far": 710,
+        "contact": 15,
+        "cash": 1422,
+        "views": 136,
+        "min": 100,
+        "delivered": 15
+      },
+      {
+        "time": 6000,
+        "far": 802,
+        "contact": 15,
+        "cash": 1580,
+        "views": 153,
+        "min": 100,
+        "delivered": 16
+      },
+      {
+        "time": 6600,
+        "far": 850,
+        "contact": 16,
+        "cash": 1667,
+        "views": 170,
+        "min": 100,
+        "delivered": 18
+      },
+      {
+        "time": 7200,
+        "far": 941,
+        "contact": 16,
+        "cash": 1698,
+        "views": 188,
+        "min": 100,
+        "delivered": 20
+      },
+      {
+        "time": 7800,
+        "far": 1006,
+        "contact": 16,
+        "cash": 1846,
+        "views": 205,
+        "min": 100,
+        "delivered": 22
+      },
+      {
+        "time": 8400,
+        "far": 1106,
+        "contact": 16,
+        "cash": 1897,
+        "views": 222,
+        "min": 100,
+        "delivered": 24
+      },
+      {
+        "time": 9000,
+        "far": 1185,
+        "contact": 25,
+        "cash": 2055,
+        "views": 239,
+        "min": 100,
+        "delivered": 25
+      }
+    ]
+  },
+  {
+    "seed": 4294967295,
+    "active": true,
+    "leaders": [
+      3
+    ],
+    "meanDistance": 2.6983333333333333,
+    "samples": 1800,
+    "minutes": [
+      {
+        "time": 600,
+        "far": 103,
+        "contact": 4,
+        "cash": 489,
+        "views": 13,
+        "min": 100,
+        "delivered": 1
+      },
+      {
+        "time": 1200,
+        "far": 181,
+        "contact": 4,
+        "cash": 722,
+        "views": 30,
+        "min": 100,
+        "delivered": 2
+      },
+      {
+        "time": 1800,
+        "far": 255,
+        "contact": 16,
+        "cash": 795,
+        "views": 47,
+        "min": 100,
+        "delivered": 4
+      },
+      {
+        "time": 2400,
+        "far": 324,
+        "contact": 16,
+        "cash": 968,
+        "views": 64,
+        "min": 100,
+        "delivered": 6
+      },
+      {
+        "time": 3000,
+        "far": 399,
+        "contact": 18,
+        "cash": 1126,
+        "views": 82,
+        "min": 100,
+        "delivered": 7
+      },
+      {
+        "time": 3600,
+        "far": 474,
+        "contact": 22,
+        "cash": 892,
+        "views": 86,
+        "min": 100,
+        "delivered": 10
+      },
+      {
+        "time": 4200,
+        "far": 523,
+        "contact": 22,
+        "cash": 1064,
+        "views": 103,
+        "min": 100,
+        "delivered": 11
+      },
+      {
+        "time": 4800,
+        "far": 561,
+        "contact": 24,
+        "cash": 1187,
+        "views": 121,
+        "min": 100,
+        "delivered": 13
+      },
+      {
+        "time": 5400,
+        "far": 591,
+        "contact": 26,
+        "cash": 1310,
+        "views": 138,
+        "min": 100,
+        "delivered": 15
+      },
+      {
+        "time": 6000,
+        "far": 620,
+        "contact": 28,
+        "cash": 1341,
+        "views": 155,
+        "min": 100,
+        "delivered": 17
+      },
+      {
+        "time": 6600,
+        "far": 654,
+        "contact": 30,
+        "cash": 1519,
+        "views": 172,
+        "min": 100,
+        "delivered": 18
+      },
+      {
+        "time": 7200,
+        "far": 700,
+        "contact": 30,
+        "cash": 1642,
+        "views": 189,
+        "min": 100,
+        "delivered": 20
+      },
+      {
+        "time": 7800,
+        "far": 777,
+        "contact": 32,
+        "cash": 1770,
+        "views": 206,
+        "min": 100,
+        "delivered": 22
+      },
+      {
+        "time": 8400,
+        "far": 832,
+        "contact": 33,
+        "cash": 1893,
+        "views": 223,
+        "min": 100,
+        "delivered": 24
+      },
+      {
+        "time": 9000,
+        "far": 874,
+        "contact": 33,
+        "cash": 1944,
+        "views": 241,
+        "min": 100,
+        "delivered": 26
+      }
+    ]
+  }
+]

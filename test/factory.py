@@ -57,6 +57,14 @@ with tempfile.TemporaryDirectory() as folder:
     shape.write_text(json.dumps(cats))
     check(["leopard"])
     shutil.copyfile(root/"tools/felids.json",shape)
+    cats=json.loads(shape.read_text())
+    cats["snow-leopard"]["brush"]-=.09
+    shape.write_text(json.dumps(cats))
+    check(["snow-leopard"])
+    shutil.copyfile(root/"tools/felids.json",shape)
+    with open(project/'tools/felid.py','a') as f:f.write('\n# modified\n')
+    check(list(cats))
+    shutil.copyfile(root/'tools/felid.py',project/'tools/felid.py')
     shape=project/"tools/cetaceans.json"
     whales=json.loads(shape.read_text())
     whales["hector"]["round"]+=.015

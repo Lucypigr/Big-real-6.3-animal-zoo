@@ -351,6 +351,8 @@ function inspect(file, dir, trees) {
   else if (sauropod) assert.ok(pos.max[0]-pos.min[0]>10.32 && pos.max[0]-pos.min[0]<11.9 && pos.max[1]>3.5,file);
   else if (elephant) assert.ok(pos.max[0]-pos.min[0]>5.52 && pos.max[0]-pos.min[0]<6.65 && pos.max[1]>3.12,file);
   else if (bear) assert.ok(Math.abs(pos.max[0]-pos.min[0]-2.94)<.123 && pos.max[1]>1.631,file);
+  else if (cat && asset === "snow-leopard")
+    assert.ok(Math.abs(pos.max[0]-pos.min[0]-4)<.06 && pos.max[1]>1.54,file);
   else if (fox)
     assert.ok(
       Math.abs(pos.max[0] - pos.min[0] - 3.68) < 0.18 && pos.max[1] > 1.54,

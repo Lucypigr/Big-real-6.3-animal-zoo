@@ -42,10 +42,13 @@ def entries():
     for name,p in cats["species"].items():
         key=p["asset"]
         body=bodies[key]
-        for field,lo,hi in [("bulk",1,1.31),("ruff",1,1.35),("cheek",1,1.25),("ear",.49,.64),("muzzle",.51,.69),
-                            ("tail",2.15,2.39),("ankle",1.18,1.58),("cadence",-.032,.032),("curl",.13,.32)]:
+        for field,lo,hi in [("bulk",.93,1.31),("ruff",.89,1.35),("cheek",.91,1.25),("ear",.49,.64),("muzzle",.51,.69),
+                            ("tail",2.15,2.58),("ankle",1.06,1.74),("cadence",-.032,.032),("curl",.13,.32)]:
             if type(body.get(field)) not in (float,int) or not lo<=body[field]<=hi:raise ValueError(f"Invalid {key} {field}")
-        if body.get("pattern") not in ("stripe","rosette","plain") or len(body["coat"])!=3 or not all(.012<v<.89 for v in body["coat"]):
+        if body.get("pattern") in ("solid","cloud"):
+            for field,lo,hi in [("tuck",0,.14),("brush",.9,2),("guard",.55,2),("brake",.02,.13)]:
+                if type(body.get(field)) not in (float,int) or not lo<=body[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+        if body.get("pattern") not in ("stripe","rosette","plain","solid","cloud") or len(body["coat"])!=3 or not all(.012<v<.89 for v in body["coat"]):
             raise ValueError("Invalid felid markings")
         yield name,key,"felid",body
     bears=json.loads(Path("src/bears.json").read_text())

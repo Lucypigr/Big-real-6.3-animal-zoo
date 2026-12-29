@@ -27,6 +27,24 @@
       "stride": 1.63,
       "speed": 0.432,
       "domain": "陸地"
+    },
+    "獵豹": {
+      "asset": "cheetah",
+      "latin": "Acinonyx jubatus",
+      "length": 2.31,
+      "cost": 748,
+      "stride": 1.827,
+      "speed": 0.487,
+      "domain": "陸地"
+    },
+    "雪豹": {
+      "asset": "snow-leopard",
+      "latin": "Panthera uncia",
+      "length": 2.19,
+      "cost": 816,
+      "stride": 1.348,
+      "speed": 0.413,
+      "domain": "陸地"
     }
   }
 }

@@ -1,0 +1,227 @@
+[
+  {
+    "name": "臺灣獼猴",
+    "upkeep": false,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 6,
+      "2": 6
+    },
+    "ends": {
+      "1": 6,
+      "2": 6
+    },
+    "repairs": 0,
+    "firstService": 0,
+    "low": 100,
+    "restores": 91,
+    "cash": 4420,
+    "spent": 20292,
+    "tickets": 13300,
+    "sales": 5412,
+    "guests": 11
+  },
+  {
+    "name": "臺灣獼猴",
+    "upkeep": true,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 12,
+      "2": 13
+    },
+    "ends": {
+      "1": 12,
+      "2": 13
+    },
+    "repairs": 2,
+    "firstService": 7859,
+    "low": 100,
+    "restores": 126,
+    "cash": 2466,
+    "spent": 20167,
+    "tickets": 11725,
+    "sales": 4908,
+    "guests": 12
+  },
+  {
+    "name": "臺灣獼猴",
+    "upkeep": true,
+    "view": true,
+    "deck": 123,
+    "setup": 300,
+    "sightings": 167,
+    "observed": 35,
+    "time": 18000,
+    "visits": {
+      "1": 13,
+      "2": 13
+    },
+    "ends": {
+      "1": 13,
+      "2": 12
+    },
+    "repairs": 2,
+    "firstService": 7859,
+    "low": 100,
+    "restores": 128,
+    "cash": 5105,
+    "spent": 21902,
+    "tickets": 15475,
+    "sales": 5532,
+    "guests": 13
+  },
+  {
+    "name": "日本獼猴",
+    "upkeep": false,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 6,
+      "2": 6
+    },
+    "ends": {
+      "1": 6,
+      "2": 6
+    },
+    "repairs": 0,
+    "firstService": 0,
+    "low": 100,
+    "restores": 92,
+    "cash": 5269,
+    "spent": 20198,
+    "tickets": 14175,
+    "sales": 5292,
+    "guests": 14
+  },
+  {
+    "name": "日本獼猴",
+    "upkeep": true,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 12,
+      "2": 13
+    },
+    "ends": {
+      "1": 12,
+      "2": 13
+    },
+    "repairs": 2,
+    "firstService": 7425,
+    "low": 100,
+    "restores": 127,
+    "cash": 2924,
+    "spent": 20213,
+    "tickets": 12025,
+    "sales": 5112,
+    "guests": 5
+  },
+  {
+    "name": "日本獼猴",
+    "upkeep": true,
+    "view": true,
+    "deck": 123,
+    "setup": 300,
+    "sightings": 186,
+    "observed": 42,
+    "time": 18000,
+    "visits": {
+      "1": 12,
+      "2": 13
+    },
+    "ends": {
+      "1": 12,
+      "2": 13
+    },
+    "repairs": 2,
+    "firstService": 7425,
+    "low": 100,
+    "restores": 127,
+    "cash": 5251,
+    "spent": 21913,
+    "tickets": 15500,
+    "sales": 5664,
+    "guests": 10
+  },
+  {
+    "name": "獅尾獼猴",
+    "upkeep": false,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 5,
+      "2": 7
+    },
+    "ends": {
+      "1": 5,
+      "2": 7
+    },
+    "repairs": 0,
+    "firstService": 0,
+    "low": 100,
+    "restores": 89,
+    "cash": 5376,
+    "spent": 20573,
+    "tickets": 14525,
+    "sales": 5424,
+    "guests": 13
+  },
+  {
+    "name": "獅尾獼猴",
+    "upkeep": true,
+    "view": false,
+    "observed": 0,
+    "time": 18000,
+    "visits": {
+      "1": 15,
+      "2": 15
+    },
+    "ends": {
+      "1": 15,
+      "2": 15
+    },
+    "repairs": 2,
+    "firstService": 7165,
+    "low": 100,
+    "restores": 139,
+    "cash": 2072,
+    "spent": 20518,
+    "tickets": 11550,
+    "sales": 5040,
+    "guests": 7
+  },
+  {
+    "name": "獅尾獼猴",
+    "upkeep": true,
+    "view": true,
+    "deck": 123,
+    "setup": 300,
+    "sightings": 198,
+    "observed": 39,
+    "time": 18000,
+    "visits": {
+      "1": 15,
+      "2": 15
+    },
+    "ends": {
+      "1": 15,
+      "2": 15
+    },
+    "repairs": 2,
+    "firstService": 7165,
+    "low": 100,
+    "restores": 139,
+    "cash": 4464,
+    "spent": 22253,
+    "tickets": 15125,
+    "sales": 5592,
+    "guests": 18
+  }
+]

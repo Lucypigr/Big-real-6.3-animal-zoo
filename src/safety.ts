@@ -149,6 +149,7 @@ function candidate(w: World) {
     for (const b of w.animals)
       if (b !== a) {
         blocked.add(b.p);
+        if (b.climb?.cross) blocked.add(b.climb.cross.to);
         if (b.t) blocked.add(b.path[0]);
         if (b.passage) for (const n of b.path) blocked.add(n);
       }

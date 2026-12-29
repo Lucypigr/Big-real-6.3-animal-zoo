@@ -111,7 +111,8 @@ function buildGrid(w: World, u: Utilities): Grid {
   for (const [p,c] of w.land.entries())
     if(c.type==="禮品店") add("禮品店",p,[p],1,2);
   for (const [p, c] of w.land.entries())
-    if (c.type === "驛站") add("驛站", p, [p], w.inns?.sites[p]?5:w.amenities?.sites[p]?.kind==="公廁"?4:w.amenities?.sites[p]?2:3, w.inns?.sites[p]?3:1);
+    if (c.type === "驛站" && w.vet?.clinic?.site===p) add("驛站",p,[p],3,4);
+    else if (c.type === "驛站") add("驛站", p, [p], w.inns?.sites[p]?5:w.amenities?.sites[p]?.kind==="公廁"?4:w.amenities?.sites[p]?2:3, w.inns?.sites[p]?3:1);
   if (w.drainage) for (const [key, g] of Object.entries(w.drainage.inlets))
     if (g.pump && g.on && g.used < jam) add("排水泵", +key, [+key], 0, 3);
   let water = 0,

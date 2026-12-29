@@ -37,12 +37,12 @@ export type Detour = { resume?: number; retry: boolean };
 export const fees = [0, 2, 4];
 export const reservations = (w: World, p: number) =>
   w.guests.filter((g) => g.outing?.detour && g.goal === p).length;
-export function amenityPlan(w: World, p: number, kind: Use) {
+export function stationPlot(w: World, p: number) {
   const c = w.land[p];
   if (
     !Number.isSafeInteger(p) ||
     !c ||
-    !Object.hasOwn(services, kind) ||
+    w.vet?.clinic?.site===p ||
     !["草地", "驛站"].includes(c.type) ||
     c.house ||
     w.inns?.sites[p] ||
@@ -71,6 +71,13 @@ export function amenityPlan(w: World, p: number, kind: Use) {
   }
   if (!route(next, gate, false, (n) => n === p) || !deliveryPath(next, gate, p))
     return { error: "需銜接入口及補給路線" } as const;
+  return {world:next} as const;
+}
+export function amenityPlan(w: World, p: number, kind: Use) {
+  if (!Object.hasOwn(services, kind)) return {error:"請選有效設施"} as const;
+  const q=stationPlot(w,p);
+  if(!q.world)return {error:q.error} as const;
+  const next=q.world;
   const cost = services[kind].cost;
   if (next.cash < cost) return { error: "安裝資金不足" } as const;
   const a = (next.amenities ??= {

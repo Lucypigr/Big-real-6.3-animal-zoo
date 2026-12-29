@@ -24,6 +24,7 @@ export const vulpines = Object.fromEntries(foxes.map(n=>[n,{ ...stock[n], domain
   [K in Fox]: (typeof stock)[K] & {domain:"陸地"}
 };
 export function foxSize(n: unknown) {
+  if (n === "雪豹") return felineModels[n].length / 4; // Extra tail length in the bind pose.
   return isBear(n) ? bearModels[n].length/2.94 : isDigitigrade(n) ? digitigrades[n].length / 3.65 : 1;
 }
 export type Adaptation = {

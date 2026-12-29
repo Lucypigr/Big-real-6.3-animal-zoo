@@ -225,7 +225,7 @@ export function assess(w: World, a: Animal) {
   ]);
   if (isPrimate(a.species)) {
     const towers=[...cells].filter(p=>canClimb(w,p));
-    const free=towers.filter(p=>!w.animals.some(b=>b.climb?.site===p)).length;
+    const free=towers.filter(p=>!w.animals.some(b=>b.climb?.site===p||b.climb?.cross?.to===p)).length;
     rows.push(["攀爬空間",towers.length+" 座可達 · "+free+" 座空閒",!!towers.length]);
     if (!towers.length) issues.push("在相連草地搭建、維護或開啟攀爬架");
   }

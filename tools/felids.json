@@ -37,5 +37,47 @@
     "curl": 0.241,
     "coat": [0.545, 0.286, 0.129],
     "pattern": "plain"
+  },
+  "cheetah": {
+    "bulk": 0.943,
+    "ruff": 0.901,
+    "cheek": 0.916,
+    "ear": 0.535,
+    "muzzle": 0.529,
+    "tail": 2.233,
+    "ankle": 1.082,
+    "cadence": 0.029,
+    "curl": 0.151,
+    "coat": [
+      0.759,
+      0.415,
+      0.113
+    ],
+    "pattern": "solid",
+    "tuck": 0.118,
+    "brush": 0.912,
+    "guard": 0.68,
+    "brake": 0.112
+  },
+  "snow-leopard": {
+    "bulk": 1.197,
+    "ruff": 1.264,
+    "cheek": 1.134,
+    "ear": 0.498,
+    "muzzle": 0.594,
+    "tail": 2.555,
+    "ankle": 1.731,
+    "cadence": -0.02,
+    "curl": 0.287,
+    "coat": [
+      0.57,
+      0.536,
+      0.495
+    ],
+    "pattern": "cloud",
+    "tuck": 0.015,
+    "brush": 1.712,
+    "guard": 1.83,
+    "brake": 0.057
   }
 }

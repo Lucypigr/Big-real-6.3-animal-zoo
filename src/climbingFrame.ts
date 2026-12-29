@@ -1,3 +1,4 @@
+import {underBridge,linked,crossing} from "./treetop.ts";
 import type { World } from "./world.ts";
 import { safetyLock } from "./safety.ts";
 import { inUse as servicing } from "./personnel.ts";
@@ -38,6 +39,9 @@ export function changeCanopy(w: World, p: number, op: CanopyWork) {
     w.land[p]?.type !== "草地"
   )
     return "請選園內草地";
+  if(w.treetop&&underBridge(w,p))return "請避開樹冠棧道";
+  if(w.treetop&&crossing(w,p))return "動物正在使用攀爬架或樹冠棧道";
+  if(w.treetop&&op==="拆除"&&linked(w,p))return "請先拆除連接此處的樹冠棧道";
   const s = canopyAt(w, p),
     building = op === "搭建",
     physical = building || op === "維護" || op === "拆除";

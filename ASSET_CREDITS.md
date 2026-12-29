@@ -536,3 +536,15 @@ docs/primates-g2.jpg 取自專案遊戲畫面。無新增外部素材或費用�
 
 0.2.21 的木質攀爬架、開洞平臺、索梯與狀態標記由 src/canopyView.ts 以專案原創幾何和既有渲染資源建立。docs/canopy-g2.jpg、docs/climb-touch-g2.jpg、docs/rounds-g2.jpg 皆為專案執行畫面，不含外部新增付費資源。
 docs/climb-0221.mp4 是 tools/climb-film.mjs 使用 Chromium、專案原創獼猴和遊戲場景、FFmpeg 匯出的無聲定時回放。
+
+## 0.2.22 · 趾行長尾貓科增製 · 2026-12-30
+
+沿用 0.2.12 Stalk 母版。四肢綁定和動作來自 [Mesh2Motion 貢獻者](https://github.com/Mesh2Motion/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/fox) 的 skeleton、walk、trot、idle、sneak、bite，依 [CC0 1.0](tools/fox/LICENSE-CC0.MD) 使用及改作，可商用與散布。tools/felid.py、tools/felids.json 和 tools/dun.py 產生專案原創體表、斑紋、護毛及 PBR，調整步相、鬚墊和尾鏈。San Diego Zoo Wildlife Alliance 的下列網頁僅供形態與生態參照，未取用圖片、貼圖或網格。數值為遊戲設計值。無新增費用。
+
+- [獵豹 Acinonyx jubatus](https://animals.sandiegozoo.org/animals/cheetah) · 收腹、細掌、淚線、實斑及長尾平衡。public/cheetah.glb、cheetah-mid.glb、cheetah-far.glb。
+- [雪豹 Panthera uncia](https://animals.sandiegozoo.org/animals/snow-leopard) · 寬掌、長護毛、灰底環斑、粗長蓬尾。public/snow-leopard.glb、snow-leopard-mid.glb、snow-leopard-far.glb。
+
+### 0.2.22 · 原創設施
+- 棧道木板、支柱、繩欄與磨耗標記由 src/treetopView.ts 和既有攀爬架材質產生。下垂曲線沿用 src/treetop.ts 的通行高度。
+- 診療站的站牌、櫃檯和藥品陳設由 src/clinicView.ts 接到既有驛站。不含外部圖像或商標。
+- 兩者皆為專案程式產生，無第三方新增授權或費用。docs 下實景與回放只供查驗，未隨遊戲下載。

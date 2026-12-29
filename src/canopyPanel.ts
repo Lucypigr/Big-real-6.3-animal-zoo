@@ -1,3 +1,5 @@
+import { treetopPanel } from "./treetopPanel.ts";
+import { linked } from "./treetop.ts";
 import { decks, planDeck } from "./canopyDeck.ts";
 import {
   canopyLife,
@@ -76,10 +78,13 @@ export function canopyPanel(
     info.textContent =
       "樹棲攀爬架 · 草地搭建，平台高 2.4 公尺。請在樹棲動物可達的棲地預留空間。每次落地消耗 1 點耐久，歸零後須維護。攀爬期間無法停用或施工。";
     btn("搭建攀爬架 $" + canopyPrices.搭建, select);
+    btn("樹冠棧道", () => treetopPanel(w, info, btn, commit, look, list));
     btn("返回建造", back);
     for (const [key, s] of Object.entries(w.canopy?.sites ?? {})) {
       const p = Number(key),
-        a = w.animals.find((a) => a.climb?.site === p);
+        a = w.animals.find(
+          (a) => a.climb?.site === p || a.climb?.cross?.to === p,
+        );
       const summary = document.createElement("p");
       summary.textContent =
         location(p) +
@@ -110,7 +115,9 @@ export function canopyPanel(
         !!a || (!s.open && !remaining(s));
       btn("維護 $" + canopyPrices.維護, () => quote(p, "維護")).disabled =
         !!a || s.serviced === s.uses;
-      btn("拆除 $" + canopyPrices.拆除, () => quote(p, "拆除")).disabled = !!a;
+      btn("拆除 $" + canopyPrices.拆除, () => quote(p, "拆除")).disabled =
+        !!a || linked(w, p);
+      if (linked(w, p)) summary.textContent += " · 拆架前請先拆除棧道";
     }
   }
   list();

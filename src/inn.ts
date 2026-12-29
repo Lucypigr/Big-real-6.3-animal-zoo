@@ -38,7 +38,7 @@ function spend(
 }
 export function upgradeInn(w: World, p: number) {
   const c = w.land[p];
-  if (!Number.isInteger(p) || c?.type !== "驛站" || c.house || w.amenities?.sites[p] || w.inns?.sites[p])
+  if (!Number.isInteger(p) || c?.type !== "驛站" || c.house || w.vet?.clinic?.site===p || w.amenities?.sites[p] || w.inns?.sites[p])
     return "請選一般驛站";
   if (!route(w, gate, false, (q) => q === p)) return "請先接通入口步道";
   if (w.cash < 240) return "含房務聘金需要 $240";

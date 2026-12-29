@@ -85,13 +85,19 @@ def ball(x,y,z,r,d,h,paint=None):
  n=[16,12,8][level] if paint else 22
  part([(x,y,z+h*sin(a),r*cos(a),d*cos(a)) for a in [(i/n-.5)*3.12 for i in range(n+1)]],segments=n*2,paint=paint)
 # Wide scapulae, deep ribcage, long lumbar saddle and high haunches.
-part([(0,y,z,r*bulk,h*bulk) for y,z,r,h in [
+# Tuck the ventral lumbar line without thinning the thorax or moving the dorsal spine.
+def rib(y,z,r,h):
+ tuck=P.get('tuck',0)*exp(-((y-.326)/.254)**2)
+ return (0,y,z+.5*tuck,r*bulk*(1-1.67*tuck),h*bulk-.5*tuck)
+part([rib(y,z,r,h) for y,z,r,h in [
  (-.794,1.06,.049,.101),(-.661,.981,.188,.274),(-.51,.947,.243,.329),(-.309,.943,.247,.325),
  (-.082,.932,.246,.309),(.155,.933,.215,.282),(.346,.965,.191,.253),
  (.543,.961,.229,.293),(.722,.973,.234,.287),(.852,.988,.194,.246),(.938,.999,.07,.084)]],'y')
 part([(0,y,z,r*ruff,h*ruff) for y,z,r,h in [(-1.053,1.29,.128,.143),(-.922,1.209,.191,.225),(-.801,1.152,.212,.231),(-.653,1.067,.229,.265),(-.497,1.058,.216,.234),(-.32,1.012,.105,.134)]],'y')
 # Long cylindrical tail with a thick muscular root and rounded tip.
-part([(0,.73+(end-.73)*t,1.07,r*bulk,r*bulk) for t,r in [(0,.074),(.074,.094),(.195,.072),(.45,.052),(.618,.047),(.823,.043),(.944,.041),(.981,.038),(1,.009)]],'y')
+def plume(t,r):
+ return r*bulk*(1+(P.get('brush',1)-1)*ease(t/.43))
+part([(0,.73+(end-.73)*t,1.07,plume(t,r),plume(t,r)) for t,r in [(0,.074),(.074,.094),(.195,.072),(.45,.052),(.618,.047),(.823,.043),(.944,.041),(.981,.038),(1,.009)]],'y')
 ball(0,-1.056,1.295,.213*cheek,.225,.225*cheek)
 snout=1.18+.293*muzzle
 part([(0,-1.18-(u-1.18)*muzzle,z,r,h) for u,z,r,h in [(1.49,1.207,.046,.04),(1.45,1.216,.094,.079),(1.36,1.233,.115,.111),(1.24,1.258,.152,.145),(1.16,1.277,.171,.161),(1.07,1.29,.153,.166)]],'y')
@@ -131,7 +137,14 @@ def pelt(p):
  grain=.038*sin(38*y+7*sin(15*z))+.024*cos(54*z+21*x)
  col=mix(P["coat"],(.196,.078,.033),.264*ease((z-.892)/.391)+grain)
  if y>.935 and z>.737:
-  if P["pattern"]=="plain":band=ease((y-end+.191)/.09)
+  if P['pattern'] in ('solid','cloud'):
+   # Irregular marks at the root open into rings at the tip.
+   axis=(y-.935)/(end-.935)
+   row=sin(35*axis+2*z+.33*sin(12*z+6*y))
+   fleck=sin(18*axis+1.24*cos(4*atan2(x,z-1.07)))
+   band=ease((row-.21-.68*ease((.58-axis)*8)*fleck)*3.87)
+   col=mix(col,ivory,ease((axis-.908)*11))
+  elif P["pattern"]=="plain":band=ease((y-end+.191)/.09)
   else:band=ease((sin(33*y+3*z)-.05)*2.79)+ease((y-end+.075)/.062)
   col=mix(col,(.018,.012,.009),min(1,band))
  elif y<-.835 and z>.966:
@@ -140,12 +153,32 @@ def pelt(p):
   if z>1.453 and u>.128:col=mix(col,(.045,.024,.016),ease((z-1.453)/.078))
   if y< -1.16:
    col=mix(col,(.04,.022,.019),exp(-((z-1.318+(u-.125)*.57)/.024)**2)*ease((u-.053)/.076))
+  if P['pattern']=='solid' and y< -1.16:
+   # Sweeping malar stripe from medial canthus to the lip.
+   t=ease((1.34-z)/.175)
+   line=.091+.047*t-.012*sin(t*pi)
+   col=mix(col,ink,ease((.028-abs(u-line))/.014)*ease((1.369-z)/.026))
   if P["pattern"]!="plain":
    temple=ease((sin(67*z+16*y+22*u)-.24)*2)*ease((u-.128)/.068)*ease((1.492-z)/.16)
    forehead=ease((sin(84*x+19*y+4*z)-.4)*2)*ease((z-1.403)/.116)
    col=mix(col,(.027,.014,.009),max(temple,forehead))
  else:
   # Anisotropic branched stripes and broken rosettes over the flanks.
+  if P['pattern'] in ('solid','cloud'):
+   # Spot centres jitter in two coordinates. The broad snow-leopard rosettes
+   # break into smaller solid spots on the lower legs.
+   ring=P['pattern']=='cloud'
+   scale=10.3 if not ring else 6.3+3.2*ease((.79-z)/.39)
+   a=(y+.39*x)*scale+.18*sin(18*x+16*z+phase)+.107*cos(19*y+7*z)
+   b=(z-.53*u)*scale+.19*sin(15*y+9*z)+phase*.34
+   da=(a+.481*int(b+2))%1-.5
+   db=b%1-.5
+   rho=(da*da+db*db)**.5
+   if ring:
+    rosette=ease((.442-rho)*14)*ease((rho-.202*ease((z-.51)/.21))*14+.32)
+    col=mix(col,(.039,.031,.029),rosette*(.91+.09*sin(38*y+z*36)))
+   else:
+    col=mix(col,(.012,.008,.006),ease((.315-rho+.027*sin(51*y+48*z))*11))
   if P["pattern"]=="stripe":
    t=29*y+4*z+1.43*sin(11*z+6*y+phase)+.58*sin(24*y+z*7)
    bands=ease((cos(t)-.134)*3)*ease((1.42*cos(4*y+phase)+z*5-3.83)*1.8)
@@ -225,7 +258,7 @@ for _ in range([3220,1140,0][level]):
  tangent=flow-n*flow.dot(n)
  if tangent.length<.06:continue
  side=n.cross(tangent).normalized()*rng.uniform(.002,.008)
- length=rng.uniform(.016,.045)*bulk
+ length=rng.uniform(.016,.045)*bulk*P.get('guard',1)
  a=p-n*.003
  m=len(V)
  for point,t in [(a-side,.91),(a+side,.91),(a+tangent.normalized()*length+n*length*.37,1.17)]:
@@ -305,6 +338,7 @@ for frame,row in timeline.items():
  for i in range(8):
   joint=rig.pose.bones["tail_"+str(i+1)]
   fall=[-.54,-.246,-.043,.058,.105,.171,.303,.291][i]
+  if i<3:fall+=P.get("brake",0)*(1 if frame<=100 else .71)
   if i>=5:fall+=P["curl"]*.69
   if frame>150 and i<3:fall*=.71
   sway=.096*sin(phase-i*.453)+.021*sin(2*phase-i*.493)

@@ -1,3 +1,4 @@
+import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
 import { onShift, shiftStatus } from "./shifts.ts";
 import {
@@ -62,6 +63,7 @@ type RecordRow = {
 type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
   rounds?: Rounds;
+  clinic?: Clinic;
   scheduled?: true;
   ward?: Ward;
   clearance?: Clearance;
@@ -134,7 +136,7 @@ function home(v: Vet) {
 }
 export function provision(w: World, kind: "補藥" | "保養" | "訓練") {
   const v = w.vet;
-  if (!v || !home(v)) return "請先排休，等獸醫回入口再整備";
+  if (!v || !home(v) || v.clinic?.trip) return "請先排休，等獸醫回入口再整備";
   if (kind === "補藥") {
     if (v.stock > 3) return "藥箱容量 6 份";
     if (!pay(w, 60)) return "藥料需要 $60";
@@ -164,7 +166,7 @@ function reset(v: Vet, status: string) {
 export function shift(w: World) {
   const v = w.vet!;
   v.duty = !v.duty;
-  if (!v.duty) reset(v, "排休返程");
+  if (!v.duty) { recallPack(w); reset(v, "排休返程"); }
 }
 export function inZone(a: Animal, z: Zone) {
   return z === "全園" || (z === "西區" ? x(a.p) < 7 : x(a.p) > 7);
@@ -308,7 +310,7 @@ export function vetHolds(w: World, a: Animal) {
   const v = w.vet;
   return v?.target === a.id && v.progress > 0;
 }
-function pick(w: World, v: Vet) {
+function pick(w: World, v: Vet, from = gate) {
   const list = [];
   for (const a of w.animals) {
     if (climbing(a) || !inZone(a, v.zone) || w.watch?.incident?.id === a.id) continue;
@@ -328,7 +330,7 @@ function pick(w: World, v: Vet) {
       v.history.some((r) => r.id === a.id && w.time - r.at < 300)
     )
       continue;
-    const path = approach(w, gate, a.p);
+    const path = approach(w, from, a.p);
     if (path)
       list.push({
         id: a.id,
@@ -364,6 +366,19 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     reset(v, w.watch?.incident ? "安全警報，待命" : "未能接近，回站重排");
   }
   if (s.t === 0) {
+    if (v.clinic && v.target === undefined) {
+      const service = clinicTick(w, occupied);
+      if (service === "busy") return;
+      if (service === "ready" && v.energy >= 25 && v.wear < 4) {
+        const next = pick(w, v, s.p);
+        if (next) {
+          v.target = next.id;
+          if (next.scheduled) v.scheduled = true;
+          v.started = w.time;
+          v.status = "診療站出診";
+        }
+      }
+    }
     if (home(v)) {
       if (w.time % 10 === 0 && (!v.duty || v.energy < 100))
         v.energy = Math.min(100, v.energy + 5);
@@ -512,6 +527,7 @@ export function validVet(w: World) {
   )
     return false;
   if (v.target === undefined && v.started) return false;
+  if (!validClinic(w)) return false;
   const a = v.target && byId.get(v.target);
   if (s.work !== Math.floor(v.progress / (v.trained ? 2 : 4)) || s.work >= 10)
     return false;

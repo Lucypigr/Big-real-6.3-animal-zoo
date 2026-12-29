@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.21
+# Goal 2 · 霧溪谷 0.2.22
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -574,3 +574,9 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 存檔 → 臺灣獼猴園／日本獼猴園／獅尾獼猴園，營運 → 動物清單 → 引導下架。建造或照護 → 樹棲攀爬架 → 預覽觀景線。營運 → 獸醫巡診 → 定期巡檢。跨園自動接收區為獼猴加建攀爬架，舊園不自動加蓋。
 - 入口與九組實測看 docs/canopy-0221.md、QUALITY.md。驗證用 node test/climb.ts、node tools/climb-study.mjs、node test/rounds.ts、node tools/coverage.mjs。技術缺口看 docs/QUALITY_GAPS.md。保留舊外環供應壓力負例。公開站仍為 0.1.117。
 - 下輪可接續跨架連通、跨域圍護與逃逸、獨立醫療設施或多職員調度。A 軌優先逐家族動態與個體差異、覆蓋未驗動作，不能以數量宣布合格。實機程序見 docs/DEVICE.md，尚無 iPhone 證據。
+
+## 2026-12-30 · 0.2.22 · goal2
+- 接續 210a1f8。84 種候選、0 種正式、29 組母版、26 組共用。獵豹與雪豹的近中遠模型已加入。製作依據見 docs/FACTORY.md，缺口見 docs/QUALITY_GAPS.md。
+- 存檔 → 空地新園 → 建造 → 樹冠猴園。自建路線從「樹棲攀爬架 → 樹冠棧道」開始。src/grove.ts、treetop.ts、climb.ts 共同處理建造、預約、跨架及召回。驗證與限制見 docs/grove-0222.md。營運 → 獸醫巡診 → 園區診療站，src/clinic.ts 以實際抵站完成領藥為扣款時點。
+- 回歸用 node test/grove.ts、node test/treetop.ts、node test/clinic.ts、node test/felidShape.ts 和 npm run test:parks。npm run build 之後以 node tools/verify-static.mjs 核對產物。Pages 保留 0.1.117，勿將本機子路徑通過記為上線。
+- 下一輪優先跨域圍護與逃逸救援、主動防災、肉食動物追逐與混養風險。延續逐種動作、坡面與幼體接觸驗收。舊外環壓力負例不可刪除。iPhone 實機未驗，程序見 docs/DEVICE.md。保持原 GDD、舊檔與 main。

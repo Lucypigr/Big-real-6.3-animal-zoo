@@ -25,6 +25,7 @@ import {validRetail} from "./gift.ts";
 import { validCampaign } from "./marketing.ts";
 import { validDay } from "./openDay.ts";
 import { validPersonnel } from "./personnel.ts";
+import {validTreetop} from "./treetop.ts";
 import {validCanopy} from "./canopy.ts";
 import {validClimbs} from "./climb.ts";
 import { validEnrichment } from "./enrichment.ts";
@@ -217,9 +218,14 @@ function parse(
     );
   requireValue(validLife(w,ids));
   requireValue(validCanopy(w));
+  requireValue(validTreetop(w));
   requireValue(validFamilies(w) && validMixing(w) && validEnrichment(w) && validClimbs(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
+    if (a.climb?.cross) {
+      requireValue(!reserved.has(a.climb.cross.to));
+      reserved.add(a.climb.cross.to);
+    }
     if (a.passage === undefined) continue;
     const f = a.passage;
     requireValue(

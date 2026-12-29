@@ -6,6 +6,8 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+const bridge = process.argv.includes("--bridge");
+const duration = bridge ? 90 : 220;
 const dir = mkdtempSync(join(tmpdir(), "canopy-film-"));
 console.log(dir);
 const browser = await chromium.launch({
@@ -22,7 +24,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("dialog", (d) => d.accept());
   p.setDefaultTimeout(120000);
-  const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
+  const tap = (name) => p.getByRole("button", { name, exact: typeof name === 'string' }).tap();
   await p.goto(process.env.URL + "/?lab&gl2");
   await p.waitForFunction(() => window.lab?.frames.length >= 3);
   await tap("暫停");
@@ -31,16 +33,25 @@ try {
     lab.v.quality(1);
   });
   await tap("存檔");
-  await tap("臺灣獼猴園");
-  await tap("追蹤");
+  if (bridge) {
+    await tap("空地新園");
+    await tap("建造");
+    await tap("樹冠猴園");
+    await tap(/^臺灣獼猴 ·/);
+    await tap("營運");
+    await tap("開園");
+  } else {
+    await tap("臺灣獼猴園");
+    await tap("追蹤");
+  }
   const w = await p.evaluate(() => lab.world());
-  const a = w.animals[0];
-  while (!a.climb && w.time < 1500) tick(w);
-  assert.ok(a.climb);
+  const a = w.animals[bridge ? 1 : 0];
+  while (!(bridge ? a.climb?.cross : a.climb) && w.time < 1500) tick(w);
+  assert.ok(bridge ? a.climb?.cross : a.climb);
   const start = w.time;
-  for (let i = 0; i <= 220; i++) {
+  for (let i = 0; i <= duration; i++) {
     const frame = await p.evaluate(
-      async ({ w, id, i }) => {
+      async ({ w, id, i, bridge }) => {
         Object.assign(lab.world(), w);
         const v = lab.v;
         function draw() {
@@ -61,9 +72,9 @@ try {
             await new Promise((r) => setTimeout(r, 60));
           }
         }
-        v.cam.alpha = 1.5;
-        v.cam.beta = 1.38;
-        v.cam.radius = 2.25;
+        v.cam.alpha = bridge ? 3.25 : 1.5;
+        v.cam.beta = bridge ? 1.05 : 1.38;
+        v.cam.radius = bridge ? 3 : 2.25;
         draw();
         const root = actor();
         if (
@@ -79,16 +90,19 @@ try {
             .split(",")[1],
         ];
       },
-      { w, id: a.id, i },
+      { w, id: a.id, i, bridge },
     );
     if (i % 20 === 0) console.log(i, a.action, frame[0].toFixed(2));
     writeFileSync(
       join(dir, String(i).padStart(3, "0") + ".jpg"),
       Buffer.from(frame[1], "base64"),
     );
-    if (i < 220) tick(w);
+    if (i < duration) tick(w);
   }
-  assert.equal(a.landed, start + 220);
+  if (bridge) {
+    assert.equal(a.p, 156);
+    assert.equal(w.time, start + duration);
+  } else assert.equal(a.landed, start + duration);
   assert.deepEqual(errors, []);
   execFileSync("ffmpeg", [
     "-loglevel",
@@ -106,7 +120,7 @@ try {
     "+faststart",
     "-crf",
     "18",
-    "docs/climb-0221.mp4",
+    bridge ? "docs/crossing-0222.mp4" : "docs/climb-0221.mp4",
   ]);
 } finally {
   await browser.close();

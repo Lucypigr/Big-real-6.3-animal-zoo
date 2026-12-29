@@ -32,7 +32,7 @@ import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
-import {advanceClimb, seekFrame, type Climb} from "./climb.ts";
+import {canopyCell, advanceClimb, seekFrame, type Climb} from "./climb.ts";
 import { choosePlay, finishPlay } from "./enrichment.ts";
 import {
   shares,
@@ -95,6 +95,7 @@ import {
 import { isDenMammal } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
+import {underBridge} from "./treetop.ts";
 import { buildCanopy } from "./canopy.ts";
 import { isPrimate } from "./primates.ts";
 import { isSauropod } from "./sauropods.ts";
@@ -310,6 +311,7 @@ export type World = ReturnType<typeof initialWorld> & {
   cleaning?: Cleaning;
   docent?: GuideService;
   drainage?: Drainage;
+  treetop?: import("./treetop.ts").Treetop;
   canopy?: import("./canopy.ts").Canopy;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
@@ -476,6 +478,7 @@ export function edit(
     (w.vet.staff.p === p || w.vet.staff.path.includes(p))
   )
     return "獸醫正在通行";
+  if (w.treetop && tool!=="治療" && underBridge(w,p))return "請先拆除樹冠棧道";
   if (w.canopy?.sites[p] && tool !== "治療") return "請先在建造 → 樹棲攀爬架拆卸設施";
   if (w.enrichment?.[p] && tool !== "治療")
     return "請先在照護 → 棲地富化拆卸設施";
@@ -521,6 +524,7 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    if (w.vet?.clinic?.site===p) return "請先於園區診療站還原驛站";
     if (w.amenities?.sites[p]) return "請先於公共衛生站還原驛站";
     if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
     if (w.drainage?.inlets[p]) return "請先到雨水排水移除截水溝";
@@ -1116,6 +1120,7 @@ export function tick(w: World) {
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
+    if(a.climb?.cross)occupied.set(a.climb.cross.to,a.id);
     if (a.passage)
       for (let i = 0; i < held(a); i++) occupied.set(a.path[i], a.id);
     else if (a.t > 0) occupied.set(a.path[0], a.id);
@@ -1205,7 +1210,7 @@ export function tick(w: World) {
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
-    if (a.climb) {advanceClimb(w,a); continue;}
+    if (a.climb) {advanceClimb(w,a,occupied); continue;}
     if (w.watch?.incident && rescueTick(w, a)) continue;
     if (w.vet && vetHolds(w, a)) continue;
     if (a.timer > 0) {
@@ -2215,8 +2220,8 @@ export function visibleAnimals(w: World, p: number) {
   return w.animals.filter(
     (a) =>
       !w.vet?.ward?.ids.includes(a.id) &&
-      (x(a.p) - x(p)) ** 2 + (z(a.p) - z(p)) ** 2 <= 10 &&
-      clearSight(w, p, a.p),
+      (x(a.p) - x(p)) ** 2 + (z(canopyCell(a)) - z(p)) ** 2 <= 10 &&
+      clearSight(w, p, canopyCell(a)),
   );
 }
 export function sightings(w: World, p: number) {

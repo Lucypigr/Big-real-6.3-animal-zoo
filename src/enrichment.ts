@@ -1,3 +1,4 @@
+import {underBridge} from "./treetop.ts";
 import { inUse as repairInUse } from "./personnel.ts";
 import { route, type Tile, type World } from "./world.ts";
 import { inUse } from "./flight.ts";
@@ -22,6 +23,7 @@ export const priceOf = (op: Work) =>
   op === "維護" ? 25 : op === "拆卸" ? 10 : toys[op].cost;
 export function install(w: World, p: number, op: Work) {
   if (!Number.isInteger(p) || !w.land[p]) return "請選園內草地或池塘";
+  if(w.treetop&&underBridge(w,p))return "請避開樹冠棧道";
   if(w.canopy?.sites[p])return "請先在建造拆卸攀爬架";
   const site = w.enrichment?.[p];
   if (op === "維護" || op === "拆卸") {

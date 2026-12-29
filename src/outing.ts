@@ -73,7 +73,7 @@ function lounge(w: World, g: Guest, exclude = -1) {
   let best: number[] | undefined,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
-    if (w.inns?.sites[p]||w.amenities?.sites[p]) continue;
+    if (w.inns?.sites[p]||w.amenities?.sites[p]||w.vet?.clinic?.site===p) continue;
     if (c.type !== "驛站" || p === exclude || closedForRepair(w, p) || !supplied(w, p) || !c.stock)
       continue;
     const booked = w.guests.filter(
@@ -265,7 +265,7 @@ export function outingReport(w: World) {
       groups.filter((a) => a.regroup).length,
     "建造 → 驛站。每次免費休息、飲水、點心及如廁消耗一份補給，滿四人時改道。",
     ...w.land.flatMap((c, p) =>
-      c.type === "驛站" && !w.inns?.sites[p] && !w.amenities?.sites[p]
+      c.type === "驛站" && !w.inns?.sites[p] && !w.amenities?.sites[p] && w.vet?.clinic?.site!==p
         ? [
             "(" +
               ((p % N) + 1) +

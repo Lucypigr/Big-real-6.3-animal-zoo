@@ -1,4 +1,6 @@
-import {climbPose,recallClimber} from "./climb.ts";
+import { clinicPanel } from "./clinicPanel.ts";
+import {grovePanel} from "./grove.ts";
+import {climbPose,recallClimber,bridgeProgress} from "./climb.ts";
 import {depotPanel} from "./depotPanel.ts";
 import {deliveryPrice} from "./depot.ts";
 import { trendsPanel } from "./trendsPanel.ts";
@@ -32,6 +34,7 @@ import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
 import { ceratopsians } from "./ceratopsians.ts";
 import { stegosaurs } from "./stegosaurs.ts";
 import {canopyLife,remaining as remainingFrame} from "./climbingFrame.ts";
+import {underBridge,bridgeRemaining,bridgeLife} from "./treetop.ts";
 import {canopyPanel} from "./canopyPanel.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { shiftsPanel } from "./shiftsPanel.ts";
@@ -72,7 +75,7 @@ import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
 import { isGrazer } from "./equids.ts";
 import { DraftPanel } from "./draftPanel.ts";
-import { BuildHistory, isEdit } from "./plots.ts";
+import { BuildHistory, isEdit, location as plotName } from "./plots.ts";
 import { tour } from "./documentary.ts";
 import { stopRain, showerTicks } from "./rain.ts";
 import { feedback } from "./reviews.ts";
@@ -232,7 +235,12 @@ function applyLayout(next: World, label: string) {
 }
 let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" | "互動同框" = "追蹤動物";
 function behaviour(a: (typeof w.animals)[number]) {
-  if (a.climb) return a.action+" · "+climbPose(a.climb,0,1).y.toFixed(1)+" 公尺";
+  if (a.climb) {
+    const c=a.climb;
+    const route=c.cross ? " "+plotName(c.site)+" → "+plotName(c.cross.to)+" "+Math.round(bridgeProgress(c)*100)+"%" : "";
+    return a.action+route+" · "+climbPose(c,0,1).y.toFixed(1)+" 公尺"+
+      (c.recall ? (c.cross?" · 到對岸後下架":" · 準備下架") : "");
+  }
   if (a.contact) {
     const b = w.animals.find((b) => b.id === a.contact!.peer);
     const label = b && familyContact(a, b, w.time);
@@ -339,6 +347,11 @@ function pick(p: number) {
         (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
         " ✓ · 點選其他區塊可繼續",
     );
+  } else if(!tab&&underBridge(w,p)){
+    const l=underBridge(w,p)!;
+    v.visitSite(p,true);focusIndex=-1;
+    note("樹冠棧道 · 耐久 "+bridgeRemaining(l)+"/"+bridgeLife);
+
   } else if(w.canopy?.sites[p]&&!tab){
     const s=w.canopy.sites[p];
     v.visitSite(p,true);focusIndex=-1;
@@ -363,7 +376,7 @@ function pick(p: number) {
     );
   } else
     note(
-      (w.amenities?.sites[p]?.kind??c.type) +
+      (w.vet?.clinic?.site===p?"診療站":w.amenities?.sites[p]?.kind??c.type) +
         " · 高度 " +
         c.h +
         (c.type === "禮品店" || c.type === "驛站" || c.type === "茶屋" || c.type === "食臺"
@@ -683,6 +696,11 @@ function render() {
         render();
       });
     if (tab === "建造")
+      action("樹冠猴園", () => {
+        if(!paused)$("#pause").click();
+        tool=null;tab="樹冠猴園";render();
+      });
+    if (tab === "建造")
       action("雙岸羚谷", () => {
         if(!paused)$("#pause").click();
         tool=null;
@@ -757,6 +775,13 @@ function render() {
       applyLayout(next,"氣球與旅宿已開放，營運可檢修與調價");
       audio.build();
     },()=>{tab="建造";render();});
+  } else if(tab==="樹冠猴園"){
+    grovePanel(w,p,action,next=>{
+      if(!paused||tab!=="樹冠猴園")return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"樹冠猴園完工 · 請至營運開園並繼續");
+      audio.build();
+    },()=>{tab="建造";render()});
   } else if(tab==="雙岸羚谷"){
     riverPanel(w,p,action,(next)=>{
       edits.record(w,JSON.stringify(w),next);
@@ -934,7 +959,7 @@ function render() {
       (next,n)=>{
         if(!paused||tab!=="樹棲攀爬架")return;
         edits.record(w,JSON.stringify(w),next);
-        applyLayout(next,"攀爬架已更新 · 暫停中可從建造撤銷");
+        applyLayout(next,"樹棲設施已更新 · 暫停中可從建造撤銷");
         look(n);audio.build();
       },look,()=>{tab="建造";render()});
   } else if (tab === "棲地富化") {
@@ -1094,6 +1119,12 @@ function render() {
         render();
       },
     );
+  } else if (tab === "園區診療站") {
+    refreshCare=clinicPanel(w,p,action,()=>{tab="獸醫";render()},
+      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="園區診療站";render()},
+      n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note("園區診療站 · 藥房")},
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
+      ()=>edits.clear());
   } else if (tab === "獸醫") {
     refreshCare = vetPanel(
       w,
@@ -1111,6 +1142,7 @@ function render() {
         if (id === -4) note("獸醫 · 巡診與治療");
       },
       vetSelection,
+      () => { tab="園區診療站"; render(); },
     );
     vetSelection = undefined;
   } else if (tab === "事故調查") {
@@ -1212,7 +1244,7 @@ function render() {
       render();
     });
     for (const [i, c] of w.land.entries())
-      if (c.type === "驛站" && !w.inns?.sites[i] && !w.amenities?.sites[i])
+      if (c.type === "驛站" && !w.inns?.sites[i] && !w.amenities?.sites[i] && w.vet?.clinic?.site!==i)
         action("查看驛站 " + (x(i) + 1) + "・" + (z(i) + 1), () => {
           v.focus();
           focusIndex = -1;
@@ -2136,7 +2168,7 @@ function render() {
       if(a&&recallClimber(a)){
         edits.clear();
         recallTree.hidden=true;
-        note(paused?"恢復時間後，動物將沿原路下架":"已引導動物下架");
+        note(a.climb?.cross?"已召回，通過棧道後從對岸下架":paused?"恢復時間後，動物將沿原路下架":"已引導動物下架");
       }
     });
     recallTree.id="recallTree";
@@ -2754,7 +2786,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

@@ -1,0 +1,589 @@
+[
+  {
+    "species": "臺灣獼猴",
+    "strategy": "停用棧道",
+    "time": 18000,
+    "cost": 4867,
+    "low": 100,
+    "minimum": 1125,
+    "cash": 6465,
+    "views": 631,
+    "tickets": 16450,
+    "sales": 5712,
+    "spent": 21697,
+    "paid": 0,
+    "reloads": 60,
+    "crossings": 0,
+    "directions": {},
+    "seen": 0,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 9,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 9,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "臺灣獼猴",
+    "strategy": "不維護",
+    "time": 18000,
+    "cost": 4867,
+    "low": 100,
+    "minimum": 1125,
+    "cash": 5989,
+    "views": 595,
+    "tickets": 15975,
+    "sales": 5676,
+    "spent": 21662,
+    "paid": 0,
+    "reloads": 72,
+    "crossings": 12,
+    "directions": {
+      "111→156": 2,
+      "81→111": 4,
+      "111→81": 6
+    },
+    "seen": 14,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 10,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 2,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "臺灣獼猴",
+    "strategy": "到期維護",
+    "time": 18000,
+    "cost": 4867,
+    "low": 100,
+    "minimum": 1125,
+    "cash": 6373,
+    "views": 639,
+    "tickets": 16575,
+    "sales": 5520,
+    "spent": 21722,
+    "paid": 130,
+    "reloads": 85,
+    "crossings": 25,
+    "directions": {
+      "111→156": 2,
+      "81→111": 6,
+      "111→81": 15,
+      "156→111": 2
+    },
+    "seen": 35,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 26,
+          "serviced": 24
+        },
+        "111": {
+          "open": true,
+          "uses": 25,
+          "serviced": 24
+        },
+        "156": {
+          "open": true,
+          "uses": 4,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 4
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 21,
+          "serviced": 18
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 4,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 1
+    }
+  },
+  {
+    "species": "日本獼猴",
+    "strategy": "停用棧道",
+    "time": 18000,
+    "cost": 4843,
+    "low": 100,
+    "minimum": 1149,
+    "cash": 7118,
+    "views": 657,
+    "tickets": 16875,
+    "sales": 5916,
+    "spent": 21673,
+    "paid": 0,
+    "reloads": 60,
+    "crossings": 0,
+    "directions": {},
+    "seen": 0,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 10,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 3,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "日本獼猴",
+    "strategy": "不維護",
+    "time": 18000,
+    "cost": 4843,
+    "low": 100,
+    "minimum": 1149,
+    "cash": 6676,
+    "views": 648,
+    "tickets": 16650,
+    "sales": 5664,
+    "spent": 21638,
+    "paid": 0,
+    "reloads": 72,
+    "crossings": 12,
+    "directions": {
+      "111→156": 4,
+      "156→111": 3,
+      "81→111": 3,
+      "111→81": 2
+    },
+    "seen": 19,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 5,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 7,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "日本獼猴",
+    "strategy": "到期維護",
+    "time": 18000,
+    "cost": 4843,
+    "low": 100,
+    "minimum": 1149,
+    "cash": 6727,
+    "views": 659,
+    "tickets": 16800,
+    "sales": 5640,
+    "spent": 21713,
+    "paid": 75,
+    "reloads": 82,
+    "crossings": 22,
+    "directions": {
+      "111→156": 8,
+      "156→111": 3,
+      "81→111": 5,
+      "111→81": 6
+    },
+    "seen": 41,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 14,
+          "serviced": 12
+        },
+        "111": {
+          "open": true,
+          "uses": 22,
+          "serviced": 12
+        },
+        "156": {
+          "open": true,
+          "uses": 12,
+          "serviced": 12
+        }
+      },
+      "builds": 3,
+      "repairs": 3
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 11,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 11,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "獅尾獼猴",
+    "strategy": "停用棧道",
+    "time": 18000,
+    "cost": 5183,
+    "low": 100,
+    "minimum": 809,
+    "cash": 6085,
+    "views": 629,
+    "tickets": 16375,
+    "sales": 5688,
+    "spent": 21978,
+    "paid": 0,
+    "reloads": 60,
+    "crossings": 0,
+    "directions": {},
+    "seen": 0,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": false,
+          "uses": 0,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "獅尾獼猴",
+    "strategy": "不維護",
+    "time": 18000,
+    "cost": 5183,
+    "low": 100,
+    "minimum": 809,
+    "cash": 6035,
+    "views": 625,
+    "tickets": 16325,
+    "sales": 5688,
+    "spent": 21978,
+    "paid": 0,
+    "reloads": 72,
+    "crossings": 12,
+    "directions": {
+      "111→156": 5,
+      "111→81": 3,
+      "156→111": 3,
+      "81→111": 1
+    },
+    "seen": 18,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "111": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        },
+        "156": {
+          "open": true,
+          "uses": 12,
+          "serviced": 0
+        }
+      },
+      "builds": 3,
+      "repairs": 0
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 4,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 8,
+          "serviced": 0
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 0
+    }
+  },
+  {
+    "species": "獅尾獼猴",
+    "strategy": "到期維護",
+    "time": 18000,
+    "cost": 5183,
+    "low": 100,
+    "minimum": 809,
+    "cash": 5929,
+    "views": 626,
+    "tickets": 16350,
+    "sales": 5652,
+    "spent": 22073,
+    "paid": 130,
+    "reloads": 89,
+    "crossings": 29,
+    "directions": {
+      "111→156": 13,
+      "111→81": 6,
+      "156→111": 7,
+      "81→111": 3
+    },
+    "seen": 49,
+    "canopy": {
+      "version": 1,
+      "sites": {
+        "81": {
+          "open": true,
+          "uses": 14,
+          "serviced": 12
+        },
+        "111": {
+          "open": true,
+          "uses": 29,
+          "serviced": 24
+        },
+        "156": {
+          "open": true,
+          "uses": 21,
+          "serviced": 12
+        }
+      },
+      "builds": 3,
+      "repairs": 4
+    },
+    "treetop": {
+      "version": 1,
+      "lines": [
+        {
+          "from": 81,
+          "to": 111,
+          "open": true,
+          "uses": 9,
+          "serviced": 0
+        },
+        {
+          "from": 111,
+          "to": 156,
+          "open": true,
+          "uses": 20,
+          "serviced": 18
+        }
+      ],
+      "short": 1,
+      "long": 1,
+      "repairs": 1
+    }
+  }
+]

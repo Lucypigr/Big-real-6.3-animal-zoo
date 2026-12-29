@@ -1,4 +1,5 @@
-import {climbPose} from "./climb.ts";
+import { clinicDisplay } from "./clinicView.ts";
+import {climbPose,crossingTurn} from "./climb.ts";
 import {isPrimate} from "./primates.ts";
 import {depotView} from "./depotView.ts";
 import {canopy,sway} from "./phenology.ts";
@@ -18,6 +19,8 @@ import { isHadrosaur, billApproach } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
+import {treetopDisplay} from "./treetopView.ts";
+import {underBridge,deckX} from "./treetop.ts";
 import {canopyDisplay} from "./canopyView.ts";
 import { enrichmentView } from "./enrichmentView.ts";
 import { playAction } from "./enrichment.ts";
@@ -873,6 +876,13 @@ export async function view(
         tills.set(p,shelterDisplay(p,box,!!cache));
         beams.push([base.x,3.12,base.z,2.95,.22,2.95]);
       }
+      if(world().vet?.clinic?.site===p){
+        facilities.set(p,[]);part.metadata=p;
+        sign(part,"診療站");
+        tills.set(p,clinicDisplay(p,box,!!cache));
+        beams.push([base.x,3.16,base.z,2.97,.22,2.97]);
+        return;
+      }
       const amenity=world().amenities?.sites[p];
       if(amenity){
         facilities.set(p,[]);part.metadata=p;
@@ -1003,12 +1013,24 @@ export async function view(
         // Advance the old tile seed by 8 * (2 + 4 * 5) draws.
         // Existing saves keep their tree placements after the meadow upgrade.
         seed = (Math.imul(seed, 129736385) + 1378274160) >>> 0;
+        const span=underBridge(world(),p);
+        if(span){
+          if(span.from+N===p){
+            facilities.set(p,[]);part.metadata=p;
+            tills.set(p,treetopDisplay(span,(c,a,b,d,u,v,w,round)=>{
+              const mesh=piece(part,c,[a,b,d],[u,v,w],round?"pole":"box");
+              mesh.name="part";return mesh;
+            },!!cache));
+          }
+          beams.push([base.x+deckX,2.29,base.z,.69,.11,3]);
+          return;
+        }
         if(world().canopy?.sites[p]){
           facilities.set(p,[]);part.metadata=p;
           tills.set(p,canopyDisplay(p,(c,a,b,d,u,v,w,round)=>{
             const mesh=piece(part,c,[a,b,d],[u,v,w],round?"pole":"box");
             mesh.name="part";return mesh;
-          },!!cache));
+          },!!cache,world().treetop?.lines.some(l=>l.from===p)));
           beams.push([base.x,2.35,base.z,2.52,.11,2.51]);
           return;
         }
@@ -1889,13 +1911,21 @@ export async function view(
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
     if(type==="入口"&&world().depot&&front){cam.target.z-=2.56;cam.target.y+=1.25;cam.alpha=1.06;cam.beta=1.14;cam.radius=engine!.getAspectRatio(cam)<.8?11:6.5;return;}
+    const bridge=underBridge(world(),tile);
+    if(bridge){
+      const a=position(bridge.from),b=position(bridge.to);
+      cam.target.set(a.x+deckX,a.y+1.83,(a.z+b.z)*.5);
+      cam.alpha=-2.89;cam.beta=0.87;
+      cam.radius=(b.z-a.z+4.2)/Math.min(1.45,engine!.getAspectRatio(cam)*.78);
+      return;
+    }
     if(world().canopy?.sites[tile]){
       amenityTarget=tile;cam.target.y+=1.68;
       cam.radius=engine!.getAspectRatio(cam)<.8?9.5:6.4;
       cam.beta=1.32;cam.alpha=-1.91;
       return;
     }
-    if(world().amenities?.sites[tile]||world().shelters?.sites[tile]){
+    if(world().vet?.clinic?.site===tile||world().amenities?.sites[tile]||world().shelters?.sites[tile]){
       amenityTarget=tile;
       cam.target.y+=1.4;cam.radius=engine!.getAspectRatio(cam)<.8?10:6.8;
       cam.beta=1.28;cam.alpha=-1.82;
@@ -2535,6 +2565,8 @@ export async function view(
       if (climb) {
         current.y += climb.y;
         current.x += climb.x;
+        current.z += climb.z;
+        if(animal&&a.climb?.cross)yaw=Math.PI+crossingTurn(a.climb,fraction);
         incline = 0;
       }
       const single = animal && a.id === follow && !companion;
@@ -2572,11 +2604,11 @@ export async function view(
             cam.beta,
           );
           if (fox) {
-            // The fox uses a 3.65 m bind pose. Body fit uses actual metres,
+            // Account for the snow leopard’s longer tail. Body fit uses metres,
             // while the UI's standard orbit assumes a large land animal.
             fitted = Math.max(
               fitted * foxSize(a.species),
-              (3.65 * size * 0.6 * Math.max(1 / aspect, Math.cos(cam.beta))) /
+              ((a.species === "雪豹" ? 4 : 3.65) * size * 0.6 * Math.max(1 / aspect, Math.cos(cam.beta))) /
                 Math.sin(cam.fov / 2),
             );
           }
@@ -2870,11 +2902,11 @@ export async function view(
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
         // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
-        if (isPrimate(a.species)) visual.blob.setEnabled(!climb || climb.y < .06 || a.action==="高臺觀望");
+        if (isPrimate(a.species)) visual.blob.setEnabled(!climb || climb.y < .06 || a.action==="高臺觀望" || !!a.climb?.cross);
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(wetT > 0.5 ? to : a.p) > 0;
         const action =
-          (a.path.length && !waiting) || stepping
+          (a.path.length && !waiting) || stepping || climb?.walking
             ? swimming
               ? 1
               : 0
@@ -3204,7 +3236,7 @@ export async function view(
               size,
             );
           } else if (
-            (action === 0 ||
+            !climb && (action === 0 ||
               (!climb && visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
             visual.plant &&
             (slope || w.land[a.p].h === w.land[to].h)
@@ -3555,6 +3587,11 @@ export async function view(
               position(watching.path[0] ?? watching.p),
               watching.t,
             ).subtract(root.position);
+            if (watching.climb) {
+              const target = climbPose(watching.climb, fraction, growth(watching,w.time).scale);
+              aim.x += target.x;
+              aim.z += target.z;
+            }
             root.rotation.y = Math.atan2(aim.x, aim.z);
           } else if (w.land[a.p].type === "驛站") {
             root.rotation.y = w.amenities?.sites[a.p]?0:Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
@@ -3672,7 +3709,7 @@ export async function view(
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
-    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||(!w.amenities?.sites[amenityTarget]&&!w.shelters?.sites[amenityTarget]&&!w.canopy?.sites[amenityTarget])))amenityTarget=undefined;
+    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||(w.vet?.clinic?.site!==amenityTarget&&!w.amenities?.sites[amenityTarget]&&!w.shelters?.sites[amenityTarget]&&!w.canopy?.sites[amenityTarget])))amenityTarget=undefined;
     if (raining)
       drops.position.set(
         cam.target.x,
@@ -3806,7 +3843,7 @@ export async function view(
           ? false
           : scope
             ? p !== scope.tile
-            : p===amenityTarget || (!!w.canopy?.sites[p] && w.animals.some(a=>a.id===follow&&a.p===p)) || !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
+            : p===amenityTarget || (!!w.canopy?.sites[p] && w.animals.some(a=>a.id===follow&&(a.p===p||a.climb?.cross?.to===p))) || (!!w.treetop && !!underBridge(w,p) && w.animals.some(a=>a.id===follow&&a.climb?.cross)) || !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
       if (w.cleaning) bins.get(p)?.(w,visible||p===inspected);
       tills.get(p)?.(w,visible,fraction);
       for (const m of parts) {

@@ -1,0 +1,17 @@
+{
+  "version": "0.2.22",
+  "localOnly": true,
+  "bytes": 427699103,
+  "count": 268,
+  "largest": "era.js",
+  "maxBytes": 9179383,
+  "models": 252,
+  "runtime": {
+    "assets/index-DPvMyTAo.js": "64a634e7cf0d9ec01afd3ea544f1d8bf227a16d2bf3a0b170dacf8bbfaf9deda",
+    "assets/index-V7gfh6ST.css": "6ddb32722ea5841eb3823107167af6db20f4db67e97103b8c76de9d116354053",
+    "era.js": "6a691fa9b46f8655874227db1cdf27f97c2f282308c42c110e9c012691f7ab4f",
+    "forecast.worker.js": "21e56990a902359ef4f1f1e5b79d0be13d4d8cdcd034c43fd9c6372c383318e3",
+    "index.html": "e6c3729c42bc06c5cdc618ca89edb208c62fe9c2d0a96c7ea0e5cc43f4eaf73d"
+  },
+  "tree": "0aa88c924af2079e907ed85d46993f995a9bb596ac1cff0f410db75d4b4b82e8"
+}

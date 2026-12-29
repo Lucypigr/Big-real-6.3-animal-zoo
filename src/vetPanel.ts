@@ -90,6 +90,7 @@ export function vetPanel(
   back: () => void,
   focus: (id: number) => void,
   initial = 0,
+  clinic?: () => void,
 ) {
   const section = p.parentElement!;
   let page = initial && w.vet ? "個體" : "值班",
@@ -270,6 +271,7 @@ export function vetPanel(
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
       action("定期巡檢", () => set("定期"));
+      if (clinic) action("園區診療站", clinic);
       action("追蹤獸醫", () => focus(-4));
       action("藥箱整備", () => set("整備"));
       action("病歷", () => set("病歷"));

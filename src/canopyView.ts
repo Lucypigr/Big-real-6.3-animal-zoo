@@ -14,7 +14,12 @@ type Piece = (
 ) => Mesh;
 // Split the platform into four boards around a clear hatch. Keep the climb
 // axis unobstructed from ground level to the animal's landing area.
-export function canopyDisplay(tile: number, make: Piece, dynamic: boolean) {
+export function canopyDisplay(
+  tile: number,
+  make: Piece,
+  dynamic: boolean,
+  south = false,
+) {
   const top = platformHeight,
     post = postOffset,
     dark = "694630",
@@ -99,7 +104,8 @@ export function canopyDisplay(tile: number, make: Piece, dynamic: boolean) {
       make(dark, s * 0.66, top + 0.003, z, 0.036, 0.006, 0.036);
   }
   // Split rope rail and climbing ladder along the outside of the eastern posts.
-  for (let j = 0; j < 12; j++) {
+  if (south) pole(dark, -0.47, top + 0.23, 1.1, 0.082, 0.489);
+  for (let j = south ? 4 : 0; j < 12; j++) {
     const i = j - 5.5;
     log(
       hemp,

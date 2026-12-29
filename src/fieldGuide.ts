@@ -52,6 +52,14 @@ const plates: Record<string, [string, string, string?]> = {
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",
   ],
+  cheetah: [
+    "獵豹的黑色淚線從眼角向下延伸。跑動時，柔韌的脊柱協助伸展四肢，長尾幫助轉向。",
+    "https://animals.sandiegozoo.org/animals/cheetah",
+  ],
+  "snow-leopard": [
+    "雪豹生活在亞洲高山。寬大、多毛的足掌分散踩雪時的壓力，粗長的尾巴讓牠在岩壁上保持平衡。",
+    "https://animals.sandiegozoo.org/animals/snow-leopard",
+  ],
   tiger: [
     "虎通常獨自行動，濃密植被能掩護牠伏擊獵物。每隻虎的黑色條紋排列都不同。",
     adw + "Panthera_tigris/",
