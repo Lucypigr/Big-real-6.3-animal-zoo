@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -8,6 +9,7 @@ import type { marsh } from "./marsh.ts";
 // Art direction for the enclosure margins. No gameplay habitat modifiers.
 const profiles = {
   錦鯉: ["#578444", "#706958", 0.85, 0.33],
+  ...fossils((n) => fern[n].bank),
   ...stock("bank"),
   ...percidMap((p) => p.bank),
   ...herd((n) => pasture[n].bank),
@@ -215,6 +217,7 @@ export function margins(
 // narrower deposits, leaving the ground's fine normals and litter intact.
 const soil = {
   錦鯉: ["152,209,96", "235,205,111"],
+  ...fossils((n) => fern[n].soil),
   ...stock("soil"),
   ...percidMap((p) => p.soil),
   ...herd((n) => pasture[n].soil),

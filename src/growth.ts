@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -35,6 +36,13 @@ export const nursery = {
     fin: 0.13,
     dorsal: 0.09,
   },
+  ...fossils((n) => ({
+    minutes: fern[n].minutes,
+    size: fern[n].size,
+    head: fern[n].head,
+    tail: fern[n].tail,
+    appetite: 0.14,
+  })),
   ...stock("nursery"),
   ...percidMap((p) => p.nursery),
   黑鳶: {

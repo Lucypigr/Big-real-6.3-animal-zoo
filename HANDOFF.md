@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.113
+# Goal 1 · 霧溪谷 0.1.114
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -411,3 +411,8 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 ### 0.1.113 · 2026-12-29 台灣
 基準 8ab8a8f，goal1。相對 3f28600 增加三種斑馬和三種鱸科，16 種候選、0 正式。鱸科獨立 27 骨，已有三種，七組形態母版，規劃 25 組。從存檔選魚池、營運開啟魚群同框或繁育與家譜。已核對配對和取消的成年預留。原 GDD 與 13 種舊 GLB 未改。詳見 docs/FACTORY.md 及 QUALITY.md。npm test 242/242、npm run build、python3 test/factory.py、tools/fin-review.mjs、school-touch.mjs、pond-space.mjs 及 python3 tools/package.py --preview 通過。64 檔，docs/field-0.1.113.zip SHA256 c6f9a41d83f1b6514c6c4c32beb3d4b35cc48a5660e9f4cb70bf92fbf4acb012。
 繼續 Goal 1。優先新增史前家族及可玩代表，並將物種和園區設施接入更多玩家經營路徑。不要為舊模型進行無收益的重複取樣。胸鰭側視、斑馬飲水、連續動作及實體裝置仍待驗。未發布，Notion 專案頁未辨識。main 不得覆寫。
+
+## 2026-12-29 · 0.1.114 · 從 96ab3b7 接續
+三批合計新增十種可玩候選。新增四種二疊紀合弓類，由「存檔」選單種園追蹤，或空地新園 → 建造 → 二疊紀藍圖，兩期營運見 QUALITY.md。src/permian.ts 和 JSON 接入遊戲，tools/permian.py、river.py 負責製作。26 組規劃中八組有形態母版，無正式驗收物種。保留八區藍圖、原版 GDD 與存檔。
+npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs/FACTORY.md 的兩條實景指令。python3 tools/factory.py --plan 無待建，python3 tools/package.py --preview 比對 76 檔，ZIP SHA256 0064454025ce43127d270d84e4d45bbf45fe809f0f54cceefc8a57d9d7d9750b。
+下一批優先補代表動物接觸動作、跨域實景與同場景效能證據，繼續新解剖家族與園區功能。詳見 docs/QUALITY_GAPS.md。仍為 Goal 1，未發布、未驗真機。Notion 未定位專案頁，增量可用 docs/DEVLOG.md。

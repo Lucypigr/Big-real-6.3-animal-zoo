@@ -183,8 +183,9 @@ export function mouthful(
   parent: TransformNode,
   material: StandardMaterial,
   dynamic: boolean,
+  hay = false,
 ) {
-  const { mesh } = build(scene, parent, material, false, dynamic, true);
+  const { mesh } = build(scene, parent, material, false, dynamic, true, hay);
   mesh.name = "bite";
   mesh.setEnabled(false);
   return mesh;

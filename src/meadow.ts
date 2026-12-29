@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -16,6 +17,7 @@ const palette = {
   白腹海鵰: [126, 161, 104, 0.14, 0.17],
   哈斯特鷹: [97, 148, 79, 0.19, 0.14],
   錦鯉: [119, 162, 66, 0.22, 0.17],
+  ...fossils((n) => fern[n].grass),
   ...stock("grass"),
   ...percidMap((p) => p.grass),
 } satisfies Record<Species, number[]>;

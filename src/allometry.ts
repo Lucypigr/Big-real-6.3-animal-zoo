@@ -1,3 +1,4 @@
+import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
 import { herd } from "./equids.ts";
 // Rest-space development. Local +X points toward the snout, +Y is up.
@@ -84,6 +85,19 @@ const foal: Section = (x, y) => {
     1 - 0.176 * trunk - 0.37 * brush - 0.105 * bridge,
   ];
 };
+function lowSynapsid(reduction: number): Section {
+  return (x, y) => {
+    // Speculative juvenile sail. Keep the rib bases fixed and taper the
+    // displacement towards the ends, including the membrane's outer rim.
+    const sail = ramp(-1.11, -0.61, x) * ramp(0.79, 0.41, x);
+    const crest = Math.max(0, y - 0.64) * ramp(0.64, 0.82, y);
+    const trunk = sail * ramp(0.1, 0.3, y) * ramp(0.72, 0.54, y);
+    return [
+      y - reduction * sail * crest + 0.058 * trunk * ramp(0.47, 0.19, y),
+      1 - 0.145 * trunk,
+    ];
+  };
+}
 const profiles: Record<Species, Section> = {
   黑鳶: fledgling(raptors.黑鳶.span, 0.043, 0.115),
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
@@ -101,17 +115,8 @@ const profiles: Record<Species, Section> = {
       1 - 0.22 * trunk - 0.17 * rostrum,
     ];
   },
-  異齒龍(x, y) {
-    // Speculative juvenile sail. Keep the rib bases fixed and taper the
-    // displacement towards the ends, including the membrane's outer rim.
-    const sail = ramp(-1.11, -0.61, x) * ramp(0.79, 0.41, x);
-    const crest = Math.max(0, y - 0.64) * ramp(0.64, 0.82, y);
-    const trunk = sail * ramp(0.1, 0.3, y) * ramp(0.72, 0.54, y);
-    return [
-      y - 0.43 * sail * crest + 0.058 * trunk * ramp(0.47, 0.19, y),
-      1 - 0.145 * trunk,
-    ];
-  },
+  異齒龍: lowSynapsid(0.43),
+  ...fossils((n) => lowSynapsid(fern[n].crest)),
 };
 type Surface = { positions: Float32Array; normals: Float32Array };
 const cache = new WeakMap<Geometry, Surface>();

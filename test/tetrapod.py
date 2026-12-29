@@ -36,6 +36,7 @@ def attached(mesh,names):
     assert all(set(group)<=seen for group in legs.values()),"detached limb"
     return len(seen)
 
+fossils={p["asset"]:p for p in json.load(open("src/permian.json"))["species"].values()}
 def check_hide(data,asset):
     # Sample the arch between the eyes and nares. A single position
     # must never sample different regions on adjacent muzzle facets.
@@ -45,7 +46,11 @@ def check_hide(data,asset):
     for loop in data.loops:
         x,y,z=data.vertices[loop.vertex_index].co
         u,v=uv[loop.index].uv
-        if 1.17<x<1.40 and z>(.525 if asset=="sail" else .375):
+        if asset in fossils:
+            p=fossils[asset]
+            x=1.64-(1.64-x)/p["jaw"]
+            z=.34+(z-.34)/p["height"]
+        if 1.17<x<1.40 and z>(.525 if asset=="sail" or asset in fossils else .375):
             key=tuple(round(c,6) for c in (x,y,z))
             arch.setdefault(key,set()).add((round(u,5),round(v,5)))
         if x>.88 and abs(u-.513)<.008 and abs(v-.50)<.008:
@@ -56,9 +61,10 @@ def check_hide(data,asset):
     return dict(archPoints=len(arch),archSplits=splits,smoothPoints=len(polished))
 
 report=[]
+
 for asset in wanted:
     outlines=[]
-    stride={"river":.5,"sail":.58}[asset]
+    stride=fossils[asset]["stride"] if asset in fossils else {"river":.5,"sail":.58}[asset]
     for lod in ("","-mid","-far"):
         file=asset+lod+".glb"
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -97,8 +103,23 @@ for asset in wanted:
         slide=max(np.linalg.norm(np.ptp(v,axis=0)) for v in stance.values())
         ground=min(min(v) for v in height.values())
         clearance=min(max(v) for v in height.values())
+        if asset in fossils:
+            # A world-space slice cuts different jaw rings during the head dip.
+            # Follow the same coincident lip vertices through both poses.
+            ratio=fossils[asset]["jaw"]
+            ring=1.64-.065*ratio
+            lip={}
+            for v in obj.data.vertices:
+                if abs(v.co.x-ring)>.00001 or v.co.y<=0:continue
+                for g in v.groups:
+                    if g.weight>.99 and names[g.group] in ("mandible","head"):
+                        lip.setdefault(tuple(round(q,5) for q in v.co),{})[names[g.group]]=v.index
+            pair=next((pair for pair in lip.values() if len(pair)==2),None)
+            assert pair,(file,"upper and lower lip landmarks missing")
         def gape(t):
             pts=coords(t)
+            if asset in fossils:
+                return np.linalg.norm(pts[pair["mandible"]]-pts[pair["head"]])/ratio
             return np.ptp(pts[pts[:,0]>1.54,2])
         opened=gape(162)-gape(150)
         silhouette=[]

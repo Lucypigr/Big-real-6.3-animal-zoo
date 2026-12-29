@@ -23,6 +23,8 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
+    from permian import stock
+    yield from stock()
     herd=json.loads(Path("src/equids.json").read_text())
     zebras=json.loads(Path("tools/equid/zebras.json").read_text())
     if herd["version"]!=1 or {v["asset"] for v in herd["species"].values()}!=set(zebras)|{"takhi"}:
@@ -43,6 +45,7 @@ def plan():
     families = {
         "equid":["equid.py","equid.mjs","rig-library.mjs","steppe.py","dun.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
+        "permian":["river.py","hide.py","girdle.py","permian.py"],
         "river":["river.py","hide.py","girdle.py"],
         "koi":["koi.py","salmon_skin.py"],
         "percid":["koi.py","salmon_skin.py","percids.py"],
@@ -59,6 +62,7 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="permian":params["stride"]=p["stride"]
         if family=="equid" and key!="takhi":
             sources["zebra.py"]=digest("tools/zebra.py")
             for field,lo,hi in [("bands",4,16),("ear",1,1.65),("round",1,1.8),("dewlap",0,.13),("tuck",0,.09),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","quarter","neck","cheek","crest","stock"))]:
@@ -130,7 +134,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["river","koi","school","aviary","equid","percid"])
+    parser.add_argument("--family",choices=["river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     inputs=plan()
     last=json.loads(cache.read_text()) if cache.exists() else {}
@@ -145,7 +149,7 @@ def build():
     print("Rebuild:",[key for _,key,_ in pending],"of",len(inputs),flush=True)
     if options.plan:return
     families={f for _,_,f in pending}
-    if "river" in families:run(sys.executable,"tools/hide.py")
+    if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
     if "equid" in families:
         run("node","tools/equid.mjs")
@@ -161,7 +165,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -178,7 +182,7 @@ def build():
         report=subprocess.check_output(["node","tools/lint.mjs"],env=dict(os.environ,MODEL_STAGE=folder))
         fish=[key for _,key,family in pending if family in {"koi","school","percid"}]
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
-        quads=[key for _,key,family in pending if family=="river"]
+        quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
         birds=[key for _,key,family in pending if family=="aviary"]
         if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))

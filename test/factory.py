@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -22,8 +22,15 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
-    with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
+    synapsids=["sphenacodon","secodontosaurus","ctenospondylus","edaphosaurus"]
+    spec=project/"tools/permian.json"
+    fossils=json.loads(spec.read_text())
+    fossils["edaphosaurus"]["ribs"]=16
+    spec.write_text(json.dumps(fossils))
+    check(["edaphosaurus"])
+    shutil.copyfile(root/"tools/permian.json",spec)
     herd=['takhi','plains','grevy','mountain']
+    with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
     check(herd)
     shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
     profile=project/'tools/equid/zebras.json'
@@ -130,10 +137,10 @@ with tempfile.TemporaryDirectory() as folder:
     check(['koi','perch','yellowperch','walleye','rainbow','char','grayling'])
     shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail'])
+    check(['river','sail']+synapsids)
     shutil.copyfile(root/'tools/hide.py',project/'tools/hide.py')
     with open(project/'tools/girdle.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail'])
+    check(['river','sail']+synapsids)
     shutil.copyfile(root/'tools/girdle.py',project/'tools/girdle.py')
     lock = project/'package-lock.json'
     spec = json.loads(lock.read_text())
@@ -145,4 +152,4 @@ with tempfile.TemporaryDirectory() as folder:
     check(herd+[p['asset'] for p in profiles.values()])
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast'])
+    check(['river','sail','koi']+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast'])

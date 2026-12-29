@@ -286,3 +286,7 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 ## 0.1.113 · 雙背鰭鱸科
 - 河鱸 Perca fluviatilis（perch）、黃鱸 Perca flavescens（yellowperch）、玻璃梭鱸 Sander vitreus（walleye）。三種各自近中遠 GLB 由專案原創。tools/koi.py 共用脊柱、顎及鰓蓋，改製胸位腹鰭、前棘後軟雙背鰭及各自的骨鏈、權重、姿勢。tools/percids.py、tools/percids.json 與 tools/salmon_skin.py 製作體型及鱗片 PBR。沒有匯入外部模型、貼圖或動作。
 - 外形觀察與食性參考 [Canal & River Trust 河鱸](https://canalrivertrust.org.uk/things-to-do/fishing/caring-for-our-fish/freshwater-fish-species/perch)、Animal Diversity Web [黃鱸](https://animaldiversity.org/accounts/Perca_flavescens/)與[玻璃梭鱸](https://animaldiversity.org/accounts/Sander_vitreus/)。不重製圖文。製作參數和遊戲照護數值屬於設計近似。
+
+## 0.1.114 · 二疊紀合弓類
+- 楔齒龍 Sphenacodon ferox（sphenacodon）、切齒龍 Secodontosaurus obtusidens（secodontosaurus）、櫛椎龍 Ctenospondylus ninevehensis（ctenospondylus）、基龍 Edaphosaurus pogonias（edaphosaurus）。原創幾何、皮膚 PBR、骨架、權重與動作，來源 tools/river.py、girdle.py、hide.py、permian.py、permian.json。沿用異齒龍四足母版，改造頸椎、口鼻、牙、軀幹、棘突與步程，近中遠各一份。沒有引入外部模型、圖片或動作。
+- 形態參考維基百科各屬條目與其所列文獻線索。[楔齒龍](https://en.wikipedia.org/wiki/Sphenacodon) 的低脊、[切齒龍](https://en.wikipedia.org/wiki/Secodontosaurus) 的細長顎與近等大牙、[櫛椎龍](https://en.wikipedia.org/wiki/Ctenospondylus) 的深窄顱與棘突、[基龍](https://en.wikipedia.org/wiki/Edaphosaurus) 的小頭、寬軀與神經棘橫突。只作形態判讀，未複製內文或重建圖。皮色、軟組織、年齡差異、棘突數值、動作與社交均為推測。遊戲體長是代表個體設計值，並非化石標本實測。

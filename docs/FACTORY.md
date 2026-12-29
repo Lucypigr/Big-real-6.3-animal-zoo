@@ -379,3 +379,11 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 1. src/percids.json v1 登錄不變物種名、asset、學名、移動域、體長、速度、步幅和價格。src/school.ts 的 percidMap 要求每種填入照護、配色、福利、繁育、幼體體段參數及棲地。src/world.ts、growth、allometry 和 family 共享資料。高精度參數僅存在 tools/percids.json。tools/percids.py 檢驗鍵集合並合併規格。新增同體制物種不需修改核心狀態或存檔。
 2. python3 tools/factory.py --family percid 重製異動物種，若修改 tools/koi.py 或 salmon_skin.py 共用程式，執行不帶篩選的 python3 tools/factory.py。python3 test/factory.py 檢查單列硬棘數變更、非法值及共用程式指紋。穩定狀態 --plan 應為空。tools/lint.mjs 驗收骨數、關節動畫及各階規格。test/dorsal.py 回匯檢查前後背鰭連通、有效權重、胸位腹鰭、收展與循環、鰓蓋及下顎。鮭科另驗獨立脂鰭連通元件，避免被高背鰭遮蔽的缺件漏驗。
 3. 以 3000 埠提供 dist。執行 ONLY=perch,yellowperch,walleye OUT=/tmp/fins node tools/fin-review.mjs 與 ONLY=perch,yellowperch,walleye node tools/school-touch.mjs。前者由模擬狀態擷取成幼與取食實景，後者操作實際魚池與追蹤按鈕。node tools/pond-space.mjs 檢查一般池及繁育池的容量差異。測試與製作資料均不進入遊戲封包。
+
+## 0.1.114 · 二疊紀四足批次
+- 於背帆合弓類再分出獨立頸椎和可調齒列的低伏合弓類母版。四種共用 19 骨，同一根頸椎與下顎鏈。基龍的橫突和植物飼料是特化部件，沒有額外計為一套骨架。舊 18 骨異齒龍與灣鱷保持原契約。
+- src/permian.json v1 登錄穩定鍵、體長、速度、步幅、顎和吻部映射、食性。src/permian.ts 統一照護與棲地、視角、眨眼、幼體與尺度，GLB 在四米標準座標製作，成年根節點套 length/4，幼體另有局部頭尾、背帆與體腔變形。工具端 tools/permian.json 負責脊高、橫突分布、四肢肌肉、尾、色帶及牙齒。口鼻、眼瞼、顎關節共用前端變換，手足維持四肢 IK 及接地鏈。
+- python3 tools/factory.py --family permian 更新本族，變更共用 river.py 時執行全庫增量。python3 test/factory.py 驗證橫突變更只影響基龍，並驗證共用蒙皮改動。Blender 回匯使用 test/tetrapod.py。在頸部旋轉時固定平面會跨過相鄰唇環，新族改測同一對上下唇在第 150、162 幀的分離量，按顎長比例正規化。沿用開口、足滑、抬足、關節接縫、UV 與 LOD 標準。原兩種保持原測法。
+- dist 本機 3000 埠。PERMIAN=1 node tools/herd.mjs 使用觸控開園及追蹤，由正式模擬產生四個狀態，核對頸椎和尺度。node tools/coal-forest.mjs 由空地分期建造，觸控聘僱、開園、存取。測試用 tick 加速一期等待，資金由實際營運取得。
+
+本批由原背帆類分出新的頸椎鏈，因此路線圖由 25 增至 26 組。八組形態母版已有遊戲代表，其中五組已跨物種重用。獨立骨鏈數與物種正式驗收數另計。

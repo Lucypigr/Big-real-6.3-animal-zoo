@@ -174,6 +174,366 @@
     ]
   },
   {
+    "file": "sphenacodon.glb",
+    "sha256": "ea6c9555b40b66752b7d89c5edb9f5209a586999348a52314d1e97b2e557a13d",
+    "size": 2616224,
+    "triangles": 45968,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "sphenacodon-mid.glb",
+    "sha256": "64b926249113f05077748b14fe62622e85971a88ed3cd3b50605656f8be23542",
+    "size": 843436,
+    "triangles": 12490,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "sphenacodon-far.glb",
+    "sha256": "3639bb70869e91b20bc38200bd3b5e281e76a80eed5b769d8bacd8e6f84af56c",
+    "size": 298648,
+    "triangles": 5614,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "secodontosaurus.glb",
+    "sha256": "0bc4f1e66131bf296e3e36d4ccfbe93b8d5785ae36b347e044c5c36b8edf0ff4",
+    "size": 2576204,
+    "triangles": 46136,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "secodontosaurus-mid.glb",
+    "sha256": "d94869995aaced8eb364388f02a3d10e3bfb41498c91860e3786bba02a57a1b6",
+    "size": 840004,
+    "triangles": 12586,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "secodontosaurus-far.glb",
+    "sha256": "4ea0f6d87cb4b71ab26d242b8839d317bbe82a46f4991f2d83fc3a92de2f4596",
+    "size": 298600,
+    "triangles": 5614,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "ctenospondylus.glb",
+    "sha256": "071c7e513ddcd619b3965ec71ca3719d8c455e5dbe859ce3712abe90c2140d15",
+    "size": 2559868,
+    "triangles": 45968,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "ctenospondylus-mid.glb",
+    "sha256": "e1d82fd5a836e8a7404a25f5f0feb92e1818699d53850ed9c95af22ca90ec726",
+    "size": 854096,
+    "triangles": 12490,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "ctenospondylus-far.glb",
+    "sha256": "ad9f0a63536fe31e25758941ff7522093aa4bc52696fc507d9ad1cc944fc7d25",
+    "size": 298632,
+    "triangles": 5614,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "edaphosaurus.glb",
+    "sha256": "d0a2f8917096ba689439d4d4c5b89940cd10a9eabc20cb03e96ef5c728777db3",
+    "size": 2785932,
+    "triangles": 50136,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "edaphosaurus-mid.glb",
+    "sha256": "8379ae9a2b43a11ea5809101879db1a65e105991332c8df2c9dbc0d920f0a9e4",
+    "size": 1043824,
+    "triangles": 15458,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "edaphosaurus-far.glb",
+    "sha256": "9cfe260ab06cb9514ee1268d23977f12465e60422227c782eead466ae0fd3972",
+    "size": 383508,
+    "triangles": 7990,
+    "bones": [
+      "body",
+      "cervical",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
     "file": "takhi.glb",
     "sha256": "1fcf4f8290402e8f5d26e68dde5f3f4365c1e27c6aac0f334f7b4668c4ae3ad3",
     "size": 3002724,

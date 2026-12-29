@@ -1,3 +1,4 @@
+import { synapsid, fossilSize } from "./permian.ts";
 import { type World, x, z, near, catalog } from "./world.ts";
 import { ease } from "./motion.ts";
 import { restTicks } from "./encounters.ts";
@@ -17,7 +18,7 @@ export function trayClearance(
   if (
     rear === undefined ||
     w.land[a.p].type !== "食臺" ||
-    !["river", "sail"].includes(catalog[a.species].asset) ||
+    (a.species !== "灣鱷" && !synapsid(a.species)) ||
     a.action === "進食" ||
     !near(a.p).includes(rear)
   )
@@ -37,7 +38,7 @@ export function trayClearance(
     const distance = b.p === rear ? t : 1 - t;
     const reach =
       growth(a, w.time + fraction).scale + growth(b, w.time + fraction).scale;
-    const need = ease((reach - 1.05 - distance) / 0.68);
+    const need = ease((reach * fossilSize(a.species) - 1.05 - distance) / 0.68);
     if (need > pressure) {
       pressure = need;
       approaching = b.t > 0 && need < 1;

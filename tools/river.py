@@ -7,7 +7,12 @@ from mathutils import Vector
 from math import sin,cos,pi
 far=os.getenv("RIVER_LOD")=="far"
 mid=os.getenv("RIVER_LOD")=="mid"
-sail=os.getenv("SPECIES")=="sail"
+asset=os.getenv("SPECIES","river")
+variant=None
+if asset not in ("river","sail"):
+ from permian import stock,skull
+ variant=next(p for _,k,_,p in stock() if k==asset)
+sail=asset!="river"
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
 V,F,C,W=[],[],[],[]
@@ -23,6 +28,7 @@ def hideUV(x,a):
 
 olive=(.118,.121,.051)
 if sail:olive=(.222,.12,.051)
+if variant:olive=variant["hide"]
 bone=(.74,.63,.39)
 dark=(.015,.013,.007)
 def point(p,col,w):
@@ -70,8 +76,18 @@ def pigment(x,a):
   stripe=smooth((x-.73)*6)*smooth((1.53-x)*5)
   c=mix(c,(.037,.018,.012),stripe*.76*smooth(1-abs(up-.33-.10*sin(10*x))/.27))
   c=mix(c,(.49,.284,.113),stripe*.34*smooth(1-abs(up-.65)/.21))
+ if variant:
+  flank=.5+.5*cos(x*variant["frequency"]+1.86*sin(4*up+x*6)+.42*sin(x*48+15*up))
+  c=mix(olive,variant["stripe"],smooth((flank-.23)*1.7)*smooth((up+.53)*2))
+  c=mix(c,(.47,.372,.22),.74*throat)
+  c=mix(c,variant["edge"],.44*bell(up,.15+.18*sin(13*x),.11)*smooth((fleck+.47)*.74))
+  c=mix(c,variant["stripe"],.81*bell(up,.37,.17)*smooth((x-.76)*4))
  return c
 def weight(x):
+ if variant and x>=.43:
+  a=smooth((x-.43)/.25)
+  h=smooth((x-.68)/.26)
+  return {'body':1-a,'cervical':a*(1-h),'head':h}
  if sail and x>=.43:
   k=smooth((x-.43)/.50)
   return {'head':k,'body':1-k}
@@ -93,6 +109,9 @@ def skin(x,a,lift=0):
  side,up=cos(a),sin(a)
  influence=smooth((hinge-x)/.29)
  if sail:
+  if variant:
+   r*=1+(variant["barrel"]-1)*bell(x,-.04,.456)+(variant["tail"]-1)*smooth((-x-.69)*3)
+   if variant["grazer"]:r*=1+.11*bell(x,-.38,.18)
   rib=bell(x,-.025,.41)
   shoulder=bell(x,.428,.145)
   hip=bell(x,-.575,.176)
@@ -256,10 +275,11 @@ if sail:
    x=-.96+t*1.65
    z,r,h=section(x)
    crest=.98*sin(t*pi)**.61*(.94+.12*t)
+   if variant:crest=variant["ridge"]*sin(t*pi)**variant["power"]*(1+variant["lean"]*(t-.5))
    spans=10 if far else 13 if mid else 22
    for i in range(spans+1):
     v=i/spans
-    rib=cos(2*pi*t*17)
+    rib=cos(2*pi*t*(variant["ribs"] if variant else 17))
     px=x+(t-.46)*v*.24
     # Progressive taper across stretched membrane and thicker neural spines.
     raised=(.5+.5*rib)**3
@@ -279,6 +299,13 @@ if sail:
     c=mix(c,(.54,.207,.053),.26*raised*smooth((v-.09)*6))
     pigmentBreak=sin(94*t-10*v)*cos(21*v+48*t)
     c=mix(c,(.038,.018,.009),.62*smooth((pigmentBreak-.46)*3)*bell(v,.49,.34))
+    if variant:
+     px+=v*variant["lean"]*(.5-t)*.46
+     py*=1+.8*(1-variant["ridge"])*(1-v)
+     wave=wavy+.065*cos(t*variant["frequency"]+v*6)
+     c=mix(olive,variant["edge"],smooth((wave-.1)*1.72))
+     c=mix(c,variant["stripe"],smooth((wave-.61+.12*stripe)*5))
+     c=mix(c,variant["edge"],.45*raised+.24*smooth((wave-.89)*10))
     point((px,py,pz),shade(c,(.93+.26*rib)*random.uniform(.89,1.11)),weight(x))
   for j in range(count-1):
    for i in range(spans):
@@ -292,6 +319,29 @@ if sail:
   a=back+j*stride+spans
   d=start+j*stride+spans
   F.append((a,a+stride,d+stride,d))
+ if variant and variant["grazer"]:
+  # Transverse processes on Edaphosaurus spines. Vary the lengths by row
+  # and taper at both sides of the membrane.
+  for j in range(2,variant["ribs"]-1):
+   t=j/variant["ribs"]
+   u=-.96+t*1.65
+   z,r,h=section(u)
+   crest=variant["ridge"]*sin(t*pi)**variant["power"]*(1+variant["lean"]*(t-.5))
+   for k in range(3):
+    v=.34+.203*k+.026*sin(j*2)
+    cx=u+(t-.46)*v*.24+v*variant["lean"]*(.5-t)*.46
+    cz=z+h*.75+v*(crest+h*.25)+v*.014
+    start=len(V)
+    n=5 if far else 7 if mid else 10
+    for row in range(7):
+     side=(row-3)/3
+     length=.103+.025*cos(j*5+k)-.008*k
+     thick=.004+.014*(1-abs(side)**2)
+     for i in range(n):
+      a=i*2*pi/n
+      point((cx+thick*cos(a),side*length,cz+.016*side*side+thick*sin(a)),shade(variant["edge"],.49+.31*abs(side)+.16*sin(a)),weight(u))
+    join(start,n,7)
+    F.extend([tuple(range(start,start+n)),tuple(reversed(range(start+6*n,start+7*n)))])
 head={'head':1}
 def orbit(s):
  # Recessed almond opening, scaled orbital rim, iris and pupil together
@@ -362,13 +412,19 @@ for s in [-1,1]:
   orbit(s)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
-   if i not in (20,22,24):
+   if variant:
+    if variant["grazer"] and i<16:continue
+    if variant["fang"]>.05 and i in (20,22,24):continue
+    tooth(x,s,i%2==0,variant["fang"] if i in (21,23) else (.012 if variant["grazer"] else .019))
+   elif i not in (20,22,24):
     tooth(x,s,i%2==0,.074 if i in (21,23) else .018+.008*bell(i,33,5))
   continue
  orbit(s)
  for j in range(0 if far else 39):
   x=.95+j*.0174
   tooth(x,s,j%2==0,.013+.013*(j%6==1))
+if variant:
+ V=[skull(*p,variant) for p in V]
 legs={}
 for s in [-1,1]:
  for front in [True,False]:
@@ -415,6 +471,7 @@ for s in [-1,1]:
    radius=.069+.042*muscle+.012*calf-.031*smooth((t-.74)/.26)
    if not front:radius+=.019*muscle
    if sail:
+    if variant:radius*=1+(variant["limb"]-1)*muscle
     radius*=1+.32*muscle+.14*calf-.09*smooth((t-.81)/.19)
    else:
     radius*=.87+.065*calf
@@ -548,8 +605,14 @@ def add(name,a,d,parent=None):
  if parent:e.parent=arm.edit_bones[parent]
  obj.vertex_groups.new(name=name)
 add('body',(-.55,0,.26),(.68,0,.35))
-add('head',(.68,0,.35),(1.62,0,.35),'body')
-add('mandible',(hinge,0,lip(hinge)),(1.61,0,lip(1.61)),'head')
+if variant:
+ anchor=skull(.94,0,lip(.94),variant)
+ add("cervical",(.52,0,.39),anchor,"body")
+ add("head",anchor,(1.62,0,.35),"cervical")
+ add("mandible",anchor,(1.61,0,lip(1.61)),"head")
+else:
+ add('head',(.68,0,.35),(1.62,0,.35),'body')
+ add('mandible',(hinge,0,lip(hinge)),(1.61,0,lip(1.61)),'head')
 for i,(x,y) in enumerate(zip([-.55,-1.11,-1.7],[-1.11,-1.7,-2.35])):
  add('tail'+str(i+1),(x,0,.23),(y,0,.2),'body' if i==0 else 'tail'+str(i))
 for name,(a,d,e) in legs.items():
@@ -594,7 +657,7 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
   sway={'walk':.035,'swim':.116}.get(mode,.008)
   key('body',yaw(sway*wave),f)
   for i in range(1,4):
-   key('tail'+str(i),yaw(sway*3.6*sin(phase-i*.78)),f)
+   key('tail'+str(i),yaw(sway*3.6*(variant["curl"] if variant else 1)*sin(phase-i*.78)),f)
   # One paced approach, bite, lift and swallow. All angles in radians.
   # The chin and the upper rostrum must both clear the wood during opening.
   def ramp(begin,end):
@@ -613,6 +676,11 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
    sip=envelope(0,13,34,48)
    opening+=(.012+.009*cos(phase*3))*sip
    dip=((.321 if sail else .032)+(.015 if sail else .017)*cos(phase*3))*sip
+  if variant:
+   nod=.013*sin(phase*2) if mode=="walk" else 0
+   key("cervical",yaw(-sway*wave*.41)@pitch(dip*.67+nod),f)
+   dip*=.33
+   opening*=1.16 if variant["grazer"] else 1
   key('head',yaw(-sway*wave)@pitch(dip),f)
   key('mandible',pitch(opening),f)
   for n in legs:
@@ -621,7 +689,7 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
    if mode=='walk':
     # Constant velocity through stance, smooth return on the aerial half.
     t=((at-pi/2)/(2*pi))%1
-    stride=.145 if sail else .125
+    stride=variant["stride"]/4 if variant else .145 if sail else .125
     if t<.5:step=stride*(1-4*t)
     else:
      step=-stride*cos((t-.5)*2*pi)
@@ -640,4 +708,4 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
     continue
    limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
-b.ops.export_scene.gltf(filepath=os.path.abspath(os.getenv('ASSET_OUT','public')+'/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')
+b.ops.export_scene.gltf(filepath=os.path.abspath(os.getenv('ASSET_OUT','public')+'/'+asset+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')

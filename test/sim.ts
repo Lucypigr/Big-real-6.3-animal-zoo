@@ -4586,7 +4586,12 @@ test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋�
         b.species = species;
         delete b.rearedSince;
       }
-      assert.equal(angle(), 0);
+      if (["基龍", "櫛椎龍", "切齒龍"].includes(species)) {
+        assert.ok(
+          angle() < 0 && Math.abs(angle()) <= Math.abs(initial),
+          species,
+        );
+      } else assert.equal(angle(), 0, species);
     }
   }
 });
@@ -5476,4 +5481,38 @@ test("鱸魚空間預估和實際配對一致，雙親不重複預留，取消�
     assert.ok(cancel(pond, 1));
     assert.deepEqual(familySpace(pond, dam), before);
   }
+});
+
+import { coalForest } from "../src/blueprint.ts";
+test("二疊紀兩期用實際收入擴建，重載後保留展區、觀景、食臺及動物健康", () => {
+  const start = fresh();
+  const first = expand(start, 0, false, coalForest);
+  assert.ok(first.world);
+  let w = first.world;
+  assert.equal(w.cash, 6000 - coalForest[0].cost);
+  assert.equal(nextPhase(w, coalForest)?.index, 1);
+  const snapshot = structuredClone(w);
+  assert.match(expand(w, 1, false, coalForest).error!, /資金不足/);
+  assert.deepEqual(w, snapshot);
+  hire(w, true);
+  w.open = true;
+  for (let i = 0; i < 5000; i++) tick(w);
+  assert.ok(w.cash > coalForest[1].cost);
+  w = roundTrip(w);
+  const second = expand(w, 1, false, coalForest);
+  assert.ok(second.world);
+  w = second.world;
+  assert.equal(nextPhase(w, coalForest), undefined);
+  const seen = new Set<string>();
+  const sales = w.sales,
+    views = w.views;
+  for (let i = 0; i < 5000; i++) {
+    tick(w);
+    for (const a of w.animals) if (a.action === "進食") seen.add(a.species);
+  }
+  assert.equal(seen.size, 4);
+  assert.ok(w.animals.every((a) => a.health === 100));
+  assert.ok(w.sales > sales && w.views > views);
+  assert.equal(w.cash, 6000 + w.sales + w.tickets - w.spent);
+  assert.deepEqual(roundTrip(w), w);
 });

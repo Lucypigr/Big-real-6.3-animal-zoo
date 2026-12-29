@@ -1,3 +1,10 @@
+import {
+  synapsid,
+  isPermian,
+  fossilAsset,
+  fossilSize,
+  herbivore,
+} from "./permian.ts";
 import { isEquid, isEquidAsset } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
@@ -1024,10 +1031,12 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || isEquid(resident) ? dryFeed : rationMaterial,
+          fishBanks.has(p) || isEquid(resident) || herbivore(resident)
+            ? dryFeed
+            : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          isEquid(resident),
+          isEquid(resident) || herbivore(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1460,10 +1469,21 @@ export async function view(
     let bite: ReturnType<typeof bitePose> | undefined;
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const food = mouthful(scene, root, rationMaterial, !!cache);
+      const plant = !!fossilAsset(asset)?.grazer;
+      const food = mouthful(
+        scene,
+        root,
+        plant ? dryFeed : rationMaterial,
+        !!cache,
+        plant,
+      );
       food.parent = null;
       root.onDisposeObservable.add(() => food.dispose());
-      bite = bitePose(instance.skeletons[0], asset === "sail", food);
+      bite = bitePose(
+        instance.skeletons[0],
+        asset === "sail" || !!fossilAsset(asset),
+        food,
+      );
     }
     blob.isPickable = false;
     if (cache)
@@ -1882,7 +1902,7 @@ export async function view(
         animal && a.rearedSince !== undefined
           ? growth(a, w.time + fraction)
           : null;
-      const size = age?.scale ?? 1,
+      const size = (age?.scale ?? 1) * (animal ? fossilSize(a.species) : 1),
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
       const reachTray =
@@ -1931,7 +1951,7 @@ export async function view(
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = horse || bird || a.species === "異齒龍";
+          const land = horse || bird || synapsid(a.species);
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
@@ -2040,7 +2060,7 @@ export async function view(
           reachTray,
           size,
           young,
-          a.species === "異齒龍",
+          synapsid(a.species),
           35 - a.timer + fraction,
         );
         current.x += meal.dx * meal.weight;
@@ -2177,7 +2197,7 @@ export async function view(
         const display = colors.get(a.id) ?? 0;
         visual.coat(age?.remaining ?? 0, display);
         visual.develop?.(young);
-        if (age || a.species === "北極茴魚") {
+        if (age || isPermian(a.species) || a.species === "北極茴魚") {
           root.scaling.setAll(size);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
@@ -2357,11 +2377,8 @@ export async function view(
                   0,
                   Math.min(
                     1,
-                    (30 -
-                      a.timer +
-                      fraction -
-                      (a.species === "異齒龍" ? 8 : 0)) /
-                      (a.species === "異齒龍" ? 14 : 30),
+                    (30 - a.timer + fraction - (synapsid(a.species) ? 8 : 0)) /
+                      (synapsid(a.species) ? 14 : 30),
                   ),
                 )
               : propel
@@ -2791,12 +2808,12 @@ export async function view(
                   ? 0.29
                   : horse
                     ? 0.97
-                    : a.species === "異齒龍"
+                    : synapsid(a.species)
                       ? 0.72
                       : 0.36) * size;
           }
         }
-        if (age) visual.blob.position.y /= size;
+        if (age || isPermian(a.species)) visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
         if (bird && lod !== "" && (ground || visual.draped)) {
@@ -2864,7 +2881,7 @@ export async function view(
                     ? 0.29
                     : horse
                       ? 0.97
-                      : a.species === "異齒龍"
+                      : synapsid(a.species)
                         ? 0.79
                         : 0.38) *
                   size +

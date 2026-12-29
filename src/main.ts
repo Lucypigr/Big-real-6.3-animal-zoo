@@ -1,3 +1,4 @@
+import { fossilNames } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import { tour } from "./documentary.ts";
 import { stopRain, showerTicks } from "./rain.ts";
@@ -26,7 +27,7 @@ import {
   healthText,
 } from "./journal.ts";
 import { care } from "./care.ts";
-import { budget, expand, nextPhase, phases } from "./blueprint.ts";
+import { budget, expand, nextPhase, phases, coalForest } from "./blueprint.ts";
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
@@ -359,7 +360,7 @@ function render() {
       tab === "建造"
         ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
         : tab === "照護"
-          ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍、哈斯特鷹為推測重建。"
+          ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。史前動物為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
     if (tab === "照護") {
       for (const young of [false, true]) {
@@ -392,6 +393,11 @@ function render() {
         tab = "藍圖";
         render();
       });
+    if (tab === "建造")
+      action("二疊紀藍圖", () => {
+        tab = "古林";
+        render();
+      });
     for (const t of choices[tab])
       action(
         t + " $" + toolCost(t),
@@ -406,11 +412,17 @@ function render() {
         },
         tool === t,
       );
-  } else if (tab === "藍圖") {
-    const stage = nextPhase(w);
+  } else if (tab === "藍圖" || tab === "古林") {
+    const ancient = tab === "古林";
+    const route = ancient ? coalForest : phases;
+    const stage = nextPhase(w, route);
     p.textContent = stage
-      ? "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
-      : "八區已建成";
+      ? ancient
+        ? "二疊紀古林 · 兩期四區。從空地開始，與八區藍圖共用地塊。各區有工作門、飲水岸和食臺。"
+        : "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
+      : ancient
+        ? "二疊紀四區已建成"
+        : "八區已建成";
     if (stage) {
       const funds = document.createElement("p");
       funds.id = "phaseFunds";
@@ -432,7 +444,7 @@ function render() {
       section.append(warning);
       warning.hidden = true;
       action("興建第 " + (stage.index + 1) + " 期 · $" + stage.cost, () => {
-        const result = expand(w, stage.index, juvenile);
+        const result = expand(w, stage.index, juvenile, route);
         if (!result.world) {
           warning.hidden = result.error.startsWith("資金不足");
           warning.textContent = result.error;
@@ -462,14 +474,14 @@ function render() {
         juvenile,
       );
     }
-    for (const row of phases) {
+    for (const row of route) {
       const el = document.createElement("div");
       el.className = "phase" + (stage === row ? " current" : "");
       for (const label of [
         row.left,
         String(row.index + 1),
         row.right,
-        row.index < (stage?.index ?? 4) ? "已建" : "$" + row.cost,
+        row.index < (stage?.index ?? route.length) ? "已建" : "$" + row.cost,
       ]) {
         const cell = document.createElement("span");
         cell.textContent = label;
@@ -1165,6 +1177,9 @@ function render() {
       ["示範園", () => demo("灣鱷", mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
+      ...fossilNames.map(
+        (name) => [name + "園", () => demo(name, mixed)] as const,
+      ),
       ["二疊紀園", () => demo("異齒龍", mixed)],
       ...Object.keys(catalog)
         .filter(

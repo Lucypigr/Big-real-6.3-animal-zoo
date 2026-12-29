@@ -1,3 +1,4 @@
+import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isEquid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
@@ -78,6 +79,14 @@ export function mark(
   }
   if (isEquid(species) && species !== "普氏野馬")
     return [r * 1.08, g * 0.91, b * 0.74];
+  if (isPermian(species)) {
+    if (x > 0.88 || y < 0.08) return [r, g, b];
+    const k =
+      y > 0.69
+        ? 0.59 + 0.14 * grain
+        : 0.87 + 0.28 * Math.cos(29 * x + 12 * y) * Math.sin(27 * y);
+    return [r * k, g * k * 1.09, b * k * 1.13];
+  }
   switch (species) {
     case "灣鱷": {
       if (x > 0.88 || y < 0.11) return [r, g, b];

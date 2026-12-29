@@ -1,3 +1,4 @@
+import { cranial, isPermian } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
 import { angleDelta } from "./motion.ts";
@@ -28,6 +29,12 @@ export function portrait(species: Species) {
       beta: 1.03,
     };
   }
+  if (isPermian(species))
+    return {
+      point: new V(...cranial(species, 1.1, 0.48, 0)),
+      distance: 1.75,
+      beta: 1.31,
+    };
   return species === "灣鱷"
     ? { point: new V(1.116, 0.37, 0), distance: 1.96, beta: 1.33 }
     : { point: new V(1.1, 0.48, 0), distance: 1.83, beta: 1.31 };

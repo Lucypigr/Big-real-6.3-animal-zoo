@@ -11,25 +11,29 @@ import {
 } from "./world.ts";
 
 type Lot = { p: number; tool: Tile | Species };
-function plan(index: number, left: Species, right: Species) {
-  const start = 1 + index * 3;
+function plan(index: number, left: Species, right: Species, depth = 3) {
+  const start = 1 + index * depth;
   const lots: Lot[] = [];
   function add(x: number, z: number, tool: Tile | Species) {
     lots.push({ p: x + N * z, tool });
   }
   if (!index) add(6, 0, "茶屋");
-  for (let z = start; z < start + 3; z++) add(7, z, "步道");
+  for (let z = start; z < start + depth; z++) add(7, z, "步道");
   for (const side of [-1, 1]) {
     const species = side < 0 ? left : right;
     const fish = catalog[species].domain === "水生";
     const col = (d: number) => 7 + side * d;
     for (let d = 1; d <= 6; d++) {
       if (!index) add(col(d), start, "圍欄");
-      add(col(d), start + 3, "圍欄");
+      add(col(d), start + depth, "圍欄");
     }
-    for (const dz of [1, 2]) {
+    for (let dz = 1; dz < depth; dz++) {
       add(col(6), start + dz, "圍欄");
-      add(col(1), start + dz, dz === 1 ? "工作門" : "觀景臺");
+      add(
+        col(1),
+        start + dz,
+        dz === 1 ? "工作門" : dz === 2 ? "觀景臺" : "圍欄",
+      );
     }
     add(col(2), start + 1, "食臺");
     add(col(3), start + 1, "池塘");
@@ -52,8 +56,14 @@ export const phases = [
   plan(2, "北極紅點鮭", "白腹海鵰"),
   plan(3, "哈斯特鷹", "灣鱷"),
 ];
-export function nextPhase(w: World) {
-  for (const phase of phases) {
+// The same exclusive lots can host either route. Detect progress from the
+// actual structures and residents after reload without adding a save flag.
+export const coalForest = [
+  plan(0, "楔齒龍", "基龍", 5),
+  plan(1, "切齒龍", "櫛椎龍", 5),
+];
+export function nextPhase(w: World, route = phases) {
+  for (const phase of route) {
     if (
       !phase.lots.every(({ p, tool }) =>
         Object.hasOwn(catalog, tool)
@@ -67,8 +77,13 @@ export function nextPhase(w: World) {
 }
 // Atomic application: a blocked plot, moving keeper or insufficient cash
 // must never charge for a half-built enclosure.
-export function expand(w: World, expected: number, young = false) {
-  const phase = nextPhase(w);
+export function expand(
+  w: World,
+  expected: number,
+  young = false,
+  route = phases,
+) {
+  const phase = nextPhase(w, route);
   if (!phase || phase.index !== expected)
     return { error: "藍圖進度已變動，請重新開啟" } as const;
   if (w.cash < phase.cost)

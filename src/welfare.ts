@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
@@ -27,6 +28,7 @@ type Animal = World["animals"][number];
 type Plan = { area: number; line: number; pool: number; social: boolean };
 export const targets: Record<Species, Plan> = {
   錦鯉: { area: 2, line: 2, pool: 0, social: true },
+  ...fossils((n) => ({ area: fern[n].area, line: 0, pool: 0, social: false })),
   ...stock("space"),
   ...percidMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },

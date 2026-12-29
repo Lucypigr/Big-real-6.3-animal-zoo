@@ -1,3 +1,4 @@
+import { synapsid, cranial, isPermian } from "./permian.ts";
 import { isEquid } from "./equids.ts";
 import {
   Mesh,
@@ -63,7 +64,7 @@ export function eyelids(
   mesh.material = material;
   mesh.renderingGroupId = group;
   mesh.isPickable = false;
-  const sail = species === "異齒龍";
+  const sail = synapsid(species);
   const horse = isEquid(species);
   const tint = horse
     ? [0.22, 0.101, 0.047]
@@ -119,6 +120,8 @@ export function eyelids(
                 side * ((sail ? 0.211 : 0.208) + 0.005 + 0.008 * bulge),
               );
             }
+            if (isPermian(species))
+              point.set(...cranial(species, point.x, point.y, point.z));
             V.TransformCoordinatesToRef(point, inverse, point);
             point.toArray(pos, k * 3);
             if (last < 0) {

@@ -1,3 +1,4 @@
+import { isPermian, reconstructions } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isEquid, equidModels, pasture } from "./equids.ts";
 import { rainCost, rainTick, seekCover } from "./rain.ts";
@@ -88,6 +89,7 @@ export const catalog = {
     speed: 0.235,
   },
   ...equidModels,
+  ...reconstructions,
   異齒龍: {
     asset: "sail",
     stride: 0.58,
@@ -1352,10 +1354,15 @@ export function tick(w: World) {
       seekCover(w, a, occupied)
     )
       continue;
-    // A settled female waits outside the feeding lane. Avoid two swimmers
-    // pursuing each other's previous cells while the male is en route.
+    // Avoid chasing a moving destination. At a safe meeting cell the female
+    // can wait while the male is walking to the adjacent cell. Urgent needs
+    // and access to the feeding lane take precedence.
     if (
-      fish &&
+      (fish ||
+        (isPermian(a.species) &&
+          a.hunger < 45 &&
+          a.thirst < 40 &&
+          !drink(a.p))) &&
       mate &&
       a.brood &&
       food(a.p) === undefined &&
@@ -1684,6 +1691,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
+  if (isPermian(species)) edit(w, 8 + 5 * N, "食臺");
   if (isEquid(species)) {
     edit(w, 8 + 5 * N, "食臺");
     if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");

@@ -1,3 +1,4 @@
+import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock, isSalmonid } from "./school.ts";
@@ -27,6 +28,7 @@ export function pattern(w: World, a: Animal): Pattern {
 }
 const palettes: Record<Species, string[]> = {
   錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
+  ...fossils((n) => fern[n].coats),
   ...stock("coats"),
   ...percidMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
@@ -77,6 +79,10 @@ export function tint(
       warm ? 0.94 : 0.98,
       warm ? 0.83 : 1.04,
     );
+  if (isPermian(species))
+    return warm
+      ? scale(clamp((y - 0.1) * 3), 1.34, 0.85, 0.75)
+      : scale(clamp((y - 0.1) * 3), 0.66, 0.95, 1.29);
   switch (species) {
     case "普氏野馬":
       return scale(

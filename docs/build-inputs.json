@@ -7,6 +7,22 @@
     },
     "source": "4b9c050578946263edc03f0300178770eab8a215d2619124617db16cc66ca988"
   },
+  "ctenospondylus": {
+    "outputs": {
+      "ctenospondylus-far.glb": "ad9f0a63536fe31e25758941ff7522093aa4bc52696fc507d9ad1cc944fc7d25",
+      "ctenospondylus-mid.glb": "e1d82fd5a836e8a7404a25f5f0feb92e1818699d53850ed9c95af22ca90ec726",
+      "ctenospondylus.glb": "071c7e513ddcd619b3965ec71ca3719d8c455e5dbe859ce3712abe90c2140d15"
+    },
+    "source": "dcf979a6cfeabdb49a626aed07d2ac05578aedb2557af5bdba21ad73723625cb"
+  },
+  "edaphosaurus": {
+    "outputs": {
+      "edaphosaurus-far.glb": "9cfe260ab06cb9514ee1268d23977f12465e60422227c782eead466ae0fd3972",
+      "edaphosaurus-mid.glb": "8379ae9a2b43a11ea5809101879db1a65e105991332c8df2c9dbc0d920f0a9e4",
+      "edaphosaurus.glb": "d0a2f8917096ba689439d4d4c5b89940cd10a9eabc20cb03e96ef5c728777db3"
+    },
+    "source": "ba2cfb33e56aec49fe8fe822628d7adcbf935b594953419fb72661a7d85bb762"
+  },
   "grayling": {
     "outputs": {
       "grayling-far.glb": "4615455eaba5ccf951ee1285b6790482dba4495cf5901c46ea0b519e2906c331",
@@ -85,7 +101,7 @@
       "river-mid.glb": "e575c60980733a0304cf58159dd1d627fdd8fe126bbb771bd112df5d0045de66",
       "river.glb": "833a51b8c85f1f828248868c06d255c190d2bbad937bf75ee99e26701afca371"
     },
-    "source": "edec4430da3710fc4e3e05436f4cb8d53127a5814f2bdd4f60018b3a902db92a"
+    "source": "e46d97c57c33b3a07e3d489fe94c81b0818a43ab4ce3b9f8dfbc37dbc9af3950"
   },
   "sail": {
     "outputs": {
@@ -93,7 +109,7 @@
       "sail-mid.glb": "5e00cc36325241cdc25642a402e1c270d2dceb43289a009b7977527529395a49",
       "sail.glb": "04b4c574d59bff585994a7e0390f3b758b53760705a6025d8789b791accac704"
     },
-    "source": "579d74e74afeade79f6b66076a86bf29216a6a9278edbd161d072d05a660cdf5"
+    "source": "2a4abbfb10e128354586d8cf4641c9bb167cfe45e7a819d361b952403419d4cd"
   },
   "sea-eagle": {
     "outputs": {
@@ -102,6 +118,22 @@
       "sea-eagle.glb": "2877adfad84ad88c2978fe182a321fed47bcd44b190d9bd3b06c5eb68b77cf3b"
     },
     "source": "39364e5bc54f012ae86b5d5d460e9d307de9c1780f2c1cbf3e5c66c5ab2826df"
+  },
+  "secodontosaurus": {
+    "outputs": {
+      "secodontosaurus-far.glb": "4ea0f6d87cb4b71ab26d242b8839d317bbe82a46f4991f2d83fc3a92de2f4596",
+      "secodontosaurus-mid.glb": "d94869995aaced8eb364388f02a3d10e3bfb41498c91860e3786bba02a57a1b6",
+      "secodontosaurus.glb": "0bc4f1e66131bf296e3e36d4ccfbe93b8d5785ae36b347e044c5c36b8edf0ff4"
+    },
+    "source": "a5ff6b1d5822aca349985fe882882da870895917f8d0f219c02194b111f4dc2c"
+  },
+  "sphenacodon": {
+    "outputs": {
+      "sphenacodon-far.glb": "3639bb70869e91b20bc38200bd3b5e281e76a80eed5b769d8bacd8e6f84af56c",
+      "sphenacodon-mid.glb": "64b926249113f05077748b14fe62622e85971a88ed3cd3b50605656f8be23542",
+      "sphenacodon.glb": "ea6c9555b40b66752b7d89c5edb9f5209a586999348a52314d1e97b2e557a13d"
+    },
+    "source": "744a1e9fd489fed3649b6ae38baf28a52bd9e7fe8f9db124f965df9c1fc69064"
   },
   "takhi": {
     "outputs": {

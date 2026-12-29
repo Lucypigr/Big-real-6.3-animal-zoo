@@ -1,9 +1,10 @@
+import { synapsid } from "./permian.ts";
 import { catalog, type World, type Species } from "./world.ts";
 import { ease, angleDelta } from "./motion.ts";
 
 type Animal = World["animals"][number];
 function chapter(species: Species) {
-  if (species === "異齒龍" || species === "哈斯特鷹") return "史前復育";
+  if (synapsid(species) || species === "哈斯特鷹") return "史前復育";
   switch (catalog[species].domain) {
     case "水生":
       return "水下世界";

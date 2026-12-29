@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
@@ -9,6 +10,7 @@ import { accessRules, links, x, z, type Species, type World } from "./world.ts";
 // checks use the same paths, shoreline heights and stock as the animals.
 const notes = {
   錦鯉: ["雜食 · 水草與小型無脊椎動物", "留一格空水道，讓同池個體輪流靠岸。"],
+  ...fossils((n) => fern[n].care),
   ...stock("care"),
   ...percidMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],

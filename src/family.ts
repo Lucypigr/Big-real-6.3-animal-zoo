@@ -1,3 +1,4 @@
+import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -19,6 +20,7 @@ export type Pedigree = { dam: number; sire: number; vigor: number };
 // Game seconds of incubation. One independent juvenile represents a clutch.
 export const incubation: Record<Species, number> = {
   錦鯉: 18,
+  ...fossils((n) => fern[n].incubation),
   ...stock("incubation"),
   ...percidMap((p) => p.incubation),
   黑鳶: 30,

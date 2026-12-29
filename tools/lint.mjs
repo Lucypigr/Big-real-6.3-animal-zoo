@@ -3,6 +3,9 @@ import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+const permian = Object.values(
+  JSON.parse(fs.readFileSync("src/permian.json", "utf8")).species,
+).map((p) => p.asset);
 const herd = Object.values(
   JSON.parse(fs.readFileSync("src/equids.json", "utf8")).species,
 ).map((e) => e.asset);
@@ -34,11 +37,13 @@ function inspect(file, dir) {
   );
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
+  const fossil = permian.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
+  if (fossil) assert.ok(bones.includes("cervical"));
   const horse = herd.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   const fish = !!p || file.startsWith("koi");
   assert.equal(
     bones.length,
-    horse ? 56 : bird ? 55 : p?.split ? 27 : fish ? 20 : 18,
+    fossil ? 19 : horse ? 56 : bird ? 55 : p?.split ? 27 : fish ? 20 : 18,
   );
   if (horse) {
     for (const joint of [
@@ -190,6 +195,7 @@ export function inspectBatch(dir) {
   for (const name of [
     "river",
     "sail",
+    ...permian,
     ...herd,
     "koi",
     ...extra.map((e) => e.asset),

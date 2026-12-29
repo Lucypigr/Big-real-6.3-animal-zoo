@@ -1,8 +1,10 @@
+import { fossilNames, isPermian } from "../src/permian.ts";
+const ancient = process.env.PERMIAN === "1";
 import { catalog, tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-const out = process.env.OUT || "/tmp/herd112";
+const out = process.env.OUT || (ancient ? "/tmp/permian114" : "/tmp/herd112");
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -27,7 +29,9 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const species of ["平原斑馬", "格氏斑馬", "山斑馬"]) {
+  for (const species of ancient
+    ? fossilNames
+    : ["平原斑馬", "格氏斑馬", "山斑馬"]) {
     await tap("存檔");
     await tap(species + "園");
     const w = await state();
@@ -36,58 +40,77 @@ try {
     await tap("追蹤");
     const a = w.animals[0],
       samples = [];
-    for (const [action, offset] of [
-      ["飲水", 15],
-      ["覓食", 6],
-      ["覓食", 6],
-      ["進食", 17],
-    ]) {
+    for (const [action, offset] of ancient
+      ? [
+          ["飲水", 15],
+          ["覓食", 12],
+          ["覓食", 9],
+          ["進食", 11],
+        ]
+      : [
+          ["飲水", 15],
+          ["覓食", 6],
+          ["覓食", 6],
+          ["進食", 17],
+        ]) {
       for (let n = 0; n < 1000 && a.action !== action; n++) tick(w);
       samples.push(structuredClone(w));
       for (let n = 0; n < offset; n++) tick(w);
       assert.equal(a.action, action);
       samples.push(structuredClone(w));
     }
-    const images = await p.evaluate(async (samples) => {
-      const v = lab.v,
-        out = [];
-      const actor = () =>
-        v.scene.transformNodes.find(
-          (n) =>
-            n.name === "actor" && n.metadata.id === samples[0].animals[0].id,
-        );
-      function draw() {
-        v.engine.beginFrame();
-        v.draw(0, 0);
-        v.engine.endFrame();
-      }
-      v.focus(samples[0].animals[0].id);
-      for (const [step, sample] of samples.entries()) {
-        Object.assign(lab.world(), sample);
-        for (let i = 0; i < 150; i++) {
-          draw();
-          if (actor()?.metadata.lod === "" && v.scene.isReady()) break;
-          await new Promise((r) => setTimeout(r, 50));
+    const images = await p.evaluate(
+      async ({ samples, ancient, length }) => {
+        const v = lab.v,
+          out = [];
+        const actor = () =>
+          v.scene.transformNodes.find(
+            (n) =>
+              n.name === "actor" && n.metadata.id === samples[0].animals[0].id,
+          );
+        function draw() {
+          v.engine.beginFrame();
+          v.draw(0, 0);
+          v.engine.endFrame();
         }
-        if (actor()?.metadata.lod !== "") throw Error("near rig missing");
-        if (step % 2 === 0) continue;
-        const mesh = actor()
-          .getChildMeshes()
-          .find((m) => m.skeleton);
-        if (mesh.skeleton.bones.length !== 56) throw Error("wrong skeleton");
-        v.cam.alpha = Math.PI - actor().rotation.y + 1.42;
-        v.cam.beta = 1.33;
-        v.cam.radius = 3.8;
-        draw();
-        out.push(
-          v.engine
-            .getRenderingCanvas()
-            .toDataURL("image/jpeg", 0.96)
-            .split(",")[1],
-        );
-      }
-      return out;
-    }, samples);
+        v.focus(samples[0].animals[0].id);
+        for (const [step, sample] of samples.entries()) {
+          Object.assign(lab.world(), sample);
+          for (let i = 0; i < 150; i++) {
+            draw();
+            if (actor()?.metadata.lod === "" && v.scene.isReady()) break;
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          if (actor()?.metadata.lod !== "") throw Error("near rig missing");
+          if (step % 2 === 0) continue;
+          const mesh = actor()
+            .getChildMeshes()
+            .find((m) => m.skeleton);
+          if (mesh.skeleton.bones.length !== (ancient ? 19 : 56))
+            throw Error("wrong skeleton");
+          v.cam.alpha = Math.PI - actor().rotation.y + 1.42;
+          v.cam.beta = 1.33;
+          if (ancient) {
+            const neck = mesh.skeleton.bones.find((b) => b.name === "cervical");
+            if (
+              !neck?.getTransformNode() ||
+              Math.abs(actor().scaling.x - length / 4) > 0.001
+            )
+              throw Error("rig or scale");
+          }
+          v.cam.radius = ancient ? length * 1.14 : 3.8;
+          draw();
+          out.push(
+            v.engine
+              .getRenderingCanvas()
+              .toDataURL("image/jpeg", 0.96)
+              .split(",")[1],
+          );
+        }
+        return out;
+      },
+      { samples, ancient: isPermian(species), length: catalog[species].length },
+    );
     images.forEach((img, i) =>
       fs.writeFileSync(
         out + "/" + catalog[species].asset + i + ".jpg",
