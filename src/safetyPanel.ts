@@ -18,6 +18,7 @@ export function safetyPanel(
   focus: (id: number) => void,
   cases: () => void,
   shelters: () => void,
+  sluice: () => void,
 ) {
   const section = p.parentElement!;
   let message = "",
@@ -54,7 +55,7 @@ export function safetyPanel(
           a.species +
           " #" +
           a.id,
-        "工作門 " + xy(e.door) + " · " + a.action,
+        (s.sluice?.door===e.door?"水閘 ":"工作門 ") + xy(e.door) + " · " + a.action,
         "已離園 " +
           (e.visitors - w.guests.length) +
           " / " +
@@ -108,7 +109,7 @@ export function safetyPanel(
         );
       if (confirm)
         rows.push(
-          "封園並疏散所有遊客。演練會中斷評價行程，救援 $45、修門 $65，資金不足仍扣款。陸生或兩棲成體需可從工作門走上步道。飛行成體需已落地，門內空草地、門與門外步道等高。",
+          "封園並疏散所有遊客。演練會中斷評價行程，救援 $45、修門 $65，資金不足仍扣款。陸生或兩棲成體需可從工作門走上步道。飛行成體需已落地，門內空草地、門與門外步道等高。水生動物需接通水閘與獨立緩衝池。",
         );
     }
     if(w.shelters)rows.push((e&&e.stage!=="返回"?"已入所 "+w.guests.filter(g=>sheltered(w,g)).length:"安全離所 "+w.shelters.sheltered)+" 人 · 改道 "+w.shelters.diverted+" 人次");
@@ -153,6 +154,7 @@ export function safetyPanel(
         rebuild();
       });
     }
+    if(s&&!confirm&&!e)action("水閘救援站",sluice);
     if(s&&!confirm)action("分區避難",shelters);
     action("事故調查", cases);
     action("返回營運", back);

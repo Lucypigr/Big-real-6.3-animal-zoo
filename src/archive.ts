@@ -212,7 +212,8 @@ function parse(
             w.land[a.mealSource].h === w.land[a.p].h)) &&
         (catalog[a.species].domain !== "水生" ||
           [a.p, ...a.path].every(
-            (p) => w.land[p].type === "池塘" && w.land[p].h === w.land[a.p].h,
+            (p) => (w.land[p].type === "池塘" ||
+              (w.watch?.incident?.id===a.id&&w.watch.sluice?.door===p&&["越界","引導"].includes(w.watch.incident.stage))) && w.land[p].h === w.land[a.p].h,
           )) &&
         int(a.timer) &&
         [a.thirst, a.hunger, a.energy, a.health].every(

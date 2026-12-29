@@ -1,3 +1,4 @@
+import {sluicePanel} from "./sluicePanel.ts";
 import {boundaryPark,partition} from "./partition.ts";
 import { clinicPanel } from "./clinicPanel.ts";
 import {grovePanel} from "./grove.ts";
@@ -348,6 +349,9 @@ function pick(p: number) {
         (juvenile && Object.hasOwn(catalog, tool) ? "幼體" : "") +
         " ✓ · 點選其他區塊可繼續",
     );
+  } else if(!tab&&w.watch?.sluice?.door===p){
+    v.visitSite(p,true);focusIndex=-1;
+    note("水閘救援站 · "+(w.watch.incident?.door===p?w.watch.incident.stage:"隔離中")+" · 營運 → 安全中心");
   } else if(!tab&&underBridge(w,p)){
     const l=underBridge(w,p)!;
     v.visitSite(p,true);focusIndex=-1;
@@ -1153,6 +1157,14 @@ function render() {
       build=>{edits.clear();if(build){v.rebuild();audio.build()}},
       n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note("避難處 · 現場")},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)});
+  } else if(tab==="水閘救援站"){
+    sluicePanel(w,p,action,next=>{
+      if(!paused||tab!=="水閘救援站")return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,next.watch?.sluice?"水閘已啟用 · 安全中心可封園演練":"水閘與緩衝池已拆除，保留岸站通道");
+      audio.build();
+      if(next.watch?.sluice)v.visitSite(next.watch.sluice.door,true);
+    },()=>{tab="安全中心";render()});
   } else if (tab === "安全中心") {
     refreshCare = safetyPanel(
       w,
@@ -1171,6 +1183,7 @@ function render() {
       },
       () => { tab="事故調查"; render(); },
       () => { tab="分區避難"; render(); },
+      () => { if(!paused)$("#pause").click(); tab="水閘救援站";render(); },
     );
   } else if (tab === "水電") {
     refreshCare = utilityPanel(w, p, action, () => {
@@ -2832,7 +2845,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

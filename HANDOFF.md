@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.23
+# Goal 2 · 霧溪谷 0.2.24
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -587,3 +587,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 黑鳶園 → 營運 → 安全中心 → 聘請保全 → 封園演練。src/safety.ts 以既有六階段進度控制跨門，src/archive.ts 僅在事故目標的核准路線上接受門與步道。飛行動物已在普通飛行途中時要等落地。不要放寬一般存檔的棲地限制。
 - 驗證用 node test/partition.ts、node test/safety.ts、node test/bears.ts、node tools/boundary-study.mjs。npm run build 後設定 URL 執行 tools/air-rescue-touch.mjs 與 tools/boundary-touch.mjs。完整 GDD 不變。未改 main 或部署。舊壓力園的供應負例仍保留。
 - 後續優先水生圍護與水閘救援、一般圍牆維護、大貓完整疾跑動作。尚缺 iPhone 真機及正式物種驗收，細項見 QUALITY.md 與 docs/QUALITY_GAPS.md。
+
+## 2026-12-30 · 0.2.24 · goal2
+- 基準 54593f1。存檔 → 錦鯉池 → 營運 → 安全中心 → 聘請保全 → 水閘救援站。施工併入 BuildHistory。恢復時間關閉試算。每園一站，水生個體只能在事件指定的兩段路線跨越。舊檔可無 watch.sluice。
+- src/sluice.ts 用正常 edit 試算整站與通路。src/safety.ts 接續救援，保全在岸上，換氣使用既有週期。src/sluiceView.ts 與 view.ts 處理升降、近拍及跳幀朝向。不得把緩衝池接回一般棲地路線。
+- node test/sluice.ts、node tools/sluice-study.mjs，建置後以 URL 指向靜態站執行 node tools/sluice-touch.mjs。結果見 docs/sluice-0224.md。未發布，main 和 GDD 不變。後續驗大型動物轉身和淨空，續做一般牆體維修、大貓疾跑及壓力園補給。仍缺 iPhone 與正式美術驗收。

@@ -1,3 +1,5 @@
+import {crewRoute} from "./staffRoad.ts";
+import {guardSluice} from "./sluice.ts";
 import {effort} from "./flight.ts";
 import { type Trends, rollTrends, evaluate, quote } from "./trends.ts";
 import {depotTick,deliveryPrice,type Depot} from "./depot.ts";
@@ -460,6 +462,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(w.watch?.sluice && guardSluice(w,p,tool))return "水閘保留區，請先至安全中心拆除水閘";
   if (w.shelters?.sites[p]) return "請先於安全中心移除避難處";
   if (w.boat?.line && (w.boat.line.stop===p || w.boat.line.path.includes(p)) && tool!=="治療") return "請先於觀光船停航拆除碼頭，保留整段航道";
   if (tool==="繫留坪" && w.balloon?.line?.site!==p) return "請至營運的繫留氣球選址";
@@ -633,6 +636,9 @@ export function edit(
       Object.assign(c, old);
       invalidate(w, p);
       return "道路必須連通入口";
+    }
+    if(w.watch?.sluice && (publicWay(old.type)||old.type==="員工道")&&!crewRoute(w,gate,q=>q===w.watch!.sluice!.post)){
+      Object.assign(c,old);invalidate(w,p);return "請保留水閘岸站通道";
     }
     if ((publicWay(old.type)||old.type==="員工道") && !crewExit(w)) {
       Object.assign(c, old);
@@ -1047,7 +1053,7 @@ export function accessRules(w: World, a: Animal) {
   const allowed = (t: Tile, p: number) =>
     fish
       ? t === "池塘" && w.land[p].h === w.land[a.p].h
-      : habitat(t) && (!landOnly || t !== "池塘");
+      : p !== w.watch?.sluice?.outside && habitat(t) && (!landOnly || t !== "池塘");
   const food = (p: number, empty = false) =>
     fish
       ? near(p).find(

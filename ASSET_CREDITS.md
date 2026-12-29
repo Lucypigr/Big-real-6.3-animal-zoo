@@ -551,3 +551,6 @@ docs/climb-0221.mp4 是 tools/climb-film.mjs 使用 Chromium、專案原創獼�
 
 ### 0.2.23 · 追逐與跨門救援
 src/view.ts 和 src/flight.ts 沿用專案既有貓科及飛行骨架與動作，依目標方向調整注視、頸部及跨門軌跡。src/partition.ts 沿用既有圍欄、食臺及觀景臺。沒有新增外部素材、授權或付費服務。docs/boundary-g2.jpg 與 docs/air-rescue-g2.jpg 為遊戲操作紀錄。
+
+### 0.2.24 · 升降水閘
+src/sluiceView.ts 是本專案原創 Babylon.js 程序建模。以材質色、兩岸護欄、刻度、吊索及可升降格柵構成。未下載新模型、貼圖、聲音或字型。水面、植被與動物沿用既有來源和條款。docs/sluice-g2.jpg 與 docs/sluice-motion-g2.jpg 為遊戲實景截圖拼版。

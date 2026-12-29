@@ -1,0 +1,980 @@
+[
+  {
+    "cash": 1971,
+    "demolition": "可拆除",
+    "name": "虹鱒",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 553,
+      "引導": 593,
+      "檢修": 664,
+      "返回": 704
+    },
+    "crossings": [
+      517,
+      628
+    ],
+    "reloads": 26,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 806,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 406
+    },
+    "tickets": 225
+  },
+  {
+    "cash": 1881,
+    "demolition": "可拆除",
+    "name": "北極紅點鮭",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 563,
+      "引導": 603,
+      "檢修": 684,
+      "返回": 724
+    },
+    "crossings": [
+      522,
+      643
+    ],
+    "reloads": 28,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 826,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 426
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1911,
+    "demolition": "可拆除",
+    "name": "北極茴魚",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 492,
+      "隔離": 567,
+      "引導": 607,
+      "檢修": 682,
+      "返回": 722
+    },
+    "crossings": [
+      529,
+      644
+    ],
+    "reloads": 27,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 824,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 424
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1866,
+    "demolition": "可拆除",
+    "name": "河鱸",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 561,
+      "引導": 601,
+      "檢修": 680,
+      "返回": 720
+    },
+    "crossings": [
+      521,
+      640
+    ],
+    "reloads": 27,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 822,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 422
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1926,
+    "demolition": "可拆除",
+    "name": "黃鱸",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 559,
+      "引導": 599,
+      "檢修": 676,
+      "返回": 716
+    },
+    "crossings": [
+      520,
+      637
+    ],
+    "reloads": 27,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 818,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 418
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1662,
+    "demolition": "可拆除",
+    "name": "玻璃梭鱸",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 549,
+      "引導": 589,
+      "檢修": 656,
+      "返回": 696
+    },
+    "crossings": [
+      515,
+      622
+    ],
+    "reloads": 26,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 798,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 398
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 2061,
+    "demolition": "可拆除",
+    "name": "錦鯉",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 517,
+      "隔離": 604,
+      "引導": 644,
+      "檢修": 731,
+      "返回": 771
+    },
+    "crossings": [
+      560,
+      687
+    ],
+    "reloads": 30,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 873,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 473
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1167,
+    "demolition": "可拆除",
+    "name": "小斑貓鯊",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 484,
+      "隔離": 583,
+      "引導": 623,
+      "檢修": 722,
+      "返回": 762
+    },
+    "crossings": [
+      533,
+      672
+    ],
+    "reloads": 29,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 864,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 464
+    },
+    "tickets": 225
+  },
+  {
+    "cash": 1002,
+    "demolition": "可拆除",
+    "name": "條紋貓鯊",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 517,
+      "隔離": 604,
+      "引導": 644,
+      "檢修": 731,
+      "返回": 771
+    },
+    "crossings": [
+      560,
+      687
+    ],
+    "reloads": 30,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 873,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 473
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 1062,
+    "demolition": "可拆除",
+    "name": "豹紋貓鯊",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 575,
+      "引導": 615,
+      "檢修": 708,
+      "返回": 748
+    },
+    "crossings": [
+      528,
+      661
+    ],
+    "reloads": 29,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 850,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 450
+    },
+    "tickets": 250
+  },
+  {
+    "cash": -124,
+    "demolition": "資金不足",
+    "name": "普通魚龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 531,
+      "隔離": 582,
+      "引導": 622,
+      "檢修": 673,
+      "返回": 742
+    },
+    "crossings": [
+      556,
+      647
+    ],
+    "reloads": 30,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 844,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 444
+    },
+    "tickets": 250
+  },
+  {
+    "cash": -108,
+    "demolition": "資金不足",
+    "name": "狹翼魚龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 558,
+      "引導": 598,
+      "檢修": 645,
+      "返回": 685
+    },
+    "crossings": [
+      505,
+      621
+    ],
+    "reloads": 25,
+    "air": true,
+    "breaths": 1,
+    "report": {
+      "at": 787,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 387
+    },
+    "tickets": 225
+  },
+  {
+    "cash": 56,
+    "demolition": "可拆除",
+    "name": "混魚龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 578,
+      "引導": 618,
+      "檢修": 685,
+      "返回": 754
+    },
+    "crossings": [
+      515,
+      651
+    ],
+    "reloads": 31,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 856,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 456
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 20,
+    "demolition": "可拆除",
+    "name": "蛇頸龍",
+    "credit": 600,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 560,
+      "引導": 600,
+      "檢修": 649,
+      "返回": 689
+    },
+    "crossings": [
+      506,
+      624
+    ],
+    "reloads": 26,
+    "air": true,
+    "breaths": 1,
+    "report": {
+      "at": 791,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 391
+    },
+    "tickets": 250
+  },
+  {
+    "cash": -49,
+    "demolition": "資金不足",
+    "name": "海洋龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 566,
+      "引導": 606,
+      "檢修": 661,
+      "返回": 730
+    },
+    "crossings": [
+      509,
+      633
+    ],
+    "reloads": 30,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 832,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 432
+    },
+    "tickets": 225
+  },
+  {
+    "cash": 140,
+    "demolition": "可拆除",
+    "name": "絲萊龍",
+    "credit": 600,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 493,
+      "隔離": 540,
+      "引導": 580,
+      "檢修": 627,
+      "返回": 667
+    },
+    "crossings": [
+      516,
+      603
+    ],
+    "reloads": 25,
+    "air": true,
+    "breaths": 1,
+    "report": {
+      "at": 769,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 369
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 53,
+    "demolition": "可拆除",
+    "name": "硬椎龍",
+    "credit": 600,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 527,
+      "引導": 567,
+      "檢修": 612,
+      "返回": 652
+    },
+    "crossings": [
+      504,
+      589
+    ],
+    "reloads": 24,
+    "air": true,
+    "breaths": 1,
+    "report": {
+      "at": 754,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 354
+    },
+    "tickets": 225
+  },
+  {
+    "cash": -325,
+    "demolition": "資金不足",
+    "name": "龍骨齒龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 570,
+      "引導": 610,
+      "檢修": 669,
+      "返回": 738
+    },
+    "crossings": [
+      511,
+      639
+    ],
+    "reloads": 30,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 840,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 440
+    },
+    "tickets": 225
+  },
+  {
+    "cash": -312,
+    "demolition": "資金不足",
+    "name": "磷酸鹽龍",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 533,
+      "引導": 573,
+      "檢修": 624,
+      "返回": 693
+    },
+    "crossings": [
+      507,
+      598
+    ],
+    "reloads": 28,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 795,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 395
+    },
+    "tickets": 250
+  },
+  {
+    "cash": -103,
+    "demolition": "資金不足",
+    "name": "港灣鼠海豚",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 510,
+      "隔離": 561,
+      "引導": 601,
+      "檢修": 681,
+      "返回": 721
+    },
+    "crossings": [
+      535,
+      626
+    ],
+    "reloads": 29,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 823,
+      "id": 3,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 423
+    },
+    "tickets": 250
+  },
+  {
+    "cash": -63,
+    "demolition": "資金不足",
+    "name": "黑白海豚",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 529,
+      "引導": 598,
+      "檢修": 645,
+      "返回": 685
+    },
+    "crossings": [
+      505,
+      621
+    ],
+    "reloads": 25,
+    "air": true,
+    "breaths": 1,
+    "report": {
+      "at": 787,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 387
+    },
+    "tickets": 225
+  },
+  {
+    "cash": -304,
+    "demolition": "資金不足",
+    "name": "赫氏矮海豚",
+    "credit": 0,
+    "build": 155,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 511,
+      "隔離": 564,
+      "引導": 604,
+      "檢修": 686,
+      "返回": 726
+    },
+    "crossings": [
+      537,
+      630
+    ],
+    "reloads": 30,
+    "air": true,
+    "breaths": 2,
+    "report": {
+      "at": 828,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 428
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 882,
+    "demolition": "可拆除",
+    "name": "棘背鰩",
+    "credit": 0,
+    "build": 125,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 54,
+      "access": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 519,
+      "隔離": 626,
+      "引導": 666,
+      "檢修": 773,
+      "返回": 813
+    },
+    "crossings": [
+      572,
+      719
+    ],
+    "reloads": 32,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 898,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 498
+    },
+    "tickets": 250
+  },
+  {
+    "cash": 642,
+    "demolition": "可拆除",
+    "name": "波紋鰩",
+    "credit": 0,
+    "build": 125,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 54,
+      "access": 69
+    },
+    "automatic": false,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 577,
+      "引導": 617,
+      "檢修": 712,
+      "返回": 752
+    },
+    "crossings": [
+      529,
+      664
+    ],
+    "reloads": 28,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 837,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 437
+    },
+    "tickets": 225
+  },
+  {
+    "cash": 1107,
+    "demolition": "可拆除",
+    "name": "斑點鰩",
+    "credit": 0,
+    "build": 125,
+    "site": {
+      "inside": 83,
+      "door": 84,
+      "outside": 85,
+      "post": 54,
+      "access": 69
+    },
+    "automatic": true,
+    "visitors": 10,
+    "stages": {
+      "清場": 400,
+      "越界": 482,
+      "隔離": 575,
+      "引導": 615,
+      "檢修": 708,
+      "返回": 748
+    },
+    "crossings": [
+      528,
+      661
+    ],
+    "reloads": 28,
+    "air": false,
+    "breaths": 0,
+    "report": {
+      "at": 833,
+      "id": 1,
+      "count": 10,
+      "cause": "模擬門閂鬆脫",
+      "cost": 110,
+      "elapsed": 433
+    },
+    "tickets": 225
+  }
+]

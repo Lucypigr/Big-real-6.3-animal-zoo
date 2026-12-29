@@ -1,3 +1,4 @@
+import {sluiceDisplay} from "./sluiceView.ts";
 import {rescueFlight} from "./safety.ts";
 import {isFelid} from "./felids.ts";
 import {predatorPair} from "./mixing.ts";
@@ -802,6 +803,7 @@ export async function view(
   const visitor = visitors(scene, !!cache);
   const bins = new Map<number,ReturnType<typeof wasteView>>();
   const tills = new Map<number, ReturnType<typeof giftDisplay>>();
+  let updateSluice:ReturnType<typeof sluiceDisplay>|undefined;
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
@@ -834,7 +836,11 @@ export async function view(
     cutRush = undefined;
     waterMargins.clear();
     sheets.clear();
-    const groundTiles=underDeck(world().land);
+    updateSluice=undefined;
+    const sluice=world().watch?.sluice;
+    // Draw water under the mechanical screen without changing routing.
+    const baseTiles=underDeck(world().land);
+    const groundTiles=sluice ? baseTiles.map((c,p)=>p===sluice.door?{...c,type:"池塘" as const}:c) : baseTiles;
     const shapeCoast = coast(groundTiles);
     const zones = habitats(world());
     let ordinal = 0;
@@ -1060,6 +1066,10 @@ export async function view(
         t.parent = part;
         localTrees.set(p, t);
         t.position.setAll(0);
+      }
+      if(sluice?.door===p){
+        updateSluice=sluiceDisplay(sluice,box,!!cache);
+        return;
       }
       if (type === "圍欄" || type === "工作門") {
         const vertical = (i: number) =>
@@ -1915,6 +1925,14 @@ export async function view(
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
     if(type==="入口"&&world().depot&&front){cam.target.z-=2.56;cam.target.y+=1.25;cam.alpha=1.06;cam.beta=1.14;cam.radius=engine!.getAspectRatio(cam)<.8?11:6.5;return;}
+    const sluice=world().watch?.sluice;
+    if(sluice?.door===tile){
+      cam.target.y+=.64;
+      cam.beta=.89;
+      cam.alpha=Math.abs(sluice.inside-tile)===1?1.04:-.52;
+      cam.radius=engine!.getAspectRatio(cam)<.8?14:9.3;
+      return;
+    }
     const bridge=underBridge(world(),tile);
     if(bridge){
       const a=position(bridge.from),b=position(bridge.to);
@@ -2264,6 +2282,11 @@ export async function view(
     }
     for (const [p, serve] of portions)
       serve(w.land[p].stock, !!w.land[p].share);
+    if(updateSluice && w.watch?.sluice){
+      const d=w.watch.sluice.door;
+      updateSluice(w,cam.radius<13 && w.watch.incident?.door===d && follow===w.watch.incident.id &&
+        V.DistanceSquared(cam.target,position(d))<14);
+    }
     for (const [p, panel] of doors) {
       const k = w.keeper;
       const t = k?.path.length ? Math.min(1, k.t + fraction * keeperPace(k)) : 0;
@@ -2384,6 +2407,7 @@ export async function view(
       const prevTime = primate ? steer.snapshot()?.last : undefined;
       const jumped = prevTime !== undefined && (w.time + fraction - prevTime > 3 || w.time + fraction < prevTime);
       const crossing=bird ? rescueFlight(w,a) : undefined;
+      const through=aquatic && w.watch?.incident?.id===a.id && a.p===w.watch?.sluice?.door && a.path.length>0;
       const alertPair = animal && (a.action==="伏低觀察" || a.action==="追逐" || a.action==="警戒")
         ? w.mixing?.alerts.find(e=>e.hunter===a.id || e.target===a.id) : undefined;
       const rival = alertPair && w.animals.find(b=>b.id===(alertPair.hunter===a.id?alertPair.target:alertPair.hunter));
@@ -2458,9 +2482,9 @@ export async function view(
         const result = steer(
           w.time + fraction,
           a.climb ? Math.PI : facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
-          // A skipped frame may first show the bird at the lintel. It
+          // A skipped frame may first show an animal at the gate. It
           // already travelled one full tile in the current direction.
-          crossing === 1 ? 1 : progress,
+          crossing === 1 || through ? 1 : progress,
           aquatic || bird,
           pace(a, catalog[a.species].speed),
         );
@@ -2477,7 +2501,7 @@ export async function view(
         }
         turn = result.turn;
         bend = result.bend;
-        if(crossing===undefined) progress = result.travel;
+        if(crossing===undefined && !through) progress = result.travel;
       }
       const arc = crossing!==undefined ? flightArc(progress,2,crossing) :
         bird &&
