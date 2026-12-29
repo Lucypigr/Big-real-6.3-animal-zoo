@@ -10,6 +10,7 @@ import {
   energyCost,
   tendsYoung,
   familyContact,
+  familySpace,
   recentFamily,
   cancel,
   condition,
@@ -218,6 +219,18 @@ export function familyPanel(
       const kind = familyContact(subject, peer, w.time);
       if (kind) p.textContent += "\n" + kind + " " + peer.id;
     }
+    const space = familySpace(w, subject);
+    const habitat =
+      catalog[subject.species].domain === "水生" ? "水域" : "活動區";
+    const forecast =
+      (space.booked ? "計畫預留" : "新增幼體預估") +
+      " · " +
+      habitat +
+      " " +
+      space.space +
+      " 格，含幼體成年需 " +
+      space.demand +
+      " 格";
     if (dam?.brood) {
       const plan = dam.brood,
         sire = lookup(plan.sire),
@@ -257,6 +270,7 @@ export function familyPanel(
           : reasons.join("\n") ||
             "可安排配對 · " + term + " " + bar.max + " 秒（1×）";
     }
+    summary.textContent += "\n" + forecast;
   }
   update();
   return update;

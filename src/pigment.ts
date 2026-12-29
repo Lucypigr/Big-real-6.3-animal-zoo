@@ -1,3 +1,4 @@
+import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock, isSalmonid } from "./school.ts";
 import type { World, Species } from "./world.ts";
@@ -27,6 +28,7 @@ export function pattern(w: World, a: Animal): Pattern {
 const palettes: Record<Species, string[]> = {
   錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
   ...stock("coats"),
+  ...percidMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...herd((n) => pasture[n].coats),
   異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
@@ -57,6 +59,8 @@ export function tint(
     b * (1 + k * (blue - 1)),
   ];
   if (!variant) return [r, g, b];
+  if (isPercid(species))
+    return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {
     const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);
     const belly = clamp((0.03 - y) * 18);

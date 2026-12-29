@@ -371,3 +371,11 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 4. npm test 與 npm run build 後，啟動 dist 靜態站於 3000。執行 node tools/herd.mjs。從觸控存檔入口切換三座園，確認兩隻同種，套用由正式模擬逐步產生的狀態，在切換動作前預留混合時間，檢查近景骨架及畫面。不能用抽樣取代連續動態與實機驗收。
 
 本批選既有 CC0 Mesh2Motion 馬科動作和 Blender 變形。母版可直接對齊蹄端，沿用接地與成長，無新增網路執行依賴。現有 Infinigen 評估見前文，未取得可直接共用這套 56 骨接觸及動作契約的成套斑馬資產。本批未導入其他模型或生成服務。
+
+## 0.1.113 · 雙背鰭家族
+
+在上列 24 組之外新增雙背鰭鱸科，規劃合計 25 組。已有代表的七組形態母版不等於七套獨立骨架。鱸科使用 27 骨，共用原 20 骨魚形的前後軸和取食時間窗，腹鰭改由胸部支撐，另有七節後背鰭。鱸、鮭與鯉均保留原本的移動域、魚群讓道、池岸攝食和魚群同框。前棘與後軟鰭的收展、波相和幼體比例獨立。鰭面沿骨鏈混合，以頜和鰓蓋動作接觸浮餌。泳姿不需要蹄足 IK。
+
+1. src/percids.json v1 登錄不變物種名、asset、學名、移動域、體長、速度、步幅和價格。src/school.ts 的 percidMap 要求每種填入照護、配色、福利、繁育、幼體體段參數及棲地。src/world.ts、growth、allometry 和 family 共享資料。高精度參數僅存在 tools/percids.json。tools/percids.py 檢驗鍵集合並合併規格。新增同體制物種不需修改核心狀態或存檔。
+2. python3 tools/factory.py --family percid 重製異動物種，若修改 tools/koi.py 或 salmon_skin.py 共用程式，執行不帶篩選的 python3 tools/factory.py。python3 test/factory.py 檢查單列硬棘數變更、非法值及共用程式指紋。穩定狀態 --plan 應為空。tools/lint.mjs 驗收骨數、關節動畫及各階規格。test/dorsal.py 回匯檢查前後背鰭連通、有效權重、胸位腹鰭、收展與循環、鰓蓋及下顎。鮭科另驗獨立脂鰭連通元件，避免被高背鰭遮蔽的缺件漏驗。
+3. 以 3000 埠提供 dist。執行 ONLY=perch,yellowperch,walleye OUT=/tmp/fins node tools/fin-review.mjs 與 ONLY=perch,yellowperch,walleye node tools/school-touch.mjs。前者由模擬狀態擷取成幼與取食實景，後者操作實際魚池與追蹤按鈕。node tools/pond-space.mjs 檢查一般池及繁育池的容量差異。測試與製作資料均不進入遊戲封包。

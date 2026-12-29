@@ -1,3 +1,4 @@
+import { isPercid, percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import type { Species } from "./world.ts";
@@ -35,6 +36,7 @@ export const nursery = {
     dorsal: 0.09,
   },
   ...stock("nursery"),
+  ...percidMap((p) => p.nursery),
   黑鳶: {
     minutes: 8,
     size: 0.81,
@@ -128,9 +130,9 @@ export function proportions(rig: Skeleton, species: Species) {
   // A dorsal hinge points up in bind space. Shorten only its local
   // length so the leading edge, web width and root spacing are preserved.
   const dorsal = p.dorsal
-    ? Array.from({ length: 7 }, (_, i) => {
+    ? Array.from({ length: isPercid(species) ? 14 : 7 }, (_, i) => {
         const joint = rig.bones
-          .find((b) => b.name === "dorsal_" + i)
+          .find((b) => b.name === (i < 7 ? "dorsal_" : "soft_") + (i % 7))
           ?.getTransformNode();
         if (!joint) throw Error("缺少背鰭骨骼 " + i);
         return joint;
@@ -138,7 +140,10 @@ export function proportions(rig: Skeleton, species: Species) {
     : [];
   return (young: number, flare = 0) => {
     for (const [i, joint] of dorsal.entries())
-      joint.scaling.y = 1 - (p.dorsal ?? 0) * young + flare * (i / 6) ** 2;
+      joint.scaling.y =
+        1 -
+        (p.dorsal ?? 0) * young * (i < 7 ? 1 : 0.65) +
+        flare * ((i % 7) / 6) ** 2;
     for (const { node, delta } of nodes) node.scaling.setAll(1 + young * delta);
   };
 }

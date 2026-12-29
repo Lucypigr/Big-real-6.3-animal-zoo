@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.112
+# Goal 1 · 霧溪谷 0.1.113
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -407,3 +407,7 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 ### 0.1.112 · 2026-12-29 台灣
 基準 3f28600。目標仍在 Goal 1，13 種可玩候選，0 種正式。存檔 → 三座斑馬園，照護可另引進。馬科由一種擴至四種，新增三種，同族量產已接入。工廠與 24 組規劃見 docs/FACTORY.md 末段，未建立的家族不可計數。npm test 238/238、npm run build、python3 test/factory.py、node tools/herd.mjs 及平原斑馬 tools/play.mjs 通過。python3 tools/package.py --preview 比對本機 55 檔，非部署。docs/field-0.1.112.zip SHA256 f30db341ca432c9d283963976484aabf6382c725c1da1a2ec6ace466bc31da57。
 下一批優先增加水域新家族，驗證泳姿、攝食、幼體、照護與正式遊戲入口，並同步改善遊戲本體。馬科抽樣尚未證明岸邊吻端觸水。各自缺口見 QUALITY.md 與 docs/QUALITY_GAPS.md。未測 iPhone，未發佈，未辨識可寫入的 Notion 專案頁。原企劃、舊檔與 main 保留。
+
+### 0.1.113 · 2026-12-29 台灣
+基準 8ab8a8f，goal1。相對 3f28600 增加三種斑馬和三種鱸科，16 種候選、0 正式。鱸科獨立 27 骨，已有三種，七組形態母版，規劃 25 組。從存檔選魚池、營運開啟魚群同框或繁育與家譜。已核對配對和取消的成年預留。原 GDD 與 13 種舊 GLB 未改。詳見 docs/FACTORY.md 及 QUALITY.md。npm test 242/242、npm run build、python3 test/factory.py、tools/fin-review.mjs、school-touch.mjs、pond-space.mjs 及 python3 tools/package.py --preview 通過。64 檔，docs/field-0.1.113.zip SHA256 c6f9a41d83f1b6514c6c4c32beb3d4b35cc48a5660e9f4cb70bf92fbf4acb012。
+繼續 Goal 1。優先新增史前家族及可玩代表，並將物種和園區設施接入更多玩家經營路徑。不要為舊模型進行無收益的重複取樣。胸鰭側視、斑馬飲水、連續動作及實體裝置仍待驗。未發布，Notion 專案頁未辨識。main 不得覆寫。

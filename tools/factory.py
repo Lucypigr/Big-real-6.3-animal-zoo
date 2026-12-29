@@ -30,6 +30,8 @@ def entries():
     for name,model in herd["species"].items():
         key=model["asset"]
         yield name,key,"equid",zebras.get(key,{})
+    from percids import profiles
+    for name,p in profiles().items():yield name,p["asset"],"percid",p
     for title,family in [("salmonids","school"),("raptors","aviary")]:
         for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
             yield name,p["asset"],family,p
@@ -43,6 +45,7 @@ def plan():
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "river":["river.py","hide.py","girdle.py"],
         "koi":["koi.py","salmon_skin.py"],
+        "percid":["koi.py","salmon_skin.py","percids.py"],
         "school":["koi.py","salmon_skin.py"],
         "aviary":["raptor.py","perch.py","vane.py","flight.mjs","rig-library.mjs","flight.py",
                   *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
@@ -61,7 +64,12 @@ def plan():
             for field,lo,hi in [("bands",4,16),("ear",1,1.65),("round",1,1.8),("dewlap",0,.13),("tuck",0,.09),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","quarter","neck","cheek","crest","stock"))]:
                 if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:
                     raise ValueError(f"Invalid {key} {field}")
-        if family=="school":
+        if family=="percid":
+            for field,lo,hi in [("spines",11,17),("rays",10,23),("bars",4,10),("hump",0,.04),("rear",.04,.09)]:
+                value=p["split"].get(field)
+                if type(value) not in ((int,) if lo>=1 else (int,float)) or not lo<=value<=hi:
+                    raise ValueError(f"Invalid {key} {field}")
+        if family in {"school","percid"}:
             face=p.get("cranium")
             limits={"eye":(.26,.30),"height":(.014,.024),"radius":(.009,.016),
                     "gill":(.17,.215),"sweep":(.02,.04),"tilt":(-.015,.015),
@@ -122,7 +130,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["river","koi","school","aviary","equid"])
+    parser.add_argument("--family",choices=["river","koi","school","aviary","equid","percid"])
     options=parser.parse_args()
     inputs=plan()
     last=json.loads(cache.read_text()) if cache.exists() else {}
@@ -138,7 +146,7 @@ def build():
     if options.plan:return
     families={f for _,_,f in pending}
     if "river" in families:run(sys.executable,"tools/hide.py")
-    if families & {"school","koi"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi"}])
+    if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
     if "equid" in families:
         run("node","tools/equid.mjs")
         run(*blender,"tools/equid.py")
@@ -153,7 +161,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"equid":"steppe","river":"river","koi":"koi","school":"koi","aviary":"raptor"}[family]
+            script={"equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -168,7 +176,7 @@ def build():
                 if not (stage/f).is_file():os.link(old,stage/f)
                 elif not old.is_file() or digest(stage/f)!=digest(old):changed.append(f)
         report=subprocess.check_output(["node","tools/lint.mjs"],env=dict(os.environ,MODEL_STAGE=folder))
-        fish=[key for _,key,family in pending if family in {"koi","school"}]
+        fish=[key for _,key,family in pending if family in {"koi","school","percid"}]
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family=="river"]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))

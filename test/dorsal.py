@@ -6,7 +6,10 @@ from pathlib import Path
 
 folder=Path(os.environ.get("MODEL_STAGE","public"))
 wanted=set(json.loads(os.environ.get("BATCH_FISH","[]")))
-profiles=[{"asset":"koi","length":.789},*json.loads(Path("src/salmonids.json").read_text()).values()]
+import sys
+sys.path.insert(0,os.path.abspath("tools"))
+import percids
+profiles=[*percids.profiles().values(),{"asset":"koi","length":.789},*json.loads(Path("src/salmonids.json").read_text()).values()]
 for profile in profiles:
     key=profile["asset"]
     if wanted and key not in wanted:
@@ -57,6 +60,27 @@ for profile in profiles:
             i,j=edge.vertices
             adjacency[i].append(j)
             adjacency[j].append(i)
+        # Salmonid adipose lobe is its own unjointed surface. A high sail
+        # overlaps its X range, so a height-only check misses a deleted lobe.
+        if "split" not in profile and key!="koi":
+            unit=profile["length"]/.789
+            candidates={v.index for v in mesh.data.vertices
+                        if -.21*unit<v.co.x<-.16*unit and v.co.z>.024*unit
+                        and abs(v.co.y)<.006*unit}
+            lobes=[]
+            while candidates:
+                stack=[candidates.pop()]
+                component=set(stack)
+                while stack:
+                    for i in adjacency[stack.pop()]:
+                        if i not in component:
+                            component.add(i)
+                            candidates.discard(i)
+                            stack.append(i)
+                if len(component)>=24 and all(-.21*unit<mesh.data.vertices[i].co.x<-.16*unit
+                        and mesh.data.vertices[i].co.z>.024*unit for i in component):
+                    lobes.append(component)
+            assert len(lobes)==1,(file,"missing adipose lobe",len(lobes))
         def check_web(label,indices):
             unseen=set(indices)
             assert unseen,(file,label,"missing web")
@@ -68,6 +92,23 @@ for profile in profiles:
                         stack.append(i)
             assert not unseen,(file,label,"detached vertices",len(unseen))
         check_web("dorsal", points)
+        if "split" in profile:
+            soft={mesh.vertex_groups["soft_"+str(i)].index for i in range(7)}
+            web=[v.index for v in mesh.data.vertices
+                 if sum(g.weight for g in v.groups if g.group in soft)>.98]
+            check_web("soft",web)
+            assert len(web)>=24 and set(web).isdisjoint(points),file
+            assert max(mesh.data.vertices[i].co.x for i in web)<0,file
+            for group in soft:
+                assert any(w.group==group and w.weight>.1 for i in web
+                           for w in mesh.data.vertices[i].groups),file
+            for side in (-1,1):
+                assert rig.data.bones["pelvic"+str(side)].parent.name=="thorax",file
+            angles=[]
+            for frame in (51,63,75,87,99):
+                scene.frame_set(frame)
+                angles.append(rig.pose.bones["soft_3"].matrix_basis.to_quaternion().angle)
+            assert max(angles)-min(angles)>.04 and abs(angles[-1]-angles[0])<.001,file
         for label in ("pectoral1","pectoral-1","pelvic1","pelvic-1"):
             idx=mesh.vertex_groups[label].index
             check_web(label,[v.index for v in mesh.data.vertices

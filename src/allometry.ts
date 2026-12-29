@@ -1,3 +1,4 @@
+import { percidModels, percidMap } from "./school.ts";
 import { herd } from "./equids.ts";
 // Rest-space development. Local +X points toward the snout, +Y is up.
 // Both the surface and attached details see the same continuous field.
@@ -88,6 +89,7 @@ const profiles: Record<Species, Section> = {
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
+  ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
   灣鱷(x, y) {

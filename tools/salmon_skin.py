@@ -55,7 +55,8 @@ def save(asset,body,norm,orm,face=None):
         img.save(out/(asset+'-'+kind+'.png'))
         img.resize((256,128),Image.Resampling.LANCZOS).save(out/(asset+'-mid-'+kind+'.png'))
 
-for p in json.load(open("src/salmonids.json")).values():
+from percids import profiles,bars
+for p in [*json.load(open("src/salmonids.json")).values(),*profiles().values()]:
     if len(sys.argv)>1 and p["asset"] not in sys.argv[1:]:continue
     rng = np.random.default_rng(p["seed"])
     h,w = 512,1024
@@ -70,6 +71,9 @@ for p in json.load(open("src/salmonids.json")).values():
     body = blend(body,p['belly'],(-z-.14)*1.43)
     line = z+.07+.043*np.sin(8*u)
     body = blend(body,p['stripe'],.79*np.exp(-(line/.22)**2))
+    if "split" in p:
+        ink=bars((u-.004)/1.44-.307,z,p,np.sin,np.cos,lambda v:np.clip(v,0,1))
+        body=blend(body,p["spots"],.76*ink)
     grayling="sail" in p
     if grayling:
         body=blend(body,p["flank"],.62*np.exp(-(line/.21)**2))

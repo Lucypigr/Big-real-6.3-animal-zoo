@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -36,6 +36,16 @@ with tempfile.TemporaryDirectory() as folder:
     bad=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
     assert bad.returncode and "Invalid grevy ear" in bad.stderr
     shutil.copyfile(root/'tools/equid/zebras.json',profile)
+    shapes=project/"tools/percids.json"
+    perches=json.loads(shapes.read_text())
+    perches["perch"]["split"]["spines"]=14
+    shapes.write_text(json.dumps(perches))
+    check(["perch"])
+    perches["perch"]["split"]["spines"]=0
+    shapes.write_text(json.dumps(perches))
+    bad=subprocess.run([sys.executable,"tools/factory.py","--plan"],cwd=project,text=True,capture_output=True)
+    assert bad.returncode and "Invalid perch spines" in bad.stderr
+    shutil.copyfile(root/"tools/percids.json",shapes)
     school=project/'src/salmonids.json'
     fish=json.loads(school.read_text())
     face=fish["北極紅點鮭"]["cranium"]
@@ -57,7 +67,7 @@ with tempfile.TemporaryDirectory() as folder:
     result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
     assert result.returncode and "Invalid display fin for grayling" in result.stderr
     shutil.copyfile(root/'src/salmonids.json',school)
-    for source, expected in [("dorsal.py", ["grayling"]), ("koi.py", ["koi","rainbow","char","grayling"])]:
+    for source, expected in [("dorsal.py", ["grayling"]), ("koi.py", ["koi","perch","yellowperch","walleye","rainbow","char","grayling"])]:
         with open(project/'tools'/source,'a') as f:f.write('\n# modified\n')
         check(expected)
         shutil.copyfile(root/'tools'/source,project/'tools'/source)
@@ -117,7 +127,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(['char'])
     (project/'public/char-mid.glb').symlink_to(root/'public/char-mid.glb')
     with open(project/'tools/salmon_skin.py','a') as f:f.write('\n# modified\n')
-    check(['koi','rainbow','char','grayling'])
+    check(['koi','perch','yellowperch','walleye','rainbow','char','grayling'])
     shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
     check(['river','sail'])
@@ -135,4 +145,4 @@ with tempfile.TemporaryDirectory() as folder:
     check(herd+[p['asset'] for p in profiles.values()])
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+herd+['rainbow','char','grayling','kite','sea-eagle','haast'])
+    check(['river','sail','koi']+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast'])

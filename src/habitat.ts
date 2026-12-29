@@ -1,3 +1,4 @@
+import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, x, z, type World, type Species } from "./world.ts";
@@ -8,6 +9,7 @@ import type { marsh } from "./marsh.ts";
 const profiles = {
   錦鯉: ["#578444", "#706958", 0.85, 0.33],
   ...stock("bank"),
+  ...percidMap((p) => p.bank),
   ...herd((n) => pasture[n].bank),
   異齒龍: ["#90913c", "#aa704c", 0.55, 0.85],
   灣鱷: ["#347543", "#544d37", 1.15, 0.39],
@@ -214,6 +216,7 @@ export function margins(
 const soil = {
   錦鯉: ["152,209,96", "235,205,111"],
   ...stock("soil"),
+  ...percidMap((p) => p.soil),
   ...herd((n) => pasture[n].soil),
   異齒龍: ["255,170,83", "239,119,62"],
   灣鱷: ["91,190,92", "100,140,92"],

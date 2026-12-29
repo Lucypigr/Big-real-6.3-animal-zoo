@@ -1,3 +1,4 @@
+import { isPercid, percidModels } from "./school.ts";
 import { isEquid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
@@ -61,6 +62,16 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isPercid(species)) {
+    const silver =
+      blend(-0.23, -0.09, (x * 0.789) / percidModels[species].length) *
+      blend(0.09, 0.03, y);
+    return [
+      r * (1 - 0.18 * silver),
+      g * (1 - 0.08 * silver),
+      b * (1 + 0.15 * silver),
+    ];
+  }
   if (isSalmonid(species)) {
     const shade = parrShade(species, x, y, z);
     return [r * (1 - shade), g * (1 - shade * 0.84), b * (1 - shade * 0.57)];
@@ -186,7 +197,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       ? neutralUV.plumage
       : isEquid(species)
         ? neutralUV.equid
-        : species === "錦鯉" || isSalmonid(species)
+        : species === "錦鯉" || isSalmonid(species) || isPercid(species)
           ? neutralUV.fish
           : null;
   let state = -1;

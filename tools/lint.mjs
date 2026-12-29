@@ -7,7 +7,11 @@ const herd = Object.values(
   JSON.parse(fs.readFileSync("src/equids.json", "utf8")).species,
 ).map((e) => e.asset);
 const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
-const extra = Object.values(stock);
+const shapes = JSON.parse(fs.readFileSync("tools/percids.json", "utf8"));
+const percids = Object.values(
+  JSON.parse(fs.readFileSync("src/percids.json", "utf8")).species,
+).map((p) => ({ ...p, ...shapes[p.asset] }));
+const extra = [...Object.values(stock), ...percids];
 const birds = Object.values(
   JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
 );
@@ -32,7 +36,10 @@ function inspect(file, dir) {
   assert.ok(clips.length);
   const horse = herd.includes(file.replace(/(-mid|-far)?\.glb$/, ""));
   const fish = !!p || file.startsWith("koi");
-  assert.equal(bones.length, horse ? 56 : bird ? 55 : fish ? 20 : 18);
+  assert.equal(
+    bones.length,
+    horse ? 56 : bird ? 55 : p?.split ? 27 : fish ? 20 : 18,
+  );
   if (horse) {
     for (const joint of [
       "tail_4",
@@ -60,6 +67,7 @@ function inspect(file, dir) {
       );
   } else if (fish) {
     for (const bone of [
+      ...(p?.split ? Array.from({ length: 7 }, (_, i) => "soft_" + i) : []),
       "operculum-1",
       "operculum1",
       ...Array.from({ length: 7 }, (_, i) => "dorsal_" + i),

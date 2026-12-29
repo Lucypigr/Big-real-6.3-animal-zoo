@@ -1,3 +1,4 @@
+import { isPercid } from "../src/school.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, edit, gate, N } from "../src/world.ts";
@@ -1912,7 +1913,7 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(sp),
       n = w.animals.length;
-    if (Object.hasOwn(salmonids, sp)) {
+    if (Object.hasOwn(salmonids, sp) || isPercid(sp)) {
       assert.match(begin(w, 1, 2), /擴充/);
       // Leave one tray cut off from the keeper to exercise second-row yielding.
       for (const p of [99, 100, 115, 126, 127, 128, 129])
@@ -5449,4 +5450,30 @@ test("不同方向與負高程的岸坡保持地面連續，避開高牆、食�
   land[15].type = "池塘";
   land[15].h = -1;
   assert.equal(soil(land, center(14) + 1.125, center(0)), 0);
+});
+
+import { familySpace } from "../src/family.ts";
+test("鱸魚空間預估和實際配對一致，雙親不重複預留，取消即釋放", () => {
+  for (const species of ["河鱸", "黃鱸", "玻璃梭鱸"] as const) {
+    const small = demo(species);
+    const estimate = familySpace(small, small.animals[0]);
+    assert.equal(estimate.gap, species === "玻璃梭鱸" ? 7 : 3);
+    assert.match(
+      begin(small, 1, 2),
+      new RegExp("擴充 " + estimate.gap + " 格"),
+    );
+    const pond = demo(species, false, true);
+    const [dam, sire, peer] = pond.animals;
+    const before = familySpace(pond, dam);
+    assert.equal(before.gap, 0);
+    assert.equal(begin(pond, 1, 2), "");
+    assert.deepEqual(familySpace(pond, sire), { ...before, booked: true });
+    assert.deepEqual(familySpace(pond, dam), familySpace(pond, sire));
+    assert.equal(
+      familySpace(pond, peer).demand,
+      before.demand + targets[species].area,
+    );
+    assert.ok(cancel(pond, 1));
+    assert.deepEqual(familySpace(pond, dam), before);
+  }
 });

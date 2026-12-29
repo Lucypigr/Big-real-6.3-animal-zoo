@@ -1,7 +1,11 @@
 """Original Kohaku carp study. Blender 4.3, metres, forward +X."""
 import bpy as b, math, os, json
+import sys
+sys.path.insert(0,os.path.abspath("tools"))
+from percids import profiles, bars
 species=os.getenv("FISH","錦鯉")
-profile=json.load(open("src/salmonids.json")).get(species)
+profile=json.load(open("src/salmonids.json")).get(species) or profiles().get(species)
+split=profile and profile.get("split")
 asset=profile["asset"] if profile else "koi"
 scale=profile["length"]/.789 if profile else 1
 def metric(p): return tuple(v*scale for v in p)
@@ -40,6 +44,11 @@ if profile:
 if sail:
  # Shorter, deeper cheek, longer flattened flank and narrow caudal wrist.
  stations=[(x,r*(1-.10*cos(8*x)),d*(1+.14*sin(9*(.11-x))),z) for x,r,d,z in stations]
+if split:
+ # A compressed, keeled shoulder rising above the eye and a stout caudal wrist.
+ stations=[(x,r*(1-.12*math.exp(-((x-.065)/.109)**2)),
+            d+split["hump"]*.5*math.exp(-((x-.123)/.104)**2),
+            z+split["hump"]*.5*math.exp(-((x-.123)/.104)**2)) for x,r,d,z in stations]
 def shape(x):
  for a,d in zip(stations,stations[1:]):
   if x<=d[0]+1e-6:
@@ -54,6 +63,9 @@ def pattern(x,a):
  if not far:return (1,1,1)
  if profile:
   c=profile["back" if sin(a)>.38 else "belly" if sin(a)<-.38 else "stripe" if abs(sin(a))<.16 else "flank"]
+  if split:
+   k=bars(x,sin(a),profile,sin,cos,lambda x:max(0,min(1,x)))
+   c=[v*(1-.76*k)+.76*k*j for v,j in zip(c,profile["spots"])]
   return tuple((v/255)**2.2 for v in c)
  # Broken asymmetric dorsal saddle markings, leaving the ventral area ivory.
  y=cos(a);h=sin(a)
@@ -196,13 +208,17 @@ else:
 # Keep the buried root on the trunk. At most two spinal and two fin
 # influences are used, including at the transition between adjacent rays.
 front,base=(sail["front"],sail["base"]) if sail else ((.063,.122) if profile else (.142,.306))
-def hinge_weights(u,t):
- q=front-base*u
+if split:
+ front,base=.154,.191
+ rear,span=-.052,.129
+def hinge_weights(u,t,soft=False):
+ q=rear-span*u if soft else front-base*u
+ prefix="soft_" if soft else "dorsal_"
  f=min(1,t*5);f=f*f*(3-2*f)
  j=min(5,int(u*6));s=u*6-j
  weights={name:(1-f)*w for name,w in axial(q).items()}
- weights["dorsal_"+str(j)]=f*(1-s)
- weights["dorsal_"+str(j+1)]=f*s
+ weights[prefix+str(j)]=f*(1-s)
+ weights[prefix+str(j+1)]=f*s
  return {name:w for name,w in weights.items() if w>0}
 def fin(fn,bone,red=False,leading=False,dorsal=False):
  # Sample each rib and the membrane between ribs on one connected surface.
@@ -210,16 +226,18 @@ def fin(fn,bone,red=False,leading=False,dorsal=False):
  paired=bone and bone!="fan"
  intervals=(18 if bone=="fan" else (13 if profile else 17) if dorsal
             else 8 if bone and bone.startswith("pelvic") else 12 if paired else 10)
+ if split and dorsal:intervals=split["rays" if dorsal==2 else "spines"]-1
  start=len(V);n=8 if far else 16 if not near else intervals*5
  rows=3 if far else 12 if near else 7
  def wt(p,u,t):
-  if dorsal:return hinge_weights(u,t)
+  if dorsal:return hinge_weights(u,t,dorsal==2)
   return axial(p[0]) if bone is None else {bone:1}
  for j in range(rows+1):
   for k in range(n+1):
    u=k/n;t=j/rows
    wave=cos(2*pi*intervals*u) if near else 0
    tip=t-.012*t**3*(1-wave) if near else t
+   if split and dorsal==1 and near:tip-=.061*t**4*(1-wave)
    p=fn(u,tip)
    if near:
     # Fold across the local normal. Cap relief by the gap between rays
@@ -235,6 +253,15 @@ def fin(fn,bone,red=False,leading=False,dorsal=False):
     if not leading:
      c=tint(c,.65+.18*cos(31*u+13*t)*sin(19*t))
      if asset=="rainbow" and cos(45*u+5*sin(t*7))*cos(t*19+7*u)>.59:c=tint(c,.24)
+   if split:
+    if dorsal==1:
+     c=tint(profile["fin"],.66+.27*wave+.17*t)
+     if ((u-.885)/.114)**2+((t-.59)/.43)**2<1:c=(.022,.025,.017)
+    if leading and not (bone and bone.startswith("pectoral")):
+     c=tint(profile["leading"],.75+.16*wave)
+    if bone=="fan":
+     if asset=="walleye" and u<.23 and t>.72:c=(.91,.88,.72)
+     elif asset!="walleye":c=tint(profile["leading"],.67+.19*wave)
    if sail and bone and bone.startswith("pelvic"):
     c=tint((.73,.20,.072),.62+.30*wave)
    if not profile and not red:c=tint(c,.84+.16*u)
@@ -255,27 +282,41 @@ if profile:
   sys.path.insert(0,os.path.abspath("tools"))
   from dorsal import pennant
   pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,hinge_weights,tint)
- else:median(front,base,.039,profile["dorsal"],dorsal=True)
- # The salmonid adipose fin is fleshy and lacks supporting rays.
- # The lower arc is embedded in the back, with a rounded trailing lobe.
- start=len(V); slices=22 if near else 12 if not far else 8
- rings=9 if near else 5 if not far else 3
- for j in range(rings+1):
-  t=j/rings; shrink=math.sqrt(1-.998*t*t)
-  for k in range(slices):
-   a=2*pi*k/slices
-   x=-.1825-.013*t+.020*shrink*cos(a)
-   _,d,z=shape(x)
-   y=.0048*shrink*sin(a)
-   point((x,y,z+d-.006+.024*t),tint(profile["fin"],.63+.32*t),axial(x))
- for j in range(rings):
-  for k in range(slices):
-   i=start+j*slices+k;r=start+j*slices+(k+1)%slices
-   F.append((i,r,r+slices,i+slices))
- F.append(tuple(range(start+rings*slices,len(V))))
+ elif split:
+  def spine(u,t):
+   q=front-base*u
+   _,d,z=shape(q)
+   rise=(.32+.68*sin(pi*u**.78)**.72)*(1-.35*u)
+   return q-.021*t-.013*u*t,.001*sin(u*9)*t,z+.89*d+t*profile["dorsal"]*rise
+  fin(spine,None,dorsal=True)
+  median(rear,span,.027,split["rear"],dorsal=2)
+ else:
+  median(front,base,.039,profile["dorsal"],dorsal=True)
+ if not split:
+  # The salmonid adipose fin is fleshy and lacks supporting rays.
+  # The lower arc is embedded in the back, with a rounded trailing lobe.
+  start=len(V); slices=22 if near else 12 if not far else 8
+  rings=9 if near else 5 if not far else 3
+  for j in range(rings+1):
+   t=j/rings; shrink=math.sqrt(1-.998*t*t)
+   for k in range(slices):
+    a=2*pi*k/slices
+    x=-.1825-.013*t+.020*shrink*cos(a)
+    _,d,z=shape(x)
+    y=.0048*shrink*sin(a)
+    point((x,y,z+d-.006+.024*t),tint(profile["fin"],.63+.32*t),axial(x))
+  for j in range(rings):
+   for k in range(slices):
+    i=start+j*slices+k;r=start+j*slices+(k+1)%slices
+    F.append((i,r,r+slices,i+slices))
+  F.append(tuple(range(start+rings*slices,len(V))))
  median(-.113,.078,.03,.044,-1)
  for side in [-1,1]:
   fin(lambda u,t:(.168-.045*u-t*(.117-.044*u+.021*sin(pi*u)),side*(.042+t*(.088-.046*u+.018*sin(pi*u))),-.015-.035*u-t*(.046+.027*sin(pi*u))+.012*t*t),"pectoral"+str(side),leading=True)
+  if split:
+   hip=shape(.128)[2]-.84*shape(.128)[1]
+   fin(lambda u,t:(.144-.043*u-t*(.082-.03*u),side*(.019+.047*t*(1-.52*u)),hip-t*(.038+.019*sin(pi*u))),"pelvic"+str(side),leading=True)
+   continue
   fin(lambda u,t:(-.024-.042*u-t*(.064-.04*u),side*(.021+.048*t*(1-.6*u)),-.055-t*.042),"pelvic"+str(side),leading=True)
 else:
  fin(lambda u,t:(-.27-t*(.093+.068*abs(2*u-1)**1.4),.009*sin(4*pi*u)*t,(u-.5)*(.045+.184*t)+.005),"fan",True)
@@ -309,8 +350,8 @@ if not far:
  nt.links.new(pigment,sh.inputs[0])
  normal=nt.nodes.new('ShaderNodeNormalMap')
  nt.links.new(texture('normal'),normal.inputs['Color']);nt.links.new(normal.outputs[0],sh.inputs['Normal'])
- split=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(texture('orm'),split.inputs[0])
- nt.links.new(split.outputs[1],sh.inputs['Roughness']);nt.links.new(split.outputs[2],sh.inputs['Metallic'])
+ orm_channels=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(texture('orm'),orm_channels.inputs[0])
+ nt.links.new(orm_channels.outputs[1],sh.inputs['Roughness']);nt.links.new(orm_channels.outputs[2],sh.inputs['Metallic'])
 arm=b.data.armatures.new("Teleost");rig=b.data.objects.new('Swimmer',arm);b.context.collection.objects.link(rig)
 b.context.view_layer.objects.active=rig;b.ops.object.mode_set(mode="EDIT")
 def add(name,p,q,parent=None):
@@ -330,6 +371,9 @@ for s in [-1,1]:
  add("operculum"+str(s),(hinge,radius*.83*s,0),(hinge-.06,radius*.83*s,0),"head")
  if profile:
   add("pectoral"+str(s),(.16,.042*s,-.029),(.08,.118*s,-.05),"thorax")
+  if split:
+   add("pelvic"+str(s),(.128,.019*s,hip),(.056,.062*s,hip-.046),"thorax")
+   continue
   add("pelvic"+str(s),(-.026,.021*s,-.055),(-.09,.07*s,-.097),"waist")
   continue
  add("pectoral"+str(s),(.16,.06*s,-.04),(.08,.16*s,-.05),"thorax")
@@ -340,6 +384,11 @@ for j in range(7):
  pivot=z+d*(.91 if sail else .89) if profile else d*.92
  parent=max(axial(x),key=axial(x).get)
  add("dorsal_"+str(j),(x,0,pivot),(x,0,pivot+.05),parent)
+ if split:
+  q=rear-span*j/6
+  _,depth,height=shape(q)
+  root=height+.89*depth
+  add("soft_"+str(j),(q,0,root),(q,0,root+.041),max(axial(q),key=axial(q).get))
 b.ops.object.mode_set(mode='OBJECT')
 for i,w in enumerate(W):
  for name,k in w.items():obj.vertex_groups[name].add([i],k,'REPLACE')
@@ -362,6 +411,9 @@ for index,gain in enumerate([.96,1,.17,.37,.54]):
    pulse=phase-j*.24
    fold=[.83,1,.32,.12,.43][index]+.19*sin(pulse)
    axis=(.22*cos(pulse),-1,0)
+   if split:
+    sweep=.49
+    key("soft_"+str(j),(.38*sin(pulse-.8),-1,0),.32*(fold+.16*sin(pulse-1.1)),f)
    key("dorsal_"+str(j),axis,sweep*fold*(1-.32*j/6),f)
   key("jaw",(0,1,0),(.15 if index==3 else .045)*(1+sin(phase*2)),f)
   for s in [-1,1]:

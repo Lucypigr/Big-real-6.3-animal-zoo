@@ -1,3 +1,4 @@
+import { isPercid } from "../src/school.ts";
 // Capture the same player-facing poses from real simulation ticks across the family.
 import { chromium } from "playwright";
 import { demo, catalog, tick } from "../src/world.ts";
@@ -32,6 +33,8 @@ try {
   });
   for (const [s, c] of Object.entries(catalog)) {
     if (c.domain !== "水生") continue;
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
+      continue;
     for (const young of compare ? [false] : [false, true]) {
       const w = demo(s, young),
         a = w.animals[0];
@@ -100,7 +103,16 @@ try {
             const fin = fins
               .find((b) => b.name === "dorsal_3")
               ?.getTransformNode();
+            const rear = mesh.skeleton.bones.filter((b) =>
+              b.name.startsWith("soft_"),
+            );
+            const hinge = rear
+              .find((b) => b.name === "soft_3")
+              ?.getTransformNode();
             result.push({
+              rays: rear.length,
+              rearScale: hinge?.scaling.y,
+              rearAngle: hinge?.rotationQuaternion.asArray(),
               bones: fins.length,
               scale: fin?.scaling.y,
               angle: fin?.rotationQuaternion.asArray(),
@@ -127,6 +139,16 @@ try {
       }
       for (const f of frames) {
         assert.equal(f.bones, 7, s);
+        assert.equal(f.rays, isPercid(s) ? 7 : 0, s);
+        if (isPercid(s)) {
+          assert.ok(
+            young
+              ? f.rearScale < 0.95 && f.rearScale > f.scale
+              : Math.abs(f.rearScale - 1) < 0.001,
+            s,
+          );
+          assert.notDeepEqual(f.angle, f.rearAngle, s);
+        }
         assert.ok(
           young ? f.scale < 0.95 : Math.abs(f.scale - 1) < 0.001,
           s + " juvenile dorsal height",
@@ -134,6 +156,12 @@ try {
       }
       assert.notDeepEqual(frames[0].angle, frames[2].angle, s + " active fin");
       assert.notDeepEqual(frames[2].angle, frames[3].angle, s + " feeding fin");
+      if (isPercid(s))
+        assert.notDeepEqual(
+          frames[2].rearAngle,
+          frames[3].rearAngle,
+          s + " soft fin",
+        );
       const key = c.asset + (young ? "-young" : "");
       frames.forEach(({ shot }, i) =>
         fs.writeFileSync(

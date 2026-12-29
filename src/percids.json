@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "河鱸": {
+      "asset": "perch",
+      "latin": "Perca fluviatilis",
+      "cost": 245,
+      "length": 0.47,
+      "speed": 0.257,
+      "stride": 0.53,
+      "domain": "水生"
+    },
+    "黃鱸": {
+      "asset": "yellowperch",
+      "latin": "Perca flavescens",
+      "cost": 225,
+      "length": 0.386,
+      "speed": 0.266,
+      "stride": 0.46,
+      "domain": "水生"
+    },
+    "玻璃梭鱸": {
+      "asset": "walleye",
+      "latin": "Sander vitreus",
+      "cost": 340,
+      "length": 0.724,
+      "speed": 0.304,
+      "stride": 0.86,
+      "domain": "水生"
+    }
+  }
+}

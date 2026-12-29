@@ -282,3 +282,7 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 ## 0.1.112 · 三種斑馬
 - 平原斑馬 Equus quagga（plains）、格氏斑馬 Equus grevyi（grevy）、山斑馬 Equus zebra（mountain）。public 同名近、中、遠 GLB。延用 0.1.67 鎖定的 Mesh2Motion 馬科 CC0 1.0 骨架與四段動作，作者、版本與授權連結見該節。調整步態相位及混合，網格、局部體型變形、條紋、鬃尾與 PBR 圖集為專案原創，製作來源見 tools/steppe.py、dun.py、zebra.py 及 equid/zebras.json。
 - 外觀資料參考 [San Diego Zoo Wildlife Alliance 三種斑馬比較](https://animals.sandiegozoo.org/animals/zebra)、Animal Diversity Web 的[格氏斑馬](https://animaldiversity.org/accounts/Equus_grevyi/)與[山斑馬](https://animaldiversity.org/accounts/Equus_zebra/)。僅供形態判讀，不散布圖文，未使用其影像作為貼圖。
+
+## 0.1.113 · 雙背鰭鱸科
+- 河鱸 Perca fluviatilis（perch）、黃鱸 Perca flavescens（yellowperch）、玻璃梭鱸 Sander vitreus（walleye）。三種各自近中遠 GLB 由專案原創。tools/koi.py 共用脊柱、顎及鰓蓋，改製胸位腹鰭、前棘後軟雙背鰭及各自的骨鏈、權重、姿勢。tools/percids.py、tools/percids.json 與 tools/salmon_skin.py 製作體型及鱗片 PBR。沒有匯入外部模型、貼圖或動作。
+- 外形觀察與食性參考 [Canal & River Trust 河鱸](https://canalrivertrust.org.uk/things-to-do/fishing/caring-for-our-fish/freshwater-fish-species/perch)、Animal Diversity Web [黃鱸](https://animaldiversity.org/accounts/Perca_flavescens/)與[玻璃梭鱸](https://animaldiversity.org/accounts/Sander_vitreus/)。不重製圖文。製作參數和遊戲照護數值屬於設計近似。

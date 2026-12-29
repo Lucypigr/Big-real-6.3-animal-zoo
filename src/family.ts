@@ -1,3 +1,4 @@
+import { percidMap } from "./school.ts";
 import { isEquid, herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, catalog, type World, type Species, introduce } from "./world.ts";
@@ -19,6 +20,7 @@ export type Pedigree = { dam: number; sire: number; vigor: number };
 export const incubation: Record<Species, number> = {
   錦鯉: 18,
   ...stock("incubation"),
+  ...percidMap((p) => p.incubation),
   黑鳶: 30,
   白腹海鵰: 36,
   哈斯特鷹: 40,
@@ -209,6 +211,19 @@ export function related(w: World, a: Animal, b: Animal) {
 export function mother(w: World, a: Animal) {
   return a.brood ? a : w.animals.find((d) => d.brood?.sire === a.id);
 }
+// Count each reserved offspring at its own species' adult footprint.
+// A selected parent and its mate share the same existing reservation.
+export function familySpace(w: World, a: Animal, report = assess(w, a)) {
+  const dam = mother(w, a);
+  const booked = !!dam && report.info.cells.has(dam.p);
+  const demand = report.reserved + (booked ? 0 : targets[a.species].area);
+  return {
+    booked,
+    space: report.space,
+    demand,
+    gap: Math.max(0, demand - report.space),
+  };
+}
 export function condition(w: World, a: Animal, b: Animal) {
   if (a.species !== b.species || a === b || sex(a) === sex(b))
     return "請選同種雌雄各一隻";
@@ -221,11 +236,7 @@ export function condition(w: World, a: Animal, b: Animal) {
   if ([a, b].some((x) => x.health < 100 || x.hunger > 85 || x.thirst > 85))
     return "請先照護雙親，恢復健康並補足飲食";
   const target = targets[a.species];
-  // Do not promise the same adult space to two simultaneous pairs.
-  const pending = w.animals.filter(
-    (d) => d.brood && d !== a && d !== b && report.info.cells.has(d.p),
-  );
-  const gap = report.adult + target.area * (1 + pending.length) - report.space;
+  const { gap } = familySpace(w, a, report);
   if (gap > 0) return "含幼體成年預留，需再擴充 " + gap + " 格";
   if (report.line < target.line)
     return "請留出 " + target.line + " 格同高直線通道";

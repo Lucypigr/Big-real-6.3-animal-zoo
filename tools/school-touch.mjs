@@ -1,3 +1,4 @@
+import percids from "../src/percids.json" with { type: "json" };
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -31,8 +32,11 @@ try {
   await tap("暫停");
   for (const [name, { asset }] of Object.entries({
     ...profiles,
+    ...percids.species,
     錦鯉: { asset: "koi" },
   })) {
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(asset))
+      continue;
     console.log("select", name);
     await tap("存檔");
     await tap("示範園含幼體");
@@ -65,7 +69,7 @@ try {
       await page.screenshot({ path: out + "/" + asset + suffix + ".jpg" });
       assert.ok(points.every((p) => p[3]));
     };
-    if (asset === "rainbow") {
+    if (page.viewportSize().width === portrait.width) {
       await check("-portrait");
       await page.setViewportSize(landscape);
       await page.waitForFunction(

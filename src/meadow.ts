@@ -1,3 +1,4 @@
+import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { x, z, type World, type Species } from "./world.ts";
@@ -16,6 +17,7 @@ const palette = {
   哈斯特鷹: [97, 148, 79, 0.19, 0.14],
   錦鯉: [119, 162, 66, 0.22, 0.17],
   ...stock("grass"),
+  ...percidMap((p) => p.grass),
 } satisfies Record<Species, number[]>;
 
 export function meadow(

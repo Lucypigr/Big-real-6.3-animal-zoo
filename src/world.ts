@@ -1,3 +1,4 @@
+import { isPercid, percidModels } from "./school.ts";
 import { isEquid, equidModels, pasture } from "./equids.ts";
 import { rainCost, rainTick, seekCover } from "./rain.ts";
 import {
@@ -77,6 +78,7 @@ import raptors from "./raptors.json" with { type: "json" };
 export const catalog = {
   ...raptors,
   ...salmonids,
+  ...percidModels,
   錦鯉: {
     asset: "koi",
     stride: 0.69,
@@ -1664,7 +1666,7 @@ export function demo(
   if (catalog[species].domain === "水生") {
     for (let j = 5; j <= 7; j++)
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
-    const wide = breeding && species in salmonids;
+    const wide = breeding && (species in salmonids || isPercid(species));
     if (wide) {
       for (let j = 8; j <= 9; j++)
         for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
