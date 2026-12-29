@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "species": {
+    "副櫛龍": {
+      "asset": "parasaurolophus",
+      "latin": "Parasaurolophus walkeri",
+      "length": 8.72,
+      "speed": 0.378,
+      "stride": 1.16,
+      "orbit": 0.025,
+      "cost": 1195,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "冠龍": {
+      "asset": "corythosaurus",
+      "latin": "Corythosaurus casuarius",
+      "length": 7.83,
+      "speed": 0.422,
+      "stride": 1.07,
+      "orbit": 0.027,
+      "cost": 1175,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "埃德蒙頓龍": {
+      "asset": "edmontosaurus",
+      "latin": "Edmontosaurus regalis",
+      "length": 8.99,
+      "speed": 0.383,
+      "stride": 1.21,
+      "orbit": 0.028,
+      "cost": 1207,
+      "domain": "陸地",
+      "extinct": true
+    }
+  }
+}

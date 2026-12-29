@@ -1,3 +1,4 @@
+import { offer, stay, type Booking } from "./inn.ts";
 import { usedFacility, closedForRepair } from "./personnel.ts";
 import {
   gate,
@@ -21,6 +22,7 @@ export type Outing = {
   bladder: number;
   comfort: number;
   rest?: boolean;
+  room?: Booking;
   regroup?: number;
   waited: number;
 };
@@ -43,7 +45,7 @@ export function outing(id: number, group: ReturnType<typeof arriving>): Outing {
 const cap = (x: number) => Math.max(0, Math.min(100, x));
 export function needs(w: World, g: Guest) {
   const a = g.outing;
-  if (!a || !g.visit || g.visit.evacuated) return;
+  if (!a || !g.visit || g.visit.evacuated || a.room?.arrived!==undefined) return;
   const hot = w.climate && skyAt(w.climate, w.time).temp >= 30;
   a.fatigue = cap(
     a.fatigue + (g.path.length ? 0.14 : 0.06) * (a.kind === "探險" ? 0.75 : 1),
@@ -69,6 +71,7 @@ function lounge(w: World, g: Guest, exclude = -1) {
   let best: number[] | undefined,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
+    if (w.inns?.sites[p]) continue;
     if (c.type !== "驛站" || p === exclude || closedForRepair(w, p) || !supplied(w, p) || !c.stock)
       continue;
     const booked = w.guests.filter(
@@ -102,6 +105,7 @@ function leave(w: World, g: Guest) {
 export function finalStop(w: World, g: Guest) {
   const a = g.outing;
   if (!a || g.phase !== 2) return;
+  if (w.inns && offer(w,g)) return;
   if (Math.max(a.bladder, a.hunger, a.fatigue, a.thirst) >= 48 && lounge(w, g))
     return;
   leave(w, g);
@@ -124,6 +128,11 @@ export function together(w: World, g: Guest) {
 export function restTick(w: World, g: Guest) {
   const a = g.outing;
   if (!a?.rest) return false;
+  if (a.room) {
+    const state=stay(w,g);
+    if(state==="退房" || (state==="失敗"&&!lounge(w,g,g.p))) leave(w,g);
+    return true;
+  }
   const c = w.land[g.p];
   const failed =
     !c.stock ||
@@ -179,6 +188,7 @@ export function validOutings(w: World) {
         (o.rest !== true ||
           g.phase !== 2 ||
           w.land[g.goal].type !== "驛站" ||
+          (!!w.inns?.sites[g.goal]!==!!o.room) ||
           g.visit.rested ||
           g.visit.evacuated)) ||
       (o.regroup !== undefined &&
@@ -246,7 +256,7 @@ export function outingReport(w: World) {
       groups.filter((a) => a.regroup).length,
     "建造 → 驛站。每次免費休息、飲水、點心及如廁消耗一份補給，滿四人時改道。",
     ...w.land.flatMap((c, p) =>
-      c.type === "驛站"
+      c.type === "驛站" && !w.inns?.sites[p]
         ? [
             "(" +
               ((p % N) + 1) +

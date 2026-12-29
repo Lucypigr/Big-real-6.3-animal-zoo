@@ -466,3 +466,17 @@ docs/bovids-g2.jpg 收錄本專案三座示範園畫面。無額外費用。
 docs/ankylosaurs-g2.jpg 來自此專案的三座示範園。無額外費用。
 
 0.2.16 · 棧橋與欄杆由本專案程序化建造，雙岸羚谷使用既有園區模型與布局工具。docs/bridge-g2.jpg、river-g2.jpg、bonds-g2.jpg、shifts-g2.jpg 為本專案操作及實景截圖，未加入外部圖片、模型或付費服務。
+
+### 0.2.17 鴨嘴龍科 · 2026-12-30
+
+三種模型、骨架、權重、尾脊、喙緣、趾部、頭冠及動作由本專案 tools/hadrosaur.py、tools/hadrosaurs.py 及 tools/hadrosaurs.json 生成。沿用專案原創的截面曲線與肩部俯仰取食方法、tools/pebble.py 鱗紋與 PBR 貼圖、tools/cavity.py 局部陰影。下列英文維基百科條目僅用於查核外形和圖鑑，未匯入第三方圖片、網格或動作，顏色、軟組織、步態、識別斑和幼體比例為推測重建。
+
+- [副櫛龍 Parasaurolophus walkeri](https://en.wikipedia.org/wiki/Parasaurolophus) · 向後伸展的長管冠及窄喙。public/parasaurolophus.glb、parasaurolophus-mid.glb、parasaurolophus-far.glb。
+- [冠龍 Corythosaurus casuarius](https://en.wikipedia.org/wiki/Corythosaurus) · 較高、側扁的頭盔形冠。public/corythosaurus.glb、corythosaurus-mid.glb、corythosaurus-far.glb。
+- [埃德蒙頓龍 Edmontosaurus regalis](https://en.wikipedia.org/wiki/Edmontosaurus) · 寬扁角質喙與短肉冠。public/edmontosaurus.glb、edmontosaurus-mid.glb、edmontosaurus-far.glb。
+
+docs/hadrosaurs-g2.jpg 為本專案三座示範園畫面。無額外費用。
+
+### 0.2.17 · 園區
+- src/balloonView.ts 的球囊、纜繩、乘籃與地勤設施，src/innView.ts 的旅宿樓層、外牆與房務設施皆為本專案原創程序造型，使用原有渲染資源，無新增第三方素材或費用。
+- docs/balloon-g2.jpg、basket-g2.jpg、inn-g2.jpg、lodge-g2.jpg、lodge-plan-g2.jpg、meter-g2.jpg 取自本專案 Chromium 畫面，園內既有素材沿用前述授權。

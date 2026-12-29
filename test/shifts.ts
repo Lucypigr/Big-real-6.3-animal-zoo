@@ -1,3 +1,4 @@
+import { upgradeInn } from "../src/inn.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -162,7 +163,7 @@ test("售貨員停班完成收銀後休店，重新排班開張；導覽員完�
   assert.equal(w.docent!.hours, hours);
   assert.deepEqual(reload(w), w);
 });
-test("六職同園跨日、警報、試算及不合法班表拒載", () => {
+test("七職同園跨日、警報、試算及不合法班表拒載", () => {
   const w = demo();
   enableCleaning(w);
   recruitCleaner(w);
@@ -174,6 +175,8 @@ test("六職同園跨日、警報、試算及不合法班表拒載", () => {
   recruitGuide(w);
   planGuide(w, 52);
   duty(w);
+  assert.equal(edit(w, 21, "驛站"), "");
+  assert.equal(upgradeInn(w, 21), "");
   for (const r of roles) assert.equal(setShift(w, r, "全天"), "");
   run(w, 852);
   assert.equal(alarm(w), "");

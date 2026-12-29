@@ -68,10 +68,12 @@ export function forecastPanel(
               tickets,
               sales,
               gifts,
+              rooms,
               education,
               awards,
               donations,
               rides,
+              balloon,
               cable,
               spent,
               sponsored,
@@ -102,10 +104,12 @@ export function forecastPanel(
               tickets +
               " · 茶飲 $" +
               sales +
+              (rooms ? " · 旅宿 $" + rooms : "") +
               (education ? " · 現場導覽 $" + education : "") +
               (gifts ? " · 禮品 $" + gifts : "") +
               (awards ? " · 合約與資助 $" + awards : "") +
               (donations ? " · 捐款 $" + donations : "") +
+              (balloon?" · 氣球 $"+balloon:"")+
               (cable ? " · 纜車 $" + cable : "") +
               (rides ? " · 車資 $" + rides : "") +
               " · 支出 $" +

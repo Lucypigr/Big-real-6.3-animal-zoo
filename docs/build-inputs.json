@@ -79,6 +79,14 @@
     },
     "source": "f78d74199900f18eb2b38f668320f8b341f9ae20f1e8b4c7e4cdb4cd8f9947c8"
   },
+  "corythosaurus": {
+    "outputs": {
+      "corythosaurus-far.glb": "590e526a7dd6639dc3fb240859919bdb77eac88bd291c76b6e82043d56469352",
+      "corythosaurus-mid.glb": "0fa02a49bbe3bf46711c7239a0835d0819b93ca4d82052d53f8782adf90e948f",
+      "corythosaurus.glb": "adfba17c0ea9e1207c32a332ae92c9e30f10eb2bc1757c4085a6098e00d15d03"
+    },
+    "source": "0e2007e7ac97420227476ec72c9d7e459012f0e1aabff8a0bc6ef638dd00d8fc"
+  },
   "cougar": {
     "outputs": {
       "cougar-far.glb": "e4e9cd6ec8c579e5c9acc21382d7e691d6b96fc50ac2ce69a828ae9e48aecd87",
@@ -126,6 +134,14 @@
       "edaphosaurus.glb": "d0a2f8917096ba689439d4d4c5b89940cd10a9eabc20cb03e96ef5c728777db3"
     },
     "source": "ba2cfb33e56aec49fe8fe822628d7adcbf935b594953419fb72661a7d85bb762"
+  },
+  "edmontosaurus": {
+    "outputs": {
+      "edmontosaurus-far.glb": "2a89a3cccb22c8850dfc8e89e402aab282d025c96ba1cdf780ef5ee1a4b7d774",
+      "edmontosaurus-mid.glb": "25939560ced037b8db7d8442f73389b7d2cea3f5a8cf527f00cdefde9c1d9d29",
+      "edmontosaurus.glb": "7ec2fab7571f2ea4e71ca7435c8c1704e9ce77136f19a33c09d368b96849255e"
+    },
+    "source": "7f717070a61fe81ff677664a7272cef59ab4eaac868ae2e9cb63757f530da052"
   },
   "eudimorphodon": {
     "outputs": {
@@ -278,6 +294,14 @@
       "painted.glb": "2822cae5b022fb80ca8704ee446f70080ad69eb19d05e82d67d1896d2a1b1ad3"
     },
     "source": "abf2e33aa9521a95fff2ea8a407567dccae281120c3032d5f2f62d14a1b81426"
+  },
+  "parasaurolophus": {
+    "outputs": {
+      "parasaurolophus-far.glb": "780041f1bbc533dcca20bc586dde807dcb5126a0a7cf597af85eb960177afb61",
+      "parasaurolophus-mid.glb": "2670da757504a987f942d9484d56216b94ef358c693ea229ef7946708d9c3894",
+      "parasaurolophus.glb": "270a753b15f3367f6483df54c966f4aa555097ede6581195e2a16b9d9743061e"
+    },
+    "source": "c22e99fa6de77ede50496c3d979d54d1ebe3a7e330061c609d6d3a52da431b9a"
   },
   "perch": {
     "outputs": {

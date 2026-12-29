@@ -1,0 +1,71 @@
+{
+  "quality": "平衡",
+  "speed": 1,
+  "screen": [
+    800,
+    500
+  ],
+  "dpr": 1,
+  "render": [
+    551,
+    344
+  ],
+  "frames": 124,
+  "elapsedMs": 60274.8,
+  "fps": 2.06,
+  "p50": 397.6,
+  "p95": 1087.3,
+  "p99": 1833.5,
+  "max": 1916.5,
+  "over50": 124,
+  "requestedSeconds": 60,
+  "initial": {
+    "sim": 1.8999999910593033,
+    "draw": 21.30000001192093,
+    "triangles": 157310,
+    "animals": 20,
+    "guests": 199,
+    "tick": 15262,
+    "heapMB": 159,
+    "radius": 57.16022722619264
+  },
+  "end": {
+    "sim": 59.5,
+    "draw": 90.19999998807907,
+    "triangles": 137124,
+    "animals": 20,
+    "guests": 155,
+    "tick": 15865,
+    "heapMB": 133,
+    "radius": 57.16022722619264
+  },
+  "meanSimulationMs": 16.23,
+  "meanDrawSubmissionMs": 62.61,
+  "meanActiveTriangles": 151326,
+  "minutes": [
+    {
+      "frames": 124,
+      "elapsedMs": 60274.8,
+      "fps": 2.06,
+      "p50": 397.6,
+      "p95": 1087.3,
+      "p99": 1833.5,
+      "max": 1916.5,
+      "over50": 124,
+      "end": {
+        "sim": 59.5,
+        "draw": 90.19999998807907,
+        "triangles": 137124,
+        "animals": 20,
+        "guests": 155,
+        "tick": 15865,
+        "heapMB": 133,
+        "radius": 57.16022722619264
+      }
+    }
+  ],
+  "version": "0.2.17",
+  "date": "2026-12-29T20:48:04.812Z",
+  "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

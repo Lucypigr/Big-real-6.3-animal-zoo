@@ -1,4 +1,5 @@
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { isHadrosaur } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
@@ -18,6 +19,7 @@ import { catalog, type Species } from "./world.ts";
 export function portrait(species: Species) {
   const model = catalog[species];
   if (isTerrapin(species)) return {point:new V(.462,.222,0).scaleInPlace(model.length),distance:.672*model.length,beta:1.25};
+  if (isHadrosaur(species)) return {point:new V(.387,.225,0).scaleInPlace(model.length),distance:.445*model.length,beta:1.35};
   if (isAnkylosaur(species)) return {point:new V(.397,.224,0).scaleInPlace(model.length),distance:.463*model.length,beta:1.33};
   if (isStegosaur(species)) return {point:new V(.398,.226,0).scaleInPlace(model.length),distance:.477*model.length,beta:1.32};
   if (isCeratopsian(species)) return {point:new V(.345,.272,0).scaleInPlace(model.length),distance:.602*model.length,beta:1.3};
@@ -111,7 +113,7 @@ export function trackingRadius(
   if (aspect <= 1) return narrow;
   // When looking down the body axis, the screen height must also fit
   // its projected length. Avoid zooming back and forth during turns.
-  const minimum = isAnkylosaur(species) ? length*1.18*Math.sqrt(size) : isDromaeosaur(species) ? length*1.38 : isStegosaur(species) ? Math.min(5.1,length*1.335) : isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
+  const minimum = isHadrosaur(species) ? length*1.34*Math.sqrt(size) : isAnkylosaur(species) ? length*1.18*Math.sqrt(size) : isDromaeosaur(species) ? length*1.38 : isStegosaur(species) ? Math.min(5.1,length*1.335) : isCeratopsian(species) ? length*1.48 : isTerrapin(species) ? length*1.82 : fish ? 1.04 : bird ? length * 1.92 : 4.36;
   const extent = Math.max(1 / aspect, Math.cos(beta));
   const wide = Math.max(
     minimum * Math.sqrt(size),

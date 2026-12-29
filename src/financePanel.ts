@@ -85,12 +85,13 @@ export function financePanel(
           line("門票", d("tickets")) +
           "　" +
           line("茶飲", d("sales")) +
+          (w.inns ? "　" + line("旅宿", d("rooms")) : "") +
           (w.docent ? "　" + line("現場導覽", d("education")) : "") +
           (w.retail ? "　" + line("禮品", d("gifts")) : "") +
           "　" +
           line("車資", d("fares")) +
           "　" +
-          line("纜車", d("cable")) +
+          line(w.balloon?"空中交通":"纜車", d("cable")) +
           "　" +
           line("回收", d("salvage")) +
           "\n" +
@@ -119,7 +120,7 @@ export function financePanel(
           line("獸醫", d("vet")) +
           "　" +
           line("補貨與宣傳", d("supplies")),
-        line(w.docent || w.cleaning ? "員工薪資及聘用" : w.retail ? "補給、維護及禮品人事" : w.personnel ? "補給與維護人事" : "補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
+        line(w.inns || w.docent || w.cleaning ? "員工薪資及聘用" : w.retail ? "補給、維護及禮品人事" : w.personnel ? "補給與維護人事" : "補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
         line("防災", d("disaster")) +
           "　" +
           line("交通", d("transport")) +
@@ -271,11 +272,13 @@ export function financePanel(
         line(
           "累計收支",
           supportIncome(w) +
+          (w.inns?.income ?? 0) +
           (w.docent?.income ?? 0) +
           (w.retail?.income ?? 0) +
           w.sales +
             w.tickets +
             (w.transport?.income ?? 0) +
+            (w.balloon?.income ?? 0) +
             (w.cable?.income ?? 0) +
             (w.salvage ?? 0) -
             w.spent,

@@ -1,3 +1,5 @@
+import { cancelRoom } from "./inn.ts";
+import {land as landBalloon} from "./balloon.ts";
 import { onShift } from "./shifts.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import { practice, studying, rescueTicks } from "./staffSkill.ts";
@@ -167,6 +169,7 @@ function clearVisitors(w: World) {
   w.open = false;
   evacuateRide(w);
   suspendCable(w);
+  landBalloon(w);
   for (const c of w.land) {
     c.queue = [];
     c.service = 0;
@@ -175,6 +178,7 @@ function clearVisitors(w: World) {
     const start = g.t ? g.path[0] : g.p;
     const way = route(w, start, false, (d) => d === gate)!;
     g.path = g.t ? [start, ...way] : way;
+    if (g.outing?.room) cancelRoom(w,g);
     g.phase = 2;
     g.goal = gate;
     g.wait = 0;

@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.16
+# Goal 2 · 霧溪谷 0.2.17
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -546,3 +546,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 基準 goal2 9e2b1cb，未發布。67 候選、201 GLB、24 形態母版、21 組跨種、0 正式。路線圖仍缺蹠行熊科、長鼻象類、攀爬靈長類、長頸蜥腳、鴨嘴龍。甲龍類寬體與長尾槌、動作連續性及幼體見 docs/QUALITY_GAPS.md。
 - README 前五項為新入口。src/riverPark.ts 將空地建園、雙岸棧橋、補給班表、同伴與噪音串成實例。src/bonds.ts 只在滿一秒互動時增加交情。共同遷園轉換編號和時間差，留在別園及已故親屬不作活體同伴。兩端同時遷移時，接收園預設保留記錄而不開啟模擬。既有班表和舊檔不自動啟用新規則。
 - npm test、npm run build、python3 test/factory.py、npm run test:parks。更新操作證據與限制見 QUALITY 末段。下一輪補原計畫體態及尚缺玩法，如物種社群階序、場館、更多交通路網與救援。優先保留原 GDD、三階素材與玩家存檔，效能及人工美術需獨立驗證。
+
+## 0.2.17 · 2026-12-30
+- 從 goal2 97c7027 接續。70 候選（37 現代、33 史前）、210 GLB，25 母版、22 跨種、原計畫 22/26，0 正式。尚缺蹠行熊科、長鼻象類、攀爬靈長類、長頸蜥腳。保留 GDD、main、公開版 0.1.117。
+- 存檔 → 三種鴨嘴龍園。見 docs/FACTORY.md，注意 3 m 格距與長喙。建造 → 雙岸羚谷含管理方案 → 雙岸擴建 → 開園。營運可單獨建繫留坪與改建旅宿。src/riverLodge.ts 一次報價、撤銷和重做，test/riverLodge.ts 驗多次檢修及跨夜存讀。
+- npm test、npm run build、node tools/lint.mjs、python3 test/factory.py、npm run test:parks。實景與分項結果見 QUALITY.md。用 tools/device-parks.mjs 可重新封裝兩份量測存檔，待測條件見 docs/DEVICE.md。無 iPhone 證據。持續推進剩餘家族及營運系統，分批處理動物階序、設施和交通網絡，獨立追蹤正式美術、線上交換與硬體效能缺口。

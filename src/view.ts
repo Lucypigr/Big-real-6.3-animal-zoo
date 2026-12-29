@@ -1,10 +1,13 @@
+import {balloonView} from "./balloonView.ts";
 import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
 import { staffMark } from "./staffRoad.ts";
 import { unloadTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { innDisplay } from "./innView.ts";
 import { giftDisplay, giftVendor } from "./giftView.ts";
 import { travelPhase } from "./drive.ts";
+import { isHadrosaur, billApproach } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
@@ -123,6 +126,7 @@ import {
   forestHeight,
   forestFloor,
   terrain,
+  pitch as cellPitch,
   center,
   step,
   grade,
@@ -850,6 +854,13 @@ export async function view(
         return piece(part, c, [a, b, d], [u, v, w]);
       };
       if (type === "員工道") staffMark(world(),p,box);
+      if (type === "驛站" && world().inns?.sites[p]) {
+        facilities.set(p, []);
+        part.metadata = p;
+        tills.set(p, innDisplay(part,p,box,visitor));
+        beams.push([base.x,4.96,base.z,2.9,.22,2.9]);
+        return;
+      }
       if (type === "驛站" && !world().land[p].house) lodge(box);
       if (type === "棧橋") timberSpan(world(),p,box);
       if (groundTiles[p].type === "池塘") {
@@ -1486,6 +1497,7 @@ export async function view(
   foot.isPickable = false;
   if (cache) foot.renderingGroupId = 1;
   const drawShuttle = shuttleView(scene, !!cache, position);
+  const drawBalloon=balloonView(scene,!!cache,position);
   const drawCable = cableView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
@@ -1742,6 +1754,11 @@ export async function view(
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 13.5 : 8.25;
       cam.beta = 0.96;
     }
+    if(id===-11||id===-12){
+      cam.alpha=1.13;
+      cam.beta=id===-11?1.36:.88;
+      cam.radius=id===-11?17:5.6;
+    }
     if (id === -5 || id === -6) {
       const lift = world().cable?.line;
       cam.alpha = (id===-5 ? -.46 : Math.PI-.46) - (lift?cableYaw(lift,position):0);
@@ -1825,7 +1842,12 @@ export async function view(
     focus();
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
-    if (type === "禮品店") {
+    if (world().inns?.sites[tile]) {
+      cam.target.y += 2.49;
+      cam.radius = engine!.getAspectRatio(cam)<.8 ? 10.3 : 8.6;
+      cam.beta = 1.41;
+      cam.alpha = -1.82;
+    } else if (type === "禮品店") {
       if (!front) inspected = tile;
       cam.target.y += front ? 1.55 : 1.05;
       cam.radius = engine!.getAspectRatio(cam) < .8 ? 11.5 : 5.6;
@@ -2053,6 +2075,11 @@ export async function view(
       line,
       line ? travelPhase(line, fraction, slowTransit(w, w.time + 1)) : fraction,
     );
+    const balloon=drawBalloon(w.balloon?.line,fraction);
+    if(follow===-11||follow===-12){
+      if(balloon)cam.target.copyFrom(balloon.center.add(new V(0,follow===-11?4.4:1.05,0)));
+      else focus();
+    }
     const gondola = w.cable?.line;
     const lift = drawCable(gondola, gondola ? travelPhase(gondola, fraction) : fraction);
     if (follow===-5||follow===-6){
@@ -2192,10 +2219,13 @@ export async function view(
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
-      const reachTray =
+      const naturalReach =
         (runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
+      const reachTray = animal && isHadrosaur(a.species)
+        ? billApproach(naturalReach, cellPitch)
+        : naturalReach;
       let clearance: ReturnType<typeof trayClearance>;
       let feedingDirection: V | undefined;
       let stepping = false,
@@ -2460,8 +2490,8 @@ export async function view(
       // A two-metre ichthyosaur occupies the same screen width farther
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
-        // Keep a tracked long-bodied armored grazer at the same projected detail as a 2.84 m grazer.
-        animal && a.id === follow && (isStegosaur(a.species) || isAnkylosaur(a.species))
+        // Keep a tracked long-bodied grazer at the same projected detail as a 2.84 m grazer.
+        animal && a.id === follow && (isStegosaur(a.species) || isAnkylosaur(a.species) || isHadrosaur(a.species))
           ? 2.84 / catalog[a.species].length
           :
         animal && isAirBreather(a.species)
@@ -3460,6 +3490,19 @@ export async function view(
           visual.pose!(0, false, false, 0, 0, false, true);
           visual.blob.setEnabled(false);
         }
+        const basket=balloon?.seat(a.id);
+        if(basket){
+          visual.blob.setEnabled(false);
+          root.position=basket;
+          root.rotation.y=balloon!.yaw+Math.PI;
+        }
+        if (a.outing?.room?.arrived!==undefined) {
+          const suite=position(a.p);
+          root.position.set(suite.x+(a.outing.room.bed ? .73 : -.73),suite.y+3.06-.88*root.scaling.y,suite.z-.56);
+          root.rotation.y=Math.PI;
+          visual.pose!(0,false,false,0,0,false,true);
+          visual.blob.setEnabled(false);
+        }
         const chair=lift?.seat(a.id,root.scaling.y);
         if(chair){
           visual.blob.setEnabled(false);
@@ -3663,7 +3706,7 @@ export async function view(
     for (const g of w.guests) {
       const root = actors.get(g.id)!.root;
       root.setEnabled(
-        line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9),
+        w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9),
       );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game

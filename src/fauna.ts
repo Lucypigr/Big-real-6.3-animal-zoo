@@ -1,4 +1,5 @@
 import { dromaeosaurModels } from "./dromaeosaurs.ts";
+import { hadrosaurModels } from "./hadrosaurs.ts";
 import { ankylosaurModels } from "./ankylosaurs.ts";
 import { stegosaurModels } from "./stegosaurs.ts";
 import { ceratopsianModels } from "./ceratopsians.ts";
@@ -71,6 +72,7 @@ const masters = {
   felid: [felineModels, "陸地", 59, "Stalk"],
   bovid: [bovidModels, "陸地", 76, "Bovid"],
   ankylosaur: [ankylosaurModels, "陸地", 34, "ClubAction"],
+  hadrosaur: [hadrosaurModels, "陸地", 38, "BillAction"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

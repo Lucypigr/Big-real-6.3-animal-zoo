@@ -53,6 +53,7 @@ type Snapshot = Counters & {
   sales: number;
   gifts?: number;
   education?: number;
+  rooms?: number;
   marketing?: number;
   float?: number;
   sponsored?: number;
@@ -77,7 +78,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     deliveries: { ...totals.deliveries },
     tick: w.time,
     fares: w.transport?.income ?? 0,
-    cable: w.cable?.income ?? 0,
+    cable: (w.cable?.income ?? 0)+(w.balloon?.income ?? 0),
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
     sales: w.sales,
@@ -89,6 +90,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
       outreach: w.funding.outreach,
     } : {}),
     ...(w.campaign ? { marketing:w.campaign.cost } : {}),
+    ...(w.inns ? { rooms:w.inns.income } : {}),
     ...(w.docent ? { education:w.docent.income } : {}),
     ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
@@ -195,6 +197,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("tickets") +
     delta("sales") +
     delta("gifts") +
+    delta("rooms") +
     delta("education") +
     delta("management") +
     delta("grants") +
@@ -206,13 +209,14 @@ export function statement(w: World, monthly = false, ago = 0) {
     w.cash -
     (cashSupport(w) - (from.float ?? 0) - (from.sponsored ?? 0)) -
     ((w.transport?.income ?? 0) - from.fares) -
-    ((w.cable?.income ?? 0) - from.cable) -
+    ((w.cable?.income ?? 0)+(w.balloon?.income ?? 0) - from.cable) -
     ((w.salvage ?? 0) - from.salvage) -
     (f.totals.received - from.received) +
     (f.totals.sent - from.sent) -
     (w.tickets - from.tickets) -
     (supportIncome(w) - (from.management ?? 0) - (from.grants ?? 0) - (from.donations ?? 0)) -
     ((w.retail?.income ?? 0) - (from.gifts ?? 0)) -
+    ((w.inns?.income ?? 0) - (from.rooms ?? 0)) -
     ((w.docent?.income ?? 0) - (from.education ?? 0)) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
@@ -371,6 +375,7 @@ export function validFinance(w: World) {
           (!w.expedition?.backing || !nat(s.float!) || !nat(s.sponsored!) || s.sponsored! > s.spent ||
             (s.float !== 0 && (s.float! < 1000000 || s.float! > 1000000 + s.spent)))) ||
         (s.marketing !== undefined && (!w.campaign || !nat(s.marketing) || s.marketing % adFee !== 0 || s.marketing>(next.marketing??0))) ||
+        (s.rooms !== undefined && (!w.inns || !nat(s.rooms) || s.rooms%2!==0 || s.rooms>(next.rooms??0))) ||
         (s.education !== undefined && (!w.docent || !nat(s.education) || s.education%6!==0 || s.education>(next.education??0))) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
         (s.gifts ?? 0) > (next.gifts ?? 0) ||

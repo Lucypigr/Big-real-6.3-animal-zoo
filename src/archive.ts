@@ -1,3 +1,5 @@
+import { validInns } from "./inn.ts";
+import {validBalloon} from "./balloon.ts";
 import { validShifts } from "./shifts.ts";
 import {validBridges} from "./bridge.ts";
 import {validSociety} from "./bonds.ts";
@@ -112,10 +114,12 @@ function parse(
         capital(w.expedition) +
           cashSupport(w) +
           transfers(w) +
+          (w.balloon?.income ?? 0) +
           (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
           supportIncome(w) +
+          (w.inns?.income ?? 0) +
           (w.docent?.income ?? 0) +
           (w.retail?.income ?? 0) +
           w.sales +
@@ -443,12 +447,14 @@ function parse(
   requireValue(validRetail(w));
   requireValue(validCleaning(w));
   requireValue(validGuide(w));
+  requireValue(validInns(w));
   requireValue(validShifts(w));
   requireValue(validDrainage(w));
   requireValue(crewExit(w));
   requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
+  requireValue(validBalloon(w));
   requireValue(validWorkshop(w));
   requireValue(validBridges(w));
   if (child) requireValue(w.peers === undefined);

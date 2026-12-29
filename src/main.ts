@@ -1,5 +1,9 @@
+import {lodgePanel} from "./riverLodge.ts";
+import {balloonPanel,balloonStatus} from "./balloonPanel.ts";
+import {meter,measurePanel,interrupt} from "./meter.ts";
 import {riverPanel} from "./riverPark.ts";
 import {bondPanel} from "./bondPanel.ts";
+import {hadrosaurs} from "./hadrosaurs.ts";
 import {ankylosaurs} from "./ankylosaurs.ts";
 import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
@@ -11,6 +15,7 @@ import { settlement, supportIncome } from "./funding.ts";
 import { coursePanel } from "./coursePanel.ts";
 import { RoadsPanel } from "./roadsPanel.ts";
 import { bookmarkPanel, recall, slots } from "./bookmarks.ts";
+import { innPanel } from "./innPanel.ts";
 import {giftPanel} from "./giftPanel.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { surveyPanel } from "./surveyPanel.ts";
@@ -650,6 +655,13 @@ function render() {
         tab = "模組茶屋";
         render();
       });
+    if (tab === "建造" && w.land[67].type==="觀景臺" && w.land[48].type==="茶屋")
+      action("雙岸擴建",()=>{
+        if(!paused)$("#pause").click();
+        tool=null;
+        tab="雙岸擴建";
+        render();
+      });
     if (tab === "建造")
       action("雙岸羚谷", () => {
         if(!paused)$("#pause").click();
@@ -719,6 +731,12 @@ function render() {
         : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
       section.append(tip);
     }
+  } else if(tab==="雙岸擴建"){
+    lodgePanel(w,p,action,(next)=>{
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"氣球與旅宿已開放，營運可檢修與調價");
+      audio.build();
+    },()=>{tab="建造";render();});
   } else if(tab==="雙岸羚谷"){
     riverPanel(w,p,action,(next)=>{
       edits.record(w,JSON.stringify(w),next);
@@ -931,6 +949,14 @@ function render() {
     }, note, () => edits.clear());
     leaveDrive = active.leave;
     refreshCare = active.update;
+  } else if (tab==="繫留氣球"){
+    refreshCare=balloonPanel(w,p,action,()=>{tab="營運";render()},()=>{edits.clear();render()},
+      (id)=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
+      note,(next)=>{
+        edits.clear();applyLayout(next,next.balloon?.line?"繫留坪完工":"已拆除繫留坪");audio.build();
+        tab="繫留氣球";render();
+      });
   } else if (tab === "纜車") {
     if (w.cable?.line) action("纜車駕駛", () => {
       driveVehicle = "纜車";
@@ -1135,7 +1161,7 @@ function render() {
       render();
     });
     for (const [i, c] of w.land.entries())
-      if (c.type === "驛站")
+      if (c.type === "驛站" && !w.inns?.sites[i])
         action("查看驛站 " + (x(i) + 1) + "・" + (z(i) + 1), () => {
           v.focus();
           focusIndex = -1;
@@ -1332,6 +1358,7 @@ function render() {
       tab = "票價";
       render();
     });
+    action("繫留氣球",()=>{tab="繫留氣球";render()});
     action("雲谷纜車", () => {
       tab = "纜車";
       render();
@@ -1366,6 +1393,7 @@ function render() {
       tab = "財務";
       render();
     });
+    action("林間旅宿",()=>{tab="林間旅宿";render()});
     action("團體與驛站", () => {
       tab = "團客";
       render();
@@ -1494,6 +1522,7 @@ function render() {
       button.setAttribute("aria-pressed", String(v.setting === index));
       controls.set(index, button);
     }
+    action("效能實測",()=>{tab="效能實測";render()});
     action("建園指引", () => {
       tab = "指引";
       render();
@@ -1596,6 +1625,22 @@ function render() {
     refreshCare = fundingPanel(w, p, action, () => {
       tab = "營運";
       render();
+    });
+  } else if (tab === "林間旅宿") {
+    refreshCare=innPanel(w,p,action,()=>{tab="營運";render()},(rebuild,site)=>{
+      if (site!==undefined) {
+        const err=edit(w,site,"驛站");
+        if(err)return err;
+      }
+      edits.clear();
+      if(rebuild){audio.build();v.rebuild()}
+      return "";
+    },(n)=>{
+      v.visitSite(n,true);
+      focusIndex=-1;
+      tab="";
+      render();
+      note("林間旅宿 · 住宿樓層與櫃台");
     });
   } else if (tab === "禮品店營運") {
     refreshCare = giftPanel(
@@ -1956,6 +2001,8 @@ function render() {
       heal.hidden = subject.health >= 100;
     };
     refreshCare();
+  } else if(tab==="效能實測"){
+    refreshCare=measurePanel(p,action,w,v,()=>paused?0:speed,()=>{tab="";render()});
   } else if (tab === "同伴關係") {
     refreshCare=bondPanel(w,p,action,w.animals[focusIndex]?.id,(id,peer)=>{
       focusIndex=w.animals.findIndex(a=>a.id===id);
@@ -2184,6 +2231,7 @@ function render() {
       ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ankylosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
+      ...hadrosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...stegosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
@@ -2378,6 +2426,7 @@ function updateReport() {
     w.tickets +
     "　茶飲 $" +
     w.sales +
+    (w.inns ? "　旅宿 $" + w.inns.income : "") +
     (w.docent ? "　導覽 $" + w.docent.income : "") +
     (w.retail ? "　禮品 $" + w.retail.income : "") +
     (w.funding ? "\n合約 $" + w.funding.management + "　資助 $" + w.funding.grants +
@@ -2387,14 +2436,17 @@ function updateReport() {
     "　淨額 $" +
     (w.tickets +
       supportIncome(w) +
+      (w.inns?.income ?? 0) +
       (w.docent?.income ?? 0) +
       (w.retail?.income ?? 0) +
       w.sales +
+      (w.balloon?.income ?? 0) +
       (w.cable?.income ?? 0) +
       (w.transport?.income ?? 0) +
       (w.salvage ?? 0) -
       w.spent) +
     (w.salvage ? " · 回收 $" + w.salvage : "") +
+    (w.balloon?" · 氣球票 $"+w.balloon.income:"")+
     (w.cable ? " · 纜車票 $" + w.cable.income : "") +
     (w.transport ? " · 車資 $" + w.transport.income : "") +
     (w.climate ? "\n" + bulletin(w) : "") +
@@ -2611,14 +2663,16 @@ async function start() {
   document.addEventListener("visibilitychange", () => {
     advance();
     suspended = document.hidden;
+    if(suspended)interrupt("切到背景");
     audio.visibility(suspended);
   });
   bind("#pause", () => {
     advance();
     paused = !paused;
+    if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");
@@ -2626,6 +2680,7 @@ async function start() {
   });
   bind("#speed", () => {
     advance();
+    interrupt("變速");
     speed = speed === 4 ? 1 : speed * 2;
     $("#speed").textContent = speed + "×";
   });
@@ -2703,9 +2758,10 @@ async function start() {
       const inspecting =
         !section.hidden && (tab === "繁育" || tab === "個體" || tab === "活動");
       const portrait = innerHeight > innerWidth;
+      const before=meter?performance.now():0,offset=advance(),after=meter?performance.now():0;
       v.draw(
         paused ? 0 : speed,
-        advance(),
+        offset,
         inspecting && portrait,
         inspecting && !portrait ? section.offsetWidth / innerWidth : 0,
         inspecting && portrait
@@ -2713,6 +2769,7 @@ async function start() {
           : 0,
         direct(dt),
       );
+      meter?.(w,paused?0:speed,now,after-before,performance.now()-after);
       updateSchool();
       if (lessonSpot) {
         const point=v.lessonPoint(lessonSpot.p);
@@ -2773,6 +2830,7 @@ async function start() {
     if (tab === "客流") updateTraffic();
     if (tab === "茶屋調度") updateTea();
     refreshCare?.();
+    if ((focusIndex===-11||focusIndex===-12)&&!tool&&!tab)note(balloonStatus(w));
     if ((focusIndex === -5 || focusIndex === -6) && !tool && !tab) {
       const l = w.cable?.line;
       if (l) note(cableStatus(w, l));

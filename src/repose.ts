@@ -1,4 +1,5 @@
 import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
+import { isHadrosaur, hadrosaurModels } from "./hadrosaurs.ts";
 import { isAnkylosaur, ankylosaurModels } from "./ankylosaurs.ts";
 import { isStegosaur,stegosaurModels } from "./stegosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
@@ -111,6 +112,8 @@ export function eyelids(
             const bulge = Math.max(0, 1 - x * x - y * y);
             if(isDromaeosaur(species)){
               point.set(.335+.01*x,.367+.009*y,side*(.893*dromaeosaurModels[species].orbit+.004+.006*bulge)).scaleInPlace(model.length);
+            } else if(isHadrosaur(species)){
+              point.set(.386+.0057*x,.225+.0047*y,side*(.917*hadrosaurModels[species].orbit+.003+.003*bulge)).scaleInPlace(model.length);
             } else if(isAnkylosaur(species)){
               point.set(.397+.006*x,.226+.005*y,side*(.893*ankylosaurModels[species].orbit+.003+.004*bulge)).scaleInPlace(model.length);
             } else if(isStegosaur(species)){

@@ -9,6 +9,7 @@ export const roles = [
   "清潔員",
   "導覽員",
   "售貨員",
+  "房務員",
 ] as const;
 export type Role = (typeof roles)[number];
 type Shift = (typeof shifts)[number];
@@ -19,6 +20,7 @@ export const rates = {
   清潔員: 12,
   導覽員: 14,
   售貨員: 8,
+  房務員: 4,
 };
 type Entry = {
   since: number;
@@ -44,6 +46,8 @@ export function hired(w: World, r: Role) {
       return !!w.cleaning?.staff;
     case "導覽員":
       return !!w.docent;
+    case "房務員":
+      return !!w.inns && Object.keys(w.inns.sites).length>0;
     case "售貨員":
       return !!w.retail?.sites.some((p) => w.land[p].gift?.hired);
   }
@@ -60,11 +64,14 @@ function enabled(w: World, r: Role) {
       return !!w.cleaning?.staff?.duty;
     case "導覽員":
       return !!w.docent?.duty && !!w.docent.books && !w.watch?.incident;
+    case "房務員":
+      return !!w.inns && Object.values(w.inns.sites).some(s=>s.open);
     case "售貨員":
       return !!w.retail?.sites.some((p) => w.land[p].gift?.open);
   }
 }
 function finishing(w: World, r: Role) {
+  if (r === "房務員") return w.guests.some(g=>g.outing?.room);
   if (r === "售貨員")
     return w.guests.some((g) => g.phase === 1 && w.land[g.goal]?.gift?.open);
   const k =
@@ -95,6 +102,8 @@ function meter(w: World, r: Role) {
       return w.cleaning?.staff?.hours ?? 0;
     case "導覽員":
       return w.docent?.hours ?? 0;
+    case "房務員":
+      return w.inns?.hours ?? 0;
     case "售貨員":
       return w.retail?.hours ?? 0;
     default:
@@ -208,7 +217,8 @@ export function validShifts(w: World) {
       typeof e.on !== "boolean" ||
       typeof e.closing !== "boolean" ||
       (e.closing && !e.on) ||
-      (r !== "補給員" && r !== "售貨員" && !hired(w, r)) ||
+      (r !== "補給員" && r !== "售貨員" && r !== "房務員" && !hired(w, r)) ||
+      (r === "房務員" && !w.inns?.builds) ||
       (r === "售貨員" && !w.retail?.hires)
     )
       return false;
@@ -218,7 +228,7 @@ export function validShifts(w: World) {
         ? e.base !== e.since % 100
         : counter < e.base ||
           counter - e.base < e.worked ||
-          (r !== "售貨員" && counter - e.base !== e.worked)
+          (r !== "售貨員" && r !== "房務員" && counter - e.base !== e.worked)
     )
       return false;
     const pay = paidSince(w, r);

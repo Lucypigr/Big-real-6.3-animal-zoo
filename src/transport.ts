@@ -277,7 +277,7 @@ function wants(w: World, l: RideLine, g: Guest, i: number) {
   if (
     l.queue[i].length >= waitingLimit ||
     g.budget <
-      l.fare +
+      l.fare + (g.outing?.room?.rate ?? 0) +
         (g.phase === 1
           ? w.land[g.goal]?.gift
             ? prices[w.land[g.goal].gift!.product]
@@ -393,6 +393,7 @@ export function shuttleTick(w: World) {
   if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
     if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
+    if(g.skyPass&&(w.balloon?.line?.riders.includes(g.id)||w.balloon?.line?.queue.some(q=>q.id===g.id)))continue;
     if (w.cable?.line && cableBooked(w.cable.line, g.id)) continue;
     const i = stop(l, g);
     if (i === undefined || !wants(w, l, g, i)) continue;

@@ -40,6 +40,7 @@ export function walkers(w: World) {
   const aboard = new Set([
     ...(w.transport?.line?.onboard ?? []),
     ...(w.cable?.line?.riders.flat() ?? []),
+    ...(w.balloon?.line?.riders??[]),
   ]);
   const count = new Map<number, number>();
   for (const g of w.guests)

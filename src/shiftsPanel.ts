@@ -76,6 +76,7 @@ export function shiftsPanel(
       );
       if (role === "保全")
         text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
+      if (role === "房務員") text.push("全店同班，已訂床者退房後才下班。薪資合計各值勤門店。");
       if (role === "售貨員")
         text.push(
           "全店同班，服務完正在前往或排隊的顧客後休店。出勤列班次秒數，薪資合計各開店櫃員。",

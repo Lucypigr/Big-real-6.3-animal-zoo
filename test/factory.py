@@ -12,9 +12,9 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/ankylosaurs.json','src/stegosaurs.json','src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/bovids.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/hadrosaurs.json','src/ankylosaurs.json','src/stegosaurs.json','src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/bovids.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
-    for file in ['ankylosaurs','stegosaurs','skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','bovids','equids','foxes','permian','school']:
+    for file in ['hadrosaurs','ankylosaurs','stegosaurs','skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','bovids','equids','foxes','permian','school']:
         shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -54,6 +54,12 @@ with tempfile.TemporaryDirectory() as folder:
     shape.write_text(json.dumps(runners))
     check(["velociraptor"])
     shutil.copyfile(root/"tools/dromaeosaurs.json",shape)
+    shape=project/"tools/hadrosaurs.json"
+    bills=json.loads(shape.read_text())
+    bills["parasaurolophus"]["crest"]-=.003
+    shape.write_text(json.dumps(bills))
+    check(["parasaurolophus"])
+    shutil.copyfile(root/"tools/hadrosaurs.json",shape)
     shape=project/"tools/ankylosaurs.json"
     clubs=json.loads(shape.read_text())
     clubs["zuul"]["fin"]-=.003
@@ -257,10 +263,10 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+list(cats)+herd+[p['asset'] for p in profiles.values()]+oxen+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+list(cats)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(clubs)+list(plates)+list(crowns)+list(runners))
+    check(['river','sail','koi']+foxes+list(cats)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
     shutil.copyfile(root/'tools/cavity.py',project/'tools/cavity.py')
     with open(project/'tools/pebble.py','a') as f:f.write('\n# modified\n')
-    check(list(clubs)+list(plates)+list(crowns))
+    check(list(bills)+list(clubs)+list(plates)+list(crowns))
     shutil.copyfile(root/'tools/pebble.py',project/'tools/pebble.py')
     runtime=project/'src/stegosaurs.json'
     step=json.loads(runtime.read_text())
@@ -273,3 +279,9 @@ with tempfile.TemporaryDirectory() as folder:
     step["species"]["包頭龍"]["stride"]+=.008
     runtime.write_text(json.dumps(step))
     check(["euoplocephalus"])
+    shutil.copyfile(root/"src/ankylosaurs.json",runtime)
+    runtime=project/'src/hadrosaurs.json'
+    step=json.loads(runtime.read_text())
+    step["species"]["埃德蒙頓龍"]["stride"]+=.008
+    runtime.write_text(json.dumps(step))
+    check(["edmontosaurus"])

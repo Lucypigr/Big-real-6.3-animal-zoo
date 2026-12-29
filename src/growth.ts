@@ -9,6 +9,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
+import { isHadrosaur } from "./hadrosaurs.ts";
 import { isBovid } from "./bovids.ts";
 import { isCervid, isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
@@ -171,6 +172,7 @@ export function proportions(rig: Skeleton, species: Species) {
         ? "tail_1"
         : "tail1"]: p.tail,
   };
+  if (isHadrosaur(species)) factors.crest = -.76;
   if (p.fin) for (const s of [1, -1]) factors["pectoral" + s] = p.fin;
   if (p.fin && (isPlesiosaur(species) || isMosasaur(species))) for (const s of [1,-1]) factors["pelvic"+s] = p.fin;
   if (p.wing) for (const s of ["L", "R"]) factors["wing_1_" + s] = p.wing;

@@ -1,3 +1,5 @@
+import { roomTick, type Inns } from "./inn.ts";
+import {balloonTick,type Balloon} from "./balloon.ts";
 import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
 import {bridgeAnchor,type Span} from "./bridge.ts";
 import {friends,inclination,type Society} from "./bonds.ts";
@@ -17,6 +19,7 @@ import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.t
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { invitation,campaignExit,type Campaign } from "./marketing.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
+import { isHadrosaur } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
@@ -141,6 +144,7 @@ export const price = {
   草地: 0,
   步道: 20,
   棧橋: 95,
+  繫留坪: 360,
   員工道: 30,
   圍欄: 45,
   工作門: 45,
@@ -196,6 +200,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  skyPass?:true;
   outing?: Outing;
   visit?: Visit;
   glimpse?: Observation;
@@ -269,6 +274,7 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  balloon?:Balloon;
   society?: Society;
   quiet?: QuietPlan;
   life?: Lifetime;
@@ -277,6 +283,7 @@ export type World = ReturnType<typeof initialWorld> & {
   skills?: Skills;
   shifts?: Schedule;
   retail?: Retail;
+  inns?: Inns;
   funding?: Funding;
   cleaning?: Cleaning;
   docent?: GuideService;
@@ -425,6 +432,8 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (tool==="繫留坪" && w.balloon?.line?.site!==p) return "請至營運的繫留氣球選址";
+  if(tool==="拆除"&&(w.balloon?.line?.site===p||w.balloon?.line?.stop===p))return "請先於營運停航並拆除繫留坪";
   if ((tool==="棧橋"&&!bridge?.span)||(tool==="拆除"&&!bridge&&(c.span || (c.type==="步道"&&bridgeAnchor(w,p)))))
     return "請至路線施工 → 跨水棧橋，重選兩岸整橋拆除";
   if (w.docent && tool !== "治療" && tool !== "補料" && lockGuide(w,p))
@@ -483,6 +492,7 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
     if (w.drainage?.inlets[p]) return "請先到雨水排水移除截水溝";
     if (w.drainage?.depth[p]) return "步道積水，請先排水或等待乾燥";
     if (w.cleaning) {
@@ -1051,6 +1061,7 @@ export function tick(w: World) {
   else if (w.shifts) clock(w);
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
+  if (w.inns) roomTick(w);
   if (w.cleaning?.staff) cleaningTick(w);
   if (w.docent) guideTick(w);
   if (w.quiet && w.time % 10 === 0) hear(w);
@@ -1975,9 +1986,11 @@ export function tick(w: World) {
   }
   const passengers = w.transport?.line ? shuttleTick(w) : undefined;
   const aerial = w.cable?.line ? cableTick(w, passengers) : undefined;
+  const skyRiders=w.balloon?.line?balloonTick(w,passengers,aerial):undefined;
   for (const g of w.guests) {
     if (g.outing) needs(w, g);
     if (
+      skyRiders?.has(g.id) ||
       aerial?.has(g.id) ||
       passengers?.has(g.id) ||
       (g.outing && together(w, g))
@@ -2244,7 +2257,7 @@ export function demo(
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
   if (isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
-  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species))
+  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,

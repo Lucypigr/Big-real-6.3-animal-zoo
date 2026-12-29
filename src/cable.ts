@@ -1,3 +1,4 @@
+import {nearRope} from "./balloon.ts";
 import {prices} from "./gift.ts";
 import { authorized,demand,travelStep,travelTime,validDriver,type Driver } from "./drive.ts";
 import { allocate } from "./finance.ts";
@@ -50,6 +51,7 @@ const quote = (a: number, b: number) => 420 + Math.ceil(21 * span(a, b));
 export function survey(w: World, a: number, b: number) {
   if (![a, b].every((p) => Number.isInteger(p) && w.land[p]?.type === "步道"))
     return { error: "纜車塔須設在步道上" } as const;
+  if(w.balloon?.line&&nearRope(w.balloon.line.site,a,b))return {error:"纜線須避開繫留氣球"} as const;
   const length = span(a, b);
   if (length < 3) return { error: "兩站直線距離至少 9 公尺" } as const;
   if (![a, b].every((p) => route(w, gate, false, (d) => d === p)))
@@ -65,7 +67,7 @@ export function scenicSpan(w: World) {
   for (const a of stops)
     for (const b of stops) {
       const d = span(a, b);
-      if (b > a && d >= 3 && d > max) {
+      if (b > a && d >= 3 && d > max && !(w.balloon?.line&&nearRope(w.balloon.line.site,a,b))) {
         max = d;
         best = [a, b];
       }
@@ -192,7 +194,7 @@ function approach(w: World, l: CableLine, i: Station, g: Guest) {
     g.outing?.regroup ||
     g.path.length < 3 ||
     g.p !== l.stops[i] ||
-    g.budget < l.fare + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0)
+    g.budget < l.fare + (g.outing?.room?.rate ?? 0) + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0)
   )
     return;
   const lastLeg = route(w, l.stops[other(i)], false, (p) => p === g.goal);
@@ -263,6 +265,7 @@ export function cableTick(w: World, shuttle?: Set<number>) {
     });
   if (l.driver && !demand(l)) delete l.driver.permit;
   for (const g of w.guests) {
+    if(g.skyPass&&(w.balloon?.line?.riders.includes(g.id)||w.balloon?.line?.queue.some(q=>q.id===g.id)))continue;
     if (shuttle?.has(g.id) || reserved.has(g.id) || released.has(g.id))
       continue;
     for (const i of both)

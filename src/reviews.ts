@@ -6,6 +6,7 @@ export type Visit = {
   giftWait?: number;
   donation?: 3 | 8;
   rested?: true;
+  lodged?: 18 | 28;
   dirty?: true;
   discomfort?: boolean;
   evacuated?: boolean;
@@ -38,6 +39,7 @@ export function validVisit(v: Visit, at: number) {
     (v.evacuated === undefined || v.evacuated === true) &&
     (v.dirty === undefined || v.dirty === true) &&
     (v.rested === undefined || v.rested === true) &&
+    (v.lodged === undefined || (v.rested === true && v.views>0 && (v.lodged===18||v.lodged===28))) &&
     (v.discomfort === undefined || typeof v.discomfort === "boolean") &&
     count(v.entered) &&
     count(at) &&
@@ -153,6 +155,7 @@ export function feedback(rows: Review[]) {
             " 人。需求過高會失去等候加分，請加設驛站並補貨。",
         ]
       : []),
+    ...(rows.some(v=>v.lodged) ? ["林間住宿 "+rows.filter(v=>v.lodged).length+" 人"] : []),
     ...(rows.some(v=>v.guided) ? ["參加現場導覽 " + rows.filter(v=>v.guided).length + " 人"] : []),
     "解說學習 " + rows.filter((v) => v.learned).length + " 人 · 兩站結業 " + rows.filter((v) => v.fieldCourse).length + " 人",
     "起評 1 星。觀賞、看到偏好物種或聽取解說、買茶、排隊合計 10 秒內各加 1 星。",
