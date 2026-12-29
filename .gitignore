@@ -3,3 +3,5 @@ dist/
 *.blend*
 
 generated/
+
+__pycache__/

@@ -46,7 +46,7 @@ def plan():
             raise ValueError(f"Duplicate or invalid asset: {name}/{key}")
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
-        sources = {s:digest(Path("tools")/s) for s in families[family]}
+        sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
         if family=="aviary":
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()

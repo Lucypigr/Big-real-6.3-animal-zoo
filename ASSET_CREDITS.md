@@ -90,3 +90,6 @@ src/markings.ts 與 src/growth.ts 為本專案原創體色與比例規則，套�
 
 ## 0.1.19 · 霧溪谷濕地
 src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以共用岸線、分段彎葉、香蒲花序、浮葉及 256² 週期風紋法線貼圖繪製濕地。使用既有 CC0 草地及自製碎石材質，沒有新增第三方資產、API 或費用。示範性植栽不代表已通過植物物種考證。
+
+## 0.1.20 · 2026-12-29
+本專案原創生成。tools/cavity.py 的短距離遮蔽烘焙套用於八種動物。tools/hide.py、tools/vane.py 產出鱗甲、羽枝、覆羽和對應的 PBR 圖層，嵌入 public 的近中距 GLB。tools/skyprobe.py 以解析天空、地表和林線函式產生 public/valley.env，無外部 HDR 影像。猛禽骨架和動作沿用上列 Mesh2Motion 來源及條款。未新增外購或外部生成服務。

@@ -32,6 +32,7 @@ import {
   Vector3 as V,
   Color3 as C,
   Color4,
+  CubeTexture,
   MeshBuilder as M,
   StandardMaterial,
   DirectionalLight,
@@ -83,6 +84,22 @@ export async function view(
   });
   progress("準備林地與水面");
   const scene = new Scene(engine);
+  // The offline valley probe supplies indirect light to all glTF PBR
+  // skins. Direct lights remain usable even if the .env file is missing.
+  const probe = new CubeTexture(
+    "./valley.env",
+    scene,
+    null,
+    false,
+    null,
+    () => {
+      scene.environmentTexture = probe;
+    },
+    (message) => console.warn("環境光載入失敗，保留直接光", message),
+    undefined,
+    true,
+  );
+  scene.environmentIntensity = 0.44;
   const gl = cacheRequested ? canvas.getContext("webgl2") : null;
   const cache = gl ? staticScenery(scene, gl) : null;
   if (cache) scene.setRenderingAutoClearDepthStencil(1, false);
@@ -1174,12 +1191,17 @@ export async function view(
     drops.setEnabled(raining);
     scene.fogDensity = raining ? 0.028 : 0.012;
     sun.intensity = raining ? 0.52 : 1.44;
+    updateSky();
     return raining;
   }
   let dusk = false;
+  function updateSky() {
+    scene.environmentIntensity = (dusk ? 0.21 : 0.44) * (raining ? 0.72 : 1);
+  }
   function light() {
     cache?.invalidate();
     dusk = !dusk;
+    updateSky();
     paintSky(dusk, raining);
     sun.direction = new V(0.64, dusk ? -0.35 : -1, 0.44);
     sun.diffuse = dusk ? new C(1, 0.49, 0.19) : new C(1, 0.88, 0.68);

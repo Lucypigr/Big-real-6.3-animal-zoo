@@ -62,6 +62,30 @@ try {
             if (actor(1)?.metadata.lod === lod) break;
             await new Promise((r) => setTimeout(r, 60));
           }
+          if (bird && lod === "-mid") {
+            const material = actor(1)
+              .getChildMeshes()
+              .find((m) => m.skeleton).material;
+            for (const t of [
+              material.albedoTexture,
+              material.bumpTexture,
+              material.metallicTexture,
+            ]) {
+              if (!t.isReady())
+                await new Promise((resolve) =>
+                  t.onLoadObservable.addOnce(resolve),
+                );
+              if (t.getSize().width !== 256 || t.getSize().height !== 128)
+                throw Error("incorrect mid atlas");
+            }
+            draw();
+            shots.push(
+              v.engine
+                .getRenderingCanvas()
+                .toDataURL("image/jpeg", 0.96)
+                .split(",")[1],
+            );
+          }
           levels.push([
             actor(1).metadata.lod,
             actor(1).scaling.x,
@@ -137,7 +161,11 @@ try {
     assert.ok(Math.abs(adult[2] - 1) <= 2 ** -23);
     shots.forEach((d, i) =>
       fs.writeFileSync(
-        out + "/" + p.asset + i + ".jpg",
+        out +
+          "/" +
+          p.asset +
+          (shots.length === 3 ? ["mid", 0, 1][i] : i) +
+          ".jpg",
         Buffer.from(d, "base64"),
       ),
     );

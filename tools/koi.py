@@ -141,6 +141,10 @@ mesh=b.data.meshes.new(asset if profile else "Kohaku");mesh.from_pydata(V,[],F);
 obj=b.data.objects.new(asset if profile else "Koi",mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name="Color",type='FLOAT_COLOR',domain='POINT')
 for i,c in enumerate(C):attr.data[i].color=c
+import sys
+sys.path.insert(0,os.path.abspath('tools'))
+from cavity import bake
+bake(mesh,attr,0.036*scale, 0.95)
 uv=mesh.uv_layers.new(name="Scale")
 for l in mesh.loops:uv.data[l.index].uv=UV[l.vertex_index]
 for p in mesh.polygons:p.use_smooth=True

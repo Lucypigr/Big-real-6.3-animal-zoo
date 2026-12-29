@@ -1,0 +1,98 @@
+import { chromium } from "playwright";
+import { demo, catalog } from "../src/world.ts";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const out = process.env.OUT;
+fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await b.newPage({
+    viewport: { width: 832, height: 496 },
+    hasTouch: true,
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text().slice(0, 240));
+  });
+  p.setDefaultTimeout(80000);
+  await p.goto((process.env.URL || "http://localhost:4173") + "/?gl2&lab");
+  await p.waitForFunction(() => window.lab?.frames.length > 2);
+  await p.tap("#pause");
+  await p.evaluate(() => {
+    lab.v.engine.stopRenderLoop();
+    lab.v.quality(1);
+  });
+  for (const [s, c] of Object.entries(catalog)) {
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
+      continue;
+    const w = demo(s);
+    w.animals.length = 1;
+    const data = await p.evaluate(
+      async ({ w, c }) => {
+        const v = lab.v;
+        Object.assign(lab.world(), w);
+        v.reset();
+        v.focus(1);
+        const bird = c.domain === "飛行",
+          fish = c.domain === "水生";
+        v.cam.radius = fish ? 0.82 : bird ? c.length * 1.07 : 3.12;
+        v.cam.beta = fish ? 0.92 : 1.42;
+        v.cam.alpha = -1.97;
+        const draw = () => {
+          v.engine.beginFrame();
+          v.draw(0, 0);
+          v.engine.endFrame();
+        };
+        const actor = () =>
+          v.scene.transformNodes.find(
+            (m) => m.name === "actor" && m.metadata.id === 1,
+          );
+        for (let i = 0; i < 100; i++) {
+          draw();
+          if (actor()?.metadata.lod === "" && v.scene.isReady()) break;
+          await new Promise((r) => setTimeout(r, 70));
+        }
+        draw();
+        const node = actor(),
+          mesh = node.getChildMeshes().find((m) => m.skeleton),
+          mat = mesh.material;
+        const snap = () =>
+          v.engine
+            .getRenderingCanvas()
+            .toDataURL("image/jpeg", 0.96)
+            .split(",")[1];
+        const day = snap();
+        const info = {
+          lod: node.metadata.lod,
+          ready: mat.isReady(mesh),
+          bones: mesh.skeleton.bones.length,
+          normal: !!mat.bumpTexture?.isReady(),
+          orm: !!mat.metallicTexture?.isReady(),
+          albedo: !!mat.albedoTexture?.isReady(),
+          probe: !!v.scene.environmentTexture?.isReady(),
+          indices: v.scene.getActiveIndices(),
+        };
+        if (JSON.stringify(lab.world()) !== JSON.stringify(w))
+          throw Error("sim changed");
+        return { day, info };
+      },
+      { w, c },
+    );
+    console.log(c.asset, JSON.stringify(data.info));
+    assert.equal(data.info.lod, "");
+    assert.ok(data.info.normal && data.info.orm && data.info.ready);
+    assert.ok(data.info.probe);
+    assert.equal(data.info.albedo, c.asset !== "koi");
+    fs.writeFileSync(
+      out + "/" + c.asset + ".jpg",
+      Buffer.from(data.day, "base64"),
+    );
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await b.close();
+}

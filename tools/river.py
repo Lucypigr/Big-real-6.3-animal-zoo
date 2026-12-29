@@ -315,6 +315,10 @@ mesh=b.data.meshes.new('Dermis');mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new('River',mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
 for i,c in enumerate(C):attr.data[i].color=c
+import sys
+sys.path.insert(0,os.path.abspath('tools'))
+from cavity import bake
+bake(mesh,attr,0.115, 1.05)
 mat=b.data.materials.new('Scales');mat.use_nodes=True
 nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=.58
 vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Color';nt.links.new(vc.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
@@ -334,6 +338,9 @@ if not far:
   img.colorspace_settings.name='Non-Color'
   node=nt.nodes.new('ShaderNodeTexImage');node.image=img
   return node.outputs['Color']
+ pigment=texture('color')
+ pigment.node.image.colorspace_settings.name='sRGB'
+ nt.links.new(pigment,sh.inputs[0])
  normal=nt.nodes.new('ShaderNodeNormalMap')
  nt.links.new(texture('normal'),normal.inputs['Color'])
  nt.links.new(normal.outputs[0],sh.inputs['Normal'])
@@ -441,4 +448,4 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
     continue
    limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
-b.ops.export_scene.gltf(filepath=os.path.abspath(os.getenv('ASSET_OUT','public')+'/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True)
+b.ops.export_scene.gltf(filepath=os.path.abspath(os.getenv('ASSET_OUT','public')+'/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')

@@ -60,12 +60,24 @@ function inspect(file) {
   if (near) {
     assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));
     for (const slot of [
-      ...(p ? [mat.pbrMetallicRoughness.baseColorTexture] : []),
+      ...(!file.startsWith("koi")
+        ? [mat.pbrMetallicRoughness.baseColorTexture]
+        : []),
       mat.normalTexture,
       mat.pbrMetallicRoughness.metallicRoughnessTexture,
     ]) {
       const image = g.images[g.textures[slot.index].source];
       assert.ok(g.bufferViews[image.bufferView].byteLength > 0);
+      if (bird) {
+        const start =
+          28 +
+          raw.readUInt32LE(12) +
+          (g.bufferViews[image.bufferView].byteOffset ?? 0);
+        assert.equal(image.mimeType, "image/png");
+        const width = file.endsWith("-mid.glb") ? 256 : 1024;
+        assert.equal(raw.readUInt32BE(start + 16), width);
+        assert.equal(raw.readUInt32BE(start + 20), width / 2);
+      }
     }
   }
   if (!fish && !bird)

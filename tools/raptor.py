@@ -18,7 +18,7 @@ V=[];W=[];C=[];F=[];UV=[]
 def shade(c,k):return tuple(min(1,max(0,v*k)) for v in c)
 def mix(a,d,t):return tuple(x+(y-x)*t for x,y in zip(a,d))
 def vertex(v,c,w,u=0,t=0):
- V.append(v);W.append({w:1} if isinstance(w,str) else w);C.append((*c,1));UV.append((u,t))
+ V.append(v);W.append({w:1} if isinstance(w,str) else w);C.append((*c,1));UV.append((.006,.012) if (u,t)==(0,0) else (u,t))
 def grid(start,n,rows,rev=False):
  for j in range(rows-1):
   for k in range(n-1):
@@ -46,7 +46,7 @@ for i in range((len(body)-1)*steps+1):
   # Scalloped covert rows with a brighter edge and a dark rachis.
   streak=sin(a*23+1.6*sin(26*y))
   tint=1+(.18 if asset=='kite' else .047)*streak+.025*cos(81*y)
-  vertex((r*cos(a),y,z+h*sin(a)),shade(hue,tint),axial(y),k/n*7,(y+.92)*4)
+  vertex((r*cos(a),y,z+h*sin(a)),shade(hue,tint),axial(y),k/n*.5,(y+.92)/1.35)
 grid(0,n+1,len(V)//(n+1),True)
 def tube(points,radii,c,w,sidecount=None):
  start=len(V);m=sidecount or count(5,8,14)
@@ -60,9 +60,9 @@ def tube(points,radii,c,w,sidecount=None):
    vertex(tuple(p),c[i] if isinstance(c,list) and type(c[0])!=float and type(c[0])!=int else c,w[i] if isinstance(w,list) else w)
  grid(start,m+1,len(points))
 gold=(.74,.345,.029);black=(.007,.005,.004)
-horn=profile['beak'];bill=profile['bill']
+horn=profile['beak'];bill=profile['bill']*.89
 for lower in [False,True]:
- contour=[(0,.514,.048),(.065,.493,.046),(.129,.484,.029),(.174,.493,.004)] if lower else [(0,.556,.067),(.055,.56,.065),(.118,.545,.048),(.167,.516,.026),(.184,.479,.014),(.18,.445,.001)]
+ contour=[(0,.514,.048),(.065,.493,.046),(.114,.489,.023),(.15,.485,.003)] if lower else [(0,.556,.067),(.055,.56,.065),(.118,.545,.048),(.163,.522,.025),(.174,.498,.016),(.172,.48,.011),(.152,.461,.001)]
  tube([(0,-.846-d*bill,z) for d,z,r in contour],[r*bill for d,z,r in contour],[gold if i<2 and not lower else shade(horn,1.14 if lower else .8) for i in range(len(contour))],'mouth_lower' if lower else 'mouth_upper')
 for sign,side in [(1,'L'),(-1,'R')]:
  # Orbital skin, pupil and brow embedded in the cranial section.
@@ -74,7 +74,7 @@ for sign,side in [(1,'L'),(-1,'R')]:
     dy=r*f*cos(a)
     vertex((sign*(.108+depth+.48*dy+.004*(1-f)),-.818+dy-(.005 if r<.005 else 0),.586+r*f*sin(a)+(.007 if r<.005 else 0)),c,'head')
   grid(start,n+1,3,sign<0)
- tube([(sign*x,y,z) for x,y,z in [(.073,-.873,.608),(.119,-.816,.613),(.127,-.768,.625)]],[.005,.013,.002],shade(profile['head'],.82),'head')
+ tube([(sign*x,y,z) for x,y,z in [(.073,-.873,.603),(.119,-.816,.611),(.127,-.768,.633)]],[.005,.013,.002],shade(profile['head'],.82),'head')
  if rank:tube([(sign*.045,-.927,.559),(sign*.057,-.914,.568),(sign*.05,-.906,.572)],[.001,.008,.001],black,'mouth_upper')
  s='_'+side
  tube([(sign*x,y,z) for x,y,z in [(.077,.081,.399),(.113,.128,.343),(.086,.198,.234),(.086,.178,.194),(.086,.117,.112),(.086,.063,.03)]],[.078,.073,.042,.025,.015,.018],[profile['breast']]*3+[gold]*3,[q+s for q in ['UpperLeg','LowerLeg','LowerLeg','AnkleLeg','AnkleLeg','Foot']])
@@ -82,7 +82,7 @@ for sign,side in [(1,'L'),(-1,'R')]:
   pts=[(sign*(.086+.056*i*t if i!=2 else .086),.063+(.097 if i==2 else -.162)*t,.026-.011*t) for t in [0,.53,.92,1]]
   tube(pts,[.014,.011,.008,.006],gold,'Foot'+s)
   x,y,z=pts[-1];d=1 if i==2 else -1
-  tube([pts[-1],(x,y+.014*d,z+.004),(x,y+.021*d,z-.012)],[.008,.006,.001],black,'Foot'+s)
+  tube([pts[-1],(x,y+.017*d,z+.01),(x,y+.03*d,z+.006),(x,y+.036*d,z-.005),(x,y+.036*d,z-.015)],[.009,.008,.006,.004,.001],black,'Foot'+s)
 def plume(p,q,width,color,bone,bow=0,rev=False):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
@@ -96,7 +96,7 @@ def plume(p,q,width,color,bone,bow=0,rev=False):
    f=r*u+bow*sin(t*pi)
    pt=(center[0]+f*dy/length,center[1]-f*dx/length,center[2]+.14*r*(1-u*u)+.018*sin(t*pi))
    c=shade(color,value*(1.21 if u==0 else 1-.32*u*u)*(1+.31*t**8))
-   vertex(pt,c,bone(pt,t) if callable(bone) else bone,.5+.5*u,t)
+   vertex(pt,c,bone(pt,t) if callable(bone) else bone,.75+.248*u,.002+.996*t)
  grid(start,cols,rows,rev)
 def wing(x,s):
  return skin(x,[(v,'wing_'+name+s) for v,name in [(.32,'1'),(.5,'2'),(.77,'3'),(1.13,'4'),(1.38,'5'),(1.65,'tip')]])
@@ -111,7 +111,7 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
  for j in range(m+1):
   for k in range(n+1):
    u=k/n;t=j/m;pt=surface(u,t)
-   vertex(pt,mix(profile['back'],profile['flight'],t*t),wing(abs(pt[0]),s),u*9,t*3)
+   vertex(pt,mix(profile['back'],profile['flight'],t*t),wing(abs(pt[0]),s),.502+u*.496,.002+.996*t)
  grid(start,n+1,m+1,sign<0)
  for layer in range(count(1,2,4)):
   n=count(13,20,25)+layer*3
@@ -152,6 +152,10 @@ mesh=b.data.meshes.new(asset);mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new(asset,mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
 for i,c in enumerate(C):attr.data[i].color=c
+import sys
+sys.path.insert(0,os.path.abspath('tools'))
+from cavity import bake
+bake(mesh,attr,0.060, 0.85)
 uv=mesh.uv_layers.new(name='Vane')
 for loop in mesh.loops:uv.data[loop.index].uv=UV[loop.vertex_index]
 for poly in mesh.polygons:poly.use_smooth=True
@@ -212,10 +216,13 @@ if os.getenv('CHECK'):
 else:
  if rank:
   def tex(suffix):
-   img=b.data.images.load(str(Path('generated/vane-'+suffix+'.png').resolve()))
+   img=b.data.images.load(str(Path('generated/vane-'+('mid-' if rank==1 else '')+suffix+'.png').resolve()))
    img.colorspace_settings.name='Non-Color'
    node=nt.nodes.new('ShaderNodeTexImage');node.image=img
    return node.outputs[0]
+  pigment=tex('color')
+  pigment.node.image.colorspace_settings.name='sRGB'
+  nt.links.new(pigment,sh.inputs[0])
   normal=nt.nodes.new('ShaderNodeNormalMap')
   nt.links.new(tex('normal'),normal.inputs['Color'])
   nt.links.new(normal.outputs[0],sh.inputs['Normal'])
@@ -269,4 +276,4 @@ else:
  rig.rotation_mode='XYZ';rig.rotation_euler=(0,0,pi/2)
  scene.frame_start=0;scene.frame_end=offset-2;scene.frame_set(0)
  f=Path(os.getenv('ASSET_OUT','generated'))/(asset+('' if rank==2 else '-'+lod)+'.glb')
- b.ops.export_scene.gltf(filepath=str(f.resolve()),export_format='GLB',export_yup=True,export_animation_mode='SCENE',export_frame_range=True,export_morph_normal=False)
+ b.ops.export_scene.gltf(filepath=str(f.resolve()),export_format='GLB',export_yup=True,export_animation_mode='SCENE',export_frame_range=True,export_morph_normal=False,export_vertex_color='ACTIVE')

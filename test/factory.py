@@ -45,3 +45,6 @@ with tempfile.TemporaryDirectory() as folder:
     spec["packages"]["node_modules/meshoptimizer"]["version"]="1.7.0"
     lock.write_text(json.dumps(spec))
     check([p['asset'] for p in profiles.values()])
+    shutil.copyfile(root/'package-lock.json',lock)
+    with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
+    check(['river','sail','koi','rainbow','char','kite','sea-eagle','haast'])

@@ -34,6 +34,9 @@ for model, seed, units in [('river', 441, 15), ('sail', 704, 23)]:
     normal = np.dstack((-dx, dy, np.full_like(dx, 1.15 if model=='river' else 1.65)))
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
     rough = (.62 if model=='river' else .77) - .21 * plates + .035 * grain + .03 * noise(12)
+    # Recessed seams and variation across plates in linear colour.
+    tone=.76+.18*plates+.038*noise(7)+.03*grain+.055*wrinkle
+    Image.fromarray(np.uint8(np.clip(tone,0,1)*255+.5)).save(out/(model+'-color.png'))
     packed = np.dstack((np.ones_like(rough), rough, np.zeros_like(rough)))
     for suffix, data in [('normal', normal * .5 + .5), ('orm', packed)]:
         Image.fromarray(np.clip(data*255+.5,0,255).astype('uint8')).save(out / (model+'-'+suffix+'.png'))

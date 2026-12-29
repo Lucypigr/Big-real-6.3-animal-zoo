@@ -35,3 +35,10 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 ## 成長與換色
 新增物種同步填 src/growth.ts 的 nursery 和 src/markings.ts 分齡規則。獨立進食至成年為遊戲時間 8–24 分鐘。每次動畫取樣後套用頭、尾、翼或胸鰭比例，依來源網格及階段重用頂點色，無需另外輸出幼體 GLB。換色分段，比例連續。鳥類輸出快取只追蹤實際使用的 meshoptimizer 鎖定資訊，更新遊戲版本不需重匯。
 本機預覽開啟後執行 URL=http://localhost:4173 OUT=/tmp/ages node tools/growth.mjs，再用相同 URL 執行 node tools/nursery.mjs。核對不同年齡同園時成體不變色。
+
+## 0.1.20 共用材質製程
+在 Blender 建立網格與線性頂點色後，匯出前呼叫 tools/cavity.py 的 bake(mesh, color, reach, strength) 一次。以綁定姿勢每點 32 條短射線估算遮蔽，再沿邊濾波。半徑按匯出前的局部尺度調整，避免把腳、翼或下顎的陰影永久留在軀幹。改動共用烘焙會使八種快取失效。魚類花紋仍保留頂點色，錦鯉不需要基色貼圖。猛禽的羽軸和體羽共用圖集，縮小法線後重新正規化。
+
+執行 sh tools/export.sh --plan 檢查影響，sh tools/export.sh --family aviary 單獨匯出猛禽，或 sh tools/export.sh 更新全部失效資產。node tools/lint.mjs 核對 GLB。改變天空時另用 Python、NumPy、Pillow 執行 python3 tools/skyprobe.py 及 python3 test/probe.py。靜態探針只隨天候改變亮度，不反射移動中的動物。
+
+啟動建置預覽，設 URL 和 OUT 後執行 node tools/portraits.mjs 取得同機位近景、node tools/growth.mjs 檢查成長和 LOD、node tools/light.mjs 檢查觸控切換。前兩項在實驗入口固定模擬，最後一項從遊戲按鈕進入。按修改範圍選跑。
