@@ -40,7 +40,7 @@ test("雪豹與獵豹各級成品保留尾長、尾徑、寬掌、收腹和步�
       assert.ok(Number.isFinite(belly), key);
       const walk = model.animationGroups[0];
       walk.start(false).pause();
-      walk.goToFrame((walk.to * 9) / 249);
+      walk.goToFrame((walk.to * 9) / 299);
       const ankle = mesh
         .skeleton!.bones.find((b) => b.name === "front_leg_ankle_l")!
         .getTransformNode()!

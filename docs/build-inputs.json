@@ -73,11 +73,11 @@
   },
   "cheetah": {
     "outputs": {
-      "cheetah-far.glb": "5f66624b6b9a9c7b26ae24a4f345ad40de6ade40e512f98da4cb9fc4b1c08127",
-      "cheetah-mid.glb": "7143dbe4e52eee84cf382906e993598821074535bcd61661167a88c166f0f8e6",
-      "cheetah.glb": "37de391d82f3e3e4063666e8c7e1dbb6df62f506aeb5bc036c849aba059c8b86"
+      "cheetah-far.glb": "39663a59c1c64248c52ba0875325aeeb89a565c150b0f9667910d4dc8be0b094",
+      "cheetah-mid.glb": "a58421794b716b2352f33385fbbc005098b9799f6a914fdd00e03ea4c2c1b738",
+      "cheetah.glb": "1948e9ffd66ce15bd0e62eb80e3ca7c3cf23ef709182c58743d20761a8db6d91"
     },
-    "source": "096621e53cb28d9f7f4af7c468406895cfba938f9a5aec7bb41402d56f38a74d"
+    "source": "c8215e87db0d3c9bdf15da77b62b6304982305b1ad231a2de1386be8ab216e07"
   },
   "chital": {
     "outputs": {
@@ -129,11 +129,11 @@
   },
   "cougar": {
     "outputs": {
-      "cougar-far.glb": "e4e9cd6ec8c579e5c9acc21382d7e691d6b96fc50ac2ce69a828ae9e48aecd87",
-      "cougar-mid.glb": "99d6531eb867a7b3ff1379e0d52881b0b7a8cbc3e7001763fd56d7cac2984519",
-      "cougar.glb": "39f7ef54476edc2790633326cc110acfacc5eaa0f7b92d947c0d6292968f407c"
+      "cougar-far.glb": "7411bff8da0d66a8e504a8090898614ed9ed745674f1eb8633ca4d7f1d8828c6",
+      "cougar-mid.glb": "13e475b70b2c073ff970725b58c279d4299e4d1158f962cce74b7b76f17bcf3e",
+      "cougar.glb": "f846d0baac1025099e1b74290582836a97cb1f66a47639ef2af4b2c76a397213"
     },
-    "source": "4d2efa66045833880777d3c8c0d7972eee19e7238180da3799383fed3a8f6df3"
+    "source": "3df5c02c9af96156ba59c86b2a8b6af397dc38db3550ae4c36c9bd28d776366f"
   },
   "ctenospondylus": {
     "outputs": {
@@ -305,11 +305,11 @@
   },
   "leopard": {
     "outputs": {
-      "leopard-far.glb": "785b58e3ef8a174b6903ad50f5f73651fd778185db885465660e01a641074767",
-      "leopard-mid.glb": "9789f418cf8d424c11af480e29a0ecec73b44c41a4be10ab967e115d5754cf4b",
-      "leopard.glb": "24c3048a0b82afb0498a563bfb24507913228ae6d1eb2db717012a2f0e50124a"
+      "leopard-far.glb": "011906bfdce25f3224366c097b82a62521dbbf596d7a091458599a038f8f4001",
+      "leopard-mid.glb": "3de8440f23d8a3562e72627d49939a65359e4a4ea6e6f42c3cb84e9e8ad45067",
+      "leopard.glb": "d39ac6dfccd5e435e6f1acbd84fc9e3c3c5620d9c1aebf6a83866cb4cbba64a0"
     },
-    "source": "91c138ff0dbdf94ed200cd96f31780a4ee0b8680b12e2ac2ae7f8eb5c4477be7"
+    "source": "2f6edccecfcb4aba780fd2fe6c98aedf517297d8a0214f66aa14eb6da39c407c"
   },
   "leopardcat": {
     "outputs": {
@@ -553,11 +553,11 @@
   },
   "snow-leopard": {
     "outputs": {
-      "snow-leopard-far.glb": "85d47f47ae2a2042ee5f35d6114ed124ffd6ea67738a889318ec2e27e81a310b",
-      "snow-leopard-mid.glb": "379e414d123a1c3155979fbaff6f26d52993bee0c5acd4a20080c2de2cd48d71",
-      "snow-leopard.glb": "b32a77f613475b037d38948a39ec476e0d051bfa5f33400e9e54648bd942bb7f"
+      "snow-leopard-far.glb": "769bff9e3282f47cf9bc8571ee2c70455c98520c7f57c776cdea6e43e8c39ec3",
+      "snow-leopard-mid.glb": "009fd4c992e72741ef5832ea88acb444c657a1bb17fed88f7d86189480dc99cd",
+      "snow-leopard.glb": "1496da243138b115980b7260b1c03a88695f6cb79db442cc5f62dfa8474bb306"
     },
-    "source": "d132f463b42410e3dbcfe4b78366d019c2ccfc47cbee6d502b8324aab607b746"
+    "source": "5e340f8af7c5c3f9130caf7fa02e7cd06804d9a9c9fd8192b0a6c00c40892ff5"
   },
   "sphenacodon": {
     "outputs": {
@@ -593,11 +593,11 @@
   },
   "tiger": {
     "outputs": {
-      "tiger-far.glb": "316288d42d7a3af5f5754b109399784847a0ae0a48e77da49312eaa4eccb95f9",
-      "tiger-mid.glb": "bbb111a027780adea4d22e69faf2f97b7b21d3e4611e769116342e0d59eb4587",
-      "tiger.glb": "d50e6c519a0be8057741964db1da4d88b0e896eae8496c713d548eb256367b17"
+      "tiger-far.glb": "dd0977f7339c8870676fb025ff6aed2482b6a550afe2f593b905982329b9cf4a",
+      "tiger-mid.glb": "7381bf87d5b353b68653326bcc37883bf2c0f86393ff9dfaa14e6ff9125e3a38",
+      "tiger.glb": "be42e4a25a1aaffb7965e8ed84013debe8e649dfe8a161d69336714ae25d219b"
     },
-    "source": "47f28a853e3925666d2f712fde36c2ba01a37de606a89e216d3696394ea9cb7d"
+    "source": "921a691b1e0860817dcd8d0d991b7913f4dc0ae38913b939964dccbe9112f3db"
   },
   "undulata": {
     "outputs": {

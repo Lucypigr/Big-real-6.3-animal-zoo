@@ -642,3 +642,7 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 - `python3 tools/factory.py --family felid --resume` 以 Blender 4.3.2 產出五種三階。第一輪雪豹遠階尾巴前段近乎等徑，減面後尾椎 tail_3 沒有權重大於 0.15 的頂點，test/felid.py 中止寫入。調整雪豹尾毛截面增厚係數 1.927 → 1.712 後，12 份暫存命中，只重做 3 份。回讀 15 份均通過步態、尾椎、足部、取食和飲水驗證。原有 9 份逐位元相同，新增近／中／遠階獵豹 64,135／26,322／9,160、雪豹 63,884／26,251／9,160 三角。全庫 84 種候選，252 GLB，正式驗收 0 種。
 - test/factory.py 定向驗證 4 例。未改動、花豹尾彎、雪豹尾徑、共用 felid.py 變更時分別排入 0、1、1、5 種。單種可用 `python3 tools/factory.py --resume --species snow-leopard`。test/felidShape.ts 在 Babylon NullEngine 讀取 6 份新模型，驗證尾長、尾徑、掌寬、腰腹和步相都有差異。test/sim.ts 定向跑兩種幼體長成、全庫頭骨特寫和自動追蹤，4/4。
 - `URL=http://127.0.0.1:44840 SPECIES=獵豹,雪豹 OUT=/tmp/felids222 node tools/felid.mjs`，以 Chromium 832×496、SwiftShader WebGL2、觸控模擬，經存檔、物種園、追蹤，在同一模擬擷取飲水、兩個覓食步相、進食和兩個社交／巡遊步相。[首列獵豹，次列雪豹](felids-0222.jpg)。兩者近階 PBR 三張貼圖、抬頭與俯身檢查通過，兩組成品與實景站逐檔一致。回看可辨腰線、足掌、實斑與環斑、粗尾和跨步差異。進食時嘴靠食臺邊緣，仍需補食物到口的過程、近距離顱面、奔跑追獵和坡面落足連續驗收。抽樣無法判定 iPhone 效能。
+
+## 0.2.26 · Stalk 第六段
+保留前五段。src/felids.json 的 gallop 表示母版座標每循環的前進距離（2.5–3.25），會影響個別物種快取、足端反解及顯示端步相。調整單一物種後以 python3 tools/factory.py --plan 核對範圍，再用 python3 tools/factory.py --family felid --resume 匯出三階及更新雜湊紀錄。修改共用曲線須重驗全族。更換已發布動畫時同步更新 src/view.ts 的 gait 查詢版本以避免舊快取。
+執行 python3 test/factory.py 核對增量失效範圍、node tools/gallop-check.mjs 核對三階動作，按 [實景程序](gallop-0226.md) 觀察追逐。骨端位移檢查不能替代掌墊接地目視。

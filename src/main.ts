@@ -42,7 +42,7 @@ import {canopyPanel} from "./canopyPanel.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
-import { setMixing, divert, mixingText, firstThreat } from "./mixing.ts";
+import { setMixing, divert, mixingText, newThreat, firstThreat } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
 import { BrushPanel } from "./brushPanel.ts";
 import { exchangePanel } from "./exchangePanel.ts";
@@ -1365,8 +1365,20 @@ function render() {
     }
     action("返回混養",()=>{tab="混養";render()});
   } else if (tab === "混養") {
+    const redirect=action("緊急分流 $30", () => {
+      const err = divert(w);
+      if (err) return note(err);
+      edits.clear();
+      render();
+    });
+    const context=document.createElement("p");
+    section.append(context);
     refreshCare = () => {
-      const text = mixingText(w);
+      redirect.hidden=!w.mixing?.alerts.length;
+      const text = mixingText(w,true);
+      context.hidden=redirect.hidden;
+      const full=redirect.hidden?"":mixingText(w);
+      if(context.textContent!==full)context.textContent=full;
       if (p.textContent !== text) p.textContent = text;
     };
     refreshCare();
@@ -1381,6 +1393,11 @@ function render() {
         },
         mode === (w.mixing?.mode ?? "分隔"),
       );
+    if(w.mixing?.mode==="風險管理")action(w.mixing.pauseOnAlert?"關閉預警暫停":"追逐預警時暫停",()=>{
+      if(!w.mixing)return;
+      w.mixing.pauseOnAlert=!w.mixing.pauseOnAlert;
+      edits.clear();render();
+    },!!w.mixing.pauseOnAlert);
     action("追蹤獵食者與獵物",()=>{
       const pair=firstThreat(w);
       if(!pair)return note("沒有連通的獵食者與獵物");
@@ -1396,12 +1413,6 @@ function render() {
     if(!w.animals.length)action("雙區演練園",()=>{
       if(!paused) $("#pause").click();
       tab="邊界演練";render();
-    });
-    action("緊急分流 $30", () => {
-      const err = divert(w);
-      if (err) return note(err);
-      edits.clear();
-      render();
     });
     action("返回營運", () => {
       tab = "營運";
@@ -2831,8 +2842,14 @@ async function start() {
         if (tab === "營運") render();
         note(w.rainUntil ? "園區開始降雨" : "雨停了");
       }
-      if (w.mixing?.alerts.some((e) => e.since === w.time))
-        note("混養追逐預警 · 營運 → 混養管理");
+      if (newThreat(w)) {
+        if(w.mixing?.pauseOnAlert){
+          paused=true;
+          interrupt("追逐預警");
+          $("#pause").textContent="繼續";
+        }
+        note((paused?"已暫停 · ":"")+"追逐預警 · 點上方警示追蹤或分流");
+      }
       if (w.mixing?.last?.at === w.time) note("混養受傷 · 營運 → 獸醫巡診");
       const event = w.hazards?.current;
       if (event !== previous || event?.start === w.time)
@@ -2844,7 +2861,7 @@ async function start() {
             : "警報解除 · 請檢查水電與交通",
         );
       audio.update(w, v.cam);
-    });
+    },()=>paused);
   document.addEventListener("visibilitychange", () => {
     advance();
     suspended = document.hidden;
@@ -2852,8 +2869,9 @@ async function start() {
     audio.visibility(suspended);
   });
   bind("#pause", () => {
+    const resume=paused;
     advance();
-    paused = !paused;
+    paused = !resume;
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
@@ -2969,14 +2987,15 @@ async function start() {
       }
     }
   });
-  let priorRisk = 0;
+  let priorRisk = 0, hadEmergency=false;
   const warning = document.createElement("button");
   warning.style.background = "#933c26";
   warning.setAttribute("aria-live", "polite");
   warning.hidden = true;
   $("#info").after(warning);
   warning.onclick = () => {
-    tab = "安全中心";
+    if (!w.watch?.incident && !w.mixing?.alerts.length) return;
+    tab = w.watch?.incident ? "安全中心" : "混養";
     tool = null;
     render();
   };
@@ -2991,12 +3010,19 @@ async function start() {
           " / 100 · 請至營運的安全中心恢復巡查或加裝監測器",
       );
     priorRisk = risk;
-    if (emergency && warning.hidden)
+    if (emergency && !hadEmergency)
       note("緊急休園 · 請點上方警示進入安全中心");
-    if (!emergency && !warning.hidden && w.watch?.report && !w.open)
+    if (!emergency && hadEmergency && w.watch?.report && !w.open)
       note("保全已返回入口 · 可至營運重新開園");
-    $("#info").hidden = !!emergency;
-    warning.hidden = !emergency;
+    hadEmergency=!!emergency;
+    const threat=w.mixing?.alerts[0];
+    $("#info").hidden = !!emergency || !!threat;
+    warning.hidden = !emergency && !threat;
+    if(!emergency && threat){
+      const seconds=Math.max(0,Math.ceil((threat.since+60-w.time)/10));
+      const label=seconds?"追逐預警 · "+seconds+" 秒 ›":"追逐危險 ›";
+      if(warning.textContent!==label)warning.textContent=label;
+    }
     if (emergency) {
       const label =
         (emergency.drill ? "演練" : "警報") + " · " + emergency.stage + " ›";

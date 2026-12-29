@@ -51,6 +51,12 @@ with tempfile.TemporaryDirectory() as folder:
     shape.write_text(json.dumps(bears))
     check(["moon-bear"])
     shutil.copyfile(root/"tools/bears.json",shape)
+    motion=project/"src/felids.json"
+    record=json.loads(motion.read_text())
+    record["species"]["獵豹"]["gallop"]-=.08
+    motion.write_text(json.dumps(record))
+    check(["cheetah"])
+    shutil.copyfile(root/"src/felids.json",motion)
     shape=project/"tools/felids.json"
     cats=json.loads(shape.read_text())
     cats["leopard"]["curl"]-=.015

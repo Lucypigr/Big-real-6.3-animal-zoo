@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.25
+# Goal 2 · 霧溪谷 0.2.26
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -597,3 +597,6 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 基準 b4ff3be。營運 → 補給通道檢查 → 比較補給方案。src/supplyStudy.ts 產生可付費的草案並用副本逐刻投影。src/forecast.worker.js 也服務票價及封園演練。src/supplyStudyPanel.ts 在確認時重新核對快照與報價，src/main.ts 負責整筆施工歷史。
 - 參見 docs/supply-study-0225.md 和 test/supplyStudy.ts。外環園的解法是選擇租車及卸貨門。原未改建負例刻意保留，避免擅自開門、扣款或改存檔。長測仍須區分已採用與未採用的存檔。
 - 84 種候選、0 正式。後續處理大貓追逐的疾跑步態、一般牆體損壞、同職多人合作與裝置實測。沒有改動 GDD、main 或正式站。
+
+## 2026-12-30 · 0.2.26 · goal2
+接續 ceebebe。混養雙區演練園新增追逐預警暫停與快速分流，舊園預設關閉。五種大貓依行走距離播放四拍奔跑，原有追逐判定保留。見 [重現指令](docs/gallop-0226.md)。108 個測試檔通過，最後面板調整另驗兩檔、觸控、型別與建置。84 候選、29 母版、26 跨種、252 GLB、0 正式。續驗其餘四種實景及轉向，推進一般圍欄損壞與維修調度。iPhone 未測，Pages 仍為 0.1.117。

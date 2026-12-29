@@ -8,7 +8,8 @@
       "cost": 780,
       "stride": 1.87,
       "speed": 0.421,
-      "domain": "陸地"
+      "domain": "陸地",
+      "gallop": 2.76
     },
     "花豹": {
       "asset": "leopard",
@@ -17,7 +18,8 @@
       "cost": 694,
       "stride": 1.52,
       "speed": 0.463,
-      "domain": "陸地"
+      "domain": "陸地",
+      "gallop": 2.91
     },
     "美洲獅": {
       "asset": "cougar",
@@ -26,7 +28,8 @@
       "cost": 652,
       "stride": 1.63,
       "speed": 0.432,
-      "domain": "陸地"
+      "domain": "陸地",
+      "gallop": 2.85
     },
     "獵豹": {
       "asset": "cheetah",
@@ -35,7 +38,8 @@
       "cost": 748,
       "stride": 1.827,
       "speed": 0.487,
-      "domain": "陸地"
+      "domain": "陸地",
+      "gallop": 3.21
     },
     "雪豹": {
       "asset": "snow-leopard",
@@ -44,7 +48,8 @@
       "cost": 816,
       "stride": 1.348,
       "speed": 0.413,
-      "domain": "陸地"
+      "domain": "陸地",
+      "gallop": 2.63
     }
   }
 }

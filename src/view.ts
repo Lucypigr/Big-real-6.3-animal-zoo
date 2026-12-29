@@ -1,6 +1,6 @@
 import {sluiceDisplay} from "./sluiceView.ts";
 import {rescueFlight} from "./safety.ts";
-import {isFelid} from "./felids.ts";
+import {isFelid,felineModels} from "./felids.ts";
 import {predatorPair} from "./mixing.ts";
 import { clinicDisplay } from "./clinicView.ts";
 import {climbPose,crossingTurn} from "./climb.ts";
@@ -1527,7 +1527,8 @@ export async function view(
   // Only the coarse rigs are needed at the overview. Camera approach
   // requests additional detail. Failures retain a usable, animated animal.
   const pool = new RigPool(async (file) => {
-    const rig = await LoadAssetContainerAsync("./" + file + ".glb", scene);
+    const revision=rigContract(file).family==="felid" ? "?gait=2" : "";
+    const rig = await LoadAssetContainerAsync("./" + file + ".glb"+revision, scene);
     try {
       if (!rig.animationGroups[0] || !rig.skeletons.length)
         throw Error("動物骨架載入失敗 " + file);
@@ -2945,10 +2946,14 @@ export async function view(
         }
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
-        // Five baked action windows. Sampling follows simulation time, including pause and LOD switches.
+        // The sixth window is reserved for climbing or galloping by family.
         if (isPrimate(a.species)) visual.blob.setEnabled(!climb || climb.y < .06 || a.action==="高臺觀望" || !!a.climb?.cross);
         const clip = instance!.animationGroups[0];
         const swimming = waterAt(wetT > 0.5 ? to : a.p) > 0;
+        // A pursuit may spend one tick at a cell centre before repathing.
+        // Hold the running pose there instead of crossfading to idle.
+        const cat=isFelid(a.species) ? felineModels[a.species] : undefined;
+        const running=cat && a.action==="追逐" && !waiting;
         const action =
           (a.path.length && !waiting) || stepping || climb?.walking
             ? swimming
@@ -2960,12 +2965,12 @@ export async function view(
                 ? 4
                 : 2;
         const cycles = [6, 2.2, 0.55, 1.4, 1];
-        const propel = action === 0 || (aquatic && action === 1);
+        const propel = running || action === 0 || (aquatic && action === 1);
         if (propel)
           visual.phase =
             visual.phase +
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
-              (catalog[a.species].stride * (longNeck ? age?.scale ?? 1 : size));
+              ((running ? cat.gallop : catalog[a.species].stride) * (longNeck ? age?.scale ?? 1 : size));
         const phase =
           !aquatic && action === 3
             ? Math.min(1, (35 - a.timer + fraction) / 35)
@@ -3185,13 +3190,13 @@ export async function view(
           visual.playback!(
             visual.blend,
             now,
-            climb?.climbing ? 5 : action + (peer ? 10 : 0),
+            climb?.climbing || running ? 5 : action + (peer ? 10 : 0),
             bend,
             () => {
-              // Scansorial exports frames 1..299. Babylon includes time zero
+              // Scansorial and Stalk export frames 1..299. Babylon includes time zero
               // before the first key, so offset both ends of every cycle.
-              const key = climb?.climbing ? climb.frame : action * 50 + 48 * sample;
-              clip.goToFrame(primate ? clip.to * (key + 1) / 299 :
+              const key = climb?.climbing ? climb.frame : (running ? 5 : action) * 50 + 48 * sample;
+              clip.goToFrame(primate || cat ? clip.to * (key + 1) / 299 :
                 clip.from + (clip.to - clip.from) * key / 248);
               visual.fit?.(
                 young,
@@ -3270,7 +3275,7 @@ export async function view(
               size,
               { ...meal, board: position(a.p) },
             );
-          } else if (action === 2 && !pool && !aquatic && !climb) {
+          } else if (!running && action === 2 && !pool && !aquatic && !climb) {
             visual.plant ??= contactRig(instance!.skeletons[0]);
             visual.plant!(
               visual.supports,
@@ -3281,7 +3286,7 @@ export async function view(
               size,
             );
           } else if (
-            !climb && (action === 0 ||
+            !climb && (running || action === 0 ||
               (!climb && visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
             visual.plant &&
             (slope || w.land[a.p].h === w.land[to].h)

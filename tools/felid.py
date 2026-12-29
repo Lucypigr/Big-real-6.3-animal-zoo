@@ -328,6 +328,74 @@ rig.animation_data_clear()
 for a in list(b.data.actions):b.data.actions.remove(a)
 rig.animation_data_create().action=b.data.actions.new("Stalk")
 scene.frame_start=1;scene.frame_end=249
+# Four-beat rotary gallop. Solve in the unscaled bind space (forward -Y).
+# Each paw retracts exactly one stride per cycle while it carries weight.
+def gallop(t):
+ from mathutils import Matrix
+ from math import sqrt
+ bones=rig.pose.bones
+ stride=next(row['gallop'] for row in json.loads(Path('src/felids.json').read_text())['species'].values() if row['asset']==key)
+ def roll(angle):return Quaternion((1,0,0),angle)
+ def orient(name,q):
+  j=bones[name]
+  j.matrix=Matrix.LocRotScale(j.head.copy(),q @ j.bone.matrix_local.to_quaternion(),None)
+  b.context.view_layer.update()
+ for j in bones:j.matrix_basis=Matrix.Identity(4)
+ b.context.view_layer.update()
+ phase=2*pi*t
+ # The short collected suspension follows the foreleg push. Counter-rotate
+ # the chest and neck so the cat keeps its eyes on the moving target.
+ flex=(stride-1.45)*.115*cos(phase)
+ lift=.048*cos(phase*2)
+ # Translate hips rather than root so the runtime can ease in and out.
+ hip=bones['hips']
+ transform=hip.matrix.copy()
+ transform.translation.z=.928+lift
+ hip.matrix=transform
+ b.context.view_layer.update()
+ orient('hips',roll(flex))
+ orient('spine_1',roll(.32*flex))
+ orient('spine_2',roll(-.57*flex))
+ orient('spine_3',roll(-.8*flex))
+ orient('spine_4',roll(.31+.32*flex))
+ orient('spine_5',roll(.27))
+ orient('head',roll(.19-.035*sin(phase*2)))
+ orient('mouth',roll(.09))
+ for front in (False,True):
+  for side in ('l','r'):
+   prefix=('front' if front else 'back')+'_leg_'
+   name=lambda part:prefix+part+'_'+side
+   # Opposite leads at the fore and hind pairs. Flight at phases 0 and .5.
+   centre=(.25 if front else .75)+(.057 if (side=='l')==front else -.057)
+   d=(t-centre+.5)%1-.5
+   stance=.108
+   swing=max(0,(abs(d)-stance)/(.5-stance))
+   arc=sin(pi*.5*swing)**2
+   sweep=d if not swing else (1 if d>0 else -1)*(stance*(1-swing*swing)+(.5-stance)*swing*(1-swing)**2)
+   y=(-.65 if front else .55)+stride*sweep
+   z=.02+arc*(.285 if front else .32)
+   lean=sweep*(1.46 if front else 1.15)
+   orient(name('shoulder' if front else 'pelvis'),roll(lean))
+   upper,lower,ankle,tip=[bones[name(i)] for i in ['upper','lower','ankle','tip']]
+   h=upper.head.copy()
+   # Fold the carpus during recovery. Extend the hock at push-off.
+   wrist=roll((.83 if front else .44)*arc + (0 if front else .98*sweep))
+   toe=Vector((h.x,y,z))
+   delta=toe-wrist @ (tip.bone.head_local-ankle.bone.head_local)-h
+   a,boneLength=upper.length,lower.length
+   reach=min(delta.length,a+boneLength-.0005)
+   axis=delta.normalized()
+   along=(a*a-boneLength**2+reach**2)/(2*reach)
+   pole=Vector((0,-axis.z,axis.y))*(1 if front else -1)
+   knee=axis*along+pole*sqrt(max(0,a*a-along*along))
+   for j,v in [(upper,knee),(lower,axis*reach-knee)]:
+    orient(j.name,(j.bone.tail_local-j.bone.head_local).rotation_difference(v))
+   orient(ankle.name,wrist)
+ for i in range(8):
+  j=bones['tail_'+str(i+1)]
+  j.rotation_quaternion=Quaternion((0,0,1),.085*sin(phase-i*.42)) @ roll((-.24-flex if not i else .038)+.049*sin(phase*2-i*.51))
+ b.context.view_layer.update()
+
 for frame,row in timeline.items():
  for j,(loc,rot,scale) in row.items():
   p=rig.pose.bones[j];p.rotation_mode="QUATERNION";p.location=loc
@@ -364,6 +432,15 @@ for frame,row in timeline.items():
   neck.rotation_quaternion=neck.rotation_quaternion @ Quaternion(axis,delta*f)
  for p in rig.pose.bones:
   p.keyframe_insert("location",frame=frame);p.keyframe_insert("rotation_quaternion",frame=frame)
+scene.frame_end=299
+previous={}
+for k in range(49):
+ gallop(k/48)
+ for p in rig.pose.bones:
+  if k:p.rotation_quaternion.make_compatible(previous[p.name])
+  previous[p.name]=p.rotation_quaternion.copy()
+  p.keyframe_insert("location",frame=251+k)
+  p.keyframe_insert("rotation_quaternion",frame=251+k)
 scene.frame_set(1)
 out=Path(os.environ['ASSET_OUT'])/(key+['','-mid','-far'][level]+'.glb')
 b.ops.export_scene.gltf(filepath=str(out.resolve()),export_format='GLB',export_yup=True,export_vertex_color='ACTIVE')

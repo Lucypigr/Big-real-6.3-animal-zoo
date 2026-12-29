@@ -557,3 +557,6 @@ src/sluiceView.ts 是本專案原創 Babylon.js 程序建模。以材質色、�
 
 ### 0.2.25 · 補給比較
 docs/supply-study-g2.jpg 為本專案 Chromium 操作截圖拼版。遊戲模型、材質與音訊沿用既有資產，本次未引入第三方素材。
+
+## 0.2.26 · 大貓四拍奔跑
+虎、花豹、美洲獅、獵豹、雪豹沿用前述 Mesh2Motion CC0 骨架來源與專案 Stalk 母版。第 251–299 格由本專案 tools/felid.py 在 Blender 4.3.2 以關節反解及物種參數原創製作，未引入外部跑步片段。docs/gallop-0226.mp4 與 docs/alert-0226.jpg 為本專案實景擷取，對照標題使用 Noto Serif CJK（SIL OFL 1.1），未隨影片散布字型。

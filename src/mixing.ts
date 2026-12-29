@@ -22,6 +22,7 @@ export type Mixing = {
   version: 1;
   mode: "草食共棲" | "風險管理" | "分隔";
   alerts: Pair[];
+  pauseOnAlert?: boolean;
   until: number;
   rescues: number;
   injuries: number;
@@ -223,7 +224,10 @@ export function firstThreat(w:World){
  for(const t of w.animals)if(prey(t.species)&&route(w,h.p,true,p=>p===t.p,land))return {hunter:h.id,target:t.id};
  }
 }
-export function mixingText(w: World) {
+export function newThreat(w: World) {
+  return w.mixing?.alerts.some(e=>e.since===w.time) ?? false;
+}
+export function mixingText(w: World, brief=false) {
   const m = w.mixing;
   const lookup = (id: number) => {
     const a=w.animals.find(a=>a.id===id);
@@ -240,6 +244,8 @@ export function mixingText(w: World) {
         Math.max(0, Math.ceil((e.since + 60 - w.time) / 10)) +
         " 秒後有受傷風險",
     ) ?? [];
+  if(brief && list.length) return list[0]+(list.length>1?"，另有 "+(list.length-1)+" 組":"")+
+    "\n分流可暫停全園追逐 30 秒。餘 $"+w.cash;
   return (
     (m?.mode ?? "分隔") +
     " · 分流 " +
@@ -274,6 +280,7 @@ export function validMixing(w: World) {
     !n(m.rescues) ||
     !n(m.until) ||
     m.until > w.time + 300 ||
+    (m.pauseOnAlert!==undefined && typeof m.pauseOnAlert!=="boolean") ||
     !Array.isArray(m.alerts) ||
     m.alerts.length > w.animals.length ||
     ((m.mode !== "風險管理" || m.until > w.time) && m.alerts.length)

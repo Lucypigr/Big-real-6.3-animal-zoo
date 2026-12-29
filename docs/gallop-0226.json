@@ -1,0 +1,167 @@
+[
+  {
+    "species": "虎",
+    "file": "tiger.glb",
+    "stride": 2.76,
+    "suspension": 6,
+    "seam": 0.00002441894458869523,
+    "drift": 0.0000056338310241432765,
+    "error": 0,
+    "extended": 2.0558955669403076,
+    "collected": 0.4912061095237732
+  },
+  {
+    "species": "虎",
+    "file": "tiger-mid.glb",
+    "stride": 2.76,
+    "suspension": 6,
+    "seam": 0.00002441894458869523,
+    "drift": 0.0000056338310241432765,
+    "error": 0,
+    "extended": 2.0558955669403076,
+    "collected": 0.4912061095237732
+  },
+  {
+    "species": "虎",
+    "file": "tiger-far.glb",
+    "stride": 2.76,
+    "suspension": 6,
+    "seam": 0.00002441894458869523,
+    "drift": 0.0000056338310241432765,
+    "error": 0,
+    "extended": 2.0558955669403076,
+    "collected": 0.4912061095237732
+  },
+  {
+    "species": "花豹",
+    "file": "leopard.glb",
+    "stride": 2.91,
+    "suspension": 6,
+    "seam": 0.00002459898294924736,
+    "drift": 0.00000636696815492499,
+    "error": 0,
+    "extended": 2.1024125814437866,
+    "collected": 0.4526837468147278
+  },
+  {
+    "species": "花豹",
+    "file": "leopard-mid.glb",
+    "stride": 2.91,
+    "suspension": 6,
+    "seam": 0.00002459898294924736,
+    "drift": 0.00000636696815492499,
+    "error": 0,
+    "extended": 2.1024125814437866,
+    "collected": 0.4526837468147278
+  },
+  {
+    "species": "花豹",
+    "file": "leopard-far.glb",
+    "stride": 2.91,
+    "suspension": 6,
+    "seam": 0.00002459898294924736,
+    "drift": 0.00000636696815492499,
+    "error": 0,
+    "extended": 2.1024125814437866,
+    "collected": 0.4526837468147278
+  },
+  {
+    "species": "美洲獅",
+    "file": "cougar.glb",
+    "stride": 2.85,
+    "suspension": 6,
+    "seam": 0.00002424423162121639,
+    "drift": 0.000006151199340831415,
+    "error": 0,
+    "extended": 2.083805561065674,
+    "collected": 0.46809276938438416
+  },
+  {
+    "species": "美洲獅",
+    "file": "cougar-mid.glb",
+    "stride": 2.85,
+    "suspension": 6,
+    "seam": 0.00002424423162121639,
+    "drift": 0.000006151199340831415,
+    "error": 0,
+    "extended": 2.083805561065674,
+    "collected": 0.46809276938438416
+  },
+  {
+    "species": "美洲獅",
+    "file": "cougar-far.glb",
+    "stride": 2.85,
+    "suspension": 6,
+    "seam": 0.00002424423162121639,
+    "drift": 0.000006151199340831415,
+    "error": 0,
+    "extended": 2.083805561065674,
+    "collected": 0.46809276938438416
+  },
+  {
+    "species": "獵豹",
+    "file": "cheetah.glb",
+    "stride": 3.21,
+    "suspension": 7,
+    "seam": 0.000024254468838541922,
+    "drift": 0.0000069499015808438536,
+    "error": 0,
+    "extended": 2.187690854072571,
+    "collected": 0.37564101815223694
+  },
+  {
+    "species": "獵豹",
+    "file": "cheetah-mid.glb",
+    "stride": 3.21,
+    "suspension": 7,
+    "seam": 0.000024254468838541922,
+    "drift": 0.0000069499015808438536,
+    "error": 0,
+    "extended": 2.187690854072571,
+    "collected": 0.37564101815223694
+  },
+  {
+    "species": "獵豹",
+    "file": "cheetah-far.glb",
+    "stride": 3.21,
+    "suspension": 7,
+    "seam": 0.000024254468838541922,
+    "drift": 0.0000069499015808438536,
+    "error": 0,
+    "extended": 2.187690854072571,
+    "collected": 0.37564101815223694
+  },
+  {
+    "species": "雪豹",
+    "file": "snow-leopard.glb",
+    "stride": 2.63,
+    "suspension": 6,
+    "seam": 0.000024308221140496887,
+    "drift": 0.000005521376927664079,
+    "error": 0,
+    "extended": 2.015580415725708,
+    "collected": 0.524590864777565
+  },
+  {
+    "species": "雪豹",
+    "file": "snow-leopard-mid.glb",
+    "stride": 2.63,
+    "suspension": 6,
+    "seam": 0.000024308221140496887,
+    "drift": 0.000005521376927664079,
+    "error": 0,
+    "extended": 2.015580415725708,
+    "collected": 0.524590864777565
+  },
+  {
+    "species": "雪豹",
+    "file": "snow-leopard-far.glb",
+    "stride": 2.63,
+    "suspension": 6,
+    "seam": 0.000024308221140496887,
+    "drift": 0.000005521376927664079,
+    "error": 0,
+    "extended": 2.015580415725708,
+    "collected": 0.524590864777565
+  }
+]

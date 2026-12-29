@@ -207,7 +207,7 @@ function inspect(file, dir, trees) {
       assert.ok(bones.includes(joint));
     assert.equal(clips.length, 1);
     const t = g.accessors[g.animations[0].samplers[0].input];
-    assert.ok(Math.abs(t.max[0] - t.min[0] - 248 / 30) < 0.001);
+    assert.ok(Math.abs(t.max[0] - t.min[0] - (cat ? 298 : 248) / 30) < 0.001);
   } else if (contract.family === "pterosaur") {
     assert.equal(g.animations.length, 1, file);
     const a = g.animations[0];

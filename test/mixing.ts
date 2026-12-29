@@ -83,3 +83,36 @@ test("追逐無法越過封閉圍欄，存檔拒絕未知個體", () => {
   assert.equal(c.mixing?.alerts.length, 0);
   assert.equal(c.mixing?.injuries, 0);
 });
+
+import { ParkClock } from "../src/clock.ts";
+import { boundaryPark } from "../src/partition.ts";
+import { newThreat } from "../src/mixing.ts";
+
+test("追逐預警可在四倍速低幀率中斷，存讀後繼續不重播或重複扣款",()=>{
+ const original=boundaryPark(fresh(),"獵豹").world!;
+ assert.equal(reload(original).mixing!.pauseOnAlert,undefined);
+ original.mixing!.pauseOnAlert=true;
+ const w=reload(original),clock=new ParkClock(0);
+ let paused=false;
+ function step(){
+  tick(w);
+  if(w.mixing!.pauseOnAlert && newThreat(w))paused=true;
+ }
+ assert.equal(clock.advance(3000,4,step,()=>paused),0);
+ assert.equal(paused,true);
+ assert.equal(w.time,w.mixing!.alerts[0].since);
+ assert.equal(w.mixing!.injuries,0);
+ const at=w.time;
+ clock.advance(8000,0,step);
+ assert.equal(w.time,at);
+ paused=false;
+ clock.advance(8025,4,step,()=>paused);
+ assert.equal(paused,false);
+ assert.equal(w.time,at+1);
+ const restored=reload(w),cash=restored.cash;
+ assert.equal(divert(restored),"");
+ assert.ok(divert(restored));assert.equal(restored.cash,cash-30);
+ assert.deepEqual(reload(restored),restored);
+ const bad=JSON.parse(JSON.stringify(restored));bad.mixing.pauseOnAlert="true";
+ assert.throws(()=>reload(bad));
+});

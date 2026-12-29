@@ -51,6 +51,37 @@ try {
   await tap("混養管理");
   await tap("雙區演練園");
   await tap("獵豹與梅花鹿 $3378");
+  if(process.env.ALERT){
+    await tap("追逐預警時暫停");
+    await tap("追蹤獵食者與獵物");
+    await tap("1×");await tap("2×");await tap("繼續");
+    await p.getByRole("button",{name:/追逐預警 · 6 秒/}).waitFor();
+    const warning=await state();
+    assert.equal(warning.time,warning.mixing.alerts[0].since);
+    assert.equal(await p.locator("#pause").textContent(),"繼續");
+    await shot("paused");
+    await tap(/追逐預警 · 6 秒/);
+    await shot("respond");
+    const inView=await p.getByRole("button",{name:"緊急分流 $30"}).evaluate(el=>{
+      const r=el.getBoundingClientRect(),box=el.parentElement.getBoundingClientRect();
+      return r.top>=box.top && r.bottom<=box.bottom;
+    });
+    assert.ok(inView);
+    await tap("緊急分流 $30");
+    const resolved=await state();
+    assert.equal(resolved.time,warning.time);
+    assert.equal(resolved.cash,warning.cash-30);
+    assert.equal(resolved.mixing.rescues,1);
+    assert.equal(resolved.mixing.alerts.length,0);
+    await tap("存檔");await tap("存入甲");await tap("空地新園");
+    await tap("存檔");await tap("載入甲");
+    assert.deepEqual(await state(),resolved);
+    await tap("繼續");
+    await p.waitForFunction(t=>lab.world().time>t,warning.time);
+    assert.equal((await state()).mixing.rescues,1);
+    assert.deepEqual(errors,[]);
+    console.log("PASS alert",warning.time,resolved.cash);
+  }else{
   await tap("追蹤獵食者與獵物");
   await advance(26);
   assert.equal((await state()).animals[0].action, "伏低觀察");
@@ -106,6 +137,7 @@ try {
   await shot("open");
   assert.deepEqual(errors, []);
   console.log("PASS", opened.views, opened.cash);
+  }
 } finally {
   await b.close();
 }

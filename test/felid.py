@@ -27,6 +27,21 @@ for key in json.loads(os.environ.get("BATCH_FELIDS",json.dumps(list(profiles))))
         for foot in zip(*tracks):
             assert min(v.z for v in foot)<.065 and max(v.z for v in foot)>.09,(key,lod,'stance')
             assert (foot[0]-foot[-1]).length<.03,(key,lod,'seam')
+        # Extended and gathered suspensions, staggered support, and
+        # constant world-space paws during the load-bearing part of stance.
+        stride=next(v["gallop"] for v in json.loads(Path("src/felids.json").read_text())["species"].values() if v["asset"]==key)
+        race=[]
+        for k in range(49):
+            scene.frame_set(251+k)
+            race.append([joint(f"{leg}_leg_tip_{side}") for leg in ["front","back"] for side in "lr"])
+        assert min(v.z for i in (0,24) for v in race[i])>.035,(key,lod,"flight")
+        for track,centre in zip(zip(*race),[15,9,33,39]):
+            assert (track[0]-track[-1]).length<.003,(key,lod,"gallop seam")
+            assert min(p.z for p in track)>0 and max(p.z for p in track)>.22,(key,lod,"clearance")
+            plants=[track[k] for k in range(centre-3,centre+4)]
+            assert all(.009<v.z<.035 for v in plants),(key,lod,"support",plants)
+            lock=[v.x+i*stride/48 for i,v in enumerate(plants)]
+            assert max(lock)-min(lock)<.016,(key,lod,"sliding",lock)
         for i in range(2,9):
             assert rig.data.bones["tail_"+str(i)].parent.name=="tail_"+str(i-1)
         trace=[]

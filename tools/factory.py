@@ -50,7 +50,9 @@ def entries():
                 if type(body.get(field)) not in (float,int) or not lo<=body[field]<=hi:raise ValueError(f"Invalid {key} {field}")
         if body.get("pattern") not in ("stripe","rosette","plain","solid","cloud") or len(body["coat"])!=3 or not all(.012<v<.89 for v in body["coat"]):
             raise ValueError("Invalid felid markings")
-        yield name,key,"felid",body
+        if type(p.get("gallop")) not in (float,int) or not 2.5<=p["gallop"]<=3.25:
+            raise ValueError(f"Invalid {key} gallop stride")
+        yield name,key,"felid",dict(body,gallop=p["gallop"])
     bears=json.loads(Path("src/bears.json").read_text())
     shapes=json.loads(Path("tools/bears.json").read_text())
     if bears["version"]!=1 or set(shapes)!={p["asset"] for p in bears["species"].values()}:raise ValueError("Unmatched bear master")
