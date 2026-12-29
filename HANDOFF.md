@@ -103,3 +103,7 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.14 · 2026-12-29
 程式基準 3492a62。依更新指示改以骨架家族批次製作。存檔 → 虹鱒池或北極紅點鮭池 → 追蹤。重建見 docs/FACTORY.md，驗收見 QUALITY。鳥類執行 node tools/flight.mjs 後用 Blender 跑 tools/flight.py，使用生成的 Avian 骨架套原創羽翼。下一批處理飛行物種、棲地邊界、起降與照護，不重跑舊版長測。保持 goal1，未發布。
+
+## 0.1.15 · 2026-12-29
+基準 b9474bb。黑鳶、白腹海鵰、哈斯特鷹從存檔選示範園或照護引進。草地短飛，食臺步行，飲水需同高岸。src/flight.ts、src/view.ts 與 tools/raptor.py 共用 0–172 幀窗口。鳥類 GLB 須同時控制 Avian 和形狀動畫。指令見 docs/FACTORY.md。依使用者新策略使用 sh tools/export.sh --plan，先確認製作範圍，勿為小修改重拍所有影片。
+驗收見 QUALITY。下一步針對玩家可見的起降、飛行棲地、整體角色比例和年齡、園區營運及效能。五種先前試作和三種猛禽均未宣告達商業級。保留 GDD、main、原存檔，勿進入 Goal 2。

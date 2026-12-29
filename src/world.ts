@@ -26,7 +26,9 @@ export const serviceRules = {
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 import salmonids from "./salmonids.json" with { type: "json" };
+import raptors from "./raptors.json" with { type: "json" };
 export const catalog = {
+  ...raptors,
   ...salmonids,
   錦鯉: {
     asset: "koi",
@@ -186,7 +188,7 @@ export function edit(w: World, p: number, tool: Tool) {
       return "請選空曠棲地";
     if (catalog[tool].domain === "水生" && !swimmable(w, p, true))
       return "請擴建同高相連的池塘，至少留一格空水道";
-    if (c.type === "池塘" && catalog[tool].domain === "陸地")
+    if (c.type === "池塘" && ["陸地", "飛行"].includes(catalog[tool].domain))
       return "陸生物種請放在岸上";
     const other = new Set(
       w.animals.filter((a) => a.species !== tool).map((a) => a.p),
@@ -546,7 +548,8 @@ export function tick(w: World) {
     }
     delete a.mealSource;
     delete a.mealPortion;
-    const landOnly = catalog[a.species].domain === "陸地";
+    const bird = catalog[a.species].domain === "飛行";
+    const landOnly = bird || catalog[a.species].domain === "陸地";
     const allowed = (t: Tile, p: number) =>
       fish
         ? t === "池塘" && w.land[p].h === w.land[a.p].h
@@ -567,7 +570,7 @@ export function tick(w: World) {
         ? near(p).some(
             (n) =>
               w.land[n].type === "池塘" &&
-              Math.abs(w.land[n].h - w.land[p].h) <= 1,
+              Math.abs(w.land[n].h - w.land[p].h) <= (bird ? 0 : 1),
           )
         : w.land[p].type === "池塘";
     if (a.path.length && a.t === 0) {
@@ -924,6 +927,7 @@ export function demo(species: Species = "灣鱷") {
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
+  if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
   edit(w, 7 + 5 * N, species);
   edit(w, 5 + 7 * N, species);
   w.open = true;

@@ -1,0 +1,38 @@
+"""Exercise source and output invalidation without modifying the working tree."""
+from pathlib import Path
+import tempfile
+import json
+import shutil
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as folder:
+    project = Path(folder)
+    for name in ['src', 'docs','public']:
+        (project/name).mkdir()
+    shutil.copytree(root/'tools',project/'tools')
+    for file in ['src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+        shutil.copyfile(root/file,project/file)
+    for path in (root/'public').glob('*.glb'):
+        (project/'public'/path.name).symlink_to(path)
+    total=len(json.loads((project/"docs/build-inputs.json").read_text()))
+    def check(names):
+        result=subprocess.check_output([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True)
+        assert f'Rebuild: {names} of {total}' in result,result
+        print(result.strip())
+    check([])
+    bird=project/'src/raptors.json'
+    profiles=json.loads(bird.read_text())
+    profiles['黑鳶']['cost']+=10
+    bird.write_text(json.dumps(profiles))
+    check([])
+    profiles['黑鳶']['bill']+=.12
+    bird.write_text(json.dumps(profiles))
+    check(['kite'])
+    shutil.copyfile(root/'src/raptors.json',bird)
+    with open(project/'tools/vane.py','a') as f:f.write('\n# modified\n')
+    check([p['asset'] for p in profiles.values()])
+    shutil.copyfile(root/'tools/vane.py',project/'tools/vane.py')
+    (project/'public/char-mid.glb').unlink()
+    check(['char'])

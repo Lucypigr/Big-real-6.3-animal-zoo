@@ -1,5 +1,5 @@
 """Bake deterministic cylindrical pigment, micro-normal and roughness atlases."""
-import json
+import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter
 out = Path("generated")
 out.mkdir(exist_ok=True)
 for p in json.load(open("src/salmonids.json")).values():
+    if len(sys.argv)>1 and p["asset"] not in sys.argv[1:]:continue
     rng = np.random.default_rng(p["seed"])
     h,w = 512,1024
     y,x = np.indices((h,w))

@@ -3,9 +3,15 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
 const extra = Object.values(stock);
+const birds = Object.values(
+  JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
+);
 function inspect(file) {
+  const bird = birds.find(
+    (e) => file.replace(/(-far|-mid)?\.glb$/, "") === e.asset,
+  );
   const p = extra.find((e) => file.split(/[.-]/)[0] === e.asset);
-  const dir = (p && process.env.ASSET_STAGE) || "public";
+  const dir = process.env.MODEL_STAGE || "public";
   const raw = fs.readFileSync(dir + "/" + file);
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
@@ -14,8 +20,20 @@ function inspect(file) {
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
   const fish = !!p || file.startsWith("koi");
-  assert.equal(bones.length, fish ? 11 : 18);
-  if (fish) {
+  assert.equal(bones.length, bird ? 55 : fish ? 11 : 18);
+  if (bird) {
+    assert.ok(bones.includes("wing_tip_R") && bones.includes("wing_tip_L"));
+    assert.equal(g.animations.length, 2);
+    assert.ok(
+      g.animations.some((a) =>
+        a.channels.some((c) => c.target.path === "weights"),
+      ),
+    );
+    for (const a of g.animations)
+      assert.ok(
+        Math.abs(g.accessors[a.samplers[0].input].max[0] - 172 / 24) < 0.001,
+      );
+  } else if (fish) {
     for (const joint of [
       "head",
       "jaw",
@@ -30,9 +48,13 @@ function inspect(file) {
   for (const attr of ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"])
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   const pos = g.accessors[primitive.attributes.POSITION];
-  assert.ok(
-    Math.abs(pos.max[0] - pos.min[0] - (p?.length ?? (fish ? 0.79 : 4))) < 0.15,
-  );
+  if (bird) {
+    assert.ok(Math.abs(pos.max[2] - pos.min[2] - bird.span) < 0.2);
+  } else
+    assert.ok(
+      Math.abs(pos.max[0] - pos.min[0] - (p?.length ?? (fish ? 0.79 : 4))) <
+        0.15,
+    );
   const near = !file.endsWith("-far.glb");
   const mat = g.materials[primitive.material];
   if (near) {
@@ -46,7 +68,7 @@ function inspect(file) {
       assert.ok(g.bufferViews[image.bufferView].byteLength > 0);
     }
   }
-  if (!fish)
+  if (!fish && !bird)
     for (const limb of ["fore1", "fore-1", "hind1", "hind-1"])
       assert.ok(bones.includes(limb + "Foot"));
   const triangles = g.accessors[primitive.indices].count / 3;
@@ -60,7 +82,13 @@ function inspect(file) {
   };
 }
 const models = [];
-for (const name of ["river", "sail", "koi", ...extra.map((e) => e.asset)]) {
+for (const name of [
+  "river",
+  "sail",
+  "koi",
+  ...extra.map((e) => e.asset),
+  ...birds.map((e) => e.asset),
+]) {
   const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
     inspect,
   );

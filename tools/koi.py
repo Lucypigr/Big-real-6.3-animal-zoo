@@ -137,8 +137,8 @@ else:
  for side in [-1,1]:
   fin(lambda u,t:(.16-.047*u-t*(.044+.075*u),side*(.066+t*(.051+.07*sin(pi*u))),-.034-.033*u-.026*t),"pectoral"+str(side),True)
   fin(lambda u,t:(-.026-.042*u-t*.064,side*(.03+.052*t*sin(pi*u)),-.084-t*.044),"pelvic"+str(side))
-mesh=b.data.meshes.new(asset);mesh.from_pydata(V,[],F);mesh.update()
-obj=b.data.objects.new(asset,mesh);b.context.collection.objects.link(obj)
+mesh=b.data.meshes.new(asset if profile else "Kohaku");mesh.from_pydata(V,[],F);mesh.update()
+obj=b.data.objects.new(asset if profile else "Koi",mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name="Color",type='FLOAT_COLOR',domain='POINT')
 for i,c in enumerate(C):attr.data[i].color=c
 uv=mesh.uv_layers.new(name="Scale")

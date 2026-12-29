@@ -441,4 +441,4 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
     continue
    limb(n,step,lift,f,yaw(sway*wave))
 b.context.scene.frame_end=249
-b.ops.export_scene.gltf(filepath=os.path.abspath('public/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True)
+b.ops.export_scene.gltf(filepath=os.path.abspath(os.getenv('ASSET_OUT','public')+'/'+('sail' if sail else 'river')+('-far' if far else '-mid' if mid else '')+'.glb'),export_format='GLB',export_yup=True)

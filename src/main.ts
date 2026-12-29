@@ -1,3 +1,4 @@
+import { flightFrame } from "./flight.ts";
 import { partner } from "./observe.ts";
 import { behaviour } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
@@ -158,7 +159,7 @@ function render() {
       tab === "建造"
         ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
         : tab === "照護"
-          ? "各物種請分區。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍為推測重建。"
+          ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍、哈斯特鷹為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
     for (const t of choices[tab])
       action(
@@ -332,6 +333,9 @@ function render() {
       ["錦鯉池", () => demo("錦鯉")],
       ["二疊紀園", () => demo("異齒龍")],
       ...Object.keys(catalog)
+        .filter((k) => catalog[k as keyof typeof catalog].domain === "飛行")
+        .map((k) => [k + "園", () => demo(k as keyof typeof catalog)] as const),
+      ...Object.keys(catalog)
         .filter(
           (k) =>
             k !== "錦鯉" &&
@@ -477,6 +481,12 @@ async function start() {
         " " +
         a.id +
         " · " +
+        (catalog[a.species].domain === "飛行" &&
+        a.t > 0 &&
+        w.land[a.p].type === "草地" &&
+        w.land[a.path[0]].type === "草地"
+          ? flightFrame(a.t).label + " · "
+          : "") +
         behaviour(a) +
         (a.action === "休息" || tab === "個體"
           ? " · 體力 " + Math.round(a.energy)

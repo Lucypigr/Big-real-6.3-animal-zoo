@@ -1,0 +1,38 @@
+{
+  "quality": "平衡",
+  "viewport": [
+    800,
+    500
+  ],
+  "species": "哈斯特鷹",
+  "firstFourFramesMs": 5287,
+  "interval": {
+    "count": 186,
+    "ms": 20241.10000000149,
+    "p95": 232.5,
+    "heap": 82241296,
+    "tick": 229,
+    "draws": 2957,
+    "tri": 69250,
+    "guests": 8,
+    "sales": 24,
+    "views": 4,
+    "cash": 1152
+  },
+  "result": {
+    "api": "WebGL",
+    "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "n": 187,
+    "fps": 9.122618728199624,
+    "p95": 236,
+    "heap": 82472148,
+    "tri": 69250,
+    "meanDraws": 15.962566844919786,
+    "sim": 232,
+    "cache": {
+      "captures": 4,
+      "reuses": 148,
+      "disabled": false
+    }
+  }
+}

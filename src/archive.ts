@@ -69,6 +69,10 @@ export function decode(raw: string): { world: World; date: string } {
   for (const a of w.animals)
     requireValue(
       Object.hasOwn(catalog, a.species) &&
+        (catalog[a.species].domain !== "飛行" ||
+          [a.p, ...a.path].every((p) =>
+            ["草地", "食臺"].includes(w.land[p].type),
+          )) &&
         typeof a.action === "string" &&
         (a.arrivalFrom === undefined || near(a.p).includes(a.arrivalFrom)) &&
         (a.mealPortion === undefined ||

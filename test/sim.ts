@@ -811,3 +811,47 @@ for (const name of Object.keys(salmonids) as (keyof typeof salmonids)[]) {
     assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
   });
 }
+
+import birds from "../src/raptors.json" with { type: "json" };
+import { flightFrame } from "../src/flight.ts";
+for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
+  test(species + " 飛行中存讀、阻止封路、降落後覓食飲水與休息", () => {
+    const w = demo(species),
+      states = new Set(),
+      stages = new Set();
+    assert.equal(w.animals.length, 2);
+    let saved = false;
+    for (let i = 0; i < 2200; i++) {
+      tick(w);
+      for (const a of w.animals) {
+        assert.ok(["草地", "食臺"].includes(w.land[a.p].type));
+        assert.ok(a.health > 90);
+        states.add(a.action);
+        if (
+          a.t > 0 &&
+          w.land[a.p].type === "草地" &&
+          w.land[a.path[0]].type === "草地"
+        ) {
+          stages.add(flightFrame(a.t).label);
+          if (!saved && a.t > 0.4) {
+            const old = structuredClone(w);
+            assert.ok(edit(w, a.path[0], "圍欄"));
+            assert.deepEqual(w, old);
+            const copy = decode(
+              JSON.stringify({ date: "2026-12-29", world: w }),
+            ).world;
+            for (let j = 0; j < 80; j++) {
+              tick(copy);
+              tick(old);
+            }
+            assert.deepEqual(copy, old);
+            saved = true;
+          }
+        }
+      }
+    }
+    assert.ok(saved && w.views && w.sales);
+    assert.deepEqual(stages, new Set(["起飛", "振翅", "滑翔", "降落"]));
+    for (const name of ["飲水", "進食", "休息"]) assert.ok(states.has(name));
+  });
+}

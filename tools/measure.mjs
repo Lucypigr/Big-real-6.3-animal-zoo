@@ -27,7 +27,24 @@ await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
   timeout: 90000,
 });
 console.log("4 frames wall ms", Date.now() - start);
+if (process.env.BIRD) {
+  page.on("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "存檔", exact: true }).tap();
+  await page
+    .getByRole("button", { name: process.env.BIRD + "園", exact: true })
+    .tap();
+  assert.equal(
+    await page.evaluate(() => lab.world().animals[0].species),
+    process.env.BIRD,
+  );
+}
 if (process.env.TRACK) await page.locator("#track").tap();
+if (process.env.BIRD && process.env.TRACK)
+  await page.waitForFunction(() =>
+    lab.v.scene.transformNodes.some(
+      (m) => m.name === "actor" && m.metadata.id === 1 && m.metadata.lod === "",
+    ),
+  );
 await page.evaluate(() => {
   lab.frames.length = 0;
   lab.initialCalls = lab.v.engine._drawCalls?.current;

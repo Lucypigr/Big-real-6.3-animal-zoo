@@ -1,0 +1,272 @@
+"""Original raptor surfaces for the CC0 Avian action library, Blender 4.3."""
+import bpy as b, math, json, os, random
+from math import sin,cos,pi
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.open_mainfile(filepath=str(Path('generated/flight.blend').resolve()))
+rig=b.data.objects['Avian']
+rig.animation_data_create()
+rig.animation_data.action=None
+for j in rig.pose.bones:j.matrix_basis.identity()
+profile=json.load(open('src/raptors.json'))[os.environ.get('BIRD','黑鳶')]
+asset=profile['asset']
+lod=os.getenv('LOD','near')
+rank=['far','mid','near'].index(lod)
+def count(*nums):return nums[rank]
+random.seed(318)
+V=[];W=[];C=[];F=[];UV=[]
+def shade(c,k):return tuple(min(1,max(0,v*k)) for v in c)
+def mix(a,d,t):return tuple(x+(y-x)*t for x,y in zip(a,d))
+def vertex(v,c,w,u=0,t=0):
+ V.append(v);W.append({w:1} if isinstance(w,str) else w);C.append((*c,1));UV.append((u,t))
+def grid(start,n,rows,rev=False):
+ for j in range(rows-1):
+  for k in range(n-1):
+   i=start+j*n+k
+   q=(i,i+1,i+1+n,i+n)
+   F.append(q[::-1] if rev else q)
+def skin(x,keys):
+ for (v,k),(v2,k2) in zip(keys,keys[1:]):
+  if x<v2:
+   t=max(0,(x-v)/(v2-v));t=t*t*(3-2*t)
+   return {k:1-t,k2:t}
+ return keys[-1][1]
+# Stations are transverse sections from beak to rump. Blend neck into thorax.
+body=[(-.914,.012,.019,.55),(-.885,.068,.076,.553),(-.815,.118,.119,.568),(-.74,.133,.135,.568),(-.68,.134,.127,.547),(-.586,.134,.132,.515),(-.46,.158,.168,.48),(-.355,.202,.211,.467),(-.221,.235,.231,.461),(-.055,.222,.215,.465),(.127,.172,.167,.486),(.265,.122,.116,.515),(.383,.077,.062,.552),(.421,.01,.015,.563)]
+def axial(y):return skin(y,[(-.727,'head'),(-.598,'spine_3'),(-.453,'spine_2'),(-.29,'spine_1'),(-.105,'spine_0'),(.135,'hips'),(.368,'tail_1')])
+n=count(10,22,52);steps=count(1,2,4)
+for i in range((len(body)-1)*steps+1):
+ j=min(i//steps,len(body)-2)
+ y,r,h,z=mix(body[j],body[j+1],i/steps-j)
+ for k in range(n+1):
+  a=2*pi*k/n
+  dorsal=max(0,min(1,.54+.95*sin(a)))
+  base=mix(profile['breast'],profile['back'],dorsal)
+  hue=mix(profile['head'],base,max(0,min(1,(y+.61)*6)))
+  # Scalloped covert rows with a brighter edge and a dark rachis.
+  streak=sin(a*23+1.6*sin(26*y))
+  tint=1+(.18 if asset=='kite' else .047)*streak+.025*cos(81*y)
+  vertex((r*cos(a),y,z+h*sin(a)),shade(hue,tint),axial(y),k/n*7,(y+.92)*4)
+grid(0,n+1,len(V)//(n+1),True)
+def tube(points,radii,c,w,sidecount=None):
+ start=len(V);m=sidecount or count(5,8,14)
+ for i,pt in enumerate(points):
+  d=(Vector(points[min(i+1,len(points)-1)])-Vector(points[max(i-1,0)])).normalized()
+  u=d.cross(Vector((1,0,0)) if abs(d.x)<.94 else Vector((0,1,0))).normalized()
+  v=d.cross(u)
+  for k in range(m+1):
+   a=2*pi*k/m
+   p=Vector(pt)+radii[i]*(u*cos(a)+v*sin(a))
+   vertex(tuple(p),c[i] if isinstance(c,list) and type(c[0])!=float and type(c[0])!=int else c,w[i] if isinstance(w,list) else w)
+ grid(start,m+1,len(points))
+gold=(.74,.345,.029);black=(.007,.005,.004)
+horn=profile['beak'];bill=profile['bill']
+for lower in [False,True]:
+ contour=[(0,.514,.048),(.065,.493,.046),(.129,.484,.029),(.174,.493,.004)] if lower else [(0,.556,.067),(.055,.56,.065),(.118,.545,.048),(.167,.516,.026),(.184,.479,.014),(.18,.445,.001)]
+ tube([(0,-.846-d*bill,z) for d,z,r in contour],[r*bill for d,z,r in contour],[gold if i<2 and not lower else shade(horn,1.14 if lower else .8) for i in range(len(contour))],'mouth_lower' if lower else 'mouth_upper')
+for sign,side in [(1,'L'),(-1,'R')]:
+ # Orbital skin, pupil and brow embedded in the cranial section.
+ for depth,r,c in [(0,.035,shade(profile['head'],.41)),(.005,.026,black),(.009,.022,profile['iris']),(.012,.014,black),(.014,.004,(1,.99,.93))]:
+  start=len(V);n=count(6,12,20)
+  for f in [1,.64,0]:
+   for k in range(n+1):
+    a=2*pi*k/n
+    dy=r*f*cos(a)
+    vertex((sign*(.108+depth+.48*dy+.004*(1-f)),-.818+dy-(.005 if r<.005 else 0),.586+r*f*sin(a)+(.007 if r<.005 else 0)),c,'head')
+  grid(start,n+1,3,sign<0)
+ tube([(sign*x,y,z) for x,y,z in [(.073,-.873,.608),(.119,-.816,.613),(.127,-.768,.625)]],[.005,.013,.002],shade(profile['head'],.82),'head')
+ if rank:tube([(sign*.045,-.927,.559),(sign*.057,-.914,.568),(sign*.05,-.906,.572)],[.001,.008,.001],black,'mouth_upper')
+ s='_'+side
+ tube([(sign*x,y,z) for x,y,z in [(.077,.081,.399),(.113,.128,.343),(.086,.198,.234),(.086,.178,.194),(.086,.117,.112),(.086,.063,.03)]],[.078,.073,.042,.025,.015,.018],[profile['breast']]*3+[gold]*3,[q+s for q in ['UpperLeg','LowerLeg','LowerLeg','AnkleLeg','AnkleLeg','Foot']])
+ for i in [-1,0,1,2]:
+  pts=[(sign*(.086+.056*i*t if i!=2 else .086),.063+(.097 if i==2 else -.162)*t,.026-.011*t) for t in [0,.53,.92,1]]
+  tube(pts,[.014,.011,.008,.006],gold,'Foot'+s)
+  x,y,z=pts[-1];d=1 if i==2 else -1
+  tube([pts[-1],(x,y+.014*d,z+.004),(x,y+.021*d,z-.012)],[.008,.006,.001],black,'Foot'+s)
+def plume(p,q,width,color,bone,bow=0,rev=False):
+ start=len(V);rows=count(4,7,10);cols=count(3,5,7)
+ value=random.uniform(.83,1.12)
+ dx=q[0]-p[0];dy=q[1]-p[1];length=math.hypot(dx,dy)
+ for j in range(rows):
+  t=j/(rows-1)
+  center=mix(p,q,t)
+  for k in range(cols):
+   u=2*k/(cols-1)-1
+   r=width*(.24+.84*sin(pi*t**1.52)**.49)*(1-.21*u)
+   f=r*u+bow*sin(t*pi)
+   pt=(center[0]+f*dy/length,center[1]-f*dx/length,center[2]+.14*r*(1-u*u)+.018*sin(t*pi))
+   c=shade(color,value*(1.21 if u==0 else 1-.32*u*u)*(1+.31*t**8))
+   vertex(pt,c,bone(pt,t) if callable(bone) else bone,.5+.5*u,t)
+ grid(start,cols,rows,rev)
+def wing(x,s):
+ return skin(x,[(v,'wing_'+name+s) for v,name in [(.32,'1'),(.5,'2'),(.77,'3'),(1.13,'4'),(1.38,'5'),(1.65,'tip')]])
+for sign,s in [(1,'_L'),(-1,'_R')]:
+ # Leading edge and layered mantle. Bridge humerus, carpus and primaries.
+ def surface(u,t):
+  x=.105+1.521*u
+  lead=-.35+.052*sin(6*u)+.655*u**3
+  chord=(.696-.13*u)*min(1,.02+3.1*(1-u))*profile['chord']
+  return (sign*x,lead+chord*t,.65-.043*u+.054*sin(pi*u)-.082*t*t-.097*max(0,1-u*6))
+ start=len(V);n=count(11,25,53);m=count(3,6,12)
+ for j in range(m+1):
+  for k in range(n+1):
+   u=k/n;t=j/m;pt=surface(u,t)
+   vertex(pt,mix(profile['back'],profile['flight'],t*t),wing(abs(pt[0]),s),u*9,t*3)
+ grid(start,n+1,m+1,sign<0)
+ for layer in range(count(1,2,4)):
+  n=count(13,20,25)+layer*3
+  for i in range(n):
+   u=(i+.5)/n
+   p=surface(u,.10 if layer else .28)
+   q=surface(u,1.15-layer*.237)
+   reach=max(0,(u-.63)*2.7)
+   tip=.079*reach+.023*sin(pi*reach)
+   q=(q[0]+sign*(tip-.064*(1-reach)),q[1]+.054*(1-reach),q[2]+.012*layer)
+   p=(p[0],p[1],p[2]+.008*layer)
+   def wt(pt,t):
+    w=wing(abs(pt[0]),s)
+    if t<.25 or layer or u>.86:return w
+    f=min(1,(t-.25)*1.62)
+    g=skin(u,[(v,'wing_feather_'+str(idx)+'_1'+s) for idx,v in enumerate([.13,.36,.59,.8],1)])
+    if type(g)==str:g={g:1}
+    if type(w)==str:w={w:1}
+    return {**{k:v*(1-f) for k,v in w.items()},**{k:v*f for k,v in g.items()}}
+   plume(p,q,(1.45-.62*reach)/n,profile['back'] if layer else profile['flight'],wt,sign*.019)
+for k in range(12):
+ f=(k-5.5)/5.5
+ plume((f*.061,.187,.549),(f*.212,.859+profile['fork']*(abs(f)-1),.568-.03*abs(f)),.045,profile['tail'],lambda pt,t:skin(t,[(0,'hips'),(.28,'tail_1'),(.64,'tail_2'),(1,'tail_3')]),.009*f)
+# Scale head and feet about their own joints rather than globally growing the bird.
+for i,(x,y,z) in enumerate(V):
+ weights=W[i]
+ if next(iter(weights)).startswith("wing_"):continue
+ if y<-.52:
+  f=1+(profile.get('skull',1)-1)*min(1,(-.52-y)/.18)
+  V[i]=(x*f,y,.56+(z-.56)*f)
+ elif z<.24 and any(k.startswith(('AnkleLeg','Foot','LowerLeg')) for k in weights):
+  f=profile.get("talon",1)
+  mid=.086*(1 if x>0 else -1)
+  V[i]=(mid+(x-mid)*f,.063+(y-.063)*(1+(f-1)*.65) if z<.05 else y,z)
+ elif y<.28:
+  V[i]=(x*profile.get('build',1),y,z)
+mesh=b.data.meshes.new(asset);mesh.from_pydata(V,[],F);mesh.update()
+obj=b.data.objects.new(asset,mesh);b.context.collection.objects.link(obj)
+attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
+for i,c in enumerate(C):attr.data[i].color=c
+uv=mesh.uv_layers.new(name='Vane')
+for loop in mesh.loops:uv.data[loop.index].uv=UV[loop.vertex_index]
+for poly in mesh.polygons:poly.use_smooth=True
+mat=b.data.materials.new('Plumage');mat.use_nodes=True;mat.use_backface_culling=False
+nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=.65
+color=nt.nodes.new('ShaderNodeVertexColor');color.layer_name='Color'
+nt.links.new(color.outputs[0],sh.inputs[0]);mesh.materials.append(mat)
+for bone in rig.data.bones:obj.vertex_groups.new(name=bone.name)
+for i,w in enumerate(W):
+ assert abs(sum(w.values())-1)<.001 and len(w)<=4
+ for name,k in w.items():
+  if k:obj.vertex_groups[name].add([i],k,'REPLACE')
+obj.parent=rig;obj.modifiers.new('BirdSkin','ARMATURE').object=rig
+scene=b.context.scene
+rig.scale=(profile['span']/3.5,)*3
+rig.rotation_euler.z=pi/2
+print('mesh',asset,len(V),len(F)*2)
+# Compute one corrective shape in bind space, relative to each vertex's
+# blended inverse skin transform. The folded primaries nest against the flanks.
+rig.animation_data.action=b.data.actions['idle_Armature']
+scene.frame_set(0)
+obj.shape_key_add(name="Basis")
+fold=obj.shape_key_add(name="Mantle")
+from mathutils import Matrix
+transforms={j.name:j.matrix @ j.bone.matrix_local.inverted() for j in rig.pose.bones}
+for i,(x,y,z) in enumerate(V):
+ if not next(iter(W[i])).startswith('wing_'):continue
+ sign=1 if x>0 else -1
+ u=min(1.05,max(0,(abs(x)-.105)/1.521))
+ lead=-.35+.052*sin(6*u)+.655*u**3
+ t=max(-.1,min(1.2,(y-lead)/max(.22,(.696-.13*u)*min(1,.02+3.1*(1-u))*profile['chord'])))
+ # Curve across the back into a tapered bundle with the long tips aft.
+ r=.106+.132*sin(pi*(.29+.71*u))-.038*u
+ phi=-.36+1.43*t
+ offset=(z-(.65-.043*u+.054*sin(pi*u)-.082*t*t-.097*max(0,1-u*6)))
+ q=Vector((sign*(r*cos(phi)+offset),-.385+1.24*u+.28*t*(1-u),.488+.20*sin(phi)*(1-u**1.7)-.083*u))
+ mat=Matrix(((0,)*4,)*4)
+ for key,w in W[i].items():mat+=transforms[key]*w
+ fold.data[i].co=mat.inverted_safe() @ q
+
+if os.getenv('CHECK'):
+ scene.render.engine='BLENDER_WORKBENCH'
+ scene.render.resolution_x=720;scene.render.resolution_y=520;scene.render.resolution_percentage=100
+ scene.display.shading.color_type='VERTEX'
+ scene.display.shading.light='STUDIO'
+ scene.display.shading.show_cavity=True
+ scene.world=b.data.worlds.new('Dusk');scene.world.color=(.17,.24,.22)
+ b.ops.object.camera_add();cam=b.context.object;scene.camera=cam;cam.data.type='ORTHO'
+ for clip,t in [('idle',4),('glide',3),('flap',5)]:
+  rig.animation_data.action=b.data.actions[clip+'_Armature'];scene.frame_set(t)
+  fold.value=float(clip=='idle')
+  target=Vector((.02,0,(.48 if clip=='idle' else 1.6)*rig.scale.x))
+  cam.location=target+Vector((1.9,-4,1.03) if clip=='idle' else (2.2,-2.35,4.2))
+  cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+  cam.data.ortho_scale=profile['span']*(.66 if clip=='idle' else 1.2)
+  scene.render.filepath='/tmp/'+asset+clip+'.png'
+  b.ops.render.render(write_still=True)
+else:
+ if rank:
+  def tex(suffix):
+   img=b.data.images.load(str(Path('generated/vane-'+suffix+'.png').resolve()))
+   img.colorspace_settings.name='Non-Color'
+   node=nt.nodes.new('ShaderNodeTexImage');node.image=img
+   return node.outputs[0]
+  normal=nt.nodes.new('ShaderNodeNormalMap')
+  nt.links.new(tex('normal'),normal.inputs['Color'])
+  nt.links.new(normal.outputs[0],sh.inputs['Normal'])
+  split=nt.nodes.new('ShaderNodeSeparateColor')
+  nt.links.new(tex('orm'),split.inputs[0])
+  nt.links.new(split.outputs[1],sh.inputs['Roughness'])
+  nt.links.new(split.outputs[2],sh.inputs['Metallic'])
+ # Concatenate at native source frame rate, leaving one interpolation guard.
+ reel=b.data.actions.new('Flight')
+ offset=0
+ for name,last in [('idle',28),('walk',10),('take-off',32),('flap',13),('glide',13),('land',40)]:
+  act=b.data.actions[name+'_Armature']
+  for c in act.fcurves:
+   if c.data_path.endswith('scale') or c.data_path.endswith('location') and 'hips' not in c.data_path:continue
+   dest=reel.fcurves.find(c.data_path,index=c.array_index)
+   if not dest:dest=reel.fcurves.new(c.data_path,index=c.array_index)
+   for k in range(last+1):
+    key=dest.keyframe_points.insert(offset+k,c.evaluate(k),options={'FAST'})
+    key.interpolation='LINEAR'
+   dest.update()
+  rig.animation_data.action=act
+  for k in range(last+1):
+   scene.frame_set(k)
+   wings=rig.pose.bones
+   span=(wings['wing_tip_L'].head-wings['wing_tip_R'].head).length
+   fold.value=1 if name in ['idle','walk'] else max(0,min(1,(1.32-span)/1.04)) if name in ['land','take-off'] else 0
+   fold.keyframe_insert(data_path='value',frame=k+offset)
+  offset+=last+2
+ # Peck with the neck and upper spine, leaving both feet on the ground.
+ from mathutils import Quaternion
+ idle=b.data.actions['idle_Armature']
+ rig.animation_data.action=idle
+ scene.frame_set(3)
+ axes={}
+ for name,angle in [('spine_0',.51),('spine_2',.48),('head',.37)]:
+  joint=rig.pose.bones[name]
+  axes[joint.path_from_id('rotation_quaternion')]=(joint.matrix.to_quaternion().inverted()@Vector((1,0,0)),joint.rotation_quaternion.copy(),angle)
+ for k in range(25):
+  for c in reel.fcurves:
+   src=idle.fcurves.find(c.data_path,index=c.array_index)
+   value=src.evaluate(3)
+   if c.data_path in axes:
+    axis,rest,angle=axes[c.data_path]
+    value=(rest@Quaternion(axis,angle*sin(pi*k/24)**2))[c.array_index]
+   c.keyframe_points.insert(offset+k,value,options={'FAST'}).interpolation='LINEAR'
+  fold.value=1;fold.keyframe_insert(data_path='value',frame=k+offset)
+ offset+=26
+ rig.animation_data.action=reel
+ for old in list(b.data.actions):
+  if old!=reel and old!=obj.data.shape_keys.animation_data.action:b.data.actions.remove(old)
+ rig.rotation_mode='XYZ';rig.rotation_euler=(0,0,pi/2)
+ scene.frame_start=0;scene.frame_end=offset-2;scene.frame_set(0)
+ f=Path(os.getenv('ASSET_OUT','generated'))/(asset+('' if rank==2 else '-'+lod)+'.glb')
+ b.ops.export_scene.gltf(filepath=str(f.resolve()),export_format='GLB',export_yup=True,export_animation_mode='SCENE',export_frame_range=True,export_morph_normal=False)

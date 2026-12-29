@@ -79,3 +79,8 @@ node tools/lint.mjs | cmp - docs/assets.json
 - 原創虹鱒、北極紅點鮭。src/salmonids.json、tools/koi.py、tools/salmon_skin.py、tools/school.py 產生 public/rainbow、char 各三級 GLB。無來源相片。體色和體長代表特定個體，未作生物學認證。docs/salmonids.jpg 及兩張 motion 截圖來自本遊戲。
 - tools/avian/ 的 skeleton.glb 和 animations 下的 idle、walk、flap、glide、take-off、land（保留檔名，移至同目錄）來自 [Scott Petrovic 與 Mesh2Motion 貢獻者](https://github.com/scottpetrovic/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/bird)。原始 [CC0 1.0](https://github.com/scottpetrovic/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD) 說明隨附，可商用、改作與散布，無強制署名。離線解壓、合併骨架動作、調整翼長，未使用任何變體模型。
 - [meshoptimizer](https://github.com/zeux/meshoptimizer) 0.25.0，Arseny Kapoulkine，MIT。僅建模時解壓，npm 套件含授權，未打入遊戲。
+
+## 0.1.15 · 2026-12-29
+- public/kite、sea-eagle、haast 各近中遠三份 GLB。tools/raptor.py、tools/vane.py、src/raptors.json 為原創建模、材質、收翼校正與低頭動作。沿用上節 Mesh2Motion 的 CC0 骨架和六段動作，不含其鳥體模型。未加入外部音樂或圖片。
+- [New Zealand Birds Online · Haast’s eagle](https://www.nzbirdsonline.org.nz/species/haasts-eagle) 提供學名、最大翼展約三公尺、比例較大的頭、喙及足爪形態參考。未取用該站重建圖片。2.68 公尺為本作設定，羽色、軟組織與行為皆屬推測。黑鳶和白腹海鵰的尺寸亦為代表個體設定。
+- docs/raptors.jpg 與 docs/wings.jpg 為遊戲內 WebGL2 畫面取樣，非真機畫面。

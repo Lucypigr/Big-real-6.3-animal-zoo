@@ -1,3 +1,4 @@
+import { flightFrame } from "./flight.ts";
 import { pairCamera } from "./observe.ts";
 import { visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -947,6 +948,9 @@ export async function view(
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
     const animal = !!asset;
+    const bird = Object.values(catalog).some(
+      (c) => c.asset === asset && c.domain === "飛行",
+    );
     const swimmer = Object.values(catalog).some(
       (c) => c.asset === asset && c.domain === "水生",
     );
@@ -956,8 +960,10 @@ export async function view(
       : null;
     if (instance) {
       instance.rootNodes[0].parent = root;
-      instance.animationGroups[0].start(true);
-      instance.animationGroups[0].pause();
+      for (const group of instance.animationGroups) {
+        group.start(true);
+        group.pause();
+      }
     }
     root.metadata = { lod, id };
     const pose = instance ? null : visitor(root, id, lod === "");
@@ -986,7 +992,8 @@ export async function view(
       blob.visibility = 0.5;
     }
     let bite: ReturnType<typeof bitePose> | undefined;
-    if (instance && !swimmer) {
+    if (bird) blob.scaling.set(0.2, 1, 0.29);
+    if (instance && !swimmer && !bird) {
       const food = mouthful(scene, root, rationMaterial, !!cache);
       food.parent = null;
       root.onDisposeObservable.add(() => food.dispose());
@@ -1011,7 +1018,7 @@ export async function view(
       playback: instance ? poseRig(instance.skeletons[0]) : undefined,
       supports: new Map() as Supports,
       plant:
-        instance && !swimmer && lod !== "-far"
+        instance && !swimmer && !bird && lod !== "-far"
           ? contactRig(instance.skeletons[0])
           : undefined,
       positioned: false,
@@ -1040,7 +1047,8 @@ export async function view(
       (a) => a.id === id && catalog[a.species].domain === "水生",
     );
     water.alpha = aquatic ? 0.26 : 0.64;
-    cam.lowerRadiusLimit = aquatic ? 0.7 : 2;
+    const bird = subject && catalog[subject.species].domain === "飛行";
+    cam.lowerRadiusLimit = aquatic ? 0.7 : bird ? 1.15 : 2;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
     // setTarget recomputes radius and angles from the old orbit. Clear
     // inertia first, then apply the canonical framing on every reset.
@@ -1050,7 +1058,13 @@ export async function view(
         0;
     cam.inertialPanningX = cam.inertialPanningY = 0;
     if (!id) cam.target.set(0, 0, -3);
-    cam.radius = aquatic ? 1.32 : id ? 5.3 : 46;
+    cam.radius = aquatic
+      ? 1.32
+      : bird
+        ? 2.1 + catalog[subject!.species].length
+        : id
+          ? 5.3
+          : 46;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
   }
@@ -1171,6 +1185,8 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
+      const bird = animal && catalog[a.species].domain === "飛行";
+      const reachTray = bird ? catalog[a.species].length * 0.42 : 1.38;
       let feedingDirection: V | undefined;
       let stepping = false,
         pitch = 0;
@@ -1182,11 +1198,11 @@ export async function view(
               : origin.subtract(position(a.arrivalFrom));
           approach.y = 0;
           feedingDirection = approach.normalize();
-          origin.subtractInPlace(feedingDirection.scale(1.38));
+          origin.subtractInPlace(feedingDirection.scale(reachTray));
         }
         if (to !== a.p && w.land[to].type === "食臺") {
           const approach = new V(dir.x, 0, dir.z).normalize();
-          destination.subtractInPlace(approach.scale(1.38));
+          destination.subtractInPlace(approach.scale(reachTray));
         }
       }
       const aquatic = animal && catalog[a.species].domain === "水生";
@@ -1201,7 +1217,7 @@ export async function view(
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = a.species === "異齒龍";
+          const land = bird || a.species === "異齒龍";
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
@@ -1220,7 +1236,9 @@ export async function view(
           if (land && bank !== undefined) {
             const rise = w.land[bank].h - w.land[a.p].h;
             const edge = at.add(
-              facing.scale(rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54),
+              facing.scale(
+                bird ? 1.21 : rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54,
+              ),
             );
             const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
             pitch =
@@ -1239,7 +1257,7 @@ export async function view(
           w.time + fraction,
           facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
           progress,
-          aquatic,
+          aquatic || bird,
           catalog[a.species].speed,
         );
         yaw = result.heading;
@@ -1428,86 +1446,117 @@ export async function view(
               ? ((restTicks - remaining) / 49) % 1
               : 0.5
             : phase;
-        visual.playback!(
-          visual.blend,
-          now,
-          action + (peer ? 10 : 0),
-          bend,
-          () => {
-            clip.goToFrame(
-              clip.from +
-                ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
+        if (bird) {
+          const fly =
+            action === 0 &&
+            !stepping &&
+            w.land[to].type === "草地" &&
+            w.land[a.p].type === "草地";
+          const frame = fly
+            ? flightFrame(progress).frame
+            : action === 0
+              ? 30 + 10 * phase
+              : action === 3 || action === 4
+                ? 148 + 24 * phase
+                : 28 * ((now / 12 + a.id * 0.3) % 1);
+          const flightLift = fly
+            ? ease(progress / 0.32) * ease((1 - progress) / 0.32)
+            : 0;
+          const tray =
+            (w.land[a.p].type === "食臺" ? 1 - progress : 0) +
+            (w.land[to].type === "食臺" ? progress : 0);
+          root.position.y += 0.1 * tray + drop + 0.48 * flightLift;
+          visual.blob.position.y = 0.018 - 0.48 * flightLift;
+          visual.blob.visibility = 1 - 0.68 * flightLift;
+          visual.playback!(visual.blend, now, fly ? 6 : action, 0, () => {
+            for (const group of instance!.animationGroups)
+              group.goToFrame(
+                group.from + ((group.to - group.from) * frame) / 172,
+              );
+            if (glance) aimHead(instance!.skeletons[0], yaw, 0, glance);
+          });
+        } else {
+          visual.playback!(
+            visual.blend,
+            now,
+            action + (peer ? 10 : 0),
+            bend,
+            () => {
+              clip.goToFrame(
+                clip.from +
+                  ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
+              );
+              if (pitch || glance)
+                aimHead(instance!.skeletons[0], yaw, pitch, glance);
+            },
+          );
+          if (action === 2 && !pool && !aquatic) {
+            visual.plant ??= contactRig(instance!.skeletons[0]);
+            visual.plant!(
+              visual.supports,
+              visual.phase,
+              root.position.y + drop,
+              false,
+              true,
             );
-            if (pitch || glance)
-              aimHead(instance!.skeletons[0], yaw, pitch, glance);
-          },
-        );
-        if (action === 2 && !pool && !aquatic) {
-          visual.plant ??= contactRig(instance!.skeletons[0]);
-          visual.plant!(
-            visual.supports,
-            visual.phase,
-            root.position.y + drop,
-            false,
-            true,
-          );
-        } else if (
-          (action === 0 ||
-            (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
-          visual.plant &&
-          w.land[a.p].h === w.land[to].h
-        )
-          visual.plant(
-            visual.supports,
-            visual.phase,
-            root.position.y,
-            !!visual.blend.source.size,
-          );
-        else visual.supports.clear();
-        if (visual.bite)
-          visual.bite.serve(
-            action === 3 ? phase : -1,
-            a.mealPortion ?? w.land[a.p].stock,
-            position(a.p),
-            yaw,
-          );
-        if (visual.wake) visual.wake.setEnabled(false);
-        if (action === 4 && visual.bite) {
-          const tip = visual.bite.tip();
-          const col = Math.round((tip.x - axis(0)) / 3),
-            row = Math.round((tip.z - axis(0)) / 3);
-          const pond = w.land[col + row * N];
-          if (col >= 0 && col < N && pond?.type === "池塘") {
-            const surfaceY = pond.h * step + 0.047;
-            // Shared tile boundaries are open water, not banks.
-            const margin =
-              waterMargins.get(col + row * N)?.(
-                tip.x - axis(col),
-                tip.z - axis(row),
-              ) ?? 0;
-            if (tip.y < surfaceY + 0.025 && margin > 0.11) {
-              if (!visual.wake) {
-                const wake = M.CreateGround(
-                  "sip",
-                  { width: 1, height: 1 },
-                  scene,
-                );
-                wake.material = glint;
-                wake.isPickable = false;
-                wake.alphaIndex = 12;
-                if (cache) wake.renderingGroupId = 1;
-                root.onDisposeObservable.add(() => wake.dispose());
-                visual.wake = wake;
+          } else if (
+            (action === 0 ||
+              (visual.blend.source.size && !waterAt(a.p) && !waterAt(to))) &&
+            visual.plant &&
+            w.land[a.p].h === w.land[to].h
+          )
+            visual.plant(
+              visual.supports,
+              visual.phase,
+              root.position.y,
+              !!visual.blend.source.size,
+            );
+          else visual.supports.clear();
+          if (visual.bite)
+            visual.bite.serve(
+              action === 3 ? phase : -1,
+              a.mealPortion ?? w.land[a.p].stock,
+              position(a.p),
+              yaw,
+            );
+          if (visual.wake) visual.wake.setEnabled(false);
+          if (action === 4 && visual.bite) {
+            const tip = visual.bite.tip();
+            const col = Math.round((tip.x - axis(0)) / 3),
+              row = Math.round((tip.z - axis(0)) / 3);
+            const pond = w.land[col + row * N];
+            if (col >= 0 && col < N && pond?.type === "池塘") {
+              const surfaceY = pond.h * step + 0.047;
+              // Shared tile boundaries are open water, not banks.
+              const margin =
+                waterMargins.get(col + row * N)?.(
+                  tip.x - axis(col),
+                  tip.z - axis(row),
+                ) ?? 0;
+              if (tip.y < surfaceY + 0.025 && margin > 0.11) {
+                if (!visual.wake) {
+                  const wake = M.CreateGround(
+                    "sip",
+                    { width: 1, height: 1 },
+                    scene,
+                  );
+                  wake.material = glint;
+                  wake.isPickable = false;
+                  wake.alphaIndex = 12;
+                  if (cache) wake.renderingGroupId = 1;
+                  root.onDisposeObservable.add(() => wake.dispose());
+                  visual.wake = wake;
+                }
+                const wake = visual.wake;
+                const pulse = (phase * 2.5) % 1;
+                wake.setEnabled(true);
+                wake.position.set(tip.x, surfaceY + 0.008, tip.z);
+                wake.scaling.setAll(Math.min(margin * 2, 0.35 + 0.54 * pulse));
+                wake.visibility =
+                  0.8 *
+                  ease((surfaceY + 0.025 - tip.y) / 0.04) *
+                  Math.sin(Math.PI * pulse);
               }
-              const wake = visual.wake;
-              const pulse = (phase * 2.5) % 1;
-              wake.setEnabled(true);
-              wake.position.set(tip.x, surfaceY + 0.008, tip.z);
-              wake.scaling.setAll(Math.min(margin * 2, 0.35 + 0.54 * pulse));
-              wake.visibility =
-                0.8 *
-                ease((surfaceY + 0.025 - tip.y) / 0.04) *
-                Math.sin(Math.PI * pulse);
             }
           }
         }
@@ -1516,7 +1565,13 @@ export async function view(
             root.position.add(
               new V(
                 0,
-                (aquatic ? 0 : a.species === "異齒龍" ? 0.79 : 0.38) + drop,
+                (aquatic
+                  ? 0
+                  : bird
+                    ? 0.29
+                    : a.species === "異齒龍"
+                      ? 0.79
+                      : 0.38) + drop,
                 0,
               ),
             ),

@@ -1,0 +1,66 @@
+{
+  "char": {
+    "outputs": {
+      "char-far.glb": "00d72073d273539eb081c6dd4297fd5cbcf3345737b834b669ea5cf8fd0060bd",
+      "char-mid.glb": "533358468764f9064f11ca06eaf6fcd1e723cc2e791dbabc62f9998bad1bad8b",
+      "char.glb": "5b99add12f383d186bbcb31e50ddb669a0936008a985252cfccc9790f828f408"
+    },
+    "source": "bb9bdf57fa5ab9d267fe4cca0af5e0cfcc86cc54f8e40935e3ca47792011b928"
+  },
+  "haast": {
+    "outputs": {
+      "haast-far.glb": "5894f7853c3a524838a461a18f0b025a8df8c1588122fe1ffc63e1e2e04ce0a3",
+      "haast-mid.glb": "8d1ca10f19ed7949425846114dbd8bfbe19aac31a2195a7e7650f33297715280",
+      "haast.glb": "a6b2838429b905beec4838a1b106732e41a00cb43096cc0953bc8a0b419dbe17"
+    },
+    "source": "5e802ad5bb2cbc4be620f8825c402fb7c9468c9c6b21203f8a63ec5d527253a2"
+  },
+  "kite": {
+    "outputs": {
+      "kite-far.glb": "bde3523d554f49f2dbdcc9e2d99fd7a69751fd7ade81f1de8f75b357296a2883",
+      "kite-mid.glb": "9f26316b56508c19c3d0de20a58cdada465504eaaac282460baf870a6e6a5de5",
+      "kite.glb": "764a9bb8d6cb3b9e5c870188c21673614a4cc0750da885cf50e92e794b311461"
+    },
+    "source": "3a170f8f49446c4ce93c6d683e81255755fe81afd710c1fac88ace9184d0b9fe"
+  },
+  "koi": {
+    "outputs": {
+      "koi-far.glb": "a276086caea3ba9d8af1a614e4cc4ecc557d226d44acd1ed8722563dac6b9803",
+      "koi-mid.glb": "7d3c98eaa16d958f0fe3976325e079564f9cd344ae5593ec6a6dfc823123f091",
+      "koi.glb": "14e22c13efee0156ada17540f5ca6b662eaa04cf12cc46916628b8c2e143b38b"
+    },
+    "source": "f78c851ea418ec04dbbd1bbb6c7abce336729d99aa26692be3b6935e8cad176a"
+  },
+  "rainbow": {
+    "outputs": {
+      "rainbow-far.glb": "56fb140fee85446d8edc0627f57376d48313ab1e5654354e7089cd470ab24549",
+      "rainbow-mid.glb": "aacedd70d74cc05b86c701ccb69ee964f32a9ced2b7aac5a11050cf9044b1235",
+      "rainbow.glb": "87b8cf893a0e6192496df809e6c9888ffe572cace54a54e3b6ac0899d28b6e7c"
+    },
+    "source": "8ade6f9fe06007653a7f4c16423003fb393461058b82c9626ec11428d6b50f6c"
+  },
+  "river": {
+    "outputs": {
+      "river-far.glb": "a58b7df8ead99251e052f3dfcf9d7d5221231c2df745e03f615ec60857134b55",
+      "river-mid.glb": "355ac00551c994b93370c7fd0b24d4e04ac6165f3737e29cd553eeb81b211089",
+      "river.glb": "151d5527689e1b6b2b383f2cf2480beb8e4d2b2467bfb28f28e8b0b0bf0334d6"
+    },
+    "source": "3bf55e15aec958d93c04771d5bcdfa3e1b90fe9456b7f05e650155669ac8b73c"
+  },
+  "sail": {
+    "outputs": {
+      "sail-far.glb": "5da68e6936c1585afcfaa1aa44677eed14ec65db4875e7b5ded0f9b89025aee3",
+      "sail-mid.glb": "b22f1dac701b2f7579ad093da6aae2c5b2da30e93ec4f88da2c92dfffc339b3b",
+      "sail.glb": "35e0af56d5ccdab68263bb348055d2b5474882da0f87ee96c166eb42065f56cf"
+    },
+    "source": "dd583336c220d5e45ead88fab9260491cd512e728143a1f3a2d952ec022e543b"
+  },
+  "sea-eagle": {
+    "outputs": {
+      "sea-eagle-far.glb": "5f9ea5aac1e90822cb0d4f1907891a1d307963c9d01e19bb202c0c85e012d5f4",
+      "sea-eagle-mid.glb": "f0172cc8f7cb5c2381244f03e33874c854baf4cb8f47488c3116e30a79860c3c",
+      "sea-eagle.glb": "8a6f12d344cd2aec4a11219fd1cb75aee37400bb7fd8f2b616292abb50a28233"
+    },
+    "source": "d118297283546f66d49466a82ebdbe6df4b2f85b3b1b2f9cb7a3fe54740df34e"
+  }
+}

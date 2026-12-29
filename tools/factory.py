@@ -1,0 +1,115 @@
+"""Content-addressed animal builds. A failed batch never promotes its outputs."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+blender = ["blender", "-b", "-t", "2", "--python-exit-code", "1", "-P"]
+cache = Path("docs/build-inputs.json")
+lods = ("near", "mid", "far")
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def entries():
+    fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
+    for name,key in fixed.items():
+        yield name,key,("koi" if key=="koi" else "river"),{}
+    for title,family in [("salmonids","school"),("raptors","aviary")]:
+        for name,p in json.loads(Path(f"src/{title}.json").read_text()).items():
+            yield name,p["asset"],family,p
+
+def output(key,lod):
+    return key+("" if lod=="near" else "-"+lod)+".glb"
+
+def plan():
+    families = {
+        "river":["river.py","hide.py"],
+        "koi":["koi.py","hide.py"],
+        "school":["koi.py","salmon_skin.py"],
+        "aviary":["raptor.py","vane.py","flight.mjs","flight.py","../package-lock.json",
+                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
+    }
+    version = subprocess.check_output(["blender","--version"],text=True).splitlines()[0]
+    inputs = {}
+    names = set()
+    for name,key,family,p in entries():
+        if not re.fullmatch("[a-z]+(?:-[a-z]+)*",key) or key.endswith(("-far","-mid")) or key in inputs or name in names:
+            raise ValueError(f"Duplicate or invalid asset: {name}/{key}")
+        names.add(name)
+        params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
+        sources = {s:digest(Path("tools")/s) for s in families[family]}
+        blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
+        inputs[key] = hashlib.sha256(blob).hexdigest()
+    return inputs
+
+def run(*args,**env):
+    clean = dict(os.environ)
+    for k in ["CHECK","ASSET_OUT","FISH","BIRD","SPECIES","LOD","RIVER_LOD","MODEL_STAGE"]:
+        clean.pop(k,None)
+    return subprocess.run(args,check=True,env={**clean,**env})
+
+def build():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--force",action="store_true")
+    parser.add_argument("--plan",action="store_true")
+    parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
+    parser.add_argument("--family",choices=["river","koi","school","aviary"])
+    options=parser.parse_args()
+    inputs=plan()
+    last=json.loads(cache.read_text()) if cache.exists() else {}
+    pending=[]
+    for name,key,family,p in entries():
+        record=last.get(key,{})
+        files=[output(key,lod) for lod in lods]
+        valid=record.get("source")==inputs[key] and all(
+            (Path("public")/f).is_file() and digest(Path("public")/f)==record["outputs"].get(f) for f in files)
+        if (not valid or options.force) and (not options.family or options.family==family):
+            pending.append((name,key,family))
+    print("Rebuild:",[key for _,key,_ in pending],"of",len(inputs),flush=True)
+    if options.plan:return
+    families={f for _,_,f in pending}
+    if families & {"river","koi"}:run(sys.executable,"tools/hide.py")
+    if "school" in families:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f=="school"])
+    if "aviary" in families:
+        run("node","tools/flight.mjs")
+        run(*blender,"tools/flight.py")
+        run(sys.executable,"tools/vane.py")
+    with tempfile.TemporaryDirectory(dir=root) as folder:
+        stage=Path(folder)
+        failed=[]
+        changed=[]
+        for name,key,family in pending:
+            script={"river":"river","koi":"koi","school":"koi","aviary":"raptor"}[family]
+            for lod in lods:
+                f=output(key,lod)
+                try:
+                    run(*blender,"tools/"+script+".py",ASSET_OUT=folder,LOD=lod,RIVER_LOD=lod,SPECIES=key,FISH=name,BIRD=name)
+                    if not (stage/f).is_file():failed.append(f)
+                except subprocess.CalledProcessError:failed.append(f)
+        if failed:sys.exit("Failed builds: "+str(failed))
+        for key in inputs:
+            for lod in lods:
+                f=output(key,lod)
+                old=Path("public")/f
+                if not (stage/f).is_file():os.link(old,stage/f)
+                elif not old.is_file() or digest(stage/f)!=digest(old):changed.append(f)
+        report=subprocess.check_output(["node","tools/lint.mjs"],env=dict(os.environ,MODEL_STAGE=folder))
+        if inputs!=plan():sys.exit("Source changed during batch, discarding")
+        print("Different outputs:",changed)
+        if options.check:return
+        for _,key,_ in pending:
+            last[key]={"source":inputs[key],"outputs":{output(key,lod):digest(stage/output(key,lod)) for lod in lods}}
+        for f in changed:os.replace(stage/f,Path("public")/f)
+        Path('docs/assets.json').write_bytes(report)
+        cache.write_text(json.dumps(last,indent=2,sort_keys=True)+"\n")
+
+if __name__=="__main__":build()
