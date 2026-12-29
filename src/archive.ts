@@ -1,7 +1,11 @@
+import { isIchthyosaur, surfaceTicks } from "./ichthyosaurs.ts";
+import { validOutings } from "./outing.ts";
+import { validWorkshop } from "./workshop.ts";
 import { validTraining } from "./tutorial.ts";
 import { validClimate } from "./climate.ts";
 import { validTransport } from "./transport.ts";
 import { validGroup } from "./federation.ts";
+import { validVet } from "./vet.ts";
 import { validWatch } from "./safety.ts";
 import { validUtilities } from "./utilities.ts";
 import { validExpedition, capital } from "./expedition.ts";
@@ -23,6 +27,7 @@ import {
   route,
   links,
   serviceWay,
+  receivingEdges,
   fresh,
   gate,
   price,
@@ -82,6 +87,7 @@ function parse(
         capital(w.expedition) +
           transfers(w) +
           (w.transport?.income ?? 0) +
+          (w.salvage ?? 0) +
           w.sales +
           w.tickets -
           w.spent +
@@ -119,6 +125,16 @@ function parse(
     requireValue(
       Object.hasOwn(catalog, a.species) &&
         validJournal(a, w.time, catalog[a.species].domain === "水生") &&
+        (a.lastAir === undefined ||
+          (isIchthyosaur(a.species) &&
+            int(a.lastAir) &&
+            a.lastAir <= w.time)) &&
+        (a.action !== "浮升換氣" ||
+          (isIchthyosaur(a.species) &&
+            a.lastAir !== undefined &&
+            int(a.timer) &&
+            a.timer <= surfaceTicks &&
+            !a.path.length)) &&
         (a.restEnergy === undefined ||
           (a.action === "休息" &&
             a.timer > 0 &&
@@ -181,6 +197,11 @@ function parse(
       requireValue(
         !reserved.has(a.p) &&
           (a.passage !== undefined || !a.t || !reserved.has(a.path[0])),
+      );
+    if (w.vet)
+      requireValue(
+        !reserved.has(w.vet.staff.p) &&
+          (!w.vet.staff.t || !reserved.has(w.vet.staff.path?.[0])),
       );
     if (w.keeper)
       requireValue(
@@ -325,7 +346,8 @@ function parse(
   const k = w.keeper;
   if (k !== null) {
     const station = (p: number | null) =>
-      p === null || (cell(p) && ["食臺", "茶屋"].includes(w.land[p].type));
+      p === null ||
+      (cell(p) && ["食臺", "茶屋", "驛站"].includes(w.land[p].type));
     if (Object.hasOwn(k, "backlog")) {
       const rest = k.backlog;
       requireValue(
@@ -363,7 +385,7 @@ function parse(
         k.work < 10 &&
         (!k.work ||
           (k.job !== null &&
-            links(w, k.p).includes(k.job) &&
+            receivingEdges(w, k.job).includes(k.p) &&
             !k.path.length)) &&
         typeof k.status === "string" &&
         k.status.length <= 64 &&
@@ -371,11 +393,14 @@ function parse(
     );
   } else requireValue(!w.staff);
   requireValue(validInstitute(w));
+  requireValue(validOutings(w));
   requireValue(validTraining(w));
   requireValue(validClimate(w));
   requireValue(validUtilities(w));
   requireValue(validWatch(w));
+  requireValue(validVet(w));
   requireValue(validTransport(w));
+  requireValue(validWorkshop(w));
   if (child) requireValue(w.peers === undefined);
   else {
     if (w.peers !== undefined) {

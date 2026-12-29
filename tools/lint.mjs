@@ -12,7 +12,14 @@ const percids = Object.values(
 const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
-const extra = [...Object.values(stock), ...percids, ...sharks];
+const extra = [
+  ...Object.values(stock),
+  ...percids,
+  ...sharks,
+  ...Object.values(
+    JSON.parse(fs.readFileSync("src/ichthyosaurs.json", "utf8")).species,
+  ),
+];
 const birds = Object.values(
   JSON.parse(fs.readFileSync("src/raptors.json", "utf8")),
 );
@@ -89,27 +96,45 @@ function inspect(file, dir) {
       );
   } else if (fish) {
     const shark = contract.family === "catshark";
-    const motion = shark
+    const marine = contract.family === "ichthyosaur";
+    const motion = marine
       ? [
-          "sickle",
-          "rear",
-          "anal",
           "dentary",
-          "tip",
-          "subterminal",
+          "hypocaudal",
+          "epicaudal",
           "lumbar",
-          "pelvic1",
-          "pelvic-1",
-          ...[-1, 1].flatMap((side) =>
-            Array.from({ length: 5 }, (_, i) => "branchial_" + side + "_" + i),
-          ),
+          "dorsal",
+          ...["pectoral1", "pectoral-1", "pelvic1", "pelvic-1"].flatMap((b) => [
+            b,
+            b + "_tip",
+          ]),
         ]
-      : [
-          ...(p?.split ? Array.from({ length: 7 }, (_, i) => "soft_" + i) : []),
-          "operculum-1",
-          "operculum1",
-          ...Array.from({ length: 7 }, (_, i) => "dorsal_" + i),
-        ];
+      : shark
+        ? [
+            "sickle",
+            "rear",
+            "anal",
+            "dentary",
+            "tip",
+            "subterminal",
+            "lumbar",
+            "pelvic1",
+            "pelvic-1",
+            ...[-1, 1].flatMap((side) =>
+              Array.from(
+                { length: 5 },
+                (_, i) => "branchial_" + side + "_" + i,
+              ),
+            ),
+          ]
+        : [
+            ...(p?.split
+              ? Array.from({ length: 7 }, (_, i) => "soft_" + i)
+              : []),
+            "operculum-1",
+            "operculum1",
+            ...Array.from({ length: 7 }, (_, i) => "dorsal_" + i),
+          ];
     for (const bone of motion) {
       const id = g.skins[0].joints[bones.indexOf(bone)];
       assert.ok(
@@ -124,7 +149,7 @@ function inspect(file, dir) {
     }
     for (const joint of [
       "head",
-      shark ? "dentary" : "jaw",
+      shark || marine ? "dentary" : "jaw",
       "caudal",
       "fan",
       "pectoral-1",

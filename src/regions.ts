@@ -1,3 +1,4 @@
+import { enableClimate } from "./climate.ts";
 import { fresh, gate, N, x, z, near, links, type World } from "./world.ts";
 import {
   capital,
@@ -44,6 +45,8 @@ export function newPark(
   if (!validExpedition(w)) throw Error("無效的任務或地圖");
   w.cash = capital(e);
   w.seed = seed;
+  if (rules.includes("四季開局")) enableClimate(w);
+  if (rules.includes("開放團客")) w.parties = true;
   let rng = seed;
   function roll() {
     rng = (Math.imul(1664525, rng) + 1013904223) >>> 0;

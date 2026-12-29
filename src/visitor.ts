@@ -18,10 +18,42 @@ export function visitors(scene: Scene, dynamic: boolean) {
     const key = style + ":" + kind + (near ? "-near" : "-far");
     const existing = sources.get(key);
     if (existing) return existing;
-    const clothes = ["b75334", "c4a450", "39716c", "5a7d99", "46775d", "283f61"][style];
-    const pants = ["414952", "595646", "8d795e", "303c48", "544e34", "27354d"][style];
-    const skin = ["a5603c", "d99669", "804431", "e0a47e", "c5885e", "cb8657"][style];
-    const hair = ["342723", "5c3e27", "2f2422", "292327", "2f241c", "2b2521"][style];
+    const clothes = [
+      "b75334",
+      "c4a450",
+      "39716c",
+      "5a7d99",
+      "46775d",
+      "283f61",
+      "dceee6",
+    ][style];
+    const pants = [
+      "414952",
+      "595646",
+      "8d795e",
+      "303c48",
+      "544e34",
+      "27354d",
+      "3e746d",
+    ][style];
+    const skin = [
+      "a5603c",
+      "d99669",
+      "804431",
+      "e0a47e",
+      "c5885e",
+      "cb8657",
+      "a66545",
+    ][style];
+    const hair = [
+      "342723",
+      "5c3e27",
+      "2f2422",
+      "292327",
+      "2f241c",
+      "2b2521",
+      "251e1d",
+    ][style];
     const trim = "e4dbc3",
       boot = "46362c";
     const pos: number[] = [],
@@ -202,21 +234,50 @@ export function visitors(scene: Scene, dynamic: boolean) {
         }
       }
       if (style >= 4) {
-        loft("efaf35", [
+        loft(style === 6 ? "1b8884" : "efaf35", [
           [1.09, 0.204, 0.15],
           [1.14, 0.201, 0.152],
         ]);
-        loft("d7b67c", [
+        loft(style === 6 ? "5bac9e" : "d7b67c", [
           [1.635, 0.246, 0.225],
           [1.656, 0.221, 0.21],
           [1.668, 0.132, 0.131],
           [1.748, 0.112, 0.112],
           [1.772, 0.03, 0.03],
         ]);
-        loft("efa732", [
+        loft(style === 6 ? "dbeae3" : "efa732", [
           [1.1, 0.146, 0.037, -0.225],
           [1.16, 0.153, 0.04, -0.225],
         ]);
+      }
+      if (style === 6 && near) {
+        // Teal field medic patch on the chest and reflective pack panel.
+        for (const [depth, offset] of [
+          [0.149, 0.067],
+          [-0.294, 0],
+        ]) {
+          loft(
+            depth > 0 ? "137b73" : "e7f3e6",
+            [
+              [1.196 + (depth < 0 ? -0.13 : 0), 0.066, 0.011, depth, offset],
+              [1.3 + (depth < 0 ? -0.13 : 0), 0.066, 0.012, depth, offset],
+            ],
+            8,
+          );
+          const base = depth > 0 ? 1.249 : 1.119;
+          for (const [rx, dy] of [
+            [0.012, 0.042],
+            [0.043, 0.012],
+          ])
+            loft(
+              depth > 0 ? "effffa" : "14776e",
+              [
+                [base - dy, rx, 0.008, depth * 1.11, offset],
+                [base + dy, rx, 0.008, depth * 1.11, offset],
+              ],
+              8,
+            );
+        }
       }
       if (style !== 1) {
         if (near) {
@@ -278,7 +339,15 @@ export function visitors(scene: Scene, dynamic: boolean) {
     } else if (kind === "slicker") {
       // Short waterproof shoulder cape and sloping brim clear the existing
       // backpacks and field hats. The free forearms still reach the counter.
-      const coat = ["e2a538", "447e81", "aa553a", "64799c", "b69145", "d9a12c"][style];
+      const coat = [
+        "e2a538",
+        "447e81",
+        "aa553a",
+        "64799c",
+        "b69145",
+        "d9a12c",
+        "148c84",
+      ][style];
       loft(coat, [
         [1.196, 0.337, 0.295, -0.049],
         [1.209, 0.341, 0.296, -0.049],
@@ -306,6 +375,13 @@ export function visitors(scene: Scene, dynamic: boolean) {
           [1.702, 0.132, 0.156, 0.01],
         ]);
     } else if (kind === "arm") {
+      if (style === 6)
+        loft("68c1bf", [
+          [-0.757, 0.018, 0.027, 0.093],
+          [-0.697, 0.038, 0.06, 0.088],
+          [-0.63, 0.037, 0.042, 0.08],
+          [-0.59, 0.045, 0.05, 0.069],
+        ]);
       loft(skin, [
         [-0.748, 0.016, 0.025, 0.093],
         [-0.697, 0.033, 0.055, 0.088],
@@ -375,9 +451,11 @@ export function visitors(scene: Scene, dynamic: boolean) {
   }
   return function create(root: TransformNode, id: number, near: boolean) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
-      const item = source(id === -2 ? 5 : id === -1 ? 4 : id % 4, kind, near).createInstance(
-        "visitor-" + kind,
-      );
+      const item = source(
+        id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
+        kind,
+        near,
+      ).createInstance("visitor-" + kind);
       item.parent = parent;
       item.position.set(x, y, 0);
       item.isPickable = false;

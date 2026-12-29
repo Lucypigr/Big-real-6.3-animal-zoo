@@ -4072,5 +4072,275 @@
     "clips": [
       "Cervid"
     ]
+  },
+  {
+    "file": "ichthyosaurus.glb",
+    "sha256": "01981daa10058243f3d939ad8d98783eef8fa81bbfc7c80ad01028c012182e53",
+    "size": 2764600,
+    "triangles": 38396,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "ichthyosaurus-mid.glb",
+    "sha256": "3a4083de29a8e5fb6c5776cb7708b2f50b259ef2d14561dcddf3d2dc4e244baa",
+    "size": 743660,
+    "triangles": 14003,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "ichthyosaurus-far.glb",
+    "sha256": "85bf05cc3f85b15ab7c87b8444e605e81e783f573f404fe63f88ae30fb1e13ae",
+    "size": 310540,
+    "triangles": 4994,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "stenopterygius.glb",
+    "sha256": "1a57b1cdeca97127249e708cc2977430612a865a86713622933f372ecef31156",
+    "size": 2860704,
+    "triangles": 38396,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "stenopterygius-mid.glb",
+    "sha256": "411c91048334dda844610d116be286e47673d8d9f8a47f3c28b21af731866862",
+    "size": 749140,
+    "triangles": 14003,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "stenopterygius-far.glb",
+    "sha256": "721e8c28fb31d77970d1948b015a0bece11f14cd69cebd07a940ca7991ddb119",
+    "size": 310508,
+    "triangles": 4994,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "mixosaurus.glb",
+    "sha256": "4b78859de8f446eb55ac1af81a49ff86209831bf20309df7192e860ed4155cea",
+    "size": 2877988,
+    "triangles": 38396,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "mixosaurus-mid.glb",
+    "sha256": "4cb798656657c485e80e3a54f68f4ae217a36ce84e2f5bdfd150e11bd4efb965",
+    "size": 752904,
+    "triangles": 14003,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "mixosaurus-far.glb",
+    "sha256": "b79df4c63bd29739486f459364bb861d3f95a7aa5fc225fa3b221beb7a70504f",
+    "size": 310476,
+    "triangles": 4994,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
   }
 ]

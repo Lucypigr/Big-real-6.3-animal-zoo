@@ -312,3 +312,14 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 
 ### 0.2.1 · 園區與天候
 - 本專案原創的四座接駁車、雙站標牌、輪軸及塗裝由 src/shuttleView.ts 用 Babylon.js 組合網格與頂點色建立。保全沿用 src/visitor.ts 的專案人物造型，增加制服配色和工作動作。src/view.ts 與 src/valley.ts 擴充原有雲層、動態天空與降雪。未引入額外外部模型、圖片或音樂，既有引擎與材質授權維持不變。
+
+## 0.2.2 · 魚龍類 · 2026-12-30
+
+本專案以 Blender 4.3.2、Python、NumPy、SciPy 與 Pillow 原創建模。三種各自使用 tools/ichthyosaurs.json 的形態參數，由 tools/ichthyosaur.py 生成網格、19 骨蒙皮、四肢槳動作、垂直尾鰭、口鼻及動態下顎。tools/pelagic.py 生成皮膚、法線和粗糙度，tools/cavity.py 烘焙遮蔽。未取用外部模型、骨架、貼圖、動畫或音訊，沒有新增第三方素材授權義務。外部條目只供形態比對和延伸閱讀，未匯入圖像或原文。體色、尺寸代表值、呼吸間隔和復育行為為遊戲推測。
+
+- [普通魚龍 Ichthyosaurus communis](https://en.wikipedia.org/wiki/Ichthyosaurus) 的寬前肢、長吻、垂直尾鰭與胎生。public/ichthyosaurus.glb、ichthyosaurus-mid.glb、ichthyosaurus-far.glb。
+- [狹翼魚龍 Stenopterygius quadriscissus](https://en.wikipedia.org/wiki/Stenopterygius) 的小型頭骨、狹長前肢與深月牙形尾鰭。public/stenopterygius.glb、stenopterygius-mid.glb、stenopterygius-far.glb。
+- [混魚龍 Mixosaurus cornalianus](https://en.wikipedia.org/wiki/Mixosaurus) 的三疊紀長尾、低尾鰭與穩定背鰭。public/mixosaurus.glb、mixosaurus-mid.glb、mixosaurus-far.glb。
+
+### 0.2.2 · 驛站、獸醫與模組茶屋
+- src/lodge.ts 以原創幾何構成木格洗手間、門牌、長椅、遮棚及飲水機。獸醫在 src/visitor.ts 延用本專案角色骨架與自製制服。src/teaHouse.ts、workshop.ts 的牆、窗、門、柱、屋面、家具和飾面均由本專案參數化建構。未增加外部美術依賴。引擎及既有材質授權沿用上文。

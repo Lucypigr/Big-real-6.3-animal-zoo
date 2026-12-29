@@ -1,0 +1,476 @@
+import { allocate } from "./finance.ts";
+import { logEvent } from "./journal.ts";
+import { active } from "./expedition.ts";
+import {
+  gate,
+  keeperSpeed,
+  links,
+  route,
+  serviceWay,
+  type Tile,
+  x,
+  type World,
+} from "./world.ts";
+
+// Field medics can use the dry margin of a feed platform to reach the
+// far side of a keeper gate. They never walk through a pond or fence.
+export const vetWay = (t: Tile) => serviceWay(t) || t === "食臺";
+function approach(
+  w: World,
+  from: number,
+  target: number,
+  blocked?: Map<number, number>,
+) {
+  const ends = links(w, target);
+  return route(
+    w,
+    from,
+    true,
+    (d) => ends.includes(d),
+    (t, p) => vetWay(t) && p !== target && !blocked?.has(p),
+  );
+}
+type Animal = World["animals"][number];
+export const zones = ["全園", "西區", "東區"] as const;
+type Zone = (typeof zones)[number];
+const symptoms = [
+  "健檢正常",
+  "棲熱",
+  "飲食失衡",
+  "水質受損",
+  "體況受損",
+] as const;
+type Diagnosis = (typeof symptoms)[number];
+const results = ["正常", "缺藥", "已治療", "手動接手"] as const;
+type RecordRow = {
+  id: number;
+  at: number;
+  before: number;
+  finding: Diagnosis;
+  outcome: (typeof results)[number];
+};
+type Case = { since: number; source: number; isolated: boolean };
+export type Vet = {
+  version: 1;
+  duty: boolean;
+  auto: boolean;
+  zone: Zone;
+  trained: boolean;
+  energy: number;
+  stock: number;
+  wear: number;
+  orders: number[];
+  target?: number;
+  progress: number;
+  started: number;
+  staff: {
+    id: -4;
+    p: number;
+    t: number;
+    path: number[];
+    work: number;
+    job: number | null;
+  };
+  history: RecordRow[];
+  cases: Record<number, Case>;
+  status: string;
+  checks: number;
+  treatments: number;
+  packs: number;
+  repairs: number;
+};
+function pay(w: World, sum: number) {
+  if (w.cash < sum) return false;
+  expense(w, sum);
+  return true;
+}
+function expense(w: World, sum: number) {
+  w.spent += sum;
+  w.cash -= sum;
+  allocate(w, "vet", sum);
+}
+export function recruit(w: World) {
+  if (w.vet) return "獸醫已到職";
+  if (!pay(w, 120)) return "聘任需要 $120";
+  w.vet = {
+    version: 1,
+    duty: true,
+    auto: true,
+    zone: "全園",
+    trained: false,
+    energy: 100,
+    stock: 2,
+    wear: 0,
+    orders: [],
+    progress: 0,
+    started: 0,
+    staff: { id: -4, p: gate, t: 0, path: [], work: 0, job: null },
+    history: [],
+    cases: {},
+    status: "入口待命",
+    checks: 0,
+    treatments: 0,
+    packs: 0,
+    repairs: 0,
+  };
+  return "";
+}
+function home(v: Vet) {
+  return v.staff.p === gate && !v.staff.t && v.target === undefined;
+}
+export function provision(w: World, kind: "補藥" | "保養" | "訓練") {
+  const v = w.vet;
+  if (!v || !home(v)) return "請先排休，等獸醫回入口再整備";
+  if (kind === "補藥") {
+    if (v.stock > 3) return "藥箱容量 6 份";
+    if (!pay(w, 60)) return "藥料需要 $60";
+    v.packs++;
+    v.stock += 3;
+  } else if (kind === "保養") {
+    if (!v.wear) return "器材無需保養";
+    if (!pay(w, 25)) return "器材保養需要 $25";
+    v.repairs++;
+    v.wear = 0;
+  } else {
+    if (v.trained) return "已完成訓練";
+    if (!pay(w, 160)) return "訓練需要 $160";
+    v.trained = true;
+  }
+  return "";
+}
+function reset(v: Vet, status: string) {
+  v.progress = 0;
+  v.staff.work = 0;
+  v.staff.job = null;
+  delete v.target;
+  v.started = 0;
+  v.status = status;
+}
+export function shift(w: World) {
+  const v = w.vet!;
+  v.duty = !v.duty;
+  if (!v.duty) reset(v, "排休返程");
+}
+export function inZone(a: Animal, z: Zone) {
+  return z === "全園" || (z === "西區" ? x(a.p) < 7 : x(a.p) > 7);
+}
+export function request(w: World, id: number) {
+  const v = w.vet,
+    a = w.animals.find((a) => a.id === id);
+  if (!v || !a) return "請先聘請獸醫並確認個體";
+  if (v.orders.includes(id) || v.target === id) return "已安排巡診";
+  if (!inZone(a, v.zone)) return "超出工作區，請切換全園";
+  if (!approach(w, gate, a.p)) return "無法到達鄰格，請檢查工作門、岸線與道路";
+  v.orders.push(id);
+  return "";
+}
+export function revoke(w: World, id: number) {
+  const v = w.vet!;
+  v.orders = v.orders.filter((n) => n !== id);
+  if (v.target === id) reset(v, "預約取消，準備返程");
+}
+export function isolate(w: World, id: number) {
+  const c = w.vet?.cases[id];
+  if (!c || c.isolated) return "目前無需接觸防護";
+  if (!pay(w, 15)) return "防護用品需要 $15";
+  c.isolated = true;
+  return "";
+}
+// A fictional contact condition in the park simulation. Sample neighbours
+// simultaneously so one evaluation cannot propagate through a whole group.
+function healthTick(w: World, v: Vet) {
+  if (w.time % 100 || active(w, "預防疾病")) return;
+  const sources = w.animals.filter(
+    (a) => v.cases[a.id] && !v.cases[a.id].isolated,
+  );
+  for (const a of w.animals) {
+    if (v.cases[a.id]) {
+      a.health = Math.max(0, a.health - 1);
+      continue;
+    }
+    const contact = sources.find(
+      (b) => b.species === a.species && links(w, b.p).includes(a.p),
+    );
+    if (contact || (a.health < 95 && Math.max(a.hunger, a.thirst) > 90)) {
+      v.cases[a.id] = {
+        since: w.time,
+        source: contact?.id ?? 0,
+        isolated: false,
+      };
+      a.health = Math.max(0, a.health - 1);
+    }
+  }
+}
+function finding(w: World, a: Animal): Diagnosis {
+  if (w.vet!.cases[a.id]) return "棲熱";
+  if (a.health >= 100) return "健檢正常";
+  if ((w.utilities?.waterLoss[a.p] ?? 0) > 50) return "水質受損";
+  if (Math.max(a.hunger, a.thirst) > 85) return "飲食失衡";
+  return "體況受損";
+}
+function record(w: World, v: Vet, a: Animal, outcome: RecordRow["outcome"]) {
+  v.history.push({
+    id: a.id,
+    at: w.time,
+    before: a.health,
+    finding: finding(w, a),
+    outcome,
+  });
+  if (v.history.length > 12) v.history.shift();
+}
+export function manualVet(w: World, a: Animal) {
+  const v = w.vet!;
+  if (v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
+    record(w, v, a, "手動接手");
+  revoke(w, a.id);
+  delete v.cases[a.id];
+}
+function finish(w: World, v: Vet, a: Animal) {
+  const condition = finding(w, a);
+  const outcome =
+    condition === "健檢正常" ? "正常" : v.stock ? "已治療" : "缺藥";
+  record(w, v, a, outcome);
+  v.checks++;
+  v.wear++;
+  if (outcome === "已治療") {
+    v.stock--;
+    v.treatments++;
+    logEvent(a, w.time, "治療", a.health);
+    a.health = 100;
+    delete v.cases[a.id];
+  }
+  if (outcome !== "缺藥") v.orders = v.orders.filter((id) => id !== a.id);
+  v.energy = Math.max(0, v.energy - 25);
+  reset(v, "診察完成 · " + outcome);
+}
+export function vetHolds(w: World, a: Animal) {
+  const v = w.vet;
+  return v?.target === a.id && v.progress > 0;
+}
+function pick(w: World, v: Vet) {
+  const list = [];
+  for (const a of w.animals) {
+    if (!inZone(a, v.zone) || w.watch?.incident?.id === a.id) continue;
+    const order = v.orders.indexOf(a.id);
+    if (order < 0 && (!v.auto || a.health >= 100)) continue;
+    if (
+      a.health < 100 &&
+      !v.stock &&
+      (order < 0 ||
+        v.history.some((r) => r.id === a.id && r.outcome === "缺藥"))
+    )
+      continue;
+    if (
+      order < 0 &&
+      v.history.some((r) => r.id === a.id && w.time - r.at < 300)
+    )
+      continue;
+    const path = approach(w, gate, a.p);
+    if (path)
+      list.push({
+        id: a.id,
+        order: order < 0 ? Infinity : order,
+        urgent: a.health < 50 ? 0 : 1,
+        score: a.health + path.length,
+      });
+  }
+  list.sort(
+    (a, b) =>
+      a.urgent - b.urgent ||
+      a.order - b.order ||
+      a.score - b.score ||
+      a.id - b.id,
+  );
+  return list[0]?.id;
+}
+export function vetTick(w: World, occupied: Map<number, number>) {
+  const v = w.vet!,
+    s = v.staff;
+  healthTick(w, v);
+  if (w.time % 100 === 0 && v.duty) expense(w, 16);
+  if (
+    v.target !== undefined &&
+    (w.watch?.incident || w.time - v.started > 600)
+  ) {
+    reset(v, w.watch?.incident ? "安全警報，待命" : "未能接近，回站重排");
+  }
+  if (s.t === 0) {
+    if (home(v)) {
+      if (w.time % 10 === 0 && (!v.duty || v.energy < 100))
+        v.energy = Math.min(100, v.energy + 5);
+      if (
+        w.time % 10 ||
+        !v.duty ||
+        w.watch?.incident ||
+        v.wear >= 4 ||
+        v.energy < 25
+      )
+        return;
+      const id = pick(w, v);
+      if (id === undefined) {
+        v.status = v.orders.length
+          ? "預約待命 · 請查工作區、庫存與通路"
+          : "入口待命";
+        return;
+      }
+      v.target = id;
+      v.started = w.time;
+      v.status = "出診";
+    }
+    const a = w.animals.find((a) => a.id === v.target);
+    if (a && !a.t && !a.passage && !a.contact && links(w, s.p).includes(a.p)) {
+      s.job = a.p;
+      v.progress++;
+      s.work = Math.floor(v.progress / (v.trained ? 2 : 4));
+      v.status = "現場診察";
+      if (v.progress >= (v.trained ? 20 : 40)) finish(w, v, a);
+      return;
+    }
+    s.job = null;
+    s.work = 0;
+    v.progress = 0;
+    const path = a
+      ? approach(w, s.p, a.p, occupied)
+      : route(
+          w,
+          s.p,
+          true,
+          (p) => p === gate,
+          (t, p) => vetWay(t) && !occupied.has(p),
+        );
+    if (!path?.length) {
+      if (a && !approach(w, s.p, a.p)) reset(v, "通路中斷，回站重排");
+      else v.status = a ? "等候靠近或讓路" : "返程待讓路";
+      return;
+    }
+    s.path = [path[0]];
+    v.status = a ? "前往個體" : "返回入口";
+  }
+  s.t += keeperSpeed;
+  if (s.t >= 1) {
+    s.p = s.path.shift()!;
+    s.t = 0;
+  }
+}
+export function reserveVet(w: World, occupied: Map<number, number>) {
+  const s = w.vet!.staff;
+  if (s.p !== gate) occupied.set(s.p, s.id);
+  if (s.t && s.path[0] !== gate) occupied.set(s.path[0], s.id);
+}
+export function validVet(w: World) {
+  const v = w.vet;
+  if (v === undefined) return true;
+  const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  if (
+    !v ||
+    v.version !== 1 ||
+    ![v.duty, v.auto, v.trained].every((b) => typeof b === "boolean") ||
+    !zones.includes(v.zone) ||
+    ![
+      v.energy,
+      v.stock,
+      v.wear,
+      v.progress,
+      v.started,
+      v.checks,
+      v.treatments,
+      v.packs,
+      v.repairs,
+    ].every(nat) ||
+    v.energy > 100 ||
+    v.wear > 4 ||
+    v.stock > 6 ||
+    v.stock !== 2 + 3 * v.packs - v.treatments ||
+    v.checks < v.treatments ||
+    v.checks < v.wear ||
+    v.repairs > v.checks ||
+    v.checks < v.repairs + v.wear ||
+    v.checks > 4 * v.repairs + v.wear ||
+    v.energy % 5 !== 0 ||
+    typeof v.status !== "string" ||
+    v.status.length > 60
+  )
+    return false;
+  const byId = new Map(w.animals.map((a) => [a.id, a]));
+  const s = v.staff;
+  if (
+    !s ||
+    s.id !== -4 ||
+    !Array.isArray(s.path) ||
+    s.path.length > 1 ||
+    !Number.isFinite(s.t) ||
+    s.t < 0 ||
+    s.t >= 1 ||
+    !!s.t !== !!s.path.length ||
+    ![s.p, ...s.path].every(
+      (p) => nat(p) && w.land[p] && vetWay(w.land[p].type),
+    ) ||
+    (s.t && !links(w, s.p).includes(s.path[0])) ||
+    [s.p, ...s.path].some((p) =>
+      w.animals.some((a) => a.p === p || (a.t && a.path[0] === p)),
+    ) ||
+    !route(w, s.p, true, (p) => p === gate, vetWay)
+  )
+    return false;
+  if (
+    !Array.isArray(v.orders) ||
+    new Set(v.orders).size !== v.orders.length ||
+    v.orders.some((id) => !byId.has(id))
+  )
+    return false;
+  if (
+    v.target !== undefined &&
+    (!v.duty ||
+      !byId.has(v.target) ||
+      v.started > w.time ||
+      w.time - v.started > 600 ||
+      v.wear >= 4 ||
+      v.energy < 25)
+  )
+    return false;
+  if (v.target === undefined && v.started) return false;
+  const a = v.target && byId.get(v.target);
+  if (s.work !== Math.floor(v.progress / (v.trained ? 2 : 4)) || s.work >= 10)
+    return false;
+  if (
+    v.progress
+      ? !a || s.job !== a.p || s.t || a.t || !links(w, s.p).includes(a.p)
+      : s.job !== null
+  )
+    return false;
+  if (!v.cases || typeof v.cases !== "object" || Array.isArray(v.cases))
+    return false;
+  for (const [key, c] of Object.entries(v.cases)) {
+    if (
+      key !== String(+key) ||
+      !byId.has(+key) ||
+      byId.get(+key)!.health >= 100 ||
+      !c ||
+      !nat(c.since) ||
+      c.since > w.time ||
+      typeof c.isolated !== "boolean" ||
+      !(
+        c.source === 0 ||
+        (byId.get(c.source)?.species === byId.get(+key)?.species &&
+          c.source !== +key)
+      )
+    )
+      return false;
+  }
+  return (
+    Array.isArray(v.history) &&
+    v.history.length <= 12 &&
+    v.history.every(
+      (r) =>
+        r &&
+        byId.has(r.id) &&
+        nat(r.at) &&
+        r.at <= w.time &&
+        Number.isFinite(r.before) &&
+        r.before >= 0 &&
+        r.before <= 100 &&
+        symptoms.includes(r.finding) &&
+        results.includes(r.outcome),
+    )
+  );
+}

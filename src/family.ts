@@ -1,3 +1,4 @@
+import { pelagicMap } from "./ichthyosaurs.ts";
 import { active } from "./expedition.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
@@ -27,6 +28,7 @@ export const incubation: Record<Species, number> = {
   ...stock("incubation"),
   ...percidMap((p) => p.incubation),
   ...reefMap((p) => p.incubation),
+  ...pelagicMap((p) => p.gestation),
   黑鳶: 30,
   白腹海鵰: 36,
   哈斯特鷹: 40,

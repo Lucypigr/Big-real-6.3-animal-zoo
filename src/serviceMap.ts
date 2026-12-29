@@ -22,7 +22,13 @@ const terrain: Record<string, string> = {
 export function sites(w: World) {
   // Terrain editing closes the map. Only connectivity is stable for its lifetime.
   return w.land.flatMap(({ type }, p) => {
-    if (type !== "食臺" && type !== "茶屋" && type !== "觀景臺") return [];
+    if (
+      type !== "食臺" &&
+      type !== "茶屋" &&
+      type !== "驛站" &&
+      type !== "觀景臺"
+    )
+      return [];
     return [
       {
         p,
@@ -138,7 +144,7 @@ export function serviceMap(
   function refresh() {
     const k = w.keeper;
     const heading =
-      "● 觀景臺隊伍　▲ 茶屋隊伍　■ 食臺庫存\n紅色需留意 · 藍色已排程\n" +
+      "● 觀景臺隊伍　▲ 茶屋隊伍　◆ 驛站隊伍　■ 食臺庫存\n紅色需留意 · 藍色已排程\n" +
       (k ? "橘點 補給員 · " + k.status : "尚未聘請補給員");
     if (head.textContent !== heading) head.textContent = heading;
     svg.style.display = k ? "" : "none";
@@ -156,7 +162,7 @@ export function serviceMap(
         ].join(" "),
       );
     }
-    let caption = "請先建茶屋、食臺或觀景臺";
+    let caption = "請先建茶屋、食臺、驛站或觀景臺";
     let enabled = false;
     stops.forEach((s, i) => {
       const b = buttons[i],

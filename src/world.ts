@@ -1,3 +1,23 @@
+import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import {
+  outing,
+  arriving,
+  finalStop,
+  restTick,
+  together,
+  refreshment,
+  needs,
+  type Outing,
+} from "./outing.ts";
+import { bill, cutsCounter, rear, salvage, type House } from "./workshop.ts";
+import {
+  manualVet,
+  reserveVet,
+  vetHolds,
+  vetTick,
+  vetWay,
+  type Vet,
+} from "./vet.ts";
 import { climateTick, type Climate } from "./climate.ts";
 import {
   safetyLock,
@@ -89,12 +109,14 @@ export const price = {
   食臺: 90,
   觀景臺: 150,
   茶屋: 280,
+  驛站: 240,
   入口: 0,
   林木: 55,
 };
 export type Tile = keyof typeof price;
 export const guestSpeed = 0.065;
 export const serviceRules = {
+  驛站: { limit: 4, ticks: 30, fee: 0, requiresStock: true },
   觀景臺: { limit: 6, ticks: 36, fee: 0, requiresStock: false },
   茶屋: { limit: 6, ticks: 36, fee: 12, requiresStock: true },
 };
@@ -119,6 +141,7 @@ type Animal = Mobile & {
   memory?: Memory;
   journal?: EventEntry[];
   restEnergy?: number;
+  lastAir?: number;
   hunger: number;
   thirst: number;
   energy: number;
@@ -127,6 +150,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  outing?: Outing;
   visit?: Visit;
   glimpse?: Observation;
   walk?: Walk;
@@ -140,6 +164,8 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  house?: House;
+  rested?: number;
   naturalPond?: true;
   type: Tile;
   h: number;
@@ -198,11 +224,14 @@ export type World = ReturnType<typeof initialWorld> & {
   district?: import("./federation.ts").District;
   peers?: World[];
   transport?: Transport;
+  salvage?: number;
   expedition?: Expedition;
   institute?: Institute;
   training?: import("./tutorial.ts").Training;
+  parties?: true;
   climate?: Climate;
   rainUntil?: number;
+  vet?: Vet;
   watch?: Watch;
   utilities?: Utilities;
   finance?: Finance;
@@ -221,7 +250,7 @@ export function near(p: number) {
   );
 }
 export const publicWay = (t: Tile) =>
-  ["入口", "步道", "茶屋", "觀景臺"].includes(t);
+  ["入口", "步道", "茶屋", "觀景臺", "驛站"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
 // Each 5 x 5 region owns its outgoing arcs. A height or building change
 // can affect only the edited cell and the neighbouring regions touching it.
@@ -298,6 +327,7 @@ export function introduce(
     id: w.next++,
     species: tool,
     ...(juvenile ? { rearedSince: w.time } : {}),
+    ...(isIchthyosaur(tool) ? { lastAir: w.time } : {}),
     p,
     path: [],
     t: 0,
@@ -326,6 +356,13 @@ export function edit(
   if (!c || p === gate) return "請選入口以外的園地";
   if (w.watch && tool !== "治療" && tool !== "補料" && safetyLock(w, p))
     return "救援中或保全正在通行，請稍後再施工";
+  if (
+    w.vet &&
+    tool !== "治療" &&
+    tool !== "補料" &&
+    (w.vet.staff.p === p || w.vet.staff.path.includes(p))
+  )
+    return "獸醫正在通行";
   const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {
@@ -345,8 +382,8 @@ export function edit(
     const a = introduce(w, p, tool, juvenile);
     if (preference) a.sex = preference;
   } else if (tool === "補料") {
-    if (!["食臺", "茶屋"].includes(c.type) || c.stock > 10)
-      return "請點庫存不超過 10 的食臺或茶屋";
+    if (!["食臺", "茶屋", "驛站"].includes(c.type) || c.stock > 10)
+      return "請點庫存不超過 10 的食臺、茶屋或驛站";
     if (w.keeper) removeOrder(w.keeper, p);
     if (w.keeper?.job === p) recall(w.keeper);
     if (w.training && c.type === "食臺") w.training.feed = true;
@@ -355,6 +392,7 @@ export function edit(
   } else if (tool === "治療") {
     const a = w.animals.find((a) => a.p === p);
     if (!a || a.health >= 100) return "請選健康受損的動物";
+    if (w.vet) manualVet(w, a);
     logEvent(a, w.time, "治療", a.health);
     a.health = 100;
   } else {
@@ -377,6 +415,8 @@ export function edit(
     )
       return "接駁旅客仍需此路，請稍候或先停駛";
     if (line?.track.includes(p)) return "此處有接駁車道，請先拆線或改線";
+    if (publicWay(tool as Tile) && cutsCounter(w, p))
+      return "此處是模組茶屋的櫃台背面，請先旋轉茶屋";
     const old = structuredClone(c);
     if (tool === "升高" || tool === "降低") {
       if (c.type !== "草地" || Math.abs(c.h + (tool === "升高" ? 1 : -1)) > 3)
@@ -394,9 +434,10 @@ export function edit(
       delete c.lastView;
       delete c.lastPair;
       delete c.cups;
+      delete c.rested;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
-      c.stock = ["食臺", "茶屋"].includes(c.type) ? 10 : 0;
+      c.stock = ["食臺", "茶屋", "驛站"].includes(c.type) ? 10 : 0;
     }
     invalidate(w, p);
     if (
@@ -445,6 +486,11 @@ export function edit(
       invalidate(w, p);
       return "道路必須連通入口";
     }
+    if (w.vet && !route(w, w.vet.staff.p, true, (d) => d === gate, vetWay)) {
+      Object.assign(c, old);
+      invalidate(w, p);
+      return "請保留獸醫返程通道";
+    }
     const k = w.keeper;
     if (k) {
       const from = k.t > 0 ? k.path[0] : k.p;
@@ -460,6 +506,10 @@ export function edit(
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
+    if (old.house && tool === "拆除") {
+      salvage(w, bill(undefined, old.house).refund);
+      delete c.house;
+    }
     if (tool !== "林木" && tool !== "草地") construction(w, p);
   }
   if (w.land[p].type !== "池塘") delete w.land[p].naturalPond;
@@ -571,7 +621,8 @@ export function supply(w: World, p: number) {
   const k = w.keeper;
   if (!w.staff || !k) return "請先聘請補給員";
   const c = w.land[p];
-  if (!c || !["茶屋", "食臺"].includes(c.type)) return "請選食臺或茶屋";
+  if (!c || !["茶屋", "食臺", "驛站"].includes(c.type))
+    return "請選食臺、茶屋或驛站";
   if (c.stock > 10) return "庫存超過 10，暫不需補給";
   if (scheduled(w, p)) return "此處已排程";
   if (w.cash < 35) return "補貨需 $35";
@@ -583,7 +634,7 @@ export function supply(w: World, p: number) {
 // Group selectable stations by need, then use a stable map order.
 export function supplySites(w: World) {
   return w.land
-    .flatMap((c, p) => (["食臺", "茶屋"].includes(c.type) ? [p] : []))
+    .flatMap((c, p) => (["食臺", "茶屋", "驛站"].includes(c.type) ? [p] : []))
     .sort((a, b) => w.land[a].stock - w.land[b].stock || a - b);
 }
 export function supplyAll(w: World) {
@@ -596,13 +647,18 @@ export function supplyAll(w: World) {
   }
   return { added, blocked };
 }
+export function receivingEdges(w: World, p: number, house = w.land[p].house) {
+  const linked = links(w, p);
+  if (!house || house.後牆 === "敞開") return linked;
+  return linked.filter((n) => n !== rear(p, house.turn));
+}
 export function deliveryPath(
   w: World,
   from: number,
   p: number,
   blocked?: Map<number, number>,
 ) {
-  const ends = links(w, p);
+  const ends = receivingEdges(w, p);
   return route(
     w,
     from,
@@ -637,7 +693,8 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   }
   if (
     k.job !== null &&
-    (!["茶屋", "食臺"].includes(w.land[k.job].type) || w.land[k.job].stock > 10)
+    (!["茶屋", "食臺", "驛站"].includes(w.land[k.job].type) ||
+      w.land[k.job].stock > 10)
   )
     recall(k);
   if (k.job === null && k.p === gate) {
@@ -655,7 +712,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       next !== undefined
         ? [next]
         : w.land.flatMap((c, p) =>
-            ["茶屋", "食臺"].includes(c.type) &&
+            ["茶屋", "食臺", "驛站"].includes(c.type) &&
             (c.stock <= 2 ||
               // Forecast only while open. Keep one delivery fee in reserve for care.
               (c.type === "茶屋" &&
@@ -693,7 +750,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
     k.job = candidates[0].p;
     removeOrder(k, k.job);
   }
-  if (k.job !== null && links(w, k.job).includes(k.p)) {
+  if (k.job !== null && receivingEdges(w, k.job).includes(k.p)) {
     k.path = [];
     if (w.cash < 35) {
       k.status = "待款 $35";
@@ -834,6 +891,11 @@ export function tick(w: World) {
   }
   if (w.watch?.incident) reserveRescue(w, occupied);
   serviceTick(w, occupied);
+  // Staff can pass on separate lanes. Animals respect both reservations.
+  if (w.vet) {
+    vetTick(w, occupied);
+    reserveVet(w, occupied);
+  }
   if (w.keeper) {
     occupied.set(w.keeper.p, -1);
     if (w.keeper.t > 0) occupied.set(w.keeper.path[0], -1);
@@ -892,6 +954,7 @@ export function tick(w: World) {
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
     if (w.watch?.incident && rescueTick(w, a)) continue;
+    if (w.vet && vetHolds(w, a)) continue;
     if (a.timer > 0) {
       // Legacy saves can already be at 100. Distribute only the missing
       // stamina over the remaining ticks, including after a reload.
@@ -1306,6 +1369,19 @@ export function tick(w: World) {
         }
       }
     }
+    // Breathe between trips, never interrupt a reserved feeding approach.
+    if (
+      isIchthyosaur(a.species) &&
+      !a.path.length &&
+      !a.contact &&
+      w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive
+    ) {
+      a.action = "浮升換氣";
+      a.timer = surfaceTicks;
+      a.lastAir = w.time;
+      logEvent(a, w.time, "浮升換氣");
+      continue;
+    }
     if (a.thirst >= 40 && drink(a.p)) {
       logEvent(a, w.time, "飲水", a.thirst);
       a.thirst = 0;
@@ -1564,6 +1640,8 @@ export function tick(w: World) {
     interest?: Species,
     firstDeck?: number,
     seen?: Species,
+    kind?: Outing["kind"],
+    seats = 1,
   ) {
     if (stage === 2) return route(w, p, false, (d) => d === gate);
     if (stage === 1) return teaRoute(w, p);
@@ -1575,14 +1653,20 @@ export function tick(w: World) {
       const options = subjects(d).filter((s) => s !== seen);
       if (!options.length) continue;
       const load = w.guests.filter((g) => g.phase === 0 && g.goal === d).length;
-      if (load >= serviceRules.觀景臺.limit) continue;
+      if (load + seats > serviceRules.觀景臺.limit) continue;
       const path = route(w, p, false, (n) => n === d);
       if (!path?.length) continue;
       // Compare travel and service time in ticks, allowing a longer walk for a favourite.
       const score =
-        path.length / guestSpeed +
+        (path.length / guestSpeed) *
+          (kind === "家庭" ? 1.45 : kind === "探險" ? 0.68 : 1) +
         rainCost(w, path) +
-        load * serviceRules.觀景臺.ticks -
+        load * serviceRules.觀景臺.ticks * (kind === "朋友" ? 1.6 : 1) -
+        (kind === "研習" &&
+        w.institute?.exhibition &&
+        options.includes(w.institute.exhibition)
+          ? 180
+          : 0) -
         (interest && options.includes(interest) ? 120 : 0);
       if (score < cost) {
         cost = score;
@@ -1603,37 +1687,51 @@ export function tick(w: World) {
   ) {
     const species = [...new Set(w.animals.map((a) => a.species))];
     const interest = species[w.next % species.length];
-    const path = target(gate, 0, interest);
-    if (path?.length) {
+    const group = w.parties ? arriving(w) : undefined;
+    const size = group?.size ?? 1;
+    const path = target(
+      gate,
+      0,
+      interest,
+      undefined,
+      undefined,
+      group?.kind,
+      size,
+    );
+    if (path?.length && w.guests.length + size <= 200) {
       const { fee } = w.pricing;
       if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, w.time / 26)) {
-        w.pricing.declined++;
+        w.pricing.declined += size;
       } else {
-        w.guests.push({
-          p: gate,
-          id: w.next++,
-          path,
-          goal: path.at(-1)!,
-          t: 0,
-          phase: 0,
-          budget: 70 - fee,
-          visit: startVisit(w.time),
-          interest,
-          wait: 0,
-        });
-        w.tickets += fee;
-        w.cash += fee;
+        for (let member = 0; member < size; member++)
+          w.guests.push({
+            ...(group ? { outing: outing(w.next, group) } : {}),
+            p: gate,
+            id: w.next++,
+            path: group ? [...path] : path,
+            goal: path.at(-1)!,
+            t: 0,
+            phase: 0,
+            budget: 70 - fee,
+            visit: startVisit(w.time),
+            interest,
+            wait: 0,
+          });
+        w.tickets += fee * size;
+        w.cash += fee * size;
       }
     }
   }
   const passengers = w.transport?.line ? shuttleTick(w) : undefined;
   for (const g of w.guests) {
-    if (passengers?.has(g.id)) continue;
+    if (g.outing) needs(w, g);
+    if (passengers?.has(g.id) || (g.outing && together(w, g))) continue;
     if (move(g, guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
       continue;
     }
+    if (g.outing?.rest && restTick(w, g)) continue;
     if (g.phase === 2) {
       if (g.visit && g.p === gate) completeVisit(w.reviews, g.visit, w.time);
       g.phase = 3;
@@ -1717,6 +1815,7 @@ export function tick(w: World) {
         g.budget >= rules.fee
       ) {
         if (g.visit) g.visit.tea = true;
+        refreshment(g);
         g.budget -= rules.fee;
         c.stock--;
         w.cash += rules.fee;
@@ -1733,7 +1832,7 @@ export function tick(w: World) {
     let path: number[] | null = null;
     if (!g.phase && g.firstDeck === undefined) {
       g.firstDeck = g.p;
-      path = target(g.p, 0, g.interest, g.firstDeck, g.seen);
+      path = target(g.p, 0, g.interest, g.firstDeck, g.seen, g.outing?.kind);
     }
     if (!path) {
       g.phase++;
@@ -1745,6 +1844,7 @@ export function tick(w: World) {
     }
     g.goal = path?.at(-1) ?? gate;
     g.path = path ?? [];
+    if (g.outing) finalStop(w, g);
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
   crowdStep(w);
@@ -1774,7 +1874,12 @@ export function clearSight(w: World, p: number, d: number) {
     const eye =
       (w.land[p].h * 0.52 + 1.8) * (1 - k / steps) +
       ((w.land[d].h * 0.52 + 0.35) * k) / steps;
-    if (tile.type === "林木" || tile.type === "茶屋" || tile.h * 0.52 > eye)
+    if (
+      tile.type === "林木" ||
+      tile.type === "茶屋" ||
+      tile.type === "驛站" ||
+      tile.h * 0.52 > eye
+    )
       return false;
   }
   return true;
@@ -1805,13 +1910,16 @@ export function demo(
     if (!breeding && isCatshark(species))
       for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
     const wide =
-      breeding &&
-      (species in salmonids || isPercid(species) || isCatshark(species));
+      isIchthyosaur(species) ||
+      (breeding &&
+        (species in salmonids || isPercid(species) || isCatshark(species)));
     if (wide) {
       for (let j = 8; j <= 9; j++)
         for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
       for (let j = 6; j <= 9; j++) edit(w, 5 + j * N, "池塘");
     }
+    // Keep both feeding ledges clear of the prescribed five-cell water run.
+    if (breeding && isIchthyosaur(species)) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])

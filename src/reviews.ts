@@ -1,5 +1,7 @@
 // Only visits observed from admission through departure enter the rolling sample.
 export type Visit = {
+  rested?: true;
+  discomfort?: boolean;
   evacuated?: boolean;
   learned?: boolean;
   entered: number;
@@ -28,6 +30,8 @@ export function validVisit(v: Visit, at: number) {
   return (
     !!v &&
     (v.evacuated === undefined || v.evacuated === true) &&
+    (v.rested === undefined || v.rested === true) &&
+    (v.discomfort === undefined || typeof v.discomfort === "boolean") &&
     count(v.entered) &&
     count(at) &&
     v.entered <= at &&
@@ -65,7 +69,7 @@ export function stars(v: Visit) {
     Number(v.views > 0) +
     Number(v.favorite || v.learned === true) +
     Number(v.tea) +
-    Number(v.deckWait + v.teaWait <= 100)
+    Number(v.deckWait + v.teaWait <= 100 && !v.discomfort)
   );
 }
 export function feedback(rows: Review[]) {
@@ -113,7 +117,22 @@ export function feedback(rows: Review[]) {
       " 秒 · 茶屋 " +
       seconds(tea) +
       " 秒",
-    ...(rows.some(v=>v.evacuated)?["緊急離園 "+rows.filter(v=>v.evacuated).length+" 人，行程中斷只計入園和觀賞星等。"]:[tip]),
+    ...(rows.some((v) => v.evacuated)
+      ? [
+          "緊急離園 " +
+            rows.filter((v) => v.evacuated).length +
+            " 人，行程中斷只計入園和觀賞星等。",
+        ]
+      : [tip]),
+    ...(rows.some((v) => v.discomfort !== undefined)
+      ? [
+          "驛站服務 " +
+            rows.filter((v) => v.rested).length +
+            " 人 · 不舒適 " +
+            rows.filter((v) => v.discomfort).length +
+            " 人。需求過高會失去等候加分，請加設驛站並補貨。",
+        ]
+      : []),
     "解說學習 " + rows.filter((v) => v.learned).length + " 人",
     "起評 1 星。觀賞、看到偏好物種或聽取解說、買茶、排隊合計 10 秒內各加 1 星。",
   ].join("\n");

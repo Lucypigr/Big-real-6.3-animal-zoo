@@ -1,3 +1,4 @@
+import { pelagicModels, isIchthyosaur } from "./ichthyosaurs.ts";
 import { catsharkModels, isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
@@ -65,6 +66,12 @@ export function mark(
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
+  if (isIchthyosaur(species)) {
+    const h = y / pelagicModels[species].length;
+    const u = x / pelagicModels[species].length;
+    const band = blend(-.045,.01,h)*blend(-.4,.76,Math.cos(u*67+h*19));
+    return [r*(1-.26*band),g*(1-.19*band),b*(1-.11*band)];
+  }
   if (isCatshark(species)) {
     // Broad juvenile dorsal saddles fade independently of adult coat inheritance.
     const u = 0.45 - x / catsharkModels[species].length;
@@ -243,6 +250,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
         : species === "錦鯉" ||
             isSalmonid(species) ||
             isPercid(species) ||
+            isIchthyosaur(species) ||
             isCatshark(species)
           ? neutralUV.fish
           : null;

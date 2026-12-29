@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "species": {
+    "普通魚龍": {
+      "asset": "ichthyosaurus",
+      "latin": "Ichthyosaurus communis",
+      "length": 1.85,
+      "cost": 615,
+      "speed": 0.4,
+      "stride": 1.546,
+      "domain": "水生",
+      "extinct": true
+    },
+    "狹翼魚龍": {
+      "asset": "stenopterygius",
+      "latin": "Stenopterygius quadriscissus",
+      "length": 2.17,
+      "cost": 640,
+      "speed": 0.439,
+      "stride": 1.779,
+      "domain": "水生",
+      "extinct": true
+    },
+    "混魚龍": {
+      "asset": "mixosaurus",
+      "latin": "Mixosaurus cornalianus",
+      "length": 1.11,
+      "cost": 555,
+      "speed": 0.306,
+      "stride": 0.887,
+      "domain": "水生",
+      "extinct": true
+    }
+  }
+}

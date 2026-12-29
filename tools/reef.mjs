@@ -1,3 +1,5 @@
+import { ichthyosaurs, pelagicModels } from "../src/ichthyosaurs.ts";
+const fossil = process.env.FOSSIL === "1";
 import { catsharks, catsharkModels } from "../src/catsharks.ts";
 import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
@@ -30,31 +32,41 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of catsharks) {
+  for (const name of fossil ? ichthyosaurs : catsharks) {
     if (process.env.FISH && name !== process.env.FISH) continue;
-    const { asset, length } = catsharkModels[name];
+    const { asset, length } = fossil
+      ? pelagicModels[name]
+      : catsharkModels[name];
     await tap("存檔");
     await tap(name + "池");
     await tap("追蹤");
     const world = await p.evaluate(() => lab.world());
     assert.equal(world.animals[0].species, name);
     const samples = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (fossil ? 5 : 4); i++) {
       const a = world.animals[0];
       for (
         let n = 0;
         n < 1400 &&
-        !(i === 3
-          ? a.action === "進食" && a.timer === 19
-          : a.t > [0.13, 0.38, 0.71][i]);
+        !(i === 4
+          ? a.action === "浮升換氣" && a.timer === 14
+          : i === 3
+            ? a.action === "進食" && a.timer === 19
+            : a.t > [0.13, 0.38, 0.71][i]);
         n++
       )
         tick(world);
-      assert.ok(i === 3 ? a.action === "進食" : a.t > 0);
+      assert.ok(
+        i === 4
+          ? a.action === "浮升換氣" && a.timer === 14
+          : i === 3
+            ? a.action === "進食"
+            : a.t > 0,
+      );
       samples.push(structuredClone(world));
     }
     const images = await p.evaluate(
-      async ({ samples, length }) => {
+      async ({ samples, length, fossil }) => {
         const v = lab.v;
         const current = () =>
           v.scene.transformNodes.find(
@@ -79,9 +91,11 @@ try {
           const m = root?.getChildMeshes().find((m) => m.skeleton);
           if (
             root.metadata.lod !== "" ||
-            !m?.skeleton.bones.some((b) => b.name === "branchial_1_4")
+            !m?.skeleton.bones.some(
+              (b) => b.name === (fossil ? "hypocaudal" : "branchial_1_4"),
+            )
           )
-            throw Error("wrong shark");
+            throw Error("wrong swimmer");
           if (
             ![
               m.material.bumpTexture,
@@ -90,10 +104,13 @@ try {
             ].every((t) => t?.isReady())
           )
             throw Error("PBR failed");
+          if (fossil && i === 4 && !(root.position.y > images.initialY + 0.21))
+            throw Error("no surfacing");
           v.cam.alpha = Math.PI - root.rotation.y + 1.47;
-          v.cam.beta = i === 0 ? 0.53 : 1.045;
+          v.cam.beta = i === 0 ? 0.53 : fossil && i < 3 ? 0.735 : 1.045;
           v.cam.radius = length * 1.31;
           draw();
+          if (i === 0) images.initialY = root.position.y;
           images.push(
             v.engine
               .getRenderingCanvas()
@@ -103,7 +120,7 @@ try {
         }
         return images;
       },
-      { samples, length },
+      { samples, length, fossil },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(

@@ -153,13 +153,14 @@ export function counterPose(
   const c = w.land[g.p];
   if (c.type !== "茶屋" || index < 0) return { yaw: 0, reach: 0 };
   const side = teaSide(w, g.p);
+  const turn = (c.house?.turn ?? 0) * Math.PI / 2;
   if (index > 0) {
     const heading = (index < 3 ? 1 : index === 3 ? 0 : -1) * side;
-    return { yaw: heading * 1.15, reach: 0 };
+    return { yaw: turn + heading * 1.15, reach: 0 };
   }
   const t = (c.service + fraction) / serviceRules.茶屋.ticks;
   return {
-    yaw: 0,
+    yaw: turn,
     reach:
       c.stock && c.service
         ? side * ease((t - 0.4) / 0.28) * ease((1 - t) / 0.21)

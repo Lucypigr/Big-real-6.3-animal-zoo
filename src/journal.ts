@@ -1,3 +1,4 @@
+import { isIchthyosaur } from "./ichthyosaurs.ts";
 import { milestone } from "./growth.ts";
 import { N, x, z, catalog, type World } from "./world.ts";
 
@@ -8,6 +9,7 @@ export type EventEntry = {
   at: number;
   kind:
     | keyof typeof measures
+    | "浮升換氣"
     | "林緣避雨"
     | "雨中潛伏"
     | "施工警戒"
@@ -46,6 +48,7 @@ export function validJournal(a: Animal, now: number, aquatic: boolean) {
       )
         return false;
       prev = e.at;
+      if (e.kind === "浮升換氣") return isIchthyosaur(a.species) && e.value === 0;
       if (e.kind === "雨中潛伏" || e.kind === "林緣避雨")
         return (
           !aquatic &&
@@ -81,6 +84,7 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if (e.kind === "浮升換氣") return "浮至水面，以肺換氣";
   if (e.kind === "雨中潛伏" || e.kind === "林緣避雨")
     return e.kind + " · (" + (x(e.value) + 1) + ", " + (z(e.value) + 1) + ")";
   if (e.kind === "施工警戒")
@@ -109,7 +113,7 @@ export function alertable(a: Animal) {
     a.health === 100 &&
     !a.contact &&
     !a.passage &&
-    !["進食", "飲水", "休息"].includes(a.action) &&
+    !["進食", "飲水", "休息", "浮升換氣"].includes(a.action) &&
     !(catalog[a.species].domain === "飛行" && a.path.length)
   );
 }

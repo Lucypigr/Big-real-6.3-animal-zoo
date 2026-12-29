@@ -1,3 +1,4 @@
+import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
@@ -55,6 +56,7 @@ export const nursery = {
   ...stock("nursery"),
   ...percidMap((p) => p.nursery),
   ...reefMap((p) => p.nursery),
+  ...pelagicMap((p) => p.nursery),
   黑鳶: {
     minutes: 8,
     size: 0.81,

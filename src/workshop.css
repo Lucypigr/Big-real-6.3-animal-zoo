@@ -1,0 +1,54 @@
+section.house-kit {
+  width: min(374px, 76vw);
+  overflow-y: auto;
+}
+.house-title,
+.house-kit small {
+  display: block;
+  margin: 4px 6px;
+}
+.house-kit [role="status"],
+.house-kit small {
+  color: #924323;
+}
+.house-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 10px 4px;
+}
+.house-slots label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.house-kit select,
+.house-kit textarea {
+  font: inherit;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid #789486;
+  background: #fffdf4;
+  color: #154338;
+  padding: 5px;
+  min-height: 44px;
+  max-width: 100%;
+}
+.house-kit textarea {
+  width: 100%;
+  min-height: 72px;
+}
+section.house-live {
+  width: max-content;
+  max-width: 78vw;
+  padding: 4px;
+}
+.house-live button {
+  padding: 0 8px;
+}
+@media (max-width: 360px) {
+  .house-slots {
+    grid-template-columns: 1fr;
+  }
+}

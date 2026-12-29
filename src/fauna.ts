@@ -1,3 +1,4 @@
+import { pelagicModels } from "./ichthyosaurs.ts";
 import { catsharkModels } from "./catsharks.ts";
 import { vulpines } from "./foxes.ts";
 import { reconstructions } from "./permian.ts";
@@ -45,6 +46,7 @@ const masters = {
   river: [{ 灣鱷: singletons.灣鱷 }, "兩棲", 18, "SpineAction"],
   catshark: [catsharkModels, "水生", 27, "BenthicAction"],
   cervid: [cervidModels, "陸地", 66, "Cervid"],
+  ichthyosaur: [pelagicModels,"水生",19,"PelagicAction"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

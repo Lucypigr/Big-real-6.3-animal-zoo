@@ -12,9 +12,9 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/ichthyosaurs.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
-    for file in ['catsharks','fauna','equids','foxes','permian','school']:
+    for file in ['ichthyosaurs','catsharks','fauna','equids','foxes','permian','school']:
         shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
@@ -24,6 +24,12 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
+    shape=project/"tools/ichthyosaurs.json"
+    marine=json.loads(shape.read_text())
+    marine["mixosaurus"]["down"]+=.01
+    shape.write_text(json.dumps(marine))
+    check(["mixosaurus"])
+    shutil.copyfile(root/"tools/ichthyosaurs.json",shape)
     shape=project/"tools/catsharks.json"
     sharks=json.loads(shape.read_text())
     sharks["smallspotted"]["girth"]+=.01
@@ -178,4 +184,4 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+herd+[p['asset'] for p in profiles.values()]+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(sharks)+deer)
+    check(['river','sail','koi']+foxes+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(sharks)+deer+list(marine))

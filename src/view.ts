@@ -1,3 +1,7 @@
+import { teaHouse } from "./teaHouse.ts";
+import type { House } from "./workshop.ts";
+import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import { lodge } from "./lodge.ts";
 import { skyAt } from "./climate.ts";
 import { shuttleView } from "./shuttleView.ts";
 import { slowTransit } from "./climate.ts";
@@ -812,6 +816,7 @@ export async function view(
           beams.push([base.x + a, b, base.z + d, u, v, w]);
         return piece(part, c, [a, b, d], [u, v, w]);
       };
+      if (type === "驛站") lodge(box);
       if (type === "池塘") {
         const dist = inlet(world().land, p);
         waterMargins.set(p, dist);
@@ -1057,6 +1062,12 @@ export async function view(
       if (type === "茶屋" || type === "入口" || type === "觀景臺") {
         facilities.set(p, []);
         part.metadata = p;
+        const design = world().land[p].house;
+        if (type === "茶屋" && design) {
+          teaHouse(part, design, piece, sign);
+          beams.push([base.x, 2.98, base.z, 2.96, 0.19, 2.96]);
+          return;
+        }
         pavilion(world(), p, box);
         for (const i of [-1, 1])
           for (const j of [-1, 1])
@@ -1644,6 +1655,10 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
+    if (id === -4) {
+      cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 13.5 : 8.25;
+      cam.beta = 0.96;
+    }
     if (id === -3) {
       const track = world().transport?.line?.track;
       cam.alpha = track && track[1] - track[0] === 1 ? -2.04 : -0.47;
@@ -1682,6 +1697,41 @@ export async function view(
       }
     }
   }
+  let mockup: TransformNode | undefined;
+  function previewHouse(tile?: number, house?: House) {
+    if (mockup) {
+      mockup.dispose();
+      mockup = undefined;
+      cache?.invalidate();
+      focus();
+    }
+    if (tile === undefined || !house) return;
+    focus();
+    mockup = new TransformNode("tea-preview", scene);
+    mockup.metadata = tile;
+    const kit = new TransformNode("tea-kit", scene);
+    kit.parent = mockup;
+    teaHouse(kit, house, piece, sign);
+    const finishes = new Map<string,Mesh[]>();
+    for(const part of kit.getChildMeshes() as Mesh[]){
+      const key=part.material!.name;
+      const list=finishes.get(key)??[];
+      list.push(part);
+      finishes.set(key,list);
+    }
+    for(const parts of finishes.values()){
+      const batch=Mesh.MergeMeshes(parts,true,true)!;
+      batch.isPickable=false;
+      batch.receiveShadows=true;
+      batch.parent=mockup;
+    }
+    mockup.position.copyFrom(position(tile));
+    cache?.invalidate();
+    cam.target.copyFrom(position(tile)).y += 1.76;
+    cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 10.2 : 7.65;
+    cam.alpha = -Math.PI / 2 - (house.turn * Math.PI) / 2 + 0.48;
+    cam.beta = 1.27;
+  }
   function visitSite(tile: number) {
     focus();
     cam.target.copyFrom(position(tile));
@@ -1691,7 +1741,11 @@ export async function view(
       cam.radius = engine!.getAspectRatio(cam) < 0.8 ? 9 : 6.6;
       cam.beta = 0.59;
       cam.alpha =
-        type === "茶屋" ? -Math.PI / 2 - teaSide(world(), tile) * 0.35 : -1.95;
+        type === "茶屋"
+          ? -Math.PI / 2 -
+            teaSide(world(), tile) * 0.35 -
+            ((world().land[tile].house?.turn ?? 0) * Math.PI) / 2
+          : -1.95;
     } else {
       cam.radius = 11;
       cam.beta = 0.79;
@@ -1947,12 +2001,23 @@ export async function view(
       reserved.add(w.keeper.p);
       if (w.keeper.t > 0) reserved.add(w.keeper.path[0]);
     }
+    if (w.vet) {
+      reserved.add(w.vet.staff.p);
+      if (w.vet.staff.t) reserved.add(w.vet.staff.path[0]);
+    }
     for (const [p, serve] of portions)
       serve(w.land[p].stock, !!w.land[p].share);
     for (const [p, panel] of doors) {
       const k = w.keeper;
       const t = k?.path.length ? Math.min(1, k.t + fraction * keeperSpeed) : 0;
-      const proximity = k?.p === p ? 1 - t : k?.path[0] === p ? t : 0;
+      const doctor = w.vet?.staff;
+      const step = doctor?.path.length
+        ? Math.min(1, doctor.t + fraction * keeperSpeed)
+        : 0;
+      const proximity = Math.max(
+        k?.p === p ? 1 - t : k?.path[0] === p ? t : 0,
+        doctor?.p === p ? 1 - step : doctor?.path[0] === p ? step : 0,
+      );
       const fault = w.watch?.incident;
       panel.position.x =
         fault?.door === p && fault.stage !== "返回"
@@ -1964,6 +2029,7 @@ export async function view(
       ...w.guests,
       ...(w.keeper ? [w.keeper] : []),
       ...(w.watch ? [w.watch.officer] : []),
+      ...(w.vet ? [w.vet.staff] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -2265,10 +2331,18 @@ export async function view(
       const trackedPair =
         companion &&
         (a.id === follow || a.id === companion || school.includes(a.id));
+      // A two-metre ichthyosaur occupies the same screen width farther
+      // from the lens than the original 789 mm reference swimmer.
+      const detailFactor =
+        animal && isIchthyosaur(a.species)
+          ? (2.8 * 0.789) / catalog[a.species].length
+          : aquatic
+            ? 2.8
+            : 1;
       const detailDistance =
         (single && autoRadius !== undefined
-          ? Math.min(4.4, dist * shortAxis * (aquatic ? 2.8 : 1))
-          : dist * (aquatic ? 2.8 : 1)) *
+          ? Math.min(4.4, dist * shortAxis * detailFactor)
+          : dist * detailFactor) *
         (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
       const wanted =
         (single && (close || shot?.id === a.id)) ||
@@ -2438,6 +2512,9 @@ export async function view(
         let rise = 0;
         if (aquatic) {
           const bottom = isCatshark(a.species) ? benthic[a.species] : undefined;
+          const marine = isIchthyosaur(a.species)
+            ? pelagic[a.species]
+            : undefined;
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
           const eating = a.mealSource !== undefined;
           const reach = eating
@@ -2455,7 +2532,11 @@ export async function view(
             const toward = position(a.mealSource!).subtract(origin).normalize();
 
             root.position.addInPlace(
-              toward.scale((0.97 + 0.24 * (1 - size)) * reach),
+              toward.scale(
+                (marine
+                  ? 1.27 - 0.435 * size * catalog[a.species].length
+                  : 0.97 + 0.24 * (1 - size)) * reach,
+              ),
             );
             portion.position.copyFrom(origin.add(toward.scale(1.21)));
             portion.position.y += 0.056;
@@ -2469,14 +2550,28 @@ export async function view(
           }
           root.position.y -=
             0.39 +
-            (bottom ? (bottom.depth - 0.39) * (1 - reach) : 0) +
+            (((bottom ?? marine)?.depth ?? 0.39) - 0.39) * (1 - reach) +
             0.054 * Math.sin(wave) * (1 - reach) -
             (0.286 + 0.07 * (1 - size)) * reach;
+          if (marine && a.action === "浮升換氣") {
+            const rise =
+              ease((surfaceTicks - remaining) / 10) * ease(remaining / 10);
+            const surface = sheets.get(a.p)?.(0, 0) ?? position(a.p).y;
+            const nose =
+              size *
+              catalog[a.species].length *
+              (0.017 + (0.45 - marine.naris) * 0.067);
+            root.position.y +=
+              (surface + 0.013 - nose - root.position.y) * rise;
+            root.rotation.z = -0.067 * rise;
+          }
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
           root.rotation.x = 0.026 * Math.sin(wave * 1.4);
           rise = reach;
-          root.rotation.z = (bottom ? -0.19 : -0.405) * reach;
+          if (!marine || a.action !== "浮升換氣")
+            root.rotation.z =
+              (marine ? -0.114 : bottom ? -0.19 : -0.405) * reach;
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);
@@ -2770,12 +2865,18 @@ export async function view(
             visual.lip ??= surfaceBite(
               instance!.skeletons[0],
               profile.length,
-              bottom
-                ? bottom.lip * 0.789
-                : "hook" in profile
-                  ? 0.008 + profile.hook
-                  : -0.03,
-              bottom ? 0.394 * 0.789 : undefined,
+              isIchthyosaur(a.species)
+                ? 0.0013
+                : bottom
+                  ? bottom.lip * 0.789
+                  : "hook" in profile
+                    ? 0.008 + profile.hook
+                    : -0.03,
+              isIchthyosaur(a.species)
+                ? 0.435 * 0.789
+                : bottom
+                  ? 0.394 * 0.789
+                  : undefined,
             );
             const mouth = visual.lip();
             const feed = visual.ration!.position;
@@ -3079,6 +3180,7 @@ export async function view(
       } else if ("job" in a) {
         const unload = Math.sin((Math.PI * a.work) / 10);
         // Separate the guard from the keeper even at their shared entrance.
+        if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
         if (a.id === -2) {
           root.position.x += 0.72 * (1 - unload);
           const rescue = w.watch?.incident;
@@ -3101,8 +3203,20 @@ export async function view(
           0,
           !!w.rainUntil,
         );
-        if (a.id === follow && !companion)
+        if (a.id === follow && !companion) {
           cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
+          const vet = w.vet;
+          if (a.id === -4 && vet?.target && vet.progress) {
+            const patient = actors.get(vet.target)?.root.position;
+            const weight =
+              0.47 *
+              ease(
+                Math.min(vet.progress, (vet.trained ? 20 : 40) - vet.progress) /
+                  5,
+              );
+            if (patient) V.LerpToRef(cam.target, patient, weight, cam.target);
+          }
+        }
       } else {
         const k = w.land[a.p].queue.indexOf(a.id);
         const deck = w.land[a.p].type === "觀景臺";
@@ -3133,6 +3247,8 @@ export async function view(
               watching.t,
             ).subtract(root.position);
             root.rotation.y = Math.atan2(aim.x, aim.z);
+          } else if (w.land[a.p].type === "驛站") {
+            root.rotation.y = Math.PI;
           } else if (!deck) {
             const pose = counterPose(w, a, k, fraction);
             root.rotation.y = pose.yaw;
@@ -3160,6 +3276,21 @@ export async function view(
       if ("budget" in a) {
         const seat = line?.onboard.indexOf(a.id) ?? -1;
         visual.blob.setEnabled(seat < 0);
+        if (
+          a.outing?.rest &&
+          w.land[a.p].queue[0] === a.id &&
+          w.land[a.p].service > 5
+        ) {
+          const bench = position(a.p);
+          root.position.set(
+            bench.x + 0.58,
+            bench.y + 0.54 - 0.88 * root.scaling.y,
+            bench.z + 0.77,
+          );
+          root.rotation.y = Math.PI;
+          visual.pose!(0, false, false, 0, 0, false, true);
+          visual.blob.setEnabled(false);
+        }
         if (seat >= 0 && bus) {
           root.position = bus.seat(seat, root.scaling.y);
           root.rotation.y = bus.yaw + Math.PI / 2;
@@ -3209,7 +3340,7 @@ export async function view(
     // Cut away the obstructing pavilion as a unit. The visitor and
     // facility simulations always run, regardless of camera visibility.
     const obstructs = (base: V, width: number, height: number) => {
-      if (!follow && !scope) return false;
+      if (!follow && !scope && !mockup) return false;
       const delta = base.subtract(cam.target);
       const along =
         delta.x * Math.cos(cam.alpha) + delta.z * Math.sin(cam.alpha);
@@ -3326,9 +3457,12 @@ export async function view(
     )
       inspected = undefined;
     for (const [p, parts] of facilities) {
-      const visible = scope
-        ? p !== scope.tile
-        : !obstructs(position(p), 2.5, 3.8);
+      const visible =
+        mockup?.metadata === p
+          ? false
+          : scope
+            ? p !== scope.tile
+            : !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
       for (const m of parts) {
         const inside = p === inspected;
         const low = interiors.get(m);
@@ -3472,6 +3606,7 @@ export async function view(
     lens,
     atDeck,
     visitSite,
+    previewHouse,
     get scope() {
       return scope;
     },

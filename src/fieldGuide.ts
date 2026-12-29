@@ -7,6 +7,18 @@ const wiki = "https://en.wikipedia.org/wiki/";
 // Sources are optional external reading. The game never fetches images or
 // requires a connection for the original short descriptions.
 const plates: Record<string, [string, string, string?]> = {
+  ichthyosaurus: [
+    "魚龍是以肺呼吸的海生爬行動物。寬闊的前肢由多列指骨支撐，尾鰭左右擺動。",
+    wiki + "Ichthyosaurus",
+  ],
+  stenopterygius: [
+    "狹翼魚龍的頭骨相對較小，前肢較狹長。帶有胚胎的化石為胎生提供了證據。",
+    wiki + "Stenopterygius",
+  ],
+  mixosaurus: [
+    "三疊紀的混魚龍有較長的尾段與低矮的尾鰭，外形與後來的侏羅紀魚龍不同。",
+    wiki + "Mixosaurus",
+  ],
   river: [
     "眼、耳和鼻孔位於頭頂附近，露出一小部分頭部就能留意水面。",
     adw + "Crocodylus_porosus/",

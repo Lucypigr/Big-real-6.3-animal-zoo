@@ -1,3 +1,4 @@
+import { pelagicMap } from "./ichthyosaurs.ts";
 import { network } from "./utilities.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
@@ -26,6 +27,7 @@ export const notes = {
   ...stock("care"),
   ...percidMap((p) => p.care),
   ...reefMap((p) => p.care),
+  ...pelagicMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   ...grazers((n) => pasture[n].care),
   ...den((n) => burrows[n].care),

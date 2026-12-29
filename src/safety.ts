@@ -1,3 +1,4 @@
+import { active } from "./expedition.ts";
 import { growth } from "./growth.ts";
 import { allocate } from "./finance.ts";
 import { evacuateRide } from "./transport.ts";
@@ -118,6 +119,7 @@ function candidate(w: World) {
       domain === "水生" ||
       domain === "飛行" ||
       a.brood ||
+      w.vet?.target === a.id ||
       a.contact ||
       a.passage ||
       growth(a, w.time).remaining ||
@@ -125,6 +127,10 @@ function candidate(w: World) {
     )
       continue;
     const blocked = new Set<number>();
+    if (w.vet) {
+      blocked.add(w.vet.staff.p);
+      if (w.vet.staff.t) blocked.add(w.vet.staff.path[0]);
+    }
     if (k) {
       blocked.add(k.p);
       if (k.t) blocked.add(k.path[0]);
@@ -168,12 +174,17 @@ function clearVisitors(w: World) {
     g.wait = 0;
     delete g.glimpse;
     delete g.redirected;
+    if (g.outing) {
+      delete g.outing.regroup;
+      delete g.outing.rest;
+    }
     if (g.visit) g.visit.evacuated = true;
   }
 }
 export function alarm(w: World, drill = true) {
   const s = w.watch;
   if (!s || s.incident) return "請先聘任保全或完成現場處置";
+  if (!drill && active(w, "安全門閂")) return "沙盒已啟用安全門閂";
   const chosen = candidate(w);
   if (!chosen)
     return "找不到可通行的陸生或兩棲成體。可用二疊紀藍圖一期，並稍候同伴與補給員讓路。";
@@ -270,7 +281,7 @@ export function watchTick(w: World) {
   if (w.time % 100 === 0) {
     charge(w, 8);
     if (!s.incident) {
-      const rate = riskRate(w);
+      const rate = active(w, "安全門閂") ? 0 : riskRate(w);
       s.risk = Math.min(100, s.risk + (s.monitor ? Math.ceil(rate / 2) : rate));
     }
   }

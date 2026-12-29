@@ -56,6 +56,7 @@ export function nurserySite(w: World, dam: Animal) {
     [...cells].filter(
       (p) =>
         alarm?.inside !== p && !reserved?.includes(p) &&
+        !(w.vet && (w.vet.staff.p===p || w.vet.staff.path[0]===p)) &&
         !(w.keeper && (w.keeper.p === p || w.keeper.path[0] === p)) &&
         !w.animals.some((b) => inUse(b, p)),
     ),

@@ -1,8 +1,11 @@
+import { WorkshopPanel } from "./workshopPanel.ts";
+import { outingReport } from "./outing.ts";
 import { begin, handbook } from "./tutorial.ts";
 import { bulletin, enableClimate } from "./climate.ts";
 import { ridePanel } from "./ridePanel.ts";
 import { groupPanel } from "./groupPanel.ts";
 import { title as parkTitle } from "./federation.ts";
+import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
@@ -103,6 +106,21 @@ let w = demo(),
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 const edits = new BuildHistory();
+const workshop = new WorkshopPanel(section, {
+  world: () => w,
+  notify: note,
+  preview: (p, h) => v.previewHouse(p, h),
+  back: () => {
+    tab = "建造";
+    render();
+  },
+  commit: (next) => {
+    if (tab !== "模組茶屋" || !paused) return;
+    edits.record(w, JSON.stringify(w), next);
+    applyLayout(next, "施工完成 · 暫停中可從建造撤銷");
+    audio.build();
+  },
+});
 const drafts = new DraftPanel(section, {
   world: () => w,
   notify: note,
@@ -190,6 +208,7 @@ function pick(p: number) {
     stationPick = undefined;
     return choose?.(p);
   }
+  if (tab === "模組茶屋") return workshop.pick(p);
   if (tab === "自訂藍圖") return drafts.pick(p);
   const c = w.land[p];
   if (tool === "安置") {
@@ -244,7 +263,9 @@ function pick(p: number) {
       c.type +
         " · 高度 " +
         c.h +
-        (c.type === "茶屋" || c.type === "食臺" ? " · 庫存 " + c.stock : "") +
+        (c.type === "驛站" || c.type === "茶屋" || c.type === "食臺"
+          ? " · 庫存 " + c.stock
+          : "") +
         " · 排隊 " +
         c.queue.length,
     );
@@ -394,6 +415,7 @@ function direct(dt: number) {
 function render() {
   if (tool === "車站") tool = null;
   stationPick = undefined;
+  workshop.leave();
   drafts.leave();
   closeForecast?.();
   closeForecast = undefined;
@@ -427,7 +449,7 @@ function render() {
   section.append(p);
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
-    建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "拆除"],
+    建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "驛站", "拆除"],
     照護: [
       ...(Object.keys(catalog).reverse() as Tool[]),
       "食臺",
@@ -468,6 +490,15 @@ function render() {
         p.textContent = "幼體已能自行覓食，較常進食與休息。" + p.textContent;
     }
     if (tab === "照護") section.append(document.createElement("hr"));
+    if (tab === "建造")
+      action("模組茶屋", () => {
+        if (!paused) $("#pause").click();
+        v.focus();
+        focusIndex = -1;
+        tool = null;
+        tab = "模組茶屋";
+        render();
+      });
     if (tab === "建造")
       action("八區藍圖", () => {
         tab = "藍圖";
@@ -524,6 +555,8 @@ function render() {
         : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
       section.append(tip);
     }
+  } else if (tab === "模組茶屋") {
+    workshop.open();
   } else if (tab === "自訂藍圖") {
     drafts.open();
   } else if (tab === "藍圖" || tab === "古林" || tab === "狐園") {
@@ -705,6 +738,23 @@ function render() {
       },
       note,
     );
+  } else if (tab === "獸醫") {
+    refreshCare = vetPanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      (id) => {
+        focusIndex = w.animals.findIndex((a) => a.id === id);
+        v.focus(id);
+        tab = "";
+        render();
+        if (id === -4) note("獸醫 · 巡診與治療");
+      },
+    );
   } else if (tab === "安全中心") {
     refreshCare = safetyPanel(
       w,
@@ -741,6 +791,37 @@ function render() {
       syncRain();
       render();
     });
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
+  } else if (tab === "團客") {
+    refreshCare = () => {
+      const text =
+        outingReport(w) +
+        "\n開放後新抵達的遊客按組別購票，可於返程使用驛站。關閉後已入園者仍會走完行程。";
+      if (p.textContent !== text) p.textContent = text;
+    };
+    refreshCare();
+    action(w.parties ? "停止分組入園" : "開放分組入園", () => {
+      edits.clear();
+      if (w.parties) delete w.parties;
+      else w.parties = true;
+      render();
+    });
+    for (const [i, c] of w.land.entries())
+      if (c.type === "驛站")
+        action("查看驛站 " + (x(i) + 1) + "・" + (z(i) + 1), () => {
+          v.focus();
+          focusIndex = -1;
+          v.cam.target.copyFrom(v.position(i));
+          v.cam.radius = 8;
+          v.cam.alpha = -1.5;
+          v.cam.beta = 1;
+          tab = "";
+          render();
+          note("驛站 · 庫存 " + c.stock + " · 排隊 " + c.queue.length + " 人");
+        });
     action("返回營運", () => {
       tab = "營運";
       render();
@@ -848,6 +929,10 @@ function render() {
       tab = "接駁";
       render();
     });
+    action("獸醫巡診", () => {
+      tab = "獸醫";
+      render();
+    });
     action("安全中心", () => {
       tab = "安全中心";
       render();
@@ -858,6 +943,10 @@ function render() {
     });
     action("帳本與貸款", () => {
       tab = "財務";
+      render();
+    });
+    action("團體與驛站", () => {
+      tab = "團客";
       render();
     });
     action("展區客流", () => {
@@ -1762,13 +1851,19 @@ function updateReport() {
     "\n總支出 $" +
     w.spent +
     "　淨額 $" +
-    (w.tickets + w.sales + (w.transport?.income ?? 0) - w.spent) +
+    (w.tickets +
+      w.sales +
+      (w.transport?.income ?? 0) +
+      (w.salvage ?? 0) -
+      w.spent) +
+    (w.salvage ? " · 回收 $" + w.salvage : "") +
     (w.transport ? " · 車資 $" + w.transport.income : "") +
     (w.climate ? "\n" + bulletin(w) : "") +
     (w.finance?.loan ? " · 待還 $" + w.finance.loan.balance : "") +
     "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
     keeperText(w) +
     utilityStatus(w) +
+    vetStatus(w) +
     (w.watch
       ? "\n安全中心 · " +
         (w.watch.incident?.stage ?? "門閂損耗 " + w.watch.risk + " / 100")
@@ -1939,7 +2034,7 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "自訂藍圖") {
+    if (tab === "自訂藍圖" || tab === "模組茶屋") {
       tab = "";
       render();
       note("已結束藍圖編輯");

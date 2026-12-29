@@ -30,7 +30,7 @@ export type Utilities = {
   waterLoss: Record<number, number>;
 };
 export type Consumer = {
-  kind: "研究站" | "茶屋" | "淨水泵";
+  kind: "研究站" | "茶屋" | "淨水泵" | "驛站";
   p: number;
   cells: number[];
   water: number;
@@ -103,6 +103,8 @@ function buildGrid(w: World, u: Utilities): Grid {
   }
   for (let p = 0; p < w.land.length; p++)
     if (w.land[p].type === "茶屋") add("茶屋", p, [p], 2, 2);
+  for (const [p, c] of w.land.entries())
+    if (c.type === "驛站") add("驛站", p, [p], 3, 1);
   let water = 0,
     power = 0,
     demandWater = 0,

@@ -1,3 +1,4 @@
+@import "./workshop.css";
 @import "./draft.css";
 @import "./access.css";
 * {
@@ -710,3 +711,4 @@ section:has(#journey){width:min(390px,76vw)}
 #journey ~ p{margin-top:9px}
 #journey ~ label{padding:6px 8px;display:inline-block}
 #journey ~ label input{width:8em;padding:8px 4px;font:16px system-ui;background:#fffdf7;color:#163f33;border:1px solid #83957a;border-radius:6px}
+#siteMap button[data-kind="驛站"]::before {content:"◆"}

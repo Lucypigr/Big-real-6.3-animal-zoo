@@ -1,4 +1,4 @@
-import { x, z, publicWay, type World } from "./world.ts";
+import { N, near, x, z, publicWay, type World } from "./world.ts";
 import { center, pitch } from "./terrain.ts";
 
 type Guest = World["guests"][number];
@@ -13,6 +13,11 @@ export type Walk = {
 };
 const clamp = (n: number, r: number) => Math.min(r, Math.max(-r, n));
 export function teaSide(w: World, p: number) {
+  const turn = w.land[p].house?.turn;
+  if (turn) {
+    const left = p + [-1, N, 1, -N][turn];
+    return near(p).includes(left) && publicWay(w.land[left].type) ? -1 : 1;
+  }
   return x(p) > 0 && publicWay(w.land[p - 1].type) ? -1 : 1;
 }
 function aim(w: World, g: Guest) {
@@ -38,15 +43,30 @@ function aim(w: World, g: Guest) {
   }
   // The tea counter faces -Z. Send departing guests around the line,
   // leaving the strip beside the counter free for the next customer.
-  if (cell.type === "茶屋" && dx) v = -0.97;
-  if (w.land[q].type === "茶屋" && dx) v = -0.25;
-  if (cell.type === "茶屋") {
+  if (cell.type === "驛站" && k >= 0) {
+    u = k ? 0.7 - (k - 1) * 0.7 : 0.58;
+    v = k ? -0.74 : 0.77;
+  }
+  if (cell.type === "茶屋" && dx && !cell.house) v = -0.97;
+  if (w.land[q].type === "茶屋" && dx && !w.land[q].house) v = -0.25;
+  const house = cell.house ?? w.land[q].house;
+  if (house) {
+    const c = [1, 0, -1, 0][house.turn],
+      s = [0, 1, 0, -1][house.turn];
+    const sideways = dx * c - dz * s;
+    const along = k >= 0 ? -u * teaSide(w, p) : 0.47 * (dx * s + dz * c);
+    const depth = k >= 0 ? v : sideways && cell.house ? -0.97 : -0.25;
+    u = c * along + s * depth;
+    v = c * depth - s * along;
+  } else if (cell.type === "茶屋") {
     v = Math.min(v, -0.25); // Put the head of the line next to the open side of the counter.
     if (k >= 0) u *= -teaSide(w, p);
   }
   const line = w.transport?.line;
   if (line?.track.includes(p)) {
-    const waiting = line.queue[p === line.track[0] ? 0 : 1].findIndex(r => r.id === g.id);
+    const waiting = line.queue[p === line.track[0] ? 0 : 1].findIndex(
+      (r) => r.id === g.id,
+    );
     const offset = waiting < 0 ? 0.76 : 0.98;
     if (line.track[1] - line.track[0] === 1) {
       v = -offset;
@@ -81,7 +101,16 @@ type Agent = ReturnType<typeof aim>;
 function confine(a: Agent) {
   const dx = a.x - a.px,
     dz = a.z - a.pz;
-  const step = Math.hypot(dx, dz);
+  // Avoid hypot for short or axial corrections. Keep the original rounding
+  // near the boundary and for diagonal steps which need normalising.
+  const step =
+    dx * dx + dz * dz < 0.09609
+      ? 0
+      : dz === 0
+        ? Math.abs(dx)
+        : dx === 0
+          ? Math.abs(dz)
+          : Math.hypot(dx, dz);
   if (step > 0.31) {
     a.x = a.px + (dx * 0.31) / step;
     a.z = a.pz + (dz * 0.31) / step;
@@ -113,34 +142,40 @@ function separate(a: Agent, b: Agent) {
 export function crowdStep(w: World) {
   if (!w.guests.length) return;
   const seats = w.transport?.line?.onboard;
-  const walkers = seats?.length ? w.guests.filter(g => {
-    if (!seats.includes(g.id)) return true;
-    const {ax,az,px,pz} = aim(w,g);
-    g.walk = {x:ax,z:az,px,pz,metres:g.walk?.metres ?? 0};
-    return false;
-  }) : w.guests;
+  const walkers = seats?.length
+    ? w.guests.filter((g) => {
+        if (!seats.includes(g.id)) return true;
+        const { ax, az, px, pz } = aim(w, g);
+        g.walk = { x: ax, z: az, px, pz, metres: g.walk?.metres ?? 0 };
+        return false;
+      })
+    : w.guests;
   const agents = walkers.map((g) => aim(w, g));
   // Each anchor can deviate by at most 1.05 m. Neighbours farther
   // than one 3 m bin apart cannot make contact even during correction.
   const bins = new Map<number, Agent[]>();
-  const pairs: Agent[] = [];
+  // Each run captures the bucket length BEFORE this arrival. Later
+  // insertions share the array but never become earlier neighbours. This
+  // preserves the exact pair order of all five solver iterations without
+  // materialising n*(n-1) references at a packed entrance.
+  const runs: { a: Agent; nearby: Agent[]; end: number }[] = [];
   for (const a of agents) {
     confine(a);
     const key = Math.floor(a.ax / pitch) + 64 * Math.floor(a.az / pitch);
     for (let row = -64; row <= 64; row += 64)
       for (let col = -1; col <= 1; col++) {
         const nearby = bins.get(key + row + col);
-        if (nearby)
-          for (const b of nearby)
-            if (Math.abs(a.ax - b.ax) < 2.73 && Math.abs(a.az - b.az) < 2.73)
-              pairs.push(a, b);
+        if (nearby) runs.push({ a, nearby, end: nearby.length });
       }
     const bucket = bins.get(key);
     if (bucket) bucket.push(a);
     else bins.set(key, [a]);
   }
+  // After confine, anchors separated by 2.73 m cannot touch, so the old
+  // anchor-distance filter is redundant. Use the exact contact test.
   for (let pass = 0; pass < 5; pass++)
-    for (let i = 0; i < pairs.length; i += 2) separate(pairs[i], pairs[i + 1]);
+    for (const { a, nearby, end } of runs)
+      for (let i = 0; i < end; i++) separate(a, nearby[i]);
   for (const { g, x, z, px, pz } of agents)
     g.walk = {
       x,

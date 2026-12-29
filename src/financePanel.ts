@@ -86,6 +86,8 @@ export function financePanel(
           line("茶飲", d("sales")) +
           "　" +
           line("車資", d("fares")) +
+          "　" +
+          line("回收", d("salvage")) +
           "\n" +
           line("撥入", d("received")) +
           "　" +
@@ -102,8 +104,12 @@ export function financePanel(
       const detail = [
         "支出明細 · 含利息，還本另計",
         line("工程", d("construction")) + "　" + line("引進", d("animals")),
-        line("醫療", d("care")) + "　" + line("補貨", d("supplies")),
-        line("薪資", d("wages")) + "　" + line("維護", d("maintenance")),
+        line("手動醫療", d("care")) +
+          "　" +
+          line("獸醫", d("vet")) +
+          "　" +
+          line("補貨", d("supplies")),
+        line("補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
         line("交通", d("transport")) + "　" + line("安全", d("safety")),
         line("科研", d("research")) + "　" + line("水電", d("utilities")),
         line("利息", d("interest")) + "　" + line("其他", r.unclassified),
@@ -250,9 +256,13 @@ export function financePanel(
         "\n" +
         line(
           "累計收支",
-          w.sales + w.tickets + (w.transport?.income ?? 0) - w.spent,
+          w.sales +
+            w.tickets +
+            (w.transport?.income ?? 0) +
+            (w.salvage ?? 0) -
+            w.spent,
         ) +
-        " · 不含借還本金";
+        " · 不含借還本金與園際調撥";
       if (!loan) {
         update(
           intro +

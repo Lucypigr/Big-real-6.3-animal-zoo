@@ -287,7 +287,7 @@ export function shuttleTick(w: World) {
     });
   }
   for (const g of w.guests) {
-    if (held.has(g.id) || released.has(g.id)) continue;
+    if (held.has(g.id) || released.has(g.id) || g.outing?.regroup) continue;
     const i = stop(l, g);
     if (i === undefined || !wants(l, g, i)) continue;
     if (

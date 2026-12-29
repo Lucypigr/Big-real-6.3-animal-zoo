@@ -472,3 +472,9 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 - [鹿科](cervids-g2.jpg)三種可引進、餵養與繁育。11 組形態母版、8 組跨物種、28 種候選，84 GLB，正式 0。
 - [四園同檔](parks-g2.jpg)含轉運、研究成果、保育點和撥款。[遊園接駁](shuttle-g2.jpg)及[安全演練](safety-g2.jpg)共用客流、收費、疏散和恢復。[實習手冊與天候](weather-g2.jpg)含實作進度和可選季節模式。
 - npm test 331 項全數通過。建置與資產檢查通過。0.2.0 [八景園長測](estate-perf-0200.json) SwiftShader 15 分鐘平均 13.04 FPS，主機並行負載，iPhone 待驗。保留 main 與 Pages 0.1.117。無新增費用。
+
+## 2026-12-30 · Goal 2 · 0.2.2 · 基準 0648b8b
+- goal2 候選新增普通魚龍、狹翼魚龍與混魚龍。12 組形態母版、9 組跨物種、31 種可玩候選、93 個 GLB，正式合格 0。修正眼眶、下顎、特寫焦點。保留育幼空間限制並驗證擴池後配對。
+- 新增團體入園與驛站、單格模組茶屋、分區獸醫巡診和沙盒開局選項。操作與觸控實景見 README。舊園可自行啟用分組。改寫密集人群配對索引，保留迭代次序與五輪避碰。壓測限制見 docs/crowd-022.md。
+- npm run build、npm test 20 組 364 通過、0 失敗及跳過，node tools/lint.mjs、python3 test/factory.py 通過。node tools/integrated-park.mjs 兩園各 9,000 步、148 次重載，均完成封園復園。驛站服務 187／190 人，接駁 91／100 人次。
+- Chromium 觸控模擬見 tools/{outing,workshop,vet}-touch.mjs。未部署，無 iPhone 實機。仍需補動作接觸、持續高負載、進階遊客需求、多格建築、醫院及更多家族。獸醫曾等候動物讓路 45.2 秒。未重跑本版 15 分鐘渲染。

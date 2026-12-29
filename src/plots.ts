@@ -1,3 +1,10 @@
+import {
+  bill,
+  fitHouse,
+  isHouse,
+  rotateHouse,
+  type House,
+} from "./workshop.ts";
 import { network } from "./utilities.ts";
 import {
   N,
@@ -20,6 +27,7 @@ const pieces = [
   "池塘",
   "步道",
   "茶屋",
+  "驛站",
   "圍欄",
   "觀景臺",
   "工作門",
@@ -27,7 +35,7 @@ const pieces = [
   "食臺",
 ] as const;
 type Piece = (typeof pieces)[number];
-type Plot = { col: number; row: number; type: Piece; h: number };
+type Plot = { house?: House; col: number; row: number; type: Piece; h: number };
 export type Drawing = {
   format: "biosphere.layout";
   version: 1;
@@ -91,7 +99,14 @@ export function decodeDrawing(raw: string): Drawing {
   const seen = new Set<number>();
   for (const p of d.plots) {
     if (
-      !fields(p, ["col", "row", "type", "h"]) ||
+      !fields(p, [
+        "col",
+        "row",
+        "type",
+        "h",
+        ...(p?.house === undefined ? [] : ["house"]),
+      ]) ||
+      (p.house !== undefined && (p.type !== "茶屋" || !isHouse(p.house))) ||
       !bounded(p.col, 0, d.width - 1) ||
       !bounded(p.row, 0, d.height - 1) ||
       !bounded(p.h, -3, 3) ||
@@ -121,9 +136,9 @@ export function trace(
   const plots: Plot[] = [];
   for (let row = 0; row < height; row++)
     for (let col = 0; col < width; col++) {
-      const { type, h } = w.land[left + col + (front + row) * N];
+      const { type, h, house } = w.land[left + col + (front + row) * N];
       if (type === "入口" || (type === "草地" && !h)) continue;
-      plots.push({ col, row, type, h });
+      plots.push({ col, row, type, h, ...(house ? { house } : {}) });
     }
   if (!plots.length) throw Error("範圍內只有平地或入口，請重新取景");
   return decodeDrawing(
@@ -145,7 +160,12 @@ export function turn(d: Drawing): Drawing {
     ...d,
     width: d.height,
     height: d.width,
-    plots: d.plots.map((p) => ({ ...p, col: p.row, row: d.width - 1 - p.col })),
+    plots: d.plots.map((p) => ({
+      ...p,
+      col: p.row,
+      row: d.width - 1 - p.col,
+      ...(p.house ? { house: rotateHouse(p.house) } : {}),
+    })),
   };
 }
 export function site(origin: number, col: number, row: number) {
@@ -175,6 +195,7 @@ export function quote(w: World, d: Drawing, origin: number) {
     );
     if (plot.type !== "草地") tools.push(plot.type);
     if (tools.length) plans.push({ p, tools });
+    if (plot.house) cost += bill(plot.house).cost;
     for (const t of tools) cost += toolCost(t);
   }
   if (!cost) return { error: "高度已相同，無須施工" } as const;
@@ -186,6 +207,12 @@ export function quote(w: World, d: Drawing, origin: number) {
       const error = edit(world, p, t);
       if (error) return { error: location(p) + error } as const;
     }
+  }
+  for (const plot of d.plots) {
+    if (!plot.house) continue;
+    const p = site(origin, plot.col, plot.row);
+    const error = fitHouse(world, p, plot.house);
+    if (error) return { error: location(p) + error } as const;
   }
   // Check after all connected pieces are in place. The regular single-tool rules
   // allow temporary islands during manual construction.

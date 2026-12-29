@@ -1,3 +1,4 @@
+import { isIchthyosaur, pelagic } from "./ichthyosaurs.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
@@ -22,6 +23,14 @@ export function portrait(species: Species) {
       beta: 1.38,
     };
   }
+  if (isIchthyosaur(species))
+    return {
+      point: new V(0.463 - pelagic[species].eye, 0.019, 0).scaleInPlace(
+        model.length,
+      ),
+      distance: 0.646 * model.length,
+      beta: 1.035,
+    };
   if (isCatshark(species))
     return {
       point: new V(0.345, 0.009, 0).scaleInPlace(model.length),

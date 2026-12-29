@@ -50,6 +50,10 @@ export const aides = [
   "快速研究",
   "自然陣雨",
   "節育",
+  "預防疾病",
+  "安全門閂",
+  "四季開局",
+  "開放團客",
 ] as const;
 export type Aid = (typeof aides)[number];
 export type Expedition = {
