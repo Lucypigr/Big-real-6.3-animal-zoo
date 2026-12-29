@@ -1,3 +1,4 @@
+import { validWalk } from "./crowd.ts";
 import { maxRun, runway, held } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
 import {
@@ -162,6 +163,7 @@ export function decode(raw: string): { world: World; date: string } {
   for (const g of w.guests)
     requireValue(
       cell(g.goal) &&
+        validWalk(g) &&
         (g.interest === undefined || Object.hasOwn(catalog, g.interest)) &&
         (g.firstDeck === undefined || cell(g.firstDeck)) &&
         (g.seen === undefined ||

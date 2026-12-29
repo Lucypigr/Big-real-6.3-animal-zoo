@@ -125,3 +125,6 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.21 · 2026-12-29
 基準 bea439a，限 goal1。存檔 → 三棲谷地 → 營運 → 展區客流。src/pavilion.ts、groundCover.ts、visitor.ts 與 view.ts 已整合，步道改建沿用 links 與 publicWay，不改存檔。npm test 60/60、npm run build、tools/valley.mjs、walkway.mjs 及畫質切換見 QUALITY。未改動物模型，無待重建。下一批處理遊客交會重疊，保留到站、排隊、觀看、消費、存讀及畫面效能，再按家族強化四足和猛禽動作形態。八種正式仍 0/8，未驗真機、無公開部署，保護 main 及完整 GDD。
+
+## 0.1.22 · 2026-12-29
+基準 45948f7，限 goal1。存檔 → 示範園含幼體 → 三棲谷地。src/crowd.ts 在固定 tick 結尾更新可選 walk，src/view.ts 依實際移動距離播放步態。不可用渲染位置判定觀看和收費。舊檔缺 walk 可讀。npm test 62/62，建置、tools/crowd.mjs、crossing.mjs 與 valley.mjs 通過。近距接觸與員工避讓仍有限制。下一批回到動物家族製程，處理四足動物軀幹及猛禽承重動作，不重錄無關項目。八種正式仍 0/8，未驗 iPhone、WebGPU 或公開發布，保護 main。

@@ -1,3 +1,4 @@
+import { crowdStep, type Walk } from "./crowd.ts";
 import { inUse, held, runway, pace, type Passage } from "./flight.ts";
 import { nursery, youth } from "./growth.ts";
 import {
@@ -77,6 +78,7 @@ type Animal = Mobile & {
   timer: number;
 };
 type Guest = Mobile & {
+  walk?: Walk;
   interest?: Species;
   firstDeck?: number;
   seen?: Species;
@@ -127,7 +129,8 @@ export function near(p: number) {
     (d) => d >= 0 && d < N * N && Math.abs(x(p) - x(d)) <= 1,
   );
 }
-export const publicWay = (t: Tile) => ["入口", "步道", "茶屋", "觀景臺"].includes(t);
+export const publicWay = (t: Tile) =>
+  ["入口", "步道", "茶屋", "觀景臺"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
 // Each 5 x 5 region owns its outgoing arcs. A height or building change
 // can affect only the edited cell and the neighbouring regions touching it.
@@ -956,6 +959,7 @@ export function tick(w: World) {
     g.path = path ?? [];
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
+  crowdStep(w);
 }
 export function visibleAnimals(w: World, p: number) {
   return w.animals.filter(

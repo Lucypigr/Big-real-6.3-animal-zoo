@@ -1,3 +1,4 @@
+import { initialWalk } from "./crowd.ts";
 import { pavilion } from "./pavilion.ts";
 import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
@@ -1730,12 +1731,24 @@ export async function view(
           cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
       } else {
         const k = w.land[a.p].queue.indexOf(a.id);
-        root.position.x +=
-          k >= 0 ? ((k % 3) - 1) * 0.64 : ((a.id % 5) - 2) * 0.32;
         const deck = w.land[a.p].type === "觀景臺";
-        root.position.z +=
-          k >= 0 ? (deck ? 0.52 : -0.34) - Math.floor(k / 3) * 0.7 : 0;
-        if (deck) root.position.y += 0.14;
+        const foot = a.walk ?? initialWalk(w, a);
+        const sx = foot.x - foot.px,
+          sz = foot.z - foot.pz;
+        const stepLength = Math.hypot(sx, sz);
+        root.position.x = foot.px + sx * fraction;
+        root.position.z = foot.pz + sz * fraction;
+        const stride = foot.metres - stepLength * (1 - fraction);
+        const moving = stepLength > 0.025;
+        if (moving) {
+          dir.x = sx;
+          dir.z = sz;
+        }
+        // Step onto the platform at its actual edge, not the cell centre.
+        const nextDeck = w.land[to].type === "觀景臺";
+        const rise = ease((progress - 0.42) / 0.16);
+        root.position.y +=
+          0.14 * ((deck ? 1 - rise : 0) + (nextDeck ? rise : 0));
         if (k >= 0) {
           const onView = deck
             ? visibleAnimals(w, a.p).filter((b) => b.species !== a.seen)
@@ -1751,8 +1764,7 @@ export async function view(
             root.rotation.y = Math.atan2(aim.x, aim.z);
           } else root.rotation.y = 0;
         }
-        // At 0.065 cells/tick and 3 m/cell, two complete strides per cell.
-        visual.pose!(progress * 3, !!a.path.length, deck && k === 0);
+        visual.pose!(stride, moving, deck && k === 0 && !moving);
       }
       if (!animal && (rate || !visual.positioned) && a.path.length) {
         const yaw = Math.atan2(-dir.z, dir.x) + Math.PI / 2;

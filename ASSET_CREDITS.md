@@ -99,3 +99,6 @@ src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以
 - [Grass Ground](https://polyhaven.com/a/grass_ground)，Charlotte Baglioni。public/grass_ground.jpg [基色](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg)、public/grass_ground-n.jpg [法線](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg)。可編輯地面，每 2.51 m 重複。林外保留 Rob Tuytel 原空拍圖。
 - [Grassy Cobblestone](https://polyhaven.com/a/grassy_cobblestone)，Charlotte Baglioni 攝影、Dario Barresi 處理。public/grassy_cobblestone.jpg [基色](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_diff_1k.jpg)、public/grassy_cobblestone-n.jpg [法線](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grassy_cobblestone/grassy_cobblestone_nor_gl_1k.jpg)。步道及公共設施鋪面，每 2 m 重複。
 - 木架、斜撐、金屬立縫屋面、遊客服飾與背包細節為本專案生成，沿用既有建築材質與角色網格生成方式。
+
+## 0.1.22 · 2026-12-29
+遊客沿用現有服裝和分段網格，步幅改由平面移動距離驅動。交會截圖為本專案引擎輸出。沒有引入第三方素材或服務。

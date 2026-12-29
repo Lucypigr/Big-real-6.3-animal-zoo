@@ -1161,3 +1161,61 @@ test("觀景臺欄杆保留可通行的出入口，轉向、園界和改建不�
     [0, -1],
   ]);
 });
+
+import { crowdStep, initialWalk } from "../src/crowd.ts";
+test("相同舊偏移的迎面遊客沿相反動線通過，排隊前進不跳格", () => {
+  const w = valley(true);
+  const samples: number[] = [];
+  let advances = 0;
+  for (let i = 1; i <= 720; i++) {
+    const first = w.land[21].queue[0];
+    tick(w);
+    if (
+      first !== undefined &&
+      w.land[21].queue.length &&
+      w.land[21].queue[0] !== first
+    )
+      advances++;
+    for (const g of w.guests) {
+      const a = g.walk!;
+      assert.ok(Math.hypot(a.x - a.px, a.z - a.pz) < 0.4);
+    }
+    if (i >= 603 && i <= 613) {
+      const a = w.guests.find((g) => g.id === 14)!.walk!;
+      const b = w.guests.find((g) => g.id === 24)!.walk!;
+      assert.ok(Math.abs(a.x - b.x) > 0.6);
+      samples.push(a.z - b.z);
+    }
+  }
+  assert.ok(samples[0] * samples.at(-1)! < 0);
+  assert.ok(advances > 0);
+});
+test("舊遊客存檔能接續，僅重新安排站位不影響入帳，無效座標拒讀", () => {
+  const w = valley(true);
+  for (let t = 0; t < 480; t++) tick(w);
+  for (const g of w.guests) delete g.walk;
+  const save = () => JSON.stringify({ world: w, date: "2026-12-29" });
+  const raw = save();
+  const clone = decode(raw).world;
+  for (const g of w.guests) assert.ok(Number.isFinite(initialWalk(w, g).x));
+  assert.equal(save(), raw);
+  crowdStep(w);
+  const strip = () =>
+    JSON.stringify({ world: w, date: "2026-12-29" }, (k, v) =>
+      k === "walk" ? undefined : v,
+    );
+  assert.equal(strip(), raw);
+  for (let t = 0; t < 220; t++) {
+    tick(w);
+    tick(clone);
+  }
+  for (const g of clone.guests) delete g.walk;
+  assert.deepEqual(JSON.parse(strip()).world, clone);
+  assert.deepEqual(decode(save()).world, w);
+  const a = w.guests[0].walk!;
+  a.x += 80;
+  assert.throws(() => decode(save()));
+  a.x -= 80;
+  a.pz = NaN;
+  assert.throws(() => decode(save()));
+});
