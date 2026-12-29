@@ -48,7 +48,9 @@ try {
   await p.waitForFunction(() =>
     document.querySelector("#needs")?.textContent.includes("幼年"),
   );
-  await p.waitForFunction(() => lab.v.cam.targetScreenOffset.y > 0);
+  await p.waitForFunction(() =>
+    lab.v.cam.targetScreenOffset.y > 0 && lab.v.cam.targetScreenOffset.x < 0,
+  );
   await p.screenshot({ path: "/tmp/juvenile-portrait.jpg" });
   await tap("雙隻同框");
   await p.waitForFunction(() =>

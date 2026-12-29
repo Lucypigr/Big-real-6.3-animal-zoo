@@ -7,6 +7,9 @@ export function checkSkin(raw, g, file, profile) {
   assert.equal(raw.readUInt32LE(binary - 4), 0x004e4942, file);
   const joints = g.skins[0].joints.length;
   const names = g.skins[0].joints.map((id) => g.nodes[id].name);
+  const avian = names.includes("wing_tip_R");
+  let neutral = 0,
+    tips = 0;
   const equid = names.includes("front_leg_leaf_l");
   const face = profile?.cranium;
   const scale = face ? profile.length / 0.789 : 1;
@@ -49,10 +52,19 @@ export function checkSkin(raw, g, file, profile) {
         normal = field("NORMAL", 3),
         joint = field("JOINTS_0", 4),
         weight = field("WEIGHTS_0", 4);
+      const uv = avian ? field("TEXCOORD_0", 2) : null;
       const fail = (name, v) => {
         throw Error(file + " " + mesh.name + " " + name + " vertex " + v);
       };
       for (let v = 0; v < count; v++) {
+        if (uv) {
+          const s = uv(v, 0),
+            t = uv(v, 1);
+          if (!(s >= 0 && s <= 1 && t >= 0 && t <= 1)) fail("Avian UV", v);
+          if (Math.abs(s - 0.006) < 0.0001 && Math.abs(t - 0.988) < 0.0001)
+            neutral++;
+          if (s > 0.501 && t < 0.01) tips++;
+        }
         // The tiny inner rings of both corneas must follow the head, not the jaw.
         if (
           face &&
@@ -102,5 +114,10 @@ export function checkSkin(raw, g, file, profile) {
       file + " jaw pivot",
     );
   }
+  if (avian)
+    assert.ok(
+      neutral > 100 && tips > 50,
+      file + " missing neutral or distal vane UV",
+    );
   return total;
 }

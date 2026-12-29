@@ -1,3 +1,4 @@
+import raptors from "./raptors.json" with { type: "json" };
 import { isSalmonid } from "./school.ts";
 import { tint, type Pattern } from "./pigment.ts";
 import { Geometry, VertexBuffer, type Mesh } from "@babylonjs/core";
@@ -13,6 +14,8 @@ export function mark(
   r: number,
   g: number,
   b: number,
+  u = 0,
+  v = 0,
 ) {
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
@@ -52,7 +55,19 @@ export function mark(
           ? Math.min(0.26, light * 0.42)
           : light * (species === "黑鳶" ? 1.25 : 1.05)) *
         (0.83 + grain * 0.31);
-      return [k * 1.32, k * 0.84, k * 0.46];
+      // Blender flips V on export. The distal ends of individual vanes
+      // occupy the upper edge of the right atlas panel at all three LODs.
+      const tip = u > 0.501 ? Math.max(0, 1 - v * 5) : 0;
+      const fleck =
+        tip *
+        tip *
+        (0.56 + 0.44 * grain) *
+        (species === "黑鳶" ? 0.21 : species === "白腹海鵰" ? 0.14 : 0.095);
+      return [
+        k * 1.32 + fleck,
+        k * 0.84 + fleck * 0.78,
+        k * 0.46 + fleck * 0.44,
+      ];
     }
     case "普氏野馬":
       return [r * 1.11, g * 1.19, b * 1.38];
@@ -113,7 +128,8 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     let next = key ? cache.get(key) : base;
     if (!next || next.isDisposed()) {
       const pos = base.getVerticesData("position")!,
-        color = base.getVerticesData("color")!;
+        color = base.getVerticesData("color")!,
+        uv = species in raptors ? base.getVerticesData("uv") : null;
       const channels = color.length / (pos.length / 3),
         weight = band === 1 ? 0.44 : 1;
       if (channels !== 3 && channels !== 4)
@@ -121,27 +137,38 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       // Always RGBA for WebGPU format alignment, even for the RGB far LOD.
       const rgba = new Uint16Array((pos.length / 3) * 4);
       for (let i = 0, j = 0; i < pos.length; i += 3, j += channels) {
-        const c = band
-          ? mark(
+        // The neutral atlas swatch includes eyes, bill and talons.
+        // Neither age nor inherited feather variants should tint them.
+        const u = uv?.[(i / 3) * 2] ?? 0,
+          v = uv?.[(i / 3) * 2 + 1] ?? 0;
+        const bare =
+          Math.abs(u - 0.006) < 0.0001 && Math.abs(v - 0.988) < 0.0001;
+        const c =
+          band && !bare
+            ? mark(
+                species,
+                pos[i],
+                pos[i + 1],
+                pos[i + 2],
+                color[j],
+                color[j + 1],
+                color[j + 2],
+                u,
+                v,
+              )
+            : [color[j], color[j + 1], color[j + 2]];
+        const rgb = bare
+          ? c
+          : tint(
               species,
+              variant,
               pos[i],
               pos[i + 1],
               pos[i + 2],
-              color[j],
-              color[j + 1],
-              color[j + 2],
-            )
-          : [color[j], color[j + 1], color[j + 2]];
-        const rgb = tint(
-          species,
-          variant,
-          pos[i],
-          pos[i + 1],
-          pos[i + 2],
-          color[j] + weight * (c[0] - color[j]),
-          color[j + 1] + weight * (c[1] - color[j + 1]),
-          color[j + 2] + weight * (c[2] - color[j + 2]),
-        );
+              color[j] + weight * (c[0] - color[j]),
+              color[j + 1] + weight * (c[1] - color[j + 1]),
+              color[j + 2] + weight * (c[2] - color[j + 2]),
+            );
         const dest = (i / 3) * 4;
         for (let k = 0; k < 3; k++)
           rgba[dest + k] = Math.round(65535 * Math.min(1, Math.max(0, rgb[k])));

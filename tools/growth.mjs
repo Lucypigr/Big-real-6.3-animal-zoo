@@ -135,10 +135,17 @@ try {
         const pigments = new Set();
         for (const ratio of [0, 0.66, 1]) {
           lab.world().time = Math.floor(ratio * profile.minutes * 600);
-          if (!bird) {
+          // Keep comparable body occupancy across the three growth stages.
+          {
             const remaining = 1 - ratio;
             v.cam.radius =
-              (fish ? p.length * 1.04 : p.asset === "takhi" ? 3.55 : 4.08) *
+              (fish
+                ? p.length * 1.04
+                : bird
+                  ? p.length * 1.19
+                  : p.asset === "takhi"
+                    ? 3.55
+                    : 4.08) *
               (1 -
                 (1 - profile.size) *
                   remaining *

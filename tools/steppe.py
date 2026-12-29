@@ -162,32 +162,45 @@ def crest(u):
     for (x,z),(y,t) in zip(pts,pts[1:]):
         if u<=y:return z+(t-z)*(u-x)/(y-x)
 # Continuous ridge under a graded fringe. Adjacent sections use the same neck weights.
+def mane(u):
+    # Keep the lower continuous ridge behind the exposed clumps. Use
+    # the same crest field at all distances, even with fewer guard hairs.
+    height=(.091+.037*sin((u-.4)*4))*ease((u-.39)/.17)*ease((1.18-u)/.16)
+    bundle=sin(83*u+.91*cos(30*u))
+    return height*(.96+.081*bundle+.044*cos(154*u)),bundle
 count=[64,38,24][level]
 for side in [-1,1]:
     start=len(V)
     for j in range(count+1):
         u=.406+.736*j/count
-        h=(.091+.037*sin((u-.4)*4))*ease((u-.39)/.17)*ease((1.18-u)/.16)
+        h,bundle=mane(u)
         z=crest(u)
         for k,(t,width) in enumerate([(-.38,.023),(.12,.052),(.62,.045),(.92,.032),(1,0)]):
             x=side*width*min(1,h/.058)
-            vert((x,-u+.031*t,z+t*h),mix(dark,(.083,.047,.025),.16+.12*rng.random()+.12*t),neck(u),True)
+            base=mix(dark,(.083,.047,.025),.14+.12*rng.random()+.13*t+.11*bundle)
+            tone=mix(base,(.244,.111,.042),.64*ease((.33-t+.12*bundle)/.65))
+            vert((x,-u+(.032+.008*bundle)*t,z+t*h*.79),tone,neck(u),True)
             if j and k:
                 v=len(V)-1
                 F.append((v-6,v-1,v,v-5)[::-side])
 fringeStart=len(V)
 for j in range([364,126,46][level]):
     u=rng.uniform(.415,1.139)
-    h=(.091+.037*sin((u-.4)*4))*ease((u-.39)/.17)*ease((1.18-u)/.16)
+    h,bundle=mane(u)
     x=rng.uniform(-.055,.055)*min(1,h/.058)
     z=crest(u)
-    col=mix(dark,(.12,.069,.032),rng.random()**3)
-    lean=rng.uniform(.014,.055)
-    wave=.08*sin(67*u)+.052*sin(122*u+.5)
-    tip=rng.uniform(.9,1.24)+wave
-    lean+=.012*sin(84*u)
-    loft([(x*(1+.19*t),-u+lean*t*t,z+t*h,r,r*.61) for t,r in [(-.28,.009),(.61,.0065),(tip,.00043)]],2,4,
-        lambda i,a,p:(mix(dark,col,i/2),neck(u),True))
+    sun=rng.random()
+    col=mix(dark,(.166,.09,.045),.12+.56*sun**3+.094*bundle)
+    lean=rng.uniform(.019,.048)+.019*cos(54*u)+.012*bundle
+    tip=rng.uniform(.83,1.18)+.067*sin(109*u)-.21*(abs(x)/.055)**2
+    # Tangential fibres break up the seam over the sides of the neck.
+    side=1 if x>0 else -1
+    fan=sin(93*u+side)*.011
+    def bristle(i,a,p):
+        root=mix(dark,(.32,.164,.076),.48+.21*bundle)
+        return (mix(root if i==0 else dark,col,(.08,.46,1)[i]),neck(u),True)
+    loft([(x*(1+.17*t)+fan*t*t,-u+lean*t*(.7+.3*t),z+t*h,r,r*.53)
+          for t,r in [(-.23,.0084),(.48,.0054),(tip,.00039)]],2,4,bristle)
 tailStart=len(V)
 for j in range([96,39,14][level]):
     a=2*pi*rng.random()

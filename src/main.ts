@@ -1386,6 +1386,9 @@ async function start() {
         advance(),
         inspecting && portrait,
         inspecting && !portrait ? section.offsetWidth / innerWidth : 0,
+        inspecting && portrait
+          ? 1 - $("#home").getBoundingClientRect().left / innerWidth
+          : 0,
       );
       updateSchool();
       if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {

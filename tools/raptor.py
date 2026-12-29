@@ -225,7 +225,9 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None)
     coverts[len(V)]=(layer,t)
     loft=.013*(1-u*u)*sin(t*pi)+.009*t*t*(.5+.5*sin(phase))
     pt=(pt[0],pt[1],pt[2]+loft)
-    fringe=math.exp(-((t-.912+.027*side**2)/.055)**2)
+    # Sample the curved pale tip also at the LOD row endpoints.
+    # A narrow band centred at .912 was missed by all mid-level rows.
+    fringe=math.exp(-((t-.965+.045*side**2)/.092)**2)
     # Weathered margins remain pigment, independent of breast colour.
     # Streaked inner coverts turn paler at their tips, dark at the shaft.
     wear=profile["fringe"]*(.72+.24*sin(phase))
@@ -233,6 +235,17 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None)
     rachis=math.exp(-side*side*22)*profile['contour']['shaft']
     c=shade(c,(1.06+.078*side+.073*sin(phase+6*t))*
       (1+wear*(1.28*fringe+1.12*margin)-.36*rachis*(1-t)))
+    # Warm worn edges on the brown birds and slate-grey ones on the
+    # sea eagle. Work in linear colour: pigment, never emissive light.
+    pale=(.38,.39,.41) if asset=='sea-eagle' else (.51,.309,.149)
+    # The outermost row is almost entirely covered in the folded
+    # silhouette. Carry the vane gradient onto the exposed second row.
+    distal=math.exp(-((t-.84+.09*side**2)/.16)**2)
+    edgeWear=wear*(.55+.17*sin(phase+1.7))*(.75*fringe+.55*distal)
+    vane=wear*.46*abs(side)**2*math.sin(pi*t)**.72
+    c=mix(c,pale,(edgeWear+vane)*(.89+.11*side))
+    valueShift=.24*sin(phase*2)+.12*cos(phase+.8)
+    c=shade(c,1+valueShift+.22*side-.16*(1-t))
    vertex(pt,c,bone(pt,t) if callable(bone) else bone,.75+.248*u,.002+.996*t)
  grid(start,cols,rows,rev)
 def wing(x,s):

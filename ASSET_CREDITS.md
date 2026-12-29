@@ -220,3 +220,6 @@ src/conifer.ts 的針葉筆觸、輪生分枝和群落位置函式為本專案�
 
 ### 0.1.86 · 2026-12-29
 水波高光與波谷由 src/view.ts 在載入時程序繪製，共用一張 128×128 動態紋理。src/wake.ts、src/peck.ts 接入既有模型與池面，無外部資產、新依賴、付費服務或新增署名要求。
+
+### 0.1.87 · 2026-12-29
+普氏野馬的分束鬃毛及三種猛禽的覆羽邊緣色、幼羽淺斑由專案自行建模及繪製。沿用既有 Equid 和 Avian 的 CC0 骨架及動作。tools/steppe.py、tools/raptor.py 及 src/markings.ts、src/allometry.ts 更新，不新增第三方素材。哈斯特鷹外觀及幼羽皆為推測。

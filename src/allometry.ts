@@ -42,7 +42,7 @@ const profiles: Partial<Record<Species, Section>> = {
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   普氏野馬(x, y) {
     // Shorter rib depth leaves more leg exposed. Mask out hooves, muzzle,
-    // eyes, ear roots and mane. Reduce width through croup and chest.
+    // eyes and ear roots. Shorten the foal’s upright fringe at its crest.
     const trunk =
       ramp(-0.84, -0.48, x) *
       ramp(0.94, 0.52, x) *
@@ -53,7 +53,13 @@ const profiles: Partial<Record<Species, Section>> = {
       ramp(0.62, 0.29, x) *
       ramp(0.43, 0.61, y) *
       ramp(1.23, 0.64, y);
-    return [y + 0.138 * flank + 0.033 * trunk, 1 - 0.176 * trunk];
+    // Approximate the steppe.py neck profile after the Equid 0.9 scale.
+    // Fade out before the poll, where ear and fringe overlap in X.
+    const crest = 1.575 + 0.64 * (x - 0.68) - 0.58 * (x - 0.68) ** 2;
+    const hair = ramp(0.39, 0.53, x) * ramp(0.94, 0.83, x);
+    const shortening =
+      0.39 * hair * Math.max(0, y - crest) * ramp(crest, crest + 0.045, y);
+    return [y + 0.138 * flank + 0.033 * trunk - shortening, 1 - 0.176 * trunk];
   },
   灣鱷(x, y) {
     const trunk =

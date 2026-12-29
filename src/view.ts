@@ -1695,6 +1695,7 @@ export async function view(
     fraction: number,
     portraitPanel = false,
     sidePanel = 0,
+    rightRail = 0,
   ) {
     const w = world(),
       seen = new Set<number>();
@@ -1902,7 +1903,8 @@ export async function view(
           fitted = trackingRadius(a.species, size, aspect, cam.fov, cam.beta);
           // Portrait genealogy shares the frame with the tool rail. Leave
           // room for the foal's muzzle and for head movement near the edges.
-          if (portraitPanel && aspect < 1) fitted *= 1.15;
+          if (portraitPanel && aspect < 1)
+            fitted /= 1 - Math.min(0.32, rightRail);
           if (sidePanel) fitted *= 1 + Math.min(0.45, sidePanel) * 0.71;
           if (!bird) autoRadius = cam.radius = fitted;
         }
@@ -2696,13 +2698,13 @@ export async function view(
       portraitPanel && follow && !companion && !close
         ? cam.radius * Math.tan(cam.fov / 2) * 0.39
         : 0;
+    // Centre the animal in the usable width between the two UI edges.
     const offsetX =
-      sidePanel && follow && !companion && !close
+      follow && !companion && !close && (sidePanel || rightRail)
         ? cam.radius *
           Math.tan(cam.fov / 2) *
           engine!.getAspectRatio(cam) *
-          Math.min(0.43, sidePanel) *
-          0.87
+          (Math.min(0.43, sidePanel) * 0.87 - Math.min(0.32, rightRail))
         : 0;
     cam.targetScreenOffset.set(offsetX, offsetY);
     const eye = cam.target.add(

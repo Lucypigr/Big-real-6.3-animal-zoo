@@ -179,6 +179,8 @@ test("九個陸生模型共用幼體形狀，姿態權重獨立，換毛不漂�
           key + " " + [lift, narrow],
         );
         if (file === "sail") assert.ok(drop > 0.37);
+        if (file === "takhi")
+          assert.ok(drop > 0.026 && drop < 0.095, key + " mane " + drop);
         a.age(0.3);
         assert.equal(target.influence, 0.3);
         a.age(0);
@@ -261,4 +263,84 @@ test("四種幼魚三階模型收腹縮腰且保留口部、背鰭高度及尾�
     scene.dispose();
     engine.dispose();
   }
+});
+
+import raptors from "../src/raptors.json" with { type: "json" };
+test("猛禽三階換羽和遺傳羽色不能染到眼、喙或趾爪，幼羽末端保留淡斑", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [species, { asset }] of Object.entries(raptors))
+      for (const lod of ["", "-mid", "-far"]) {
+        const key = asset + lod;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const a = rig.instantiateModelsToScene(),
+          mesh = a.rootNodes[0].getChildMeshes().find((m) => m.skeleton);
+        const uv = mesh.getVerticesData("uv"),
+          original = mesh.getVerticesData("color"),
+          stride = (original.length * 2) / uv.length;
+        const bare = [],
+          tips = [];
+        for (let i = 0; i < uv.length / 2; i++) {
+          if (
+            Math.abs(uv[i * 2] - 0.006) < 1e-4 &&
+            Math.abs(uv[i * 2 + 1] - 0.988) < 1e-4
+          )
+            bare.push(i);
+          if (uv[i * 2] > 0.501 && uv[i * 2 + 1] < 0.01) tips.push(i);
+        }
+        assert.ok(
+          bare.length > 100 && tips.length > 50,
+          key + " " + [bare.length, tips.length],
+        );
+        for (const variant of [0, 1, 2]) {
+          const inst = rig.instantiateModelsToScene(),
+            bird = inst.rootNodes[0].getChildMeshes().find((m) => m.skeleton);
+          const paint = coat(bird, species, variant);
+          for (const weight of [1, 0.3, 0]) {
+            paint(weight);
+            const rgba = bird.getVerticesData("color"),
+              channels = (rgba.length * 2) / uv.length;
+            for (const i of bare)
+              for (let k = 0; k < 3; k++)
+                assert.ok(
+                  Math.abs(rgba[channels * i + k] - original[stride * i + k]) <
+                    0.00002,
+                  key + " neutral",
+                );
+            if (variant === 0 && weight === 1)
+              assert.ok(
+                tips.some(
+                  (i) => rgba[channels * i] > original[stride * i] + 0.05,
+                ),
+                key + " tips",
+              );
+          }
+          inst.dispose();
+        }
+        a.dispose();
+        rig.dispose();
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+
+test("即使遠距不掛貼圖，猛禽仍須保留換羽用的 UV 分區", () => {
+  const file = "public/kite-far.glb",
+    raw = fs.readFileSync(file);
+  const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+  checkSkin(raw, g, file);
+  const attr = g.accessors[g.meshes[0].primitives[0].attributes.TEXCOORD_0];
+  const view = g.bufferViews[attr.bufferView];
+  const start =
+    28 + raw.readUInt32LE(12) + (view.byteOffset ?? 0) + (attr.byteOffset ?? 0);
+  for (let i = 0; i < attr.count; i++)
+    raw.writeFloatLE(0.25, start + i * (view.byteStride ?? 8));
+  assert.throws(() => checkSkin(raw, g, file), /neutral or distal vane/);
 });

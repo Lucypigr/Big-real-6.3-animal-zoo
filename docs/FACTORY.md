@@ -255,3 +255,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - 四足用下顎定位，馬用實際 GLB 的頭部局部綁定點，鳥取喙尖與彎鉤最低點，魚用取食時經骨架調整的嘴部。新增物種時核對 GLB 匯出比例及朝向。不可把 Blender 匯出前尺寸直接當成 GLB 座標。
 - 水格建置保留扭曲後的頂點與三角索引，waterSheet 依 Babylon 12×12 地面拓撲查詢高度。變更水格細分或索引順序時同步調整。每個近距離角色第一次接觸才建立一個 8×8 格網，沿用材質，角色卸載時釋放。共邊取樣可跨同高水格。
 - 3000 埠供應 dist。OUT=/tmp/water node tools/water-contact.mjs 實際載入所有物種，以獨立三角面探針比較波紋與最終池面。可用 ONLY 指定資產。每種擷取四個時間點，另保留接觸期間的數值。DRINK=1 OUT=/tmp/sip node tools/repose-touch.mjs 以哈斯特鷹實際進入飲水、匯入局面、追蹤、特寫、存檔再讀、繼續及返回全園。
+
+### 0.1.87 馬鬃與覆羽
+- 馬科共用 crest 頸線與 mane 毛束高度，分離底層鬃脊和護毛。src/allometry.ts 依匯出倍率 0.9 縮短馬駒鬃毛，避開耳根與吻端。每個 LOD 都要檢查峰值和成年還原。
+- 猛禽沿用 Vane 圖集，覆羽用物種的 fringe、相位和羽軸距離分配羽緣色。收翼遮住最末排，外露的次末排也需保留漸層。GLB 的 V 方向與 Blender 相反。右半張靠近 V=0 的羽端支援幼羽斑紋，UV (0.006,0.988) 用於眼、喙、趾等中性色，遺傳與育成皆不得覆蓋。三階皆保留 UV，即使遠距不載入圖片。tools/skin-check.mjs 在批次晉升前檢查 UV，test/skin.mjs 另外實載九份猛禽 GLB 驗證換色。
+- MANTLE_REPORT=/tmp/mantle.json python3 tools/factory.py 依相依關係增量重建。以 3000 供應 dist 並 export URL=http://127.0.0.1:3000。WING_PAIR=1 OUT=/tmp/wing node tools/portraits.mjs 核對收翼及滑翔。ONLY=takhi,kite,sea-eagle,haast OUT=/tmp/age node tools/growth.mjs 核對三齡與三級模型，近景取景依物種長度和年齡調整。
