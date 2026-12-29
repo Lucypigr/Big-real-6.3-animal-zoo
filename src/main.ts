@@ -1,3 +1,7 @@
+import { fundingPanel } from "./fundingPanel.ts";
+import { settlement, supportIncome } from "./funding.ts";
+import { coursePanel } from "./coursePanel.ts";
+import { RoadsPanel } from "./roadsPanel.ts";
 import { bookmarkPanel, recall, slots } from "./bookmarks.ts";
 import {giftPanel} from "./giftPanel.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
@@ -123,6 +127,21 @@ let w = demo(),
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 const edits = new BuildHistory();
+const roads = new RoadsPanel(section, {
+  view: () => v,
+  world: () => w,
+  note,
+  back: () => {
+    tab = "建造";
+    render();
+  },
+  commit: (next) => {
+    if (tab !== "路線施工" || !paused) return;
+    edits.record(w, JSON.stringify(w), next);
+    applyLayout(next, "施工完成 · 暫停時可從建造撤銷整段");
+    audio.build();
+  },
+});
 const brush = new BrushPanel(section, {
   view: () => v,
   world: () => w,
@@ -240,6 +259,7 @@ function pick(p: number) {
     stationPick = undefined;
     return choose?.(p);
   }
+  if (tab === "路線施工") return roads.pick(p);
   if (tab === "區域筆刷") return brush.pick(p);
   if (tab === "模組茶屋") return workshop.pick(p);
   if (tab === "自訂藍圖") return drafts.pick(p);
@@ -452,6 +472,7 @@ function render() {
   leaveDrive = undefined;
   if (tool === "車站") tool = null;
   stationPick = undefined;
+  roads.leave();
   brush.leave();
   workshop.leave();
   drafts.leave();
@@ -502,6 +523,15 @@ function render() {
         : tab === "照護"
           ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。史前動物為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
+    if (tab === "建造")
+      action("路線施工", () => {
+        if (!paused) $("#pause").click();
+        v.focus();
+        focusIndex = -1;
+        tool = null;
+        tab = "路線施工";
+        render();
+      });
     if (tab === "照護" || tab === "建造")
       action("棲地富化", () => {
         if (!paused) $("#pause").click();
@@ -609,6 +639,8 @@ function render() {
         : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
       section.append(tip);
     }
+  } else if (tab === "路線施工") {
+    roads.open();
   } else if (tab === "區域筆刷") {
     brush.open();
   } else if (tab === "模組茶屋") {
@@ -1097,6 +1129,13 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "兩站觀察課") {
+    refreshCare=coursePanel(w,p,action,()=>{tab="營運";render()},(tile)=>{
+      focusIndex=-1;
+      v.visitSite(tile);
+      tab="";
+      render();
+    },()=>{edits.clear();render()});
   } else if (tab === "自訂鏡頭") {
     bookmarkPanel(p,action,v.cam,!!v.following,showShot,()=>{tab="營運";render()});
   } else if (tab === "園區熱圖") {
@@ -1114,6 +1153,7 @@ function render() {
       render();
     },()=>edits.clear());
   } else if (tab === "營運") {
+    action("兩站觀察課",()=>{tab="兩站觀察課";render()});
     action("自訂鏡頭",()=>{tab="自訂鏡頭";render()});
     action("園區熱圖",()=>{tab="園區熱圖";render()});
     action("混養管理", () => {
@@ -1184,6 +1224,10 @@ function render() {
     });
     action("水電管網", () => {
       tab = "水電";
+      render();
+    });
+    action("合約與捐款", () => {
+      tab = "合約與捐款";
       render();
     });
     action("帳本與貸款", () => {
@@ -1402,6 +1446,11 @@ function render() {
     refreshCare = inspection(w, a, p, section, action, () => {
       audio.build();
       v.rebuild();
+    });
+  } else if (tab === "合約與捐款") {
+    refreshCare = fundingPanel(w, p, action, () => {
+      tab = "營運";
+      render();
     });
   } else if (tab === "禮品店營運") {
     refreshCare = giftPanel(
@@ -2159,10 +2208,13 @@ function updateReport() {
     "　茶飲 $" +
     w.sales +
     (w.retail ? "　禮品 $" + w.retail.income : "") +
+    (w.funding ? "\n合約 $" + w.funding.management + "　資助 $" + w.funding.grants +
+      "　捐款 $" + w.funding.donations : "") +
     "\n總支出 $" +
     w.spent +
     "　淨額 $" +
     (w.tickets +
+      supportIncome(w) +
       (w.retail?.income ?? 0) +
       w.sales +
       (w.cable?.income ?? 0) +
@@ -2224,7 +2276,7 @@ async function start() {
   progress("啟動繪圖引擎");
   v = await view(
     document.querySelector("canvas")!,
-    () => brush.preview ?? w,
+    () => roads.preview ?? brush.preview ?? w,
     pick,
     progress,
     () => !tool && !tab,
@@ -2346,6 +2398,8 @@ async function start() {
       const wet = w.rainUntil,
         previous = w.hazards?.current;
       tick(w);
+      const result = w.funding && settlement(w);
+      if (result) note(result);
       if (w.expedition?.finished === w.time)
         note(w.expedition.result + " · 營運 → 旅程目標");
       if (!!wet !== !!w.rainUntil) {
@@ -2377,7 +2431,7 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

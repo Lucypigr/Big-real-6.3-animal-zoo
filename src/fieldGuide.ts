@@ -43,6 +43,18 @@ const plates: Record<string, [string, string, string?]> = {
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",
   ],
+  plesiosaurus: [
+    "蛇頸龍有小頭、細頸、寬闊軀幹及兩對槳肢。安寧於英格蘭海岸發現著名的完整骨架。",
+    wiki + "Plesiosaurus",
+  ],
+  thalassiodracon: [
+    "英格蘭薩默塞特出土的海洋龍，頭部相對較大，頸部比後來許多蛇頸龍類短。",
+    wiki + "Thalassiodracon",
+  ],
+  seeleyosaurus: [
+    "絲萊龍正模出土於德國，曾保存軟組織痕跡。尾端輪廓及身體色帶採推測復原。",
+    wiki + "Seeleyosaurus",
+  ],
   ichthyosaurus: [
     "魚龍是以肺呼吸的海生爬行動物。寬闊的前肢由多列指骨支撐，尾鰭左右擺動。",
     wiki + "Ichthyosaurus",

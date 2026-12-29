@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "species": {
+    "蛇頸龍": {
+      "asset": "plesiosaurus",
+      "latin": "Plesiosaurus dolichodeirus",
+      "length": 3.42,
+      "cost": 760,
+      "speed": 0.424,
+      "stride": 1.72,
+      "domain": "水生",
+      "extinct": true
+    },
+    "海洋龍": {
+      "asset": "thalassiodracon",
+      "latin": "Thalassiodracon hawkinsii",
+      "length": 1.81,
+      "cost": 590,
+      "speed": 0.383,
+      "stride": 1.086,
+      "domain": "水生",
+      "extinct": true
+    },
+    "絲萊龍": {
+      "asset": "seeleyosaurus",
+      "latin": "Seeleyosaurus guilelmiimperatoris",
+      "length": 3.04,
+      "cost": 720,
+      "speed": 0.446,
+      "stride": 1.54,
+      "domain": "水生",
+      "extinct": true
+    }
+  }
+}

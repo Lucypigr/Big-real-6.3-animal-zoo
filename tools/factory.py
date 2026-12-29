@@ -60,6 +60,8 @@ def entries():
         key=p["asset"]
         yield name,key,"cervid",shapes[key]
 
+    from plesiosaurs import profiles as paddles
+    for name,p in paddles():yield name,p["asset"],"plesiosaur",p
     from ichthyosaurs import profiles as marine
     for name,p in marine():yield name,p["asset"],"ichthyosaur",p
 
@@ -81,6 +83,7 @@ def plan():
         "ceratopsian":["ceratopsians.py","ceratopsian.py","pebble.py"],
         "terrapin":["terrapins.py","terrapin.py","scute.py"],
         "pterosaur":["pterosaurs.py","pterosaur.py","patagium.py"],
+        "plesiosaur":["plesiosaurs.py","plesiosaur.py","pelagic.py"],
         "ichthyosaur":["ichthyosaurs.py","ichthyosaur.py","pelagic.py"],
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
@@ -184,7 +187,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -208,6 +211,7 @@ def build():
     if "ceratopsian" in families:run(sys.executable,"tools/pebble.py",*[k for _,k,f in pending if f=="ceratopsian"])
     if "terrapin" in families:run(sys.executable,"tools/scute.py",*[k for _,k,f in pending if f=="terrapin"])
     if "pterosaur" in families:run(sys.executable,"tools/patagium.py",*[k for _,k,f in pending if f=="pterosaur"])
+    if "plesiosaur" in families:run(sys.executable,"tools/plesiosaurs.py",*[k for _,k,f in pending if f=="plesiosaur"])
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
     if "fox" in families:
@@ -228,7 +232,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -255,6 +259,8 @@ def build():
         if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
         deer=[key for _,key,family in pending if family=="cervid"]
         if deer:run(*blender,"test/cervid.py",MODEL_STAGE=folder,BATCH_DEER=json.dumps(deer))
+        paddles=[k for _,k,f in pending if f=="plesiosaur"]
+        if paddles:run(*blender,"test/plesiosaur.py",MODEL_STAGE=folder,BATCH_PADDLES=json.dumps(paddles))
         marine=[k for _,k,f in pending if f=="ichthyosaur"]
         if marine:run(*blender,"test/ichthyosaur.py",MODEL_STAGE=folder,BATCH_MARINE=json.dumps(marine))
         runners=[k for _,k,f in pending if f=="dromaeosaur"]

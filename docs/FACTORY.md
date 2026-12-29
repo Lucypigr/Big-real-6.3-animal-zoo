@@ -483,3 +483,13 @@ tools/rig-tree.mjs 讀取 GLB 的單一蒙皮骨架，檢查具名關節、唯�
 在專案根目錄執行 `OUT=/tmp/births.json node tools/breeding-batch.mjs`。依 rigContracts 逐種進入示範園。原有配對需擴池時先驗證拒絕，再用 edit 支付各次地形施工。從實際接觸判定開始孕育，重新載入，在出生時計算雙親中值及每項變異，核對父母與性狀，讀回再推進 900 tick。測試保留逐種異常並以非零狀態結束。
 
 [結果](breeding-028.json)的 expanded 為付費改成水域的格號，laid 和 born 為相對於開園的模擬 tick。estimate 是雙親平均，actual 為出生值，health 為觀測終點，meals 只計當時活動日誌內的進食紀錄。覆蓋有三階成品的 43 種候選，包含 11 園擴池。此證據屬模擬與資料相容性，動態與幼體品質仍需逐種驗收。
+
+## 0.2.9 · 2026-12-30 · 長頸四鰭海爬類
+
+- 46 種可玩候選、138 個 GLB、17 個已有代表的解剖母版、14 個已跨種量產，0 正式合格。新母版適用於頭小至中等、頸延長、四鰭同步或錯相划動的海生爬行類。大型短頸掠食型及超長頸型的轉身、近岸接觸和骨鏈密度仍需單獨驗證。
+- src/plesiosaurs.json v1 登錄物種、體長、速度、步幅與成本。src/plesiosaurs.ts 提供三種的育成、食性、換氣深度、棲地和色彩參數。共用海爬類介面 isMarineReptile 和 pelagicMap 涵蓋原魚龍與本批三種，舊魚龍登錄和識別函式保留。加入浮升倒數、復育、圖鑑、存讀和親緣驗證，幼體除頭尾與軀幹外前後四肢同步發育。長頸和四鰭分別投影，驚嚇與復原姿勢將轉向分散到六段頸椎。
+- tools/plesiosaurs.json 的頭長、肩髖位置、喉徑、軀幹深寬、前後鰭長、翼弦、後掠及尾緣決定剖面和關節座標。tools/plesiosaur.py 共 25 骨，六段頸、頭和下頜、胸腹與三段尾、四肢各三段。HydrofoilAction 於 24 fps 分五段，左右成對抬落、前後錯相，沿長軸翻轉，腕與末端延遲。近中景有色彩、法線和粗糙度貼圖，遠景烘入頂點。蛇頸龍和絲萊龍各 37,428／14,784／6,012 三角形，海洋龍 37,312／14,784／5,968。
+- 先單獨生成蛇頸龍，三階匯回及五幀實景檢查後執行 python3 tools/factory.py --family plesiosaur。僅變更九個 GLB。test/plesiosaur.py 匯回每一階，逐骨檢查蒙皮、頸部親子鏈、四肢對稱和前後相位、顎角變化與動作循環。九檔均通過。
+- node test/plesiosaurs.ts 及 node test/ichthyosaurs.ts 以 test/diving.ts 共用檢查，兩組各 9 項通過，含發掘、考證、復育、檢疫、拒絕放歸、安置、進食、浮升與存讀、取消配對、妊娠、親緣、四性狀遺傳與金流。test/sim.ts 另驗全物種配對至幼體自主育成、特寫頭骨包圍盒及追蹤構圖三項。
+- test/factory.py 的基準快取和單種變更兩項通過，46 種未變更時全部略過，調整絲萊龍槳肢後掠只重排 seeleyosaurus。test/skin.mjs 的三階骨架實載、跨家族製作表和錯誤動畫拒收三項通過。
+- Vite 本機建置與正式放入 public 的九個 GLB 已逐位元比對，URL=http://127.0.0.1:3985 PADDLE=1 OUT=/tmp/allflips29 node tools/reef.mjs。Chromium WebGL2 SwiftShader 832×496 觸控模擬，存檔選池、追蹤並核對近景骨鏈、三種材質貼圖、前槳垂向變化和換氣升高。[三池實景](plesiosaurs-g2.jpg) 由上至下為蛇頸龍、海洋龍和絲萊龍。每列前三欄是覓食游動，末兩欄是取食及浮升。檢視過全部 15 幀，岸草會遮住局部鰭面，仍缺長時間游動、鼻孔與水面接觸、幼體近景及 iPhone 真機。

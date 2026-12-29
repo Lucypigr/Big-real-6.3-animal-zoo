@@ -18,6 +18,10 @@ export function forecast(w: World) {
       tickets,
       admissions: tickets / fee,
       sales: trial.sales - w.sales,
+      ...(w.funding ? {
+        awards: trial.funding!.grants + trial.funding!.management - w.funding.grants - w.funding.management,
+        donations: trial.funding!.donations - w.funding.donations,
+      } : {}),
       ...(w.retail ? { gifts: trial.retail!.income - w.retail.income } : {}),
       ...(w.cable
         ? { cable: (trial.cable?.income ?? 0) - w.cable.income }

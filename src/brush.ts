@@ -106,7 +106,7 @@ function height(w: World, p: number, b: Brush) {
   }
   return h;
 }
-function compareAccess(w: World, next: World) {
+export function compareAccess(w: World, next: World) {
   for (const n of supplySites(next)) {
     if (!deliveryPath(next, gate, n) && deliveryPath(w, gate, n))
       return location(n) + " 補給中斷，請為 " + w.land[n].type + " 留出通道";

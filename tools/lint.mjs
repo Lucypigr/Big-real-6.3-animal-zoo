@@ -14,6 +14,7 @@ const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/plesiosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/dromaeosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/ceratopsians.json", "utf8")).species),
   ...Object.values(
@@ -170,7 +171,11 @@ function inspect(file, dir, trees) {
   } else if (fish) {
     const shark = contract.family === "catshark";
     const marine = contract.family === "ichthyosaur";
-    const motion = marine
+    const paddle = contract.family === "plesiosaur";
+    const motion = paddle
+      ? ["dentary","caudal","fan","peduncle",...Array.from({length:6},(_,i)=>"cervical"+i),
+          ...["pectoral1","pectoral-1","pelvic1","pelvic-1"].flatMap((b)=>[b,b+"_wrist",b+"_tip"])]
+      : marine
       ? [
           "dentary",
           "hypocaudal",
@@ -222,7 +227,7 @@ function inspect(file, dir, trees) {
     }
     for (const joint of [
       "head",
-      shark || marine ? "dentary" : "jaw",
+      shark || marine || paddle ? "dentary" : "jaw",
       "caudal",
       "fan",
       "pectoral-1",

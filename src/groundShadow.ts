@@ -52,6 +52,13 @@ const birds: Lobe[] = [
     ["wing_3_" + s, "wing_tip_" + s, -0.35, 1.36, 0.18, 0.41],
   ]),
 ];
+const flippers: Lobe[] = [
+  ["cervical5", "head", -.22, 1.28, .059, .71],
+  ["cervical5", "peduncle", -.58, 1.56, .191, .81],
+  ["peduncle", "fan", -.15, 1.74, .062, .63],
+  ...["pectoral1","pectoral-1","pelvic1","pelvic-1"].map((name): Lobe =>
+    [name, name+"_tip", -.2, 1.63, .068, .57]),
+];
 const fish: Lobe[] = [
   ["thorax", "head", -1.35, 2.56, 0.195, 0.82],
   ["thorax", "caudal", -0.66, 1.54, 0.169, 0.77],
@@ -77,7 +84,7 @@ export function groundShadow(
     : horse
       ? horses
       : aquatic
-        ? fish
+        ? rig.bones.some(b=>b.name==="cervical5") ? flippers : fish
         : bird
           ? birds
           : land;

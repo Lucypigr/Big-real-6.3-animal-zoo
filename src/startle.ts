@@ -1,3 +1,4 @@
+import { isPlesiosaur } from "./plesiosaurs.ts";
 import { isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import type { Skeleton } from "@babylonjs/core";
@@ -47,7 +48,11 @@ export function alertPose(
   const rotate = (joint: string, pitch: number, side: number) =>
     aimHead(rig, yaw, pitch, side, joint);
   const domain = catalog[species].domain;
-  if (domain === "水生") {
+  if (isPlesiosaur(species)) {
+    for (let i=0;i<6;i++) rotate("cervical"+i, -.016*recoil, .102*turn);
+    rotate("head", -.037*recoil, .34*turn-.066*flick);
+    rotate("caudal", 0, -.2*flick);
+  } else if (domain === "水生") {
     rotate("head", -0.11 * recoil, -0.17 * flick + turn);
     rotate("waist", 0, 0.24 * flick);
     rotate("peduncle", 0, 0.31 * flick - 0.8 * turn);

@@ -1,3 +1,5 @@
+import { departure, fundingTick, type Funding } from "./funding.ts";
+import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
@@ -15,7 +17,7 @@ import {
 import { isTerrapin } from "./terrapins.ts";
 import { grantTick } from "./alliance.ts";
 import { cableBooked, cableTick, type Cable } from "./cable.ts";
-import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import { isMarineReptile, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import {
   outing,
   arriving,
@@ -248,6 +250,7 @@ function initialWorld() {
 export type World = ReturnType<typeof initialWorld> & {
   personnel?: Personnel;
   retail?: Retail;
+  funding?: Funding;
   enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
@@ -360,7 +363,7 @@ export function introduce(
     id: w.next++,
     species: tool,
     ...(juvenile ? { rearedSince: w.time } : { adultSince: w.time }),
-    ...(isIchthyosaur(tool) ? { lastAir: w.time } : {}),
+    ...(isMarineReptile(tool) ? { lastAir: w.time } : {}),
     p,
     path: [],
     t: 0,
@@ -1377,7 +1380,7 @@ export function tick(w: World) {
           // Otherwise the same idle exit can strand the swimmer in a loop.
           if (meal !== undefined && w.enrichment && !queue.length &&
               !visits.has(a.id) && !nesting.has(a.id) &&
-              !isIchthyosaur(a.species) &&
+              !isMarineReptile(a.species) &&
               choosePlay(w, a, occupied, allowed, true)) continue;
           if (meal !== undefined || queue.length) {
             const leader = queue[0];
@@ -1449,7 +1452,7 @@ export function tick(w: World) {
     }
     // Breathe between trips, never interrupt a reserved feeding approach.
     if (
-      isIchthyosaur(a.species) &&
+      isMarineReptile(a.species) &&
       !a.path.length &&
       !a.contact &&
       w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive
@@ -1724,6 +1727,9 @@ export function tick(w: World) {
       visible.set(p, [...new Set(audienceAt(p).map((a) => a.species))]);
     return visible.get(p)!;
   }
+  const course=w.institute?.course;
+  const inviteCourse=course?.active && course.available && !w.watch?.incident && supplied(w,gate) &&
+    w.land[course.from].type==="觀景臺" && w.land[course.to].type==="觀景臺" ? course : undefined;
   function target(
     p: number,
     stage: number,
@@ -1757,7 +1763,8 @@ export function tick(w: World) {
         options.some((n) => covered(w, n))
           ? 180
           : 0) -
-        (interest && options.includes(interest) ? 120 : 0);
+        (interest && options.includes(interest) ? 120 : 0) -
+        (inviteCourse?.available ? courseBonus(inviteCourse,d,firstDeck,seen,options) : 0);
       if (score < cost) {
         cost = score;
         best = path;
@@ -1839,7 +1846,10 @@ export function tick(w: World) {
     }
     if (g.outing?.rest && restTick(w, g)) continue;
     if (g.phase === 2) {
-      if (g.visit && g.p === gate) completeVisit(w.reviews, g.visit, w.time);
+      if (g.visit && g.p === gate) {
+        if (w.funding) departure(w, g);
+        completeVisit(w.reviews, g.visit, w.time);
+      }
       g.phase = 3;
       continue;
     }
@@ -1912,6 +1922,7 @@ export function tick(w: World) {
             if (watched.species === g.interest) g.visit.favorite = true;
           }
           w.views++;
+          if (course) graduate(w,g,watched.species);
           if (lesson(w, watched.species) && g.visit) g.visit.learned = true;
           c.sightings = (c.sightings ?? 0) + 1;
           recordView(c, g.glimpse);
@@ -1960,10 +1971,13 @@ export function tick(w: World) {
     g.goal = path?.at(-1) ?? gate;
     g.path = path ?? [];
     if (g.outing) finalStop(w, g);
+    if (course) enroll(w,g);
   }
   w.guests = w.guests.filter((g) => g.phase < 3);
+  if (course) reconcile(w);
   crowdStep(w);
   if (w.utilities) utilitiesTick(w);
+  if (w.funding?.current) fundingTick(w);
   if (w.finance?.loan) collectDue(w);
   if (w.district?.grant) grantTick(w);
   if (w.expedition) judge(w);
@@ -2037,7 +2051,7 @@ export function demo(
     if (!breeding && isCatshark(species))
       for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
     const wide =
-      isIchthyosaur(species) ||
+      isMarineReptile(species) ||
       (breeding &&
         (species in salmonids || isPercid(species) || isCatshark(species)));
     if (wide) {
@@ -2046,7 +2060,7 @@ export function demo(
       for (let j = 6; j <= 9; j++) edit(w, 5 + j * N, "池塘");
     }
     // Keep both feeding ledges clear of the prescribed five-cell water run.
-    if (breeding && isIchthyosaur(species)) edit(w, 9 + 8 * N, "池塘");
+    if (breeding && isMarineReptile(species)) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])

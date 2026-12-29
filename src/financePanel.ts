@@ -1,3 +1,4 @@
+import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
 import { N } from "./world.ts";
 import {
@@ -92,6 +93,8 @@ export function financePanel(
           "　" +
           line("回收", d("salvage")) +
           "\n" +
+          (w.funding ? line("管理合約", d("management")) + "　" +
+            line("研究資助", d("grants")) + "　" + line("捐款", d("donations")) + "\n" : "") +
           line("撥入", d("received")) +
           "　" +
           line("撥出", d("sent")) +
@@ -106,6 +109,7 @@ export function financePanel(
       );
       const detail = [
         "支出明細 · 含利息，還本另計",
+        ...(w.funding ? [line("簽約準備與捐款箱", d("outreach"))] : []),
         line("工程", d("construction")) + "　" + line("引進", d("animals")),
         line("手動醫療", d("care")) +
           "　" +
@@ -263,6 +267,7 @@ export function financePanel(
         "\n" +
         line(
           "累計收支",
+          supportIncome(w) +
           (w.retail?.income ?? 0) +
           w.sales +
             w.tickets +

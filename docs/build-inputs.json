@@ -175,6 +175,14 @@
     },
     "source": "7e3c1b0f4f40dd9846235f3fd6cfa6d16024b14245af3bad8b701e1d37c3be7c"
   },
+  "plesiosaurus": {
+    "outputs": {
+      "plesiosaurus-far.glb": "3599ea54b809e4351b5eaca03299a878ccd720165df92a65f077739db251126b",
+      "plesiosaurus-mid.glb": "098e51dfb50745aae9f8c563aace8abde1152a830c8e72b39c891a69b58cfe2c",
+      "plesiosaurus.glb": "53ec19a14887c6ed0b421d895e17a113027cd786cb44c399c2b2b0ba3e869013"
+    },
+    "source": "7cd2fff1976073239f3a107e505ce8d59cc5cb8083d04943d25364be69c66210"
+  },
   "protoceratops": {
     "outputs": {
       "protoceratops-far.glb": "f4ffb8ffa2b52bbeccb0607948d130c4d2fb40f5d1e81ed34edcdd91c91bcf02",
@@ -247,6 +255,14 @@
     },
     "source": "a5ff6b1d5822aca349985fe882882da870895917f8d0f219c02194b111f4dc2c"
   },
+  "seeleyosaurus": {
+    "outputs": {
+      "seeleyosaurus-far.glb": "7db61a917e11b38a770bb6ec8f9a15d7e3d25466c4fb5b1898540ee05270cace",
+      "seeleyosaurus-mid.glb": "c462937ac0abc607a9dec4164509bf75f160d6b183abae7ad6d62d33f9c29f32",
+      "seeleyosaurus.glb": "a6c1f0f88314f0e40c1797a1d1b6ee210a50a76bc24ed9c64dd238b922fb6d8a"
+    },
+    "source": "69a445ee29391cb88756d5ad0899d0092b2feb2cf7bbe478c7ce46bf6eecd50a"
+  },
   "sika": {
     "outputs": {
       "sika-far.glb": "22f296bc7aeb02e6832c8fbe63f4db810e86faf96e8efce0633ae8f23b1d5b7f",
@@ -294,6 +310,14 @@
       "takhi.glb": "1fcf4f8290402e8f5d26e68dde5f3f4365c1e27c6aac0f334f7b4668c4ae3ad3"
     },
     "source": "20b82edb06a2d8bdd4f9fbea626c644869974e94325bc14c8b8dece54a0ebd5b"
+  },
+  "thalassiodracon": {
+    "outputs": {
+      "thalassiodracon-far.glb": "884e1ac593552da8b349cbe86a5aeeebe9341e144851527e38685fe7b9a8fbd1",
+      "thalassiodracon-mid.glb": "fca919044e517e27d9133e0d742a65784052c6d4a4e7b8d5d06b85761d620b77",
+      "thalassiodracon.glb": "085cabd34f09a845eaf33e19c1cb1e6d643d734eccc655d1c953ae9c8721cfa1"
+    },
+    "source": "1e2d51831a38ae23798adedf0f2d88ce016d1f1bc06e5e558969d63b1d1c890a"
   },
   "velociraptor": {
     "outputs": {

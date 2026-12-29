@@ -721,3 +721,7 @@ section:has(#journey){width:min(390px,76vw)}
 .exchange summary { padding:11px 0;cursor:pointer;font-weight:bold; }
 .exchange + p { overflow-wrap:anywhere;white-space:pre-line; }
 .exchange + p:not(:empty) { margin:6px;padding:10px;border-radius:10px;background:#174637;color:#fff4d2; }
+
+.courseOption {display:inline-grid; gap:3px; font-size:.91em; margin:0 .35em .4em 0; max-width:100%}
+.courseOption select {font:inherit; font-size:16px; background:#fffef8; color:#163e32; min-height:44px; border-radius:7px; border:1px solid #79957e; padding:4px; max-width:100%}
+.courseOption select:disabled {opacity:1;background:#e1e9db}

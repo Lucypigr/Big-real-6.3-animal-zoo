@@ -1,3 +1,4 @@
+import { validCourse, type Course } from "./course.ts";
 import { validLetters, paths, type Letters } from "./letters.ts";
 import { premium, completePledge } from "./alliance.ts";
 import { discovered } from "./research.ts";
@@ -38,6 +39,7 @@ type Note = {
   admitted: number;
 };
 export type Institute = {
+  course?: Course;
   letters?: Letters;
   version: 1;
   seed: number;
@@ -295,6 +297,8 @@ export function validInstitute(w: World) {
     credit += w.district.pointsIn - w.district.pointsOut;
     total += w.district.workOut - w.district.workIn;
   }
+  if (!validCourse(w)) return false;
+  credit += Math.floor((s.course?.completed ?? 0) / 4);
   if (!validLetters(s, w.time)) return false;
   for (const item of s.letters?.history ?? [])
     credit += paths[item.choice].points;

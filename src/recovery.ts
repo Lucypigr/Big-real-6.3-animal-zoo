@@ -1,3 +1,4 @@
+import { isPlesiosaur } from "./plesiosaurs.ts";
 import { isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { ease } from "./motion.ts";
@@ -54,7 +55,11 @@ export function recoverPose(
   const rotate = (bone: string, pitch: number, turn: number) =>
     aimHead(rig, yaw, pitch, turn, bone);
   const domain = catalog[a.species].domain;
-  if (domain === "水生") {
+  if (isPlesiosaur(a.species)) {
+    for (let i=0;i<6;i++) rotate("cervical"+i, -.011*weak+.009*lift, .056*scan);
+    rotate("head", -.036*weak+.031*lift, .067*flick);
+    rotate("caudal", 0, -.105*scan+.096*flick);
+  } else if (domain === "水生") {
     // A short travelling wave from the waist towards the caudal fin.
     rotate("head", -0.076 * weak + 0.068 * lift, 0.115 * flick);
     rotate("waist", 0, 0.16 * flick - 0.07 * scan);

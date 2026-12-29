@@ -1,3 +1,4 @@
+import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
 
 // Accounting follows the park clock, independently of playback speed or wall time.
@@ -49,6 +50,10 @@ type Snapshot = Counters & {
   tickets: number;
   sales: number;
   gifts?: number;
+  management?: number;
+  grants?: number;
+  donations?: number;
+  outreach?: number;
   spent: number;
 };
 export type Finance = {
@@ -70,6 +75,12 @@ function snapshot(w: World, totals: Counters): Snapshot {
     salvage: w.salvage ?? 0,
     tickets: w.tickets,
     sales: w.sales,
+    ...(w.funding ? {
+      management: w.funding.management,
+      grants: w.funding.grants,
+      donations: w.funding.donations,
+      outreach: w.funding.outreach,
+    } : {}),
     ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
   };
@@ -173,6 +184,9 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("tickets") +
     delta("sales") +
     delta("gifts") +
+    delta("management") +
+    delta("grants") +
+    delta("donations") +
     delta("fares") +
     delta("salvage") +
     delta("cable");
@@ -184,6 +198,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     (f.totals.received - from.received) +
     (f.totals.sent - from.sent) -
     (w.tickets - from.tickets) -
+    (supportIncome(w) - (from.management ?? 0) - (from.grants ?? 0) - (from.donations ?? 0)) -
     ((w.retail?.income ?? 0) - (from.gifts ?? 0)) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
@@ -198,6 +213,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("repayments");
   const unclassified =
     spent -
+    delta("outreach") -
     delta("disaster") -
     delta("vet") -
     delta("safety") -
@@ -293,7 +309,7 @@ export function validFinance(w: World) {
     f.version !== 1 ||
     !nat(f.opened) ||
     f.opened > w.time ||
-    !validTotals(f.totals, w, w.sales, w.spent)
+    !validTotals(f.totals, w, w.sales, w.spent - (w.funding?.outreach ?? 0))
   )
     return false;
   const l = f.loan;
@@ -336,7 +352,10 @@ export function validFinance(w: World) {
         ) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
         (s.gifts ?? 0) > (next.gifts ?? 0) ||
-        !validTotals(s, w, s.sales, s.spent)
+        (["management", "grants", "donations", "outreach"] as const).some(
+          key => s[key] !== undefined && (!w.funding || !nat(s[key]!) || s[key]! > (next[key] ?? 0))
+        ) ||
+        !validTotals(s, w, s.sales, s.spent - (s.outreach ?? 0))
       )
         return false;
       for (const key of Object.keys(next) as (keyof Snapshot)[]) {

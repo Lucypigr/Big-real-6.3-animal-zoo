@@ -4,7 +4,7 @@ export type Ichthyosaur = keyof typeof pelagicModels;
 export const ichthyosaurs = Object.keys(pelagicModels) as Ichthyosaur[];
 export const isIchthyosaur = (name: unknown): name is Ichthyosaur =>
   typeof name === "string" && Object.hasOwn(pelagicModels, name);
-type Life = {
+export type MarineLife = {
   body: [number, number, number];
   care: [string, string];
   nursery: {
@@ -27,7 +27,7 @@ type Life = {
   naris: number;
 };
 // Durations in simulation units are balancing choices, not fossil evidence.
-export const pelagic: Record<Ichthyosaur, Life> = {
+const torpedo: Record<Ichthyosaur, MarineLife> = {
   普通魚龍: {
     body: [0.152, 0.19, 0.07],
     care: [
@@ -104,9 +104,15 @@ export const pelagic: Record<Ichthyosaur, Life> = {
     naris: 0.165,
   },
 };
-export function pelagicMap<T>(map: (p: Life, n: Ichthyosaur) => T) {
+import { paddlers, paddleModels } from "./plesiosaurs.ts";
+export const marineModels = { ...pelagicModels, ...paddleModels };
+export type MarineReptile = keyof typeof marineModels;
+export const pelagic = { ...torpedo, ...paddlers };
+export const isMarineReptile = (name: unknown): name is MarineReptile =>
+  typeof name === "string" && Object.hasOwn(marineModels, name);
+export function pelagicMap<T>(map: (p: MarineLife, n: MarineReptile) => T) {
   return Object.fromEntries(
-    ichthyosaurs.map((n) => [n, map(pelagic[n], n)]),
-  ) as Record<Ichthyosaur, T>;
+    (Object.keys(pelagic) as MarineReptile[]).map((n) => [n, map(pelagic[n], n)]),
+  ) as Record<MarineReptile, T>;
 }
 export const surfaceTicks = 28;

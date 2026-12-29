@@ -11,7 +11,7 @@ import { cableView,cableYaw } from "./cableView.ts";
 import {runoffView} from "./runoff.ts";
 import { teaHouse } from "./teaHouse.ts";
 import type { House } from "./workshop.ts";
-import { isIchthyosaur, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
+import { isMarineReptile, pelagic, surfaceTicks } from "./ichthyosaurs.ts";
 import { lodge } from "./lodge.ts";
 import { skyAt } from "./climate.ts";
 import { shuttleView } from "./shuttleView.ts";
@@ -2437,7 +2437,7 @@ export async function view(
       // A two-metre ichthyosaur occupies the same screen width farther
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
-        animal && isIchthyosaur(a.species)
+        animal && isMarineReptile(a.species)
           ? (2.8 * 0.789) / catalog[a.species].length
           : aquatic
             ? 2.8
@@ -2621,7 +2621,7 @@ export async function view(
         let rise = 0;
         if (aquatic) {
           const bottom = isCatshark(a.species) ? benthic[a.species] : undefined;
-          const marine = isIchthyosaur(a.species)
+          const marine = isMarineReptile(a.species)
             ? pelagic[a.species]
             : undefined;
           const wave = (w.time + fraction) * 0.072 + a.id * 1.9;
@@ -2978,14 +2978,14 @@ export async function view(
             visual.lip ??= surfaceBite(
               instance!.skeletons[0],
               profile.length,
-              isIchthyosaur(a.species)
+              isMarineReptile(a.species)
                 ? 0.0013
                 : bottom
                   ? bottom.lip * 0.789
                   : "hook" in profile
                     ? 0.008 + profile.hook
                     : -0.03,
-              isIchthyosaur(a.species)
+              isMarineReptile(a.species)
                 ? 0.435 * 0.789
                 : bottom
                   ? 0.394 * 0.789
@@ -3380,6 +3380,10 @@ export async function view(
           !!w.rainUntil,
         );
       }
+      // Guests walk offset from the centreline. Sample their actual feet
+      // on the paved shoulder before applying any seat or lift overrides.
+      if (!animal && grade(w.land, a.p, to))
+        root.position.y = soilHeight(w.land, root.position.x, root.position.z);
       if (!animal && (rate || !visual.positioned) && a.path.length) {
         const yaw = Math.atan2(-dir.z, dir.x) + Math.PI / 2;
         const delta = yaw - root.rotation.y;

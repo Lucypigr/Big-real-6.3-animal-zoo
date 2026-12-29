@@ -121,10 +121,11 @@ export function forestFloor() {
   return g;
 }
 const band = pitch / 4;
+const paving = (type?: string) => type === "步道" || type === "入口";
 export function grade(land: World["land"], p: number, q: number) {
   return (
-    land[p]?.type === "草地" &&
-    land[q]?.type === "草地" &&
+    ((land[p]?.type === "草地" && land[q]?.type === "草地") ||
+      (paving(land[p]?.type) && paving(land[q]?.type))) &&
     Math.abs(x(p) - x(q)) + Math.abs(z(p) - z(q)) === 1 &&
     Math.abs(land[p].h - land[q].h) === 1
   );
@@ -208,7 +209,7 @@ export function terrain(land: World["land"]) {
       h = heights[p];
 
     const n =
-      type === "草地" &&
+      (type === "草地" || paving(type)) &&
       ([1, -1, N, -N].some(
         (d) => grade(land, p, p + d) || verge(land, p, p + d),
       ) ||

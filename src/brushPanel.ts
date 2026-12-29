@@ -29,7 +29,7 @@ type Hooks = {
 
 // A single overlay mesh marks the selected cells, errors and untouched
 // gaps. Use world space so the outline stays attached during pinch and pan.
-function mark(v: View, cells: number[], q?: BrushQuote) {
+export function mark(v: View, cells: number[], q?: Pick<BrushQuote,"errors"|"changed">) {
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];

@@ -369,3 +369,15 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 0.2.7 docs/bookmarks-g2.jpg 為本專案 Chromium 直橫向遊戲畫面截圖拼接，未引入外部素材。
 
 0.2.8 docs/traits-g2.jpg 取自本專案異齒龍園，Chromium 直向選育分析與橫向親子追蹤畫面拼接。未引入新資產。
+
+### 0.2.9 · 長頸四鰭海爬類 · 2026-12-30
+
+本專案以 Blender 4.3.2、Python、NumPy、SciPy 及 Pillow 原創製作。tools/plesiosaurs.json、tools/plesiosaurs.py、tools/plesiosaur.py 產生形態、骨鏈、蒙皮和動作，沿用本專案 tools/pelagic.py 生成皮膚色彩、法線、粗糙度及 tools/cavity.py 烘焙遮蔽。三項資料來源僅供外形和命名參考，不取用其圖文、模型或動作。各代表尺寸、色帶、尾緣、換氣時程、划水相位和胎生細節為遊戲復原假設。未新增外部素材授權義務或費用。
+
+- [蛇頸龍 Plesiosaurus dolichodeirus](https://en.wikipedia.org/wiki/Plesiosaurus) 參考長頸、小頭及寬軀幹。public/plesiosaurus.glb、plesiosaurus-mid.glb、plesiosaurus-far.glb。
+- [海洋龍 Thalassiodracon hawkinsii](https://en.wikipedia.org/wiki/Thalassiodracon) 參考較大頭骨與較短頸段。public/thalassiodracon.glb、thalassiodracon-mid.glb、thalassiodracon-far.glb。
+- [絲萊龍 Seeleyosaurus guilelmiimperatoris](https://en.wikipedia.org/wiki/Seeleyosaurus) 參考德國骨架與軟組織紀錄。public/seeleyosaurus.glb、seeleyosaurus-mid.glb、seeleyosaurus-far.glb。
+
+0.2.9 路面高差銜接由 src/terrain.ts、src/view.ts 沿用既有步道與本專案幾何。docs/roads-g2.jpg、docs/course-g2.jpg、docs/funding-g2.jpg 為 Chromium 遊戲實景與截圖拼接。觀察課文字取自本專案物種圖鑑並沿用其來源。未新增外部授權或費用。
+
+docs/plesiosaurs-g2.jpg 由本專案三池 Chromium 遊戲實景拼接。

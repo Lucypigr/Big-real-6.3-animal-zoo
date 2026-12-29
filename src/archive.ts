@@ -1,10 +1,11 @@
+import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
 import { validDay } from "./openDay.ts";
 import { validPersonnel } from "./personnel.ts";
 import { validEnrichment } from "./enrichment.ts";
 import { validMixing } from "./mixing.ts";
 import { validCable } from "./cable.ts";
-import { isIchthyosaur, surfaceTicks } from "./ichthyosaurs.ts";
+import { isMarineReptile, surfaceTicks } from "./ichthyosaurs.ts";
 import { validOutings } from "./outing.ts";
 import { validWorkshop } from "./workshop.ts";
 import { validTraining } from "./tutorial.ts";
@@ -97,6 +98,7 @@ function parse(
           (w.cable?.income ?? 0) +
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
+          supportIncome(w) +
           (w.retail?.income ?? 0) +
           w.sales +
           w.tickets -
@@ -136,11 +138,11 @@ function parse(
       Object.hasOwn(catalog, a.species) &&
         validJournal(a, w.time, catalog[a.species].domain === "水生") &&
         (a.lastAir === undefined ||
-          (isIchthyosaur(a.species) &&
+          (isMarineReptile(a.species) &&
             int(a.lastAir) &&
             a.lastAir <= w.time)) &&
         (a.action !== "浮升換氣" ||
-          (isIchthyosaur(a.species) &&
+          (isMarineReptile(a.species) &&
             a.lastAir !== undefined &&
             int(a.timer) &&
             a.timer <= surfaceTicks &&
@@ -413,6 +415,7 @@ function parse(
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
   requireValue(validRetail(w));
+  requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validWorkshop(w));

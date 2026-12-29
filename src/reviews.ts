@@ -1,7 +1,9 @@
 // Only visits observed from admission through departure enter the rolling sample.
 export type Visit = {
+  fieldCourse?: true;
   gift?: import('./gift.ts').Product;
   giftWait?: number;
+  donation?: 3 | 8;
   rested?: true;
   discomfort?: boolean;
   evacuated?: boolean;
@@ -39,11 +41,16 @@ export function validVisit(v: Visit, at: number) {
     v.entered <= at &&
     count(v.views) &&
     v.views <= 2 &&
+    (v.fieldCourse === undefined || (v.fieldCourse === true && v.learned === true && v.views === 2)) &&
     (v.learned === undefined || (v.learned === true && v.views > 0)) &&
     typeof v.favorite === "boolean" &&
     (!v.favorite || v.views > 0) &&
     (v.gift === undefined || (v.views > 0 && ["棲地明信片","動物木雕"].includes(v.gift))) &&
     (v.giftWait === undefined || count(v.giftWait)) &&
+    (v.donation === undefined ||
+      (v.views > 0 && !v.evacuated &&
+        ((v.donation === 3 && stars(v) >= 4) ||
+          (v.donation === 8 && v.learned === true && stars(v) === 5)))) &&
     typeof v.tea === "boolean" &&
     count(v.deckWait) &&
     count(v.teaWait) &&
@@ -116,6 +123,10 @@ export function feedback(rows: Review[]) {
     "有回訪意願 " + repeat + " 人（評價至少 4 星）",
     "看到偏好物種 " + favorites + " 人 · 未見動物 " + missed + " 人",
     (rows.some(v=>v.gift) ? "選購禮品 " + rows.filter(v=>v.gift).length + " 人 · " : "") + "買茶 " + cups + " 人 · 平均停留 " + seconds(duration) + " 秒",
+    ...(rows.some(v => v.donation)
+      ? ["出口捐款 " + rows.filter(v => v.donation).length + " 人 · 共 $" +
+          rows.reduce((n,v) => n + (v.donation ?? 0), 0)]
+      : []),
     "平均排隊（不含服務）觀景 " +
       seconds(decks) +
       " 秒 · 茶屋 " +
@@ -137,7 +148,7 @@ export function feedback(rows: Review[]) {
             " 人。需求過高會失去等候加分，請加設驛站並補貨。",
         ]
       : []),
-    "解說學習 " + rows.filter((v) => v.learned).length + " 人",
+    "解說學習 " + rows.filter((v) => v.learned).length + " 人 · 兩站結業 " + rows.filter((v) => v.fieldCourse).length + " 人",
     "起評 1 星。觀賞、看到偏好物種或聽取解說、買茶、排隊合計 10 秒內各加 1 星。",
   ].join("\n");
 }

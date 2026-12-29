@@ -2,7 +2,7 @@ import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isCeratopsian, ceratopsianModels } from "./ceratopsians.ts";
 import { isTerrapin, terrapinModels } from "./terrapins.ts";
 import { isPterosaur, pterosaurModels } from "./pterosaurs.ts";
-import { pelagicModels, isIchthyosaur } from "./ichthyosaurs.ts";
+import { marineModels, isMarineReptile } from "./ichthyosaurs.ts";
 import { catsharkModels, isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
@@ -89,9 +89,9 @@ export function mark(
     const dapple = .79 + .12 * Math.cos(25 * u + 19 * x);
     return [r * dapple, g * dapple, b * (dapple + .127)];
   }
-  if (isIchthyosaur(species)) {
-    const h = y / pelagicModels[species].length;
-    const u = x / pelagicModels[species].length;
+  if (isMarineReptile(species)) {
+    const h = y / marineModels[species].length;
+    const u = x / marineModels[species].length;
     const band = blend(-.045,.01,h)*blend(-.4,.76,Math.cos(u*67+h*19));
     return [r*(1-.26*band),g*(1-.19*band),b*(1-.11*band)];
   }
@@ -273,7 +273,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
         : species === "錦鯉" ||
             isSalmonid(species) ||
             isPercid(species) ||
-            isIchthyosaur(species) ||
+            isMarineReptile(species) ||
             isCatshark(species)
           ? neutralUV.fish
           : null;

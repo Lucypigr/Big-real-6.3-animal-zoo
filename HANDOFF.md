@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.8
+# Goal 2 · 霧溪谷 0.2.9
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -501,3 +501,12 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - tools/breeding-batch.mjs 實際模擬 43 種各一園。11 園拒絕後擴池，43 園均成功傳代並重載，出生後 900 tick 各幼體活動紀錄保有 2–3 次進食，健康 100。test/traits.ts 另驗證非血親引進後的三代赤狐，妊娠中讀檔，空間不足時拒絕再配對。16 組形態、13 組多物種、43 種候選與 0 種正式均未變。
 - npm run build 成功，npm test 共 43 組命令、506 項通過，0 失敗、0 跳過。回歸期間另修家譜面板排除血親比較並顯示倍率，重新建置後以 tools/family.mjs 驗證。Chromium WebGL2 390×844 異齒龍取消重配、孵育讀檔、tick 699 孵化，幼體 26 的體重 49、生育 58、抗病 39、適應 71。成年食量 99.6%、病中損失 108.8%、冷熱額外消耗 83.2%。見 docs/traits-g2.jpg 與 docs/breeding-028.json。
 - 候選 era.js SHA256 63b0c2667ad8717d33a3445036e800dbfab92bf6f760258fb5c2a728481c5a09。未發佈，未執行本版長時與 iPhone 測試。接續新骨架家族、幼體與高齡外觀、族群管理及其他矩陣缺口。
+
+## 2026-12-30 · 0.2.9 · goal2 自 5b24e50 接續
+- 蛇頸龍、海洋龍、絲萊龍共用新 25 骨長頸四鰭母版。三池 15 幀、九個 GLB 匯回、25 現代與 21 史前共 46 種候選、138 個 GLB，17 組形態母版、14 組跨物種，正式 0。docs/plesiosaurs-g2.jpg、docs/QUALITY_GAPS.md。岸草遮鰭、連續轉向、鼻孔換氣、幼體接觸及實機等仍待驗。
+- 建造 → 路線施工。避障、折線、寬路、一階坡道、含門矩形圍場、預覽報價、整批撤銷重做。tools/roads-touch.mjs 844×390 從空地建園、引進異齒龍、開園售票 $150、觀景與存讀。尚無橋隧、樓梯。
+- 營運 → 兩站觀察課。研究站付費印冊、兩站選題、途中與未完成統計、離園教育評價及保育點。tools/course-touch.mjs 在三棲谷地排 2 → 3 古今對照，拒絕同臺，途中存讀，8 人結業 2 點，停課重開補印。390×844 及 844×390 觸控。沿用觀景臺排隊，手冊自助導覽，尚無隨隊導覽員。
+- 營運 → 合約與捐款。園務評鑑、科普調查、救護安置，照護及實際完成條件、捐款預算、帳本、預測、結算與重接。tools/funding-touch.mjs 直橫向觸控簽約、設箱、存讀和查看成果，期間以同版 Node tick 推進，10 人捐 $30、評鑑入帳 $190。以上 Chromium SwiftShader 皆非 iPhone。
+- npm run build、npm test 47 組命令 538 項，0 失敗或跳過。node tools/lint.mjs 138 項逐檔相符。docs/park-batch-029.json、docs/breeding-029.json 各 46 園通過，含 13 園先擴池。原 GDD 未改，Pages、main 保留，無付費資源。
+- tools/soak-compare.mjs 以 5b24e50 和本版各自讀取既有八景及外環園。兩園各 9000 tick，每 300 tick 完整比對與新版重載，60 次結果一致。docs/soak-029.json 中外環在不手動補料時存在既有飢餓與卡位，末段 8 隻健康歸零。八景園最低 100。須優先處理窄口互讓和補給診斷。另以 era.js 655b18d00bdb1cb91335a9409ba02de3ce890b8de6b9e4efebe53bf85ef57686 執行開放日 15 分鐘軟體渲染，結果另記。
+- python3 test/factory.py 初次在共用 cavity.py 變更的期望清單漏列三種四鰭海爬類，補正預期後完整快取與拒絕測試通過。

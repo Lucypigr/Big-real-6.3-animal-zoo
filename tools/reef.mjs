@@ -1,5 +1,7 @@
 import { ichthyosaurs, pelagicModels } from "../src/ichthyosaurs.ts";
-const fossil = process.env.FOSSIL === "1";
+import { plesiosaurs, paddleModels } from "../src/plesiosaurs.ts";
+const paddles = process.env.PADDLE === "1";
+const fossil = paddles || process.env.FOSSIL === "1";
 import { catsharks, catsharkModels } from "../src/catsharks.ts";
 import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
@@ -32,9 +34,9 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of fossil ? ichthyosaurs : catsharks) {
+  for (const name of paddles ? plesiosaurs : fossil ? ichthyosaurs : catsharks) {
     if (process.env.FISH && name !== process.env.FISH) continue;
-    const { asset, length } = fossil
+    const { asset, length } = paddles ? paddleModels[name] : fossil
       ? pelagicModels[name]
       : catsharkModels[name];
     await tap("存檔");
@@ -42,7 +44,7 @@ try {
     await tap("追蹤");
     const world = await p.evaluate(() => lab.world());
     assert.equal(world.animals[0].species, name);
-    const samples = [];
+    const samples = [], arrivals = [];
     for (let i = 0; i < (fossil ? 5 : 4); i++) {
       const a = world.animals[0];
       for (
@@ -63,10 +65,15 @@ try {
             ? a.action === "進食"
             : a.t > 0,
       );
+      if (paddles && i >= 3) {
+        // Enter the feeding/breathing action before sampling the settled pose.
+        arrivals[i] = structuredClone(world);
+        for (let j=0; j<4; j++) tick(world);
+      }
       samples.push(structuredClone(world));
     }
     const images = await p.evaluate(
-      async ({ samples, length, fossil }) => {
+      async ({ samples, length, fossil, paddles, arrivals }) => {
         const v = lab.v;
         const current = () =>
           v.scene.transformNodes.find(
@@ -79,8 +86,12 @@ try {
           v.engine.endFrame();
         }
         v.focus(samples[0].animals[0].id);
-        const images = [];
+        const images = [], strokes = [];
         for (const [i, snapshot] of samples.entries()) {
+          if (arrivals[i]) {
+            Object.assign(lab.world(), arrivals[i]);
+            draw();
+          }
           Object.assign(lab.world(), snapshot);
           for (let j = 0; j < 140; j++) {
             draw();
@@ -92,7 +103,7 @@ try {
           if (
             root.metadata.lod !== "" ||
             !m?.skeleton.bones.some(
-              (b) => b.name === (fossil ? "hypocaudal" : "branchial_1_4"),
+              (b) => b.name === (paddles ? "cervical5" : fossil ? "hypocaudal" : "branchial_1_4"),
             )
           )
             throw Error("wrong swimmer");
@@ -108,8 +119,18 @@ try {
             throw Error("no surfacing");
           v.cam.alpha = Math.PI - root.rotation.y + 1.47;
           v.cam.beta = i === 0 ? 0.53 : fossil && i < 3 ? 0.735 : 1.045;
-          v.cam.radius = length * 1.31;
+          if (paddles) {
+            v.cam.alpha = Math.PI - root.rotation.y + [1.47, 1.04, 1.78, 1.26, 1.47][i];
+            v.cam.beta = [.44,.81,.68,1.04,.79][i];
+          }
+          v.cam.radius = length * (paddles ? 1.17 : 1.31);
           draw();
+          if (paddles && i<3) {
+            const tip = m.skeleton.bones.find(b=>b.name==="pectoral1_tip").getTransformNode();
+            strokes.push(tip.computeWorldMatrix(true).getTranslation().y-root.position.y);
+            if (i===2 && Math.max(...strokes)-Math.min(...strokes)<length*.009)
+              throw Error("forelimb frozen "+strokes);
+          }
           if (i === 0) images.initialY = root.position.y;
           images.push(
             v.engine
@@ -120,7 +141,7 @@ try {
         }
         return images;
       },
-      { samples, length, fossil },
+      { samples, length, fossil, paddles, arrivals },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(

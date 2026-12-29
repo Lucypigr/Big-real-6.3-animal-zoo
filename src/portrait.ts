@@ -1,7 +1,7 @@
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { isCeratopsian } from "./ceratopsians.ts";
 import { isTerrapin } from "./terrapins.ts";
-import { isIchthyosaur, pelagic } from "./ichthyosaurs.ts";
+import { isMarineReptile, pelagic } from "./ichthyosaurs.ts";
 import { isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
@@ -29,7 +29,7 @@ export function portrait(species: Species) {
       beta: 1.38,
     };
   }
-  if (isIchthyosaur(species))
+  if (isMarineReptile(species))
     return {
       point: new V(0.463 - pelagic[species].eye, 0.019, 0).scaleInPlace(
         model.length,

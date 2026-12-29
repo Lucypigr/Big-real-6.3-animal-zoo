@@ -1,3 +1,4 @@
+import { reconcile } from "./course.ts";
 import { suspendCable } from "./cable.ts";
 import { active } from "./expedition.ts";
 import { discovered } from "./research.ts";
@@ -183,6 +184,7 @@ function clearVisitors(w: World) {
     }
     if (g.visit) g.visit.evacuated = true;
   }
+  reconcile(w);
 }
 export function alarm(w: World, drill = true) {
   const s = w.watch;

@@ -2,6 +2,7 @@ import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
+import { isPlesiosaur } from "./plesiosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
@@ -169,6 +170,7 @@ export function proportions(rig: Skeleton, species: Species) {
         : "tail1"]: p.tail,
   };
   if (p.fin) for (const s of [1, -1]) factors["pectoral" + s] = p.fin;
+  if (p.fin && isPlesiosaur(species)) for (const s of [1,-1]) factors["pelvic"+s] = p.fin;
   if (p.wing) for (const s of ["L", "R"]) factors["wing_1_" + s] = p.wing;
   const nodes = Object.entries(factors).map(([name, delta]) => {
     const node = rig.bones.find((b) => b.name === name)?.getTransformNode();
