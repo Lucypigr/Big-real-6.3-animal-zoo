@@ -799,6 +799,9 @@ export async function view(
   const interiors = new Map<Mesh, number>();
   let inspected: number | undefined;
   let amenityTarget: number | undefined;
+  // Preserve separate bounds before merging only during clearance diagnostics.
+  const structures = new URLSearchParams(location.search).has("fit")
+    ? new Map<number, number[][]>() : undefined;
   const facilities = new Map<number, Mesh[]>();
   const visitor = visitors(scene, !!cache);
   const bins = new Map<number,ReturnType<typeof wasteView>>();
@@ -824,6 +827,7 @@ export async function view(
     doors.clear();
     localTrees.clear();
     facilities.clear();
+    structures?.clear();
     bins.clear();
     tills.clear();
     interiors.clear();
@@ -1425,6 +1429,15 @@ export async function view(
             (n, m) => n + (overhead(m) ? 0 : m.getTotalIndices()),
             0,
           );
+      }
+      if (structures && (kind === "茶屋" || kind === "觀景臺")) {
+        const boxes = structures.get(tile) ?? [];
+        for (const piece of ms) {
+          piece.computeWorldMatrix(true);
+          const box = piece.getBoundingInfo().boundingBox;
+          boxes.push([...box.minimumWorld.asArray(), ...box.maximumWorld.asArray()]);
+        }
+        structures.set(tile, boxes);
       }
       const finish = finishesByCode.get(ms[0].material as StandardMaterial);
       const spans = finish
@@ -4144,6 +4157,7 @@ export async function view(
           : [];
       });
     },
+    structures,
     modelStatus,
     retryModels() {
       pool.retry();

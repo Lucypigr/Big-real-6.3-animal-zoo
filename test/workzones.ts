@@ -160,3 +160,109 @@ test("維護、清潔分開指派。真實耗損累積至關閉，跨區維修�
   assert.ok(w.cleaning!.disposed >= 12);
   assert.deepEqual(load(w).workzones, { 維護員: [[36, 36]] });
 });
+
+import { recruitPartner, inspectFence, refill } from "../src/personnel.ts";
+import { shareDistrict } from "../src/workzones.ts";
+
+function teamPark() {
+  const w = demo();
+  w.open = false;
+  recruit(w);
+  recruitPartner(w);
+  for (const p of [65, 69]) assert.equal(inspectFence(w, p), "");
+  return w;
+}
+test("舊雙人園乙跟隨甲，支援各自矩形、全園與重新連動。拒收無人、衝突、越界", () => {
+  const w = teamPark();
+  assert.equal(assign(w, "維護員", [[65, 65]]), "");
+  assert.equal(w.personnel!.partnerZone, undefined);
+  assert.deepEqual(regions(load(w), "維護乙"), [[65, 65]]);
+  assert.equal(assigned(w, "維護乙", 69), false);
+  const before = structuredClone(w);
+  assert.ok(assign(w, "維護乙", [[0, 0]]));
+  assert.deepEqual(w, before);
+  assert.equal(assign(w, "維護乙", [[69, 69]]), "");
+  assert.deepEqual(regions(w, "維護員"), [[65, 65]]);
+  assert.deepEqual(regions(w, "維護乙"), [[69, 69]]);
+  assert.deepEqual(load(w), w);
+  for (const zone of ["西區", "北區", null, undefined]) {
+    assert.throws(() =>
+      load({ ...w, personnel: { ...w.personnel, partnerZone: zone } }),
+    );
+  }
+  assert.throws(() =>
+    load({ ...w, personnel: { ...w.personnel, partner: undefined } }),
+  );
+  assert.throws(() => load({ ...w, workzones: { 維護乙: [[225, 225]] } }));
+  assert.equal(assign(w, "維護乙", []), "");
+  assert.equal(assigned(w, "維護乙", 69), true);
+  assert.deepEqual(load(w), w);
+  shareDistrict(w);
+  assert.equal(assigned(w, "維護乙", 69), false);
+  assert.deepEqual(w, before);
+});
+
+test("甲東乙西自動分單，途中改區不換單，返站讀檔後依新區反向出勤", () => {
+  let w = teamPark();
+  assign(w, "維護員", [[69, 69]]);
+  assign(w, "維護乙", [[65, 65]]);
+  advance(
+    w,
+    () =>
+      w.personnel!.staff.job !== null &&
+      w.personnel!.partner!.staff.job !== null,
+  );
+  const jobs = () => [w.personnel!.staff.job, w.personnel!.partner!.staff.job];
+  assert.deepEqual(jobs(), [69, 65]);
+  assert.equal(assign(w, "維護員", [[65, 65]]), "");
+  assert.equal(assign(w, "維護乙", [[69, 69]]), "");
+  w = load(w);
+  assert.deepEqual(jobs(), [69, 65]);
+  advance(w, () => w.personnel!.repairs + w.personnel!.partner!.repairs === 2);
+  assert.equal(w.personnel!.stock, 1);
+  assert.equal(refill(w), "");
+  w = load(w);
+  advance(w, () => jobs().every((n) => n !== null));
+  assert.deepEqual(jobs(), [65, 69]);
+});
+
+test("重疊站只派一人，雙區外急件可手動指定。停班再復工仍依個人區域", () => {
+  const w = teamPark(),
+    a = w.personnel!;
+  a.zone = "西區";
+  a.partnerZone = "西區";
+  a.shift = "停班";
+  a.partner!.shift = "停班";
+  advance(w, () => a.wear[65] >= 8 && a.wear[69] >= 8);
+  assert.deepEqual(candidates(w, true), [65]);
+  a.shift = a.partner!.shift = "全天";
+  advance(w, () => a.staff.job !== null);
+  assert.equal(a.staff.job, 65);
+  assert.equal(a.partner!.staff.job, null);
+  assert.equal(dispatch(w, 69), "");
+  tick(w);
+  assert.equal(a.partner!.staff.job, 69);
+  assert.deepEqual(load(w), w);
+});
+
+test("乙僅能處理共用站時甲先去專區。乙下班或零件只夠一件則優先處理首單", () => {
+  const w = teamPark(),
+    a = w.personnel!;
+  a.shift = a.partner!.shift = "停班";
+  assign(w, "維護乙", [[65, 65]]);
+  advance(w, () => a.wear[65] === 12 && a.wear[69] === 12);
+  a.shift = a.partner!.shift = "全天";
+  assert.deepEqual(candidates(w), [65, 69]);
+  const off = structuredClone(w);
+  off.personnel!.partner!.shift = "停班";
+  advance(off, () => off.personnel!.staff.job !== null);
+  assert.equal(off.personnel!.staff.job, 65);
+  const low = structuredClone(w);
+  low.personnel!.stock = 1;
+  advance(low, () => low.personnel!.staff.job !== null);
+  assert.equal(low.personnel!.staff.job, 65);
+  assert.equal(low.personnel!.partner!.staff.job, null);
+  advance(w, () => a.staff.job !== null);
+  assert.deepEqual([a.staff.job, a.partner!.staff.job], [69, 65]);
+  assert.deepEqual(load(w), w);
+});

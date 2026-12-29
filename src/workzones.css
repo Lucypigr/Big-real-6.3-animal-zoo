@@ -74,3 +74,10 @@ section:has(#workzone-grid) > small {
   font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
+#workzone-grid button.site.uncovered {
+  background: #9c3b2a;
+  color: #fff;
+}
+#workzone-info {
+  white-space: pre-line;
+}

@@ -1,6 +1,6 @@
 import { N, gate, x, z, type World } from "./world.ts";
 import {
-  crews,
+  crews as allCrews,
   type Crew,
   type Area,
   assigned,
@@ -18,9 +18,11 @@ export function workzonePanel(
   p: HTMLElement,
   action: Action,
   back: () => void,
+  initial?: Crew,
 ) {
   const root = p.parentElement!;
-  let r: Crew = crews.find((c) => hired(w, c)) ?? crews[0],
+  const crews = allCrews.filter((c) => c !== "維護乙" || w.personnel?.partner);
+  let r: Crew = initial ?? crews.find((c) => hired(w, c)) ?? crews[0],
     areas = regions(w, r),
     first: number | undefined,
     info = "",
@@ -28,7 +30,7 @@ export function workzonePanel(
     since = -1;
   let deck = !!w.keeper?.cart;
   const roles = crews.map((role) =>
-    action(role, () => {
+    action(role === "維護員" && w.personnel?.partner ? "維護甲" : role, () => {
       if (r === role) return;
       if (dirty && !confirm("捨棄未套用的分區？")) return;
       r = role;
@@ -73,6 +75,18 @@ export function workzonePanel(
   const rows = document.createElement("div");
   rows.id = "workzone-info";
   root.append(rows);
+  const uncovered = new Set<number>();
+  const addMissed = action("加入未分派站", () => {
+    const eligible = active.filter((t) => t.reachable && uncovered.has(t.p));
+    if (areas.length + eligible.length > 4) info = "超過四區，請改畫較大的矩形";
+    else if (!eligible.length) info = "未分派站尚無通路";
+    else {
+      areas.push(...eligible.map((t) => rectangle(t.p, t.p)));
+      dirty = true;
+      info = "已加入 " + eligible.length + " 站，請套用分區";
+    }
+    update();
+  });
   const undo = action("撤回末區", () => {
     if (first !== undefined) first = undefined;
     else {
@@ -128,7 +142,7 @@ export function workzonePanel(
     const urgent = (i: number) =>
       r === "補給員"
         ? w.land[i].stock <= 2
-        : r === "維護員"
+        : r === "維護員" || r === "維護乙"
           ? (w.personnel?.wear[i] ?? 0) >= 8
           : !!w.cleaning?.sites[i]?.loose ||
             (w.cleaning?.sites[i]?.sorted ?? 0) >= 4;
@@ -141,7 +155,8 @@ export function workzonePanel(
     }
     p.textContent =
       "分區派工　" +
-      r +
+      (r === "維護員" && w.personnel?.partner ? "維護甲" : r) +
+      (r === "維護乙" && !w.personnel?.partnerZone ? " · 跟隨甲" : "") +
       (hired(w, r) ? "" : " · 未到職") +
       "\n" +
       (info ||
@@ -166,12 +181,33 @@ export function workzonePanel(
       reachable +
       " · 區外急件 " +
       waiting;
+    uncovered.clear();
+    if (w.personnel?.partner && (r === "維護員" || r === "維護乙")) {
+      const linked = r === "維護員" && !w.personnel.partnerZone;
+      const other = r === "維護員" ? "維護乙" : "維護員";
+      const covered = (p: number) =>
+        linked ? within(areas, p) : assigned(w, other, p);
+      const overlapping = selected.filter((t) => covered(t.p)).length;
+      for (const { p } of active)
+        if (!within(areas, p) && !covered(p)) uncovered.add(p);
+      rows.textContent +=
+        "\n預覽 · 重疊 " +
+        overlapping +
+        " 站 · 無人負責 " +
+        uncovered.size +
+        " 站" +
+        (uncovered.size ? "（紅底）" : "");
+    }
+    addMissed.hidden = !uncovered.size;
+    addMissed.disabled = first !== undefined;
     const worker =
       r === "補給員"
         ? w.keeper
         : r === "清潔員"
           ? w.cleaning?.staff
-          : w.personnel?.staff;
+          : r === "維護乙"
+            ? w.personnel?.partner?.staff
+            : w.personnel?.staff;
     for (const [i, c] of cells.entries()) {
       const t = w.land[i].type,
         site = active.find((q) => q.p === i),
@@ -199,10 +235,17 @@ export function workzonePanel(
               : "grass") +
         (inside ? " inside" : "") +
         (site ? " site" : "") +
+        (uncovered.has(i) ? " uncovered" : "") +
         (site && urgent(i) ? " urgent" : "") +
         (i === first ? " origin" : "") +
-        (worker?.p === i || (r==="維護員" && w.personnel?.partner?.staff.p===i) ? " here" : "");
-      if (c.className !== cls) c.className = cls;
+        (worker?.p === i ? " here" : "");
+      if (c.className !== cls) {
+        c.className = cls;
+        c.setAttribute(
+          "aria-label",
+          t + point(i) + (uncovered.has(i) ? " 未分派" : ""),
+        );
+      }
     }
   }
   update();

@@ -1,6 +1,6 @@
 import { deliveryPath, gate, links, N, x, z, type World } from "./world.ts";
 import { crewRoute } from "./staffRoad.ts";
-export const crews = ["補給員", "維護員", "清潔員"] as const;
+export const crews = ["補給員", "維護員", "清潔員", "維護乙"] as const;
 export type Crew = (typeof crews)[number];
 export type Area = [number, number];
 export type Workzones = Partial<Record<Crew, Area[]>>;
@@ -15,22 +15,33 @@ export const within = (areas: Area[] | undefined, p: number) =>
   areas.some(
     ([a, b]) => x(a) <= x(p) && x(p) <= x(b) && z(a) <= z(p) && z(p) <= z(b),
   );
+export function effectiveCrew(w: World, r: Crew): Crew {
+  return r === "維護乙" && w.personnel?.partnerZone === undefined
+    ? "維護員"
+    : r;
+}
+export function district(w: World, r: Crew) {
+  if (r === "維護乙") return w.personnel?.partnerZone ?? w.personnel?.zone;
+  if (r === "維護員") return w.personnel?.zone;
+}
 export function assigned(w: World, r: Crew, p: number) {
+  r = effectiveCrew(w, r);
   const a = w.workzones?.[r];
   if (a) return within(a, p);
-  if (r !== "維護員" || !w.personnel) return true;
-  const zone = w.personnel.zone;
+  const zone = district(w, r);
+  if (!zone) return true;
   return zone === "全園" || (zone === "西區" ? x(p) < 7 : x(p) >= 7);
 }
 export function regions(w: World, r: Crew): Area[] {
+  r = effectiveCrew(w, r);
   const a = w.workzones?.[r];
   if (a) return structuredClone(a);
-  if (r === "維護員" && w.personnel?.zone === "西區")
-    return [[0, N * (N - 1) + 6]];
-  if (r === "維護員" && w.personnel?.zone === "東區") return [[7, N * N - 1]];
+  if (district(w, r) === "西區") return [[0, N * (N - 1) + 6]];
+  if (district(w, r) === "東區") return [[7, N * N - 1]];
   return [];
 }
 export function hired(w: World, r: Crew) {
+  if (r === "維護乙") return !!w.personnel?.partner;
   return r === "補給員"
     ? w.staff
     : r === "維護員"
@@ -62,11 +73,13 @@ export function validWorkzones(w: World) {
       !!a?.length &&
       valid(a) &&
       (r === "補給員" || hired(w, r)) &&
-      (r !== "維護員" || w.personnel?.zone === "全園")
+      (r !== "維護員" || w.personnel?.zone === "全園") &&
+      (r !== "維護乙" || w.personnel?.partnerZone === "全園")
     );
   });
 }
 export function targets(w: World, r: Crew) {
+  if (r === "維護乙") r = "維護員";
   return w.land.flatMap((c, p) => {
     if (
       !(r === "維護員" && w.personnel?.fences?.[p] !== undefined) &&
@@ -92,6 +105,12 @@ export function resetWorkzone(w: World, r: Crew) {
     if (!Object.keys(w.workzones).length) delete w.workzones;
   }
   if (r === "維護員" && w.personnel) w.personnel.zone = "全園";
+  if (r === "維護乙" && w.personnel?.partner) w.personnel.partnerZone = "全園";
+}
+export function shareDistrict(w: World) {
+  if (!w.personnel?.partner) return;
+  resetWorkzone(w, "維護乙");
+  delete w.personnel.partnerZone;
 }
 export function assign(w: World, r: Crew, areas: Area[]) {
   if (!crews.includes(r) || !hired(w, r)) return "請先聘請" + r;
@@ -105,6 +124,7 @@ export function assign(w: World, r: Crew, areas: Area[]) {
   if (!sites.some((t) => t.reachable))
     return "區內站點均無法抵達，請先接通道路";
   if (r === "維護員") w.personnel!.zone = "全園";
+  if (r === "維護乙") w.personnel!.partnerZone = "全園";
   (w.workzones ??= {})[r] = structuredClone(areas);
   return "";
 }

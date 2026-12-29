@@ -37,6 +37,8 @@ type Mechanic = {
 export type Personnel = Mechanic & {
   version: 1;
   partner?: Mechanic;
+  // Absent in 0.2.29 saves. Continue following the lead until split explicitly.
+  partnerZone?: (typeof districts)[number];
   zone: (typeof districts)[number];
   priority: (typeof priorities)[number];
   queue: number[];
@@ -253,7 +255,7 @@ export function inUse(w: World, p: number) {
     (k) => !!k && (k.p === p || k.path.includes(p) || k.job === p),
   );
 }
-export function candidates(w: World) {
+export function candidates(w: World, second = false) {
   const a = w.personnel!;
   const score = (p: number) =>
     (closedForRepair(w, p) ? 100 : 0) +
@@ -265,7 +267,7 @@ export function candidates(w: World) {
       (p) =>
         w.watch?.incident?.door !== p &&
         a.wear[p] >= 8 &&
-        assigned(w, "維護員", p) &&
+        assigned(w, second ? "維護乙" : "維護員", p) &&
         !claimed(a, p) &&
         !a.queue.includes(p),
     );
@@ -322,12 +324,33 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
       return;
     }
     if (!team.queue.length && w.time % 10 !== 0) return;
-    const jobs = candidates(w);
+    const jobs = candidates(w, k.id === -15);
     a.status = "入口待命";
     if (!jobs.length) return;
     if (team.stock <= reserved(team)) {
       a.status = "缺零件，請補充";
       return;
+    }
+    // Keep the highest priority order moving without leaving a specialist idle.
+    // Both start at the same gate. Explicit orders always retain their sequence.
+    const partner = team.partner;
+    if (
+      a === team &&
+      partner &&
+      team.partnerZone !== undefined &&
+      !team.queue.length &&
+      team.stock >= 2 &&
+      jobs.length >= 2 &&
+      home(partner) &&
+      working(w, partner) &&
+      !partner.rest &&
+      !partner.course &&
+      partner.fatigue < 300 &&
+      !assigned(w, "維護乙", jobs[1]) &&
+      candidates(w, true)[0] === jobs[0] &&
+      path(w, gate, jobs[0])
+    ) {
+      [jobs[0], jobs[1]] = [jobs[1], jobs[0]];
     }
     for (const p of jobs) {
       const way = path(w, k.p, p);
@@ -375,6 +398,8 @@ export function validPersonnel(w: World) {
     a.version !== 1 ||
     !totals ||
     !districts.includes(a.zone) ||
+    (a.partnerZone !== undefined &&
+      (!a.partner || !districts.includes(a.partnerZone))) ||
     !priorities.includes(a.priority) ||
     ![a.stock, a.refills, a.outsourced].every(nat) ||
     a.stock > 6 ||

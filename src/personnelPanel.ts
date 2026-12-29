@@ -1,5 +1,11 @@
 import { installed } from "./incidents.ts";
-import { assigned, resetWorkzone } from "./workzones.ts";
+import {
+  assigned,
+  resetWorkzone,
+  effectiveCrew,
+  district,
+  shareDistrict,
+} from "./workzones.ts";
 import { workzonePanel } from "./workzonePanel.ts";
 import { crewRoute } from "./staffRoad.ts";
 import { lessonPanel } from "./staffSkill.ts";
@@ -63,7 +69,13 @@ export function personnelPanel(
     clear();
     const a = w.personnel;
     if (page === "分區") {
-      render = workzonePanel(w, p, action, () => open("值勤"));
+      render = workzonePanel(
+        w,
+        p,
+        action,
+        () => open("值勤"),
+        a?.partner ? (second ? "維護乙" : "維護員") : undefined,
+      );
       return;
     }
     if (page === "技能") {
@@ -115,6 +127,10 @@ export function personnelPanel(
     }
     const m = second && a.partner ? a.partner : a;
     const k = m.staff;
+    const role = second ? "維護乙" : "維護員";
+    const zoneName = (r: "維護員" | "維護乙") =>
+      (r === "維護乙" && !a.partnerZone ? "隨甲 · " : "") +
+      (w.workzones?.[effectiveCrew(w, r)] ? "自訂分區" : district(w, r));
     const status = (who: typeof m) =>
       who.status +
       (who.staff.job === null ? "" : " · " + label(w, who.staff.job));
@@ -124,7 +140,7 @@ export function personnelPanel(
         (a.partner ? (second ? "乙 " : "甲 ") : "") +
           m.shift +
           " · " +
-          (w.workzones?.維護員 ? "自訂分區" : a.zone) +
+          zoneName(role) +
           " · " +
           a.priority +
           "　$" +
@@ -134,6 +150,8 @@ export function personnelPanel(
             ? "\n" +
               (second ? "甲 " : "乙 ") +
               other.shift +
+              " · " +
+              zoneName(second ? "維護員" : "維護乙") +
               " · " +
               status(other)
             : ""),
@@ -229,13 +247,26 @@ export function personnelPanel(
           if (enroll && emergency) enroll.hidden = true;
           order.disabled = emergency || claimed(a, i);
           if (emergency) order.hidden = false;
+          const lead = assigned(w, "維護員", i);
+          const support = a.partner && assigned(w, "維護乙", i);
+          const coverage = a.partner
+            ? lead
+              ? support
+                ? " · 甲乙區"
+                : " · 甲區"
+              : support
+                ? " · 乙區"
+                : " · 兩人區外"
+            : lead
+              ? ""
+              : " · 區外";
           const text = emergency
             ? label(w, i) + " 保全處置中"
             : label(w, i) +
               " " +
               n +
               "/12" +
-              (!assigned(w, "維護員", i) ? " · 區外" : "") +
+              coverage +
               (n === 12 ? (fences ? " 嚴重受損" : " 故障") : "") +
               " · " +
               (!reachable
@@ -271,17 +302,27 @@ export function personnelPanel(
           },
           m.shift === shift,
         );
+      if (second)
+        action(
+          "跟隨甲區域",
+          () => {
+            shareDistrict(w);
+            run("", "已恢復跟隨甲");
+          },
+          a.partnerZone === undefined,
+        );
       for (const zone of districts)
         action(
           zone,
           () => {
-            resetWorkzone(w, "維護員");
-            a.zone = zone;
+            resetWorkzone(w, role);
+            if (second) a.partnerZone = zone;
+            else a.zone = zone;
             run("", "派駐" + zone);
           },
-          !w.workzones?.維護員 && a.zone === zone,
+          !w.workzones?.[role] && (second ? a.partnerZone : a.zone) === zone,
         );
-      action("分區派工", () => open("分區"), !!w.workzones?.維護員);
+      action("分區派工", () => open("分區"), !!w.workzones?.[role]);
       for (const priority of priorities)
         action(
           priority,
@@ -296,7 +337,7 @@ export function personnelPanel(
         update(
           brief() +
             (a.partner
-              ? "\n共用工作區、派工順序與零件，獨立排班。"
+              ? "\n可各自分區與排班，共用優先順序與零件。"
               : "\n增聘乙可同時出勤，每人每 10 秒 $16。") +
             "\n故障 " +
             Object.values(a.wear).filter((n) => n === 12).length +

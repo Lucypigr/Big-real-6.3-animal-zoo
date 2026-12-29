@@ -569,3 +569,6 @@ docs/fence-0227.jpg、fixed-0227.jpg 來自本專案 Chromium 模擬。gallop-02
 
 ## 0.2.29 · 雙人維修與斷欄
 維護乙沿用 src/visitor.ts 原有維護員制服、步行與作業骨架，獨立演算路徑與姿勢。src/view.ts 調整斷梁與警示柱的位置。docs/team-0229.jpg、team-shift-0229.jpg 和 breach-fit-0229.jpg 為本專案 Chromium 畫面，無新增外部資產。
+
+## 0.2.30
+docs/flight-0230.jpg、docs/zones-0230.jpg、docs/linked-0230.jpg 為本專案 Chromium 實景截圖與拼圖，沿用上述美術授權，僅用於驗收。無新增外部素材。
