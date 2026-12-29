@@ -22,7 +22,7 @@ try {
   await p.evaluate(() => lab.v.engine.stopRenderLoop());
   for (const [species, profile] of Object.entries(catalog)) {
     if (profile.domain !== "水生") continue;
-    const w = demo(species),
+    const w = demo(species, process.env.YOUNG === "1"),
       a = w.animals[0];
     const frames = [];
     while (a.action !== "進食") {
@@ -48,7 +48,8 @@ try {
       v.focus(1, 0, face);
       v.cam.alpha = -Math.PI / 2;
       if (!face) {
-        v.cam.radius = 1.15;
+        v.cam.radius =
+          frames[0].animals[0].rearedSince === 0 ? length * 0.65 : 1.15;
         v.cam.beta = 1.15;
       }
       const draw = (rate) => {
@@ -106,7 +107,7 @@ try {
           }
           if (nearest > 0.012)
             throw Error("no pellet near the feeding anchor: " + nearest);
-          const vertices = mesh.getPositionData(true, false);
+          const vertices = mesh.getPositionData(true, true);
           const original = mesh.getVerticesData("position");
           const V = root.position.constructor;
           const world = mesh.computeWorldMatrix(true);

@@ -49,7 +49,8 @@ try {
           v.draw(0, 0);
           v.engine.endFrame();
         };
-        const shaped = ["river", "sail", "takhi"].includes(p.asset);
+        const shaped =
+          p.domain === "水生" || ["river", "sail", "takhi"].includes(p.asset);
         const weights = [];
         const anatomy = (ratio) => {
           if (!shaped) return;
@@ -75,7 +76,7 @@ try {
         const fish = p.domain === "水生",
           bird = p.domain === "飛行";
         v.cam.alpha = -1.5;
-        v.cam.beta = fish ? 0.8 : 1.27;
+        v.cam.beta = fish ? 1.06 : 1.27;
         for (const [lod, radius] of [
           ["-far", 24],
           ["-mid", fish ? 2.35 : 6],
@@ -134,10 +135,10 @@ try {
         const pigments = new Set();
         for (const ratio of [0, 0.66, 1]) {
           lab.world().time = Math.floor(ratio * profile.minutes * 600);
-          if (!bird && !fish) {
+          if (!bird) {
             const remaining = 1 - ratio;
             v.cam.radius =
-              (p.asset === "takhi" ? 3.55 : 4.08) *
+              (fish ? p.length * 1.04 : p.asset === "takhi" ? 3.55 : 4.08) *
               (1 -
                 (1 - profile.size) *
                   remaining *

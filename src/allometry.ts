@@ -6,6 +6,7 @@ import {
   type Mesh,
   type Geometry,
 } from "@babylonjs/core";
+import salmonids from "./salmonids.json" with { type: "json" };
 import type { Species } from "./world.ts";
 
 function ramp(start: number, end: number, v: number) {
@@ -13,7 +14,32 @@ function ramp(start: number, end: number, v: number) {
   return u * u * (3 - 2 * u);
 }
 type Section = (x: number, y: number) => [number, number];
+// tools/koi.py authors all four bodies in a common 789 mm frame.
+// Taper ventral depth and girth together with the fin sockets. Preserve
+// the cranial plates, tail fan and the dorsal hinge line.
+function fry(
+  scale: number,
+  belly: number,
+  girth: number,
+  shoulder: number,
+): Section {
+  return (x, y) => {
+    const u = x / scale;
+    const trunk = ramp(-0.27, -0.086, u) * ramp(0.223, shoulder, u);
+    return [
+      y * (1 - belly * trunk * ramp(0.02, -0.025, y / scale)),
+      1 - girth * trunk,
+    ];
+  };
+}
+const juvenileFish: Record<keyof typeof salmonids, Section> = {
+  虹鱒: fry(salmonids.虹鱒.length / 0.789, 0.26, 0.2, 0.092),
+  北極紅點鮭: fry(salmonids.北極紅點鮭.length / 0.789, 0.31, 0.22, 0.107),
+  北極茴魚: fry(salmonids.北極茴魚.length / 0.789, 0.27, 0.19, 0.081),
+};
 const profiles: Partial<Record<Species, Section>> = {
+  ...juvenileFish,
+  錦鯉: fry(1, 0.32, 0.255, 0.119),
   普氏野馬(x, y) {
     // Shorter rib depth leaves more leg exposed. Mask out hooves, muzzle,
     // eyes, ear roots and mane. Reduce width through croup and chest.

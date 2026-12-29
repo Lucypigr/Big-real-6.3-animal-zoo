@@ -241,3 +241,9 @@ node tools/nursery-audit.mjs 比較五種三種子至幼年結束的接觸與健
 src/allometry.ts 使用 GLB 綁定姿勢的公尺座標，+X 朝吻端、+Y 朝上。物種曲線回傳高度和半寬倍率，連同鱗甲、帆膜等附屬面一起調整。法線用局部變換的逆轉置更新，保留原有 UV 接縫與平滑處理。顏色仍由 markings 管理。每個基底 Geometry 快取兩組 Float32 XYZ，僅在幼體需要該 LOD 時建立。每隻幼體有獨立 Babylon MorphTargetManager，成年或卸載時釋放。已有形變的猛禽不能直接套用。
 - 新增同座標族群前先量測腹線、軀幹、眼口及足部，排除接觸區。test/skin.mjs 驗證實際三段 GLB、法線、同場共享和釋放。不能用成長曲線替代物種建模。
 - 在 3000 供應 dist，URL=http://127.0.0.1:3000 OUT=/tmp/growth ONLY=river,sail,takhi node tools/growth.mjs 讀三階形變、體色及貼圖並擷取三個年齡。URL=http://127.0.0.1:3000 GROWTH=1 SPECIES=異齒龍 node tools/nursery.mjs 走正常觸控入口。
+
+### 0.1.84 魚類共用育成曲線
+tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。src/allometry.ts 的 fry 依序指定比例、腹深縮減、半寬縮減與肩部過渡位置。吻端、尾扇和背鰭鉸鏈高度維持原位。沿用原骨架與三階模型，不需另匯出幼體。新增鮭科會由型別檢查要求登記形狀，仍要核對顱部與鰭根位置。
+- 在 dist 服務可用後 export URL=http://127.0.0.1:3000，再執行 OUT=/tmp/ages ONLY=koi,rainbow,char,grayling node tools/growth.mjs。
+- YOUNG=1 OUT=/tmp/bites node tools/swim.mjs 讀取骨架及形變後頂點，核對游動與攝食。省略 YOUNG 仍測成體。
+- mkdir -p /tmp/shoal 後執行 YOUNG=1 OUT=/tmp/shoal node tools/shoal.mjs，跨四個示範池點選追蹤。先驗近景材質，再查三尾獨立形變與恢復游動。截圖的遠近角度由測試固定。

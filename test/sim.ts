@@ -4198,3 +4198,33 @@ test("幼鳥在等距空食臺間優先選留魚的位置，不繞往被佔用�
   w.time += shelfLife - 1;
   assert.deepEqual(provisionTrip(w, a, new Map())!.path, [first]);
 });
+
+test("四種魚幼成混群，幼魚上浮取食中存檔再載入，保留成長、進食及游道預約", () => {
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    if (catalog[sp].domain !== "水生") continue;
+    const w = demo(sp, true);
+    for (let t = 0; t < 100 && w.animals[0].mealSource === undefined; t++)
+      tick(w);
+    assert.ok(w.animals[0].mealSource !== undefined, sp);
+    for (let i = 0; i < 14; i++) tick(w);
+    const loaded = roundTrip(w);
+    assert.equal(loaded.animals[0].rearedSince, 0);
+    assert.equal(loaded.animals[0].mealSource, w.animals[0].mealSource);
+    const fed = new Set<number>();
+    for (let i = 0; i < 800; i++) {
+      tick(w);
+      tick(loaded);
+      const reserved = new Set<number>();
+      for (const a of loaded.animals) {
+        if (a.mealSource !== undefined) fed.add(a.id);
+        for (const p of a.t > 0 ? [a.p, a.path[0]] : [a.p]) {
+          assert.equal(loaded.land[p].type, "池塘");
+          assert.ok(!reserved.has(p), sp + " " + i + " " + p);
+          reserved.add(p);
+        }
+      }
+    }
+    assert.equal(fed.size, 3, sp);
+    assert.deepEqual(loaded, w);
+  }
+});

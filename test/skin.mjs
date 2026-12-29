@@ -197,3 +197,68 @@ test("九個陸生模型共用幼體形狀，姿態權重獨立，換毛不漂�
     engine.dispose();
   }
 });
+
+import salmonids from "../src/salmonids.json" with { type: "json" };
+test("四種幼魚三階模型收腹縮腰且保留口部、背鰭高度及尾扇", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [species, { asset, length }] of Object.entries({
+      錦鯉: { asset: "koi", length: 0.789 },
+      ...salmonids,
+    })) {
+      const scale = length / 0.789;
+      for (const suffix of ["", "-mid", "-far"]) {
+        const key = asset + suffix;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const a = rig.instantiateModelsToScene(),
+          mesh = a.rootNodes[0].getChildMeshes().find((m) => m.skeleton);
+        const fit = development(mesh, species),
+          p = mesh.getVerticesData("position").slice();
+        fit(1);
+        const target = mesh.morphTargetManager.getTarget(0),
+          q = target.getPositions(),
+          n = target.getNormals();
+        let lift = 0,
+          narrow = 0;
+        for (let i = 0; i < p.length; i += 3) {
+          const x = p[i] / scale,
+            y = p[i + 1] / scale;
+          assert.equal(q[i], p[i]);
+          if (x >= 0.223 || x <= -0.27 || y >= 0.02)
+            assert.equal(q[i + 1], p[i + 1], key);
+          if (x >= 0.223 || x <= -0.27) assert.equal(q[i + 2], p[i + 2], key);
+          assert.ok(
+            Math.abs(Math.hypot(n[i], n[i + 1], n[i + 2]) - 1) < 1e-5,
+            key,
+          );
+          if (Math.abs(x) < 0.1) {
+            lift = Math.max(lift, (q[i + 1] - p[i + 1]) / scale);
+            narrow = Math.max(
+              narrow,
+              (Math.abs(p[i + 2]) - Math.abs(q[i + 2])) / scale,
+            );
+          }
+        }
+        assert.ok(lift > 0.015 && narrow > 0.008, key + " " + [lift, narrow]);
+        fit(0.5);
+        const mid = mesh.getPositionData(false, true);
+        for (let i = 0; i < p.length; i++)
+          assert.ok(Math.abs(mid[i] - (p[i] + q[i]) / 2) < 1e-6, key);
+        fit(0);
+        assert.equal(mesh.morphTargetManager, null);
+        assert.deepEqual(mesh.getVerticesData("position"), p);
+        a.dispose();
+        rig.dispose();
+        assert.equal(scene.morphTargetManagers.length, 0);
+      }
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
