@@ -11,6 +11,18 @@ out.mkdir(exist_ok=True)
 size = 384
 y, x = np.indices((size, size)) / size
 
+def save(model,suffix,values):
+    image=Image.fromarray(np.clip(values*255+.5,0,255).astype("uint8"))
+    image.save(out/(model+'-'+suffix+'.png'))
+    # Average components in linear space and restore normal length.
+    if suffix=='normal':
+        n=values.reshape(size//2,2,size//2,2,3).mean(axis=(1,3))*2-1
+        n/=np.maximum(1.e-6,np.linalg.norm(n,axis=2,keepdims=True))
+        reduced=Image.fromarray(np.uint8((n+1)*127.5+.5))
+    else:
+        reduced=image.resize((size//2,size//2),Image.Resampling.LANCZOS)
+    reduced.save(out/(model+'-mid-'+suffix+'.png'))
+
 for model, seed, units in [('river', 441, 15), ('sail', 704, 23)]:
     rng = np.random.default_rng(seed)
     def noise(radius):
@@ -36,7 +48,9 @@ for model, seed, units in [('river', 441, 15), ('sail', 704, 23)]:
     rough = (.62 if model=='river' else .77) - .21 * plates + .035 * grain + .03 * noise(12)
     # Recessed seams and variation across plates in linear colour.
     tone=.76+.18*plates+.038*noise(7)+.03*grain+.055*wrinkle
-    Image.fromarray(np.uint8(np.clip(tone,0,1)*255+.5)).save(out/(model+'-color.png'))
+    # Broader variation across neighbouring scales, distinct from surface relief.
+    tone+=.056*noise(16)+.06*(rng.random(len(centers))[ids[:,:,0]]-.5)
+    save(model,'color',tone)
     packed = np.dstack((np.ones_like(rough), rough, np.zeros_like(rough)))
     for suffix, data in [('normal', normal * .5 + .5), ('orm', packed)]:
-        Image.fromarray(np.clip(data*255+.5,0,255).astype('uint8')).save(out / (model+'-'+suffix+'.png'))
+        save(model,suffix,data)

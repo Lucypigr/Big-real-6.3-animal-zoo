@@ -1,0 +1,72 @@
+"""Check exported soles, jaw opening and per-LOD shape on the actual skinned mesh."""
+import bpy
+import json
+import os
+import numpy as np
+from pathlib import Path
+
+folder=Path(os.environ.get("MODEL_STAGE","public"))
+wanted=json.loads(os.environ.get("BATCH_QUADS",'["river","sail"]'))
+report=[]
+for asset in wanted:
+    outlines=[]
+    stride={"river":.5,"sail":.58}[asset]
+    for lod in ("","-mid","-far"):
+        file=asset+lod+".glb"
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        scene=bpy.context.scene
+        scene.render.fps=24
+        bpy.ops.import_scene.gltf(filepath=str((folder/file).resolve()))
+        obj=next(o for o in scene.objects if o.type=="MESH")
+        names={g.index:g.name for g in obj.vertex_groups}
+        pads={n:[] for n in names.values() if n.endswith('Foot')}
+        assert len(pads)==4
+        for v in obj.data.vertices:
+            for g in v.groups:
+                key=names[g.group]
+                if g.weight>.99 and key in pads and v.co.z<.002:
+                    pads[key].append(v.index)
+        assert min(map(len,pads.values()))>4,(file,pads.keys())
+        def coords(t):
+            scene.frame_set(t)
+            mesh=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            pts=np.empty(len(mesh.data.vertices)*3,dtype=np.float32)
+            mesh.data.vertices.foreach_get('co',pts)
+            assert np.isfinite(pts).all()
+            return pts.reshape(-1,3)
+        stance={key:[] for key in pads}
+        height={key:[] for key in pads}
+        for t in range(0,49,2):
+            pts=coords(t)
+            for key,ids in pads.items():
+                foot=pts[ids]
+                y=foot[:,2].min()
+                height[key].append(float(y))
+                phase=(t-12+(24 if key.startswith("fore")==("-" in key) else 0))%48
+                if phase<=24:
+                    stance[key].append(foot.mean(axis=0)+[stride*phase/48,0,0])
+        slide=max(np.linalg.norm(np.ptp(v,axis=0)) for v in stance.values())
+        ground=min(min(v) for v in height.values())
+        clearance=min(max(v) for v in height.values())
+        def gape(t):
+            pts=coords(t)
+            return np.ptp(pts[pts[:,0]>1.54,2])
+        opened=gape(162)-gape(150)
+        silhouette=[]
+        for t in [0,12,24,36,50,62,86,100,150,162,180,220,248]:
+            pts=coords(t)
+            silhouette.append(np.r_[pts.min(axis=0),pts.max(axis=0)])
+        outlines.append(silhouette)
+        row=dict(file=file,slideMm=round(float(slide)*1000,2),lowMm=round(ground*1000,2),
+                 liftMm=round(clearance*1000,2),gapeMm=round(float(opened)*1000,2))
+        print('TETRAPOD',row,flush=True)
+        assert slide<.02 and -.002<ground<.003 and .06<clearance<.15,row
+        assert .08<opened<.16,row
+        report.append(row)
+    delta=np.ptp(np.array(outlines),axis=0).max()
+    print('LOD',asset,delta)
+    assert delta<.015,(asset,delta)
+    for row in report[-3:]:
+        row['familyMaxBoundsDeltaMm']=round(float(delta)*1000,2)
+if os.getenv("REPORT"):
+    Path(os.environ['REPORT']).write_text(json.dumps(report,indent=2)+'\n')

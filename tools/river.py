@@ -47,9 +47,12 @@ def pigment(x,a):
  throat=smooth((-.21-up+.08*sin(16*x+2*up))/.52)
  umber=mix(olive,(.089,.047,.026),.53*smooth((up+.25)*1.4))
  bar=.5+.5*sin(17*x+2.2*up+.73*cos(19*up+9*x))
- shadeMask=.28*smooth((bar-.46)*3)*smooth((up+.46)*2.6)
+ shadeMask=.69*smooth((bar-.36)*2.1)*smooth((up+.49)*2.6)
+ # Ochre flanks break into a lighter ventral fold, with small rust flecks.
+ fleck=sin(66*x+8*sin(4*a))+cos(19*a+32*x)
+ umber=mix(umber,(.47,.197,.055),.54*bell(up,.18,.44)*smooth((fleck+.86)/2))
  c=mix(umber,(.036,.016,.007),shadeMask)
- c=mix(c,(.42,.285,.143),.69*throat)
+ c=mix(c,(.51,.363,.184),.84*throat)
  if x>.73:
   stripe=smooth((x-.73)*6)*smooth((1.53-x)*5)
   c=mix(c,(.037,.018,.012),stripe*.76*smooth(1-abs(up-.33-.10*sin(10*x))/.27))
@@ -105,8 +108,9 @@ def crocodile(x,a):
  # Discontinuous flank rosettes and a pale ventral margin, carried
  # into the neck without wrapping the eye or the nostril.
  mark=sin(12*x+1.9*sin(a*3)+.6*sin(39*x+5*a))+.48*cos(29*x-13*up)
- base=mix(olive,(.33,.257,.111),.52*smooth((.68-up)*1.45))
- base=mix(base,(.029,.028,.016),.86*smooth((mark-.12)*1.48))
+ base=mix(olive,(.37,.292,.14),.76*smooth((.68-up)*1.45))
+ base=mix(base,(.072,.081,.049),.8*smooth((up-.24)*1.9))
+ base=mix(base,(.018,.022,.012),.92*smooth((mark-.12)*1.48))
  return mix(base,(.49,.404,.24),smooth((-.28-up+.081*sin(16*x))/.39))
 
 # Split the snout along an undulating lip line, with separate upper palate
@@ -140,7 +144,11 @@ for lower in [False,True]:
   w=jawWeight(x) if lower else {'head':1}
   for i in range(n+1):
    a=pi*(i/n+int(lower))
-   c=shade(olive,.72+.25*sin(13*x)) if not lower else (.24,.197,.104)
+   c=shade(olive,.78+.21*sin(13*x)) if not lower else (.322,.264,.146)
+   stipple=sin(63*x+8*a)+.59*cos(133*x-7*a)
+   if not sail:
+    c=mix(c,(.036,.032,.013),.94*smooth((stipple-.3)*1.55)*bell(sin(a),-.06,.39))
+    if not lower:c=mix(c,(.23,.213,.116),.52*bell(sin(a),.35,.24))
    if sail:c=pigment(x,a)
    point(skin(x,a+shift*cos(a)),shade(c,random.uniform(.8,1.1)),w)
   for t in [-.8,0,.8]:
@@ -157,22 +165,52 @@ def tooth(x,s,lower,length):
    a=k*2*pi/n;radius=((.016 if length>.06 else .009) if sail else .007)*(1.01-t)
    point((x+radius*cos(a)-t*t*.005,y+radius*sin(a)+s*.002,lip(x)+(1 if lower else -1)*length*t),shade(bone,.65+.31*t),jawWeight(x) if lower else {'head':1})
  join(start,n,3)
-# tiled dorsal osteoderms with swept crests
-for j in range(0 if sail else 41):
- x=-2.22+j*.076
- z,r,h=section(x)
- for k in range(-6,7):
-  a=pi/2+k*.236
-  crest=(abs(k)==2 if x> -1.4 else k==0)
-  if (far or (mid and abs(k)>3)) and not crest:continue
-  start=len(V)
-  # Caudal keels merge into a single, high, swept ridge near the tip.
-  height=.044+.066*bell(x,-1.53,.52) if crest else .017
-  for dx,da,t in [(-.039,.124,-.005),(-.034,.11,.012),(-.029,.03,height)]:
-   for sx,sa in [(-1,-1),(-1,1),(1,1),(1,-1)]:
-    xx=x+sx*abs(dx)-(.57*height if crest and t>.03 else 0)
-    point(skin(xx,a+sa*da,t),shade(olive,random.uniform(.55,1.12)*(.62 if sin(12*x+.55*k)>.44 else 1.16)),weight(xx))
-  join(start,4,3);F.append(tuple(range(start+8,start+12)))
+# Transverse rows narrow to paired keels, then one caudal ridge.
+# The radial tangent points towards -Y on top: walk the relief perimeter
+# clockwise in (axial, angular) coordinates for outward normals.
+def armor():
+ rng=random.Random(8241)
+ for j in range(40):
+  u=j/39
+  anchor=-2.24+3.066*(u*.74+.26*u*u)
+  interval=3.066*(.74+.52*u)/39
+  tail=smooth((-anchor-.69)/.7)
+  neck=smooth((anchor-.4)/.36)
+  rows=0 if anchor<-1.51 else 1 if anchor< -1.21 else 2 if anchor<-.89 else 3 if neck>.34 else 4
+  if anchor<-.99 and anchor>=-1.51 and rows==1: slots=[-1,1]
+  else:slots=range(-rows,rows+1)
+  for k in slots:
+   rank=abs(k)
+   key=rank==(1 if anchor<-.89 else 2) or rows==0
+   if far and not key:continue
+   if mid and rank>3:continue
+   if rank>2 and neck>.25 and (j+k)%3==0:continue
+   x=anchor+interval*(.14*sin(1.32*k+.29*j)+.065*cos(3*k+2.61*j))
+   spread=.226+.092*tail+.05*neck
+   a=pi/2+k*spread+(.021*sin(j*.83+rank) if rank else 0)
+   span=interval*rng.uniform(.48,.57)
+   width=spread*rng.uniform(.48,.62) if rows else .62
+   peak=(.048+.063*bell(x,-1.48,.54)) if key else .014+.011*bell(x,-.23,.72)
+   peak*=rng.uniform(.84,1.12)*(1-.56*smooth((-x-1.94)/.33))
+   col=mix(crocodile(x,a),olive,.38)
+   col=shade(col,(.84+.21*sin(8*x+.8*rank))*rng.uniform(.89,1.17))
+   start=len(V)
+   count=4 if mid or far else 7
+   for scale,height,back,light in [(1,-.009,0,.46),(.96,.008,.04,.83),(.65,peak,.42 if key else .17,1.29)]:
+    for j0 in range(count):
+     q=-2*pi*(j0+.5)/count
+     dx=cos(q)
+     da=sin(q)
+     xx=x+span*(scale*dx-back)
+     angle=a+width*(scale*da*(1+.24*dx) if height<peak else .17*da)
+     lift=height*(1-.32*max(0,dx)) if height>0 else height
+     point(skin(xx,angle,lift),shade(col,light*(.89+.12*dx)),weight(xx))
+   join(start,count,3)
+   F.append(tuple(range(start+2*count,start+3*count)))
+   # Catch winding regressions before the exported surfaces reach Babylon.
+   a0,b0,c0=[Vector(V[i]) for i in F[-1][:3]]
+   assert (b0-a0).cross(c0-a0).dot(Vector((0,cos(a),sin(a))))>0
+if not sail:armor()
 # Permian dorsal fan. Heights, pigmentation and soft tissue are conjectural.
 if sail:
  count=35 if far else 54 if mid else 139
@@ -188,8 +226,11 @@ if sail:
     v=i/spans
     rib=cos(2*pi*t*17)
     px=x+(t-.46)*v*.24
-    py=side*((.024+.02*(1-v))*(1+.23*rib))
-    pz=z+h*.75+v*(crest+h*.25)+v*.013*rib
+    # Progressive taper across stretched membrane and thicker neural spines.
+    raised=(.5+.5*rib)**3
+    py=side*(.013+.038*(1-v)**2+.014*raised*(1-.5*v))
+    py+=.008*v*sin(13*t+v)
+    pz=z+h*.75+v*(crest+h*.25)+v*(.014*rib+.007*sin(38*t))
     # Speculative camouflage with a continuous darker margin. Bands
     # follow the ribs, broken by narrow pale streaks along the crest.
     wavy=v+.046*sin(21*t+3*v)+.024*cos(57*t-5*v)+.012*sin(113*t+7*v)
@@ -200,7 +241,10 @@ if sail:
     c=mix(c,(.67,.323,.079),.84*smooth(1-abs(wavy-.695-.084*stripe)/.135))
     c=mix(c,(.042,.022,.012),smooth((wavy-.77)/.145))
     c=mix(c,(.185,.112,.048),.74*smooth((v-.935)/.065))
-    point((px,py,pz),shade(c,(.95+.19*rib)*random.uniform(.78,1.16)),weight(x))
+    c=mix(c,(.54,.207,.053),.26*raised*smooth((v-.09)*6))
+    pigmentBreak=sin(94*t-10*v)*cos(21*v+48*t)
+    c=mix(c,(.038,.018,.009),.62*smooth((pigmentBreak-.46)*3)*bell(v,.49,.34))
+    point((px,py,pz),shade(c,(.93+.26*rib)*random.uniform(.89,1.11)),weight(x))
   for j in range(count-1):
    for i in range(spans):
     a=start+j*(spans+1)+i
@@ -331,7 +375,12 @@ for s in [-1,1]:
     color=mix(olive,(.37,.245,.113) if sail else (.30,.277,.138),.36*smooth(-offset.z))
     stripe=sin(28*t+2*cos(q)+s*.6)
     tint=(.88+.18*offset.z-.22*smooth((stripe-.18)*1.7))*random.uniform(.83,1.15)
-    if sail:tint*=.67+.18*t
+    if sail:
+     tint*=.78+.18*t
+     color=mix(color,(.069,.027,.012),.54*smooth((stripe+.12)*1.3))
+    else:
+     color=mix(color,(.054,.05,.029),.65*smooth((stripe-.04)*1.47))
+    tint*=1-.31*bell(t,.56,.083)
     point(center+radius*offset,shade(color,tint),weights)
   join(start,segments,steps+1)
   # End the ankle sweep within the pad. The cap shares its rim and
@@ -383,7 +432,7 @@ if not far:
    coord=V[mesh.loops[loop].vertex_index]
    uv.data[loop].uv=(coord[axes[0]]*1.92,coord[axes[1]]*2.32)
  def texture(suffix):
-  img=b.data.images.load(os.path.abspath('generated/'+('sail' if sail else 'river')+'-'+suffix+'.png'))
+  img=b.data.images.load(os.path.abspath('generated/'+('sail' if sail else 'river')+('-mid-' if mid else '-')+suffix+'.png'))
   img.colorspace_settings.name='Non-Color'
   node=nt.nodes.new('ShaderNodeTexImage');node.image=img
   return node.outputs['Color']

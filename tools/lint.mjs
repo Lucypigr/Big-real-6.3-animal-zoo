@@ -66,15 +66,25 @@ function inspect(file) {
     ]) {
       const image = g.images[g.textures[slot.index].source];
       assert.ok(g.bufferViews[image.bufferView].byteLength > 0);
-      if (bird || fish) {
+      {
         const start =
           28 +
           raw.readUInt32LE(12) +
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
-        const width = file.endsWith("-mid.glb") ? 256 : 1024;
+        const width =
+          bird || fish
+            ? file.endsWith("-mid.glb")
+              ? 256
+              : 1024
+            : file.endsWith("-mid.glb")
+              ? 192
+              : 384;
         assert.equal(raw.readUInt32BE(start + 16), width);
-        assert.equal(raw.readUInt32BE(start + 20), width / 2);
+        assert.equal(
+          raw.readUInt32BE(start + 20),
+          bird || fish ? width / 2 : width,
+        );
       }
     }
   }

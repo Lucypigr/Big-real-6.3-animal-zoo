@@ -30,6 +30,8 @@ try {
     if (c.domain === "水生") continue;
     const bird = c.domain === "飛行";
     if (process.env.BIRDS && !bird) continue;
+    if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
+      continue;
     const w = demo(species);
     const start = bird ? 167 : c.asset === "river" ? 12 : 41;
     while (w.time < start) tick(w);

@@ -120,3 +120,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 0.1.28 · src/meadow.ts 的彎曲草葉、八套棲地色彩和覆蓋分布，src/finishes.ts 的編號牌圖集及木框由本專案製作。編號以裝置字型繪製，無另行散布字型。地面沿用上列兩組 Poly Haven 掃描材質，調整草地色彩及分區陰影。未新增下載、付費服務或第三方授權義務。
 
 0.1.29 · 錦鯉、虹鱒、北極紅點鮭各三個 GLB。tools/koi.py 生成眼窩、虹膜、鼻孔、漸進顎部權重與新胸鰭。tools/salmon_skin.py 接替 tools/hide.py 的錦鯉部分，程式原創斑紋、鱗片和圖集。採既有 Blender 4.3.2、NumPy、SciPy、Pillow 工序。未新增外部模型、圖片、服務費或授權義務。食性文字提供遊戲背景，史前食性標為推定。
+
+## 0.1.30 灣鱷與異齒龍
+專案原創 tools/river.py、tools/hide.py 產生 public/river 和 public/sail 三段 GLB。沿原骨架調整甲片、色斑、帆紋、中距法線與材質貼圖。異齒龍軟組織及顏色為藝術推定。未引入外部模型、貼圖、生成服務或額外授權。

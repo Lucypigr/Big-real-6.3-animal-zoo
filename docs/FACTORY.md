@@ -64,3 +64,7 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 - 使用 sh tools/export.sh --plan 與 sh tools/export.sh。tools/salmon_skin.py 現在也負責錦鯉，生成連續色彩、法線及金屬粗糙度圖集。tools/hide.py 只管兩種四足動物。個別重建可用 --family koi 或 --family school，共用腳本變動時請省略篩選，避免只更新其中一組。
 - 魚類近距離圖集 1024×512，中距離 256×128，最右 32/1024 保留中性取樣，眼睛、鰭條和口部由頂點色處理。遠距離為頂點色。tools/lint.mjs 檢查三張圖與尺寸，test/factory.py 核對改動魚類圖集只重建三種。新物種須同步 src/care.ts 的照護提示及 src/growth.ts 的育成資料。
 - URL 指向本機預覽，OUT 指定個別輸出目錄。ONLY=koi,rainbow,char node tools/portraits.mjs 及相同篩選的 node tools/growth.mjs。node tools/swim.mjs 依水生目錄逐種檢查擺尾、胸鰭、上浮和張口。每種取十二幀，其中三幀量測蒙皮後口部最近頂點與該個體浮料中心的距離。嘴型不同時同步檢查 src/feeding.ts 的定位與取樣範圍。node tools/care.mjs 跑橫直向照護及存讀流程。以上都沒有改變物種引進費用或取食扣庫存時機。
+
+## 0.1.30 四足批次
+改 tools/hide.py 僅重建 river、sail。REPORT=/tmp/soles.json sh tools/export.sh --check --force --family river 可重建比對並輸出分級數據。tools/factory.py 在替換前用 Blender 回讀三段 GLB。test/tetrapod.py 採 24 fps 的 48 幀步態，每兩幀取樣四足剛性掌底頂點，依物種步幅補償前進。支撐期中心包圍盒對角須小於 20 mm，全組最低點落在 −2 至 3 mm，四足各自最高抬升中的最小值落在 60 至 150 mm。進食幀 162 相對 150 的吻端垂直跨度增幅須在 80 至 160 mm，13 個姿勢三段外框最大差低於 15 mm。尺度為模型空間，非真實化石測量或遊戲地形 IK。以上時序與界限限此二種。
+瀏覽器另跑 ONLY=river,sail URL=http://localhost:4173 OUT=/tmp/walk node tools/steps.mjs，同樣環境分別執行 portraits.mjs 與 growth.mjs，分開輸出目錄。

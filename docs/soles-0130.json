@@ -1,0 +1,50 @@
+[
+  {
+    "file": "river.glb",
+    "slideMm": 11.52,
+    "lowMm": 0.35,
+    "liftMm": 83.21,
+    "gapeMm": 103.89,
+    "familyMaxBoundsDeltaMm": 9.13
+  },
+  {
+    "file": "river-mid.glb",
+    "slideMm": 11.52,
+    "lowMm": 0.35,
+    "liftMm": 87.7,
+    "gapeMm": 104.17,
+    "familyMaxBoundsDeltaMm": 9.13
+  },
+  {
+    "file": "river-far.glb",
+    "slideMm": 11.52,
+    "lowMm": 0.35,
+    "liftMm": 83.21,
+    "gapeMm": 103.73,
+    "familyMaxBoundsDeltaMm": 9.13
+  },
+  {
+    "file": "sail.glb",
+    "slideMm": 13.39,
+    "lowMm": 0.35,
+    "liftMm": 107.68,
+    "gapeMm": 114.11,
+    "familyMaxBoundsDeltaMm": 2.04
+  },
+  {
+    "file": "sail-mid.glb",
+    "slideMm": 13.39,
+    "lowMm": 0.35,
+    "liftMm": 113.48,
+    "gapeMm": 133.31,
+    "familyMaxBoundsDeltaMm": 2.04
+  },
+  {
+    "file": "sail-far.glb",
+    "slideMm": 13.39,
+    "lowMm": 0.35,
+    "liftMm": 107.68,
+    "gapeMm": 129.64,
+    "familyMaxBoundsDeltaMm": 2.04
+  }
+]

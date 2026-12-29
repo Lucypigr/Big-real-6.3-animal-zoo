@@ -64,7 +64,7 @@ try {
             if (actor(1)?.metadata.lod === lod) break;
             await new Promise((r) => setTimeout(r, 60));
           }
-          if ((bird || fish) && lod === "-mid") {
+          if (lod === "-mid") {
             const material = actor(1)
               .getChildMeshes()
               .find((m) => m.skeleton).material;
@@ -77,7 +77,10 @@ try {
                 await new Promise((resolve) =>
                   t.onLoadObservable.addOnce(resolve),
                 );
-              if (t.getSize().width !== 256 || t.getSize().height !== 128)
+              if (
+                t.getSize().width !== (bird || fish ? 256 : 192) ||
+                t.getSize().height !== (bird || fish ? 128 : 192)
+              )
                 throw Error("incorrect mid atlas");
             }
             draw();
