@@ -1,3 +1,4 @@
+import { fencePressure } from "./personnel.ts";
 import {forecastDrillButton} from "./drillForecast.ts";
 import {sheltered} from "./shelter.ts";
 import { shiftStatus } from "./shifts.ts";
@@ -85,6 +86,7 @@ export function safetyPanel(
         "每 20 秒可出勤，抵達一座門後損耗 −16。降雨、擁擠及動物不適會加速損耗。" +
           (s.monitor ? " 監測器已減緩損耗。" : ""),
       );
+      if (fencePressure(w)) rows.push("圍欄受損加壓 +" + fencePressure(w) + "（監測減免前），請到員工管理 → 圍欄巡檢。");
       if (s.risk === 100)
         rows.push("損耗達上限，陸生、兩棲或飛行成體可到達故障門時將通報。");
       if (r)

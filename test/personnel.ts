@@ -195,3 +195,92 @@ test("連續出勤疲勞達上限才回站休息，休息結束恢復士氣，�
   assert.equal(course(w), "");
   assert.deepEqual(load(w), w);
 });
+
+import { inspectFence, fencePressure } from "../src/personnel.ts";
+import { riskRate } from "../src/safety.ts";
+import { targets } from "../src/workzones.ts";
+
+test("圍欄分段巡檢，停班累積門閂壓力，跨區工單在途重載只耗一組零件", () => {
+  let w = demo();
+  assert.ok(inspectFence(w,65));
+  recruit(w);
+  assert.ok(inspectFence(w,63));
+  assert.ok(inspectFence(w,64));
+  assert.equal(inspectFence(w,65),"");
+  assert.ok(targets(w,"維護員").some(t=>t.p===65 && t.reachable));
+  w.personnel!.shift="停班";
+  w.personnel!.zone="東區";
+  advance(w,99);
+  assert.equal(w.personnel!.wear[65],undefined);
+  advance(w,1);
+  assert.ok(w.personnel!.wear[65]);
+  assert.ok(inspectFence(w,65));
+  assert.equal(w.personnel!.wear[66],undefined);
+  until(w,()=>w.personnel!.wear[65]===12);
+  assert.equal(fencePressure(w),3);
+  assert.equal(riskRate(w)-riskRate({...w,personnel:undefined}),3);
+  assert.ok(!candidates(w).includes(65));
+  assert.equal(dispatch(w,65),"");
+  assert.ok(dispatch(w,65));
+  w.personnel!.shift="全天";
+  advance(w,1);
+  assert.equal(w.personnel!.staff.job,65);
+  assert.ok(outsource(w,65));
+  assert.ok(edit(w,65,"工作門"));
+  w=load(w);
+  until(w,()=>w.personnel!.staff.work>0);
+  assert.ok(w.personnel!.stock===3 && w.personnel!.staff.p===50);
+  until(w,()=>!w.personnel!.wear[65]);
+  assert.equal(w.personnel!.stock,2);
+  assert.equal(fencePressure(w),0);
+  assert.deepEqual(load(w),w);
+  assert.equal(inspectFence(w,65),"");
+  assert.equal(w.personnel!.fences,undefined);
+});
+
+test("圍欄外包保留巡檢，改門取消指定與磨損，拒收錯誤座標、時間與偽造耗損",()=>{
+  const w=demo();
+  recruit(w);
+  const a=w.personnel!;
+  a.shift="停班";
+  inspectFence(w,66);
+  for(const fences of [{66:1},{64:0},{"066":0},null,[]]){
+    assert.throws(()=>load({...w,personnel:{...a,fences} as any}));
+  }
+  a.wear[66]=12;
+  assert.throws(()=>load(w));
+  delete a.wear[66];
+  advance(w,100);
+  const cash=w.cash;
+  assert.equal(outsource(w,66),"");
+  assert.ok(outsource(w,66));
+  assert.equal(w.cash,cash-40);
+  assert.equal(a.fences?.[66],w.time);
+  assert.deepEqual(load(w),w);
+  advance(w,100);
+  assert.equal(dispatch(w,66),"");
+  assert.equal(edit(w,66,"工作門"),"");
+  assert.deepEqual(a.queue,[]);
+  assert.equal(a.fences,undefined);
+  assert.equal(a.wear[66],undefined);
+  assert.deepEqual(load(w),w);
+});
+
+test("雨天同段加速磨損，區內自動派工到場後恢復巡檢",()=>{
+  const w=demo();
+  recruit(w);
+  inspectFence(w,65);
+  const sunny=structuredClone(w);
+  w.rainUntil=900;
+  advance(w,100);
+  advance(sunny,100);
+  assert.equal(w.personnel!.wear[65],sunny.personnel!.wear[65]+1);
+  until(w,()=>w.personnel!.staff.job===65);
+  assert.ok(w.personnel!.wear[65]>=8);
+  assert.deepEqual(load(w),w);
+  until(w,()=>!w.personnel!.wear[65]);
+  assert.equal(w.personnel!.fences?.[65],w.time);
+  assert.deepEqual(load(w),w);
+  advance(w,100);
+  assert.ok(w.personnel!.wear[65]);
+});

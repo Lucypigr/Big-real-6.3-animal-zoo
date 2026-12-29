@@ -59,6 +59,39 @@ try {
   };
   await staff();
   await tap("招募維護員 $90");
+  if (process.env.FENCE) {
+    await tap("排班與工作區");
+    await tap("停班");
+    await tap("返回值勤");
+    await tap("圍欄巡檢");
+    await tap("圍欄 (6,5) 加入巡檢");
+    const broken = await advance((w) => w.personnel.wear[65] === 12);
+    await tap(/圍欄 .*嚴重受損.*指定檢修/);
+    await shot("fence");
+    await tap("返回值勤");
+    await tap("排班與工作區");
+    await tap("全天");
+    await tap("返回值勤");
+    await tap("跟拍維護員");
+    const route = await advance((w) => w.personnel.staff.job === 65 && w.personnel.staff.t > 0);
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(), route);
+    await p.setViewportSize({width:844,height:390});
+    await staff();
+    await tap("圍欄巡檢");
+    const done = await advance((w) => w.personnel.repairs === 1);
+    assert.equal(done.personnel.stock,2);
+    assert.equal(done.personnel.wear[65],undefined);
+    await tap("圍欄 (6,5) 停止巡檢");
+    assert.equal((await state()).personnel.fences,undefined);
+    await shot("fixed");
+    assert.deepEqual(errors,[]);
+    console.log("PASS fence",broken.time,route.time,done.time);
+  } else {
   await tap("在職培訓 $90");
   await tap("排班與工作區");
   await tap("早班");
@@ -115,6 +148,7 @@ try {
     done.personnel.repairs,
     done.personnel.paid,
   );
+  }
 } finally {
   await b.close();
 }

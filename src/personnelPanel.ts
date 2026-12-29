@@ -4,6 +4,8 @@ import { crewRoute } from "./staffRoad.ts";
 import { lessonPanel } from "./staffSkill.ts";
 import { type World, gate,links } from "./world.ts";
 import {
+  inspectFence,
+  fencePressure,
   label,
   workTime,
   working,
@@ -118,11 +120,17 @@ export function personnelPanel(
           a.morale,
         "零件 " + a.stock + "/6　已修 " + a.repairs + "　外包 " + a.outsourced,
       ].join("\n");
-    if (page === "工單") {
+    if (page === "圍欄" || page === "工單") {
+      const fences = page === "圍欄";
       const rows = w.land.flatMap((c, i) => {
-        if (c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店")
+        if (fences ? c.type !== "圍欄" || w.watch?.sluice?.door === i : c.type !== "茶屋" && c.type !== "驛站" && c.type !== "禮品店")
           return [];
         const reachable = !!crewRoute(w,gate,(p)=>links(w,i).includes(p));
+        const enroll = fences ? action("", () => {
+          message = inspectFence(w, i) || label(w, i) +
+            (a.fences?.[i] === undefined ? " 已停止巡檢" : " 已納入巡檢");
+          render();
+        }) : undefined;
         const order = action("", () => {
           if (a.queue.includes(i)) {
             a.queue.splice(a.queue.indexOf(i), 1);
@@ -134,22 +142,34 @@ export function personnelPanel(
           message = outsource(w, i) || label(w, i) + " 已由外包維修";
           render();
         });
-        return [{ i, order, vendor, reachable }];
+        return [{ i, order, vendor, reachable, enroll }];
       });
       render = () => {
         update(
           brief() +
-            "\n手動派工可跨區。8 次自動檢修，12 次故障改道。外包立即修好，不消耗零件。" +
-            (rows.length ? "" : "\n請先建造茶屋、禮品店或驛站。"),
+            (fences
+              ? "\n巡檢 " + Object.keys(a.fences ?? {}).length + " 段 · 門閂加壓 +" + fencePressure(w) +
+                "\n每 10 秒磨損 +1，雨天、動物靠近各再 +1。8 起自動派工，12 嚴重受損。維修用 1 組零件，可外包。未通路段需接步道或員工道。" +
+                (rows.length ? "" : "\n園內尚無一般圍欄。")
+              : "\n手動派工可跨區。8 次自動檢修，12 次故障改道。外包立即修好，不消耗零件。" +
+            (rows.length ? "" : "\n請先建造茶屋、禮品店或驛站。")),
         );
-        for (const { i, order, vendor, reachable } of rows) {
+        for (const { i, order, vendor, reachable, enroll } of rows) {
           const n = a.wear[i] ?? 0;
+          if (enroll) {
+            const enabled = a.fences?.[i] !== undefined;
+            const caption = label(w,i) + (enabled ? " 停止巡檢" : reachable ? " 加入巡檢" : " 未通路");
+            if (enroll.textContent !== caption) enroll.textContent = caption;
+            enroll.hidden = !!n;
+            enroll.disabled = !enabled && !reachable;
+            order.hidden = !n;
+          }
           const text =
             label(w, i) +
             " " +
             n +
             "/12" + (!assigned(w,"維護員",i)?" · 區外":"") +
-            (n === 12 ? " 故障" : "") +
+            (n === 12 ? fences ? " 嚴重受損" : " 故障" : "") +
             " · " +
             (!reachable
               ? "步道未通"
@@ -221,6 +241,7 @@ export function personnelPanel(
         );
       action("分區派工", () => open("分區"));
       action("技能訓練", () => open("技能"));
+      action("圍欄巡檢", () => open("圍欄"));
       action("檢修工單", () => open("工單"));
       action("排班與工作區", () => open("排班"));
       action("跟拍維護員", focus);

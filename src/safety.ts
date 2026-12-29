@@ -1,3 +1,4 @@
+import { fencePressure } from "./personnel.ts";
 import {validSluice, type Sluice} from "./sluice.ts";
 import {isAirBreather,pelagic,surfaceTicks} from "./ichthyosaurs.ts";
 import {logEvent} from "./journal.ts";
@@ -276,7 +277,7 @@ export function riskRate(w: World) {
   return Math.max(0,
     (w.animals.length ? 2 : 0) +
     (tired ? 3 : 0) +
-    (exposed ? 4 : 0) +
+    (exposed ? 4 : 0) + fencePressure(w) +
     (w.guests.length > 15 ? 1 : 0) - Number(applied(w,"安全")) - Number(installed(w,"門閂"))
   );
 }

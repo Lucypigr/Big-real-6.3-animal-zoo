@@ -668,7 +668,7 @@ export function edit(
     if (tool === "禮品店") openShop(w,p);
     if (w.quiet && !publicWay(c.type)) w.quiet.zones=w.quiet.zones.filter(q=>q!==p);
     if (old.gift && tool === "拆除") closeShop(w,p);
-    if (w.personnel && tool === "拆除") removeStation(w, p);
+    if (w.personnel && (tool === "拆除" || old.type === "圍欄")) removeStation(w, p);
     if (old.house && tool === "拆除") {
       salvage(w, bill(undefined, old.house).refund);
       delete c.house;

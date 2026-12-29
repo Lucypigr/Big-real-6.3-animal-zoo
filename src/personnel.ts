@@ -30,6 +30,7 @@ export type Personnel = {
     work: number;
   };
   queue: number[];
+  fences?: Record<number, number>; // park tick when inspection began
   wear: Record<number, number>;
   status: string;
   fatigue: number;
@@ -45,7 +46,38 @@ export type Personnel = {
   outsourced: number;
 };
 const site = (w: World, p: number) =>
-  ["茶屋", "驛站", "禮品店"].includes(w.land[p]?.type);
+  ["茶屋", "驛站", "禮品店"].includes(w.land[p]?.type) ||
+  (w.land[p]?.type === "圍欄" && w.personnel?.fences?.[p] !== undefined);
+
+export function inspectFence(w: World, p: number) {
+  const a = w.personnel;
+  if (!a || !Number.isInteger(p) || w.land[p]?.type !== "圍欄" || w.watch?.sluice?.door === p)
+    return "請選一般圍欄並先招募維護員";
+  if (a.fences?.[p] !== undefined) {
+    if (a.wear[p] || a.staff.job === p) return "請先完成檢修";
+    delete a.fences[p];
+    if (!Object.keys(a.fences).length) delete a.fences;
+    return "";
+  }
+  if (!path(w, gate, p)) return "請在圍欄旁接通步道或員工道";
+  (a.fences ??= {})[p] = w.time;
+  return "";
+}
+export function fencePressure(w: World) {
+  const a = w.personnel;
+  if (!a?.fences || !w.animals.length) return 0;
+  return Math.min(6, Object.keys(a.fences).reduce((sum, key) =>
+    sum + ((a.wear[+key] ?? 0) >= limit ? 3 : (a.wear[+key] ?? 0) >= 8 ? 1 : 0), 0));
+}
+function weatherFences(w: World, a: Personnel) {
+  if (!a.fences) return;
+  for (const [key, since] of Object.entries(a.fences)) {
+    if (w.time <= since || (w.time - since) % 100) continue;
+    const p = +key, adjacent = links(w, p);
+    const stress = 1 + Number(!!w.rainUntil) + Number(w.animals.some(b => adjacent.includes(b.p)));
+    a.wear[p] = Math.min(limit, (a.wear[p] ?? 0) + stress);
+  }
+}
 export const label = (w: World, p: number) =>
   (w.amenities?.sites[p]?.kind??w.land[p].type) + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
 export function closedForRepair(w: World, p: number) {
@@ -149,12 +181,20 @@ export function outsource(w: World, p: number) {
   if (w.cash < 40) return "外包需要 $40";
   pay(w, 40, "maintenance");
   a.outsourced++;
-  removeStation(w, p);
+  clearWork(w, a, p);
   return "";
 }
 export function removeStation(w: World, p: number) {
   const a = w.personnel;
   if (!a) return;
+  if (a.fences) {
+    delete a.fences[p];
+    if (!Object.keys(a.fences).length) delete a.fences;
+  }
+  clearWork(w, a, p);
+}
+function clearWork(w: World, a: Personnel, p: number) {
+  if (a.fences?.[p] !== undefined) a.fences[p] = w.time;
   delete a.wear[p];
   a.queue = a.queue.filter((n) => n !== p);
 }
@@ -195,6 +235,7 @@ export function workTime(a: Personnel) {
 export function personnelTick(w: World) {
   const a = w.personnel!,
     k = a.staff;
+  weatherFences(w, a);
   const atBase = home(a),
     duty = working(w);
   if (duty || !atBase) {
@@ -260,7 +301,7 @@ export function personnelTick(w: World) {
   if (++k.work >= workTime(a)) {
     a.repairs++;
     a.stock--;
-    delete a.wear[k.job];
+    clearWork(w, a, k.job);
     k.work = 0;
     k.job = null;
     k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
@@ -316,6 +357,17 @@ export function validPersonnel(w: World) {
     new Set(a.queue).size !== a.queue.length
   )
     return false;
+  if (a.fences !== undefined) {
+    if (!a.fences || typeof a.fences !== "object" || Array.isArray(a.fences)) return false;
+    for (const [key, start] of Object.entries(a.fences)) {
+      const p = Number(key);
+      if (!nat(p) || String(p) !== key || w.land[p]?.type !== "圍欄" || w.watch?.sluice?.door === p ||
+          !nat(start) || start < a.since || start > w.time) return false;
+      const periods = Math.floor((w.time - start) / 100);
+      const wear = a.wear[p] ?? 0;
+      if (wear < Math.min(limit, periods) || wear > periods * 3) return false;
+    }
+  }
   for (const [key, n] of Object.entries(a.wear)) {
     const p = Number(key),
       c = w.land[p];
@@ -326,7 +378,7 @@ export function validPersonnel(w: World) {
       !nat(n) ||
       !n ||
       n > limit ||
-      n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0) + (c.amenityUses ?? 0))
+      c.type !== "圍欄" && n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0) + (c.amenityUses ?? 0))
     )
       return false;
   }

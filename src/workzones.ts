@@ -69,6 +69,7 @@ export function validWorkzones(w: World) {
 export function targets(w: World, r: Crew) {
   return w.land.flatMap((c, p) => {
     if (
+      !(r === "維護員" && w.personnel?.fences?.[p] !== undefined) &&
       c.type !== "茶屋" &&
       c.type !== "禮品店" &&
       !(c.type === "驛站" && (r !== "清潔員" || w.amenities?.sites[p])) &&

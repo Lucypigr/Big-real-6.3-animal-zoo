@@ -18,7 +18,7 @@
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、預約與退房、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
 工作調度 | 11 | [入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 同職多人協作、其餘職業技能、多倉調撥、士氣與人員替班
 土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
-道路圍欄 | 12 | [跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 建造 → 路線施工 | plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
+道路圍欄 | 12 | [圍欄巡檢](docs/fence-0227.md)、[跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 營運 → 員工管理、建造 → 路線施工 | personnel、plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
 展場與服務 | 13 | 觀賞、用餐、驛站休息、[公廁](docs/wc-g2.jpg)、[飲水站](docs/drink-g2.jpg)、[雙床旅宿](docs/inn-g2.jpg)、禮品銷售 | 建造 | sim、gift、inn、riverLodge、amenities、entrance | [禮品店](docs/gift-g2.jpg) | 進行中 | 正式套組及其餘服務
 交通與路線 | 14 | [觀光船](docs/boat-g2.jpg)、[繫留氣球](docs/balloon-g2.jpg)、雙站選線、[多站接駁](docs/multistop-g2.jpg)、排隊、收費、停駛維修、[纜車轉乘](docs/cable-g2.jpg) | 營運 → 遊園接駁、雲谷纜車、觀光船 | [雙岸營運](docs/water-0219.md)、transport、cable、drive、balloon | [手動放行](docs/drive-g2.jpg)、 [乘車](docs/shuttle-g2.jpg) | 進行中 | 多線聯營及其他載具
@@ -1148,3 +1148,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 0.2.26 · 追逐與預警
 [前後對照、重現與限制](docs/gallop-0226.md)。五種三階共 15 件通過 Blender 回讀與 Babylon 骨端取樣。獵豹雙區實景 50 對位置與行為一致。Chromium 844×390 觸控四倍速於第 10 刻暫停，分流按鈕在首屏，扣款一次後存讀保留 $2592。Node 24.22.3 全套 108 個測試檔通過，失敗及略過均為 0。最後調整面板排列後另驗 mixing、partition、型別、建置、靜態產物與觸控。其餘四種實景、坡道、急轉、幼體與 iPhone 長測待驗。
+
+## 0.2.27 · 圍欄工單與追逐
+[重現、影片和截圖](docs/fence-0227.md)。15 個相關測試檔通過，另補雨天自動派工後 personnel 全 9 案通過。建置與靜態核對通過。一般圍欄採逐段加入，損壞增加門閂負擔。直接破洞、材質差異及多員分工仍待實作。四種大貓補齊平地追逐抽看，仍未正式驗收。未執行本版全庫與真機長測。
