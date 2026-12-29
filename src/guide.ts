@@ -1,4 +1,13 @@
-import { pondAccess, N, x, z, gate, route, type World } from "./world.ts";
+import {
+  catalog,
+  pondAccess,
+  N,
+  x,
+  z,
+  gate,
+  route,
+  type World,
+} from "./world.ts";
 // The checklist inspects public connectivity, including slope and movement
 // restrictions. It never reserves space, starts service or changes world.seed.
 export function guide(w: World) {
@@ -6,7 +15,7 @@ export function guide(w: World) {
     !!route(w, gate, false, (p) => w.land[p].type === type);
   const deck = service("觀景臺"),
     tea = service("茶屋");
-  const fish = w.animals.filter((a) => a.species === "錦鯉");
+  const fish = w.animals.filter((a) => catalog[a.species].domain === "水生");
   const ponds = fish.map((a) => pondAccess(w, a.p));
   const steps: [boolean, string][] = [
     [deck, "建造 → 從南側入口鋪步道，接上觀景臺。"],

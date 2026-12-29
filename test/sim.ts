@@ -779,3 +779,35 @@ test("同框優先實際回應者，沒有回應時取同種最近個體，平�
   assert.equal(partner(a, w.animals), c);
   assert.equal(partner(a, [a, { ...b, species: "灣鱷" }]), undefined);
 });
+
+import salmonids from "../src/salmonids.json" with { type: "json" };
+for (const name of Object.keys(salmonids) as (keyof typeof salmonids)[]) {
+  test(name + " 入池、逐尾餵食、進食中存讀和營收", () => {
+    const w = demo(name);
+    assert.equal(w.animals.length, 3);
+    const fed = new Set();
+    for (let i = 0; i < 2200; i++) {
+      tick(w);
+      for (const a of w.animals) {
+        assert.equal(a.species, name);
+        assert.equal(w.land[a.p].type, "池塘");
+        assert.equal(a.health, 100);
+        if (a.mealSource !== undefined && !fed.has(a.id)) {
+          const copy = decode(
+            JSON.stringify({ date: "2026-12-29", world: w }),
+          ).world;
+          const next = structuredClone(w);
+          for (let t = 0; t < 22; t++) {
+            tick(next);
+            tick(copy);
+          }
+          assert.deepEqual(copy, next);
+          fed.add(a.id);
+        }
+      }
+    }
+    assert.equal(fed.size, 3);
+    assert.ok(w.sales && w.views);
+    assert.equal(w.cash, 6000 + w.tickets + w.sales - w.spent);
+  });
+}

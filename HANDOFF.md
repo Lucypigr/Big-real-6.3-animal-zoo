@@ -100,3 +100,6 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 ## 0.1.13 · 2026-12-29
 0.1.12 基準 895aff7。營運 → 動物清單 → 選個體 → 雙隻同框。src/observe.ts 僅管理鏡頭，保留原本的接觸判定與固定 tick。src/visibility.ts 只處理靜態、無法點選的草叢與岸邊批次，勿直接加入會淡出的圍欄。另在視線必定落地時略過遠景。開啟即時陰影須先恢復完整索引。
 URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換。FILM=1 另取連續畫面。OLD、NEW 指兩份建置，OUT 指新資料夾，node tools/frustum.mjs 比對 15 個鏡頭。保留 npm test、型別及既有回歸。勿推論所有鏡頭都無遮蔽或自動構圖可以涵蓋任意大距離。
+
+## 0.1.14 · 2026-12-29
+程式基準 3492a62。依更新指示改以骨架家族批次製作。存檔 → 虹鱒池或北極紅點鮭池 → 追蹤。重建見 docs/FACTORY.md，驗收見 QUALITY。鳥類執行 node tools/flight.mjs 後用 Blender 跑 tools/flight.py，使用生成的 Avian 骨架套原創羽翼。下一批處理飛行物種、棲地邊界、起降與照護，不重跑舊版長測。保持 goal1，未發布。

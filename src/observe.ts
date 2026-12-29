@@ -23,7 +23,7 @@ export function partner(a: Animal, animals: Animal[]) {
 // Bound each animal independently rather than enclosing the empty space
 // between the two in a large sphere. Reserve margins for the phone controls.
 export function pairCamera(species: Species) {
-  const fish = species === "錦鯉";
+  const fish = catalog[species].domain === "水生";
   let initial = true,
     lastAspect = 0,
     lastRadius = 0,

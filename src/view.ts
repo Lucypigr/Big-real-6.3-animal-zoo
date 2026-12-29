@@ -947,6 +947,9 @@ export async function view(
   const visitor = visitors(scene, !!cache);
   function actor(asset: string, id: number, lod: Level) {
     const animal = !!asset;
+    const swimmer = Object.values(catalog).some(
+      (c) => c.asset === asset && c.domain === "水生",
+    );
     const root = new TransformNode("actor", scene);
     const instance = animal
       ? libraries.get(asset + lod)!.instantiateModelsToScene()
@@ -967,7 +970,7 @@ export async function view(
     blob.parent = root;
     blob.position.y = 0.018;
     let ration: Mesh | undefined;
-    if (asset === "koi") {
+    if (swimmer) {
       ration = M.CreateGround(
         "floating feed",
         { width: 0.4, height: 0.4 },
@@ -983,7 +986,7 @@ export async function view(
       blob.visibility = 0.5;
     }
     let bite: ReturnType<typeof bitePose> | undefined;
-    if (instance && asset !== "koi") {
+    if (instance && !swimmer) {
       const food = mouthful(scene, root, rationMaterial, !!cache);
       food.parent = null;
       root.onDisposeObservable.add(() => food.dispose());
@@ -1008,7 +1011,7 @@ export async function view(
       playback: instance ? poseRig(instance.skeletons[0]) : undefined,
       supports: new Map() as Supports,
       plant:
-        instance && asset !== "koi" && lod !== "-far"
+        instance && !swimmer && lod !== "-far"
           ? contactRig(instance.skeletons[0])
           : undefined,
       positioned: false,

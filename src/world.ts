@@ -25,7 +25,9 @@ export const serviceRules = {
 };
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
+import salmonids from "./salmonids.json" with { type: "json" };
 export const catalog = {
+  ...salmonids,
   錦鯉: {
     asset: "koi",
     stride: 0.69,
@@ -249,7 +251,7 @@ export function edit(w: World, p: number, tool: Tool) {
     ) {
       Object.assign(c, old);
       invalidate(w, p);
-      return "請為錦鯉保留相連水域";
+      return "請為魚類保留相連水域";
     }
     if (habitat(c.type) && new Set(w.animals.map((a) => a.species)).size > 1) {
       const occupied = new Map(w.animals.map((a) => [a.p, a.species]));
@@ -650,7 +652,7 @@ export function tick(w: World) {
           const pond = pondAccess(w, a.p);
           // Allow four cells of travel before feeding becomes due.
           const joinAt = Math.floor(
-            45 - 4 * Math.ceil(10 / catalog.錦鯉.speed) * 0.09,
+            45 - 4 * Math.ceil(10 / catalog[a.species].speed) * 0.09,
           );
           const distances = new Map<number, number>();
           const distance = (p: number) => {
@@ -908,7 +910,7 @@ export function demo(species: Species = "灣鱷") {
   for (let j = 1; j <= 3; j++) edit(w, 7 + j * N, j === 3 ? "觀景臺" : "步道");
   for (let i = 4; i <= 10; i++)
     if (i !== 7) edit(w, i + 3 * N, i === 5 ? "茶屋" : "步道");
-  if (species === "錦鯉") {
+  if (catalog[species].domain === "水生") {
     for (let j = 5; j <= 7; j++)
       for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");

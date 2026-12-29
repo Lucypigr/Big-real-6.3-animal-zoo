@@ -238,5 +238,137 @@
     "clips": [
       "SwimmerAction"
     ]
+  },
+  {
+    "file": "rainbow.glb",
+    "sha256": "87b8cf893a0e6192496df809e6c9888ffe572cace54a54e3b6ac0899d28b6e7c",
+    "size": 2154820,
+    "triangles": 27008,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "rainbow-mid.glb",
+    "sha256": "aacedd70d74cc05b86c701ccb69ee964f32a9ced2b7aac5a11050cf9044b1235",
+    "size": 473848,
+    "triangles": 7776,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "rainbow-far.glb",
+    "sha256": "56fb140fee85446d8edc0627f57376d48313ab1e5654354e7089cd470ab24549",
+    "size": 157864,
+    "triangles": 2096,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "char.glb",
+    "sha256": "5b99add12f383d186bbcb31e50ddb669a0936008a985252cfccc9790f828f408",
+    "size": 2149912,
+    "triangles": 27008,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "char-mid.glb",
+    "sha256": "533358468764f9064f11ca06eaf6fcd1e723cc2e791dbabc62f9998bad1bad8b",
+    "size": 473964,
+    "triangles": 7776,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "char-far.glb",
+    "sha256": "00d72073d273539eb081c6dd4297fd5cbcf3345737b834b669ea5cf8fd0060bd",
+    "size": 157856,
+    "triangles": 2096,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "pectoral-1",
+      "pectoral1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
   }
 ]

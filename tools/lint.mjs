@@ -1,15 +1,19 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+const stock = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
+const extra = Object.values(stock);
 function inspect(file) {
-  const raw = fs.readFileSync("public/" + file);
+  const p = extra.find((e) => file.split(/[.-]/)[0] === e.asset);
+  const dir = (p && process.env.ASSET_STAGE) || "public";
+  const raw = fs.readFileSync(dir + "/" + file);
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
-  const fish = file.startsWith("koi");
+  const fish = !!p || file.startsWith("koi");
   assert.equal(bones.length, fish ? 11 : 18);
   if (fish) {
     for (const joint of [
@@ -26,12 +30,15 @@ function inspect(file) {
   for (const attr of ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"])
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   const pos = g.accessors[primitive.attributes.POSITION];
-  assert.ok(Math.abs(pos.max[0] - pos.min[0] - (fish ? 0.79 : 4)) < 0.15);
+  assert.ok(
+    Math.abs(pos.max[0] - pos.min[0] - (p?.length ?? (fish ? 0.79 : 4))) < 0.15,
+  );
   const near = !file.endsWith("-far.glb");
   const mat = g.materials[primitive.material];
   if (near) {
     assert.ok(Number.isInteger(primitive.attributes.TEXCOORD_0));
     for (const slot of [
+      ...(p ? [mat.pbrMetallicRoughness.baseColorTexture] : []),
       mat.normalTexture,
       mat.pbrMetallicRoughness.metallicRoughnessTexture,
     ]) {
@@ -53,7 +60,7 @@ function inspect(file) {
   };
 }
 const models = [];
-for (const name of ["river", "sail", "koi"]) {
+for (const name of ["river", "sail", "koi", ...extra.map((e) => e.asset)]) {
   const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
     inspect,
   );

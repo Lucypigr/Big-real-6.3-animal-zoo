@@ -75,15 +75,15 @@ export function decode(raw: string): { world: World; date: string } {
           (int(a.mealPortion) &&
             a.mealPortion < 20 &&
             a.action === "進食" &&
-            a.species !== "錦鯉" &&
+            catalog[a.species].domain !== "水生" &&
             w.land[a.p].type === "食臺")) &&
         (a.mealSource === undefined ||
-          (a.species === "錦鯉" &&
+          (catalog[a.species].domain === "水生" &&
             a.action === "進食" &&
             near(a.p).includes(a.mealSource) &&
             w.land[a.mealSource].type === "食臺" &&
             w.land[a.mealSource].h === w.land[a.p].h)) &&
-        (a.species !== "錦鯉" ||
+        (catalog[a.species].domain !== "水生" ||
           [a.p, ...a.path].every(
             (p) => w.land[p].type === "池塘" && w.land[p].h === w.land[a.p].h,
           )) &&

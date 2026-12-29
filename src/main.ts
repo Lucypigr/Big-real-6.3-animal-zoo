@@ -146,14 +146,19 @@ function render() {
   const choices: Record<string, Tool[]> = {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
     建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "拆除"],
-    照護: ["灣鱷", "異齒龍", "錦鯉", "食臺", "補料", "治療"],
+    照護: [
+      ...(Object.keys(catalog).reverse() as Tool[]),
+      "食臺",
+      "補料",
+      "治療",
+    ],
   };
   if (choices[tab]) {
     p.textContent =
       tab === "建造"
         ? "從南側入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。"
         : tab === "照護"
-          ? "各物種請分區。錦鯉需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍為推測重建。"
+          ? "各物種請分區。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。異齒龍為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
     for (const t of choices[tab])
       action(
@@ -162,9 +167,12 @@ function render() {
           (price[t as keyof typeof price] ??
             (
               {
-                錦鯉: catalog.錦鯉.cost,
-                灣鱷: catalog.灣鱷.cost,
-                異齒龍: catalog.異齒龍.cost,
+                ...Object.fromEntries(
+                  Object.entries(catalog).map(([key, entry]) => [
+                    key,
+                    entry.cost,
+                  ]),
+                ),
                 治療: 75,
                 補料: 35,
               } as Partial<Record<Tool, number>>
@@ -323,6 +331,13 @@ function render() {
       ["示範園", demo],
       ["錦鯉池", () => demo("錦鯉")],
       ["二疊紀園", () => demo("異齒龍")],
+      ...Object.keys(catalog)
+        .filter(
+          (k) =>
+            k !== "錦鯉" &&
+            catalog[k as keyof typeof catalog].domain === "水生",
+        )
+        .map((k) => [k + "池", () => demo(k as keyof typeof catalog)] as const),
     ] as const)
       action(name, () => {
         if (confirm("目前進度將備份，開始" + name + "？")) {
@@ -468,10 +483,12 @@ async function start() {
           : "") +
         " · 飢餓 " +
         Math.round(a.hunger) +
-        (a.species === "錦鯉" ? " · 水生" : " · 口渴 " + Math.round(a.thirst)) +
+        (catalog[a.species].domain === "水生"
+          ? " · 水生"
+          : " · 口渴 " + Math.round(a.thirst)) +
         " · 健康 " +
         Math.round(a.health) +
-        (a.species === "錦鯉" && a.hunger > 75
+        (catalog[a.species].domain === "水生" && a.hunger > 75
           ? " · 請補料或增設岸邊食臺"
           : "");
       if (tab === "個體")
