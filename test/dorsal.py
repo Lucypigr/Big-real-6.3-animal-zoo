@@ -21,6 +21,31 @@ for profile in profiles:
         mesh=next(o for o in scene.objects if o.type=="MESH")
         rig=next(o for o in scene.objects if o.type=="ARMATURE")
         assert rig.animation_data.action, file
+        # Compare actual opposite opercular margins. A change in world
+        # position from swimming by itself cannot increase their distance.
+        rims=[]
+        for side in (-1,1):
+            name="operculum"+str(side)
+            assert rig.data.bones[name].parent.name=="head",file
+            idx=mesh.vertex_groups[name].index
+            weights=[(v.index,g.weight) for v in mesh.data.vertices
+                     for g in v.groups if g.group==idx and g.weight>.55]
+            assert len(weights)>=3,(file,name,len(weights))
+            assert all(mesh.data.vertices[i].co.y*side>0 for i,_ in weights),file
+            rims.append([i for i,_ in weights])
+        widths=[]
+        jaw=[]
+        for f in (51,57,63,69,75):
+            scene.frame_set(f)
+            evaluated=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            centres=[sum((evaluated.vertices[i].co for i in rim),
+                        evaluated.vertices[0].co*0)/len(rim) for rim in rims]
+            widths.append((centres[0]-centres[1]).length/profile["length"])
+            jaw.append(rig.pose.bones["jaw"].matrix_basis.to_quaternion().angle)
+        assert widths[2]>widths[1]>widths[0] and widths[2]>widths[3]>widths[4],(file,widths)
+        assert .006<widths[2]-widths[0]<.035 and abs(widths[0]-widths[-1])<.001,(file,widths)
+        assert jaw[1]>jaw[2]>jaw[3],(file,jaw)
+        print("GILL",file,*[round(d,5) for d in widths],flush=True)
         groups={mesh.vertex_groups["dorsal_"+str(i)].index for i in range(7)}
         points=[v.index for v in mesh.data.vertices
                 if sum(g.weight for g in v.groups if g.group in groups)>.98]

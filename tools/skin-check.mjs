@@ -14,6 +14,7 @@ export function checkSkin(raw, g, file, profile) {
   const face = profile?.cranium;
   const scale = face ? profile.length / 0.789 : 1;
   const pupils = new Set();
+  const margins = new Set();
   let total = 0;
   for (const mesh of g.meshes)
     for (const { attributes } of mesh.primitives) {
@@ -91,6 +92,18 @@ export function checkSkin(raw, g, file, profile) {
           if (joint(v, k) >= joints) fail("JOINTS_0", v);
           const w = weight(v, k);
           if (!(w >= 0 && w <= 1)) fail("WEIGHTS_0", v);
+          if (w > 0 && names[joint(v, k)].startsWith("operculum")) {
+            const side = names[joint(v, k)] === "operculum1" ? 1 : -1;
+            // Blender +Y maps to glTF -Z. Neither hinge may bind
+            // the opposite cheek or the hard rim of the eye.
+            if (
+              position(v, 2) * side >= 0 ||
+              position(v, 0) / scale >=
+                (face ? face.eye - face.radius * 1.8 : 0.247)
+            )
+              fail("operculum side", v);
+            if (w > 0.55) margins.add(side);
+          }
           // A valid unit sum can still pull the low belly into the knee.
           if (
             equid &&
@@ -106,6 +119,8 @@ export function checkSkin(raw, g, file, profile) {
       }
       total += count;
     }
+  if (names.includes("jaw"))
+    assert.ok(margins.size === 2, file + " missing opercular margins");
   if (face) {
     assert.ok(pupils.has(-1) && pupils.has(1), file + " missing pupil centres");
     const jaw = g.nodes[g.skins[0].joints[names.indexOf("jaw")]];

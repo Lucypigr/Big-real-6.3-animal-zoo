@@ -73,7 +73,10 @@ try {
             .skeleton.bones.map((b) => {
               const matrix = b.getTransformNode().computeWorldMatrix(true);
               const point = matrix.getTranslation();
-              if (b.name.startsWith("dorsal_")) {
+              if (
+                b.name.startsWith("dorsal_") ||
+                b.name.startsWith("operculum")
+              ) {
                 const V = point.constructor;
                 // A stationary pivot alone cannot detect a dropped fin animation.
                 return V.TransformCoordinates(new V(0, 0.05, 0), matrix);
@@ -105,7 +108,7 @@ try {
       { frames, fish },
     );
     console.log(species, result);
-    assert.equal(result.bones, 18);
+    assert.equal(result.bones, fish ? 20 : 18);
     assert.ok(result.unchanged);
     assert.ok(result.shifts.every((d) => d < 0.1));
   }

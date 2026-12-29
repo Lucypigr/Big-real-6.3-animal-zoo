@@ -344,3 +344,25 @@ test("即使遠距不掛貼圖，猛禽仍須保留換羽用的 UV 分區", () =
     raw.writeFloatLE(0.25, start + i * (view.byteStride ?? 8));
   assert.throws(() => checkSkin(raw, g, file), /neutral or distal vane/);
 });
+
+test("魚鰓蓋左右誤綁與漏綁，即使骨數及權重和正確亦拒收", () => {
+  for (const [asset, profile] of [
+    ["koi", undefined],
+    ...Object.values(salmonids).map((p) => [p.asset, p]),
+  ]) {
+    for (const suffix of ["", "-mid", "-far"]) {
+      const file = "public/" + asset + suffix + ".glb";
+      const bytes = fs.readFileSync(file),
+        g = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
+      checkSkin(bytes, g, file, profile);
+      const node = g.nodes.find((n) => n.name === "operculum1");
+      node.name = "operculum-1";
+      assert.throws(() => checkSkin(bytes, g, file, profile), /operculum side/);
+      node.name = "head";
+      assert.throws(
+        () => checkSkin(bytes, g, file, profile),
+        /missing opercular margins/,
+      );
+    }
+  }
+});

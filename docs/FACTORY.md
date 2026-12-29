@@ -3,7 +3,7 @@
 ## 鮭科
 前置環境沿用 Blender 4.3.2、Node 24、Python、NumPy、SciPy 與 Pillow。執行 npm ci。調整 src/salmonids.json，保留已發行的物種名及資源鍵。長度單位為米，速度是每秒格數，stride 為擺尾週期的前進距離。背側、體側、腹側與斑點使用 sRGB 0–255，鰭色使用線性值。參數是代表個體和遊戲設計值。只適用於相同鰭配置、上下顎和泳姿的鮭科魚體。跨骨架家族先驗證關節與行為。
 
-1. 執行 python3 tools/school.py。依固定種子產生色斑、法線及粗糙度。依物種重建截面、下顎、脂鰭、尾叉、胸鰭根與骨架尺寸。共用 18 骨和五段動作時序。三種 LOD 在暫存目錄完成後核對 GLB 結構、骨名、動畫、材質、尺寸及面數。失敗時保留 public 舊模型。檔案輸出及雜湊見 docs/assets.json。重建全庫使用 sh tools/export.sh。
+1. 執行 python3 tools/school.py。依固定種子產生色斑、法線及粗糙度。依物種重建截面、下顎、脂鰭、尾叉、胸鰭根與骨架尺寸。共用 20 骨和五段動作時序。三種 LOD 在暫存目錄完成後核對 GLB 結構、骨名、動畫、材質、尺寸及面數。失敗時保留 public 舊模型。檔案輸出及雜湊見 docs/assets.json。重建全庫使用 sh tools/export.sh。
 2. npm test，npm run build。啟動本機靜態伺服器。URL 指建置網址，node tools/shoal.mjs 逐池檢查材質及游動。FISH=虹鱒 node tools/play.mjs 以觸控建園測消費、補料和重載。更換 FISH 可跑其他魚。原始畫面存於 /tmp。每批保留一組新舊輪廓和動作，集中修正，不為相同內容反覆錄影。
 3. 正式驗收另查近景解剖、動作連續性、與水面和餌料的接觸、生命階段及手機實機。新增物種不可只改顏色。
 
@@ -272,3 +272,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - OUT=/tmp/clearance.json node tools/clearance.mjs 以各示範園 4000 tick 掃描移動軸向的投影範圍。這是找取樣點的近似，未套用轉身，非實際穿插次數。新家族需確認前後長度、食臺距離、移動域及翼展，不自動套用長尾轉身。
 - 提供 dist 於 3000，OUT=/tmp/paths node tools/passing.mjs 由模擬狀態重播灣鱷與異齒龍。每幀從蒙皮後的頂點算世界座標，兩隻在相同 5 cm 水平格內的高度範圍相交時計一欄。LOD、視角與採樣時刻影響結果，須同時看畫面，細小穿插可能漏判。OUT=/tmp/inspect node tools/clearance-touch.mjs 由動物清單觸控切換至近景同框。
 - src/trayClearance.ts 僅接入 river、sail。以同伴在後方一格的進度和成長比例調整轉角。空側須同高、可站立、未被別人佔用。進食保留原姿勢。轉身只影響表現，不得改變權威格位、配給或存檔。
+
+### 0.1.91 四種魚的鰓蓋
+- tools/koi.py 同時供錦鯉及鮭科使用，改共用來源要跑 python3 tools/factory.py。沿用鰓蓋後緣弧及魚頭站位，於 head 下新增左右 operculum，命名為 operculum1、operculum-1。開口與展鰓相差約四分之一週期，攝食時縮小展幅。骨架 18 → 20，五段動作、背鰭、顎關節和圖集不變。無新增網格或每幀 JS 計算。
+- tools/lint.mjs 核對兩側旋轉軌。tools/skin-check.mjs 依 glTF 負 Z 對應 Blender 正 Y 檢查左右方向、眼眶界線與有效權重。test/dorsal.py 對每個 LOD 重新匯入，取權重大於 0.55 的兩組頂點，量測兩側形變後中心間距，核對下顎先達峰值、鰓蓋後開及收合。驗的是既定動畫設計，沒有推定生物實測頻率。
+- 以 3000 供應 dist，OUT=/tmp/gills node tools/gills.mjs 從各示範園第一尾休息期間取五個時間點。URL=http://127.0.0.1:3000 node tools/rig-swap.mjs 核對 LOD 切換。換魚頭比例或接入新魚時重查鰓蓋前緣與眼眶，檢查成魚與幼魚的外觀及動作。

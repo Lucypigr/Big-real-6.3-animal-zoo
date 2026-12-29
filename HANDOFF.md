@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.90
+# Goal 1 · 霧溪谷 0.1.91
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -339,3 +339,6 @@ src/attention、view、observe 同伴回望及停棲鏡位，營運 → 動物�
 
 ## 0.1.90 · 2026-12-29 · 基準 95e301d
 src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → 營運 → 動物清單 → 雙隻同框。工具見 docs/FACTORY。194 項通過、三段 33 幀抽樣、兩種觸控及 HTTP 46 檔核對完成。docs/field-0.1.90.zip。10 候選、0 正式，iPhone 未驗，未發布。保留 Goal 1。接續優先強化量產管線的跨家族動態與近景驗收，擴及尚未覆蓋的形態和動作，避免重測相同取樣。受限場地列入品質缺口。
+
+## 0.1.91 · 2026-12-29 · 基準 54913a6
+四池 → 營運 → 動物清單 → 頭部特寫。tools/koi.py 魚骨架目前 20 骨，新增 operculum1 與 operculum-1。見 docs/FACTORY、QUALITY。12 GLB 回讀、195 項、tools/gills.mjs、tools/rig-swap.mjs 及 HTTP 46 檔通過，docs/field-0.1.91.zip。10 候選、0 正式，未發布，iPhone 未驗。仍在 Goal 1。接續轉向對全園及多物種都有明顯幫助的自然場景和光影，或可合法取得的新家族代表素材。勿重測同一鰓蓋週期。

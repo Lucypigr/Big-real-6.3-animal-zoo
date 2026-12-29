@@ -73,6 +73,14 @@ for x in xs:
   if profile:arc=x-face["gill"]-face["sweep"]*(1-cos(theta*1.9))-face["tilt"]*sin(theta)
   window=max(0,min(1,(1.2-abs(theta))*5))
   relief=window*(.0031*math.exp(-((arc-.016)/.016)**2)-.0016*math.exp(-(arc/.0045)**2)) if not far else 0
+  # Fan out the posterior edge of each operculum. Blend through the
+  # existing cheek rings, preserving the dorsal seam and orbital socket.
+  orbit=face["eye"]-face["radius"]*1.8 if profile else .247
+  plate=window*math.exp(-((arc-.009)/(.015 if arc<.009 else .027))**2)
+  plate*=max(0,min(1,(orbit-x)/.018))
+  if plate>.001:
+   w={joint:value*(1-plate) for joint,value in w.items()}
+   w["operculum"+str(1 if cos(a)>0 else -1)]=plate
   hinge=face["gape"] if profile else .266
   if x>hinge and sin(a)<-.08:
    # Deform a gradual hinge at the cheek, keep the upper lip on the skull.
@@ -288,6 +296,10 @@ else:add("jaw",(.285,0,-.035),(.356,0,-.04),"head")
 for name,x,y,parent in [("waist",.014,-.09,"thorax"),("peduncle",-.09,-.18,"waist"),("caudal",-.18,-.265,"peduncle"),("fan",-.265,-.44,"caudal")]:
  add(name,(x,0,0),(y,0,0),parent)
 for s in [-1,1]:
+ # Hinge anterior to the trailing rim and below the orbit.
+ hinge=(face["gill"] if profile else .195)+.063
+ radius=shape(hinge)[0]
+ add("operculum"+str(s),(hinge,radius*.83*s,0),(hinge-.06,radius*.83*s,0),"head")
  if profile:
   add("pectoral"+str(s),(.16,.042*s,-.029),(.08,.118*s,-.05),"thorax")
   add("pelvic"+str(s),(-.026,.021*s,-.055),(-.09,.07*s,-.097),"waist")
@@ -325,6 +337,10 @@ for index,gain in enumerate([.96,1,.17,.37,.54]):
    key("dorsal_"+str(j),axis,sweep*fold*(1-.32*j/6),f)
   key("jaw",(0,1,0),(.15 if index==3 else .045)*(1+sin(phase*2)),f)
   for s in [-1,1]:
+   # Buccal expansion leads the opening of the opercular valves.
+   # Both sides abduct together, with a narrower excursion during feeding.
+   lift=(.067 if profile else .085)*(.72 if index==3 else 1)
+   key("operculum"+str(s),(0,0,1),-s*lift*(1+sin(phase*2-1.57)),f)
    key("pectoral"+str(s),(1,0,0),s*(.25 if profile else .32)*sin(phase+.3),f)
    key("pelvic"+str(s),(1,0,0),s*.21*sin(phase-1),f)
 b.context.scene.frame_end=249
