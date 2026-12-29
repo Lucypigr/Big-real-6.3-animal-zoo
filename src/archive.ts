@@ -1,3 +1,4 @@
+import { maxRun, runway, held } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
 import {
   hire,
@@ -98,6 +99,38 @@ export function decode(raw: string): { world: World; date: string } {
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
+  const reserved = new Set<number>();
+  for (const a of w.animals) {
+    if (a.passage === undefined) continue;
+    const f = a.passage;
+    requireValue(
+      !!f &&
+        catalog[a.species].domain === "飛行" &&
+        !a.timer &&
+        int(f.length) &&
+        f.length >= 2 &&
+        f.length <= maxRun &&
+        int(f.crossed) &&
+        f.crossed < f.length &&
+        runway(w, a, new Map()) >= held(a),
+    );
+    for (let i = 0; i < held(a); i++) {
+      requireValue(!reserved.has(a.path[i]));
+      reserved.add(a.path[i]);
+    }
+  }
+  if (reserved.size) {
+    for (const a of w.animals)
+      requireValue(
+        !reserved.has(a.p) &&
+          (a.passage !== undefined || !a.t || !reserved.has(a.path[0])),
+      );
+    if (w.keeper)
+      requireValue(
+        !reserved.has(w.keeper.p) &&
+          (!w.keeper.t || !reserved.has(w.keeper.path?.[0])),
+      );
+  }
   const byId = new Map(w.animals.map((a) => [a.id, a]));
   for (const a of w.animals) {
     if (a.contact !== undefined) {

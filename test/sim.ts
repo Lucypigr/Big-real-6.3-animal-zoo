@@ -813,7 +813,7 @@ for (const name of Object.keys(salmonids) as (keyof typeof salmonids)[]) {
 }
 
 import birds from "../src/raptors.json" with { type: "json" };
-import { flightFrame } from "../src/flight.ts";
+import { flightFrame, flightProgress, runway } from "../src/flight.ts";
 for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
   test(species + " 飛行中存讀、阻止封路、降落後覓食飲水與休息", () => {
     const w = demo(species),
@@ -832,7 +832,7 @@ for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
           w.land[a.p].type === "草地" &&
           w.land[a.path[0]].type === "草地"
         ) {
-          stages.add(flightFrame(a.t).label);
+          stages.add(flightFrame(flightProgress(a, a.t)).label);
           if (!saved && a.t > 0.4) {
             const old = structuredClone(w);
             assert.ok(edit(w, a.path[0], "圍欄"));
@@ -922,5 +922,50 @@ for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
     assert.equal(growth(a, w.time).stage, "成年");
     assert.equal(growth(a, w.time).scale, 1);
     assert.ok(actions.has("進食") && actions.has("休息") && w.sales > 0);
+  });
+}
+
+for (const species of Object.keys(birds) as (keyof typeof birds)[]) {
+  test(species + " 三格一趟，越界仍在飛行，落點不得編輯或重複占用", () => {
+    const w = demo(species, true),
+      a = w.animals[0];
+    const save = () =>
+      decode(JSON.stringify({ date: "2026-12-29", world: w })).world;
+    const phases = new Set<string>();
+    let prior = -1,
+      boundaries = 0;
+    for (let i = 0; i < 100; i++) {
+      tick(w);
+      if (!a.passage) continue;
+      assert.equal(a.passage.length, 3);
+      const progress = flightProgress(a, a.t);
+      assert.ok(progress > prior);
+      prior = progress;
+      phases.add(flightFrame(progress).label);
+      if (a.t === 0) {
+        boundaries++;
+        const copy = save(),
+          old = structuredClone(w);
+        for (let j = 0; j < 120; j++) {
+          tick(copy);
+          tick(old);
+        }
+        assert.deepEqual(copy, old);
+      }
+      if (i === 33) {
+        const before = structuredClone(w);
+        for (const tool of ["圍欄", "升高", species] as const)
+          assert.ok(edit(w, a.path[2], tool));
+        assert.deepEqual(w, before);
+        assert.equal(runway(w, a, new Map([[a.path[1], 50]])), 1);
+        const length = a.passage.length;
+        a.passage.length = 4;
+        assert.throws(save);
+        a.passage.length = length;
+      }
+    }
+    assert.equal(boundaries, 2);
+    assert.deepEqual([...phases], ["起飛", "振翅", "滑翔", "降落"]);
+    assert.equal(a.passage, undefined);
   });
 }

@@ -42,18 +42,35 @@ try {
       name,
     );
     const tips = [];
+    const edge = profile.speed === 0.25 ? 20 : 18,
+      first = 32 + edge,
+      second = first + edge,
+      end = second + edge,
+      meal = profile.speed === 0.25 ? 200 : 192;
     let folded = false,
       extended = false;
     for (const t of process.env.CONTACT
-      ? [1, 10, 15, 20, 80, 116, 121, 126, 130, 134]
-      : [1, 10, 15, 32, 40, 47, 49, 51, 55, 62, 68, 80, 116, 121, 126, 130]) {
+      ? [1, 10, 15, 20, end, meal, meal + 5, meal + 10, meal + 14, meal + 18]
+      : [
+          15,
+          32,
+          42,
+          first - 1,
+          first,
+          first + 4,
+          first + 8,
+          second,
+          second + 8,
+          end,
+          meal + 10,
+        ]) {
       while (w.time < t) tick(w);
       const info = await page.evaluate((w) => {
         Object.assign(lab.world(), w);
         const v = lab.v;
-        v.cam.alpha = w.time < 32 || w.time > 70 ? -0.17 : -1.14;
-        v.cam.beta = w.time >= 40 && w.time <= 68 ? 0.68 : 1.34;
-        v.cam.radius = w.time >= 40 && w.time <= 68 ? 3.75 : 1.92;
+        v.cam.alpha = w.time < 32 || w.time > 92 ? -0.17 : -1.14;
+        v.cam.beta = w.time >= 40 && w.time <= 92 ? 0.68 : 1.34;
+
         v.engine.beginFrame();
         v.draw(0, 0);
         v.engine.endFrame();
@@ -69,15 +86,25 @@ try {
           m.skeleton.bones
             .find((j) => j.name === "wing_tip_L")
             .getTransformNode().absolutePosition.y,
+          root.position.y,
+          v.cam.radius,
         ];
       }, w);
       console.log(profile.asset, t, info);
       assert.equal(info[0], 55);
       assert.ok(info[2] && info[3]);
-      if (t >= 40 && t <= 62) tips.push(info[4]);
+      if (t === first || t === second) {
+        assert.equal(w.animals[0].t, 0);
+        assert.ok(info[5] > 0.9, "mid-flight height");
+        assert.ok(info[6] > profile.span * 2);
+      }
+      if (t === end) assert.ok(info[5] < 0.2);
+      if (t === meal + 10) assert.equal(w.animals[0].action, "進食");
+      if (t >= first && t <= second) tips.push(info[4]);
       folded ||= info[1] > 0.9;
       extended ||= info[1] < 0.1;
-      if (process.env.CONTACT && ![15, 126, 130].includes(t)) continue;
+      if (process.env.CONTACT && ![15, meal + 10, meal + 14].includes(t))
+        continue;
       await page.screenshot({ path: "/tmp/" + profile.asset + t + ".jpg" });
     }
     if (!process.env.CONTACT) {

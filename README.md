@@ -1,9 +1,9 @@
 # 萬物紀元 · BIOSPHERE ERA
-繁中、單機、瀏覽器 3D 園區經營。0.1.16 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
+繁中、單機、瀏覽器 3D 園區經營。0.1.17 為 Goal 1 工程候選，尚未通過正式美術與效能驗收。
 
 在「照護 → 引進幼體」選物種並點選合適棲地，或在「存檔 → 示範園含幼體」選示範園。「營運 → 動物清單」可查看成長進度及預估時間。幼體已能獨立覓食，鳥類已離巢。[八種幼體與成體對照，每對左幼右成](docs/growth-0116.jpg) · [直向操作](docs/juvenile-0116.jpg)
 
-在「存檔」選「黑鳶園」、「白腹海鵰園」或「哈斯特鷹園」，按「追蹤」觀察覓食、飲水與短飛。可在「照護」引進，請在同高水岸旁留草地，供起降和飲水。哈斯特鷹為已滅絕物種的推測重建。[三種猛禽實景](docs/raptors.jpg) · [飛行動作](docs/wings.jpg)
+在「存檔」選「黑鳶園」、「白腹海鵰園」或「哈斯特鷹園」，按「追蹤」觀察飲水後起飛、滑翔、落地與覓食。可在「照護」引進，請在同高水岸旁留連續直線草地，供起降和飲水。哈斯特鷹為已滅絕物種的推測重建。[三種猛禽實景](docs/raptors.jpg) · [跨格飛行](docs/flight-0117.jpg)
 
 在「存檔」選「虹鱒池」或「北極紅點鮭池」，按「追蹤」看近景。自行建園時，在「照護」選魚種投放至相連的同高池塘，岸邊設食臺。 [兩種鮭科魚類實景](docs/salmonids.jpg) · [批次製作](docs/FACTORY.md)
 
@@ -21,7 +21,7 @@
 啟動時會顯示載入步驟，若檔案下載失敗，可在網路恢復後點「重新載入」。在「營運」切換「輕量、平衡、高畫質、極致」。輕量降低 3D 解析度，文字與按鈕仍維持原尺寸。選擇儲存在此瀏覽器，不會改動園區存檔。
 
 [畫質選單](docs/options-0110.jpg) · [輕量跟拍](docs/light-0110.jpg) · [啟動重試](docs/retry-0110.jpg)
-[高岸調整前後](docs/shore-019.jpg) · [四向飲水](docs/shore-directions-019.jpg) · [進食與飲水（19 秒）](docs/bite-019.mp4) · [三種動物近景（離線取樣）](docs/wildlife-0112.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.16.zip)
+[高岸調整前後](docs/shore-019.jpg) · [四向飲水](docs/shore-directions-019.jpg) · [進食與飲水（19 秒）](docs/bite-019.mp4) · [三種動物近景（離線取樣）](docs/wildlife-0112.mp4) · [池岸](docs/bank-017.png) · [補給實錄](docs/keeper.webm) · [轉身前後對照](docs/stride-015.mp4) · [錦鯉池實錄](docs/koi.webm) · [錦鯉進食](docs/koi-meal.jpg) · [深池](docs/deep.jpg) · [食臺](docs/feed-96.jpg) · [全園](docs/park.jpg) · [灣鱷](docs/river-pbr.jpg) · [異齒龍](docs/sail-pbr.jpg) · [黃昏](docs/evening.jpg) · [陣雨](docs/rain.jpg) · [實錄](docs/river.webm) · [靜態建置](docs/field-0.1.17.zip)
 
 錦鯉需要相連的同高池塘。從「照護」放入錦鯉，每尾 $180，岸邊設同高食臺。保留空水道，三尾建議分兩岸投餌。
 

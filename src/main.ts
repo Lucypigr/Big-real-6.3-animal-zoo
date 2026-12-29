@@ -1,5 +1,5 @@
 import { growth, growthText } from "./growth.ts";
-import { flightFrame } from "./flight.ts";
+import { flightFrame, flightProgress } from "./flight.ts";
 import { partner } from "./observe.ts";
 import { behaviour } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
@@ -537,10 +537,10 @@ async function start() {
         a.id +
         " · " +
         (catalog[a.species].domain === "飛行" &&
-        a.t > 0 &&
+        (a.t > 0 || a.passage) &&
         w.land[a.p].type === "草地" &&
         w.land[a.path[0]].type === "草地"
-          ? flightFrame(a.t).label + " · "
+          ? flightFrame(flightProgress(a, a.t)).label + " · "
           : "") +
         behaviour(a) +
         (a.rearedSince !== undefined && tab !== "個體"

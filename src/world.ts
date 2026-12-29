@@ -1,3 +1,4 @@
+import { inUse, held, runway, pace, type Passage } from "./flight.ts";
 import { nursery, youth } from "./growth.ts";
 import {
   encounters,
@@ -61,6 +62,7 @@ const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
   species: keyof typeof catalog;
+  passage?: Passage;
   rearedSince?: number;
   arrivalFrom?: number;
   mealSource?: number;
@@ -186,7 +188,7 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
   if (isSpecies(tool)) {
     if (w.keeper && (w.keeper.p === p || w.keeper.path[0] === p))
       return "補給員正在通行";
-    if (!habitat(c.type) || w.animals.some((a) => a.p === p || a.path[0] === p))
+    if (!habitat(c.type) || w.animals.some((a) => inUse(a, p)))
       return "請選空曠棲地";
     if (catalog[tool].domain === "水生" && !swimmable(w, p, true))
       return "請擴建同高相連的池塘，至少留一格空水道";
@@ -225,9 +227,7 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
     if (
       (w.keeper &&
         (w.keeper.p === p || (w.keeper.t > 0 && w.keeper.path[0] === p))) ||
-      w.animals.some(
-        (a) => a.p === p || a.path[0] === p || a.mealSource === p,
-      ) ||
+      w.animals.some((a) => inUse(a, p) || a.mealSource === p) ||
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
@@ -307,7 +307,8 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
       if (k.requested === p) k.requested = null;
     }
     for (const a of [...w.animals, ...w.guests])
-      if (a.path.includes(p)) a.path = a.path.slice(0, 1);
+      if (a.path.includes(p))
+        a.path = a.path.slice(0, "species" in a ? held(a) : 1);
   }
   pay(w, cost);
   return "";
@@ -520,7 +521,9 @@ export function tick(w: World) {
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
-    if (a.t > 0) occupied.set(a.path[0], a.id);
+    if (a.passage)
+      for (let i = 0; i < held(a); i++) occupied.set(a.path[i], a.id);
+    else if (a.t > 0) occupied.set(a.path[0], a.id);
   }
   if (w.time % 100 === 0) {
     pay(w, w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0));
@@ -579,7 +582,7 @@ export function tick(w: World) {
               Math.abs(w.land[n].h - w.land[p].h) <= (bird ? 0 : 1),
           )
         : w.land[p].type === "池塘";
-    if (a.path.length && a.t === 0) {
+    if (a.path.length && a.t === 0 && !a.passage) {
       const dest = a.path[0];
       if (occupied.has(dest)) {
         if (fish && a.action === "覓食") {
@@ -621,12 +624,21 @@ export function tick(w: World) {
         a.action = "避讓";
         continue;
       }
+      if (bird) {
+        const length = runway(w, a, occupied);
+        if (length > 1) {
+          a.passage = { length, crossed: 0 };
+          for (let i = 1; i < length; i++) occupied.set(a.path[i], a.id);
+        }
+      }
       occupied.set(dest, a.id);
     }
     const before = a.p;
-    if (move(a, catalog[a.species].speed / 10)) {
+    if (move(a, pace(a, catalog[a.species].speed) / 10)) {
       if (before !== a.p) {
         a.arrivalFrom = before;
+        if (a.passage && ++a.passage.crossed === a.passage.length)
+          delete a.passage;
         if (fish) queues?.clear();
       }
       a.energy = Math.max(0, a.energy - 0.12 * (1 + 0.23 * youth(a, w.time)));
@@ -935,7 +947,12 @@ export function demo(species: Species = "灣鱷", juvenile = false) {
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
-  edit(w, 7 + 5 * N, species, juvenile);
+  edit(
+    w,
+    (catalog[species].domain === "飛行" ? 9 : 7) + 5 * N,
+    species,
+    juvenile,
+  );
   edit(w, 5 + 7 * N, species);
   w.open = true;
   hire(w, true);

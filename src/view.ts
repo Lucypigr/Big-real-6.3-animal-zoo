@@ -1,6 +1,6 @@
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
-import { flightFrame } from "./flight.ts";
+import { flightFrame, flightProgress, held, pace } from "./flight.ts";
 import { pairCamera } from "./observe.ts";
 import { visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -1030,6 +1030,7 @@ export async function view(
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
   let follow = 0;
+  let autoBirdRadius: number | undefined;
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
   function focus(id = 0, peer = 0) {
@@ -1073,6 +1074,7 @@ export async function view(
           ? 5.3
           : 46;
     cam.radius *= framing;
+    autoBirdRadius = bird && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
   }
@@ -1150,7 +1152,8 @@ export async function view(
     for (const a of w.animals) {
       reserved.add(a.p);
       if (a.contact) partners.set(a.id, a);
-      if (a.t > 0) reserved.add(a.path[0]);
+      if (a.passage) for (let i = 0; i < held(a); i++) reserved.add(a.path[i]);
+      else if (a.t > 0) reserved.add(a.path[0]);
     }
     if (w.keeper) {
       reserved.add(w.keeper.p);
@@ -1175,7 +1178,11 @@ export async function view(
         dir = position(to).subtract(position(a.p));
       // A planned route is not motion while the next cell is occupied.
       const waiting =
-        animal && a.t === 0 && a.path.length > 0 && reserved.has(to);
+        animal &&
+        !a.passage &&
+        a.t === 0 &&
+        a.path.length > 0 &&
+        reserved.has(to);
       let progress =
         a.path.length && !waiting
           ? Math.min(
@@ -1183,7 +1190,7 @@ export async function view(
               a.t +
                 fraction *
                   (animal
-                    ? catalog[a.species].speed / 10
+                    ? pace(a, catalog[a.species].speed) / 10
                     : "job" in a
                       ? keeperSpeed
                       : 0.065),
@@ -1278,7 +1285,7 @@ export async function view(
           facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
           progress,
           aquatic || bird,
-          catalog[a.species].speed,
+          pace(a, catalog[a.species].speed),
         );
         yaw = result.heading;
         turn = result.turn;
@@ -1483,21 +1490,42 @@ export async function view(
             !stepping &&
             w.land[to].type === "草地" &&
             w.land[a.p].type === "草地";
+          const u = flightProgress(a, progress);
           const frame = fly
-            ? flightFrame(progress).frame
+            ? flightFrame(u).frame
             : action === 0
               ? 30 + 10 * phase
               : action === 3 || action === 4
                 ? 148 + 24 * phase
                 : 28 * ((now / 12 + a.id * 0.3) % 1);
-          const flightLift = fly
-            ? ease(progress / 0.32) * ease((1 - progress) / 0.32)
-            : 0;
+          const flightLift = fly ? ease(u / 0.32) * ease((1 - u) / 0.32) : 0;
+          // The wings can extend well above the body. Pull back throughout
+          // the approach to full spread, unless the player has taken control.
+          if (a.id === follow && autoBirdRadius !== undefined) {
+            if (Math.abs(cam.radius - autoBirdRadius) > 0.001)
+              autoBirdRadius = undefined;
+            else {
+              const profile = catalog[a.species];
+              if ("span" in profile) {
+                const aspect = Math.min(1, engine!.getAspectRatio(cam));
+                const base = (2.1 + profile.length) * Math.sqrt(size);
+                const spread =
+                  (profile.span * size * 0.89) /
+                  (aspect * Math.sin(cam.fov / 2));
+                const open = ease(u / 0.21) * ease((1 - u) / 0.21);
+                autoBirdRadius = cam.radius =
+                  base + (fly ? open : 0) * Math.max(0, spread - base);
+              }
+            }
+          }
           const tray =
             (w.land[a.p].type === "食臺" ? 1 - progress : 0) +
             (w.land[to].type === "食臺" ? progress : 0);
-          root.position.y += 0.1 * tray + drop + 0.48 * flightLift;
-          visual.blob.position.y = 0.018 - 0.48 * flightLift;
+          const lift =
+            (a.passage ? 0.48 + 0.28 * (a.passage.length - 1) : 0.48) *
+            flightLift;
+          root.position.y += 0.1 * tray + drop + lift;
+          visual.blob.position.y = 0.018 - lift;
           visual.blob.visibility = 1 - 0.68 * flightLift;
           visual.playback!(visual.blend, now, fly ? 6 : action, 0, () => {
             for (const group of instance!.animationGroups)
