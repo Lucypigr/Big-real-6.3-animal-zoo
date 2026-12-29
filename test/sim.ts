@@ -4550,7 +4550,7 @@ test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋�
 
 import { mouthful, provisions } from "../src/provisions.ts";
 import { peckRig } from "../src/peck.ts";
-import { bitePose } from "../src/feeding.ts";
+import { bitePose, biteStance } from "../src/feeding.ts";
 test("二十個盤位的餌魚在親鳥留食、叼取與咬取起始時保留輪廓和朝向", () => {
   const engine = new NullEngine(),
     scene = new Scene(engine);
@@ -4590,8 +4590,10 @@ test("二十個盤位的餌魚在親鳥留食、叼取與咬取起始時保留�
     for (let i = 0; i < 20; i++) {
       peck(0, i, Vector3.Zero(), 1, 1);
       compare(bite, i);
-      jaw.serve(0, i, Vector3.Zero(), -2);
-      compare(bite, i);
+      for (const phase of [0, 0.13, 0.22, 0.25]) {
+        jaw.serve(phase, i, Vector3.Zero(), -2);
+        compare(bite, i);
+      }
     }
     serve(10, true);
     const held = scene.getMeshByName("family portion")!;
@@ -4601,4 +4603,42 @@ test("二十個盤位的餌魚在親鳥留食、叼取與咬取起始時保留�
   } finally {
     engine.dispose();
   }
+});
+
+test("四足取食位移連續，咬合與吞嚥期間站穩，結束時回到避讓轉身起點", () => {
+  for (const sail of [true, false])
+    for (const young of [0, 0.5, 1]) {
+      const size = 1 - young * (sail ? 0.49 : 0.55);
+      for (let slot = 0; slot < 20; slot++)
+        for (let k = 0; k < 4; k++) {
+          const yaw = (k * Math.PI) / 2;
+          const pose = (t: number) =>
+            biteStance(
+              slot,
+              yaw,
+              1.38 * size * (1 + 0.08 * young),
+              size,
+              young,
+              sail,
+              t,
+            );
+          const grip = pose(8);
+          assert.ok(Math.abs(grip.turn) < 0.45);
+          assert.ok(Math.hypot(grip.dx, grip.dz) < 0.83);
+          for (const t of [0, 35]) {
+            const p = pose(t);
+            assert.equal(p.weight, 0);
+            assert.ok(!p.turn && !p.pitch);
+          }
+          for (const t of [8, 12, 18, 23, 26]) {
+            const p = pose(t);
+            assert.equal(p.weight, 1);
+            assert.equal(p.turn, grip.turn);
+          }
+          for (const t of [8, 26, 35])
+            assert.ok(
+              Math.abs(pose(t - 0.001).weight - pose(t + 0.001).weight) < 1e-6,
+            );
+        }
+    }
 });

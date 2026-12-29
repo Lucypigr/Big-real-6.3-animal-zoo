@@ -30,7 +30,7 @@ try {
     ["異齒龍", "飲水", -1],
   ]) {
     if (process.env.MEALS_ONLY && mode !== "進食") continue;
-    const w = demo(species),
+    const w = demo(species, !!process.env.YOUNG),
       a = w.animals[0];
     while (a.action !== mode && w.time < 400) tick(w);
     assert.equal(a.action, mode);
@@ -100,6 +100,15 @@ try {
           chin,
           min,
           nearest,
+          pads: mesh.skeleton.bones
+            .filter((b) => b.name.endsWith("Foot"))
+            .map((b) =>
+              b
+                .getTransformNode()
+                .computeWorldMatrix(true)
+                .getTranslation()
+                .asArray(),
+            ),
           ripple: v.scene.meshes.some(
             (m) => m.name === "sip" && m.isEnabled() && m.visibility > 0.02,
           ),
@@ -123,7 +132,14 @@ try {
     const low = Math.min(...trace.map((t) => t.chin));
     if (mode === "進食") {
       const start = [center(x(p)) + slot.x, 0.105, center(z(p)) + slot.z];
-      assert.deepEqual(trace[0].bite, start);
+      for (const row of trace.slice(0, 9)) assert.deepEqual(row.bite, start);
+      const contactGap = trace[8].nearest;
+      console.log(tag, "pre-lift", contactGap);
+      assert.ok(contactGap < 0.03, "咬合前吻部尚未到達餌魚");
+      const padHeights = trace.flatMap((r) => r.pads.map((p) => p[1]));
+      const lowestPad = Math.min(...padHeights);
+      assert.ok(padHeights.length === count * 4 && lowestPad > 0);
+
       const grip = Math.max(...trace.slice(12, 19).map((q) => q.nearest));
       const lift = Math.max(...trace.map((q) => q.bite?.[1] ?? 0));
       console.log(tag, low, grip, lift);
@@ -140,6 +156,8 @@ try {
         count,
         start,
         chinMinimum: low,
+        contactGap,
+        lowestPad,
         maxGripDistance: grip,
         lift,
       });

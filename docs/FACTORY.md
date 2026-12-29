@@ -292,3 +292,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - src/bait.ts 以 512×256 畫布生成側面貼圖，左右共用鰓蓋、鱗片、眼睛與側線，鰭條另取下緣區域。十個橫切面與三組鰭扇組成一份，共 239 三角面。這是餵食道具，未新增物種。
 - src/provisions.ts 的 traySlot 決定每份位置、朝向與長寬，盤上二十份仍使用同一網格及連續索引。叼取、咬取、親鳥留食沿用同一模型和起始變換。新增取食動作須保持盤位並沿最短角轉向。魚飼料和乾草使用原本的無貼圖材質。
 - npm test 用 Babylon NullEngine 逐頂點比較全部盤位的起始變換。另用 tools/rations.mjs、MEALS_ONLY=1 的 tools/bite.mjs 和 tools/talon.mjs 檢查場景。未設 MEALS_ONLY 時保留原有飲水測試。
+
+### 0.1.95 共用四足取食
+- src/feeding.ts 的 biteStance 使用 river 與 sail 共用的頸關節站位、吻部長度和頭部成長比例。先算可轉頭的範圍，剩餘距離由身體移動。第 8 至 26 tick 站穩，餌魚在第 8.75 tick 前維持原位與朝向。src/plant.ts 沿用雙節肢 IK，對角腳輪流移動，依腳踝相對臺緣位置調整落足高度。
+- OUT=/tmp/meal.json node tools/meal-contact.mjs 以 Babylon NullEngine 回讀六個 GLB 的骨架及蒙皮。在第 8 tick 檢查 2 種 × 3 LOD × 3 成長比例 × 4 個進入方向 × 20 盤位。另取單一方向及盤位掃過全動作。檢查以吻部頂點及餌魚中心為基準，不驗逐齒碰撞或幼體體表形變。
+- URL=http://127.0.0.1:3000 MEALS_ONLY=1 OUT=/tmp/meal node tools/bite.mjs 重播示範園的每一個取食 tick。另設 YOUNG=1 使用幼體。若換四足骨架，須重新量頸部及吻端站位，不可將轉角直接套至其他家族。

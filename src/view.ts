@@ -65,7 +65,7 @@ import {
   trayRise,
 } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
-import { bitePose, aimHead, surfaceBite } from "./feeding.ts";
+import { biteStance, bitePose, aimHead, surfaceBite } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { bole, fork } from "./canopy.ts";
 import { forestHeight, forestFloor, terrain, center, step } from "./terrain.ts";
@@ -1951,6 +1951,27 @@ export async function view(
         a.path.length ? destination : origin,
         progress,
       );
+      let meal: ReturnType<typeof biteStance> | undefined;
+      if (
+        animal &&
+        !aquatic &&
+        !bird &&
+        !horse &&
+        a.action === "進食" &&
+        !a.path.length
+      ) {
+        meal = biteStance(
+          a.mealPortion ?? w.land[a.p].stock,
+          yaw,
+          reachTray,
+          size,
+          young,
+          a.species === "異齒龍",
+          35 - a.timer + fraction,
+        );
+        current.x += meal.dx * meal.weight;
+        current.z += meal.dz * meal.weight;
+      }
       let footwork: number | undefined;
       if (bird && a.action === "進食" && !a.path.length) {
         const t = 35 - a.timer + fraction;
@@ -2405,7 +2426,9 @@ export async function view(
                   ((clip.to - clip.from) * (action * 50 + 48 * sample)) / 248,
               );
               visual.fit?.(young);
-              if (pitch || glance)
+              if (meal)
+                aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
+              else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
             },
           );
@@ -2435,7 +2458,18 @@ export async function view(
               rippleTip = mouth;
             }
           }
-          if (action === 2 && !pool && !aquatic) {
+          if (meal && action === 3) {
+            visual.plant ??= contactRig(instance!.skeletons[0]);
+            visual.plant!(
+              visual.supports,
+              visual.phase,
+              root.position.y,
+              false,
+              false,
+              size,
+              { ...meal, board: position(a.p) },
+            );
+          } else if (action === 2 && !pool && !aquatic) {
             visual.plant ??= contactRig(instance!.skeletons[0]);
             visual.plant!(
               visual.supports,

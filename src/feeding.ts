@@ -8,6 +8,34 @@ import {
 import { angleDelta, ease } from "./motion.ts";
 import { traySlot } from "./provisions.ts";
 
+// The neck turns first, keeping the tail on the approach axis. The
+// remaining displacement belongs to the feet, never to the reserved meal.
+export function biteStance(
+  slot: number,
+  yaw: number,
+  reach: number,
+  size: number,
+  young: number,
+  sail: boolean,
+  t: number,
+) {
+  const { x, z } = traySlot(slot);
+  const side = x * Math.sin(yaw) + z * Math.cos(yaw);
+  const neck = 0.883 * size * (1 + (sail ? 0.13 : 0.17) * young);
+  const turn = Math.asin(Math.max(-0.43, Math.min(0.43, side / neck)));
+  const dx =
+    x + (size * 0.68 - reach) * Math.cos(yaw) + neck * Math.cos(yaw + turn);
+  const dz =
+    z - (size * 0.68 - reach) * Math.sin(yaw) - neck * Math.sin(yaw + turn);
+  const weight = ease(t / 8) * ease((35 - t) / 9);
+  // Food is always on the same board, even for a juvenile with shorter legs.
+  const pitch =
+    Math.atan2(0.098 * (1 - size) + young * 0.015, neck) *
+    ease((t - 2) / 5) *
+    ease((21 - t) / 6);
+  return { dx, dz, weight, turn: turn * weight, pitch };
+}
+
 // The two lip landmarks are in GLB bind coordinates, not scene coordinates.
 // Sampling after the clip blend makes the bite follow the actual jaw at each LOD.
 export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
@@ -30,20 +58,12 @@ export function bitePose(rig: Skeleton, sail: boolean, fish: Mesh) {
     const x = 1.598 - 0.081 * ease((t - 0.27) / 0.16) - 0.46 * pull;
     const bind = new V(x, sail ? 0.328 + 0.091 * pull : 0.321, 0);
     const target = V.Lerp(top(bind), bottom(bind), 0.5);
-    target.addInPlace(
-      new V(Math.sin(yaw), 0, Math.cos(yaw)).scale(0.07 * (1 - pull)),
-    );
     const start = traySlot(slot);
     const place = tray.add(new V(start.x, 0.105, start.z));
-    const approach = ease((t - 0.07) / 0.18);
-    const pickup = ease((t - 0.22) / 0.12);
-    const axis = new V(-Math.cos(yaw), 0, Math.sin(yaw));
-    const contact = target.add(axis.scale(0.13 * (1 - pickup)));
-    contact.y = place.y;
-    V.LerpToRef(place, contact, approach, fish.position);
-    V.LerpToRef(fish.position, target, pickup, fish.position);
+    const pickup = ease((t - 0.25) / 0.1);
+    V.LerpToRef(place, target, pickup, fish.position);
     fish.rotation.y =
-      start.yaw + angleDelta(start.yaw, yaw + Math.PI / 2) * approach;
+      start.yaw + angleDelta(start.yaw, yaw + Math.PI / 2) * pickup;
     fish.rotation.z = 0.19 * Math.sin(Math.PI * pickup);
     fish.scaling
       .set(start.length, 1, start.depth)

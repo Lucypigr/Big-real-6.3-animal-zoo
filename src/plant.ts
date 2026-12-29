@@ -129,9 +129,39 @@ export function contactRig(skeleton: Skeleton) {
     blending: boolean,
     settle = false,
     size = 1,
+    meal?: { dx: number; dz: number; weight: number; board: V },
   ) => {
-    if (blending || settle) supports.clear();
+    if (blending || settle || meal) supports.clear();
     for (const { name, hip, knee, ankle, start } of legs) {
+      if (meal) {
+        // Diagonal pairs take turns supporting the body. Derive both
+        // ankles from absolute progress so a seek or LOD change is safe.
+        const { dx, dz, weight, board } = meal;
+        const length = Math.hypot(dx, dz);
+        const strides = Math.max(1, Math.ceil(length / (0.24 * size)));
+        const step = weight * strides,
+          cycle = Math.floor(step);
+        const swing = ease(2 * (step - cycle) - (start === 0.75 ? 1 : 0));
+        const offset = (cycle + swing) / strides - weight;
+        const p = ankle.computeWorldMatrix(true).getTranslation();
+        p.x += dx * offset;
+        p.z += dz * offset;
+        const edge = Math.max(
+          Math.abs(p.x - board.x) - 0.72,
+          Math.abs(p.z - board.z) - 0.48,
+        );
+        const boardHeight = 0.126 * ease((0.085 * size - edge) / (0.11 * size));
+        p.y =
+          floor +
+          0.052 * size +
+          boardHeight +
+          0.074 *
+            size *
+            Math.min(1, length / (0.12 * size)) *
+            Math.sin(Math.PI * swing);
+        solve(hip, knee, ankle, p);
+        continue;
+      }
       if (blending || settle) {
         // A rotation blend is not a linear trajectory of the end effector.
         // Guard the sole against the flat surface during the blend.

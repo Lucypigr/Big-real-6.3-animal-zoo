@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.94
+# Goal 1 · 霧溪谷 0.1.95
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -351,3 +351,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ## 0.1.94 · 2026-12-29
 基準 goal1 aef522d。存檔 → 示範園、二疊紀園或猛禽園 → 追蹤。餌魚共用貼圖和盤位變換。npm test 196 通過、npm run build 及 HTTP 46 檔核對通過。[取食](docs/bites-0194.jpg) · [建置](docs/field-0.1.94.zip)。10 候選、0 正式。未發布，iPhone 待驗。接續重點為跨物種正式驗收。src/feeding.ts 的 bitePose 進食前段將餌魚滑向吻部，調整需同步站姿、足部與同伴避讓。餌魚本身不用反覆重製。
+
+## 0.1.95 · 2026-12-29
+從 goal1 d566332 接續。存檔 → 示範園或二疊紀園 → 追蹤，觀察四足成幼體移步和咬取。npm test 197 通過、tools/meal-contact.mjs 與 tools/bite.mjs 進食驗收、建置及 HTTP 核對通過。[實景](docs/meal-0195.jpg) · [建置](docs/field-0.1.95.zip)。10 候選、0 正式，未發布，iPhone 待驗。餌魚提前滑動已解決，後續復用證據。優先依 GDD 第 21 章逐家族對照正式動作與美術缺口，找尚未具備的整組動作或素材，避免再圍繞食臺精修。
