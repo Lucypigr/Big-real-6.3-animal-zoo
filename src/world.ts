@@ -733,15 +733,30 @@ export function accessRules(w: World, a: Animal) {
       : w.land[p].type === "食臺" && (empty || w.land[p].stock > 0)
         ? p
         : undefined;
+  // Only search the connected enclosure when a steep shore would actually
+  // be selected. Preserve the last usable water source in existing parks.
+  let hasLevel: boolean | undefined;
+  const bank = (p: number, levelOnly = false): number | undefined => {
+    if (!landOnly) return;
+    let steep: number | undefined;
+    for (const n of near(p)) {
+      const tile = w.land[n];
+      if (tile.type !== "池塘") continue;
+      const delta = tile.h - w.land[p].h;
+      if (!delta) return n;
+      if (!levelOnly && !bird && Math.abs(delta) === 1) steep ??= n;
+    }
+    if (steep !== undefined && isPermian(a.species)) {
+      hasLevel ??=
+        route(w, a.p, true, (q) => bank(q, true) !== undefined, allowed) !==
+        null;
+      if (hasLevel) return;
+    }
+    return steep;
+  };
   const drink = (p: number) =>
-    landOnly
-      ? near(p).some(
-          (n) =>
-            w.land[n].type === "池塘" &&
-            Math.abs(w.land[n].h - w.land[p].h) <= (bird ? 0 : 1),
-        )
-      : w.land[p].type === "池塘";
-  return { bird, fish, allowed, food, drink };
+    landOnly ? bank(p) !== undefined : w.land[p].type === "池塘";
+  return { bird, fish, allowed, food, drink, bank, landOnly };
 }
 export function upkeep(w: World) {
   return w.land.filter((l) => l.type !== "草地").length + (w.staff ? 20 : 0);

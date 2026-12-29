@@ -109,3 +109,62 @@ export function surfaceBite(rig: Skeleton, length: number, lip: number) {
   const joint = head.getTransformNode()!;
   return () => V.TransformCoordinates(anchor, joint.computeWorldMatrix(true));
 }
+
+// Cervical pivot and lower lip in the four-metre Permian bind frame. A
+// raised terrace is wet at 46 cm from the tile edge. Keep the feet on the
+// approach cell and solve elevation with the neck, including jaw motion.
+export function terraceStance(
+  size: number,
+  rise: number,
+  time: number,
+  lowWater?: number,
+) {
+  const up = rise > 0;
+  const level = up ? 0.433 : -0.495;
+  const angle = Math.asin(
+    Math.max(-0.92, Math.min(0.81, (level / size - 0.39) / 1.08)),
+  );
+  const reach = (0.52 + 1.08 * Math.cos(angle)) * size;
+  const distance = Math.min(1.5 - 0.54 * size, (up ? 1.96 : 1.78) - reach);
+  const approach = ease(time / 6) * ease((30 - time) / 6);
+  const sip = ease((time - 8) / 4) * ease((22 - time) / 4);
+  return {
+    // On a descending turf shoulder the forefeet step onto the slope.
+    // The pivot follows the body, so solve against world height after planting.
+    distance: lowWater === undefined ? distance : 1.55 - 1.1 * size,
+    lowWater,
+    angle,
+    weight: up || lowWater !== undefined ? approach : sip,
+    clearance: (1 - sip) * (up ? 0.16 : lowWater !== undefined ? 0.44 : 0),
+  };
+}
+export function terraceNeck(
+  rig: Skeleton,
+  yaw: number,
+  tip: V,
+  stance: ReturnType<typeof terraceStance>,
+) {
+  const pivot = rig.bones
+    .find((b) => b.name === "cervical")!
+    .getTransformNode()!
+    .computeWorldMatrix(true)
+    .getTranslation();
+  const offset = tip.subtract(pivot);
+  const angle = Math.atan2(offset.y, Math.hypot(offset.x, offset.z));
+  const target =
+    stance.lowWater === undefined
+      ? stance.angle
+      : Math.asin(
+          Math.max(
+            -0.94,
+            Math.min(0, (stance.lowWater - pivot.y) / offset.length()),
+          ),
+        );
+  aimHead(
+    rig,
+    yaw,
+    (target + stance.clearance - angle) * stance.weight,
+    0,
+    "cervical",
+  );
+}

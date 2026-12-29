@@ -2,6 +2,8 @@ import { installSurfaceProbe } from "./surface-probe.mjs";
 // Compare skinned vertices against rendered triangles, independent of the
 // procedural height formulas. Include approach and retreat, not just the sip.
 import { chromium } from "playwright";
+import { fossilNames } from "../src/permian.ts";
+import { soil } from "../src/terrain.ts";
 import { demo, tick, N } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,9 +26,16 @@ try {
   await page.goto(process.env.URL + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 5);
   await page.tap("#pause");
-  for (const dir of process.env.ONE ? [N] : [N, 1, -N, -1])
-    for (const rise of [1, 0, -1]) {
-      const w = demo("異齒龍");
+  const speciesList = process.env.PERMIAN ? fossilNames : ["異齒龍"];
+  const directions = process.env.ONE ? [N] : [N, 1, -N, -1];
+  const approaches = speciesList.flatMap((species) =>
+    directions.map((dir) => ({ species, dir })),
+  );
+  const rises = process.env.RISE ? [Number(process.env.RISE)] : [1, 0, -1];
+  assert.ok(rises.every((n) => [1, 0, -1].includes(n)));
+  for (const { species, dir } of approaches)
+    for (const rise of rises) {
+      const w = demo(species);
       w.animals.length = 1;
       const a = w.animals[0];
       for (const t of w.land) if (t.type === "池塘") t.type = "草地";
@@ -101,6 +110,10 @@ try {
               overlap,
               immersion,
               y: root.position.y,
+              x: root.position.x,
+              z: root.position.z,
+              yaw: root.rotation.y,
+              scale: root.scaling.x,
               image:
                 capture && [0, 6, 13, 17, 24, 29].includes(i)
                   ? v.engine
@@ -113,7 +126,7 @@ try {
         },
         { frames, capture },
       );
-      const tag = dir + "_" + rise;
+      const tag = (process.env.PERMIAN ? species : "") + dir + "_" + rise;
       data.forEach(({ image }, i) => {
         if (image)
           fs.writeFileSync(
@@ -122,13 +135,27 @@ try {
           );
       });
       const row = {
+        species,
         dir,
         rise,
         peakOverlap: Math.max(...data.map((f) => f.overlap)),
         penetratingFrames: data.filter((f) => f.overlap > 0.001).length,
         wetFrames: data.filter((f) => f.immersion > 0).length,
         peakImmersion: Math.max(...data.map((f) => f.immersion)),
-        bodyLift: Math.max(...data.map((f) => Math.abs(f.y))),
+        // On a grass descent verify ground contact relative to the two
+        // support heights. Flat and raised approaches must remain at y=0.
+        bodyLift: Math.max(
+          ...data.map((f) => {
+            if (rise >= 0 || species === "異齒龍") return Math.abs(f.y);
+            const dx = 0.52 * f.scale * Math.cos(f.yaw),
+              dz = -0.52 * f.scale * Math.sin(f.yaw);
+            const ground =
+              (soil(w.land, f.x - dx, f.z - dz) +
+                soil(w.land, f.x + dx, f.z + dz)) /
+              2;
+            return Math.abs(f.y - ground);
+          }),
+        ),
       };
       console.log(JSON.stringify(row));
       summary.push(row);

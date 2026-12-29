@@ -26,7 +26,7 @@ import {
   limit,
   healthText,
 } from "./journal.ts";
-import { care } from "./care.ts";
+import { care, levelShore } from "./care.ts";
 import { budget, expand, nextPhase, phases, coalForest } from "./blueprint.ts";
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
@@ -1000,6 +1000,45 @@ function render() {
     const refill = action("補料 $" + toolCost("補料"), () => apply("補料"));
     const assign = action("指定送貨", () => apply("派工"));
     const heal = action("治療 $" + toolCost("治療"), () => apply("治療"));
+    let proposal: ReturnType<typeof care>["repair"];
+    const locate = action("定位水岸", () => {
+      const info = care(w, subject);
+      const site = info.repair ?? info.shore;
+      if (!site) return refreshCare?.();
+      focusIndex = -1;
+      v.focus();
+      v.cam.target
+        .copyFrom(v.position(site.p))
+        .addInPlace(v.position(site.pond))
+        .scaleInPlace(0.5);
+      v.cam.beta = 0.54;
+      v.cam.radius = 8;
+      tab = "";
+      render();
+      note(
+        subject.species +
+          " · 岸邊 (" +
+          (x(site.p) + 1) +
+          "," +
+          (z(site.p) + 1) +
+          ") · " +
+          (site.delta
+            ? "水面" + (site.delta > 0 ? "高" : "低") + "一階"
+            : "同高飲水岸"),
+      );
+    });
+    const level = action("整平水岸", () => {
+      if (!proposal) return;
+      const error = levelShore(w, subject, proposal);
+      if (!error) {
+        audio.build();
+        v.rebuild();
+      }
+      result.hidden = false;
+      result.textContent = error || "水岸已整平，可從同高岸邊飲水";
+      refreshCare?.();
+    });
+    section.insertBefore(level, refill);
     section.append(result);
     action("追蹤觀察", () => {
       v.focus(subject.id);
@@ -1021,6 +1060,19 @@ function render() {
     refreshCare = () => {
       const info = care(w, subject);
       station = info.tray;
+      locate.hidden = !info.shore;
+      proposal = info.repair;
+      level.hidden = !proposal;
+      if (proposal) {
+        const label =
+          "整平水岸 (" +
+          (x(proposal.p) + 1) +
+          "," +
+          (z(proposal.p) + 1) +
+          ") $" +
+          toolCost(proposal.delta > 0 ? "升高" : "降低");
+        if (level.textContent !== label) level.textContent = label;
+      }
       const pending = station !== undefined && scheduled(w, station);
       const text =
         subject.species +

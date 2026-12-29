@@ -78,7 +78,14 @@ import {
   trayRise,
 } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
-import { biteStance, bitePose, aimHead, surfaceBite } from "./feeding.ts";
+import {
+  terraceStance,
+  terraceNeck,
+  biteStance,
+  bitePose,
+  aimHead,
+  surfaceBite,
+} from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
 import { bole, fork } from "./canopy.ts";
 import {
@@ -1905,6 +1912,7 @@ export async function view(
       const size = (age?.scale ?? 1) * (animal ? fossilSize(a.species) : 1),
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
+      let terrace: ReturnType<typeof terraceStance> | undefined;
       const reachTray =
         (horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
@@ -1970,19 +1978,31 @@ export async function view(
           const stance = ease(time / 8) * ease((30 - time) / 8);
           if (land && bank !== undefined) {
             const rise = w.land[bank].h - w.land[a.p].h;
+            if (rise && isPermian(a.species))
+              terrace = terraceStance(
+                size,
+                rise,
+                time,
+                rise < 0 && w.land[a.p].type === "草地"
+                  ? position(bank).y + 0.019
+                  : undefined,
+              );
             const edge = at.add(
               facing.scale(
-                horse
-                  ? 1.01 + 0.8 * (1 - size)
-                  : bird
-                    ? shoreStance(a.species, size)
-                    : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
-                      0.95 * (1 - size),
+                terrace
+                  ? terrace.distance
+                  : horse
+                    ? 1.01 + 0.8 * (1 - size)
+                    : bird
+                      ? shoreStance(a.species, size)
+                      : (rise < 0 ? 0.85 : rise > 0 ? 0.51 : 0.54) +
+                        0.95 * (1 - size),
               ),
             );
             const sip = ease((time - 8) / 3.8) * ease((22 - time) / 4);
-            pitch =
-              rise > 0
+            pitch = terrace
+              ? 0
+              : rise > 0
                 ? 0.47 * ease(time / 5) * ease((30 - time) / 5) + 0.13 * sip
                 : rise < 0
                   ? -0.75 * sip
@@ -2025,7 +2045,11 @@ export async function view(
         arc?.travel ?? progress,
       );
 
-      const slope = animal && !bird && !aquatic && grade(w.land, a.p, to);
+      const slope =
+        animal &&
+        !bird &&
+        !aquatic &&
+        (terrace?.lowWater !== undefined || grade(w.land, a.p, to));
       const hillside =
         animal &&
         arc &&
@@ -2597,7 +2621,14 @@ export async function view(
                   ? 0.13 + 0.045 * Math.sin(now * 0.23)
                   : 0,
               );
-              if (meal)
+              if (terrace && visual.bite)
+                terraceNeck(
+                  instance!.skeletons[0],
+                  yaw,
+                  visual.bite.tip(),
+                  terrace,
+                );
+              else if (meal)
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
               else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);

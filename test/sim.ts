@@ -5516,3 +5516,61 @@ test("二疊紀兩期用實際收入擴建，重載後保留展區、觀景、�
   assert.equal(w.cash, 6000 + w.sales + w.tickets - w.spent);
   assert.deepEqual(roundTrip(w), w);
 });
+
+import { fossilNames } from "../src/permian.ts";
+import { levelShore } from "../src/care.ts";
+test("二疊紀四種在陡岸舊園仍能飲水，整平後繞至同高水岸，途中重載不改變目標", () => {
+  for (const species of fossilNames)
+    for (const rise of [-1, 1]) {
+      const w = demo(species);
+      for (const t of w.land) if (t.type === "池塘") t.h = rise;
+      const a = w.animals[0];
+      a.hunger = 10;
+      const old = roundTrip(w);
+      tick(old);
+      assert.equal(old.animals[0].action, "飲水");
+      assert.match(care(w, a).summary, /陡岸/);
+      const site = care(w, a).repair!;
+      assert.ok(site);
+      const cash = w.cash;
+      assert.equal(levelShore(w, a, site), "");
+      assert.equal(w.cash, cash - toolCost(rise > 0 ? "升高" : "降低"));
+      assert.equal(w.land[site.p].h, w.land[site.pond].h);
+      assert.equal(care(w, a).repair, undefined);
+      tick(w);
+      assert.equal(a.action, "找水");
+      assert.equal(a.path.at(-1), site.p);
+      assert.ok(a.thirst > 0);
+      const saved = roundTrip(w);
+      while (w.time < 120 && a.action !== "飲水") {
+        tick(w);
+        tick(saved);
+      }
+      assert.equal(a.action, "飲水");
+      assert.equal(a.p, site.p);
+      assert.equal(a.thirst, 0);
+      assert.deepEqual(saved, w);
+    }
+});
+test("岸邊整平拒絕資金不足、使用中、改動地點和重複付款", () => {
+  const w = demo("基龍"),
+    a = w.animals[0];
+  for (const t of w.land) if (t.type === "池塘") t.h = 1;
+  const site = care(w, a).repair!;
+  const cash = w.cash;
+  w.cash = 0;
+  assert.equal(levelShore(w, a, site), "資金不足");
+  w.cash = cash;
+  const other = w.animals[1],
+    pos = other.p;
+  other.p = site.p;
+  assert.ok(levelShore(w, a, site));
+  other.p = pos;
+  assert.ok(levelShore(w, a, { ...site, pond: -1 }));
+  assert.equal(w.cash, cash);
+  assert.equal(w.land[site.p].h, 0);
+  assert.equal(levelShore(w, a, site), "");
+  const paid = structuredClone(w);
+  assert.ok(levelShore(w, a, site));
+  assert.deepEqual(w, paid);
+});

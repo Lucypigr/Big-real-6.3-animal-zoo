@@ -387,3 +387,8 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 - dist 本機 3000 埠。PERMIAN=1 node tools/herd.mjs 使用觸控開園及追蹤，由正式模擬產生四個狀態，核對頸椎和尺度。node tools/coal-forest.mjs 由空地分期建造，觸控聘僱、開園、存取。測試用 tick 加速一期等待，資金由實際營運取得。
 
 本批由原背帆類分出新的頸椎鏈，因此路線圖由 25 增至 26 組。八組形態母版已有遊戲代表，其中五組已跨物種重用。獨立骨鏈數與物種正式驗收數另計。
+
+## 0.1.115 · 共用頸椎與坡地
+- src/feeding.ts 的 terraceStance、terraceNeck 只適用於上批獨立頸椎的四米標準骨架。取樣當下顎端與頸椎世界座標，求抬頭角。低岸草坡以 src/terrain.ts 的 soil 取前後支撐高度，由 src/view.ts 校正俯仰，再用實際頸部高度解算低頭角。原異齒龍及灣鱷不走此鏈。
+- npm run build 後由本機 3000 埠提供 dist。執行 URL=http://127.0.0.1:3000 PERMIAN=1 ONE=1 OUT=/tmp/banks node tools/shore-contact.mjs。ONE 限 +N，去掉測四方向。RISE 可單選 -1、0、1。每案 30 步，使用獨立三角形取樣核對變形後的吻端、岸坡和水面。原版平地軀幹高度斷言不變，新增的低岸草坡則核對前後支撐面均高。此項不代表每個趾端都已通過 IK 驗收。
+- node tools/shore-care.mjs 在觸控介面以低池為初始條件，操作整平、定位、存讀。node tools/compare-park.mjs /path/to/baseline 使用本機基準 checkout 的 src 和 package.json，兩端均需相同依賴。測試二期完工的同高四區園，一輪暖機，交換先後次序測五輪，每輪 5000 步並逐輪對照完整狀態。只比較模擬，不含繪製。

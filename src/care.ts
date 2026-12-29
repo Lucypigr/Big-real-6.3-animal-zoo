@@ -1,10 +1,19 @@
-import { fossils, fern } from "./permian.ts";
+import { fossils, fern, isPermian } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { herd, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
 import { channel } from "./channel.ts";
 import { stock } from "./school.ts";
-import { accessRules, links, x, z, type Species, type World } from "./world.ts";
+import {
+  accessRules,
+  links,
+  edit,
+  near,
+  x,
+  z,
+  type Species,
+  type World,
+} from "./world.ts";
 
 // Diet descriptions give context to a shared inventory unit. Gameplay
 // checks use the same paths, shoreline heights and stock as the animals.
@@ -28,16 +37,27 @@ const notes = {
 } satisfies Record<Species, [string, string]>;
 
 export function care(w: World, a: World["animals"][number]) {
-  const { fish, allowed, food, drink } = accessRules(w, a);
+  const { fish, allowed, food, drink, bank, landOnly } = accessRules(w, a);
   const cells = new Set([a.p]);
   let tray: number | undefined, empty: number | undefined;
   let water = fish;
+  let shore: Shore | undefined, repair: Shore | undefined;
   for (const p of cells) {
     tray ??= food(p);
     empty ??= food(p, true);
-    water ||= drink(p);
+    if (landOnly && (!shore || (shore.delta && !repair))) {
+      const pond = bank(p);
+      if (pond !== undefined) {
+        const delta = w.land[pond].h - w.land[p].h;
+        const site = { p, pond, delta };
+        if (!shore || !delta) shore = site;
+        if (delta && isPermian(a.species) && canLevel(w, site)) repair = site;
+      }
+    }
+    water ||= !!shore || (!landOnly && drink(p));
     for (const n of links(w, p)) if (allowed(w.land[n].type, n)) cells.add(n);
   }
+  if (!shore?.delta) repair = undefined;
   const reach = fish
     ? channel(
         cells,
@@ -72,6 +92,7 @@ export function care(w: World, a: World["animals"][number]) {
     tray === undefined
       ? "無可達食臺"
       : "食臺 (" + (x(tray) + 1) + "," + (z(tray) + 1) + ") · " + stock + " 份";
+  const warning = shore?.delta && isPermian(a.species) ? " · 陡岸，宜整平" : "";
   const summary = [
     diet,
     "可達" +
@@ -81,7 +102,7 @@ export function care(w: World, a: World["animals"][number]) {
       " 格 · 同種 " +
       peers +
       " 隻",
-    station + (fish ? "" : water ? " · 可飲水" : " · 無飲水點"),
+    station + (fish ? "" : water ? " · 可飲水" + warning : " · 無飲水點"),
     "健康 " +
       healthText(a.health) +
       " · 飢餓 " +
@@ -95,6 +116,8 @@ export function care(w: World, a: World["animals"][number]) {
     reach,
     cutOff,
     summary,
+    shore,
+    repair,
     water,
     tray,
     stock,
@@ -104,4 +127,34 @@ export function care(w: World, a: World["animals"][number]) {
     issues,
     diet,
   };
+}
+
+type Shore = { p: number; pond: number; delta: number };
+// Never sever a walkable route or bridge a previously disconnected pen.
+// edit() still owns occupancy, payment, navigation and construction events.
+function canLevel(w: World, site: Shore) {
+  const { p, pond } = site;
+  const h = w.land[pond].h;
+  return (
+    w.land[p].type === "草地" &&
+    !w.animals.some((a) => a.p === p || a.path[0] === p) &&
+    near(p).every((n) => {
+      const c = w.land[n];
+      if (c.type === "池塘") return n === pond || Math.abs(c.h - h) <= 1;
+      const linked = Math.abs(c.h - w.land[p].h) <= 1;
+      const after = Math.abs(c.h - h) <= 1;
+      return linked === after;
+    })
+  );
+}
+export function levelShore(w: World, a: World["animals"][number], site: Shore) {
+  const next = care(w, a).repair;
+  if (
+    !next ||
+    next.p !== site.p ||
+    next.pond !== site.pond ||
+    next.delta !== site.delta
+  )
+    return "水岸已變動，請重新查看";
+  return edit(w, next.p, next.delta > 0 ? "升高" : "降低");
 }
