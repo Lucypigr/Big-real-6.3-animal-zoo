@@ -1,3 +1,4 @@
+import { watching } from "./observation.ts";
 import { Vector3 as V, type ArcRotateCamera } from "@babylonjs/core";
 import { catalog, visibleAnimals, type World } from "./world.ts";
 
@@ -27,7 +28,10 @@ export function deckScope(
       next && automatic && current >= 0
         ? (current + 1) % available.length
         : Math.max(0, current);
-    const animal = available[index];
+    const animal =
+      current < 0
+        ? (watching(w, tile, available)?.animal ?? available[index])
+        : available[index];
     id = animal?.id ?? 0;
     const profile = animal ? catalog[animal.species] : undefined;
     frameWidth = profile

@@ -264,3 +264,6 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 ### 0.1.88 同伴回望
 - 依 src/encounters.ts 的接觸雙方和 since 計時。src/attention.ts 的 peerGaze 依移動域與停棲狀態分配角度。新資產需有 head，猛禽的 spine_3 與 head 分攤轉動，沿用親子專屬回望。骨架軸向須在正面、側面、背向分別實看。
 - 以 3000 供應 dist，OUT=/tmp/greetings ONLY=kite,koi,takhi,sail node tools/greetings.mjs。測試以 demo + tick 找出一段至少 1.2 秒的互動，回放五個模擬時點。預設異齒龍在前 5000 tick 僅找到至多十 tick 的接觸，取樣另用 seed 4。每隻主角從清單檢查近景後進雙隻同框。雙隻時記錄自動景別，遠距不可當作近景。工具僅用於畫面檢查，未修改遊戲種子。
+
+### 0.1.89 觀景驗收
+新物種沿用 subject 的興趣、已看過物種與同時可見條件。互動紀錄僅保存時間、個體 ID 和活動，無模型引用。以 tools/observations.mjs 檢查單次與雙隻目擊及重載，以 tools/scope.mjs 核對既有觀景臺視角與換臺。

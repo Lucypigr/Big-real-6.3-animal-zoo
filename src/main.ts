@@ -1,4 +1,10 @@
-import { lastView } from "./observation.ts";
+import {
+  lastView,
+  recentPair,
+  watching,
+  observe,
+  describeView,
+} from "./observation.ts";
 import { forecastPanel } from "./forecastPanel.ts";
 import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
@@ -28,7 +34,6 @@ import {
   serviceRules,
   x,
   z,
-  sightings,
   route,
   gate,
   visibleAnimals,
@@ -60,7 +65,7 @@ let w = demo(),
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
-let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" = "追蹤動物";
+let deckMode: "追蹤動物" | "遊客視角" | "目擊追蹤" | "互動同框" = "追蹤動物";
 function behaviour(a: (typeof w.animals)[number]) {
   if (a.contact) {
     const b = w.animals.find((b) => b.id === a.contact!.peer);
@@ -80,7 +85,9 @@ function scopeReadout() {
   const text = !scope.automatic
     ? "自由環視"
     : a
-      ? a.species + " " + a.id + " · " + behaviour(a)
+      ? a.contact
+        ? describeView(w, observe(w.time, a, available))
+        : a.species + " " + a.id + " · " + behaviour(a)
       : "等待動物靠近";
   note("觀景臺 " + n + " · " + text);
   const target = $("#portrait");
@@ -88,7 +95,8 @@ function scopeReadout() {
     scope.automatic && available.length > 1 ? "下一隻" : "對準";
 }
 function visitDeck(i: number, index: number) {
-  const animal = visibleAnimals(w, i)[0];
+  const options = visibleAnimals(w, i);
+  const animal = watching(w, i, options)?.animal ?? options[0];
   focusIndex = animal ? w.animals.indexOf(animal) : -1;
   v.focus(animal?.id);
   if (!animal) {
@@ -691,7 +699,12 @@ function render() {
     updateTea();
   } else if (tab === "客流") {
     p.id = "traffic";
-    for (const label of ["追蹤動物", "遊客視角", "目擊追蹤"] as const) {
+    for (const label of [
+      "追蹤動物",
+      "遊客視角",
+      "目擊追蹤",
+      "互動同框",
+    ] as const) {
       const mode = action(
         label,
         () => {
@@ -708,8 +721,8 @@ function render() {
         const index = ++n;
         const button = action("觀景臺 " + index, () => {
           if (deckMode === "追蹤動物") return visitDeck(i, index);
-          if (deckMode === "目擊追蹤") {
-            const sight = c.lastView;
+          if (deckMode === "目擊追蹤" || deckMode === "互動同框") {
+            const sight = deckMode === "互動同框" ? recentPair(c) : c.lastView;
             if (!sight) return;
             focusIndex = w.animals.findIndex((a) => a.id === sight.subject);
             v.focus(sight.subject, sight.peer);
@@ -1104,11 +1117,13 @@ function updateTea() {
 function updateTraffic() {
   const decks = section.querySelectorAll<HTMLButtonElement>("[data-deck]");
   $("#traffic").textContent = decks.length
-    ? deckMode === "目擊追蹤"
-      ? "選擇觀景臺，追蹤上次目擊的個體。鏡頭顯示現在的位置與動作。"
-      : deckMode === "遊客視角"
-        ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
-        : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
+    ? deckMode === "互動同框"
+      ? "選擇觀景臺，查看最近一起被遊客目擊的兩隻動物。鏡頭顯示牠們現在的位置。"
+      : deckMode === "目擊追蹤"
+        ? "選擇觀景臺，追蹤上次目擊的個體。鏡頭顯示現在的位置與動作。"
+        : deckMode === "遊客視角"
+          ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
+          : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
     : "從入口鋪步道，接上觀景臺。";
   decks.forEach((button, index) => {
     const i = Number(button.dataset.deck),
@@ -1117,8 +1132,27 @@ function updateTraffic() {
     button.disabled =
       deckMode === "遊客視角"
         ? !connected
-        : deckMode === "目擊追蹤" && !c.lastView;
-    const species = sightings(w, i);
+        : deckMode === "互動同框"
+          ? !recentPair(c)
+          : deckMode === "目擊追蹤" && !c.lastView;
+    const options = visibleAnimals(w, i);
+    const species = [...new Set(options.map((a) => a.species))];
+    const current = watching(w, i, options);
+    const live = current
+      ? "\n遊客 " +
+        current.guest.id +
+        " · " +
+        (current.animal
+          ? "正看 " + describeView(w, observe(w.time, current.animal, options))
+          : "等待可看見的新物種")
+      : "";
+    const pair = recentPair(c);
+    const history =
+      deckMode === "互動同框"
+        ? "\n最近互動 · " + (pair ? lastView(w, pair) : "尚無雙隻目擊")
+        : c.lastView
+          ? "\n最近目擊 · " + lastView(w, c.lastView)
+          : "";
     const inbound = w.guests.filter(
       (g) => g.phase === 0 && g.goal === i && !c.queue.includes(g.id),
     ).length;
@@ -1134,7 +1168,8 @@ function updateTraffic() {
       "　累計 " +
       (c.sightings ?? 0) +
       " 次" +
-      (c.lastView ? "\n最近目擊 · " + lastView(w, c.lastView) : "");
+      live +
+      history;
     if (button.textContent !== label) button.textContent = label;
   });
 }

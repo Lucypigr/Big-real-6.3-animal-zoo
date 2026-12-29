@@ -28,11 +28,47 @@ export type Observation = {
 
 // Use the same choice for the visitor's gaze and the completed visit.
 export function subject(options: Animal[], g: Guest) {
-  return (
+  const preferred =
     options.find((a) => a.species !== g.seen && a.species === g.interest) ??
-    options.find((a) => a.species !== g.seen)
+    options.find((a) => a.species !== g.seen);
+  // Within the chosen species prefer an interaction both partners can be
+  // seen in. Never bypass a visitor's interest or second-stop exclusion.
+  if (!preferred || options.length < 3) return preferred;
+  return (
+    options.find(
+      (a) =>
+        a.species === preferred.species &&
+        a.contact &&
+        options.some((b) => b.id === a.contact!.peer),
+    ) ?? preferred
   );
 }
+
+type Deck = World["land"][number];
+export function watching(w: World, tile: number, visible: Animal[]) {
+  const deck = w.land[tile];
+  if (deck.type !== "觀景臺" || !deck.service) return;
+  const guest = w.guests.find(
+    (g) => g.id === deck.queue[0] && g.p === tile && g.phase === 0,
+  );
+  if (!guest) return;
+  const animal = subject(visible, guest);
+  return { guest, animal };
+}
+
+export function recentPair(deck: Deck) {
+  return deck.lastView?.peer !== undefined ? deck.lastView : deck.lastPair;
+}
+
+// One bounded extra record per platform. Old saves whose lastView was
+// already a pair retain it on the very first subsequent solo observation.
+export function recordView(deck: Deck, observation: Observation) {
+  const pair = recentPair(deck);
+  if (observation.peer === undefined && pair) deck.lastPair = pair;
+  else delete deck.lastPair;
+  deck.lastView = observation;
+}
+
 export function observe(at: number, a: Animal, visible: Animal[]): Observation {
   const peer = a.contact && visible.find((b) => b.id === a.contact!.peer);
   if (peer)
@@ -76,18 +112,9 @@ export function validObservation(
     (o.action === "親子互動") === !!familyContact(a, b, o.at)
   );
 }
-export function lastView(w: World, o: Observation) {
+export function describeView(w: World, o: Observation) {
   const a = w.animals.find((a) => a.id === o.subject)!;
-  const elapsed = Math.floor((w.time - o.at) / 10);
-  const when =
-    elapsed < 1
-      ? "剛才"
-      : elapsed < 60
-        ? elapsed + " 秒前"
-        : Math.floor(elapsed / 60) + " 分前";
   return (
-    when +
-    " · " +
     a.species +
     " " +
     a.id +
@@ -95,4 +122,14 @@ export function lastView(w: World, o: Observation) {
     " · " +
     o.action
   );
+}
+export function lastView(w: World, o: Observation) {
+  const elapsed = Math.floor((w.time - o.at) / 10);
+  const when =
+    elapsed < 1
+      ? "剛才"
+      : elapsed < 60
+        ? elapsed + " 秒前"
+        : Math.floor(elapsed / 60) + " 分前";
+  return when + " · " + describeView(w, o);
 }

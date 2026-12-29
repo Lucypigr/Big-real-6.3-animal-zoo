@@ -34,6 +34,9 @@ try {
   await tap("草原試養園");
   await traffic();
   assert.equal(await deck.isDisabled(), true);
+  await tap("互動同框");
+  assert.equal(await deck.isDisabled(), true);
+  await tap("目擊追蹤");
   const w = demo("普氏野馬");
   assert.equal(begin(w, 1, 2), "");
   while (w.time < 8000 && w.land[52].lastView?.action !== "親子互動") tick(w);
@@ -66,6 +69,38 @@ try {
     sight,
   );
   await shot("pair");
+  assert.deepEqual(await page.evaluate(() => lab.world()), w);
+  // A later visitor can see one animal without erasing the last pair.
+  const previous = w.land[52].lastView;
+  while (w.time < sight.at + 400 && w.land[52].lastView?.peer !== undefined)
+    tick(w);
+  assert.deepEqual(w.land[52].lastPair, previous);
+  assert.equal(w.land[52].lastView.peer, undefined);
+  await page.evaluate((w) => {
+    Object.assign(lab.world(), w);
+    lab.v.reset();
+  }, w);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tap("存檔");
+  await tap("存入甲");
+  await tap("空地新園");
+  await tap("存檔");
+  await tap("載入甲");
+  assert.deepEqual(await page.evaluate(() => lab.world()), w);
+  await traffic();
+  assert.match(await deck.innerText(), /最近目擊.*巡遊/);
+  await tap("互動同框");
+  const text = await deck.innerText();
+  assert.match(text, /最近互動.*親子互動/);
+  assert.ok(text.includes("遊客 " + w.land[52].queue[0] + " · 正看"));
+  assert.ok(await deck.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await shot("history");
+  await deck.tap();
+  await page.waitForFunction(
+    (o) => lab.v.companion === o.peer && lab.v.scene.isReady(),
+    sight,
+  );
+  await shot("relocated");
   assert.deepEqual(await page.evaluate(() => lab.world()), w);
   assert.deepEqual(errors, []);
   console.log(w.time, sight);

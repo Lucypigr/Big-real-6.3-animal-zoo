@@ -240,6 +240,13 @@ export function decode(raw: string): {
             c.sightings <= w.views)) &&
         (c.lastView === undefined ||
           (!!c.sightings && validObservation(c.lastView, w.time, byId))) &&
+        (c.lastPair === undefined ||
+          ((c.sightings ?? 0) >= 2 &&
+            !!c.lastView &&
+            c.lastView.peer === undefined &&
+            validObservation(c.lastPair, w.time, byId) &&
+            c.lastPair.peer !== undefined &&
+            c.lastPair.at < c.lastView.at)) &&
         (c.cups === undefined || (c.type === "茶屋" && int(c.cups))) &&
         int(c.stock) &&
         c.stock <= 20 &&

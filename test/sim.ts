@@ -4380,3 +4380,113 @@ test("停棲回望從可見臉部的一側進入，轉動後不搶鏡頭，移�
     engine.dispose();
   }
 });
+
+import {
+  watching,
+  subject,
+  recentPair,
+  recordView,
+} from "../src/observation.ts";
+import { visibleAnimals } from "../src/world.ts";
+
+test("隊首視線與遊客鏡頭一致，優先看同種雙隻，缺一隻時不誤報互動，保留興趣及第二站排除", () => {
+  const w = demo("錦鯉");
+  const [a, b, c] = w.animals;
+  b.p = 81;
+  c.p = 82;
+  a.p = 83;
+  b.contact = { peer: c.id, since: 10 };
+  c.contact = { peer: b.id, since: 10 };
+  const guest = {
+    id: 99,
+    p: 52,
+    path: [],
+    goal: 52,
+    wait: 10,
+    phase: 0,
+    budget: 30,
+    t: 0,
+    interest: "錦鯉" as const,
+  };
+  w.guests = [guest];
+  w.land[52].queue = [guest.id];
+  const visible = visibleAnimals(w, 52);
+  assert.equal(visible.length, 3);
+  assert.equal(watching(w, 52, visible), undefined);
+  w.land[52].service = 1;
+  assert.equal(watching(w, 52, visible)?.animal, b);
+  assert.equal(audience(w).subjects.get(guest.id), b);
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const cam = new ArcRotateCamera("遊客", 1, 1, 8, Vector3.Zero(), scene);
+    const scope = deckScope(cam, 52, Vector3.Zero(), new Vector3(0, 0, 6));
+    scope.select(w);
+    assert.equal(scope.id, b.id);
+    scope.select(w, true);
+    scope.sync(w);
+    assert.equal(scope.id, c.id);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+  const other = demo("黑鳶").animals[0];
+  other.id = 42;
+  assert.equal(subject([a, b, other], guest), a);
+  assert.equal(
+    subject([a, b, c, other], { ...guest, interest: "黑鳶" }),
+    other,
+  );
+  assert.equal(subject([a, b, c, other], { ...guest, seen: "錦鯉" }), other);
+  assert.equal(observe(10, b, [b, a]).peer, undefined);
+});
+test("觀景結束後才保存最近雙隻，單隻目擊保留歷史，舊檔、重載、驗證與觀景臺拆建", () => {
+  const w = demo("普氏野馬");
+  assert.equal(begin(w, 1, 2), "");
+  const deck = w.land[52];
+  while (w.time < 8000 && deck.lastView?.action !== "親子互動") tick(w);
+  const pair = deck.lastView!;
+  assert.equal(pair.action, "親子互動");
+  assert.equal(deck.lastPair, undefined);
+  const old = roundTrip(w);
+  const total = w.views;
+  while (w.time < pair.at + 400 && deck.lastView?.peer !== undefined) {
+    tick(w);
+    tick(old);
+  }
+  assert.deepEqual(old, w);
+  assert.equal(w.views, total + 1);
+  assert.equal(deck.lastView?.peer, undefined);
+  assert.deepEqual(recentPair(deck), pair);
+  assert.deepEqual(roundTrip(w), w);
+  const legacy = structuredClone(w);
+  delete legacy.land[52].lastPair;
+  assert.deepEqual(roundTrip(legacy), legacy);
+  for (const data of [
+    { peer: pair.subject },
+    { at: deck.lastView!.at },
+    { action: "巡遊", peer: undefined },
+    { action: "互動" },
+    { peer: 999999 },
+  ]) {
+    deck.lastPair = { ...pair, ...data } as typeof pair;
+    assert.throws(() => roundTrip(w));
+  }
+  deck.lastPair = pair;
+  const copy = structuredClone(deck);
+  recordView(copy, { ...pair, at: w.time + 1 });
+  assert.equal(copy.lastPair, undefined);
+  assert.equal(recentPair(copy)?.at, w.time + 1);
+  w.open = false;
+  hire(w, false);
+  while (w.time < 5000 && w.guests.length) tick(w);
+  assert.equal(w.guests.length, 0);
+  assert.ok(edit(w, 52, "拆除"));
+  assert.deepEqual(recentPair(deck), pair);
+  for (const p of [36, 38]) assert.equal(edit(w, p, "步道"), "");
+  assert.equal(edit(w, 52, "拆除"), "");
+  assert.equal(edit(w, 52, "觀景臺"), "");
+  assert.equal(recentPair(deck), undefined);
+  assert.equal(deck.sightings, undefined);
+  assert.deepEqual(roundTrip(w), w);
+});

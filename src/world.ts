@@ -5,7 +5,12 @@ import {
   type Share,
 } from "./sharing.ts";
 import { channel, channelPlan } from "./channel.ts";
-import { observe, subject, type Observation } from "./observation.ts";
+import {
+  observe,
+  recordView,
+  subject,
+  type Observation,
+} from "./observation.ts";
 import { teaLoad, teaRoute } from "./tea.ts";
 import { provisionTrip } from "./forage.ts";
 import {
@@ -134,6 +139,7 @@ type Cell = {
   service: number;
   sightings?: number;
   lastView?: Observation;
+  lastPair?: Observation;
   cups?: number;
 };
 export const fares = [25, 35, 45, 55] as const;
@@ -341,6 +347,7 @@ export function edit(
       if (tool === "拆除" && c.type === "草地") return "此處沒有設施";
       delete c.sightings;
       delete c.lastView;
+      delete c.lastPair;
       delete c.cups;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
@@ -1307,7 +1314,7 @@ export function tick(w: World) {
         if (watched) {
           w.views++;
           c.sightings = (c.sightings ?? 0) + 1;
-          c.lastView = observe(w.time, watched, options);
+          recordView(c, observe(w.time, watched, options));
           if (g.firstDeck === undefined) g.seen = watched.species;
         }
       }
