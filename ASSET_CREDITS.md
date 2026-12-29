@@ -105,3 +105,6 @@ src/coast.ts、src/bank.ts、src/marsh.ts、src/pond.ts 為本專案原創。以
 
 ## 0.1.23 · 2026-12-29
 原創四足軀幹、尾嵴、肢體截面與牙列見 tools/river.py。原創猛禽腿羽、跗蹠、趾節與爪見 tools/raptor.py。tools/perch.py 以已記錄的 Mesh2Motion CC0 鳥類骨架與動畫為基礎，保留上身與上腿動作，重算骨盆位移、下肢關節與趾部姿態。未匯入來源模型。異齒龍與哈斯特鷹的軟組織、色彩、步幅和姿態屬推測重建。未增加付費素材或服務。
+
+### 0.1.24
+八景園配置、營運資料與實景截圖為本專案產出。src/estate.json 由 tools/estate.mjs 執行四期藍圖及實際園區模擬生成。沿用原模型及材質，無新增外部素材或費用。

@@ -298,3 +298,20 @@ section .deck::first-line {
   color: #146358;
   font-weight: 750;
 }
+.phase {
+  display: grid;
+  grid-template-columns: 1fr 2em 1fr 4em;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  padding: 5px 0;
+  color: #355848;
+}
+.phase span:nth-child(2) {
+  border-inline: 1px dashed #97bdb2;
+}
+.phase.current {
+  background: #244c44;
+  color: #ffe5a7;
+  border-radius: 6px;
+}

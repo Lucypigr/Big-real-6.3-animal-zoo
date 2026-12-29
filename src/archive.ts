@@ -3,6 +3,7 @@ import { maxRun, runway, held } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
 import {
   hire,
+  fares,
   route,
   links,
   serviceWay,
@@ -29,6 +30,8 @@ export function decode(raw: string): { world: World; date: string } {
   requireValue(
     w.version === 1 && w.land.length === N * N && w.land[gate].type === "入口",
   );
+  if (!Object.hasOwn(w, "pricing")) w.pricing = fresh().pricing;
+  requireValue(fares.includes(w.pricing?.fee) && int(w.pricing.declined));
   if (!Object.hasOwn(w, "keeper")) {
     w.keeper = null;
     if (w.staff === true) hire(w, true);

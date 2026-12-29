@@ -1227,3 +1227,55 @@ test("猛禽走向食臺先貼地，靠近臺緣才抬升，抵達保留啄食�
   assert.ok(approach.every((v, i) => i === 0 || v > approach[i - 1]));
   assert.equal(approach.at(-1), 0.1);
 });
+
+import { expand, nextPhase } from "../src/blueprint.ts";
+test("分期施工只扣清單成本，衝突、缺款、重複操作都不動原園", () => {
+  const w = fresh();
+  const built = expand(w, 0).world!;
+  assert.equal(built.cash, 2500);
+  assert.equal(nextPhase(built)?.index, 1);
+  const snapshot = structuredClone(built);
+  assert.match(expand(built, 1).error!, /資金不足/);
+  assert.ok(expand(built, 0).error);
+  assert.deepEqual(built, snapshot);
+  w.land[58].h = 1;
+  const before = structuredClone(w);
+  assert.ok(expand(w, 0).error);
+  assert.deepEqual(w, before);
+});
+test("同池會讓出岔道給排頭錦鯉取食", () => {
+  const w = expand(fresh(), 0).world!;
+  const [lead, other] = w.animals;
+  lead.p = 48;
+  other.p = 49;
+  lead.hunger = 80;
+  other.hunger = 37;
+  for (let i = 0; i < 160; i++) tick(w);
+  assert.ok(lead.hunger < 40);
+});
+test("拒絕高票價不扣款不佔編號，降價恢復入園，舊檔沿用原價", () => {
+  const w = demo();
+  const { cash, next } = w;
+  const raw = () =>
+    JSON.stringify({ date: new Date().toISOString(), world: w });
+  const old = JSON.parse(raw());
+  delete old.world.pricing;
+  assert.deepEqual(decode(JSON.stringify(old)).world.pricing, {
+    fee: 25,
+    declined: 0,
+  });
+  w.pricing.fee = 55;
+  for (let i = 0; i < 26; i++) tick(w);
+  assert.equal(w.pricing.declined, 1);
+  assert.equal(w.cash, cash);
+  assert.equal(w.next, next);
+  w.pricing.fee = 25;
+  for (let i = 0; i < 26; i++) tick(w);
+  assert.equal(w.guests[0].budget, 45);
+  assert.equal(w.tickets, 25);
+  w.pricing.fee = 55;
+  tick(w);
+  assert.equal(w.guests[0].budget, 45);
+  Object.assign(w.pricing, { fee: 999 });
+  assert.throws(() => decode(raw()));
+});

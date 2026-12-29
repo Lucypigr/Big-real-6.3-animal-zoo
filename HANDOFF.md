@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.13
+# Goal 1 · 霧溪谷 0.1.24
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -131,3 +131,6 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.23 · 2026-12-29
 限 goal1，基準 780ba25。存檔 → 各示範園 → 追蹤。tools/perch.py 重算站立與步行，tools/river.py 分化兩種軀幹，src/view.ts 與 motion.ts 修正食臺接近。保留 18／55 骨架、動畫時間窗和存檔。驗證入口見 docs/FACTORY.md，63 項、建置、15 份 GLB 回讀和渲染抽樣見 QUALITY。下一批優先從玩家視角盤點八種及空地到營運的驗收缺口，集中處理影響多種動物與園區的問題。避免再微調單腳漂移。八種正式仍 0/8，未驗 iPhone、WebGPU 或正式發布。保護 main 和原 GDD。
+
+## 2026-12-29 · 0.1.24
+goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地營運取得。測試與操作見 README 和 QUALITY 末段。npm test、npm run build、node tools/estate.mjs、URL=http://127.0.0.1:3000 node tools/estate-play.mjs 通過。docs/field-0.1.24.zip 已核對私人預覽。示範園是當時版本遊玩存檔，變更 AI、收費或成本後先分析重播差異，不可盲目覆寫。八區同園暴露重複配置、地景空曠與遠端客流偏少，接續處理共用棲地細節及多物種近景批次驗收。保留八種模型與原始 GDD，正式 0/8，iPhone、WebGPU、完整擴張及發布驗收未完成。未找到 Notion 專案頁，日誌見 docs/DEVLOG.md。

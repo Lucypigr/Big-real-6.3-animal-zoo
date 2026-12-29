@@ -95,6 +95,20 @@ type Cell = {
   service: number;
   sightings?: number;
 };
+export const fares = [25, 35, 45, 55] as const;
+export type Fare = (typeof fares)[number];
+// A party has $70 total. The ticket decision varies between parties without
+// advancing animal RNG, including when an entire price tier is refused.
+export function priceCeiling(variety: number, arrival: number) {
+  return Math.min(55, 25 + 4 * variety + ((arrival * 7) % 11));
+}
+export function displaySpecies(w: World) {
+  const reachable = new Set<Species>();
+  for (const [p, c] of w.land.entries())
+    if (c.type === "觀景臺" && route(w, gate, false, (d) => d === p))
+      for (const s of sightings(w, p)) reachable.add(s);
+  return reachable;
+}
 export function fresh() {
   const land: Cell[] = Array.from({ length: N * N }, (_, p) => ({
     type: (p === gate ? "入口" : "草地") as Tile,
@@ -115,6 +129,7 @@ export function fresh() {
     spent: 0,
     sales: 0,
     tickets: 0,
+    pricing: { fee: 25 as Fare, declined: 0 },
     views: 0,
     staff: false,
     keeper: null as Keeper | null,
@@ -186,10 +201,8 @@ function pay(w: World, sum: number) {
   w.spent += sum;
 }
 export type Tool = Tile | "升高" | "降低" | "補料" | Species | "拆除" | "治療";
-export function edit(w: World, p: number, tool: Tool, juvenile = false) {
-  const c = w.land[p];
-  if (!c || p === gate) return "請選入口以外的園地";
-  const cost = isSpecies(tool)
+export function toolCost(tool: Tool) {
+  return isSpecies(tool)
     ? catalog[tool].cost
     : tool === "補料"
       ? 35
@@ -198,6 +211,11 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
         : tool in price
           ? price[tool as Tile]
           : 10;
+}
+export function edit(w: World, p: number, tool: Tool, juvenile = false) {
+  const c = w.land[p];
+  if (!c || p === gate) return "請選入口以外的園地";
+  const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {
     if (w.keeper && (w.keeper.p === p || w.keeper.path[0] === p))
@@ -731,9 +749,14 @@ export function tick(w: World) {
         }
         if (meal !== undefined || queue.length) {
           const leader = queue[0];
-          const block = leader
-            ? route(w, leader.p, true, feeding, allowed)
-            : [];
+          // Reserve the accessible approach. Otherwise a fish that has
+          // yielded can turn around and immediately block the fork again.
+          const openLane = leader
+            ? route(w, leader.p, true, feeding, (_, p) => clear(p))
+            : null;
+          const block =
+            openLane ??
+            (leader ? route(w, leader.p, true, feeding, allowed) : []);
           if (
             rank >= 1 &&
             next.length > 2 &&
@@ -750,8 +773,15 @@ export function tick(w: World) {
                 !feeding(p) && !block?.includes(p) && !near(lane).includes(p),
             ) ??
             swimmers.find(
-              (p) => !feeding(p) && (!next.length || !block?.includes(p)),
-            );
+              (p) =>
+                !feeding(p) &&
+                ((!next.length && !openLane?.length) || !block?.includes(p)),
+            ) ??
+            // At a fork with two feeding cells served by one tray, the
+            // waiting swimmer must be able to pull into the spare bay.
+            (block?.includes(a.p)
+              ? swimmers.find((p) => feeding(p) && !block.includes(p))
+              : undefined);
           if (
             away !== undefined &&
             (next.length <= 1 || block?.includes(a.p))
@@ -881,19 +911,24 @@ export function tick(w: World) {
     const interest = species[w.next % species.length];
     const path = target(gate, 0, interest);
     if (path?.length) {
-      w.guests.push({
-        p: gate,
-        id: w.next++,
-        path,
-        goal: path.at(-1)!,
-        t: 0,
-        phase: 0,
-        budget: 45,
-        interest,
-        wait: 0,
-      });
-      w.tickets += 25;
-      w.cash += 25;
+      const { fee } = w.pricing;
+      if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, w.time / 26)) {
+        w.pricing.declined++;
+      } else {
+        w.guests.push({
+          p: gate,
+          id: w.next++,
+          path,
+          goal: path.at(-1)!,
+          t: 0,
+          phase: 0,
+          budget: 70 - fee,
+          interest,
+          wait: 0,
+        });
+        w.tickets += fee;
+        w.cash += fee;
+      }
     }
   }
   for (const g of w.guests) {

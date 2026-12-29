@@ -1135,6 +1135,11 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
+    if (!id && world().land.filter((c) => c.type === "觀景臺").length >= 6) {
+      cam.alpha = -Math.PI / 2;
+      cam.target.set(0, 0, -2);
+      cam.radius = Math.min(76, 57 / Math.min(1, engine!.getAspectRatio(cam)));
+    }
   }
   function pickPlot(px: number, py: number) {
     const hit = scene.pick(

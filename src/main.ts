@@ -1,3 +1,5 @@
+import { expand, nextPhase, phases } from "./blueprint.ts";
+import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
 import { flightFrame, flightProgress } from "./flight.ts";
@@ -24,7 +26,9 @@ import {
   fresh,
   tick,
   edit,
-  price,
+  fares,
+  toolCost,
+  displaySpecies,
   type World,
   type Tool,
 } from "./world.ts";
@@ -191,24 +195,14 @@ function render() {
         p.textContent = "幼體已能自行覓食，較常進食與休息。" + p.textContent;
     }
     if (tab === "照護") section.append(document.createElement("hr"));
+    if (tab === "建造")
+      action("八區藍圖", () => {
+        tab = "藍圖";
+        render();
+      });
     for (const t of choices[tab])
       action(
-        t +
-          " $" +
-          (price[t as keyof typeof price] ??
-            (
-              {
-                ...Object.fromEntries(
-                  Object.entries(catalog).map(([key, entry]) => [
-                    key,
-                    entry.cost,
-                  ]),
-                ),
-                治療: 75,
-                補料: 35,
-              } as Partial<Record<Tool, number>>
-            )[t] ??
-            10),
+        t + " $" + toolCost(t),
         () => {
           tool = t;
           section.hidden = true;
@@ -220,9 +214,87 @@ function render() {
         },
         tool === t,
       );
+  } else if (tab === "藍圖") {
+    const stage = nextPhase(w);
+    p.textContent = stage
+      ? "每期含兩座圍場、動物及配套。首期另含茶屋與第二尾錦鯉。"
+      : "八區已建成";
+    if (stage) {
+      const warning = document.createElement("p");
+      section.append(warning);
+      warning.hidden = true;
+      action("興建第 " + (stage.index + 1) + " 期 · $" + stage.cost, () => {
+        const result = expand(w, stage.index, juvenile);
+        if (!result.world) {
+          warning.hidden = false;
+          warning.textContent = result.error;
+          section.scrollTop = 0;
+          return;
+        }
+        w = result.world;
+        v.focus();
+        v.rebuild();
+        focusIndex = -1;
+        tool = null;
+        tab = "";
+        render();
+        note(
+          w.open
+            ? "展區已擴建，請至營運查看客流"
+            : "已建成 · 請到營運聘請補給員並開園",
+        );
+      });
+      action(
+        juvenile ? "左區首隻幼體" : "全成體",
+        () => {
+          juvenile = !juvenile;
+          render();
+        },
+        juvenile,
+      );
+    }
+    for (const row of phases) {
+      const el = document.createElement("div");
+      el.className = "phase" + (stage === row ? " current" : "");
+      for (const label of [
+        row.left,
+        String(row.index + 1),
+        row.right,
+        row.index < (stage?.index ?? 4) ? "已建" : "$" + row.cost,
+      ]) {
+        const cell = document.createElement("span");
+        cell.textContent = label;
+        el.append(cell);
+      }
+      section.append(el);
+    }
+    action("返回建造", () => {
+      tab = "建造";
+      render();
+    });
+  } else if (tab === "票價") {
+    p.id = "pricing";
+    updatePricing();
+    for (const fee of fares)
+      action(
+        "門票 $" + fee,
+        () => {
+          w.pricing.fee = fee;
+          render();
+        },
+        fee === w.pricing.fee,
+      ).setAttribute("aria-pressed", String(fee === w.pricing.fee));
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
   } else if (tab === "營運") {
     p.id = "report";
     updateReport();
+    action("門票設定", () => {
+      tab = "票價";
+      render();
+    });
     action("展區客流", () => {
       tab = "客流";
       render();
@@ -368,7 +440,8 @@ function render() {
     }
     p.id = "needs";
   } else if (tab === "存檔") {
-    p.textContent = "每 60 秒自動存檔。手動存檔保留前一版。";
+    p.textContent =
+      "每 60 秒自動存檔。手動存檔保留前一版。八景園是四期營運存檔，含八種九隻動物。";
     for (const s of ["甲", "乙"]) {
       action("存入" + s, () => save(s));
       action("載入" + s, () => read(s));
@@ -419,6 +492,16 @@ function render() {
     }
     for (const [name, fn] of [
       ["空地新園", fresh],
+      [
+        "八景園",
+        () =>
+          decode(
+            JSON.stringify({
+              date: new Date().toISOString(),
+              world: estates[Number(mixed)],
+            }),
+          ).world,
+      ],
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
@@ -474,6 +557,22 @@ function updateTraffic() {
       " 次";
     if (button.textContent !== label) button.textContent = label;
   });
+}
+function updatePricing() {
+  const count = displaySpecies(w).size,
+    base = 25 + 4 * count;
+  $("#pricing").textContent =
+    "現價 $" +
+    w.pricing.fee +
+    " · 累計因票價離開 " +
+    w.pricing.declined +
+    " 人\n可達觀景臺看得到 " +
+    count +
+    " 種動物，遊客願付上限約 $" +
+    Math.min(55, base) +
+    "～$" +
+    Math.min(55, base + 10) +
+    "。每人共 $70，購票後餘額可買茶飲。新票價只影響下一批遊客。";
 }
 function updateReport() {
   $("#report").textContent =
@@ -592,6 +691,7 @@ async function start() {
       w.animals.length;
     if (tab === "指引") updateGuide();
     if (tab === "營運") updateReport();
+    if (tab === "票價") updatePricing();
     if (tab === "客流") updateTraffic();
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {
