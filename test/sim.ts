@@ -3913,3 +3913,39 @@ test("轉角單列維持先後次序，移動中重載一致，拓寬成環後�
   assert.equal(edit(w, 96, "池塘"), "");
   assert.equal(assess(w, w.animals[2]).info.reach, undefined);
 });
+
+import { whorls } from "../src/conifer.ts";
+test("針葉樹兩階分枝中心接樹幹，遠景保留枝梢與折面輪廓", () => {
+  const nearMesh = whorls(false),
+    farMesh = whorls(true);
+  assert.ok(farMesh.indices.length < nearMesh.indices.length);
+  for (const mesh of [nearMesh, farMesh]) {
+    assert.equal(mesh.uvs.length * 3, mesh.positions.length * 2);
+    assert.ok(mesh.uvs.every((n) => n >= 0 && n <= 1));
+    const point = (i: number) => Vector3.FromArray(mesh.positions, i * 3);
+    for (let i = 0; i < mesh.indices.length; i += 3) {
+      const [a, b, c] = mesh.indices.slice(i, i + 3).map(point);
+      assert.ok(Vector3.Cross(b.subtract(a), c.subtract(a)).length() > 1e-5);
+    }
+    assert.ok(
+      mesh.positions.every(
+        (n, i) => Number.isFinite(n) && (i % 3 !== 1 || n > 0),
+      ),
+    );
+  }
+  const count = farMesh.positions.length / 18;
+  assert.equal(count, 56);
+  for (let i = 0; i < count; i++) {
+    const base = Vector3.FromArray(farMesh.positions, i * 18 + 3);
+    assert.ok(Math.hypot(base.x, base.z) < 1e-6);
+    assert.ok(base.y < 4.36 * 1.64);
+    for (const k of [0, 1]) {
+      const near = i * 36 + 27 * k,
+        far = i * 18 + 9 * k;
+      assert.deepEqual(
+        nearMesh.positions.slice(near, near + 9),
+        farMesh.positions.slice(far, far + 9),
+      );
+    }
+  }
+});

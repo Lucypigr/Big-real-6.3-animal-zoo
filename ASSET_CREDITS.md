@@ -203,3 +203,6 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 
 ## 0.1.77 · 魚類背鰭骨架與動作
 本專案原創。tools/koi.py、tools/dorsal.py 的鰭膜及鰭條權重、七支點、游動收鰭和取食展鰭曲線，用於 public 下 koi、rainbow、char、grayling 各三層 GLB。沿用既有材質與來源，無外部模型或動捕。成長比例為造型設定，未作生物實測。fins-0177.jpg 與 fin-age-0177.jpg 為本專案渲染畫面。
+
+## 0.1.79 · 谷地針闊葉混合林
+src/conifer.ts 的針葉筆觸、輪生分枝和群落位置函式為本專案原創。src/view.ts 沿用 src/canopy.ts 樹幹及 src/grain.ts 紋理，src/understory.ts 將既有林下遮蔽延伸至園界。沒有外部模型、生成服務或新增授權。枝葉為景觀用的概括造型，未指定植物物種。mixed-0179.jpg、fringe-0179.jpg 取自本專案 Chromium 遊戲畫面。

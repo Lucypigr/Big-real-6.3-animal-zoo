@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.78
+# Goal 1 · 霧溪谷 0.1.79
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -303,3 +303,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 0.1.78 · 2026-12-29（台灣）
 接續 goal1 acef4ad。營運 → 福利巡查 → 選魚，按建議選址或分流選址。src/channel.ts 共用單列水道位置限制與分流，src/world.ts 沿用傳統占位及扣料。舊存檔無新增欄位。npm test 162 + 8、npm run build、tools/channel-batch.mjs、tools/channel.mjs、tools/single-bank.mjs 及本機 HTTP 46 檔比對見 QUALITY.md。七個有健康損失的單站案例已驗證可用增站解決。未調整經濟、GDD、既有素材與授權。10 可玩候選、0 正式。未發布、未辨識 Notion 專案日誌、iPhone 未實測。後續優先整體近景與動作、可重用動物或環境資產、園區流程，無須重錄單列選址。
+
+## 0.1.79 · 2026-12-29（台灣）
+候選 goal1 接續 388b431。存檔 → 八景園 → 營運 → 展區客流 → 遊客視角。src/conifer.ts 新增原創分枝，src/view.ts 與 src/understory.ts 接入兩階混合林和園界陰影。npm test 163 + 8、建置、八臺和天候通過，包內 46 檔與本機服務一致。短測僅 SwiftShader 固定鏡頭，詳見 QUALITY.md。存檔與 GDD 不變，10 種可玩候選、0 正式。未發布、未確認 Notion 專案日誌。後續優先處理主要動物可讀性、群體與棲地互動。避免重做已驗證的樹位比較。iPhone 及正式美術仍待驗。

@@ -39,19 +39,33 @@ try {
         ),
   );
   const stems = await p.evaluate(() => {
-    const oak = lab.v.scene.meshes.find(
-      (m) =>
-        m.instances?.filter((i) => !i.parent && i.name === "tree").length ===
-        100,
-    );
-    if (!oak) throw Error("forest instance group missing");
-    return [
-      oak,
-      ...oak.instances.filter((i) => !i.parent && i.name === "tree"),
-    ].map((t) => t.position.asArray());
+    return lab.v.scene.meshes
+      .filter((m) => m.instances?.some((i) => !i.parent && i.name === "tree"))
+      .map((m) => ({
+        levels: m
+          .getLODLevels()
+          .map((l) => [l.distanceOrScreenCoverage, l.mesh?.getTotalIndices()]),
+        positions: [
+          m,
+          ...m.instances.filter((i) => !i.parent && i.name === "tree"),
+        ].map((t) => t.position.asArray()),
+      }));
   });
-  assert.equal(stems.length, 101);
-  for (const [x, y, z] of stems)
+  assert.equal(stems.length, 2);
+  for (const group of stems) {
+    assert.equal(group.levels.length, 1);
+    assert.equal(group.levels[0][0], 22);
+    assert.ok(group.levels[0][1] > 0);
+    assert.ok(group.positions.length > 1);
+  }
+  console.log(
+    "tree groups",
+    stems.map((g) => g.positions.length),
+  );
+  const roots = stems.flatMap((g) => g.positions);
+  assert.equal(roots.length, 101);
+  assert.equal(new Set(roots.map((p) => p.join())).size, 101);
+  for (const [x, y, z] of roots)
     assert.ok(Math.abs(forestHeight(x, z) - y - 0.05) < 1e-5);
   const w = await p.evaluate(() => {
     lab.v.engine.stopRenderLoop();

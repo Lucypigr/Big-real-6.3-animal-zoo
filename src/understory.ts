@@ -48,11 +48,33 @@ export function understory(scene: Scene) {
     >,
     patches: Patch[],
     zones: ReadonlyMap<number, Species>,
+    fringe: readonly {
+      position: { x: number; z: number };
+      scaling: { y: number };
+    }[],
   ) {
     const scale = size / (pitch * N);
     c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
     c.fillStyle = "#fff";
     c.fillRect(-pitch * N, -pitch * N, pitch * N * 2, pitch * N * 2);
+    // Carry the perimeter shade across the apron seam, on the existing UV2
+    // layer. Leave the south entrance legible and all navigation unchanged.
+    const boundary = pitch * N * 0.5;
+    for (const t of fringe) {
+      const { x, z } = t.position;
+      const radius = 3.5 * t.scaling.y;
+      if (Math.max(Math.abs(x), Math.abs(z)) < boundary + radius)
+        shade(x, z, radius, radius, 0.78, "9,19,27");
+    }
+    for (let i = 0; i < N * 2; i++) {
+      const along = (i + 0.5) * pitch * 0.5 - boundary;
+      for (const sign of [-1, 1]) {
+        const width = 4.6 + Math.sin(i * 1.32 + sign) * 1.15;
+        shade(sign * boundary, along, width, 2.9, 0.49, "30,66,45");
+        if (sign === 1 || Math.abs(along) > 2.8)
+          shade(along, sign * boundary, 2.9, width, 0.49, "30,66,45");
+      }
+    }
     // Break up the scan repeat without a new texture or an extra draw.
     // Seed by plot so rebuilding a neighbouring path keeps the same patches.
     land.forEach(({ type }, p) => {

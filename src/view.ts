@@ -1,3 +1,4 @@
+import { spray, stand, whorls } from "./conifer.ts";
 import { caregiver } from "./family.ts";
 import { pelletBatch } from "./surfaceFeed.ts";
 import { RigPool } from "./rigPool.ts";
@@ -485,6 +486,37 @@ export async function view(
     shadow.addShadowCaster(m);
     return m;
   }
+  const { t: needles, ctx: needleCanvas } = surface("conifer spray", 512);
+  spray(needleCanvas);
+  needles.wrapU = needles.wrapV = Texture.CLAMP_ADDRESSMODE;
+  needles.hasAlpha = true;
+  needles.update();
+  mat("503c2d").diffuseTexture = reeds.diffuseTexture;
+  const evergreen = mat("abc4ab");
+  evergreen.diffuseTexture = needles;
+  evergreen.backFaceCulling = false;
+  evergreen.twoSidedLighting = true;
+  evergreen.emissiveColor = new C(0.035, 0.067, 0.054);
+  function conifer(far: boolean) {
+    const root = new TransformNode("conifer", scene);
+    const trunk = bole(far);
+    for (let i = 1; i < trunk.positions.length; i += 3)
+      trunk.positions[i] *= 1.64;
+    for (const [shape, material] of [
+      [trunk, mat("503c2d")],
+      [whorls(far), evergreen],
+    ] as const) {
+      const m = new Mesh("evergreen", scene);
+      const normals: number[] = [];
+      VertexData.ComputeNormals(shape.positions, shape.indices, normals);
+      Object.assign(new VertexData(), shape, { normals }).applyToMesh(m);
+      m.material = material;
+      m.parent = root;
+    }
+    const merged = batch(root);
+    root.dispose();
+    return merged;
+  }
   const forest = new TransformNode("forest", scene);
   const treeSeed = seed;
   tree(forest);
@@ -495,15 +527,32 @@ export async function view(
   tree(outer, true);
   oak.addLODLevel(22, batch(outer));
   oak.position.set(24, 0, 0);
+  const fir = conifer(false);
+  fir.addLODLevel(22, conifer(true));
+  fir.name = "tree";
+  let planted = false;
+  function perimeter(a: number, r: number, lower: boolean) {
+    const x = r * Math.cos(a),
+      z = r * Math.sin(a);
+    const needle = stand(x, z, lower);
+    const tree = needle
+      ? planted
+        ? fir.createInstance("tree")
+        : fir
+      : oak.createInstance("tree");
+    planted ||= needle;
+    tree.position.set(x, 0, z);
+    tree.rotation.y = a + Math.sin(z * 11.3 + x * 4.7) * 2;
+    return { tree, needle };
+  }
   for (let i = 0; i < 58; i++) {
     const a = rand() * 6.28,
       r =
         (24 + rand() * 17) /
         Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
-    const t = oak.createInstance("tree");
-    t.position.set(r * Math.cos(a), -0.5, r * Math.sin(a));
+    const { tree: t, needle } = perimeter(a, r, false);
     t.scaling.setAll(0.82 + rand() * 0.75);
-    t.rotation.y = a;
+    if (needle) t.scaling.y *= 1.21;
   }
   // A second growth layer inside the treeline, below the main canopy.
   for (let i = 0; i < 42; i++) {
@@ -511,18 +560,16 @@ export async function view(
       r =
         (26 + rand() * 10) /
         Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
-    const t = oak.createInstance("tree");
-    t.position.set(r * Math.cos(a), -1.85, r * Math.sin(a));
+    const { tree: t } = perimeter(a, r, true);
     t.scaling.set(
       0.98 + rand() * 0.5,
       0.46 + rand() * 0.34,
       0.92 + rand() * 0.35,
     );
-    t.rotation.y = a;
   }
   // Snapshot before habitat trees are instanced. Trees beyond the editable
   // grid can still stand between a close orbit and a perimeter facility.
-  const fringe = [oak, ...oak.instances];
+  const fringe = [oak, ...oak.instances, fir, ...fir.instances];
   for (const t of fringe)
     t.position.y = forestHeight(t.position.x, t.position.z) - 0.05;
   let clippingFringe = false;
@@ -546,7 +593,7 @@ export async function view(
   const floorTexture = new Texture("./grass.jpg", scene);
   floorTexture.uScale = floorTexture.vScale = 12;
   earth.diffuseTexture = floorTexture;
-  earth.ambientTexture = forestShade(scene, [oak, ...oak.instances]);
+  earth.ambientTexture = forestShade(scene, fringe);
   earth.diffuseColor = new C(0.323, 0.406, 0.309);
   field.material = earth;
   field.isPickable = false;
@@ -1057,7 +1104,13 @@ export async function view(
       mesh.receiveShadows = true;
       cutMeadow = blocks(mesh, ends);
     }
-    groundShade.update(world().land, localTrees, patches.concat(litter), zones);
+    groundShade.update(
+      world().land,
+      localTrees,
+      patches.concat(litter),
+      zones,
+      fringe,
+    );
     const ground = terrain(world().land);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
@@ -2713,6 +2766,7 @@ export async function view(
   // Keep animal skin and normal map sampling intact in all four modes.
   const sceneryMaps = [
     leaves,
+    needles,
     groundShade.texture,
     bed.diffuseTexture,
     floorTexture,
