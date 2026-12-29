@@ -1,6 +1,7 @@
+import { logEvent, type EventEntry } from "./journal.ts";
 import { crowdStep, type Walk } from "./crowd.ts";
 import { inUse, held, runway, pace, type Passage } from "./flight.ts";
-import { nursery, youth } from "./growth.ts";
+import { milestone, nursery, youth } from "./growth.ts";
 import {
   encounters,
   restTicks,
@@ -70,6 +71,8 @@ type Animal = Mobile & {
   mealPortion?: number;
   contact?: Encounter;
   memory?: Memory;
+  journal?: EventEntry[];
+  restEnergy?: number;
   hunger: number;
   thirst: number;
   energy: number;
@@ -254,6 +257,7 @@ export function edit(w: World, p: number, tool: Tool, juvenile = false) {
   } else if (tool === "治療") {
     const a = w.animals.find((a) => a.p === p);
     if (!a || a.health >= 100) return "請選健康受損的動物";
+    logEvent(a, w.time, "治療", a.health);
     a.health = 100;
   } else {
     if (
@@ -601,6 +605,8 @@ export function tick(w: World) {
   let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
   // Advance all hunger clocks before comparing swimmers in one queue.
   for (const a of w.animals) {
+    const stage = milestone(a, w.time);
+    if (stage) logEvent(a, w.time, stage);
     a.hunger = Math.min(
       100,
       a.hunger + 0.09 * (1 + nursery[a.species].appetite * youth(a, w.time)),
@@ -614,7 +620,12 @@ export function tick(w: World) {
     if (a.timer > 0) {
       // Legacy saves can already be at 100. Distribute only the missing
       // stamina over the remaining ticks, including after a reload.
-      if (a.action === "休息") a.energy += (100 - a.energy) / a.timer;
+      if (a.action === "休息") {
+        if (a.timer === 1 && a.restEnergy !== undefined)
+          logEvent(a, w.time, "休息", a.restEnergy);
+        a.energy += (100 - a.energy) / a.timer;
+        if (a.timer === 1) delete a.restEnergy;
+      }
       a.timer--;
       if (!fish || a.action !== "進食" || a.timer > 0) continue;
     }
@@ -691,6 +702,7 @@ export function tick(w: World) {
       queues?.clear();
       if (fish) a.mealSource = meal;
       else a.mealPortion = w.land[meal].stock;
+      logEvent(a, w.time, "進食", a.hunger);
       a.hunger = 0;
       a.action = "進食";
       a.timer = 35;
@@ -804,6 +816,7 @@ export function tick(w: World) {
       }
     }
     if (a.thirst >= 40 && drink(a.p)) {
+      logEvent(a, w.time, "飲水", a.thirst);
       a.thirst = 0;
       a.action = "飲水";
       a.timer = 30;
@@ -813,6 +826,7 @@ export function tick(w: World) {
       a.energy < 20 &&
       (fish || (a.hunger < 45 && a.thirst < 40) || a.energy === 0)
     ) {
+      a.restEnergy = a.energy;
       a.timer = restTicks;
       a.action = "休息";
       continue;

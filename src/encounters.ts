@@ -1,3 +1,4 @@
+import { logEvent } from "./journal.ts";
 import { near, x, z, type World } from "./world.ts";
 type Animal = World["animals"][number];
 export const restTicks = 70,
@@ -37,8 +38,10 @@ export function encounters(w: World) {
     paired.add(a.id);
     if (a.contact?.peer !== b.id) a.contact = { peer: b.id, since: w.time };
     // One memory per uninterrupted bout, even after a mid-contact reload.
-    if (w.time - a.contact.since + 1 === recognitionTicks)
+    if (w.time - a.contact.since + 1 === recognitionTicks) {
+      logEvent(a, w.time, "互動", b.id);
       a.memory = { peer: b.id, at: w.time, count: (a.memory?.count ?? 0) + 1 };
+    }
   }
   function pair(a: Animal, b: Animal | undefined) {
     if (!b || paired.has(a.id) || paired.has(b.id) || !compatible(w, a, b))

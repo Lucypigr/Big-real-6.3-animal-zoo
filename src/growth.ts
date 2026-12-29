@@ -72,6 +72,16 @@ export function youth(a: Animal, now: number) {
     1 - (now - a.rearedSince) / (nursery[a.species].minutes * 600),
   );
 }
+function subadult(a: Animal) {
+  return Math.ceil(nursery[a.species].minutes * 600 * 0.52);
+}
+export function milestone(a: Animal, now: number) {
+  if (a.rearedSince === undefined) return;
+  const elapsed = now - a.rearedSince,
+    total = nursery[a.species].minutes * 600;
+  if (elapsed === total) return "成年";
+  if (elapsed === subadult(a)) return "亞成年";
+}
 export function growth(a: Animal, now: number) {
   const remaining = youth(a, now),
     p = nursery[a.species];
@@ -81,7 +91,12 @@ export function growth(a: Animal, now: number) {
     remaining,
     young,
     scale: 1 - (1 - p.size) * young,
-    stage: remaining === 0 ? "成年" : remaining <= 0.48 ? "亞成年" : "幼年",
+    stage:
+      remaining === 0
+        ? "成年"
+        : a.rearedSince !== undefined && now - a.rearedSince >= subadult(a)
+          ? "亞成年"
+          : "幼年",
     seconds: Math.ceil(remaining * p.minutes * 60 - 1e-8),
   };
 }

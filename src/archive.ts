@@ -1,3 +1,4 @@
+import { validJournal } from "./journal.ts";
 import { validWalk } from "./crowd.ts";
 import { maxRun, runway, held } from "./flight.ts";
 import { compatible, recognitionTicks } from "./encounters.ts";
@@ -74,6 +75,13 @@ export function decode(raw: string): { world: World; date: string } {
   for (const a of w.animals)
     requireValue(
       Object.hasOwn(catalog, a.species) &&
+        validJournal(a, w.time, catalog[a.species].domain === "水生") &&
+        (a.restEnergy === undefined ||
+          (a.action === "休息" &&
+            a.timer > 0 &&
+            Number.isFinite(a.restEnergy) &&
+            a.restEnergy >= 0 &&
+            a.restEnergy <= a.energy)) &&
         (a.rearedSince === undefined ||
           (int(a.rearedSince) && a.rearedSince <= w.time)) &&
         (catalog[a.species].domain !== "飛行" ||

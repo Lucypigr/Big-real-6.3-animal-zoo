@@ -28,6 +28,8 @@ try {
   await tap("營運");
   await tap("動物清單");
   await tap("錦鯉 1");
+  await tap("活動紀錄");
+  assert.match(await p.locator("#journal").innerText(), /尚無紀錄/);
   await tap("照護檢查");
   await p.waitForFunction(() => lab.v.scene.isReady());
   const w = await state();
@@ -57,6 +59,19 @@ try {
   await tap("存檔");
   await tap("載入甲");
   assert.deepEqual(await state(), before);
+  await tap("營運");
+  await tap("動物清單");
+  await tap("錦鯉 1");
+  await tap("活動紀錄");
+  assert.match(await p.locator("#journal").innerText(), /進食 · 飢餓 \d+ → 0/);
+  assert.equal(
+    before.animals[0].journal.filter((e) => e.kind === "進食").length,
+    1,
+  );
+  await p.waitForFunction(() => lab.v.scene.isReady());
+  await shot("meal-log");
+  await tap("全園");
+  assert.equal(await p.locator("section").isVisible(), false);
   await p.setViewportSize({ width: 390, height: 844 });
   await tap("存檔");
   await tap("八景園");
@@ -97,6 +112,23 @@ try {
   );
   assert.equal(await p.getByRole("button", { name: "治療 $75" }).count(), 0);
   await shot("treated");
+  await tap("活動紀錄");
+  assert.match(await p.locator("#journal").innerText(), /治療 · 健康 76 → 100/);
+  assert.equal(
+    await p.locator("#journal li").count(),
+    Math.min(12, a.journal.length + 1),
+  );
+  assert.match(await p.locator("#journal li").first().innerText(), /治療/);
+  await shot("treatment-log");
+  await tap("照護檢查");
+  await tap("返回清單");
+  await tap("黑鳶 3");
+  await tap("活動紀錄");
+  assert.doesNotMatch(await p.locator("#journal").innerText(), /治療/);
+  assert.equal(await p.locator("#journal li").count(), 12);
+  await p.locator("#journal li").last().scrollIntoViewIfNeeded();
+  await shot("kite-log");
+  assert.deepEqual(await state(), healed);
   assert.deepEqual(errors, []);
   console.log(
     "PASS",

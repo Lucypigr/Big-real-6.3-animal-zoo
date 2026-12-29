@@ -653,6 +653,12 @@ test("三種動物逐步補回體力，休息中載入不重複恢復，舊版�
     }
     assert.equal(a.energy, 100);
     assert.equal(old.animals[0].energy, 100);
+    assert.deepEqual(a.journal.at(-1), {
+      kind: "休息",
+      at: w.time,
+      value: start,
+    });
+    assert.equal(a.restEnergy, undefined);
     assert.deepEqual(w, copy);
   }
 });
@@ -712,6 +718,16 @@ test("自然接觸十個 tick 雙方只記一次，中途讀檔保持同伴，�
     tick(copy);
     assert.deepEqual(w, copy);
     assert.deepEqual(a.memory, { peer: b.id, at: w.time, count: 1 });
+    assert.deepEqual(a.journal.at(-1), {
+      kind: "互動",
+      at: w.time,
+      value: b.id,
+    });
+    assert.deepEqual(b.journal.at(-1), {
+      kind: "互動",
+      at: w.time,
+      value: a.id,
+    });
     assert.deepEqual(b.memory, { peer: a.id, at: w.time, count: prior + 1 });
     const invalid = roundTrip(w);
     delete invalid.animals[0].contact;
@@ -904,6 +920,15 @@ for (const species of Object.keys(catalog) as (keyof typeof catalog)[]) {
       tick(w);
       assert.ok(a.health > 90);
       actions.add(a.action);
+      if (w.time === Math.ceil(limit * 0.52) || w.time === limit) {
+        const stage = growth(a, w.time).stage;
+        assert.notEqual(stage, growth(a, w.time - 1).stage);
+        assert.equal(
+          a.journal.filter((e) => e.kind === stage && e.at === w.time).length,
+          1,
+        );
+        assert.ok(a.journal.length <= 12);
+      }
       if (i === Math.floor(limit * 0.7)) {
         const copy = decode(
           JSON.stringify({ date: "2026-12-29", world: w }),
@@ -1527,4 +1552,72 @@ test("不同移動域遵守岸邊高度與隔離，不能借用圍欄另一邊�
     w.land[113].type = fish ? "池塘" : "草地";
     assert.equal(care(w, a).tray, 114);
   }
+});
+
+test("舊園不補造歷史，八種進食與扣料逐筆相符，水生無飲水紀錄", () => {
+  const legacy = structuredClone(estates[0]);
+  for (const a of legacy.animals) {
+    delete a.journal;
+    delete a.restEnergy;
+  }
+  const w = roundTrip(legacy);
+  assert.ok(w.animals.every((a) => a.journal === undefined));
+  const stock = () =>
+    w.land.reduce((n, c) => n + (c.type === "食臺" ? c.stock : 0), 0);
+  let eaten = 0;
+  hire(w, false);
+  for (let i = 0; i < 800; i++) {
+    const before = stock();
+    tick(w);
+    const meals = w.animals.filter((a) =>
+      a.journal?.some((e) => e.at === w.time && e.kind === "進食"),
+    );
+    assert.equal(meals.length, before - stock());
+    for (const a of meals) assert.equal(a.hunger, 0);
+    eaten += meals.length;
+  }
+  assert.ok(eaten > 0);
+  for (const a of w.animals) {
+    assert.ok(
+      a.journal?.some((e) => e.kind === "進食"),
+      a.species,
+    );
+    assert.equal(
+      a.journal.some((e) => e.kind === "飲水"),
+      catalog[a.species].domain !== "水生",
+      a.species,
+    );
+  }
+  assert.deepEqual(roundTrip(w), w);
+});
+test("治療失敗不寫入，保留最近十二筆，拒絕歷史倒序與偽造資料", () => {
+  const w = demo("錦鯉"),
+    a = w.animals[0];
+  assert.ok(edit(w, a.p, "治療"));
+  assert.equal(a.journal, undefined);
+  for (let i = 1; i <= 14; i++) {
+    w.time++;
+    a.health = i;
+    assert.ok(!edit(w, a.p, "治療"));
+  }
+  assert.deepEqual(
+    a.journal.map((e) => e.value),
+    Array.from({ length: 12 }, (_, i) => i + 3),
+  );
+  assert.deepEqual(roundTrip(w), w);
+  for (const bad of [
+    { at: 15 },
+    { at: 1 },
+    { value: 101 },
+    { kind: "飲水" },
+    { kind: "成年" },
+    { kind: "<script>" },
+    { kind: "互動", value: a.id },
+  ]) {
+    const copy = structuredClone(w);
+    Object.assign(copy.animals[0].journal[1], bad);
+    assert.throws(() => roundTrip(copy));
+  }
+  a.journal.push(a.journal.at(-1));
+  assert.throws(() => roundTrip(w));
 });

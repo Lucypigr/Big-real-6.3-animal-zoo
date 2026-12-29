@@ -315,3 +315,17 @@ section .deck::first-line {
   color: #ffe5a7;
   border-radius: 6px;
 }
+#journal {
+  padding: 0;
+  margin: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#journal li {
+  display: flex;
+  padding: 7px 0;
+  border-top: 1px solid #d7decd;
+  align-items: baseline;
+}
+#journal small:not(:empty) {
+  min-width: 4.5em;
+}

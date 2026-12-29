@@ -97,7 +97,7 @@ for (const mixed of [false, true]) {
 if (process.argv.includes("--write")) {
   fs.writeFileSync("src/estate.json", JSON.stringify(parks) + "\n");
   fs.writeFileSync(
-    "docs/estate-0124.json",
+    "docs/estate-0131.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 } else

@@ -1,3 +1,4 @@
+import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
 import { expand, nextPhase, phases } from "./blueprint.ts";
 import estates from "./estate.json";
@@ -15,6 +16,8 @@ const audio = nature();
 import { decode } from "./archive.ts";
 import {
   hire,
+  x,
+  z,
   sightings,
   route,
   gate,
@@ -412,6 +415,81 @@ function render() {
       tab = "";
       render();
     });
+  } else if (tab === "活動") {
+    const a = w.animals[focusIndex];
+    if (!a) {
+      tab = "個體";
+      render();
+      return;
+    }
+    action("照護檢查", () => {
+      tab = "檢查";
+      render();
+    });
+    action("返回清單", () => {
+      tab = "個體";
+      render();
+    });
+    const list = document.createElement("ol");
+    list.id = "journal";
+    section.append(list);
+    let previous = "";
+    refreshCare = () => {
+      const goal = a.path.at(-1);
+      const why =
+        a.action === "覓食"
+          ? " · 飢餓 " + Math.round(a.hunger)
+          : a.action === "找水"
+            ? " · 口渴 " + Math.round(a.thirst)
+            : a.action === "休息"
+              ? " · 體力 " + Math.round(a.energy)
+              : "";
+      const next =
+        goal !== undefined
+          ? "前往 (" + (x(goal) + 1) + ", " + (z(goal) + 1) + ")"
+          : a.timer
+            ? "剩 " + Math.ceil(a.timer / 10) + " 秒後重新評估"
+            : "等待下次決策";
+      const heading =
+        a.species +
+        " " +
+        a.id +
+        " · " +
+        behaviour(a) +
+        why +
+        "\n" +
+        next +
+        " · 最近 " +
+        limit +
+        " 筆";
+      if (p.textContent !== heading) p.textContent = heading;
+      const rows = (a.journal ?? [])
+        .slice()
+        .reverse()
+        .map((e) => {
+          const seconds = Math.floor((w.time - e.at) / 10);
+          return [
+            seconds < 60
+              ? seconds + " 秒前"
+              : Math.floor(seconds / 60) + " 分前",
+            describe(e),
+          ];
+        });
+      if (!rows.length) rows.push(["", "尚無紀錄，繼續模擬即可累積"]);
+      const key = JSON.stringify(rows);
+      if (key === previous) return;
+      previous = key;
+      list.replaceChildren(
+        ...rows.map(([time, text]) => {
+          const row = document.createElement("li"),
+            stamp = document.createElement("small");
+          stamp.textContent = time;
+          row.append(stamp, text);
+          return row;
+        }),
+      );
+    };
+    refreshCare();
   } else if (tab === "檢查") {
     const subject = w.animals[focusIndex];
     if (!subject) {
@@ -444,6 +522,10 @@ function render() {
     const assign = action("指定送貨", () => apply("派工"));
     const heal = action("治療 $" + toolCost("治療"), () => apply("治療"));
     section.append(result);
+    action("活動紀錄", () => {
+      tab = "活動";
+      render();
+    });
     action("返回清單", () => {
       tab = "個體";
       render();
@@ -482,6 +564,10 @@ function render() {
       tab = "檢查";
       render();
     });
+    const journal = action("活動紀錄", () => {
+      tab = "活動";
+      render();
+    });
     const pair = action("雙隻同框", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -493,7 +579,7 @@ function render() {
     });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
-      inspect.hidden = !a;
+      journal.hidden = inspect.hidden = !a;
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
@@ -696,6 +782,10 @@ async function start() {
   bind("#home", () => {
     v.focus();
     focusIndex = -1;
+    if (["個體", "檢查", "活動"].includes(tab)) {
+      tab = "";
+      render();
+    }
     if (!tool && !tab)
       note(
         w.land.some((c) => c.type === "觀景臺")
