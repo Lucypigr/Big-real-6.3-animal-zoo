@@ -1658,3 +1658,89 @@ test("植栽批次依鏡頭切換，橫跨邊界者保留，陰影模式還原�
     engine.dispose();
   }
 });
+
+import { assess, patrol, improve, suggest, targets } from "../src/welfare.ts";
+test("八物種選址不扣款，確認只扣一次，施工後動物到站進食飲水且存讀一致", () => {
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const w = fresh(),
+      fish = catalog[sp].domain === "水生";
+    if (fish)
+      for (let p = 111; p <= 114; p++) assert.equal(edit(w, p, "池塘"), "");
+    assert.equal(edit(w, 112, sp, true), "");
+    const a = w.animals[0];
+    assert.equal(
+      assess(w, a).required,
+      Math.ceil(targets[sp].area * nursery[sp].size),
+    );
+    for (let i = 0; i < (fish ? 1 : sp === "灣鱷" ? 3 : 2); i++) {
+      const before = structuredClone(w),
+        plan = suggest(w, a);
+      assert.ok(plan, sp);
+      assert.deepEqual(w, before);
+      assert.equal(improve(w, plan), "");
+      assert.equal(w.cash, before.cash - (plan.kind === "池塘" ? 80 : 90));
+      const done = structuredClone(w);
+      assert.ok(improve(w, plan));
+      assert.deepEqual(w, done);
+    }
+    assert.equal(assess(w, a).missing, undefined);
+    for (let i = 0; i < 200; i++) tick(w);
+    assert.ok(
+      a.journal?.some((e) => e.kind === "進食"),
+      sp,
+    );
+    assert.equal(
+      a.journal?.some((e) => e.kind === "飲水"),
+      !fish,
+      sp,
+    );
+    assert.equal(assess(w, a).info.stock, 9);
+    assert.deepEqual(roundTrip(w), w);
+  }
+});
+test("施工前餘額不足或選址被占用時保留原狀", () => {
+  const w = fresh();
+  edit(w, 112, "灣鱷");
+  const plan = suggest(w, w.animals[0])!;
+  assert.equal(plan.kind, "池塘");
+  w.cash = 79;
+  let snapshot = structuredClone(w);
+  assert.ok(improve(w, plan));
+  assert.deepEqual(w, snapshot);
+  w.cash = 5000;
+  assert.equal(edit(w, plan.tile, "灣鱷"), "");
+  snapshot = structuredClone(w);
+  assert.ok(improve(w, plan));
+  assert.deepEqual(w, snapshot);
+});
+test("灣鱷兩座分離池塘不合計泳道，巡查先列缺料個體", () => {
+  const w = fresh();
+  edit(w, 112, "灣鱷");
+  edit(w, 111, "池塘");
+  edit(w, 113, "池塘");
+  edit(w, 97, "食臺");
+  for (const i of [9, 12, 25, 26]) assert.equal(edit(w, i, "圍欄"), "");
+  assert.equal(edit(w, 10, "池塘"), "");
+  assert.equal(edit(w, 11, "池塘"), "");
+  assert.equal(edit(w, 10, "虹鱒"), "");
+  const before = structuredClone(w);
+  const [fish, croc] = patrol(w);
+  assert.equal(fish.species, "虹鱒");
+  assert.equal(croc.wet, 2);
+  assert.equal(croc.connectedWater, 1);
+  assert.equal(croc.missing, "池塘");
+  assert.deepEqual(w, before);
+});
+test("猛禽起降不跨轉角、高低差或地圖換行", () => {
+  const w = fresh();
+  edit(w, 112, "哈斯特鷹");
+  for (const [i, t] of w.land.entries())
+    if (![112, 113, 114, 129, 115].includes(i)) t.type = "圍欄";
+  const line = () => assess(w, w.animals[0]).line;
+  assert.equal(line(), 4);
+  w.land[115].h = 1;
+  assert.equal(line(), 3);
+  w.animals[0].p = 119;
+  for (let i = 118; i <= 121; i++) w.land[i].type = "草地";
+  assert.equal(line(), 2);
+});

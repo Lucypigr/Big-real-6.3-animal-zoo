@@ -1,0 +1,195 @@
+import { N, x, z, toolCost, type World } from "./world.ts";
+import {
+  assess,
+  patrol,
+  suggest,
+  improve,
+  address,
+  type Proposal,
+} from "./welfare.ts";
+type Animal = World["animals"][number];
+type Button = (label: string, click: () => void) => HTMLButtonElement;
+export function dashboard(
+  w: World,
+  p: HTMLElement,
+  action: Button,
+  open: (id: number) => void,
+  refresh: () => void,
+) {
+  const list = patrol(w);
+  p.id = "patrol";
+  p.textContent = list.length
+    ? "福利巡查 · " +
+      list.length +
+      " 隻\n需照護 " +
+      list.filter((a) => a.priority === 2).length +
+      "　留意 " +
+      list.filter((a) => a.priority === 1).length +
+      "　穩定 " +
+      list.filter((a) => !a.priority).length
+    : "請先引進動物";
+  action("重新巡查", refresh);
+  for (const row of list) {
+    const b = action(
+      "[" +
+        ["穩定", "留意", "需照護"][row.priority] +
+        "] " +
+        row.species +
+        " " +
+        row.id +
+        " · " +
+        row.stage +
+        "\n" +
+        (row.issues[0] ?? "可達食臺 · 尚有 " + row.info.stock + " 份"),
+      () => open(row.id),
+    );
+    b.className = "deck priority-" + row.priority;
+    b.dataset.animal = String(row.id);
+  }
+}
+function habitatMap(
+  map: HTMLCanvasElement,
+  w: World,
+  a: Animal,
+  info: ReturnType<typeof assess>["info"],
+  plan?: Proposal,
+) {
+  const c = map.getContext("2d")!;
+  for (const [i, t] of w.land.entries()) {
+    const u = x(i) * 20,
+      v = (N - 1 - z(i)) * 20;
+    c.fillStyle = info.cells.has(i)
+      ? t.type === "池塘"
+        ? "#267baa"
+        : "#508552"
+      : t.type === "圍欄" || t.type === "工作門"
+        ? "#806e57"
+        : t.type === "池塘"
+          ? "#aacbd2"
+          : "#e0e1d3";
+    if (i === info.tray) c.fillStyle = "#b55c18";
+    c.fillRect(u, v, 19, 19);
+    if (plan?.tile === i) {
+      c.fillStyle = "#482843";
+      c.fillRect(u, v, 19, 19);
+      c.fillStyle = "#fff";
+      c.fillRect(u + 2, v + 8, 15, 3);
+      c.fillRect(u + 8, v + 2, 3, 15);
+    }
+  }
+  const u = x(a.p) * 20 + 9.5,
+    v = (N - 1 - z(a.p)) * 20 + 9.5;
+  c.beginPath();
+  c.arc(u, v, 8, 0, Math.PI * 2);
+  c.fillStyle = "white";
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = "#172c2a";
+  c.stroke();
+}
+export function inspection(
+  w: World,
+  a: Animal,
+  p: HTMLElement,
+  section: HTMLElement,
+  action: Button,
+  rebuilt: () => void,
+) {
+  const grid = document.createElement("div"),
+    map = document.createElement("canvas"),
+    readings = document.createElement("dl");
+  grid.className = "habitat-grid";
+  map.width = map.height = N * 20;
+  map.setAttribute("role", "img");
+  grid.append(map, readings);
+  section.append(grid);
+  const legend = document.createElement("p"),
+    status = document.createElement("p"),
+    message = document.createElement("p");
+  legend.className = "key";
+  legend.textContent =
+    "白點 個體　綠 可達陸地　橙 食臺　深藍 可達水域　淺藍 其他池塘";
+  status.id = "advice";
+  message.setAttribute("role", "status");
+  message.hidden = true;
+  section.append(legend, status, message);
+  let plan: Proposal | undefined;
+  const preview = action("建議選址", () => {
+    plan = suggest(w, a);
+    message.hidden = false;
+    message.textContent = plan
+      ? "＋ " + plan.kind + " " + address(plan.tile) + " · 確認後才扣款"
+      : "找不到合適空地，請檢查資金、通道及占用。";
+    refresh();
+  });
+  const confirm = action("確認施工", () => {
+    if (!plan) return;
+    const result = improve(w, plan);
+    message.textContent =
+      result || "已建" + plan.kind + " " + address(plan.tile);
+    plan = undefined;
+    if (!result) rebuilt();
+    refresh();
+  });
+  const cancel = action("取消選址", () => {
+    plan = undefined;
+    message.hidden = true;
+    refresh();
+  });
+  const detail = document.createElement("p");
+  detail.className = "key";
+  section.append(detail);
+  let previous = "";
+  function refresh() {
+    const r = assess(w, a);
+    const key = JSON.stringify([
+      a.p,
+      r.stage,
+      r.age,
+      r.rows,
+      r.issues,
+      r.info.tray,
+      plan,
+    ]);
+    if (previous === key) return;
+    previous = key;
+    p.textContent =
+      a.species +
+      " " +
+      a.id +
+      " · " +
+      r.stage +
+      " · " +
+      r.origin +
+      "\n" +
+      r.age;
+    map.setAttribute(
+      "aria-label",
+      "個體位於 " + address(a.p) + "，可達 " + r.info.space + " 格",
+    );
+    habitatMap(map, w, a, r.info, plan);
+    readings.replaceChildren();
+    for (const [label, value, ok] of r.rows) {
+      const term = document.createElement("dt"),
+        data = document.createElement("dd");
+      term.textContent = label;
+      data.textContent = value;
+      if (!ok) data.className = "shortage";
+      readings.append(term, data);
+    }
+    status.textContent = r.issues.length
+      ? r.issues.join("\n")
+      : "目前各項需求穩定";
+    preview.hidden = !!plan || !r.missing;
+    confirm.hidden = cancel.hidden = !plan;
+    if (plan)
+      confirm.textContent = "建" + plan.kind + " $" + toolCost(plan.kind);
+    detail.textContent =
+      r.info.diet +
+      "\n空間為可用格數／建議格數，全部成年預留 " +
+      r.adult +
+      " 格。時間與門檻為遊戲設定。";
+  }
+  refresh();
+  return refresh;
+}

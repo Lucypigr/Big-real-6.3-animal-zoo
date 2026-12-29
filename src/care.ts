@@ -67,5 +67,15 @@ export function care(w: World, a: World["animals"][number]) {
       Math.round(a.energy),
     issues.length ? issues.join("\n") : hint,
   ].join("\n");
-  return { summary, water, tray, stock, peers, space: cells.size, issues };
+  return {
+    summary,
+    water,
+    tray,
+    stock,
+    peers,
+    space: cells.size,
+    cells,
+    issues,
+    diet,
+  };
 }

@@ -361,3 +361,50 @@ section.logbook {
     margin-bottom: 2px;
   }
 }
+#patrol {
+  font-weight: 700;
+}
+section .priority-2 {
+  background: #fae2ce;
+}
+section .priority-1 {
+  background: #f3eac9;
+}
+section .priority-2::first-line,
+.shortage,
+#advice {
+  color: #8a4120;
+}
+.habitat-grid {
+  display: grid;
+  grid-template-columns: minmax(84px, 38%) 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 6px;
+}
+.habitat-grid canvas {
+  touch-action: pan-y;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.habitat-grid dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  font-size: 13px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.habitat-grid dd {
+  margin: 0;
+  font-weight: 700;
+}
+section .key {
+  font-size: 12px;
+  color: #475c4a;
+}
+#advice {
+  font-size: 14px;
+  font-weight: 650;
+}

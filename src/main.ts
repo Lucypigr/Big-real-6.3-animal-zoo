@@ -1,3 +1,4 @@
+import { dashboard, inspection } from "./inspection.ts";
 import { describe, limit } from "./journal.ts";
 import { care } from "./care.ts";
 import { expand, nextPhase, phases } from "./blueprint.ts";
@@ -321,6 +322,10 @@ function render() {
   } else if (tab === "營運") {
     p.id = "report";
     updateReport();
+    action("福利巡查", () => {
+      tab = "巡查";
+      render();
+    });
     action("門票設定", () => {
       tab = "票價";
       render();
@@ -387,6 +392,43 @@ function render() {
     action("動物清單", () => {
       tab = "個體";
       render();
+    });
+  } else if (tab === "巡查") {
+    dashboard(
+      w,
+      p,
+      action,
+      (id) => {
+        focusIndex = w.animals.findIndex((a) => a.id === id);
+        if (focusIndex < 0) return;
+        v.focus(id);
+        tab = "評估";
+        render();
+      },
+      render,
+    );
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
+  } else if (tab === "評估") {
+    const a = w.animals[focusIndex];
+    if (!a) {
+      tab = "巡查";
+      render();
+      return;
+    }
+    action("照護檢查", () => {
+      tab = "檢查";
+      render();
+    });
+    action("返回巡查", () => {
+      tab = "巡查";
+      render();
+    });
+    refreshCare = inspection(w, a, p, section, action, () => {
+      audio.build();
+      v.rebuild();
     });
   } else if (tab === "客流") {
     p.id = "traffic";
@@ -527,6 +569,10 @@ function render() {
     const assign = action("指定送貨", () => apply("派工"));
     const heal = action("治療 $" + toolCost("治療"), () => apply("治療"));
     section.append(result);
+    action("棲地評估", () => {
+      tab = "評估";
+      render();
+    });
     action("活動紀錄", () => {
       tab = "活動";
       render();
@@ -569,6 +615,10 @@ function render() {
       tab = "檢查";
       render();
     });
+    const habitat = action("棲地評估", () => {
+      tab = "評估";
+      render();
+    });
     const journal = action("活動紀錄", () => {
       tab = "活動";
       render();
@@ -584,7 +634,7 @@ function render() {
     });
     const refreshPair = () => {
       const a = w.animals[focusIndex];
-      journal.hidden = inspect.hidden = !a;
+      habitat.hidden = journal.hidden = inspect.hidden = !a;
       pair.hidden = !a || !partner(a, w.animals);
     };
     refreshPair();
@@ -787,7 +837,7 @@ async function start() {
   bind("#home", () => {
     v.focus();
     focusIndex = -1;
-    if (["個體", "檢查", "活動"].includes(tab)) {
+    if (["個體", "檢查", "活動", "評估", "巡查"].includes(tab)) {
       tab = "";
       render();
     }

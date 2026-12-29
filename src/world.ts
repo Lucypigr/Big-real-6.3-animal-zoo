@@ -426,7 +426,7 @@ export function supply(w: World, p: number) {
   k.requested = p;
   return "";
 }
-function deliveryPath(
+export function deliveryPath(
   w: World,
   from: number,
   p: number,
