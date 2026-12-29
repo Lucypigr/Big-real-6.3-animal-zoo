@@ -110,8 +110,8 @@ export function financePanel(
           "　" +
           line("獸醫", d("vet")) +
           "　" +
-          line("補貨", d("supplies")),
-        line("補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
+          line("補貨與宣傳", d("supplies")),
+        line(w.personnel ? "補給與維護人事" : "補給薪資", d("wages")) + "　" + line("維護", d("maintenance")),
         line("防災", d("disaster")) +
           "　" +
           line("交通", d("transport")) +

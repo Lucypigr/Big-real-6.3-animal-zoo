@@ -1,0 +1,362 @@
+import { allocate, openLedger } from "./finance.ts";
+import {
+  gate,
+  keeperSpeed,
+  links,
+  move,
+  publicWay,
+  route,
+  x,
+  z,
+  type World,
+} from "./world.ts";
+
+export const shifts = ["全天", "早班", "晚班", "停班"] as const;
+export const districts = ["全園", "西區", "東區"] as const;
+export const priorities = ["緊急優先", "茶屋優先", "驛站優先"] as const;
+export const limit = 12;
+export type Personnel = {
+  version: 1;
+  since: number;
+  shift: (typeof shifts)[number];
+  zone: (typeof districts)[number];
+  priority: (typeof priorities)[number];
+  staff: {
+    id: -7;
+    p: number;
+    t: number;
+    path: number[];
+    job: number | null;
+    work: number;
+  };
+  queue: number[];
+  wear: Record<number, number>;
+  status: string;
+  fatigue: number;
+  morale: number;
+  rest: number;
+  course: number;
+  trained: boolean;
+  stock: number;
+  refills: number;
+  paid: number;
+  hours: number;
+  repairs: number;
+  outsourced: number;
+};
+const site = (w: World, p: number) =>
+  ["茶屋", "驛站"].includes(w.land[p]?.type);
+export const label = (w: World, p: number) =>
+  w.land[p].type + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
+export function closedForRepair(w: World, p: number) {
+  return (w.personnel?.wear[p] ?? 0) >= limit;
+}
+export function usedFacility(w: World, p: number) {
+  const a = w.personnel;
+  if (a) a.wear[p] = Math.min(limit, (a.wear[p] ?? 0) + 1);
+}
+function pay(w: World, fee: number, kind: "maintenance" | "wages") {
+  w.cash -= fee;
+  w.spent += fee;
+  allocate(w, kind, fee);
+}
+export function recruit(w: World) {
+  if (w.personnel) return "已有維護員";
+  if (w.cash < 90) return "招募需要 $90";
+  openLedger(w);
+  pay(w, 90, "wages");
+  w.personnel = {
+    version: 1,
+    since: w.time,
+    shift: "全天",
+    zone: "全園",
+    priority: "緊急優先",
+    staff: { id: -7, p: gate, t: 0, path: [], job: null, work: 0 },
+    queue: [],
+    wear: {},
+    status: "入口待命",
+    fatigue: 0,
+    morale: 70,
+    rest: 0,
+    course: 0,
+    trained: false,
+    stock: 3,
+    refills: 0,
+    paid: 0,
+    hours: 0,
+    repairs: 0,
+    outsourced: 0,
+  };
+  return "";
+}
+export function working(w: World) {
+  const s = w.personnel?.shift;
+  return s === "全天" || s === (w.time % 600 < 300 ? "早班" : "晚班");
+}
+export function refill(w: World) {
+  const a = w.personnel;
+  if (!a) return "請先招募";
+  if (a.stock > 3) return "倉儲上限 6 組";
+  if (w.cash < 36) return "購料需要 $36";
+  pay(w, 36, "maintenance");
+  a.refills++;
+  a.stock += 3;
+  return "";
+}
+function home(a: Personnel) {
+  const k = a.staff;
+  return k.p === gate && !k.path.length && k.job === null;
+}
+export function course(w: World) {
+  const a = w.personnel;
+  if (!a) return "請先招募";
+  if (a.trained || a.course) return "已安排培訓";
+  if (!home(a) || a.rest || a.fatigue >= 300) return "請待返回入口並完成休息";
+  if (w.cash < 90) return "培訓需要 $90";
+  pay(w, 90, "wages");
+  a.course = 100;
+  return "";
+}
+export function requestBreak(w: World) {
+  const a = w.personnel;
+  if (!a) return "請先招募";
+  if (a.rest || a.course) return "已安排休息或培訓";
+  a.rest = 60;
+  return "";
+}
+function path(w: World, from: number, p: number) {
+  const ends = links(w, p);
+  return route(w, from, false, (n) => ends.includes(n));
+}
+export function dispatch(w: World, p: number) {
+  const a = w.personnel;
+  if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
+  if (a.queue.includes(p) || a.staff.job === p) return "已有工單";
+  if (!path(w, gate, p)) return "入口不通，請接通步道";
+  a.queue.push(p);
+  return "";
+}
+export function outsource(w: World, p: number) {
+  const a = w.personnel;
+  if (!a || !site(w, p) || !a.wear[p]) return "目前不需檢修";
+  if (a.staff.job === p) return "維護員已出發";
+  if (!path(w, gate, p)) return "入口不通，請接通步道";
+  if (w.cash < 40) return "外包需要 $40";
+  pay(w, 40, "maintenance");
+  a.outsourced++;
+  removeStation(w, p);
+  return "";
+}
+export function removeStation(w: World, p: number) {
+  const a = w.personnel;
+  if (!a) return;
+  delete a.wear[p];
+  a.queue = a.queue.filter((n) => n !== p);
+}
+export function inUse(w: World, p: number) {
+  const k = w.personnel?.staff;
+  return !!k && (k.p === p || k.path.includes(p) || k.job === p);
+}
+const inZone = (a: Personnel, p: number) =>
+  a.zone === "全園" || (a.zone === "西區" ? x(p) < 7 : x(p) >= 7);
+export function candidates(w: World) {
+  const a = w.personnel!;
+  const score = (p: number) =>
+    (closedForRepair(w, p) ? 100 : 0) +
+    (a.priority.startsWith(w.land[p].type) ? 20 : 0) +
+    a.wear[p];
+  const automatic = Object.keys(a.wear)
+    .map(Number)
+    .filter(
+      (p) =>
+        a.wear[p] >= 8 &&
+        inZone(a, p) &&
+        a.staff.job !== p &&
+        !a.queue.includes(p),
+    );
+  return [
+    ...a.queue,
+    ...automatic.sort(
+      (p, q) =>
+        score(q) - score(p) ||
+        Math.abs(x(p) - 7) + z(p) - Math.abs(x(q) - 7) - z(q) ||
+        p - q,
+    ),
+  ];
+}
+export function workTime(a: Personnel) {
+  return (a.trained ? 10 : 20) + (a.morale < 40 ? 10 : 0);
+}
+// A shift change stops new assignments. Trips already in progress, including
+// the return walk, remain paid, so switching shifts cannot erase labour.
+export function personnelTick(w: World) {
+  const a = w.personnel!,
+    k = a.staff;
+  const atBase = home(a),
+    duty = working(w);
+  if (duty || !atBase) {
+    if (++a.hours % 100 === 0) {
+      pay(w, 16, "wages");
+      a.paid += 16;
+    }
+  }
+  if (atBase) {
+    if (a.fatigue >= 300 && !a.rest) a.rest = 60;
+    if (a.rest) {
+      if (--a.rest === 0) {
+        a.fatigue = 0;
+        a.morale = Math.min(100, a.morale + 20);
+      }
+      a.status = "入口休息";
+      return;
+    }
+    if (!duty) {
+      a.fatigue = Math.max(0, a.fatigue - 2);
+      a.status = "下班";
+      return;
+    }
+    if (a.course) {
+      if (--a.course === 0) a.trained = true;
+      a.status = a.course ? "培訓中" : "培訓完成";
+      return;
+    }
+    if (!a.queue.length && w.time % 10 !== 0) return;
+    const jobs = candidates(w);
+    a.status = "入口待命";
+    if (!jobs.length) return;
+    if (!a.stock) {
+      a.status = "缺零件，請補充";
+      return;
+    }
+    for (const p of jobs) {
+      const way = path(w, k.p, p);
+      if (!way) continue;
+      k.job = p;
+      k.path = way;
+      a.queue = a.queue.filter((n) => n !== p);
+      break;
+    }
+    if (k.job === null) {
+      a.status = "無法抵達，請接通步道";
+      return;
+    }
+  }
+  a.fatigue++;
+  if (a.fatigue % 100 === 0) a.morale = Math.max(0, a.morale - 10);
+  if (k.path.length) {
+    a.status = k.job === null ? "返回入口" : "前往檢修";
+    move(k, keeperSpeed);
+    return;
+  }
+  if (k.job === null) {
+    k.path = route(w, k.p, false, (n) => n === gate) ?? [];
+    a.status = "返回入口";
+    return;
+  }
+  a.status = "檢修中";
+  if (++k.work >= workTime(a)) {
+    a.repairs++;
+    a.stock--;
+    delete a.wear[k.job];
+    k.work = 0;
+    k.job = null;
+    k.path = route(w, k.p, false, (n) => n === gate) ?? [];
+    a.status = "檢修完成";
+  }
+}
+export function validPersonnel(w: World) {
+  const a = w.personnel;
+  if (a === undefined) return true;
+  const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  const totals = w.finance?.totals;
+  if (
+    !a ||
+    a.version !== 1 ||
+    !totals ||
+    !shifts.includes(a.shift) ||
+    !districts.includes(a.zone) ||
+    !priorities.includes(a.priority) ||
+    typeof a.status !== "string" ||
+    a.status.length > 40 ||
+    typeof a.trained !== "boolean" ||
+    ![
+      a.since,
+      a.hours,
+      a.rest,
+      a.course,
+      a.stock,
+      a.fatigue,
+      a.morale,
+      a.paid,
+      a.refills,
+      a.repairs,
+      a.outsourced,
+    ].every(nat) ||
+    a.since + a.hours > w.time ||
+    a.fatigue > a.hours ||
+    a.hours <
+      (a.trained ? 100 : a.course ? 100 - a.course : 0) +
+        a.repairs * (a.trained ? 10 : 20) ||
+    a.morale > 100 ||
+    a.rest > 60 ||
+    a.course > 100 ||
+    a.paid !== 16 * Math.floor(a.hours / 100) ||
+    a.stock > 6 ||
+    a.stock + a.repairs !== 3 + 3 * a.refills ||
+    totals.wages < 90 + a.paid + (a.course || a.trained ? 90 : 0) ||
+    totals.maintenance < 36 * a.refills + 40 * a.outsourced ||
+    !a.wear ||
+    typeof a.wear !== "object" ||
+    Array.isArray(a.wear) ||
+    !Array.isArray(a.queue) ||
+    a.queue.length > w.land.length ||
+    new Set(a.queue).size !== a.queue.length
+  )
+    return false;
+  for (const [key, n] of Object.entries(a.wear)) {
+    const p = Number(key),
+      c = w.land[p];
+    if (
+      !nat(p) ||
+      String(p) !== key ||
+      !site(w, p) ||
+      !nat(n) ||
+      !n ||
+      n > limit ||
+      n > (c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0))
+    )
+      return false;
+  }
+  const k = a.staff;
+  const valid = (p: number) => nat(p) && site(w, p) && !!a.wear[p];
+  const accessible = (p: number) =>
+    nat(p) && !!w.land[p] && publicWay(w.land[p].type);
+  if (
+    !k ||
+    k.id !== -7 ||
+    !accessible(k.p) ||
+    !Number.isFinite(k.t) ||
+    k.t < 0 ||
+    k.t >= 1 ||
+    !Array.isArray(k.path) ||
+    k.path.length >= w.land.length ||
+    (!k.path.length && k.t > 0) ||
+    !k.path.every(
+      (p, i) => accessible(p) && links(w, i ? k.path[i - 1] : k.p).includes(p),
+    ) ||
+    !a.queue.every((p) => valid(p) && p !== k.job) ||
+    !nat(k.work) ||
+    k.work >= workTime(a) ||
+    (a.course && (a.trained || a.rest || a.fatigue >= 300 || !home(a))) ||
+    !route(w, k.p, false, (p) => p === gate)
+  )
+    return false;
+  const end = k.path.at(-1) ?? k.p;
+  if (k.job === null) return !k.work && end === gate;
+  return (
+    !!a.stock &&
+    valid(k.job) &&
+    (!k.work || !k.path.length) &&
+    links(w, k.job).includes(end)
+  );
+}

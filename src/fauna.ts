@@ -1,3 +1,4 @@
+import { ceratopsianModels } from "./ceratopsians.ts";
 import { terrapinModels } from "./terrapins.ts";
 import { pterosaurModels } from "./pterosaurs.ts";
 import { pelagicModels } from "./ichthyosaurs.ts";
@@ -51,6 +52,7 @@ const masters = {
   ichthyosaur: [pelagicModels,"水生",19,"PelagicAction"],
   pterosaur: [pterosaurModels, "飛行", 49, "PatagiumAction"],
   terrapin: [terrapinModels, "兩棲", 29, "CarapaceAction"],
+  ceratopsian: [ceratopsianModels, "陸地", 27, "CrownAction"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

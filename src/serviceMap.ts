@@ -1,3 +1,4 @@
+import { closedForRepair } from "./personnel.ts";
 import {
   N,
   x,
@@ -56,7 +57,7 @@ export function readSite(
   const stock = stocked ? `庫存 ${c.stock}` : "";
   const warning = !connected
     ? "道路未通"
-    : !access
+    : closedForRepair(w, p) ? "故障 · 請至員工管理" : !access
       ? "補給路阻斷"
       : stocked && !c.stock
         ? "缺貨"

@@ -1,3 +1,7 @@
+import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
+import { ceratopsians } from "./ceratopsians.ts";
+import { enrichmentPanel } from "./enrichmentPanel.ts";
+import { personnelPanel } from "./personnelPanel.ts";
 import { setMixing, divert, mixingText } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
 import { BrushPanel } from "./brushPanel.ts";
@@ -480,6 +484,13 @@ function render() {
         : tab === "照護"
           ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。史前動物為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
+    if (tab === "照護" || tab === "建造")
+      action("棲地富化", () => {
+        if (!paused) $("#pause").click();
+        tool = null;
+        tab = "棲地富化";
+        render();
+      });
     if (tab === "照護") {
       for (const young of [false, true]) {
         const toggle = action(
@@ -735,6 +746,44 @@ function render() {
         render();
       },
     );
+  } else if (tab === "棲地富化") {
+    const observeSite = (p: number) => {
+      tab = "";
+      tool = null;
+      v.focus();
+      focusIndex = -1;
+      v.cam.target.copyFrom(v.position(p));
+      v.cam.target.y += 0.43;
+      v.cam.radius = 6.4;
+      v.cam.alpha = 0.62;
+      v.cam.beta = 1.18;
+      render();
+    };
+    enrichmentPanel(
+      w,
+      p,
+      action,
+      (label, choose) => {
+        tool = "車站";
+        stationPick = choose;
+        v.focus();
+        focusIndex = -1;
+        section.hidden = true;
+        note(label);
+      },
+      (next, p) => {
+        if (!paused || tab !== "棲地富化") return;
+        edits.record(w, JSON.stringify(w), next);
+        applyLayout(next, "富化施工完成 · 暫停中可從建造撤銷");
+        observeSite(p);
+        audio.build();
+      },
+      observeSite,
+      () => {
+        tab = "照護";
+        render();
+      },
+    );
   } else if (tab === "纜車") {
     refreshCare = cablePanel(
       w,
@@ -794,6 +843,23 @@ function render() {
         note(label);
       },
       note,
+    );
+  } else if (tab === "員工管理") {
+    refreshCare = personnelPanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      () => {
+        tab = "";
+        tool = null;
+        v.focus(-7);
+        focusIndex = -7;
+        render();
+      },
     );
   } else if (tab === "獸醫") {
     refreshCare = vetPanel(
@@ -865,7 +931,24 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "開放日") {
+    const running = inSession(w);
+    refreshCare = () => {
+      if (running !== inSession(w)) return render();
+      const label = dayReport(w);
+      if (p.textContent !== label) p.textContent = label;
+    };
+    refreshCare();
+    if (running) action("提前結束活動", () => {edits.clear();endDay(w);render()});
+    else for (const cap of capacities)
+      action("上限 " + cap + " 人 · $90", () => {
+        const error=invite(w,cap);
+        if(error)return note(error);
+        edits.clear();render();
+      });
+    action("返回團客",()=>{tab="團客";render()});
   } else if (tab === "團客") {
+    action("園區開放日",()=>{tab="開放日";render()});
     refreshCare = () => {
       const text =
         outingReport(w) +
@@ -1032,6 +1115,10 @@ function render() {
     });
     action("遊園接駁", () => {
       tab = "接駁";
+      render();
+    });
+    action("員工管理", () => {
+      tab = "員工管理";
       render();
     });
     action("獸醫巡診", () => {
@@ -1797,6 +1884,7 @@ function render() {
       ],
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
+      ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
@@ -2187,10 +2275,10 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
-      note("已結束藍圖編輯");
+      note("已結束施工編輯");
     } else if (!section.hidden && (tab === "建造" || tab === "地景")) render();
   });
   bind("#speed", () => {
@@ -2353,6 +2441,8 @@ async function start() {
         );
       else focusIndex = -1;
     }
+    if (focusIndex === -7 && !tool && !tab && w.personnel)
+      note("維護員 · " + w.personnel.status + " · 已完成 " + w.personnel.repairs + " 件");
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {
         focusIndex = -1;

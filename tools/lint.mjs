@@ -13,6 +13,7 @@ const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/ceratopsians.json", "utf8")).species),
   ...Object.values(
     JSON.parse(fs.readFileSync("src/terrapins.json", "utf8")).species,
   ),
@@ -71,6 +72,14 @@ function inspect(file, dir) {
         id !== undefined && a.channels.some((c) => c.target.node === id),
         file + " missing " + name,
       );
+    }
+  }
+  if (contract.family === "ceratopsian") {
+    const a=g.animations[0];
+    assert.ok(Math.abs(g.accessors[a.samplers[0].input].max[0]-248/30)<.001,file);
+    for(const name of ["nape","atlas","squamosal_L","squamosal_R","tail4","mandible",...["fore1","fore-1","hind1","hind-1"].map(n=>n+"Digits")]){
+      const id=g.skins[0].joints[bones.indexOf(name)];
+      assert.ok(id!==undefined && a.channels.some(c=>c.target.node===id),file+" missing "+name);
     }
   }
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
@@ -276,7 +285,7 @@ function inspect(file, dir) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bird || fish || contract.family === "terrapin"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -286,7 +295,7 @@ function inspect(file, dir) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bird || fish || contract.family === "terrapin"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ceratopsian"
             ? width / 2
             : width,
         );

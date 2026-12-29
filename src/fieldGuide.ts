@@ -7,6 +7,18 @@ const wiki = "https://en.wikipedia.org/wiki/";
 // Sources are optional external reading. The game never fetches images or
 // requires a connection for the original short descriptions.
 const plates: Record<string, [string, string, string?]> = {
+  zuniceratops: [
+    "祖尼角龍出土於美國新墨西哥州。牠有一對突出的眉角，沒有大型鼻角。",
+    wiki + "Zuniceratops",
+  ],
+  protoceratops: [
+    "原角龍有寬大的頸盾、短而有力的頸部和喙。成年個體主要四足行走。",
+    wiki + "Protoceratops",
+  ],
+  leptoceratops: [
+    "纖角龍的頸盾較短，沒有大型角。牠有深厚的下頜與強健四肢，可能在快速移動時改用兩足。",
+    wiki + "Leptoceratops",
+  ],
   slider: [
     "巴西龜又稱紅耳龜，眼後有紅帶，善於游水，也常爬上木頭或岸邊曬背。不可任意棄養或野放。",
     adw + "Trachemys_scripta/",

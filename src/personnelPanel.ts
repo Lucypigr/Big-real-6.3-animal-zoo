@@ -1,0 +1,195 @@
+import { type World, gate, route } from "./world.ts";
+import {
+  label,
+  workTime,
+  working,
+  dispatch,
+  course,
+  refill,
+  recruit,
+  requestBreak,
+  outsource,
+  shifts,
+  districts,
+  priorities,
+} from "./personnel.ts";
+
+type Action = (
+  label: string,
+  run: () => void,
+  on?: boolean,
+) => HTMLButtonElement;
+export function personnelPanel(
+  w: World,
+  p: HTMLElement,
+  action: Action,
+  back: () => void,
+  focus: () => void,
+) {
+  const section = p.parentElement!;
+  let message = "",
+    page = "值勤",
+    render = () => {};
+  const clear = () => {
+    section.replaceChildren(p);
+    section.scrollTop = 0;
+  };
+  const update = (text: string) => {
+    const s = [message, text].filter(Boolean).join("\n");
+    if (p.textContent !== s) p.textContent = s;
+  };
+  const run = (issue: string, ok: string) => {
+    message = issue || ok;
+    show();
+  };
+  const open = (name: string) => {
+    message = "";
+    page = name;
+    show();
+  };
+  p.setAttribute("aria-live", "polite");
+  function show() {
+    clear();
+    const a = w.personnel;
+    if (!a) {
+      render = () =>
+        update(
+          "設施維護員　／　現金 $" +
+            w.cash +
+            "\n招募後啟用茶屋、驛站耗損。每服務 1 人增加 1 點，8 點派工，12 點停業改道。內含 3 組零件，每在班 10 秒付 $16，停班仍需處理耗損，可外包維修。",
+        );
+      action(
+        "招募維護員 $90",
+        () => run(recruit(w), "已報到 · 全天值勤"),
+        true,
+      );
+      action("返回營運", back);
+      render();
+      return;
+    }
+    const k = a.staff;
+    const brief = () =>
+      [
+        a.shift + " · " + a.zone + " · " + a.priority + "　$" + w.cash,
+        a.status + (k.job === null ? "" : " · " + label(w, k.job)),
+        (a.rest ? "已排休 " + a.rest / 10 + " 秒 · " : "") +
+          (a.course ? "培訓剩 " + a.course / 10 + " 秒 · " : "") +
+          "疲勞 " +
+          Math.min(100, Math.floor(a.fatigue / 3)) +
+          "% · 士氣 " +
+          a.morale,
+        "零件 " + a.stock + "/6　已修 " + a.repairs + "　外包 " + a.outsourced,
+      ].join("\n");
+    if (page === "工單") {
+      const rows = w.land.flatMap((c, i) => {
+        if (c.type !== "茶屋" && c.type !== "驛站") return [];
+        const reachable = !!route(w, gate, false, (p) => p === i);
+        const order = action("", () => {
+          if (a.queue.includes(i)) {
+            a.queue.splice(a.queue.indexOf(i), 1);
+            message = "取消手動派工，仍按工作區自動派工";
+          } else message = dispatch(w, i) || "已指定工單 · 優先於自動派工";
+          render();
+        });
+        const vendor = action("外包檢修 $40", () => {
+          message = outsource(w, i) || label(w, i) + " 已由外包維修";
+          render();
+        });
+        return [{ i, order, vendor, reachable }];
+      });
+      render = () => {
+        update(
+          brief() +
+            "\n手動派工可跨區。8 次自動檢修，12 次故障改道。外包立即修好，不消耗零件。" +
+            (rows.length ? "" : "\n請先建造茶屋或驛站。"),
+        );
+        for (const { i, order, vendor, reachable } of rows) {
+          const n = a.wear[i] ?? 0;
+          const text =
+            label(w, i) +
+            " " +
+            n +
+            "/12" +
+            (n === 12 ? " 故障" : "") +
+            " · " +
+            (!reachable
+              ? "步道未通"
+              : k.job === i
+                ? "已出勤"
+                : a.queue.includes(i)
+                  ? "撤單"
+                  : n
+                    ? "指定檢修"
+                    : "良好");
+          if (text !== order.textContent) order.textContent = text;
+          vendor.hidden = !n || k.job === i;
+        }
+      };
+    } else if (page === "排班") {
+      render = () =>
+        update(
+          brief() +
+            "\n每園日 60 秒，前後各半。現在第 " +
+            Math.floor((w.time % 600) / 10) +
+            " 秒 · " +
+            (working(w) ? "排班中" : "未排班") +
+            "。收班後完成在途工單並計薪至返回。故障先於區內偏好。",
+        );
+      for (const shift of shifts)
+        action(
+          shift,
+          () => {
+            a.shift = shift;
+            run("", "已安排" + shift);
+          },
+          a.shift === shift,
+        );
+      for (const zone of districts)
+        action(
+          zone,
+          () => {
+            a.zone = zone;
+            run("", "派駐" + zone);
+          },
+          a.zone === zone,
+        );
+      for (const priority of priorities)
+        action(
+          priority,
+          () => {
+            a.priority = priority;
+            run("", priority);
+          },
+          a.priority === priority,
+        );
+    } else {
+      render = () =>
+        update(
+          brief() +
+            "\n故障 " +
+            Object.values(a.wear).filter((n) => n === 12).length +
+            " 處 · 指定待辦 " +
+            a.queue.length +
+            " 件\n" +
+            (a.trained ? "熟練" : "一般") +
+            " · 檢修 " +
+            workTime(a) / 10 +
+            " 秒 · 每 10 秒 $16，已付 $" +
+            a.paid +
+            "\n入口培訓 10 秒，檢修縮短 1 秒。疲勞滿回站休 6 秒，士氣低於 40 多需 1 秒。",
+        );
+      action("檢修工單", () => open("工單"));
+      action("排班與工作區", () => open("排班"));
+      action("跟拍維護員", focus);
+      action("補充 3 組 $36", () => run(refill(w), "已補充零件"));
+      action("安排休息", () => run(requestBreak(w), "返回入口休息"));
+      if (!a.trained && !a.course)
+        action("在職培訓 $90", () => run(course(w), "培訓只在班內進行"));
+    }
+    if (page !== "值勤") action("返回值勤", () => open("值勤"));
+    action("返回營運", back);
+    render();
+  }
+  show();
+  return () => render();
+}

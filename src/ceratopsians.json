@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "species": {
+    "祖尼角龍": {
+      "asset": "zuniceratops",
+      "latin": "Zuniceratops christopheri",
+      "length": 2.82,
+      "speed": 0.302,
+      "stride": 0.603,
+      "cost": 825,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.066
+    },
+    "原角龍": {
+      "asset": "protoceratops",
+      "latin": "Protoceratops andrewsi",
+      "length": 2.19,
+      "speed": 0.293,
+      "stride": 0.443,
+      "cost": 718,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.074
+    },
+    "纖角龍": {
+      "asset": "leptoceratops",
+      "latin": "Leptoceratops gracilis",
+      "length": 1.99,
+      "speed": 0.336,
+      "stride": 0.46,
+      "cost": 664,
+      "domain": "陸地",
+      "extinct": true,
+      "orbit": 0.071
+    }
+  }
+}

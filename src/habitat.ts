@@ -1,3 +1,4 @@
+import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
@@ -20,6 +21,7 @@ const profiles = {
   ...reefMap((p) => p.bank),
   ...cliffMap((p) => p.bank),
   ...shoalsMap((p) => p.bank),
+  ...scrubMap((p) => p.bank),
   ...pelagicMap((p) => p.bank),
   ...grazers((n) => pasture[n].bank),
   ...den((n) => burrows[n].bank),
@@ -233,6 +235,7 @@ const soil = {
   ...reefMap((p) => p.soil),
   ...cliffMap((p) => p.soil),
   ...shoalsMap((p) => p.soil),
+  ...scrubMap((p) => p.soil),
   ...pelagicMap((p) => p.soil),
   ...grazers((n) => pasture[n].soil),
   ...den((n) => burrows[n].soil),

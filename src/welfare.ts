@@ -1,3 +1,4 @@
+import { scrubMap } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
@@ -40,6 +41,7 @@ export const targets: Record<Species, Plan> = {
   ...reefMap((p) => p.space),
   ...cliffMap((p) => p.space),
   ...shoalsMap((p) => p.space),
+  ...scrubMap((p) => p.space),
   ...pelagicMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
@@ -200,6 +202,17 @@ export function assess(w: World, a: Animal) {
     healthText(a.health) + " · " + Math.round(a.energy),
     a.health >= 100 && a.energy >= 20,
   ]);
+  if (a.play) {
+    const recent = w.time - a.play.at < 900;
+    const bored = recent && a.play.repeats === 3;
+    const status = bored
+      ? "已習慣"
+      : recent
+        ? "最近回復上限 " + 12 / a.play.repeats
+        : "已恢復新鮮感";
+    rows.push(["探索富化", a.play.kind + " · " + status, !bored]);
+    if (bored) issues.push("輪替富化種類，或等待恢復新鮮感");
+  }
   const urgent =
     !info.stock ||
     !info.water ||

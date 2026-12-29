@@ -119,6 +119,14 @@
     },
     "source": "0c32e00e907e2860f09da04a1d4529531fb219a39ee206fc92248c6c42ec4257"
   },
+  "leptoceratops": {
+    "outputs": {
+      "leptoceratops-far.glb": "ab170cef2e975f98cac1605d0905570a22b3c2c6246318463d83458b0e339e49",
+      "leptoceratops-mid.glb": "3b3ee525e8340a21559052e030247f2f9fb25380e1c4b1db03cb167f254c2c01",
+      "leptoceratops.glb": "10e28f3f197a972c6f7e1f075685ec76a1d92dc9c109ec8d89cdccebef22f099"
+    },
+    "source": "b3aac1488e967c08630c1d169fd9cc321a291c2a992a35e964dcafd38a25fd02"
+  },
   "mixosaurus": {
     "outputs": {
       "mixosaurus-far.glb": "b79df4c63bd29739486f459364bb861d3f95a7aa5fc225fa3b221beb7a70504f",
@@ -158,6 +166,14 @@
       "plains.glb": "66d641d26bdbb27e64a75d8d079bde740b15922052bb836ce3a7cbee5e6f718d"
     },
     "source": "7e3c1b0f4f40dd9846235f3fd6cfa6d16024b14245af3bad8b701e1d37c3be7c"
+  },
+  "protoceratops": {
+    "outputs": {
+      "protoceratops-far.glb": "f4ffb8ffa2b52bbeccb0607948d130c4d2fb40f5d1e81ed34edcdd91c91bcf02",
+      "protoceratops-mid.glb": "b7b6161c3bd74780226f0b80c832f587b08b5d6e081a363554c4ad0874fad46c",
+      "protoceratops.glb": "d8c937f5f9809c042cca933eba94ebd25f1dcab3a28d1c6bfbd598b91881615b"
+    },
+    "source": "7e7d53e9e7345c41c30c2b26aca0ef7427c1e47537e8a619299951f846477595"
   },
   "pyjama": {
     "outputs": {
@@ -294,5 +310,13 @@
       "yellowperch.glb": "77dff19b66be7ff11bf43c794a60ed27787e43c6c936de78abcbb0c95f8e2418"
     },
     "source": "27c0aa21f014ec78d74928c1b1bb6489a6d1962d831e8900422b7cbdf0fba94c"
+  },
+  "zuniceratops": {
+    "outputs": {
+      "zuniceratops-far.glb": "1e6e783efc36c815ab9aa1dbc0e8a335197c36bb08b4e1bc4f79614d2d8f40ac",
+      "zuniceratops-mid.glb": "3c9cf71b95623313eebc06ed4a575a3d242b1c580a275a00be349fca98cfdc11",
+      "zuniceratops.glb": "82b7f407eedd13cedcb61b524b4d6f0d45bc1088bc255504870ae07bf86dd91e"
+    },
+    "source": "a0d660282358ef0422e55d0eb6f524bc09aabbceba4d158bde5f84e5a42708d0"
   }
 }

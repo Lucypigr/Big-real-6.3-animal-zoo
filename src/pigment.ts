@@ -1,3 +1,4 @@
+import { scrubMap, isCeratopsian } from "./ceratopsians.ts";
 import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isIchthyosaur } from "./ichthyosaurs.ts";
@@ -39,6 +40,7 @@ const palettes: Record<Species, string[]> = {
   ...reefMap((p) => p.coats),
   ...cliffMap((p) => p.coats),
   ...shoalsMap((p) => p.coats),
+  ...scrubMap((p) => p.coats),
   ...pelagicMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...grazers((n) => pasture[n].coats),
@@ -71,6 +73,7 @@ export function tint(
     b * (1 + k * (blue - 1)),
   ];
   if (!variant) return [r, g, b];
+  if (isCeratopsian(species)) return warm ? scale(.78,1.31,.85,.8) : scale(.71,.73,.96,1.23);
   if (isTerrapin(species)) return warm ? scale(.67,1.28,1.16,.77) : scale(.79,.79,.93,1.07);
   if (isPterosaur(species))
     return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);

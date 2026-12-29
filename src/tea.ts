@@ -1,3 +1,4 @@
+import { closedForRepair } from "./personnel.ts";
 import { supplied } from "./utilities.ts";
 import { gate, guestSpeed, route, serviceRules, type World } from "./world.ts";
 
@@ -36,7 +37,7 @@ export function teaRoute(w: World, from: number, retry = false) {
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
     if (
-      c.type !== "茶屋" ||
+      c.type !== "茶屋" || closedForRepair(w, p) ||
       !c.stock ||
       c.queue.length >= limit ||
       !supplied(w, p)
@@ -74,7 +75,7 @@ export function teaReport(w: World, p: number) {
   const connected = !!route(w, gate, false, (d) => d === p);
   const status = !connected
     ? "道路未通"
-    : !supplied(w, p)
+    : closedForRepair(w, p) ? "故障 · 請至員工管理" : !supplied(w, p)
       ? "水電中斷"
       : !c.stock
         ? "缺貨"

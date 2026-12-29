@@ -1,3 +1,7 @@
+import { isCeratopsian } from "./ceratopsians.ts";
+import { enrichmentView } from "./enrichmentView.ts";
+import { playAction } from "./enrichment.ts";
+import { workTime } from "./personnel.ts";
 import { isTerrapin } from "./terrapins.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { cableView,cableYaw } from "./cableView.ts";
@@ -1053,12 +1057,12 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || isGrazer(resident) || herbivore(resident)
+          fishBanks.has(p) || isGrazer(resident) || herbivore(resident) || isCeratopsian(resident)
             ? dryFeed
             : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          isGrazer(resident) || herbivore(resident),
+          isGrazer(resident) || herbivore(resident) || isCeratopsian(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1438,6 +1442,14 @@ export async function view(
   lidMaterial.backFaceCulling = false;
   lidMaterial.disableLighting = true;
   lidMaterial.emissiveColor = C.White();
+  // Identical pedestrian shadows can share a draw. Animal shadows keep
+  // private geometry for skeletal deformation and slope projection.
+  const foot = M.CreateGround("pedestrian shadow", { width: 1.1, height: 0.92 }, scene);
+  foot.material = contact;
+  foot.alphaIndex = 4;
+  foot.isVisible = false;
+  foot.isPickable = false;
+  if (cache) foot.renderingGroupId = 1;
   const visitor = visitors(scene, !!cache);
   const drawShuttle = shuttleView(scene, !!cache, position);
   const drawCable = cableView(scene, !!cache, position);
@@ -1462,17 +1474,14 @@ export async function view(
     }
     root.metadata = { lod, id };
     const pose = instance ? null : visitor(root, id, lod === "");
-    const blob = M.CreateGround(
-      "contact",
-      {
-        width: animal ? 4.6 : 1.1,
-        height: animal ? 1.65 : 0.92,
-        updatable: bird && lod !== "",
-      },
-      scene,
-    );
-    blob.material = contact;
-    blob.alphaIndex = 4;
+    const bodyShadow = animal ? M.CreateGround("contact", {
+      width: 4.6, height: 1.65, updatable: bird && lod !== "",
+    }, scene) : undefined;
+    if (bodyShadow) {
+      bodyShadow.material = contact;
+      bodyShadow.alphaIndex = 4;
+    }
+    const blob = bodyShadow ?? foot.createInstance("contact");
     blob.parent = root;
     blob.position.y = 0.018;
     let ration: Mesh | undefined;
@@ -1499,11 +1508,12 @@ export async function view(
       blob.visibility = 0.5;
     }
     let bite: ReturnType<typeof bitePose> | undefined;
+    const crownLength = isCeratopsian(binding?.species) ? catalog[binding.species].length : 0;
     const shellLength = isTerrapin(binding?.species) ? catalog[binding.species].length : 0;
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = !!fossilAsset(asset)?.grazer;
+      const plant = !!crownLength || !!fossilAsset(asset)?.grazer;
       const food = mouthful(
         scene,
         root,
@@ -1519,6 +1529,7 @@ export async function view(
         food,
         fox ? burrows[fox].lip : undefined,
         shellLength,
+        crownLength,
       );
     }
     blob.isPickable = false;
@@ -1529,6 +1540,7 @@ export async function view(
       root,
       asset,
       blob,
+      bodyShadow,
       draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
@@ -1663,6 +1675,12 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
+    if (id === -7) {
+      // Approach from the park side, clear of the trees along the entrance.
+      cam.alpha = 1.16;
+      cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
+      cam.beta = 0.92;
+    }
     if (id === -4) {
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 13.5 : 8.25;
       cam.beta = 0.96;
@@ -1946,6 +1964,7 @@ export async function view(
     -1,
     true,
   );
+  const drawEnrichment = enrichmentView(scene, !!cache, position, contact);
   const drawRunoff = runoffView(scene);
   function draw(
     rate: number,
@@ -1959,6 +1978,7 @@ export async function view(
       seen = new Set<number>();
     season(w, fraction);
     drawRunoff(w);
+    drawEnrichment(w, fraction);
     active.clear();
     pinned.clear();
     absent.clear();
@@ -2051,6 +2071,7 @@ export async function view(
       ...(w.keeper ? [w.keeper] : []),
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
+      ...(w.personnel ? [w.personnel.staff] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -2084,6 +2105,7 @@ export async function view(
       const horse = animal && isGrazer(a.species),
         fox = animal && isFox(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
+      const crown=animal && isCeratopsian(a.species) ? catalog[a.species].length : 0;
       const shell=animal && isTerrapin(a.species) ? catalog[a.species].length : 0;
       const age =
         animal && a.rearedSince !== undefined
@@ -2098,7 +2120,7 @@ export async function view(
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
       const reachTray =
-        (shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
+        (crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
       let clearance: ReturnType<typeof trayClearance>;
@@ -2131,6 +2153,7 @@ export async function view(
         }
       }
       const aquatic = animal && catalog[a.species].domain === "水生";
+      const playing = animal && playAction(w.enrichment?.[a.p], a);
       const resume = animal && !previous ? pendingMotion.get(a.id) : undefined;
       const steer = previous?.steer ?? steering(resume?.turn);
       let yaw = 0,
@@ -2140,10 +2163,11 @@ export async function view(
         let facing = a.path.length
           ? destination.subtract(origin)
           : feedingDirection;
+        if (playing) facing = new V(-1, 0, 1);
         if (!a.path.length && a.mealSource !== undefined)
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
-          const land = fox || horse || bird || synapsid(a.species);
+          const land = crown || fox || horse || bird || synapsid(a.species);
           const candidates = near(a.p).filter(
             (p) =>
               w.land[p].type === "池塘" &&
@@ -2173,7 +2197,7 @@ export async function view(
               );
             const edge = at.add(
               facing.scale(
-                fox
+                crown ? 1.79-.367*crown*size : fox
                   ? 1.81 - 1.26 * size
                   : terrace
                     ? terrace.distance
@@ -2274,6 +2298,7 @@ export async function view(
           35 - a.timer + fraction,
           fox,
           shell,
+          crown,
         );
         yaw += meal.bodyTurn ?? 0;
         current.x += meal.dx * meal.weight;
@@ -2628,7 +2653,7 @@ export async function view(
             ? swimming
               ? 1
               : 0
-            : a.action === "進食"
+            : playing || a.action === "進食"
               ? 3
               : a.action === "飲水"
                 ? 4
@@ -3104,7 +3129,7 @@ export async function view(
                     ? 0.97
                     : synapsid(a.species)
                       ? 0.72
-                      : shell ? .16*shell : 0.36) * size;
+                      : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
         if (age || fox || isCervid(a.species) || isPermian(a.species))
@@ -3112,7 +3137,7 @@ export async function view(
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
         if (bird && lod !== "" && (ground || visual.draped)) {
-          const mesh = visual.blob,
+          const mesh = visual.bodyShadow!,
             m = mesh.computeWorldMatrix(true).m;
           const points = mesh.getVerticesData("position")!;
           for (let i = 0; i < points.length; i += 3) {
@@ -3134,7 +3159,7 @@ export async function view(
         if (lod === "") {
           const model = catalog[a.species];
           visual.shadePose ??= groundShadow(
-            visual.blob,
+            visual.bodyShadow!,
             instance!.skeletons[0],
             model.length,
             model.domain,
@@ -3178,7 +3203,7 @@ export async function view(
                       ? 0.97
                       : synapsid(a.species)
                         ? 0.79
-                        : shell ? .16*shell : 0.38) *
+                        : crown ? .225*crown : shell ? .16*shell : 0.38) *
                   size +
                   drop,
                 0,
@@ -3207,7 +3232,10 @@ export async function view(
           cam.fov += (portraitFov(aspect) - cam.fov) * weight;
         }
       } else if ("job" in a) {
-        const unload = Math.sin((Math.PI * a.work) / 10);
+        const unload = Math.sin(
+          (Math.PI * a.work) / (a.id === -7 ? workTime(w.personnel!) : 10),
+        );
+        if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
         if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
         if (a.id === -2) {

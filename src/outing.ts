@@ -1,3 +1,4 @@
+import { usedFacility, closedForRepair } from "./personnel.ts";
 import {
   gate,
   route,
@@ -23,8 +24,8 @@ export type Outing = {
   regroup?: number;
   waited: number;
 };
-export function arriving(w: World) {
-  const kind = kinds[(w.time / 26) % kinds.length];
+export function arriving(w: World, index = w.time / 26) {
+  const kind = kinds[index % kinds.length];
   const size = kind === "獨行" ? 1 : kind === "研習" ? 3 : 2;
   return { kind, size, party: w.next };
 }
@@ -68,7 +69,7 @@ function lounge(w: World, g: Guest, exclude = -1) {
   let best: number[] | undefined,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
-    if (c.type !== "驛站" || p === exclude || !supplied(w, p) || !c.stock)
+    if (c.type !== "驛站" || p === exclude || closedForRepair(w, p) || !supplied(w, p) || !c.stock)
       continue;
     const booked = w.guests.filter(
       (b) => b.outing?.rest && b.goal === p,
@@ -126,7 +127,7 @@ export function restTick(w: World, g: Guest) {
   const c = w.land[g.p];
   const failed =
     !c.stock ||
-    !supplied(w, g.p) ||
+    closedForRepair(w, g.p) || !supplied(w, g.p) ||
     (c.queue.length >= 4 && !c.queue.includes(g.id)) ||
     g.wait >= 150;
   if (!failed) {
@@ -139,6 +140,7 @@ export function restTick(w: World, g: Guest) {
     if (++c.service < serviceRules.驛站.ticks) return true;
     c.stock--;
     c.rested = (c.rested ?? 0) + 1;
+    if (w.personnel) usedFacility(w, g.p);
     a.bladder = 0;
     a.hunger = 0;
     a.thirst = 0;
@@ -253,7 +255,7 @@ export function outingReport(w: World) {
               ") " +
               (!route(w, gate, false, (d) => d === p)
                 ? "未連通"
-                : !supplied(w, p)
+                : closedForRepair(w, p) ? "故障 · 請至員工管理" : !supplied(w, p)
                   ? "停水電"
                   : !c.stock
                     ? "待補給"

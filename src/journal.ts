@@ -9,6 +9,7 @@ export type EventEntry = {
   at: number;
   kind:
     | keyof typeof measures
+    | "探索富化"
     | "浮升換氣"
     | "林緣避雨"
     | "雨中潛伏"
@@ -59,7 +60,7 @@ export function validJournal(a: Animal, now: number, aquatic: boolean) {
           e.value >= 0 &&
           e.value < N * N
         );
-      if (e.kind === "施工警戒")
+      if (e.kind === "施工警戒" || e.kind === "探索富化")
         return Number.isInteger(e.value) && e.value >= 0 && e.value < N * N;
       if (e.kind === "互動" || e.kind === "分食給" || e.kind === "取用留食")
         return Number.isSafeInteger(e.value) && e.value > 0 && e.value !== a.id;
@@ -86,6 +87,8 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if (e.kind === "探索富化")
+    return "探索富化 · (" + (x(e.value) + 1) + ", " + (z(e.value) + 1) + ")";
   if (e.kind === "浮升換氣") return "浮至水面，以肺換氣";
   if (e.kind === "雨中潛伏" || e.kind === "林緣避雨")
     return e.kind + " · (" + (x(e.value) + 1) + ", " + (z(e.value) + 1) + ")";

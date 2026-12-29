@@ -17,6 +17,16 @@ page.on("console", (m) => {
 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+if (process.env.PARK) {
+  const fs = await import("node:fs");
+  const world = JSON.parse(fs.readFileSync(process.env.PARK, "utf8"));
+  await page.addInitScript((world) => {
+    localStorage.setItem(
+      "biosphere.1.自動",
+      JSON.stringify({ world, date: "2026-12-30" }),
+    );
+  }, world);
+}
 const start = Date.now();
 await page.goto(
   (process.env.URL || "http://localhost:4173") +
@@ -27,6 +37,28 @@ await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
   timeout: 90000,
 });
 console.log("4 frames wall ms", Date.now() - start);
+if (process.env.PARK) {
+  const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+  await tap("暫停");
+  await tap("全園");
+  await page.waitForFunction(() => lab.v.scene.isReady(), null, {
+    timeout: 90000,
+  });
+  const park = await page.evaluate(() => {
+    const w = lab.world();
+    return {
+      animals: w.animals.length,
+      guests: w.guests.length,
+      time: w.time,
+      seed: w.seed,
+    };
+  });
+  console.log("park", JSON.stringify(park));
+  assert.equal(park.animals, 20);
+  assert.ok(park.guests >= 100);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await tap("繼續");
+}
 if (process.env.ESTATE) {
   page.on("dialog", (d) => d.accept());
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();

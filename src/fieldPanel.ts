@@ -1,3 +1,4 @@
+import { acceptLetter, paths, progress, reply } from "./letters.ts";
 import { supplied } from "./utilities.ts";
 import { researchPanel, researchStatus } from "./researchPanel.ts";
 import { covered, duration, commissionCost } from "./institute.ts";
@@ -28,6 +29,7 @@ type Action = (
 ) => HTMLButtonElement;
 export type FieldState = {
   research?: boolean;
+  mail?: boolean;
   species?: Species;
   filter: "全錄" | "園內" | "現代" | "史前";
   message?: string;
@@ -90,6 +92,102 @@ export function fieldPanel(
   p.id = "fieldStation";
   p.setAttribute("aria-live", "polite");
   p.textContent = header();
+  if (s && state.mail) {
+    action("回到研究站", () => {
+      state.mail = false;
+      state.message = "";
+      refresh();
+    });
+    const updateHeader = () => {
+      if (
+        state.message === "先讓遊客完成一次解說" &&
+        s.cases.some((c) => c.lessons)
+      )
+        state.message = "第一封邀請已開放";
+      const label = header();
+      if (p.textContent !== label) p.textContent = label;
+    };
+    const history = s.letters?.history ?? [];
+    for (const letter of history) {
+      const path = paths[letter.choice];
+      add("small", path.name + " · 已獲 " + path.points + " 保育點");
+      add("p", path.end);
+    }
+    const job = progress(w);
+    if (job) {
+      const status = add("p", "");
+      const update = () => {
+        const now = progress(w);
+        if (!now) return;
+        const text =
+          now.path.name +
+          " · " +
+          now.path.goal +
+          " " +
+          now.done +
+          "/" +
+          now.path.need +
+          " · " +
+          (now.left < 0 ? "已逾期" : Math.ceil(now.left / 10) + " 秒");
+        if (status.textContent !== text) status.textContent = text;
+      };
+      update();
+      const button = action(
+        "提交成果",
+        () => run(() => reply(w), "已收到回信"),
+        true,
+      );
+      const sync = () => {
+        updateHeader();
+        update();
+        const now = progress(w);
+        if (!now) return;
+        const name = now.left < 0 ? "重新選信" : "提交成果";
+        if (button.textContent !== name) button.textContent = name;
+        button.disabled = now.left >= 0 && now.done < now.path.need;
+      };
+      sync();
+      return sync;
+    }
+    if (history.length === 2) {
+      add("p", "兩期委託都已完成。謝謝你把園區的故事帶回河谷。");
+      return updateHeader;
+    }
+    add(
+      "p",
+      history.length
+        ? "第二期 · 選一個安置計畫。完成檢疫後由研究站送出個體。"
+        : "第一期 · 選一個解說計畫。開設解說後，遊客在觀景臺看見物種才計入。",
+    );
+    add("small", "每期二選一，接案後起算，限時內回來提交。逾期可改選。");
+    for (const i of [history.length * 2, history.length * 2 + 1]) {
+      const path = paths[i];
+      add("p", path.ask);
+      add(
+        "small",
+        path.goal +
+          " × " +
+          path.need +
+          " · " +
+          path.seconds +
+          " 秒 · " +
+          path.points +
+          " 保育點",
+      );
+      action(
+        "回信給" + path.name,
+        () => run(() => acceptLetter(w, i), "已接案"),
+        true,
+      );
+    }
+    return updateHeader;
+  }
+  if (s && !n)
+    action("河谷來信", () => {
+      state.mail = true;
+      state.message = "";
+      refresh();
+    });
   if (n) action("返回圖鑑", () => select());
   else action("返回營運", back);
   if (c && c.species !== n)

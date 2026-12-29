@@ -1,3 +1,6 @@
+import { validDay } from "./openDay.ts";
+import { validPersonnel } from "./personnel.ts";
+import { validEnrichment } from "./enrichment.ts";
 import { validMixing } from "./mixing.ts";
 import { validCable } from "./cable.ts";
 import { isIchthyosaur, surfaceTicks } from "./ichthyosaurs.ts";
@@ -175,7 +178,7 @@ function parse(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
     );
-  requireValue(validFamilies(w) && validMixing(w));
+  requireValue(validFamilies(w) && validMixing(w) && validEnrichment(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
     if (a.passage === undefined) continue;
@@ -400,11 +403,13 @@ function parse(
   requireValue(validInstitute(w));
   requireValue(validResearch(w));
   requireValue(validOutings(w));
+  requireValue(validDay(w));
   requireValue(validTraining(w));
   requireValue(validClimate(w) && validHazards(w));
   requireValue(validUtilities(w));
   requireValue(validWatch(w));
   requireValue(validVet(w));
+  requireValue(validPersonnel(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validWorkshop(w));

@@ -1,3 +1,4 @@
+import { scrubMap, ceratopsianModels } from "./ceratopsians.ts";
 import { shoalsMap, terrapinModels } from "./terrapins.ts";
 import { cliffMap, pterosaurModels } from "./pterosaurs.ts";
 import { pelagicMap, pelagicModels } from "./ichthyosaurs.ts";
@@ -108,6 +109,11 @@ const profiles: Record<Species, Section> = {
   白腹海鵰: fledgling(raptors.白腹海鵰.span, 0.051, 0.13),
   哈斯特鷹: fledgling(raptors.哈斯特鷹.span, 0.061, 0.145),
   ...juvenileFish,
+  ...scrubMap<Section>((_,n)=>(x,y)=>{
+    const L=ceratopsianModels[n].length;
+    const crest=ramp(.09,.24,x/L)*ramp(.308,.413,y/L);
+    return [y-.065*L*crest,1-.194*crest];
+  }),
   ...shoalsMap<Section>((_,n)=>(x,y)=>{
     const L=terrapinModels[n].length;
     const shell=ramp(.34,.23,Math.abs(x)/L)*ramp(.1,.18,y/L);

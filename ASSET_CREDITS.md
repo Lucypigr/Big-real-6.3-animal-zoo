@@ -344,3 +344,13 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 - [鑽紋龜 Malaclemys terrapin](https://animaldiversity.org/accounts/Malaclemys_terrapin/) 較高背甲、脊稜結節、淺色皮膚黑斑與白唇。diamondback.glb、diamondback-mid.glb、diamondback-far.glb。
 
 0.2.4 區域筆刷預覽由專案程式生成。docs 下 brush、exchange、alliance、terrapins、mixing 的 g2 圖片為本專案遊戲實景，沿用已列資產及其條款。
+
+### 0.2.5 · 小型角龍類
+
+本專案原創網格、盾緣、角鞘、趾爪、蒙皮、骨骼、動作和底色／法線／粗糙度貼圖，沿用專案授權。來源 tools/ceratopsian.py、tools/ceratopsians.py、tools/ceratopsians.json 及 tools/pebble.py，使用 Blender 4.3.2、SciPy、NumPy、Pillow。下列頁面用以核對種類和化石形態，無外部圖片、模型、文字、動作或現有作品素材匯入。體色、軟組織、角盾發育及互動均屬推測。本批皆可從各物種示範園或研究所復育安置，三階輸出在 public/。
+
+- [祖尼角龍 Zuniceratops christopheri](https://en.wikipedia.org/wiki/Zuniceratops) 顱骨較長、眉角發達、無鼻角。zuniceratops.glb、zuniceratops-mid.glb、zuniceratops-far.glb。
+- [原角龍 Protoceratops andrewsi](https://en.wikipedia.org/wiki/Protoceratops) 顱部比例較大、短頸、寬頸盾、低矮鼻部突起。protoceratops.glb、protoceratops-mid.glb、protoceratops-far.glb。
+- [纖角龍 Leptoceratops gracilis](https://en.wikipedia.org/wiki/Leptoceratops) 深厚下頜、縮短的頸盾與無角顱骨，採慢行四足姿態。leptoceratops.glb、leptoceratops-mid.glb、leptoceratops-far.glb。
+
+0.2.5 富化設施、維護員服色、遊客陰影實例由專案程式建構。docs/enrichment-g2.jpg、personnel-g2.jpg、letters-g2.jpg、open-day-g2.jpg、festival-g2.jpg 為專案遊戲畫面，沿用既有資產和授權。

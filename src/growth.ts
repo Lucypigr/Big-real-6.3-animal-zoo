@@ -1,3 +1,4 @@
+import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
 import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
@@ -60,6 +61,7 @@ export const nursery = {
   ...reefMap((p) => p.nursery),
   ...cliffMap((p) => p.nursery),
   ...shoalsMap((p) => p.nursery),
+  ...scrubMap((p) => p.nursery),
   ...pelagicMap((p) => p.nursery),
   黑鳶: {
     minutes: 8,

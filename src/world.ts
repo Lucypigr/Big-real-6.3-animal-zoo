@@ -1,3 +1,7 @@
+import { inSession, type OpenDay } from "./openDay.ts";
+import { isCeratopsian } from "./ceratopsians.ts";
+import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
+import { choosePlay, finishPlay } from "./enrichment.ts";
 import {
   shares,
   react,
@@ -140,6 +144,7 @@ export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
+  play?: import("./enrichment.ts").PlayMemory;
   species: keyof typeof catalog;
   passage?: Passage;
   rearedSince?: number;
@@ -235,6 +240,8 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  personnel?: Personnel;
+  enrichment?: Record<number, import("./enrichment.ts").PlaySite>;
   mixing?: Mixing;
   district?: import("./federation.ts").District;
   peers?: World[];
@@ -245,6 +252,7 @@ export type World = ReturnType<typeof initialWorld> & {
   institute?: Institute;
   research?: Research;
   training?: import("./tutorial.ts").Training;
+  openDay?: OpenDay;
   parties?: true;
   hazards?: Hazards;
   climate?: Climate;
@@ -372,6 +380,8 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (w.personnel && tool !== "治療" && tool !== "補料" && repairInUse(w, p))
+    return "維護員正在通行或檢修";
   if (w.watch && tool !== "治療" && tool !== "補料" && safetyLock(w, p))
     return "救援中或保全正在通行，請稍後再施工";
   if (
@@ -381,6 +391,8 @@ export function edit(
     (w.vet.staff.p === p || w.vet.staff.path.includes(p))
   )
     return "獸醫正在通行";
+  if (w.enrichment?.[p] && tool !== "治療")
+    return "請先在照護 → 棲地富化拆卸設施";
   const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {
@@ -531,6 +543,7 @@ export function edit(
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
+    if (w.personnel && tool === "拆除") removeStation(w, p);
     if (old.house && tool === "拆除") {
       salvage(w, bill(undefined, old.house).refund);
       delete c.house;
@@ -557,7 +570,7 @@ export function edit(
   );
   return "";
 }
-function move(a: Mobile, speed: number) {
+export function move(a: Mobile, speed: number) {
   if (!a.path.length) return false;
   a.t += speed;
   if (a.t >= 1) {
@@ -906,6 +919,7 @@ export function tick(w: World) {
   fieldTick(w);
   if (w.research?.current) studyTick(w);
   if (w.watch) watchTick(w);
+  if (w.personnel) personnelTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1003,6 +1017,7 @@ export function tick(w: World) {
         a.energy += (100 - a.energy) / a.timer;
         if (a.timer === 1) delete a.restEnergy;
       }
+      if (w.enrichment && a.timer === 1) finishPlay(w, a);
       a.timer--;
       if (a.timer === 4) leaveShare(w, a);
       if (!fish || a.action !== "進食" || a.timer > 0) continue;
@@ -1345,6 +1360,12 @@ export function tick(w: World) {
             }
             continue;
           }
+          // At a fork, yield toward a toy when no fish is queuing.
+          // Otherwise the same idle exit can strand the swimmer in a loop.
+          if (meal !== undefined && w.enrichment && !queue.length &&
+              !visits.has(a.id) && !nesting.has(a.id) &&
+              !isIchthyosaur(a.species) &&
+              choosePlay(w, a, occupied, allowed, true)) continue;
           if (meal !== undefined || queue.length) {
             const leader = queue[0];
             // Reserve the accessible approach. Otherwise a fish that has
@@ -1572,7 +1593,7 @@ export function tick(w: World) {
     // and access to the feeding lane take precedence.
     if (
       (fish ||
-        (isPermian(a.species) &&
+        ((isPermian(a.species) || isCeratopsian(a.species)) &&
           a.hunger < 45 &&
           a.thirst < 40 &&
           !drink(a.p))) &&
@@ -1587,6 +1608,14 @@ export function tick(w: World) {
       a.timer = 40;
       continue;
     }
+    if (
+      w.enrichment &&
+      !mate &&
+      !relative &&
+      !nesting.has(a.id) &&
+      !queues?.get(a.p)?.queue.length &&
+      choosePlay(w, a, occupied, allowed, fish)
+    ) continue;
     const young =
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
         ? a.parents
@@ -1644,7 +1673,11 @@ export function tick(w: World) {
         );
       if (path) {
         a.action = label;
-        a.path = mate && isCatshark(a.species) ? path.slice(0, 1) : path;
+        // Replan courtship at each landing so a slow pair will not trade
+        // places on opposite sides of the pond chasing stale positions.
+        a.path = mate && (isCatshark(a.species) ||
+          (isCeratopsian(a.species) && label === "社交"))
+          ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
         break;
       }
@@ -1719,19 +1752,22 @@ export function tick(w: World) {
     }
     return best;
   }
+  const event = inSession(w) ? w.openDay : undefined;
+  const slot = event ? w.time - event.start : w.time;
   if (
     w.open &&
-    w.time % 26 === 0 &&
-    w.guests.length < 200 &&
+    slot % (event ? 4 : 26) === 0 &&
+    (event || w.guests.length < 200) &&
     (!sky ||
-      w.time % 52 === 0 ||
+      slot % (event ? 8 : 52) === 0 ||
       (sky.light !== "夜間" &&
         sky.weather !== "降雪" &&
         !(w.rainUntil && sky.weather === "暴雨")))
   ) {
     const species = [...new Set(w.animals.map((a) => a.species))];
     const interest = species[w.next % species.length];
-    const group = w.parties ? arriving(w) : undefined;
+    const arrival = slot / (event ? 4 : 26);
+    const group = w.parties ? arriving(w, arrival) : undefined;
     const size = group?.size ?? 1;
     const path = target(
       gate,
@@ -1742,10 +1778,13 @@ export function tick(w: World) {
       group?.kind,
       size,
     );
-    if (path?.length && w.guests.length + size <= 200) {
+    if (event && w.guests.length + size > event.limit) event.full += size;
+    else if (event && !path?.length) event.unavailable += size;
+    else if (path?.length && w.guests.length + size <= 200) {
       const { fee } = w.pricing;
-      if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, w.time / 26)) {
+      if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, arrival)) {
         w.pricing.declined += size;
+        if (event) event.denied += size;
       } else {
         for (let member = 0; member < size; member++)
           w.guests.push({
@@ -1761,6 +1800,10 @@ export function tick(w: World) {
             interest,
             wait: 0,
           });
+        if (event) {
+          event.accepted += size;
+          event.sales += fee * size;
+        }
         w.tickets += fee * size;
         w.cash += fee * size;
       }
@@ -1789,7 +1832,7 @@ export function tick(w: World) {
     }
     const c = w.land[g.p];
     const rules = service(c.type);
-    if (g.phase === 1 && w.utilities && !supplied(w, g.p)) {
+    if (g.phase === 1 && (!supplied(w, g.p) || closedForRepair(w, g.p))) {
       // Complete no sale on interrupted service. Guests already walking to
       // this counter are safely rerouted on reaching the public tile.
       if (c.queue[0] === g.id) c.service = 0;
@@ -1872,6 +1915,7 @@ export function tick(w: World) {
         w.sales += rules.fee;
         recordTea(w, g.p, rules.fee);
         c.cups = (c.cups ?? 0) + 1;
+        if (w.personnel) usedFacility(w, g.p);
       }
     }
     if (c.queue[0] === g.id) c.service = 0;
@@ -1950,7 +1994,17 @@ export function demo(
   for (let i = 3; i <= 11; i++)
     for (let j = 4; j <= south; j++)
       if (i === 3 || i === 11 || j === 4 || j === south)
-        edit(w, i + j * N, i === 4 && j === 4 ? "工作門" : "圍欄");
+        // A side deck overlooks the feeding lane and sustains supply costs
+        // across the long juvenile phase of the ceratopsian exhibits.
+        edit(
+          w,
+          i + j * N,
+          i === 4 && j === 4
+            ? "工作門"
+            : isCeratopsian(species) && j === 4 && i === 6
+              ? "觀景臺"
+              : "圍欄",
+        );
   for (let j = 1; j <= 3; j++) edit(w, 7 + j * N, j === 3 ? "觀景臺" : "步道");
   for (let i = 4; i <= 10; i++)
     if (i !== 7) edit(w, i + 3 * N, i === 5 ? "茶屋" : "步道");
@@ -1983,7 +2037,7 @@ export function demo(
     for (let i = 7; i <= 10; i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isFox(species) || isTerrapin(species))
+  if (isPermian(species) || isFox(species) || isTerrapin(species) || isCeratopsian(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
@@ -1993,7 +2047,10 @@ export function demo(
   // A second approach away from the takeoff lane keeps the small
   // fossil pair from queuing on the same corner while courting.
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
-  if (species === "喙嘴翼龍" || species === "鑽紋龜")
+  // A second shore lets the young reach water from the western feeder
+  // without crossing the adult pair at the main pond.
+  if (isCeratopsian(species)) edit(w, 4 + 9 * N, "池塘");
+  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍")
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,

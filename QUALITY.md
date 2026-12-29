@@ -1,13 +1,13 @@
 # 霧溪谷 · Goal 2 驗收
-目前 37 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
+目前 40 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
 
 功能類別 | 章 | 玩家行為 | 入口 | 證據 | 動態與效能 | 狀態 | 缺口
 ---|---|---|---|---|---|---|---
 核心循環與原創性 | 01–02 | 建園與看動物 | 首頁 | sim | 待實機 | 進行中 | 深度與品質
 生涯、挑戰、沙盒、多園區、地圖 | 03 | 六站通關、重試、八地形、同檔四園、撥款、聯合保育與原研複核 | 存檔 → 新遊戲、營運 → 多園區 | journey、parks、alliance | [模式](docs/journey-g2.jpg)、[分園](docs/parks-g2.jpg) | 進行中 | 園內既有個體遷園、地域深化與沙盒完整開關
 社群及藍圖交換 | 03、12 | 署名、藍圖、完整園區和挑戰情境 JSON | 建造、存檔 | plots、exchange | [觸控交換](docs/exchange-g2.jpg) | 進行中 | 線上持久服務未確認、任務自由編輯
-物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 111 個 GLB | [淡水龜](docs/terrapins-g2.jpg)、[長尾翼龍](docs/pterosaurs-g2.jpg)、[魚龍](docs/ichthyosaurs-g2.jpg)、[鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
-動物 AI／生態 | 05 | [取食](docs/meal-0195.jpg)、[食水讓路](docs/lanes-01106.jpg)、飲水、休息、[施工警戒](docs/startle-01100.jpg) | 照護、福利巡查 | sim、[水面接觸](docs/contact-0186.jpg)、[單列水道](docs/channel-0178.jpg) | 追蹤 | 進行中 | 完整氣候、日夜與動作同步
+物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 120 個 GLB | [角龍](docs/ceratopsians-g2.jpg)、[淡水龜](docs/terrapins-g2.jpg)、[長尾翼龍](docs/pterosaurs-g2.jpg)、[魚龍](docs/ichthyosaurs-g2.jpg)、[鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
+動物 AI／生態 | 05 | [富化](docs/enrichment-g2.jpg)、[取食](docs/meal-0195.jpg)、[食水讓路](docs/lanes-01106.jpg)、飲水、休息、[施工警戒](docs/startle-01100.jpg) | 照護、福利巡查 | sim、[水面接觸](docs/contact-0186.jpg)、[單列水道](docs/channel-0178.jpg) | 追蹤 | 進行中 | 完整氣候、日夜與動作同步
 個體／社群 | 05 | 接近同伴、互動紀錄、魚群同框 | 營運 → 動物清單 | sim、memory | [先後回望](docs/greetings-0188.jpg) | 進行中 | 長期關係、群體決策、身體避讓
 移動域 | 05 | [四足草坡](docs/grade-01105.jpg)、涉水、魚群游動與[猛禽起落](docs/flight-adult-01104.jpg)、[越坡](docs/ridge-01110.jpg) | 追蹤 | sim | 高度插值與動作取樣 | 進行中 | 游泳步態、空中轉向、攀爬、潛水
 棲地混養 | 06 | 隔離、草食共棲、追逐、逃避與分流 | 福利巡查、混養管理 | extension、mixing | [追逐](docs/mixing-g2.jpg) | 進行中 | 完整圍護安全性、跨域混養與長期關係
@@ -15,8 +15,8 @@
 救援放歸 | 07 | 委託救援、檢疫、康復、安置或送返 | 圖鑑與研究 | institute | [救援](docs/research-g2.jpg) | 進行中 | 運輸路線與長期追蹤
 繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護 | 照護與營運 | family、growth、senior | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、多性狀及族群管理
 科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
-遊客需求隊列消費 | 10 | [團客與驛站](docs/outing-g2.jpg)、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
-工作調度 | 11 | 獸醫分區、補給員、自動與手動多站派工、工作門、到站卸貨 | 營運、建造 | sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 多員工與分區、專業技能、倉儲、輪班和疲勞
+遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
+工作調度 | 11 | [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、工作門、到站卸貨 | 營運、建造 | personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 多員工與分區、專業技能、倉儲、輪班和疲勞
 土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | 建拆、暫停時撤銷重做 | 建造 | plots | drafts-touch | 進行中 | 曲線、樓梯、門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖 | plots | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
@@ -29,7 +29,7 @@
 手機操作與鏡頭 | 18 | 點選、旋轉、縮放、特寫景深與拍照 | 畫布與營運 → 自然導覽 | play、lens-touch、tour | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | 十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | climate-touch | 進行中 | 全十課連續觸控回歸、步驟定位提示
-敘事與物種圖鑑 | 19 | 物種來源、照護、個體定位、實際觀賞解說 | 圖鑑與研究 | institute | field-touch | 進行中 | 更多任務分支及教育場館
+敘事與物種圖鑑 | 19 | [兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說 | 圖鑑與研究 | letters、institute | field-touch | 進行中 | 更多任務分支及教育場館
 平台及架構 | 23–24 | 雙圖形 API | 啟動 | build | WebGL2 | 進行中 | WebGPU、分區串流及路徑預算
 存檔與匯出 | 25 | 重載、異常復原、校驗與切換備份 | 存檔 | sim、exchange | restore-touch | 進行中 | 跨平台容量與真機故障恢復
 實機效能 | 26 | 長時營運 | — | bench | 純模擬 | 受阻 | 無 iPhone 或實體 GPU
@@ -955,3 +955,13 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 新增自動備份復原，寫入前先解碼，避免配額錯誤誤判舊檔損壞。若自動檔及備份皆失效，暫停自動寫入到玩家手動存甲或乙。Chromium 844×390 tools/restore-touch.mjs 由損壞主檔回到八景園備份 tick 11498，再儲存甲槽 tick 11585，切換、讀取備份及甲槽皆正確。tools/exchange-touch.mjs 390×844 匯出署名園區、阻擋竄改、載入挑戰、還原園區與切換前備份通過。首次測試選單標籤不精確，改用下拉選單角色定位。另見 tools/brush-touch.mjs、mixing-touch.mjs、alliance-touch.mjs、terrapin.mjs 與 README。
 - npm run build、npm test 共 427 項通過，失敗、跳過、取消皆 0。首輪有三項全物種案例假設半水棲只有灣鱷，改依物種驗泳道長度、總價、雨天避雨與近距追蹤，先通過三項再跑全套。node tools/lint.mjs 完成。GDD 原文 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。
 - python3 test/factory.py 增量重建通過。docs/estate-perf-024.json 記錄 Chromium SwiftShader WebGL2 800×500 八景園 9 動物、20 遊客、60 秒。同步建置與回歸期間 9.47 FPS、P95 352.4 ms。最終建置 22.08 FPS、P95 76.9 ms，起始時工廠測試收尾。負載不同，未達目標，未推論真機。新版 15 分鐘與 iPhone 待測。僅 goal2，Pages 維持 0.1.117。
+
+## 2026-12-30 · Goal 2 · 0.2.5 · 基準 26c3d3a
+- 三種白堊紀角龍，祖尼角龍、原角龍、纖角龍。累計 40 種可玩候選、120 個 GLB、15 組形態母版、12 組跨物種量產，正式驗收 0。三園 18 張實景見 docs/ceratopsians-g2.jpg，待連續動作、幼體接觸、群體避讓及裝置驗證。角龍示範園首輪兩種重載成長失敗，tick 9739、9057 查見赤字與三座食臺庫存皆為 0。加設側面觀景臺支撐補料。另一次繁殖測試發現祖尼角龍幼體找水受阻，西側新增水岸，維持原本健康斷言。
+- 圖鑑與研究 → 河谷來信，觀景解說帶出兩輪二選一，限時計入實際解說、放歸或保護區送交，保育點結算及逾期重選。Chromium 390×844 赤狐園兩輪完成、讀回甲槽，修正達標提示後再驗。tools/letters-touch.mjs、test/letters.ts。
+- 團體與驛站 → 園區開放日，宣傳費 $90 列在補貨與宣傳，增加入場需求並限制活動期間新入園人數。390×844 八景園 68 人購票、176 人未取得觀景席、票收 $3060，提前結束保留全員。tools/openday-touch.mjs、test/openday.ts。壓力及失敗配置見 docs/festival-025.md。
+- 員工管理 → 招募維護員、區域、班別、工單、休息、培訓、零件及薪資。茶屋與驛站停業改道，招募前不改舊存檔耗損。觸控實測停業、在途存讀、自動派工與修復復業。僅此職類可排班，外包為即時。tools/personnel-touch.mjs、test/personnel.ts。
+- 照護或建造 → 棲地富化，香草嗅聞盤、浮環、滾筒益智盒，使用、習慣、磨耗、福利、補修拆卸和撤銷。員工未接管，維護由玩家執行。動物折返時保留施工阻擋。844×390 異齒龍實際撥動滾筒、存讀、等離開後維護拆卸與撤銷。tools/enrichment-touch.mjs、test/enrichment.ts。
+- 新水岸使角龍配對路徑繞行，觀察到雙方互換位置後持續追向舊目標。改為社交途中每格重估會合點，三種皆在 800 步內完成孵化。外環壓測經售票收入擴建至 8 種、20 隻、尖峰 200 人，曾出現食臺擁塞與小池缺食，調整配置後完成 1,800 步並於閉園後 848 步清場。未解決任意高密度棲地問題。
+- 外環 Chromium SwiftShader 800×500 60 秒兩次平均 5.65 和 5.59 FPS，P95 370.1、320.6 ms。採用遊客陰影實例化，平均繪製呼叫從 276.50 降到 93.09，無平均 FPS 提升證據。實測版本與限制見 docs/festival-025.md。未驗新版本 15 分鐘及 iPhone，未達正式門檻。
+- 最終 npm run build 通過，era.js SHA256 304fda6079a8fd903037214f4a66d87cef4062ccd51f3e6fb5ac89d9a66eda37。npm test 35 檔 459 項通過，0 失敗、0 跳過、0 取消。node tools/lint.mjs、python3 test/factory.py 通過。Chromium 832×496 最終建置重驗 18 張角龍實景。保留原 GDD。僅 goal2，Pages 保持 0.1.117。未辨識專案 Notion 頁，此筆可作為增量日誌。
