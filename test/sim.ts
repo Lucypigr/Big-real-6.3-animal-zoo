@@ -1219,3 +1219,11 @@ test("舊遊客存檔能接續，僅重新安排站位不影響入帳，無效�
   a.pz = NaN;
   assert.throws(() => decode(save()));
 });
+
+import { trayRise } from "../src/motion.ts";
+test("猛禽走向食臺先貼地，靠近臺緣才抬升，抵達保留啄食高度", () => {
+  for (const gap of [3, 2, 1, 0.5, 0.4]) assert.equal(trayRise(gap), 0);
+  const approach = [0.4, 0.3, 0.2, 0.1, 0].map(trayRise);
+  assert.ok(approach.every((v, i) => i === 0 || v > approach[i - 1]));
+  assert.equal(approach.at(-1), 0.1);
+});

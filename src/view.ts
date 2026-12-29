@@ -11,7 +11,7 @@ import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, inlet } from "./bank.ts";
 import { shadeUV, understory } from "./understory.ts";
-import { angleDelta, steering, ease, waterDepth } from "./motion.ts";
+import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { bitePose, aimHead } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
@@ -1594,12 +1594,24 @@ export async function view(
             }
           }
           const tray =
-            (w.land[a.p].type === "食臺" ? 1 - progress : 0) +
-            (w.land[to].type === "食臺" ? progress : 0);
+            w.land[a.p].type === "食臺" && w.land[to].type === "食臺"
+              ? 0.1
+              : w.land[a.p].type === "食臺"
+                ? trayRise(
+                    Math.hypot(current.x - origin.x, current.z - origin.z),
+                  )
+                : w.land[to].type === "食臺"
+                  ? trayRise(
+                      Math.hypot(
+                        current.x - destination.x,
+                        current.z - destination.z,
+                      ),
+                    )
+                  : 0;
           const lift =
             (a.passage ? 0.48 + 0.28 * (a.passage.length - 1) : 0.48) *
             flightLift;
-          root.position.y += 0.1 * tray + drop + lift;
+          root.position.y += tray + drop + lift;
           visual.blob.position.y = 0.018 - lift;
           visual.blob.visibility = 1 - 0.68 * flightLift;
           visual.playback!(visual.blend, now, fly ? 6 : action, 0, () => {

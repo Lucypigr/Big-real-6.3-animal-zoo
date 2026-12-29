@@ -27,6 +27,10 @@ with tempfile.TemporaryDirectory() as folder:
     profiles['黑鳶']['cost']+=10
     bird.write_text(json.dumps(profiles))
     check([])
+    profiles["黑鳶"]["stride"]+=.02
+    bird.write_text(json.dumps(profiles))
+    check(["kite"])
+    profiles["黑鳶"]["stride"]=json.loads((root/"src/raptors.json").read_text())["黑鳶"]["stride"]
     profiles['黑鳶']['bill']+=.12
     bird.write_text(json.dumps(profiles))
     check(['kite'])

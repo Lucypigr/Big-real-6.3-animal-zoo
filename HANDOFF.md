@@ -128,3 +128,6 @@ URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換�
 
 ## 0.1.22 · 2026-12-29
 基準 45948f7，限 goal1。存檔 → 示範園含幼體 → 三棲谷地。src/crowd.ts 在固定 tick 結尾更新可選 walk，src/view.ts 依實際移動距離播放步態。不可用渲染位置判定觀看和收費。舊檔缺 walk 可讀。npm test 62/62，建置、tools/crowd.mjs、crossing.mjs 與 valley.mjs 通過。近距接觸與員工避讓仍有限制。下一批回到動物家族製程，處理四足動物軀幹及猛禽承重動作，不重錄無關項目。八種正式仍 0/8，未驗 iPhone、WebGPU 或公開發布，保護 main。
+
+## 0.1.23 · 2026-12-29
+限 goal1，基準 780ba25。存檔 → 各示範園 → 追蹤。tools/perch.py 重算站立與步行，tools/river.py 分化兩種軀幹，src/view.ts 與 motion.ts 修正食臺接近。保留 18／55 骨架、動畫時間窗和存檔。驗證入口見 docs/FACTORY.md，63 項、建置、15 份 GLB 回讀和渲染抽樣見 QUALITY。下一批優先從玩家視角盤點八種及空地到營運的驗收缺口，集中處理影響多種動物與園區的問題。避免再微調單腳漂移。八種正式仍 0/8，未驗 iPhone、WebGPU 或正式發布。保護 main 和原 GDD。

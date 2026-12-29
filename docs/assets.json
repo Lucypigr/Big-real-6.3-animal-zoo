@@ -1,8 +1,8 @@
 [
   {
     "file": "river.glb",
-    "sha256": "d54ef932473964c1341c2090b01e59b6a0e7a5ef46168fba5b17969fe3d3bcfb",
-    "size": 3130016,
+    "sha256": "8da7696ec67d7db6ed683d0afaa5120c04ac10660f55962d7dccbe75bb73b4ed",
+    "size": 3104336,
     "triangles": 43786,
     "bones": [
       "body",
@@ -30,8 +30,8 @@
   },
   {
     "file": "river-mid.glb",
-    "sha256": "96d9324e9be3c571c1e3cc6ad06288567544b507181eef1250bf286a04f75d49",
-    "size": 1626292,
+    "sha256": "16dcaffbfe6ed9837e546d3f280bba32f4feae1b445d1a99d29d5c5fa53fbdab",
+    "size": 1621252,
     "triangles": 15026,
     "bones": [
       "body",
@@ -59,7 +59,7 @@
   },
   {
     "file": "river-far.glb",
-    "sha256": "0f7122220496a2c1e28610f2f8de0b99cf7c152549aa5e3e23c9718ae49889af",
+    "sha256": "71b5473fac2b89073119a7f0c888914341a41b9279653a2fe74811030381699f",
     "size": 291920,
     "triangles": 5186,
     "bones": [
@@ -88,9 +88,9 @@
   },
   {
     "file": "sail.glb",
-    "sha256": "5603f56d0185047043a52005e738b543a7dbf7cc4bcaf82008007311d690acc4",
-    "size": 2674012,
-    "triangles": 46768,
+    "sha256": "52d6ca1de6c6ef5b01a9e2d0ef83f6af9c53e015e469ed87531793283ca04c8d",
+    "size": 2668444,
+    "triangles": 46600,
     "bones": [
       "body",
       "head",
@@ -117,9 +117,9 @@
   },
   {
     "file": "sail-mid.glb",
-    "sha256": "b0c7c6b78b462e4d9f9586b9f088c28d06dcb0ea1f138bb8fa5da4652233b433",
-    "size": 1220904,
-    "triangles": 12726,
+    "sha256": "22990ec45060c8bdae2da1d90d37d4ab9bb6ee75cd91e489a03ab27b6799b089",
+    "size": 1216608,
+    "triangles": 12630,
     "bones": [
       "body",
       "head",
@@ -146,7 +146,7 @@
   },
   {
     "file": "sail-far.glb",
-    "sha256": "1d30a5796aae47f41b5c60a6001ca71029a7a44273fb1d7d5c924d9db52fd966",
+    "sha256": "cec815d159edd32bb4d361422813723f71835e771ae70e4254ef254162450791",
     "size": 293080,
     "triangles": 5480,
     "bones": [
@@ -373,9 +373,9 @@
   },
   {
     "file": "kite.glb",
-    "sha256": "dd2a14077c71d0d4ea5017b6127e8c3a934a4779a382a4bf9b1b8e989bb50201",
-    "size": 3481000,
-    "triangles": 37860,
+    "sha256": "1187ecd6ef7316547790c93250aab81a612f5d35390dc53c3088f7ee668728d4",
+    "size": 3555444,
+    "triangles": 39524,
     "bones": [
       "root",
       "hips",
@@ -440,9 +440,9 @@
   },
   {
     "file": "kite-mid.glb",
-    "sha256": "0be4753f6752ec40ad57ae1c9b3c24ca9c6841a8888fe40336fd067bdcad83eb",
-    "size": 679940,
-    "triangles": 8256,
+    "sha256": "a5d1c23f53cde46b5aa44426da89e41bc64c284bf6921e29a80ebbdf51a75099",
+    "size": 732212,
+    "triangles": 9344,
     "bones": [
       "root",
       "hips",
@@ -507,9 +507,9 @@
   },
   {
     "file": "kite-far.glb",
-    "sha256": "3293f3b9d9471212477e2d0cb836ae4b0fab0660953c4b356c8ed1c27d0e05b6",
-    "size": 282512,
-    "triangles": 1878,
+    "sha256": "b17a111331cb2692b0dd6d4b12a789c63e44502a18322f6577f78ff0cc1b5ad8",
+    "size": 298852,
+    "triangles": 2230,
     "bones": [
       "root",
       "hips",
@@ -574,9 +574,9 @@
   },
   {
     "file": "sea-eagle.glb",
-    "sha256": "ffc9cc68b4ddd5a713700ea9ebc71788638336feb6e2157761c8efcc1ebdcc07",
-    "size": 3481040,
-    "triangles": 37860,
+    "sha256": "536ccbfb0c8ad38b4253756a69ce7e20f895017e34abee9fac6d411400c703c0",
+    "size": 3555488,
+    "triangles": 39524,
     "bones": [
       "root",
       "hips",
@@ -641,9 +641,9 @@
   },
   {
     "file": "sea-eagle-mid.glb",
-    "sha256": "854979ceb898bd42fc3bf60cce09adfacffcdbc70eccd611c78c010ab155f075",
-    "size": 679984,
-    "triangles": 8256,
+    "sha256": "b508120f1d10c202c9bdb59124b87e1f35e4575b9a3c89211756ddf47c211ca8",
+    "size": 732252,
+    "triangles": 9344,
     "bones": [
       "root",
       "hips",
@@ -708,9 +708,9 @@
   },
   {
     "file": "sea-eagle-far.glb",
-    "sha256": "156cbf25778725f285e5ec27e6f69bb76171fc2c1c3639526518a30c992484ba",
-    "size": 282556,
-    "triangles": 1878,
+    "sha256": "ba6c64169f01acf834a0f654c87f4d95dee4be39400ee273ee32b2fa1e6037e0",
+    "size": 298900,
+    "triangles": 2230,
     "bones": [
       "root",
       "hips",
@@ -775,9 +775,9 @@
   },
   {
     "file": "haast.glb",
-    "sha256": "b3698365aab18157878251a4d88164ae90894ebdc536dd46bc0d3929f6cd0437",
-    "size": 3481016,
-    "triangles": 37860,
+    "sha256": "466129bcd5fb5c945419a29020c40e88b481e58984df6ea247174e9b7c8970e7",
+    "size": 3555460,
+    "triangles": 39524,
     "bones": [
       "root",
       "hips",
@@ -842,9 +842,9 @@
   },
   {
     "file": "haast-mid.glb",
-    "sha256": "94d24c5e40ab87c479028236819bca2d62674ee0a4c313afccdd50cfc0a05b7c",
-    "size": 679956,
-    "triangles": 8256,
+    "sha256": "2b4712674debe59f614ca175b02baf48497d9281ee93c4c1349c0e9cbe3f1bcb",
+    "size": 732224,
+    "triangles": 9344,
     "bones": [
       "root",
       "hips",
@@ -909,9 +909,9 @@
   },
   {
     "file": "haast-far.glb",
-    "sha256": "dcefc370cd66137ab50a0b0e23c3270fa05b7d7c00b6d626ace11ff1032082f8",
-    "size": 282532,
-    "triangles": 1878,
+    "sha256": "bd109198c8d2101f1fd0cda5673214401028d9d4e0fbeff0acb20a98db37ee23",
+    "size": 298872,
+    "triangles": 2230,
     "bones": [
       "root",
       "hips",

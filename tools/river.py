@@ -67,9 +67,48 @@ def weight(x):
 def section(x):
  for a,d in zip(profile,profile[1:]):
   if x<=d[0]+1e-8:return [u+(v-u)*(x-a[0])/(d[0]-a[0]) for u,v in zip(a[1:],d[1:])]
+def bell(v,center,width):
+ return m.exp(-((v-center)/width)**2)
+
 def skin(x,a,lift=0):
+ # Cross-section fields stay in the same coordinates as the jaw, teeth,
+ # sail root and scute bases. Fade away before the hinged lip seam.
  z,r,h=section(x)
- return (x,cos(a)*(r+lift),z+sin(a)*(h+lift))
+ side,up=cos(a),sin(a)
+ influence=smooth((hinge-x)/.29)
+ if sail:
+  rib=bell(x,-.025,.41)
+  shoulder=bell(x,.428,.145)
+  hip=bell(x,-.575,.176)
+  # Tucked lumbar flank, broad lower ribs, paired scapular ridges.
+  r*=1+influence*(.13*rib*(1-up)-.17*bell(x,-.407,.135)+.26*shoulder+.19*hip)
+  r+=influence*(.021*shoulder+.018*hip)*bell(up,.33,.29)
+  z+=influence*(.036*shoulder+.021*hip+.03*bell(x,.65,.15))
+  h+=influence*(.031*shoulder+.025*hip)*max(0,up)
+  r*=1-.24*smooth((-x-.66)/.67)
+  z+=.085*bell(x,-1.17,.46)
+ else:
+  trunk=smooth((x+1.16)/.65)*influence
+  # A wide, low trunk with a flat belly and squared dorsal table.
+  z-=.037*trunk
+  r*=1+trunk*(.18+.14*up*up)
+  h*=1-trunk*(.135-.20*side*side)
+  z+=.016*trunk*bell(up,.63,.18)
+  blade=bell(x,-1.53,.55)
+  r*=1-.24*blade
+  h*=1+.20*blade*max(0,up)
+  z+=.02*blade
+ return (x,side*(r+lift),z+up*(h+lift))
+
+def crocodile(x,a):
+ up=sin(a)
+ # Discontinuous flank rosettes and a pale ventral margin, carried
+ # into the neck without wrapping the eye or the nostril.
+ mark=sin(12*x+1.9*sin(a*3)+.6*sin(39*x+5*a))+.48*cos(29*x-13*up)
+ base=mix(olive,(.33,.257,.111),.52*smooth((.68-up)*1.45))
+ base=mix(base,(.029,.028,.016),.86*smooth((mark-.12)*1.48))
+ return mix(base,(.49,.404,.24),smooth((-.28-up+.081*sin(16*x))/.39))
+
 # Split the snout along an undulating lip line, with separate upper palate
 # and mandibular arch. Cross sections share the hinge perimeter.
 hinge=.88 if not sail else .94
@@ -85,11 +124,11 @@ stations=sorted(set([round(-2.35+(hinge+2.35)*j/rings,6) for j in range(rings+1)
 for x in stations:
  for i in range(sides):
   a=i*2*pi/sides
-  c=pigment(x,a) if sail else (olive if sin(a)>-.4 else (.38,.312,.166))
+  c=pigment(x,a) if sail else crocodile(x,a)
   shift=m.asin((lip(x)-section(x)[0])/section(x)[2])*max(0,min(1,(x-hinge+.16)/.16))
   displacement=random.uniform(-.003,.003) if x<hinge else 0
   tint=random.uniform(.68,1.13)
-  point(skin(x,a+shift*cos(a),displacement),shade(c,tint if sail else tint*(.64 if sin(13*x)> .64 else 1)),weight(x))
+  point(skin(x,a+shift*cos(a),displacement),shade(c,tint),weight(x))
 join(0,sides,len(stations))
 ns=12 if far else 25 if mid else 53
 snout=sorted(set([round(hinge+(1.64-hinge)*j/ns,6) for j in range(ns+1)]+[p[0] for p in profile if p[0]>hinge]))
@@ -115,7 +154,7 @@ def tooth(x,s,lower,length):
  start=len(V);n=4 if mid else 7
  for t in [0,.46,1]:
   for k in range(n):
-   a=k*2*pi/n;radius=(.011 if sail else .007)*(1.01-t)
+   a=k*2*pi/n;radius=((.016 if length>.06 else .009) if sail else .007)*(1.01-t)
    point((x+radius*cos(a)-t*t*.005,y+radius*sin(a)+s*.002,lip(x)+(1 if lower else -1)*length*t),shade(bone,.65+.31*t),jawWeight(x) if lower else {'head':1})
  join(start,n,3)
 # tiled dorsal osteoderms with swept crests
@@ -127,10 +166,12 @@ for j in range(0 if sail else 41):
   crest=(abs(k)==2 if x> -1.4 else k==0)
   if (far or (mid and abs(k)>3)) and not crest:continue
   start=len(V)
-  for dx,da,t in [(-.039,.124,-.005),(-.034,.11,.012),(-.029,.03,.047 if crest else .019)]:
+  # Caudal keels merge into a single, high, swept ridge near the tip.
+  height=.044+.066*bell(x,-1.53,.52) if crest else .017
+  for dx,da,t in [(-.039,.124,-.005),(-.034,.11,.012),(-.029,.03,height)]:
    for sx,sa in [(-1,-1),(-1,1),(1,1),(1,-1)]:
-    xx=x+sx*abs(dx)-(.019 if crest and t>.03 else 0)
-    point(skin(xx,a+sa*da,t),shade(olive,random.uniform(.45,1.27)),weight(xx))
+    xx=x+sx*abs(dx)-(.57*height if crest and t>.03 else 0)
+    point(skin(xx,a+sa*da,t),shade(olive,random.uniform(.55,1.12)*(.62 if sin(12*x+.55*k)>.44 else 1.16)),weight(xx))
   join(start,4,3);F.append(tuple(range(start+8,start+12)))
 # Permian dorsal fan. Heights, pigmentation and soft tissue are conjectural.
 if sail:
@@ -219,7 +260,8 @@ for s in [-1,1]:
   oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
    x=1.056+i*.015
-   tooth(x,s,i%2==0,.048 if i in (21,23) else .019)
+   if i not in (20,22,24):
+    tooth(x,s,i%2==0,.074 if i in (21,23) else .018+.008*bell(i,33,5))
   continue
  oval((.96,s*.124,.461),(.145,.073,.083),olive,head,24)
  orbit(s)
@@ -272,13 +314,20 @@ for s in [-1,1]:
    calf=m.exp(-((t-.78)/.12)**2)
    radius=.069+.042*muscle+.012*calf-.031*smooth((t-.74)/.26)
    if not front:radius+=.019*muscle
-   if sail:radius*=1+.085*muscle
+   if sail:
+    radius*=1+.32*muscle+.14*calf-.09*smooth((t-.81)/.19)
+   else:
+    radius*=.87+.065*calf
    for i in range(segments):
     q=i*2*pi/segments
     ridge=1+.066*muscle*cos(3*q-.7*s)+.043*calf*cos(2*q)
     # On the concave side, shorten the radius around the elbow.
     fold=1-.38*max(0,-sin(q))*sin(pi*u)**2
     offset=bend*(cos(q)*ridge)+radial*(sin(q)*fold)
+    if sail:
+     offset+=bend*(.15*muscle*cos(2*q+s*.6))
+    else:
+     offset.z*=.82+.18*distal
     color=mix(olive,(.37,.245,.113) if sail else (.30,.277,.138),.36*smooth(-offset.z))
     stripe=sin(28*t+2*cos(q)+s*.6)
     tint=(.88+.18*offset.z-.22*smooth((stripe-.18)*1.7))*random.uniform(.83,1.15)

@@ -38,6 +38,10 @@ n=count(10,22,52);steps=count(1,2,4)
 for i in range((len(body)-1)*steps+1):
  j=min(i//steps,len(body)-2)
  y,r,h,z=mix(body[j],body[j+1],i/steps-j)
+ # Round out the pectoral muscle below the leading edge of the wing.
+ breast=math.exp(-((y+.30)/.19)**2)
+ h*=1+breast*(.12+.38*(profile.get('build',1)-1))
+ z-=breast*.018
  for k in range(n+1):
   a=2*pi*k/n
   dorsal=max(0,min(1,.54+.95*sin(a)))
@@ -77,12 +81,41 @@ for sign,side in [(1,'L'),(-1,'R')]:
  tube([(sign*x,y,z) for x,y,z in [(.073,-.873,.603),(.119,-.816,.611),(.127,-.768,.633)]],[.005,.013,.002],shade(profile['head'],.82),'head')
  if rank:tube([(sign*.045,-.927,.559),(sign*.057,-.914,.568),(sign*.05,-.906,.572)],[.001,.008,.001],black,'mouth_upper')
  s='_'+side
- tube([(sign*x,y,z) for x,y,z in [(.077,.081,.399),(.113,.128,.343),(.086,.198,.234),(.086,.178,.194),(.086,.117,.112),(.086,.063,.03)]],[.078,.073,.042,.025,.015,.018],[profile['breast']]*3+[gold]*3,[q+s for q in ['UpperLeg','LowerLeg','LowerLeg','AnkleLeg','AnkleLeg','Foot']])
+ # Feathered breeches extend from the flank down the tibia. Blend the
+ # hock weights across the transition to the exposed scaled tarsus.
+ upper,lower,ankle,foot,toes=[q+s for q in ['UpperLeg','LowerLeg','AnkleLeg','Foot','Toes']]
+ feather=profile['breast']
+ tibia=[(.083,.015,.446,.081),(.106,.055,.401,.102),(.112,.085,.372,.104),
+        (.111,.112,.333,.093),(.102,.146,.291,.081),(.094,.171,.256,.063),
+        (.087,.194,.234,.055),(.086,.196,.214,.037),(.086,.185,.201,.022)]
+ start=len(V);segments=count(6,12,24)
+ for j,(axis,y,z,r) in enumerate(tibia):
+  weight=skin(j,[(0,upper),(3,lower),(8,ankle)])
+  for k in range(segments+1):
+   a=k*2*pi/segments
+   edge=.5+.5*cos(a*6)
+   depth=.017*edge*max(0,(j-3)/5)
+   vertex((sign*(axis+r*.78*cos(a)),y+r*sin(a),z-depth+.32*r*sin(a)),
+    shade(feather,(1-.22*edge)*(.93-.26*j/8)),weight,k/segments*.5,.27+j*.061)
+ grid(start,segments+1,len(tibia),sign<0)
+ tarsus=[(.198,.23,.026),(.187,.201,.025),(.155,.154,.018),(.105,.089,.018),(.078,.047,.022),(.063,.03,.025)]
+ tube([(sign*.086,y,z) for y,z,r in tarsus],[r for y,z,r in tarsus],
+      [shade(gold,k) for k in [.58,.77,1,.88,.72,.82]],[ankle]*5+[foot])
+ if rank:
+  for j in range(8):
+   t=(j+.5)/8
+   y=.177-.097*t;z=.186-.138*t
+   tube([(sign*.086,y+.003,z+.004),(sign*.086,y,z),(sign*.086,y-.004,z-.005)],
+        [.018,.021,.018],[shade(gold,.74),shade(gold,1.16),shade(gold,.66)],ankle,7)
  for i in [-1,0,1,2]:
-  pts=[(sign*(.086+.056*i*t if i!=2 else .086),.063+(.097 if i==2 else -.162)*t,.026-.011*t) for t in [0,.53,.92,1]]
-  tube(pts,[.014,.011,.008,.006],gold,'Foot'+s)
+  pts=[];weights=[]
+  length={-1:.133,0:.168,1:.145,2:-.085}[i]
+  for t in [0,.26,.51,.68,.87,1]:
+   pts.append((sign*(.086+(.065*i if i!=2 else -.031)*t),.063-length*t,.026-.011*t+.003*sin(t*pi*4)))
+   weights.append(foot if i==2 else skin(t,[(.55,foot),(.88,toes)]))
+  tube(pts,[.017,.015,.013,.014,.01,.008],[shade(gold,k) for k in [.72,1,.84,1.06,.68,.75]],weights)
   x,y,z=pts[-1];d=1 if i==2 else -1
-  tube([pts[-1],(x,y+.017*d,z+.01),(x,y+.03*d,z+.006),(x,y+.036*d,z-.005),(x,y+.036*d,z-.015)],[.009,.008,.006,.004,.001],black,'Foot'+s)
+  tube([pts[-1],(x,y+.017*d,z+.012),(x,y+.031*d,z+.009),(x,y+.04*d,z-.002),(x,y+.035*d,z-.015)],[.011,.01,.007,.004,.001],black,weights[-1])
 def plume(p,q,width,color,bone,bow=0,rev=False):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
@@ -270,6 +303,8 @@ else:
    c.keyframe_points.insert(offset+k,value,options={'FAST'}).interpolation='LINEAR'
   fold.value=1;fold.keyframe_insert(data_path='value',frame=k+offset)
  offset+=26
+ from perch import plant
+ plant(scene,rig,reel,profile)
  rig.animation_data.action=reel
  for old in list(b.data.actions):
   if old!=reel and old!=obj.data.shape_keys.animation_data.action:b.data.actions.remove(old)

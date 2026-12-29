@@ -35,7 +35,7 @@ def plan():
         "river":["river.py","hide.py"],
         "koi":["koi.py","hide.py"],
         "school":["koi.py","salmon_skin.py"],
-        "aviary":["raptor.py","vane.py","flight.mjs","flight.py",
+        "aviary":["raptor.py","perch.py","vane.py","flight.mjs","flight.py",
                   *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
     }
     version = subprocess.check_output(["blender","--version"],text=True).splitlines()[0]
@@ -48,6 +48,7 @@ def plan():
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
         if family=="aviary":
+            params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()

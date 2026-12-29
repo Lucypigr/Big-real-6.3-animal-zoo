@@ -42,3 +42,9 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 執行 sh tools/export.sh --plan 檢查影響，sh tools/export.sh --family aviary 單獨匯出猛禽，或 sh tools/export.sh 更新全部失效資產。node tools/lint.mjs 核對 GLB。改變天空時另用 Python、NumPy、Pillow 執行 python3 tools/skyprobe.py 及 python3 test/probe.py。靜態探針只隨天候改變亮度，不反射移動中的動物。
 
 啟動建置預覽，設 URL 和 OUT 後執行 node tools/portraits.mjs 取得同機位近景、node tools/growth.mjs 檢查成長和 LOD、node tools/light.mjs 檢查觸控切換。前兩項在實驗入口固定模擬，最後一項從遊戲按鈕進入。按修改範圍選跑。
+
+## 0.1.23 地面步態
+- tools/river.py 的 skin() 在同一截面計算皮膚與鱗甲基底，保留口裂、牙齒與背帆的錨點。使用不同的胸廓、背部、肩胛、後腿和尾部曲線，沿用 18 骨與原有五段動作。
+- tools/perch.py 在匯出階段重算共用鳥類動作庫的 0–28 待機和 30–40 步行。stride 是世界公尺，先除以骨架尺度，再計算支撐期反向平移與擺動期抬腳。髖位移與原本上腿姿態決定脛骨起點，兩節逆向運動學解出飛節，轉回父節點局部四元數。可達性或腳部正向驗算失敗會阻止整批替換。飛行和啄食的影格位置維持不變。
+- 調整單一猛禽的 stride 只重建該物種三個 LOD，改共用 perch.py 重建三種猛禽。sh tools/export.sh --plan 後執行 sh tools/export.sh。python3 test/factory.py 驗快取，blender -b -t 2 --python-exit-code 1 -P test/avian_stride.py 和同命令換 tools/stance.py 回讀 GLB。設定 REPORT 可保存鳥類數據。RIG_DIR 僅供取得舊版基準，不執行新版漂移門檻。
+- 預覽啟動後，URL 設為網址，OUT 設為輸出資料夾，node tools/steps.mjs 核對近景步行。BIRDS=1 僅驗猛禽。TRAY=1 node tools/wings.mjs 走示範園與追蹤按鈕驗證接近和進食。單格草地之間也能短飛，勿以沒有 passage 作為步行的唯一判準。

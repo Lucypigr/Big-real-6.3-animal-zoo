@@ -72,3 +72,10 @@ export function waterDepth(start: boolean, end: boolean, progress: number) {
   const into = end ? progress : 1 - progress;
   return 0.26 * ease((into - 0.5) / 0.34);
 }
+
+// The tray top is 84 mm above the soil with a raised lip. Keep the
+// original 100 mm feeding pose, but step up only within the last 40 cm.
+// Projected distances are measured along the approach, not in cells.
+export function trayRise(distance: number) {
+  return 0.1 * ease(1 - distance / 0.4);
+}

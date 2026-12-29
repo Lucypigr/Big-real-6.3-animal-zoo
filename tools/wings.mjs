@@ -49,21 +49,23 @@ try {
       meal = profile.speed === 0.25 ? 200 : 192;
     let folded = false,
       extended = false;
-    for (const t of process.env.CONTACT
-      ? [1, 10, 15, 20, end, meal, meal + 5, meal + 10, meal + 14, meal + 18]
-      : [
-          15,
-          32,
-          42,
-          first - 1,
-          first,
-          first + 4,
-          first + 8,
-          second,
-          second + 8,
-          end,
-          meal + 10,
-        ]) {
+    for (const t of process.env.TRAY
+      ? [meal - 10, meal - 4, meal, meal + 10]
+      : process.env.CONTACT
+        ? [1, 10, 15, 20, end, meal, meal + 5, meal + 10, meal + 14, meal + 18]
+        : [
+            15,
+            32,
+            42,
+            first - 1,
+            first,
+            first + 4,
+            first + 8,
+            second,
+            second + 8,
+            end,
+            meal + 10,
+          ]) {
       while (w.time < t) tick(w);
       const info = await page.evaluate((w) => {
         Object.assign(lab.world(), w);
@@ -99,6 +101,9 @@ try {
         assert.ok(info[6] > profile.span * 2);
       }
       if (t === end) assert.ok(info[5] < 0.2);
+      if (t === meal - 10) assert.equal(info[5], 0);
+      if (t === meal - 4) assert.ok(info[5] > 0 && info[5] < 0.1);
+      if (t === meal || t === meal + 10) assert.equal(info[5], 0.1);
       if (t === meal + 10) assert.equal(w.animals[0].action, "進食");
       if (t >= first && t <= second) tips.push(info[4]);
       folded ||= info[1] > 0.9;
@@ -107,7 +112,7 @@ try {
         continue;
       await page.screenshot({ path: "/tmp/" + profile.asset + t + ".jpg" });
     }
-    if (!process.env.CONTACT) {
+    if (!process.env.CONTACT && !process.env.TRAY) {
       assert.ok(folded && extended);
       assert.ok(Math.max(...tips) - Math.min(...tips) > 0.1);
     }
