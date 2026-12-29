@@ -376,9 +376,9 @@
   },
   {
     "file": "koi.glb",
-    "sha256": "03da692a64bce04dac0bd27a292432493a27af1bf982a8422c70a85771985ba5",
-    "size": 1686120,
-    "triangles": 23480,
+    "sha256": "7c7a9cba3e1dfd65586e2cb6b97b784a9c33b9efa060df09e7680ef693b7faa8",
+    "size": 1712720,
+    "triangles": 25424,
     "bones": [
       "thorax",
       "head",
@@ -407,7 +407,7 @@
   },
   {
     "file": "koi-mid.glb",
-    "sha256": "587a452331edd5c0870a765b9467f4388a8f30c59f03632a3619edfec6ee9ac1",
+    "sha256": "940933ebdbf617e7648f423ea02a8599f0c05ca8c7adfcd4e9db75397e1da96a",
     "size": 423708,
     "triangles": 6152,
     "bones": [
@@ -438,7 +438,7 @@
   },
   {
     "file": "koi-far.glb",
-    "sha256": "22d31852bcf88f69d3a5e138caa1342a4506491f158e981241533598b72d002e",
+    "sha256": "d6d03f937796624041da1c71dd7c9576d13346fc292a6ae2223e8732224cdbed",
     "size": 178164,
     "triangles": 1616,
     "bones": [
@@ -469,9 +469,9 @@
   },
   {
     "file": "rainbow.glb",
-    "sha256": "cee69cfddac8b6ec2f7a27ea6406279dd9f3278a9e82f4742212f172d98efa93",
-    "size": 2158872,
-    "triangles": 26256,
+    "sha256": "f1eedd5e454a374fca6fefc918c06db9ae65e468b46e4aaacf0e9538dc03c381",
+    "size": 2121480,
+    "triangles": 26984,
     "bones": [
       "thorax",
       "head",
@@ -500,9 +500,9 @@
   },
   {
     "file": "rainbow-mid.glb",
-    "sha256": "434069f158c7f6d9ac9da0c20d5150d99ec8f1b0e2805d2e7b8b3186052b530b",
-    "size": 471996,
-    "triangles": 6512,
+    "sha256": "8d7a561f8ea78e54e069a9284053d5db691f287d12b3cec3750311eb79aed1bc",
+    "size": 467592,
+    "triangles": 6418,
     "bones": [
       "thorax",
       "head",
@@ -531,9 +531,9 @@
   },
   {
     "file": "rainbow-far.glb",
-    "sha256": "95f5e5637dc2bc79ab68a7d8d5ea25c6ec7480410afd0355ca182cd7b842a87a",
-    "size": 177740,
-    "triangles": 1632,
+    "sha256": "734238077ba5fbca125cdbf07364a004a7a8572e386fd891dd5b610b161ade8e",
+    "size": 177520,
+    "triangles": 1638,
     "bones": [
       "thorax",
       "head",
@@ -562,9 +562,9 @@
   },
   {
     "file": "char.glb",
-    "sha256": "993127d623db8f8c8ac4b0baa4cd349a2abe10156ba616c7b66da00b6a4df405",
-    "size": 2166652,
-    "triangles": 26256,
+    "sha256": "e6f5603491e97e240502c70146c40b6bd1ac904d789ab3fac0b8a3da0f49b14c",
+    "size": 2129260,
+    "triangles": 26984,
     "bones": [
       "thorax",
       "head",
@@ -593,9 +593,9 @@
   },
   {
     "file": "char-mid.glb",
-    "sha256": "f8e19db744bbdc5a89f740ce56505e71726d24810913fa01a8a829da7dd98a9d",
-    "size": 472308,
-    "triangles": 6512,
+    "sha256": "afb9564280d0891aa55e965747cc211b88451b90f23b6b552a47f4b9f0f86675",
+    "size": 467904,
+    "triangles": 6418,
     "bones": [
       "thorax",
       "head",
@@ -624,9 +624,9 @@
   },
   {
     "file": "char-far.glb",
-    "sha256": "15c5d4adf7fa94165594131bb83629fcdd9a990d3ba2f92e33f35a8be0935a85",
-    "size": 177684,
-    "triangles": 1632,
+    "sha256": "c86895e03aed73e09be5db31bf01eb8b0e518a1b00143a00e2f06355dea31bb2",
+    "size": 177464,
+    "triangles": 1638,
     "bones": [
       "thorax",
       "head",
@@ -655,9 +655,9 @@
   },
   {
     "file": "grayling.glb",
-    "sha256": "c0a86b9f6a3c88b20568e8af84dea5125ea552b6a9c6452dd552efbeef7f40b9",
-    "size": 2495152,
-    "triangles": 33712,
+    "sha256": "638eba07cdbb8e3d13c6b3f34a027e112203ce6d2235c9e3d82539d87fd45b93",
+    "size": 2273404,
+    "triangles": 30104,
     "bones": [
       "thorax",
       "head",
@@ -686,9 +686,9 @@
   },
   {
     "file": "grayling-mid.glb",
-    "sha256": "341f4634cace5a7a14ecf2bd5a051ec170fb6335195ab0367f214ddb10842b23",
-    "size": 489092,
-    "triangles": 7008,
+    "sha256": "7a9fd5d6ef839117aac415679c87dc849648e97c1d72adc8c806775a2ef3f21b",
+    "size": 484688,
+    "triangles": 6914,
     "bones": [
       "thorax",
       "head",
@@ -717,9 +717,9 @@
   },
   {
     "file": "grayling-far.glb",
-    "sha256": "e34c887d6bf36e9bb2979ee6ffe354ad97313b30310b08490d6393650e1f3652",
-    "size": 182380,
-    "triangles": 1728,
+    "sha256": "4615455eaba5ccf951ee1285b6790482dba4495cf5901c46ea0b519e2906c331",
+    "size": 182160,
+    "triangles": 1734,
     "bones": [
       "thorax",
       "head",

@@ -338,3 +338,10 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 新增物種後正常引進，從營運開自然導覽。src/documentary.ts 只讀當前園區，同種多個體取首隻，先排不同主題。新復育物種若屬史前，記得核對 chapter 分類。既有不同體型的 trackingRadius 與 portrait 取景參數、頭部骨點及近景 LOD 都會被用到。空中抑制頭部推近。全園約 5.2 秒，每種約 13 秒，低幀率時會延長。
 
 啟動建置版後執行 URL=http://127.0.0.1:3000 node tools/tour.mjs。八景園基準會輸出 /tmp/tour-{park,school,eye,flight,sail,bank}.jpg。抽樣核對視野與控制，其他個體、生命階段與連續動作仍依家族測試。素材未變時不必重建模型。
+
+### 0.1.109 · 魚類鰭膜批次製作
+
+- tools/koi.py 以尾、背、胸、腹等部位決定支撐紋間距。近景每個間距有五段，在曲面局部法線上製作褶皺。根部、邊緣與窄處限制起伏，頂點色沿同一曲面變化。中遠景保留外形與相同關節。這些間距為視覺參數，並非魚種鑑定用鰭條計數。
+- 鮭科脂鰭以圓潤收束的橫截面建模並沿脊柱變形。北極茴魚展示鰭由 tools/dorsal.py 保留獨立輪廓、色斑和設定的支撐紋數量。
+- python3 tools/factory.py --plan 預覽影響範圍。python3 tools/factory.py 會在替換前執行 test/dorsal.py，逐階重匯入，檢查七段背鰭、左右胸腹鰭的網格連通性及原有動作。只靠骨架名稱無法檢出游離細管。
+- 建置預覽啟動後設定 URL，執行 COMPARE=1 OUT=/tmp/web node tools/fin-review.mjs，同一姿態取平衡與高畫質 PNG。另加 FULL=1 並改用不同 OUT 可觀察完整渲染路徑，記錄實際抗鋸齒狀態。兩路的背景快取與畫質設定亦有差異。未設 COMPARE 則沿用成幼魚四個動作取樣。模型版本間應取相同路徑、畫質、物種與模擬時點比較。

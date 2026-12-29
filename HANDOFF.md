@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.108
+# Goal 1 · 霧溪谷 0.1.109
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -394,3 +394,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 ### 0.1.108 · 2026-12-29 台灣
 接續 10c806c。存檔 → 八景園 → 營運 → 自然導覽。src/documentary.ts 安排路線，main.ts 控制字幕與播放，view.ts 用原骨架和既有近景 LOD。npm run build、npm test 228 項及 46 檔 HTTP 核對通過。見 tools/tour.mjs、QUALITY.md。存檔與動物資產未變。
 下一批優先用同鏡頭比較各魚類近景的鰭條、眼部與材質，核對取樣及幾何後再決定是否需共用調整。並行檢視水陸空行為與園區品質缺口。10 候選、0 正式。未發布，iPhone 實機待驗。
+
+### 0.1.109 · 2026-12-29 台灣
+接續 6b989c1。四種魚改連續鰭膜、鮭科改肉質脂鰭。存檔 → 魚池 → 追蹤或營運 → 動物清單 → 魚群同框。來源、對照和命令見 docs/FACTORY.md 及 QUALITY.md。12 份 GLB 更新，其他 18 份未改。建置、228 項測試、三階重匯入、四池觸控與 46 檔 HTTP 核對通過。10 候選、0 正式。未部署，iPhone 待驗。下一批改查獨立家族或園區主流程，優先處理鳥類起降與棲地接觸，保留 docs/QUALITY_GAPS.md 的魚類缺口，無需重錄相同姿態。

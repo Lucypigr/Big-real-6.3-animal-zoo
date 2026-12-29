@@ -268,3 +268,7 @@ src/visitor.ts 原創截面網格、反光邊和帽帶，沿用人群布料、�
 
 ### 0.1.108
 docs/tour-01108.jpg 與 docs/tour-bank-01108.jpg 由 tools/tour.mjs 在本專案八景園擷取。沿用上述動物、地表及場景，前者為遊戲截圖拼版。鏡頭與字幕為原創程式，未新增外部素材或音樂。
+
+### 0.1.109 · 四種魚
+沿用原創錦鯉、虹鱒、北極紅點鮭、北極茴魚的骨架、動作與貼圖。tools/koi.py、tools/dorsal.py 自製連續鰭膜和鮭科脂鰭，Blender 4.3.2 產出 public 下 koi、rainbow、char、grayling 各三階 GLB，雜湊見 docs/assets.json。docs/fins-01109.jpg 取自前後兩版遊戲畫面，未新增第三方資產或授權費。
+docs/fins-life-01109.jpg 為同批成魚與幼魚在遊戲中的時序取樣拼版。

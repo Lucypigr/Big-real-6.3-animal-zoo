@@ -4,6 +4,7 @@ import { demo, catalog, tick } from "../src/world.ts";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 const out = process.env.OUT;
+const compare = process.env.COMPARE === "1";
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -16,7 +17,11 @@ try {
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto((process.env.URL || "http://127.0.0.1:3000") + "/?lab&gl2");
+  await page.goto(
+    (process.env.URL || "http://127.0.0.1:3000") +
+      "/?lab&gl2" +
+      (process.env.FULL ? "&fullrender" : ""),
+  );
   await page.waitForFunction(() => window.lab?.frames.length > 3, null, {
     timeout: 90000,
   });
@@ -27,7 +32,7 @@ try {
   });
   for (const [s, c] of Object.entries(catalog)) {
     if (c.domain !== "水生") continue;
-    for (const young of [false, true]) {
+    for (const young of compare ? [false] : [false, true]) {
       const w = demo(s, young),
         a = w.animals[0];
       const states = [];
@@ -41,7 +46,7 @@ try {
       } while (states.length < 6 && w.time < 130);
       assert.equal(states.length, 6);
       const frames = await page.evaluate(
-        async ({ states, c, young }) => {
+        async ({ states, c, young, compare }) => {
           const { v } = lab;
           Object.assign(lab.world(), states[0]);
           v.reset();
@@ -73,6 +78,21 @@ try {
             const subject = actor();
             v.cam.alpha = Math.PI - subject.rotation.y + 1.42;
             draw();
+            if (compare && !step) {
+              const canvas = v.engine.getRenderingCanvas();
+              const gl = canvas.getContext("webgl2");
+              const snaps = [];
+              for (const mode of [0, 1]) {
+                v.quality(mode);
+                draw();
+                snaps.push({
+                  width: canvas.width,
+                  aa: gl.getContextAttributes().antialias,
+                  shot: canvas.toDataURL("image/png").split(",")[1],
+                });
+              }
+              return snaps;
+            }
             const mesh = subject.getChildMeshes().find((m) => m.skeleton);
             const fins = mesh.skeleton.bones.filter((b) =>
               b.name.startsWith("dorsal_"),
@@ -92,8 +112,19 @@ try {
           }
           return result;
         },
-        { states, c, young },
+        { states, c, young, compare },
       );
+      if (compare) {
+        assert.ok(frames[0].width < frames[1].width);
+        frames.forEach(({ shot, width, aa }, i) => {
+          console.log(c.asset, i, width, aa);
+          fs.writeFileSync(
+            out + "/" + c.asset + i + ".png",
+            Buffer.from(shot, "base64"),
+          );
+        });
+        continue;
+      }
       for (const f of frames) {
         assert.equal(f.bones, 7, s);
         assert.ok(

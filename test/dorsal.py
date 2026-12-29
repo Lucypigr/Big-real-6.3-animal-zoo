@@ -50,6 +50,28 @@ for profile in profiles:
         points=[v.index for v in mesh.data.vertices
                 if sum(g.weight for g in v.groups if g.group in groups)>.98]
         assert len(points)>=24,(file,len(points))
+        # Skinning can look correct even with free-floating rods over the
+        # membrane. Require each fin to reimport as one connected web.
+        adjacency=[[] for _ in mesh.data.vertices]
+        for edge in mesh.data.edges:
+            i,j=edge.vertices
+            adjacency[i].append(j)
+            adjacency[j].append(i)
+        def check_web(label,indices):
+            unseen=set(indices)
+            assert unseen,(file,label,"missing web")
+            stack=[unseen.pop()]
+            while stack:
+                for i in adjacency[stack.pop()]:
+                    if i in unseen:
+                        unseen.remove(i)
+                        stack.append(i)
+            assert not unseen,(file,label,"detached vertices",len(unseen))
+        check_web("dorsal", points)
+        for label in ("pectoral1","pectoral-1","pelvic1","pelvic-1"):
+            idx=mesh.vertex_groups[label].index
+            check_web(label,[v.index for v in mesh.data.vertices
+                       if any(g.group==idx and g.weight>.98 for g in v.groups)])
         for group in groups:
             assert any(w.group==group and w.weight>.1 for i in points
                        for w in mesh.data.vertices[i].groups), (file,group)

@@ -88,7 +88,7 @@ for x in xs:
    w={"jaw":opening,"head":1-opening}
   point((x,(r+relief)*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.307)*1.44+.004,k/n))
 strip(0,n+1,len(xs))
-# Closed elliptical tubes for barbels, lips, iris and fin rays.
+# Closed elliptical tubes for barbels, lips and iris.
 def tube(points,radii,color,weights,sides=6):
  start=len(V)
  for j,p in enumerate(points):
@@ -205,16 +205,30 @@ def hinge_weights(u,t):
  weights["dorsal_"+str(j+1)]=f*s
  return {name:w for name,w in weights.items() if w>0}
 def fin(fn,bone,red=False,leading=False,dorsal=False):
- start=len(V);n=8 if far else 16 if not near else 32;rows=3 if far else 7
+ # Sample each rib and the membrane between ribs on one connected surface.
+ # Separate subpixel cylinders alias against the membrane at grazing angles.
+ paired=bone and bone!="fan"
+ intervals=(18 if bone=="fan" else (13 if profile else 17) if dorsal
+            else 8 if bone and bone.startswith("pelvic") else 12 if paired else 10)
+ start=len(V);n=8 if far else 16 if not near else intervals*5
+ rows=3 if far else 12 if near else 7
  def wt(p,u,t):
   if dorsal:return hinge_weights(u,t)
   return axial(p[0]) if bone is None else {bone:1}
  for j in range(rows+1):
   for k in range(n+1):
-   u=k/n;t=j/rows;p=fn(u,t)
-   if not far:
-    # Faint scalloping between adjacent supporting rays.
-    p=fn(u,t-.018*t**3*sin(12*pi*u)**2)
+   u=k/n;t=j/rows
+   wave=cos(2*pi*intervals*u) if near else 0
+   tip=t-.012*t**3*(1-wave) if near else t
+   p=fn(u,tip)
+   if near:
+    # Fold across the local normal. Cap relief by the gap between rays
+    # at this station, especially where the caudal rays converge.
+    across=Vector(fn(min(1,u+.001),tip))-Vector(fn(max(0,u-.001),tip))
+    along=Vector(fn(u,min(1,tip+.001)))-Vector(fn(u,max(0,tip-.001)))
+    width=across.length/(.002*intervals)
+    relief=min(.00078,.049*width)*sin(t*pi*.83)*wave
+    p=Vector(p)+across.cross(along).normalized()*relief
    c=vermilion if red and t<.33 and .21<u<.77 else (.85,.69,.454)
    if profile:
     c=profile["leading"] if leading and u<.10 else profile["fin"]
@@ -222,14 +236,12 @@ def fin(fn,bone,red=False,leading=False,dorsal=False):
      c=tint(c,.65+.18*cos(31*u+13*t)*sin(19*t))
      if asset=="rainbow" and cos(45*u+5*sin(t*7))*cos(t*19+7*u)>.59:c=tint(c,.24)
    if sail and bone and bone.startswith("pelvic"):
-    c=tint((.73,.20,.072),.62+.36*cos(24*pi*u))
+    c=tint((.73,.20,.072),.62+.30*wave)
    if not profile and not red:c=tint(c,.84+.16*u)
-   point(p,tint(c,.67+.26*t+.11*cos(24*pi*u)),wt(p,u,t))
+   # Taper toward a pale, flexible distal margin.
+   gain=.70+.25*t+.16*wave*(1-.45*t)
+   point(p,tint(c,gain),wt(p,u,t))
  strip(start,n+1,rows+1)
- if near:
-  for i in range(13):
-   pts=[fn(i/12,k/rows) for k in range(rows+1)]
-   tube(pts,[.0015*(1-.91*k/rows) for k in range(rows+1)],(profile["fin"] if profile else (.97,.85,.618)),[wt(p,i/12,j/rows) for j,p in enumerate(pts)],4)
 if profile:
  fin(lambda u,t:(-.27-t*(.161-profile["fork"]*(1-abs(2*u-1)**1.55)),.007*sin(4*pi*u)*t,(u-.5)*(.038+.145*t)+.004),"fan")
  def median(x,length,sweep,height,side=1,dorsal=False):
@@ -242,9 +254,25 @@ if profile:
   import sys
   sys.path.insert(0,os.path.abspath("tools"))
   from dorsal import pennant
-  pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,tube,hinge_weights,tint)
+  pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,hinge_weights,tint)
  else:median(front,base,.039,profile["dorsal"],dorsal=True)
- median(-.164,.037,.012,.019)
+ # The salmonid adipose fin is fleshy and lacks supporting rays.
+ # The lower arc is embedded in the back, with a rounded trailing lobe.
+ start=len(V); slices=22 if near else 12 if not far else 8
+ rings=9 if near else 5 if not far else 3
+ for j in range(rings+1):
+  t=j/rings; shrink=math.sqrt(1-.998*t*t)
+  for k in range(slices):
+   a=2*pi*k/slices
+   x=-.1825-.013*t+.020*shrink*cos(a)
+   _,d,z=shape(x)
+   y=.0048*shrink*sin(a)
+   point((x,y,z+d-.006+.024*t),tint(profile["fin"],.63+.32*t),axial(x))
+ for j in range(rings):
+  for k in range(slices):
+   i=start+j*slices+k;r=start+j*slices+(k+1)%slices
+   F.append((i,r,r+slices,i+slices))
+ F.append(tuple(range(start+rings*slices,len(V))))
  median(-.113,.078,.03,.044,-1)
  for side in [-1,1]:
   fin(lambda u,t:(.168-.045*u-t*(.117-.044*u+.021*sin(pi*u)),side*(.042+t*(.088-.046*u+.018*sin(pi*u))),-.015-.035*u-t*(.046+.027*sin(pi*u))+.012*t*t),"pectoral"+str(side),leading=True)
