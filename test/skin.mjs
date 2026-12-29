@@ -487,3 +487,40 @@ test("鮭科九組 GLB 親魚色分離、展鰭不累加、取消可還原", asy
     engine.dispose();
   }
 });
+
+import { landing } from "../tools/landing.mjs";
+test("猛禽三階 GLB 兩足蹬地和收翼期間接地，中段確實收足", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const p of Object.values(raptors))
+      for (const lod of ["", "-mid", "-far"]) {
+        const samples = await landing(scene, p, lod);
+        for (const { phase, feet } of samples)
+          for (const [side, foot] of feet.entries()) {
+            const key =
+              p.asset +
+              lod +
+              " " +
+              phase +
+              " " +
+              side +
+              " " +
+              JSON.stringify(foot);
+            if (phase >= 0.32 && phase <= 0.68)
+              assert.ok(foot.low > p.span * 0.18, key);
+            else {
+              const rest = samples[0].feet[side];
+              assert.ok(Math.abs(foot.low) < 0.018, key);
+              assert.ok(
+                Math.hypot(foot.x - rest.x, foot.z - rest.z) < 0.015,
+                key,
+              );
+            }
+          }
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.103
+# Goal 1 · 霧溪谷 0.1.104
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -378,3 +378,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ## 2026-12-29 · 0.1.103
 基準 ac72bc0。上輪第 111 格種樹的晴天雙鱷問題已修正。src/world.ts 加入讓出飲水點與繞路判斷，保留配對和群體路徑。217 項測試、四期營運、觸控、建置及 docs/field-0.1.103.zip 核對通過。多種子後續健康風險見 docs/QUALITY_GAPS.md。接續仍需處理跨家族高品質近景、活動及場景接觸，10 候選，0 正式。未部署，原 GDD 不變。
+
+## 2026-12-29 · 0.1.104
+基準 c824820。存檔 → 猛禽示範園 → 追蹤。src/flight.ts 與 view.ts 共用起落曲線，tools/landing.mjs 與 wings.mjs 批量驗收。219 項測試及六組成幼鳥跟拍通過，詳 QUALITY.md 末段。docs/field-0.1.104.zip 已核對。10 候選、0 正式。下一步優先跨家族可見形態、動作和棲地接觸，保留前版長期照護風險，避免重錄已驗的平地起落。未部署，未驗 iPhone，GDD 原文不變。

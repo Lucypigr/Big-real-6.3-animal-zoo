@@ -1,0 +1,50 @@
+[
+  {
+    "age": "adult",
+    "asset": "kite",
+    "n": 19,
+    "maxNdc": 0.6298,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000331
+  },
+  {
+    "age": "adult",
+    "asset": "sea-eagle",
+    "n": 19,
+    "maxNdc": 0.6466,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000513
+  },
+  {
+    "age": "adult",
+    "asset": "haast",
+    "n": 19,
+    "maxNdc": 0.6402,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000746
+  },
+  {
+    "age": "juvenile",
+    "asset": "kite",
+    "n": 19,
+    "maxNdc": 0.7142,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000268
+  },
+  {
+    "age": "juvenile",
+    "asset": "sea-eagle",
+    "n": 19,
+    "maxNdc": 0.8475,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000431
+  },
+  {
+    "age": "juvenile",
+    "asset": "haast",
+    "n": 19,
+    "maxNdc": 0.852,
+    "maxRootOffsetMetres": 0,
+    "maxToeHeightErrorMetres": 0.000589
+  }
+]

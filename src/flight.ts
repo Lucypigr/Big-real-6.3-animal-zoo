@@ -44,3 +44,43 @@ export function flightFrame(t: number) {
   if (p < 0.68) return { label: "滑翔", frame: 91 + (13 * (p - 0.52)) / 0.16 };
   return { label: "降落", frame: 106 + (40 * (p - 0.68)) / 0.32 };
 }
+
+// The shared avian reel braces the feet through takeoff frame 50 and
+// plants them again by landing frame 126. Keep that contact on the two
+// endpoint cells, even when one flight spans several reserved cells.
+export function flightArc(t: number, length = 1, crossed = 0) {
+  const p = Math.max(0, Math.min(1, t));
+  const scale = 1 + 0.35 * (length - 1);
+  const push = 0.08 * scale,
+    brake = 0.16 * scale;
+  const first = crossed === 0,
+    last = crossed === length - 1;
+  const start = first ? push : 0,
+    end = last ? 1 - brake : 1;
+  const k = Math.max(0, Math.min(1, (p - start) / (end - start)));
+  // Hermite interpolation. Preserve unit velocity at internal boundaries
+  // while the grounded endpoints have zero velocity.
+  const travel =
+    k * k * (3 - 2 * k) +
+    (end - start) * k * (1 - k) * ((first ? 0 : 1 - k) - (last ? 0 : k));
+  const u = (crossed + p) / length;
+  const depart = push / length,
+    arrive = 1 - brake / length;
+  // Retime only takeoff and touchdown. Leave the flap and glide keys intact.
+  const phase =
+    u < depart
+      ? (0.08 * u) / depart
+      : u < 0.32
+        ? 0.08 + (0.24 * (u - depart)) / (0.32 - depart)
+        : u < 0.68
+          ? u
+          : u < arrive
+            ? 0.68 + (0.16 * (u - 0.68)) / (arrive - 0.68)
+            : 0.84 + (0.16 * (u - arrive)) / (1 - arrive);
+  const ramp = (x: number) => {
+    const v = Math.max(0, Math.min(1, x));
+    return v * v * (3 - 2 * v);
+  };
+  const lift = ramp((phase - 0.08) / 0.24) * ramp((0.84 - phase) / 0.16);
+  return { travel, phase, lift };
+}

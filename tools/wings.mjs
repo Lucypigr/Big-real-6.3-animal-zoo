@@ -66,6 +66,7 @@ try {
       second = first + edge,
       end = second + edge,
       meal = profile.speed === 0.25 ? 200 : 192;
+    const landing = !!process.env.LANDING;
     let folded = false,
       extended = false;
     for (const t of process.env.TRAY
@@ -75,6 +76,7 @@ try {
         : [
             15,
             32,
+            ...(landing ? [33, 34, 36] : []),
             42,
             first - 1,
             first,
@@ -82,6 +84,7 @@ try {
             first + 8,
             second,
             second + 8,
+            ...(landing ? [end - 8, end - 6, end - 5, end - 3, end - 1] : []),
             end,
             meal + 10,
           ]) {
@@ -89,13 +92,21 @@ try {
       const capture =
         !process.env.NO_SHOTS &&
         (!process.env.CONTACT || [15, meal + 10, meal + 14].includes(t));
-      const { info, image, edgeNdc, lens } = await page.evaluate(
-        ({ w, snapshot }) => {
+      const { info, image, edgeNdc, lens, contact } = await page.evaluate(
+        ({ w, snapshot, landing, span, end }) => {
           Object.assign(lab.world(), w);
           const v = lab.v;
           v.cam.alpha = w.time < 32 || w.time > 92 ? -0.17 : -1.14;
           v.cam.beta = w.time >= 40 && w.time <= 92 ? 0.68 : 1.34;
 
+          if (
+            landing &&
+            ((w.time >= end - 8 && w.time <= end) ||
+              (w.time >= 32 && w.time <= 36))
+          ) {
+            v.cam.alpha = -1.31;
+            v.cam.beta = 1.32;
+          }
           v.engine.beginFrame();
           v.draw(0, 0);
           v.engine.endFrame();
@@ -135,7 +146,39 @@ try {
               Math.abs(clip(1) / d),
             );
           }
+          let contact;
+          if (landing) {
+            const base = m.getVerticesData("position"),
+              mat = m.getWorldMatrix().m;
+            const goal = v.position(w.time <= 36 ? 84 : 81);
+            let height = Infinity,
+              x = 0,
+              z = 0,
+              n = 0;
+            for (let i = 0; i < xyz.length; i += 3) {
+              if (base[i + 1] >= (0.04 * span) / 3.5) continue;
+              const at = (k) =>
+                xyz[i] * mat[k] +
+                xyz[i + 1] * mat[k + 4] +
+                xyz[i + 2] * mat[k + 8] +
+                mat[k + 12];
+              height = Math.min(height, at(1) - goal.y);
+              x += at(0) - goal.x;
+              z += at(2) - goal.z;
+              n++;
+            }
+            contact = {
+              height,
+              x: x / n,
+              z: z / n,
+              distance: Math.hypot(
+                root.position.x - goal.x,
+                root.position.z - goal.z,
+              ),
+            };
+          }
           return {
+            contact,
             edgeNdc,
             lens: [
               v.engine.getAspectRatio(v.cam),
@@ -163,9 +206,29 @@ try {
             ],
           };
         },
-        { w, snapshot: capture && !process.env.UI },
+        {
+          w,
+          snapshot: capture && !process.env.UI,
+          landing,
+          span: profile.span,
+          end,
+        },
       );
-      console.log(profile.asset, t, JSON.stringify({ info, edgeNdc, lens }));
+      console.log(
+        profile.asset,
+        t,
+        JSON.stringify({ info, edgeNdc, lens, contact }),
+      );
+      if (landing && ((t >= 32 && t <= 34) || (t >= end - 5 && t <= end))) {
+        assert.ok(
+          contact.distance < 0.001,
+          "ground slide " + profile.asset + " " + t,
+        );
+        assert.ok(
+          Math.abs(contact.height) < 0.018,
+          "toe height " + profile.asset + " " + t + " " + contact.height,
+        );
+      }
       assert.ok(edgeNdc < 1, "clipped " + profile.asset + " " + t);
       assert.equal(info[0], 55);
       assert.ok(info[2] && info[3]);

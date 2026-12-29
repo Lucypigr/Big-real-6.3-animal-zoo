@@ -317,3 +317,8 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 
 ## 0.1.102 · 跨物種氣候反應
 沿用 catalog 的移動域。飛行與陸地在相鄰同高林木的草地停留，兩棲優先使用避開食臺的水域，水生保留既有水下流程。新增特殊習性時核對 src/rain.ts 的通行與選位，以及 view.ts 的姿態分支。降雨和姿勢計時使用每秒十步的模擬時鐘。設定 URL 為建置服務，RAIN=1 OUT=/tmp/refuge node tools/repose.mjs 可批次取樣，RAIN=1 node tools/visitors.mjs 檢查雨具，node tools/rain-touch.mjs 驗收存讀與放晴。後兩者沿用既有 Chromium 環境。
+
+## 0.1.104 · 猛禽起落的批次檢查
+重用既有 55 骨與收翼形變。tools/landing.mjs 讀取每種三階 GLB，依翼展與綁定姿勢高度挑選兩腳頂點，以 Babylon NullEngine 逐腳核對 11 個動作時點。npm test 同時檢查一至四格航段的前進、接地、內部格界與動作時序。若換用其他骨架或來源動作，先核對雙足選點、原始影格和接觸區間，不能直接套用 50 與 126 的分界。
+
+指定 URL 和已建立的 OUT 目錄。LANDING=1 node tools/wings.mjs 以遊戲跟拍量測實際變形後最低足點、模型中心距起落格中心的偏移、構圖和收翼。加 JUVENILE=1 PORTRAIT=1 檢查直向幼鳥。每種 19 個時點，含蹬地、跨格振翅、滑翔、觸地、收翼與食臺。預設示範路線改變時應重新辨識出發和落地格及時點。

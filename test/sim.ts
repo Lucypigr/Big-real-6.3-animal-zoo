@@ -5076,3 +5076,45 @@ test("飲水點有同伴即將離開才等待，有同距空位仍直接換路",
     assert.equal(b.p, free ? 111 : 97);
   }
 });
+
+import { flightArc, maxRun } from "../src/flight.ts";
+test("一至四格短飛只在空中前進，格界連續且起落不滑行", () => {
+  for (let n = 1; n <= maxRun; n++) {
+    let phase = -1,
+      distance = -1;
+    for (let cell = 0; cell < n; cell++) {
+      const start = flightArc(0, n, cell),
+        end = flightArc(1, n, cell);
+      assert.equal(start.travel, 0);
+      assert.equal(end.travel, 1);
+      if (cell) {
+        const prior = flightArc(1, n, cell - 1);
+        assert.equal(prior.phase, start.phase);
+        assert.equal(prior.lift, start.lift);
+        const h = 0.0001;
+        assert.ok(
+          Math.abs(
+            (1 - flightArc(1 - h, n, cell - 1).travel) / h -
+              flightArc(h, n, cell).travel / h,
+          ) < 0.002,
+        );
+      }
+      for (let i = 0; i <= 100; i++) {
+        const arc = flightArc(i / 100, n, cell);
+        const x = cell + arc.travel;
+        assert.ok(x >= distance - 1e-9 && arc.phase >= phase - 1e-9);
+        assert.ok(arc.lift >= 0 && arc.lift <= 1);
+        if (arc.phase <= 0.08 || arc.phase >= 0.84) {
+          assert.ok(Math.abs(x - (arc.phase <= 0.08 ? 0 : n)) < 1e-8);
+          assert.ok(arc.lift < 1e-8);
+        }
+        if (arc.phase >= 0.32 && arc.phase <= 0.68)
+          assert.ok(arc.lift > 0.9999);
+        distance = x;
+        phase = arc.phase;
+      }
+    }
+    assert.equal(distance, n);
+    assert.equal(phase, 1);
+  }
+});

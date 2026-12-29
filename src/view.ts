@@ -53,7 +53,7 @@ import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions } from "./growth.ts";
-import { flightFrame, flightProgress, held, pace } from "./flight.ts";
+import { flightFrame, flightArc, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -1952,10 +1952,19 @@ export async function view(
         bend = result.bend;
         progress = result.travel;
       }
+      const arc =
+        bird &&
+        !waiting &&
+        !stepping &&
+        a.path.length &&
+        w.land[a.p].type === "草地" &&
+        w.land[to].type === "草地"
+          ? flightArc(progress, a.passage?.length, a.passage?.crossed)
+          : undefined;
       const current = V.Lerp(
         origin,
         a.path.length ? destination : origin,
-        progress,
+        arc?.travel ?? progress,
       );
       let meal: ReturnType<typeof biteStance> | undefined;
       if (
@@ -2327,12 +2336,8 @@ export async function view(
         }
         let rippleTip: V | undefined;
         if (bird) {
-          const fly =
-            action === 0 &&
-            !stepping &&
-            w.land[to].type === "草地" &&
-            w.land[a.p].type === "草地";
-          const u = flightProgress(a, progress);
+          const fly = !!arc;
+          const u = arc?.phase ?? 0;
           const frame =
             footwork !== undefined
               ? 30 + 10 * footwork
@@ -2347,7 +2352,7 @@ export async function view(
                           ? Math.max(0, Math.min(1, (phase * 35 - 9) / 17))
                           : phase)
                     : 28 * ((now / 12 + a.id * 0.3) % 1);
-          const flightLift = fly ? ease(u / 0.32) * ease((1 - u) / 0.32) : 0;
+          const flightLift = arc?.lift ?? 0;
           // The wings can extend well above the body. Pull back throughout
           // the approach to full spread, unless the player has taken control.
           if (single && autoRadius !== undefined) {
