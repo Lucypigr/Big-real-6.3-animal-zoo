@@ -869,6 +869,46 @@ export function tick(w: World) {
             a.action === "找水" ? drink : (p) => food(p) !== undefined,
             (t, p) => allowed(t, p) && !occupied.has(p),
           );
+          // A drinking spot or feeding lane may be clearing already. Compare
+          // only committed motion, never assume a waiting animal will leave.
+          // Keep the existing group and courtship routing priorities.
+          if (
+            !crowded &&
+            !seeking?.has(a.id) &&
+            ((a.action === "找水" &&
+              w.land[dest].type === "池塘" &&
+              drink(dest) &&
+              (!alternate || alternate.length > 1)) ||
+              (a.action === "覓食" &&
+                alternate &&
+                alternate.length > a.path.length * 2))
+          ) {
+            const leaving = index.get(occupied.get(dest)!);
+            // The reservation persists through the step on which its owner arrives.
+            if (
+              leaving?.arrivalFrom === dest &&
+              leaving.p !== dest &&
+              !leaving.path.includes(dest)
+            )
+              continue;
+            if (
+              leaving &&
+              leaving.p === dest &&
+              leaving.t > 0 &&
+              leaving.path[0] !== a.p
+            ) {
+              const wait = Math.ceil(
+                ((1 - leaving.t) * 10) /
+                  pace(leaving, catalog[leaving.species].speed),
+              );
+              const step = Math.ceil(10 / catalog[a.species].speed);
+              if (
+                !alternate ||
+                wait + 1 < (alternate.length - a.path.length) * step
+              )
+                continue;
+            }
+          }
           if (crowded && (!alternate || alternate.length > a.path.length + 1)) {
             const blocker = w.animals.find((b) => b.p === dest);
             if (
@@ -1119,6 +1159,58 @@ export function tick(w: World) {
       a.timer = restTicks;
       a.action = "休息";
       continue;
+    }
+    if (a.action === "讓出飲水點" && a.hunger < 45 && a.thirst < 40) {
+      a.action = "巡遊";
+      a.timer = 12;
+      continue;
+    }
+    // Keep the short route from a busy feeder clear after drinking.
+    if (
+      !fish &&
+      !crowded &&
+      w.land[a.p].type === "池塘" &&
+      a.action === "飲水" &&
+      a.hunger < 45 &&
+      drink(a.p) &&
+      near(a.p).some((p) => {
+        const next = index.get(occupied.get(p) ?? -1);
+        return (
+          next &&
+          next.species === a.species &&
+          next.thirst >= 60 &&
+          ((next.p === p && next.action === "進食") ||
+            (next.path[0] === p && next.action === "覓食" && next.t > 0)) &&
+          w.land[p].type === "食臺" &&
+          !links(w, p).some(
+            (q) =>
+              q !== a.p &&
+              allowed(w.land[q].type, q) &&
+              (!occupied.has(q) || occupied.get(q) === next.id) &&
+              (drink(q) ||
+                links(w, q).some(
+                  (r) =>
+                    r !== a.p &&
+                    allowed(w.land[r].type, r) &&
+                    !occupied.has(r) &&
+                    drink(r),
+                )),
+          )
+        );
+      })
+    ) {
+      const spare = links(w, a.p).find(
+        (p) =>
+          allowed(w.land[p].type, p) &&
+          !occupied.has(p) &&
+          w.land[p].type !== "食臺" &&
+          !near(p).some((n) => w.land[n].type === "食臺"),
+      );
+      if (spare !== undefined) {
+        a.action = "讓出飲水點";
+        a.path = [spare];
+        continue;
+      }
     }
     if (crowded) {
       const trip = provisionTrip(w, a, occupied);

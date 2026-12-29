@@ -5035,3 +5035,44 @@ test("同距觀景臺下雨時選林蔭路線，已付款的行程不因放晴�
   stopRain(wet);
   assert.deepEqual(wet.guests, paid);
 });
+test("雙鱷飲水後讓出近岸，晴雨均保留健康與進食，讓道途中重載一致", () => {
+  for (const wet of [false, true]) {
+    const w = demo("灣鱷");
+    assert.equal(edit(w, 111, "林木"), "");
+    if (wet) w.rainUntil = 900;
+    for (let i = 0; i < 190; i++) tick(w);
+    assert.equal(w.animals[0].action, "讓出飲水點");
+    const copy = roundTrip(w);
+    for (let i = 190; i < 2400; i++) {
+      tick(w);
+      tick(copy);
+      assert.notEqual(w.animals[0].p, w.animals[1].p);
+      if (i === 279)
+        assert.ok(w.animals[1].journal?.some((e) => e.kind === "飲水"));
+    }
+    assert.deepEqual(w, copy);
+    assert.ok(w.animals.every((a) => a.health === 100));
+  }
+});
+test("飲水點有同伴即將離開才等待，有同距空位仍直接換路", () => {
+  for (const free of [false, true]) {
+    const w = demo("灣鱷");
+    if (free) assert.equal(edit(w, 111, "池塘"), "");
+    const [a, b] = w.animals;
+    Object.assign(a, { p: 97, t: 0.7, path: [98], action: "巡遊", hunger: 0 });
+    Object.assign(b, {
+      p: 96,
+      t: 0,
+      path: [97],
+      action: "找水",
+      hunger: 0,
+      thirst: 63,
+    });
+    tick(w);
+    assert.deepEqual(b.path, [free ? 111 : 97]);
+    for (let i = 0; i < 65 && !b.journal?.some((e) => e.kind === "飲水"); i++)
+      tick(w);
+    assert.ok(b.journal?.some((e) => e.kind === "飲水"));
+    assert.equal(b.p, free ? 111 : 97);
+  }
+});

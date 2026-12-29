@@ -828,3 +828,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 十座示範園各跑 940 步，450 步時存讀比對。初版灣鱷佔據食臺旁水格，第二隻喝水繞路，健康降至約 93。同布局晴天也有繞路風險。調整潛伏選位後十組雨天皆有觀賞、消費且結束時健康滿格。另驗拆樹、在途放晴及等距雙臺，降雨後新客由第 51 格改選林蔭較多的 53 格，已付款行程不重算。
 - Chromium SwiftShader WebGL2 [390×844 觸控模擬](docs/rain-touch-01102.jpg)預覽、啟動、甲槽存讀、切換空園、活動紀錄、提早放晴與自然結束。後續只調整雨披肩寬，另看[800×500 觀景臺及茶屋](docs/rain-guests-01102.jpg)。[六種反應](docs/refuge-01102.jpg)為 832×496 畫面的縮圖，逐列為黑鳶、白腹海鵰、哈斯特鷹、普氏野馬、異齒龍和灣鱷，逐欄為到達、0.9 秒、2.2 秒。暫停重取無頭部漂移，未改模擬狀態。
 - npm test 200 項模擬及 15 項資產，零失敗零跳過。npm run build、DRY=1 node tools/stages.mjs 四期營運與存讀、python3 tools/package.py --preview 核對 46 檔。未量 iPhone 效能。
+
+## 0.1.103 · 食臺與近岸讓道
+- 基準 ac72bc0。雙鱷園第 111 格種樹後，第二隻原先在第 400 步才喝水，健康降到約 89。飲水後偵測同種高口渴個體正前往或使用相鄰食臺，無兩格內其他可用飲水路徑時讓出水格。另對已動身的阻擋者比較等待和繞路時間。保留群體與配對路徑優先權。初版讓道過廣，引發鷹與鱷幼體健康及觀景紀錄回歸，收斂條件後原斷言全部通過。
+- OUT=/tmp/drink URL=http://127.0.0.1:3000 node tools/drink-touch.mjs。Chromium 軟體 WebGL2，844×390 觸控種樹，追蹤讓道後 390×844 查看[第二隻的紀錄](docs/drink-01103.jpg)。第 183 步食用、第 256 步喝水。後續只排除正在配對的動物使用等待估算，該觸控路徑無配對。晴雨兩組 2,400 步含讓道途中存讀。多種子限制見 docs/QUALITY_GAPS.md。
+- npm test 通過 202 項模擬與 15 項資產，零失敗零跳過。npm run build、DRY=1 node tools/stages.mjs 四期營運、python3 tools/package.py --preview 驗證 46 檔。未驗 iPhone。
