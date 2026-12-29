@@ -3,6 +3,14 @@ type Name = keyof typeof salmonids;
 // Every build profile must have a matching playable life history and habitat.
 // These are gameplay units, not husbandry advice.
 type Entry = {
+  parr: {
+    count: number;
+    width: number;
+    height: number;
+    ink: number;
+    center: number;
+    tilt: number;
+  };
   nursery: {
     minutes: number;
     size: number;
@@ -22,6 +30,14 @@ type Entry = {
 };
 const school: Record<Name, Entry> = {
   虹鱒: {
+    parr: {
+      count: 10,
+      width: 0.34,
+      height: 0.056,
+      ink: 0.66,
+      center: 0.004,
+      tilt: 0.073,
+    },
     nursery: {
       minutes: 10,
       size: 0.51,
@@ -40,6 +56,14 @@ const school: Record<Name, Entry> = {
     coats: ["銀粉", "赤銅", "青背"],
   },
   北極紅點鮭: {
+    parr: {
+      count: 8,
+      width: 0.4,
+      height: 0.069,
+      ink: 0.74,
+      center: -0.009,
+      tilt: -0.055,
+    },
     nursery: {
       minutes: 14,
       size: 0.48,
@@ -58,6 +82,14 @@ const school: Record<Name, Entry> = {
     coats: ["灰藍", "橙腹", "深海藍"],
   },
   北極茴魚: {
+    parr: {
+      count: 11,
+      width: 0.29,
+      height: 0.041,
+      ink: 0.54,
+      center: -0.004,
+      tilt: 0.11,
+    },
     nursery: {
       minutes: 11,
       size: 0.49,

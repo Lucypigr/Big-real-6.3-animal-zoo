@@ -78,7 +78,19 @@ const profiles: Record<Species, Section> = {
     const hair = ramp(0.39, 0.53, x) * ramp(0.94, 0.83, x);
     const shortening =
       0.39 * hair * Math.max(0, y - crest) * ramp(crest, crest + 0.045, y);
-    return [y + 0.138 * flank + 0.033 * trunk - shortening, 1 - 0.176 * trunk];
+    // Taper the distal tail brush around its bind axis, leaving the dock
+    // and the four articulated segments intact. Refine the young muzzle
+    // without displacing the bite plane or the orbital patches.
+    const brush = ramp(-0.88, -1.44, x);
+    const bridge = ramp(1.21, 1.34, x) * ramp(1.46, 1.38, x);
+    return [
+      y +
+        0.138 * flank +
+        0.033 * trunk -
+        shortening -
+        0.25 * brush * (y - 1.244),
+      1 - 0.176 * trunk - 0.37 * brush - 0.105 * bridge,
+    ];
   },
   灣鱷(x, y) {
     const trunk =

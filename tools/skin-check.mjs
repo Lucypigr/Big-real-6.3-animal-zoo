@@ -1,3 +1,4 @@
+import { neutralSample, neutralUV } from "../src/atlas.ts";
 import assert from "node:assert/strict";
 
 // Packed or interleaved accessors in our Blender GLB export profile.
@@ -11,6 +12,14 @@ export function checkSkin(raw, g, file, profile) {
   let neutral = 0,
     tips = 0;
   const equid = names.includes("front_leg_leaf_l");
+  const fish = names.includes("fan") && names.includes("thorax");
+  const sample = avian
+    ? neutralUV.plumage
+    : equid
+      ? neutralUV.equid
+      : fish
+        ? neutralUV.fish
+        : null;
   const face = profile?.cranium;
   const scale = face ? profile.length / 0.789 : 1;
   const pupils = new Set();
@@ -53,7 +62,7 @@ export function checkSkin(raw, g, file, profile) {
         normal = field("NORMAL", 3),
         joint = field("JOINTS_0", 4),
         weight = field("WEIGHTS_0", 4);
-      const uv = avian ? field("TEXCOORD_0", 2) : null;
+      const uv = sample ? field("TEXCOORD_0", 2) : null;
       const fail = (name, v) => {
         throw Error(file + " " + mesh.name + " " + name + " vertex " + v);
       };
@@ -61,10 +70,13 @@ export function checkSkin(raw, g, file, profile) {
         if (uv) {
           const s = uv(v, 0),
             t = uv(v, 1);
-          if (!(s >= 0 && s <= 1 && t >= 0 && t <= 1)) fail("Avian UV", v);
-          if (Math.abs(s - 0.006) < 0.0001 && Math.abs(t - 0.988) < 0.0001)
-            neutral++;
-          if (s > 0.501 && t < 0.01) tips++;
+          // Horse fur tiles beyond 0..1. Fish and feather atlases do not.
+          if (!Number.isFinite(s) || !Number.isFinite(t))
+            fail("nonfinite UV", v);
+          if (!equid && !(s >= 0 && s <= 1 && t >= 0 && t <= 1))
+            fail(avian ? "Avian UV" : "Fish UV", v);
+          if (neutralSample(sample, s, t)) neutral++;
+          if (avian && s > 0.501 && t < 0.01) tips++;
         }
         // The tiny inner rings of both corneas must follow the head, not the jaw.
         if (
@@ -133,6 +145,11 @@ export function checkSkin(raw, g, file, profile) {
     assert.ok(
       neutral > 100 && tips > 50,
       file + " missing neutral or distal vane UV",
+    );
+  if (equid || fish)
+    assert.ok(
+      neutral > 300 && total - neutral > 300,
+      file + " missing neutral or coat UV",
     );
   return total;
 }

@@ -328,3 +328,8 @@ src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有�
 
 ## 0.1.106 · 共用覓食與飲水驗收
 新物種在 catalog 登錄後，非水生雙成體可用 node tools/feeding-lanes.mjs 批次驗證。預設第 111 格可種樹、示範園已雇員工且有食水，每組 6,000 步。若新園布局不同，先調整相應測試的種樹點和資源入口。工具記下初次扣血時的需求、行為及各食臺庫存，發生同格衝突或健康下降時須查路線、庫存、照護排程。魚群、親代及幼體另走既有專項測試。通過不代表美術或物種正式驗收。
+
+## 0.1.107 · 育成外觀與 UV 分區
+- 新鮭科在 src/school.ts 的 parr 設定側斑個數、半寬、半高、濃度、縱向偏移與傾斜。半寬採斑距比例，半高和縱向偏移採原始 0.789 m 魚體座標。src/markings.ts 根據物種體長、鰓蓋及固定 seed 推算兩側圖樣。僅適用於同一基準魚形的分區，這些數值為美術設計。亞成體延用既有 44% 著色強度。
+- src/atlas.ts 和 tools/skin-check.mjs 使用匯出後的 UV。馬科中性點為 (0.015, 0.03)，眼鼻之外的毛髮允許重複貼圖。魚類中性點為 (0.985, 0.5)，鰭、鬚、唇、眼睛不套用體側色，繁育期展色另計。猛禽保留原分區。遠距仍需 UV。現有馬科與魚形匯出規格要求中性與一般區各超過 300 頂點，重新拓撲須對照實際部位和 LOD 回看，不能以此數量判定美術合格。
+- node tools/lint.mjs 檢查全部 GLB，node test/skin.mjs 驗證中性區、成長三階、遺傳三型、還原，以及故意破壞圖集的拒收。預覽時設 URL=http://127.0.0.1:3000，OUT=/tmp/age ONLY=takhi,koi,rainbow,char,grayling node tools/growth.mjs。實際入口另跑 SPECIES=普氏野馬 GROWTH=1 node tools/nursery.mjs 與 YOUNG=1 OUT=/tmp/age node tools/shoal.mjs。

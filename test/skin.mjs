@@ -107,7 +107,7 @@ test("Leafy Grass 地表基色及 OpenGL 法線符合來源檔案", () => {
 import { NullEngine, Scene, LoadAssetContainerAsync } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF/index.js";
 import { development } from "../src/allometry.ts";
-import { coat } from "../src/markings.ts";
+import { coat, mark } from "../src/markings.ts";
 
 test("九個陸生模型共用幼體形狀，姿態權重獨立，換毛不漂移，成年及離場釋放形變", async () => {
   const engine = new NullEngine(),
@@ -522,5 +522,168 @@ test("猛禽三階 GLB 兩足蹬地和收翼期間接地，中段確實收足", 
   } finally {
     scene.dispose();
     engine.dispose();
+  }
+});
+
+test("幼駒和四種幼魚三階 LOD 保留眼鼻、口部及中性圖集，成長後可還原", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [species, { asset }] of Object.entries({
+      ...salmonids,
+      錦鯉: { asset: "koi" },
+      普氏野馬: { asset: "takhi" },
+    })) {
+      const horse = asset === "takhi";
+      const [u, v] = horse ? [0.015, 0.03] : [0.985, 0.5];
+      for (const suffix of ["", "-mid", "-far"]) {
+        const key = asset + suffix;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const base = rig.meshes.find((m) => m.skeleton),
+          uv = base.getVerticesData("uv"),
+          pos = base.getVerticesData("position"),
+          original = base.getVerticesData("color");
+        assert.ok(uv, key);
+        const stride = (original.length * 2) / uv.length,
+          protectedIds = [];
+        for (let i = 0; i < uv.length / 2; i++)
+          if (
+            Math.abs(uv[i * 2] - u) < 1e-4 &&
+            Math.abs(uv[i * 2 + 1] - v) < 1e-4
+          )
+            protectedIds.push(i);
+        assert.ok(protectedIds.length > 300, key);
+        for (const variant of [0, 1, 2]) {
+          const instance = rig.instantiateModelsToScene(),
+            mesh = instance.rootNodes[0]
+              .getChildMeshes()
+              .find((m) => m.skeleton);
+          const paint = coat(mesh, species, variant);
+          const layers = [];
+          for (const age of [1, 0.31, 0]) {
+            paint(age);
+            const color = mesh.getVerticesData("color"),
+              channels = (color.length * 2) / uv.length;
+            for (const i of protectedIds)
+              for (let k = 0; k < 3; k++)
+                assert.ok(
+                  Math.abs(color[i * channels + k] - original[i * stride + k]) <
+                    0.00002,
+                  key + " neutral " + i,
+                );
+            if (!variant)
+              layers.push(
+                Array.from(
+                  { length: uv.length / 2 },
+                  (_, i) => color[i * channels],
+                ),
+              );
+          }
+          if (!variant) {
+            const [young, sub, adult] = layers;
+            let changed = 0;
+            for (let i = 0; i < young.length; i++) {
+              if (Math.abs(young[i] - adult[i]) > 0.06) changed++;
+              assert.ok(
+                Math.abs(sub[i] - adult[i] - 0.44 * (young[i] - adult[i])) <
+                  0.00003 || young[i] > 0.9999,
+                key + " intermediate",
+              );
+            }
+            assert.ok(changed > 20, key + " visible coat " + changed);
+            assert.equal(mesh.geometry, base.geometry);
+            if (horse) {
+              const fit = development(mesh, species);
+              fit(1);
+              const q = mesh.morphTargetManager.getTarget(0).getPositions();
+              let brush = 0,
+                bridge = 0;
+              for (let i = 0; i < pos.length; i += 3) {
+                if (pos[i] < -1.44 && Math.abs(pos[i + 2]) > 0.02) {
+                  assert.ok(Math.abs(q[i + 2]) < Math.abs(pos[i + 2]) * 0.65);
+                  brush++;
+                }
+                if (
+                  pos[i] > 1.34 &&
+                  pos[i] < 1.38 &&
+                  Math.abs(pos[i + 2]) > 0.03
+                ) {
+                  assert.ok(Math.abs(q[i + 2]) < Math.abs(pos[i + 2]) * 0.91);
+                  bridge++;
+                }
+              }
+              assert.ok(
+                brush > 10 && bridge > 2,
+                key + " brush and bridge " + [brush, bridge],
+              );
+            }
+          }
+          instance.dispose();
+        }
+        rig.dispose();
+      }
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+
+test("鮭科幼斑沿物種體長分布，兩側保留獨立輪廓且不跨入鰓蓋或尾鰭", () => {
+  for (const [species, expected] of [
+    ["虹鱒", 10],
+    ["北極紅點鮭", 8],
+    ["北極茴魚", 11],
+  ]) {
+    const fish = salmonids[species],
+      scale = fish.length / 0.789;
+    const sides = [-1, 1].map((side) => {
+      let count = 0,
+        dark = false;
+      const reds = [];
+      for (let k = -320; k <= 330; k++) {
+        const x = k / 1000;
+        const [r] = mark(species, x * scale, 0, side * 0.05 * scale, 1, 1, 1);
+        if (x >= fish.cranium.gill || x <= -0.27) assert.equal(r, 1);
+        if (!dark && r < 0.75) count++;
+        dark = r < 0.75;
+        reds.push(r);
+      }
+      assert.equal(count, expected, species + " " + side);
+      return reds;
+    });
+    assert.notDeepEqual(...sides);
+  }
+});
+
+test("馬科與魚類匯入時拒收中性區消失或只剩中性區的遠距模型", () => {
+  for (const [asset, u, v] of [
+    ["takhi", 0.015, 0.03],
+    ["koi", 0.985, 0.5],
+    ["grayling", 0.985, 0.5],
+  ]) {
+    const file = "public/" + asset + "-far.glb",
+      bytes = fs.readFileSync(file);
+    const g = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
+    checkSkin(bytes, g, file);
+    const attr = g.accessors[g.meshes[0].primitives[0].attributes.TEXCOORD_0];
+    const view = g.bufferViews[attr.bufferView];
+    const start =
+      28 +
+      bytes.readUInt32LE(12) +
+      (view.byteOffset ?? 0) +
+      (attr.byteOffset ?? 0);
+    for (const x of [0.25, u]) {
+      for (let i = 0; i < attr.count; i++) {
+        const offset = start + i * (view.byteStride ?? 8);
+        bytes.writeFloatLE(x, offset);
+        bytes.writeFloatLE(v, offset + 4);
+      }
+      assert.throws(() => checkSkin(bytes, g, file), /neutral or coat/);
+    }
   }
 });

@@ -1,9 +1,49 @@
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
-import { isSalmonid } from "./school.ts";
+import { isSalmonid, stock } from "./school.ts";
 import { tint, type Pattern } from "./pigment.ts";
 import { Geometry, VertexBuffer, type Mesh } from "@babylonjs/core";
 import type { Species } from "./world.ts";
+import { neutralUV, neutralSample } from "./atlas.ts";
+import salmonids from "./salmonids.json" with { type: "json" };
+// Authored in the common 789 mm fish frame. These are art-direction
+// controls for the juvenile coat, independent of adult spawning colours.
+const parr = stock("parr");
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+function blend(lo: number, hi: number, t: number) {
+  const u = clamp((t - lo) / (hi - lo));
+  return u * u * (3 - 2 * u);
+}
+function parrShade(
+  species: keyof typeof salmonids,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const p = salmonids[species],
+    c = parr[species];
+  const unit = 0.789 / p.length;
+  x *= unit;
+  y *= unit;
+  // Stop behind the operculum. The narrow tail wrist carries smaller marks.
+  const end = p.cranium.gill - 0.028;
+  if (x <= -0.245 || x >= end) return 0;
+  const phase = p.seed * 0.173 + Math.sign(z) * 0.39;
+  const row = ((x + 0.245) / (end + 0.245)) * c.count;
+  const s = row + 0.13 * Math.sin(row * 1.83 + phase) + y * c.tilt * 22;
+  if (s <= 0 || s >= c.count) return 0;
+  const i = Math.floor(s),
+    jitter = Math.sin(phase + 2.37 * i);
+  const dx = (s - i - 0.5) / (c.width * (1 + 0.16 * jitter));
+  const dy =
+    (y - c.center - 0.006 * Math.cos(phase + 3.81 * i)) /
+    (c.height * (0.55 + 0.45 * blend(-0.245, -0.06, x)) * (1 - 0.12 * jitter));
+  return (
+    c.ink *
+    blend(1.22, 0.19, dx * dx + dy * dy) *
+    (0.9 + 0.1 * Math.sin(phase + i * 4.16))
+  );
+}
 
 // Vertex coordinates are in the undistorted, local GLB bind pose.
 // The colour buffer multiplies the albedo map in linear space.
@@ -21,15 +61,8 @@ export function mark(
   const grain = Math.sin(105 * x + 35 * y - 61 * z) * 0.5 + 0.5;
   const light = (r + g + b) / 3;
   if (isSalmonid(species)) {
-    // Parr marks stay on the flanks and do not repeat on the face or caudal fin.
-    if (x < -0.24 || x > 0.17) return [r, g, b];
-    const t = Math.sin(63 * x + 0.32 * Math.sin(40 * y));
-    const shade = Math.min(1, Math.max(0, 1.6 - 1.8 * t * t - 285 * y * y));
-    return [
-      r * (0.87 - 0.58 * shade),
-      g * (0.98 - 0.58 * shade),
-      b * (0.81 - 0.31 * shade),
-    ];
+    const shade = parrShade(species, x, y, z);
+    return [r * (1 - shade), g * (1 - shade * 0.84), b * (1 - shade * 0.57)];
   }
   switch (species) {
     case "灣鱷": {
@@ -70,10 +103,33 @@ export function mark(
         k * 0.46 + fleck * 0.44,
       ];
     }
-    case "普氏野馬":
-      return [r * 1.11, g * 1.19, b * 1.38];
-    case "錦鯉":
-      return [r * 0.94, g * 0.86 + r * 0.09, b * 0.79 + g * 0.065];
+    case "普氏野馬": {
+      // A buff first coat. Keep a dark spinal stripe and the black foot,
+      // with lighter hair on the cannon above the hoof and below the knee.
+      const hair = blend(0.1, 0.22, y) * blend(1.32, 1.03, x);
+      const leg = hair * blend(0.72, 0.3, y);
+      const crest = blend(1.12, 1.35, y) * blend(0.108, 0.016, Math.abs(z));
+      const coat = hair * (1 - crest) * blend(-1.11, -0.78, x);
+      const down = coat * (0.13 + 0.035 * grain) + leg * 0.18;
+      return [
+        r * (1 + 0.14 * coat) + down,
+        g * (1 + 0.25 * coat) + down * 0.74,
+        b * (1 + 0.41 * coat) + down * 0.44,
+      ];
+    }
+    case "錦鯉": {
+      // Cool silver flanks shade into a honey crown. The existing Kohaku
+      // albedo still supplies each scale, red saddle and operculum.
+      const shoulder = blend(-0.27, -0.11, x) * blend(0.34, 0.2, x);
+      const mantle =
+        shoulder * blend(-0.025, 0.094, y + 0.008 * Math.sin(54 * x + 31 * z));
+      const pearl = shoulder * blend(0.066, 0.008, Math.abs(y + 0.017));
+      return [
+        r * (1 - 0.12 * mantle - 0.2 * pearl),
+        g * (1 - 0.26 * mantle - 0.05 * pearl),
+        b * (1 - 0.51 * mantle),
+      ];
+    }
   }
 }
 
@@ -120,6 +176,16 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const base = mesh.geometry!;
   const cache = variants.get(base) ?? new Map<number, Geometry>();
   variants.set(base, cache);
+  // Neutral atlas samples carry anatomy, not fleece or flank pigment.
+  // Fin display during breeding is applied separately below.
+  const neutral =
+    species in raptors
+      ? neutralUV.plumage
+      : species === "普氏野馬"
+        ? neutralUV.equid
+        : species === "錦鯉" || isSalmonid(species)
+          ? neutralUV.fish
+          : null;
   let state = -1;
   return (remaining: number, display: Display = 0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
@@ -131,7 +197,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     if (!next || next.isDisposed()) {
       const pos = base.getVerticesData("position")!,
         color = base.getVerticesData("color")!,
-        uv = species in raptors ? base.getVerticesData("uv") : null;
+        uv = neutral ? base.getVerticesData("uv") : null;
       const channels = color.length / (pos.length / 3),
         weight = band === 1 ? 0.44 : 1;
       if (channels !== 3 && channels !== 4)
@@ -139,12 +205,9 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       // Always RGBA for WebGPU format alignment, even for the RGB far LOD.
       const rgba = new Uint16Array((pos.length / 3) * 4);
       for (let i = 0, j = 0; i < pos.length; i += 3, j += channels) {
-        // The neutral atlas swatch includes eyes, bill and talons.
-        // Neither age nor inherited feather variants should tint them.
         const u = uv?.[(i / 3) * 2] ?? 0,
           v = uv?.[(i / 3) * 2 + 1] ?? 0;
-        const bare =
-          Math.abs(u - 0.006) < 0.0001 && Math.abs(v - 0.988) < 0.0001;
+        const bare = neutral && neutralSample(neutral, u, v);
         const c =
           band && !bare
             ? mark(
