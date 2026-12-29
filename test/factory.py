@@ -51,6 +51,9 @@ with tempfile.TemporaryDirectory() as folder:
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
     check(['river','sail'])
     shutil.copyfile(root/'tools/hide.py',project/'tools/hide.py')
+    with open(project/'tools/girdle.py','a') as f:f.write('\n# modified\n')
+    check(['river','sail'])
+    shutil.copyfile(root/'tools/girdle.py',project/'tools/girdle.py')
     lock = project/'package-lock.json'
     spec = json.loads(lock.read_text())
     spec["version"]="1.7.0"

@@ -41,19 +41,19 @@
   },
   "river": {
     "outputs": {
-      "river-far.glb": "1d2a7e5f216a0ab7ee49b87abf78001b2af24fb4371a36c218487573b1ae5f10",
-      "river-mid.glb": "2a91b8e5c4848bb9aa29b21534b570f3ba073e8c2c8127cbe65a28748e55c63c",
-      "river.glb": "f4a97da78c890470b5760cd54589b2b702f14c0667fdb05b34bd3f914d70544d"
+      "river-far.glb": "0f5977be8b994918e97e2ec689f94eb9defa1352f7d83130a9c704c1edf40838",
+      "river-mid.glb": "424e95a6f5c165d499d65b2224b9fa78c8f7058829b159831becdedf7c629b73",
+      "river.glb": "d87f46dec5d3ffaf10899976c1117c2c9512d92c46202e73f78f555eb87498f7"
     },
-    "source": "221765253b64fd0d3268d708fd68d31289f5b8dfe9a2d3d5bcefe237c4c2abc2"
+    "source": "d1c83ef23801a38dc5c82e075a3b9d937929f71e3a19f0f8d0aabfba63d8e791"
   },
   "sail": {
     "outputs": {
-      "sail-far.glb": "4ab6764e46ef89460c904aa059b0ef4d34cc0b4bb1be2b7a168823982e68ab14",
-      "sail-mid.glb": "cfb5a6bfec6fc227cba43bc8e9d86ca8d9dca4358e7da4a75582c6b9681970ba",
-      "sail.glb": "4c9b5502d3b920a52bc77a1c69036ecf641e8fefc7e8fcf77a95efe4522b3c65"
+      "sail-far.glb": "9340d38006829e0286ddc21573dc6a00e4c7ca4e3baa32bde63d7ef4fccf9f06",
+      "sail-mid.glb": "dfc7e4401f0d00f6c491b6bdf3299712f887ed70051cbf462576959fe13198ec",
+      "sail.glb": "fa293c616ca6a3a1539c97839476f88c44c78768bd7643a2bcade6fe1ae92cf1"
     },
-    "source": "2e55b651c387ce03352f94a149b343d3248a379de74637b37df7aef0026440f6"
+    "source": "f28ef539e7120e7dd51c9f9fe6514775f92054e6e2c2835b270d2218a5f4743e"
   },
   "sea-eagle": {
     "outputs": {

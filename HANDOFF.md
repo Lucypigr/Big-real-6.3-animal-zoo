@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.33
+# Goal 1 · 霧溪谷 0.1.34
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -161,3 +161,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.33
 基準 1e632db，goal1。全園林地與設施分批，鏡頭外植栽剔除，保留全品質陰影及八臺編號。npm test 78 通過，tools/lookouts.mjs、tools/scenery.mjs、tools/pass-pair.mjs 與建置通過。docs/field-0.1.33.zip。軟體渲染完整繪製時間未全面改善，不再反覆跑同一輪；保留 docs/paired-0133.json。下一批回到八種動物可見品質，集中處理近景肩胯接合、眼周及足趾，保留既有步態與歷史。真機、WebGPU、最終美術與發布回歸待驗。僅 Goal 1，未發布，Notion 專案頁未定位，增量在 docs/DEVLOG.md。
+
+## 2026-12-29 · 0.1.34
+基準 c5f48aa，goal1。tools/girdle.py、river.py、test/tetrapod.py 四足共用連通管線。存檔 → 八景園 → 營運 → 動物清單，追蹤灣鱷或異齒龍。重製與驗收指令見 docs/FACTORY.md，78 項通過，docs/field-0.1.34.zip。下一批集中處理 GDD 04、05 及福利照護資料，沿用 src/care.ts、growth.ts、journal.ts、world.ts，區分科學資料、推定及遊戲值，別重複本輪局部錄影。八種尚待正式、真機及重大版完整驗收。限 Goal 1，未發布，Notion 專案頁未定位，增量在 docs/DEVLOG.md。

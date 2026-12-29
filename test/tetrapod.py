@@ -7,6 +7,35 @@ from pathlib import Path
 
 folder=Path(os.environ.get("MODEL_STAGE","public"))
 wanted=json.loads(os.environ.get("BATCH_QUADS",'["river","sail"]'))
+def attached(mesh,names):
+    # glTF splits points along UV seams. Weld identical positions in the
+    # test only and follow actual edges from one shin to the other three.
+    ids={}
+    points=[]
+    legs={name:[] for name in names.values() if name.endswith("L")}
+    assert len(legs)==4
+    for v in mesh.vertices:
+        key=tuple(round(c,5) for c in v.co)
+        node=ids.setdefault(key,len(ids))
+        points.append(node)
+        for g in v.groups:
+            if names[g.group] in legs and g.weight>.65:
+                legs[names[g.group]].append(node)
+    graph=[set() for _ in ids]
+    for e in mesh.edges:
+        a,b=(points[i] for i in e.vertices)
+        graph[a].add(b)
+        graph[b].add(a)
+    assert all(legs.values())
+    seen={next(iter(legs.values()))[0]}
+    stack=list(seen)
+    while stack:
+        fresh=graph[stack.pop()]-seen
+        seen.update(fresh)
+        stack.extend(fresh)
+    assert all(set(group)<=seen for group in legs.values()),"detached limb"
+    return len(seen)
+
 report=[]
 for asset in wanted:
     outlines=[]
@@ -27,6 +56,7 @@ for asset in wanted:
                 if g.weight>.99 and key in pads and v.co.z<.002:
                     pads[key].append(v.index)
         assert min(map(len,pads.values()))>4,(file,pads.keys())
+        connected=attached(obj.data,names)
         def coords(t):
             scene.frame_set(t)
             mesh=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -57,7 +87,7 @@ for asset in wanted:
             pts=coords(t)
             silhouette.append(np.r_[pts.min(axis=0),pts.max(axis=0)])
         outlines.append(silhouette)
-        row=dict(file=file,slideMm=round(float(slide)*1000,2),lowMm=round(ground*1000,2),
+        row=dict(file=file,trunkComponentPoints=connected,slideMm=round(float(slide)*1000,2),lowMm=round(ground*1000,2),
                  liftMm=round(clearance*1000,2),gapeMm=round(float(opened)*1000,2))
         print('TETRAPOD',row,flush=True)
         assert slide<.02 and -.002<ground<.003 and .06<clearance<.15,row

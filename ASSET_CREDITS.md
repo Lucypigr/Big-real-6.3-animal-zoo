@@ -126,3 +126,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ## 0.1.33 林地與建築
 沿用已收錄的 Aerial Grass Rock（public/grass.jpg）及原創木紋。src/understory.ts 依外層樹木位置生成 256×256 林下遮蔽圖，src/view.ts 使用第二組 UV 疊加。設施在同一張木紋貼圖上使用頂點染色，另保留金屬、招牌及半透明材質的獨立處理。無新增外部素材或費用。
+
+## 0.1.34 四足連續表皮
+專案原創 tools/girdle.py 接合演算法與 tools/river.py 眼眶、足墊、趾節和爪，套用 public/river、public/sail 三段 GLB。沿用專案原創色彩、PBR 貼圖、骨架與步態。異齒龍軟組織、眼睛和趾節比例為藝術推定。未引入外部模型、貼圖或額外費用。

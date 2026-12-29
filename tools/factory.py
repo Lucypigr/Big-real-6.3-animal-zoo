@@ -32,7 +32,7 @@ def output(key,lod):
 
 def plan():
     families = {
-        "river":["river.py","hide.py"],
+        "river":["river.py","hide.py","girdle.py"],
         "koi":["koi.py","salmon_skin.py"],
         "school":["koi.py","salmon_skin.py"],
         "aviary":["raptor.py","perch.py","vane.py","flight.mjs","flight.py",

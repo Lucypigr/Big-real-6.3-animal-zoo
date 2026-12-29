@@ -88,7 +88,16 @@ try {
         };
         if (JSON.stringify(lab.world()) !== JSON.stringify(w))
           throw Error("sim changed");
-        return { day, info };
+        let oblique;
+        if (c.asset === "river" || c.asset === "sail") {
+          v.cam.radius = 2.12;
+          v.cam.alpha = -2.47;
+          v.cam.beta = 1.27;
+          draw();
+          draw();
+          oblique = snap();
+        }
+        return { day, info, oblique };
       },
       { w, c, soar: !!process.env.SOAR },
     );
@@ -97,6 +106,11 @@ try {
     assert.ok(data.info.normal && data.info.orm && data.info.ready);
     assert.ok(data.info.probe);
     assert.ok(data.info.albedo);
+    if (data.oblique)
+      fs.writeFileSync(
+        out + "/" + c.asset + "-front.jpg",
+        Buffer.from(data.oblique, "base64"),
+      );
     fs.writeFileSync(
       out + "/" + c.asset + ".jpg",
       Buffer.from(data.day, "base64"),

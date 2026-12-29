@@ -1,5 +1,8 @@
 """Blender 4.3.2, one unit = one metre, nose towards +X."""
 import bpy as b, math as m, random, os
+import sys
+sys.path.insert(0,os.path.abspath('tools'))
+from girdle import openings, graft, verify
 from mathutils import Vector
 from math import sin,cos,pi
 far=os.getenv("RIVER_LOD")=="far"
@@ -101,6 +104,17 @@ def skin(x,a,lift=0):
   r*=1-.24*blade
   h*=1+.20*blade*max(0,up)
   z+=.02*blade
+ # Blend the brow and the shallow cheek into the skull itself. The
+ # upper arch stays clear of the mandibular hinge and palatal seam.
+ crest=smooth((up-.04)/.42)
+ if sail:
+  brow=bell(x,1.055,.122)
+  r+=.026*brow*crest*bell(up,.48,.32)
+  z+=.017*brow*crest*bell(up,.73,.28)
+ else:
+  brow=bell(x,.977,.145)
+  r+=.041*brow*crest*bell(up,.57,.36)
+  z+=.079*brow*crest*bell(up,.76,.38)
  return (x,side*(r+lift),z+up*(h+lift))
 
 def crocodile(x,a):
@@ -134,6 +148,8 @@ for x in stations:
   tint=random.uniform(.68,1.13)
   point(skin(x,a+shift*cos(a),displacement),shade(c,tint),weight(x))
 join(0,sides,len(stations))
+sockets=openings(stations,sides,sail,F)
+seams=set()
 ns=12 if far else 25 if mid else 53
 snout=sorted(set([round(hinge+(1.64-hinge)*j/ns,6) for j in range(ns+1)]+[p[0] for p in profile if p[0]>hinge]))
 for lower in [False,True]:
@@ -261,16 +277,16 @@ head={'head':1}
 def orbit(s):
  # Recessed almond opening, scaled orbital rim, iris and pupil together
  # in the same draw. Ring depth is relative to the side of the skull.
- cx,cy,cz=(1.069,.199,.602) if sail else (1.003,.205,.48)
+ cx,cy,cz=(1.069,.211,.602) if sail else (1.003,.208,.469)
  n=8 if far else 16 if mid else 32
  start=len(V)
  for i in range(n):
   a=2*pi*i/n
   up=sin(a)
   lateral=cos(a)
-  lid=up*(1-.28*abs(lateral))
+  lid=up*(1-.36*abs(lateral))
   lift=.003*lateral
-  shadow=.63-.23*up
+  shadow=.78-.39*up
   amber=(.58,.248,.045) if sail else (.68,.405,.075)
   fleck=.88+.16*cos(13*a)+.09*sin(7*a)
   iris=shade(amber,fleck*shadow)
@@ -285,9 +301,9 @@ def orbit(s):
     (.023,.018,.004,dark),
     (.036,.020,.001,(.015,.009,.005)),
     (.039,.023,.006,shade(olive,.56)),
-    (.045,.028,.007,shade(olive,1.18-.30*up)),
-    (.052,.034,-.003,shade(olive,.73)),
-    (.068,.048,-.025,shade(olive,.95)),
+    (.046,.030,.006,shade(olive,1.25-.36*up)),
+    (.055,.036,-.006,shade(olive,.67)),
+    (.070,.052,-.023,shade(olive,1.18)),
     (.087,.055,-.061,shade(olive,.76))]:
    point((cx+radius*lateral,s*(cy+depth),cz+height*lid+lift*radius/.04),color,head)
  for i in range(n):
@@ -299,7 +315,6 @@ def orbit(s):
  if not far:oval((cx+.008,s*(cy+.008),cz+.007),(.003,.002,.0025),(.93,.90,.71),head,8)
 for s in [-1,1]:
  if sail:
-  oval((1.046,s*.139,.619),(.11,.047,.067),olive,head,22)
   orbit(s)
   oval((1.501,s*.098,.508),(.036,.013,.016),dark,head)
   for i in range(38 if not far else 0):
@@ -307,7 +322,6 @@ for s in [-1,1]:
    if i not in (20,22,24):
     tooth(x,s,i%2==0,.074 if i in (21,23) else .018+.008*bell(i,33,5))
   continue
- oval((.96,s*.124,.461),(.145,.073,.083),olive,head,24)
  orbit(s)
  oval((1.53,s*.055,.412),(.041,.034,.021),olive,head)
  oval((1.541,s*.059,.427),(.021,.016,.009),dark,head)
@@ -334,7 +348,8 @@ for s in [-1,1]:
   origin=hip-upper*.18
   entry=elbow-upper*.44
   exit=elbow+lower*.76
-  for j in range(steps+1):
+  first=round(steps*(.49 if sail else .445))
+  for j in range(first,steps+1):
    t=j/steps
    u=min(1,max(0,(t-.37)/.48))
    if t<.37:
@@ -382,39 +397,63 @@ for s in [-1,1]:
      color=mix(color,(.054,.05,.029),.65*smooth((stripe-.04)*1.47))
     tint*=1-.31*bell(t,.56,.083)
     point(center+radius*offset,shade(color,tint),weights)
-  join(start,segments,steps+1)
+  join(start,segments,steps-first+1)
   # End the ankle sweep within the pad. The cap shares its rim and
   # stays closed even when a lifted wrist rolls away from the camera.
   F.append(tuple(range(len(V)-segments,len(V))))
+  seams.update(graft(sockets[s,front],list(range(start,start+segments)),V,C,W,F,1 if far else 2 if mid else 4))
   paw={name+'Foot':1}
-  # Flatten the pad to its load-bearing surface. Anchor the same
-  # plantar plane at all three sampling densities.
+  # A loaded metapodium widens into the knuckles. Five foredigits and
+  # four hind digits on the crocodile, with claws on the inner three.
   pad=len(V)
-  oval(ankle+Vector((.035,0,-.015)),(.089,.102,.034),olive,paw,14)
-  for k in range(pad,len(V)):
-   x0,y0,z0=V[k]
-   V[k]=(x0,y0,max(.00035,z0-.010*smooth((.032-z0)/.019)))
+  rows=[(-.038,.014,.018,.042),(-.018,.048,.032,.038),
+        (.013,.067,.033,.034),(.051,.079,.029,.02935),
+        (.078,.073,.020,.022),(.092,.051,.011,.018),(.096,.001,.001,.017)]
+  count=6 if far else 10 if mid else 16
+  for advance,width,depth,height in rows:
+   for k in range(count):
+    q=2*pi*k/count-pi/2
+    ridge=.004*max(0,sin(q))*cos(5*q)*smooth(advance/.05)
+    point((ankle.x+advance,ankle.y+width*cos(q),max(.00035,height+depth*sin(q)+ridge)),
+          shade(olive,.62+.26*sin(q)),paw)
+  join(pad,count,len(rows))
+  F.append(tuple(reversed(range(pad,pad+count))))
+  F.append(tuple(range(len(V)-count,len(V))))
   assert abs(min(p[2] for p in V[pad:])-.00035)<1e-6
   digits=5 if front or sail else 4
-  for i in range(digits):
-   # splayed phalanges and tapered claws, separately planted ankle
+  lengths=(.107,.147,.166,.132,.087) if front else ((.096,.138,.162,.172,.105) if sail else (.093,.151,.183,.142))
+  for i,length in enumerate(lengths):
    offset=i-(digits-1)/2
-   length=.159-.017*abs(offset)
-   start=len(V);width=5 if far or mid else 9
-   for j,(t,radius) in enumerate([(0,.019),(.35,.021),(.6,.014),(.75,.013),(.84,.011),(1,.001)]):
+   claw=sail or i<3
+   start=len(V);width=5 if far or mid else 8
+   # The digit cross section rotates with the ray. Its terminal claw
+   # curves down from a raised last joint while the pad stays planted.
+   angle=s*offset*(.29 if front else .24)+s*(-.04 if front else .13)
+   base=ankle+Vector((.046-.004*offset**2,s*offset*.025,-ankle.z))
+   rays=[(0,.017,.019),(.22,.017,.018),(.42,.012,.01235),
+         (.54,.014,.015),(.67,.010,.0105),(.76,.011,.017),
+         (.84,.008,.017),(.93,.004,.011),(1,.0006,.0011)]
+   if mid or far:rays=[rays[k] for k in [0,2,3,5,6,8]]
+   for t,radius,z in rays:
+    center=base+Vector((length*t*cos(angle),length*t*sin(angle),z))
     for k in range(width):
-     # Include the downwards normal even in the five-sided far mesh.
      q=2*pi*k/width-pi/2
-     sole=(.003,.00045,.0009,.005,.004,.00055)[j]
-     z=sole+radius
-     point((ankle.x+.036+length*t,ankle.y+s*offset*(.03+t*.035)+radius*cos(q),z+radius*sin(q)),shade(olive,.65+.28*sin(q)) if j<4 else dark,paw)
-   join(start,width,6)
+     nail=claw and t>=.84
+     color=mix((.016,.011,.008),(.17,.125,.061),.74*t**5) if nail else shade(olive,.7+.19*cos(22*t))
+     offset3=Vector((-sin(angle)*cos(q),cos(angle)*cos(q),sin(q)))
+     point(center+radius*offset3,shade(color,.82+.18*sin(q)),paw)
+   join(start,width,len(rays))
+   F.append(tuple(range(len(V)-width,len(V))))
+verify(V,F,seams)
+# Discard the unused interiors of all four removed trunk patches.
+used=sorted({i for f in F for i in f})
+remap={v:i for i,v in enumerate(used)}
+V,C,W=([src[v] for v in used] for src in (V,C,W))
+F=[tuple(remap[v] for v in face) for face in F]
 mesh=b.data.meshes.new('Dermis');mesh.from_pydata(V,[],F);mesh.update()
 obj=b.data.objects.new('River',mesh);b.context.collection.objects.link(obj)
 attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
 for i,c in enumerate(C):attr.data[i].color=c
-import sys
-sys.path.insert(0,os.path.abspath('tools'))
 from cavity import bake
 bake(mesh,attr,0.115, 1.05)
 mat=b.data.materials.new('Scales');mat.use_nodes=True

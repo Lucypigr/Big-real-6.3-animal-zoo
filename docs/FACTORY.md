@@ -76,3 +76,7 @@ tools/factory.py 追蹤產生器、個別造型參數、Blender 版本、鳥類�
 - URL=http://localhost:4173 OUT=/tmp/park node tools/estate-cost.mjs 以暫停八景園、全園與兩個固定個體檢查完整渲染。每幀 draw calls 採 Babylon 前後計數差。groups 為可見 mesh 索引估計，含實例與 LOD 來源，不能直接相加作為實際提交數。
 - URL=http://localhost:4173 OUT=/tmp/paired node tools/pass-pair.mjs 在同一 Chromium 交錯跑 0.1.32 和本次 dist。兩份靜態包除 era.js 外須相同。每個鏡位分別暖機，按 ABBA BAAB 跑，每組 5 幀，剔除第一幀。每次完整繪製後讀回 1 像素，同步等待該幀渲染完成。此為單幀渲染診斷，不能推算真機 FPS。
 - URL=http://localhost:4173 OUT=/tmp/decks node tools/lookouts.mjs 驗證八座觀景臺各自保留一批木構、多色頂點、木紋和編號點選。使用軟體渲染時另可跑 tools/scenery.mjs 核對固定鏡位快取。
+
+## 0.1.34 · 共用四足接合
+tools/girdle.py 使用身軀截面站位、物種輪廓及左右側挖出四個開口。沿周長對齊不同密度的四肢截面，選擇距離平方和最小的起點，插值皮色與骨權重，僅對接合帶平滑。輸出前逐邊驗證反向配對。適用沿 +X、角度零在 +Y、前後肢各一對的河谷模板。其他科別需依體態重設開口位置、骨架標誌及觸地資料。
+test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點（五位小數），由一條小腿沿實際邊遍歷，檢查四條小腿的高權重點是否在同一連通分量。未檢查眼、爪、足墊等獨立構件整體水密性。檢查範例沿用 0.1.30 指令。另以 URL=http://localhost:4173 SWIM=1 SAMPLE=1 OUT=/tmp/wet node tools/limbs.mjs 檢查灣鱷水中姿態。
