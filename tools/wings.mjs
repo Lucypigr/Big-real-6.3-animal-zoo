@@ -1,3 +1,5 @@
+import { flightRadius, trackingRadius } from "../src/portrait.ts";
+import fs from "node:fs";
 import { chromium } from "playwright";
 import { demo, tick } from "../src/world.ts";
 import profiles from "../src/raptors.json" with { type: "json" };
@@ -8,7 +10,9 @@ const b = await chromium.launch({
 });
 try {
   const page = await b.newPage({
-    viewport: { width: 844, height: 390 },
+    viewport: process.env.PORTRAIT
+      ? { width: 390, height: 844 }
+      : { width: 844, height: 390 },
     hasTouch: true,
     isMobile: true,
   });
@@ -25,17 +29,25 @@ try {
   await page.goto(process.env.URL + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 4);
   await page.tap("#pause");
+  await page.evaluate(() => lab.v.engine.stopRenderLoop());
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
   for (const [name, profile] of Object.entries(profiles)) {
     await tap("存檔");
     await tap(name + "園");
     await tap("追蹤");
-    await page.waitForFunction(() =>
-      lab.v.scene.transformNodes.some(
-        (m) =>
-          m.name === "actor" && m.metadata.id === 1 && m.metadata.lod === "",
-      ),
-    );
+    await page.waitForFunction(() => {
+      const v = lab.v;
+      v.engine.beginFrame();
+      v.draw(0, 0);
+      v.engine.endFrame();
+      return (
+        v.scene.isReady() &&
+        lab.v.scene.transformNodes.some(
+          (m) =>
+            m.name === "actor" && m.metadata.id === 1 && m.metadata.lod === "",
+        )
+      );
+    });
     const w = demo(name);
     assert.equal(
       await page.evaluate(() => lab.world().animals[0].species),
@@ -68,47 +80,98 @@ try {
             meal + 10,
           ]) {
       while (w.time < t) tick(w);
-      const info = await page.evaluate((w) => {
-        Object.assign(lab.world(), w);
-        const v = lab.v;
-        v.cam.alpha = w.time < 32 || w.time > 92 ? -0.17 : -1.14;
-        v.cam.beta = w.time >= 40 && w.time <= 92 ? 0.68 : 1.34;
+      const capture =
+        !process.env.NO_SHOTS &&
+        (!process.env.CONTACT || [15, meal + 10, meal + 14].includes(t));
+      const { info, image, edgeNdc, lens } = await page.evaluate(
+        ({ w, snapshot }) => {
+          Object.assign(lab.world(), w);
+          const v = lab.v;
+          v.cam.alpha = w.time < 32 || w.time > 92 ? -0.17 : -1.14;
+          v.cam.beta = w.time >= 40 && w.time <= 92 ? 0.68 : 1.34;
 
-        v.engine.beginFrame();
-        v.draw(0, 0);
-        v.engine.endFrame();
-        const root = v.scene.transformNodes.find(
-          (m) => m.name === "actor" && m.metadata.id === 1,
-        );
-        const m = root.getChildMeshes().find((m) => m.skeleton);
-        // Check the actual skinned mesh after a skipped approach, when the
-        // fold weight alone can look correct while wings are still spread.
-        const xyz = m.getPositionData(true, true);
-        let left = Infinity, right = -Infinity;
-        for (let i = 0; i < xyz.length; i += 3) {
-          left = Math.min(left, xyz[i]);
-          right = Math.max(right, xyz[i]);
-        }
-        return [
-          m.skeleton.bones.length,
-          m.morphTargetManager?.getTarget(0).influence,
-          m.material.bumpTexture?.isReady(),
-          m.material.metallicTexture?.isReady(),
-          m.skeleton.bones
-            .find((j) => j.name === "wing_tip_L")
-            .getTransformNode().absolutePosition.y,
-          root.position.y,
-          v.cam.radius,
-          right - left,
-        ];
-      }, w);
-      console.log(profile.asset, t, info);
+          v.engine.beginFrame();
+          v.draw(0, 0);
+          v.engine.endFrame();
+          const root = v.scene.transformNodes.find(
+            (m) => m.name === "actor" && m.metadata.id === 1,
+          );
+          const m = root.getChildMeshes().find((m) => m.skeleton);
+          // Check the actual skinned mesh after a skipped approach, when the
+          // fold weight alone can look correct while wings are still spread.
+          const xyz = m.getPositionData(true, true);
+          let left = Infinity,
+            right = -Infinity;
+          for (let i = 0; i < xyz.length; i += 3) {
+            left = Math.min(left, xyz[i]);
+            right = Math.max(right, xyz[i]);
+          }
+          const mat = m
+            .computeWorldMatrix(true)
+            .multiply(v.scene.getTransformMatrix()).m;
+          let edgeNdc = 0;
+          for (let i = 0; i < xyz.length; i += 3) {
+            const clip = (k) =>
+              xyz[i] * mat[k] +
+              xyz[i + 1] * mat[k + 4] +
+              xyz[i + 2] * mat[k + 8] +
+              mat[k + 12];
+            const d = clip(3);
+            if (!(d > 0)) throw Error("vertex behind camera");
+            edgeNdc = Math.max(
+              edgeNdc,
+              Math.abs(clip(0) / d),
+              Math.abs(clip(1) / d),
+            );
+          }
+          return {
+            edgeNdc,
+            lens: [
+              v.engine.getAspectRatio(v.cam),
+              v.cam.fov,
+              v.cam.alpha + root.rotation.y,
+              v.cam.beta,
+            ],
+            image: snapshot
+              ? v.engine
+                  .getRenderingCanvas()
+                  .toDataURL("image/jpeg", 0.94)
+                  .split(",")[1]
+              : null,
+            info: [
+              m.skeleton.bones.length,
+              m.morphTargetManager?.getTarget(0).influence,
+              m.material.bumpTexture?.isReady(),
+              m.material.metallicTexture?.isReady(),
+              m.skeleton.bones
+                .find((j) => j.name === "wing_tip_L")
+                .getTransformNode().absolutePosition.y,
+              root.position.y,
+              v.cam.radius,
+              right - left,
+            ],
+          };
+        },
+        { w, snapshot: capture && !process.env.UI },
+      );
+      console.log(profile.asset, t, JSON.stringify({ info, edgeNdc, lens }));
+      assert.ok(edgeNdc < 1, "clipped " + profile.asset + " " + t);
       assert.equal(info[0], 55);
       assert.ok(info[2] && info[3]);
       if (t === first || t === second) {
         assert.equal(w.animals[0].t, 0);
         assert.ok(info[5] > 0.9, "mid-flight height");
-        assert.ok(info[6] > profile.span * 2);
+        // The portrait clearance predates the landscape fit introduced in 0.1.64.
+        const [aspect, fov, angle, beta] = lens;
+        if (aspect <= 1) assert.ok(info[6] > profile.span * 2);
+        const expected = Math.max(
+          trackingRadius(name, 1, aspect, fov, beta),
+          flightRadius(profile.span, aspect, fov, angle, beta),
+        );
+        assert.ok(
+          Math.abs(info[6] - expected) < 1e-5,
+          "auto framing " + info[6] + " / " + expected,
+        );
       }
       if (t === 15) idleWidth = info[7];
       if (t === end) {
@@ -124,7 +187,11 @@ try {
       extended ||= info[1] < 0.1;
       if (process.env.CONTACT && ![15, meal + 10, meal + 14].includes(t))
         continue;
-      if (!process.env.NO_SHOTS) await page.screenshot({ path: "/tmp/" + profile.asset + t + ".jpg" });
+      if (capture) {
+        const path = "/tmp/" + profile.asset + t + ".jpg";
+        if (process.env.UI) await page.screenshot({ path });
+        else fs.writeFileSync(path, Buffer.from(image, "base64"));
+      }
     }
     if (!process.env.CONTACT && !process.env.TRAY) {
       assert.ok(folded && extended);

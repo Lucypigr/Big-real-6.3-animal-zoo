@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 
 // Packed or interleaved accessors in our Blender GLB export profile.
 // Check the actual bytes, not just the metadata declared by the exporter.
-export function checkSkin(raw, g, file) {
+export function checkSkin(raw, g, file, profile) {
   const binary = 28 + raw.readUInt32LE(12);
   assert.equal(raw.readUInt32LE(binary - 4), 0x004e4942, file);
   const joints = g.skins[0].joints.length;
   const names = g.skins[0].joints.map((id) => g.nodes[id].name);
   const equid = names.includes("front_leg_leaf_l");
+  const face = profile?.cranium;
+  const scale = face ? profile.length / 0.789 : 1;
+  const pupils = new Set();
   let total = 0;
   for (const mesh of g.meshes)
     for (const { attributes } of mesh.primitives) {
@@ -50,6 +53,21 @@ export function checkSkin(raw, g, file) {
         throw Error(file + " " + mesh.name + " " + name + " vertex " + v);
       };
       for (let v = 0; v < count; v++) {
+        // The tiny inner rings of both corneas must follow the head, not the jaw.
+        if (
+          face &&
+          Math.hypot(
+            position(v, 0) / scale - face.eye,
+            position(v, 1) / scale - face.height,
+          ) <
+            face.radius * 0.002
+        ) {
+          assert.ok(
+            names[joint(v, 0)] === "head" && weight(v, 0) > 0.999,
+            file + " pupil binding",
+          );
+          pupils.add(Math.sign(position(v, 2)));
+        }
         let length2 = 0,
           sum = 0;
         for (let k = 0; k < 3; k++) {
@@ -76,5 +94,13 @@ export function checkSkin(raw, g, file) {
       }
       total += count;
     }
+  if (face) {
+    assert.ok(pupils.has(-1) && pupils.has(1), file + " missing pupil centres");
+    const jaw = g.nodes[g.skins[0].joints[names.indexOf("jaw")]];
+    assert.ok(
+      Math.abs(jaw.translation[1] / scale + 0.18 - face.gape) < 0.00001,
+      file + " jaw pivot",
+    );
+  }
   return total;
 }

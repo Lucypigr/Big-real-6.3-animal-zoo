@@ -1,6 +1,19 @@
 {
   "虹鱒": {
     "asset": "rainbow",
+    "cranium": {
+      "eye": 0.268,
+      "height": 0.023,
+      "radius": 0.0124,
+      "gill": 0.19,
+      "sweep": 0.038,
+      "tilt": 0.008,
+      "gape": 0.247,
+      "breadth": 1.14,
+      "brow": 1.09,
+      "rise": 0.002,
+      "iris": [0.49, 0.388, 0.17]
+    },
     "latin": "Oncorhynchus mykiss",
     "domain": "水生",
     "stride": 0.77,
@@ -25,6 +38,19 @@
   },
   "北極紅點鮭": {
     "asset": "char",
+    "cranium": {
+      "eye": 0.285,
+      "height": 0.021,
+      "radius": 0.0108,
+      "gill": 0.181,
+      "sweep": 0.029,
+      "tilt": -0.011,
+      "gape": 0.232,
+      "breadth": 0.84,
+      "brow": 0.82,
+      "rise": -0.004,
+      "iris": [0.48, 0.232, 0.087]
+    },
     "latin": "Salvelinus alpinus",
     "domain": "水生",
     "stride": 0.71,
@@ -49,6 +75,19 @@
   },
   "北極茴魚": {
     "asset": "grayling",
+    "cranium": {
+      "eye": 0.295,
+      "height": 0.018,
+      "radius": 0.0156,
+      "gill": 0.211,
+      "sweep": 0.026,
+      "tilt": 0.01,
+      "gape": 0.282,
+      "breadth": 0.945,
+      "brow": 1.12,
+      "rise": 0.004,
+      "iris": [0.55, 0.46, 0.23]
+    },
     "latin": "Thymallus arcticus",
     "domain": "水生",
     "stride": 0.62,

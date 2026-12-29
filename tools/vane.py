@@ -29,7 +29,18 @@ blank=(u<.027)&(v<.027)
 tone[blank]=1
 h[blank]=0
 wing=u*2-1
-f=np.cos(2*np.pi*(48*v+12*np.abs(wing)+1.3*wing*wing))
+# Diverging barbs and short splits on the lateral edges. Vary the
+# spacing along the shaft and keep the rachis clear of the splits.
+angle=42*v+4*v*v+np.abs(wing)*(10+4*v)+1.3*wing**2+.15*np.sin(25*v)
+f=np.cos(2*np.pi*angle)
+split=np.zeros_like(v)
+for i in range(17):
+    side=(-1)**i
+    t=rng.uniform(.29,.96)
+    reach=rng.uniform(.38,.87)
+    delta=v-t+.205*(side*wing-1)
+    split+=np.exp(-(delta/.0034)**2)*np.clip((side*wing-reach)/(1-reach),0,1)
+f-=1.51*split
 shaft=np.exp(-1300*wing*wing)
 flight=.866+.068*f+.13*shaft+.047*grain-.093*wing**4+.059*np.sin(2*np.pi*(2.7*v+abs(wing)*.4))
 def normal(h):

@@ -1,35 +1,35 @@
 {
   "char": {
     "outputs": {
-      "char-far.glb": "f3053f50c7f82277a9876aff6652b35254163a1f677c94b54cccc551850c45e7",
-      "char-mid.glb": "7ba5dee26fcd5855429b177104fb1fa72fd073562d39e983e74038731422572e",
-      "char.glb": "7a52b8fa477c0e8a4219eebed475e9876226234fc0458db0d87c78b293124334"
+      "char-far.glb": "f1317aa3ffdc4cbe3a8078694d6e95ea41430efe9f254b0ecd599d7e64a014c5",
+      "char-mid.glb": "4dd7ea0490d8715f27a2804d184840e15a78a73a26d257df8a96b6c303df791a",
+      "char.glb": "f841c2bf686abc5a747fc0498059c5ccf5784e0fcc9d03518dfae373b5e37094"
     },
-    "source": "7610af6ad97120510c0361c32cb77ef4ad42a8fc335810d8c6b8f36d81f87cb4"
+    "source": "9c8427df08532d4bc9220140876cd6b12b2516d4839bb17f5f1b85bf0b704075"
   },
   "grayling": {
     "outputs": {
-      "grayling-far.glb": "0e7fa7f7a2f6480b959b83b1ea945f6e7313c3be401804eb9227177946243472",
-      "grayling-mid.glb": "abdf77f3fa6f741c9ea3f3bad4a786482ead39bea00f83d69eea57ebe167d19b",
-      "grayling.glb": "55f157c24e5c2390115d4ddaf56e441481b50caabe4660e75f87c70942cd9a9b"
+      "grayling-far.glb": "a1436f07e592ea59ac246711a9cd07f33dc1de05c4db27f4243f260d8cc96aab",
+      "grayling-mid.glb": "1e5da076d193346d5c0cf9c0ffa3569a41afd5d23816c9ed3e65670eced440de",
+      "grayling.glb": "b821bf8483511797eac80df7ab494de48dccc94cf557a632994d3bede947b880"
     },
-    "source": "ac86737fb6f3f523a197702312c480a9c429a1936f6a81054f509b80c409b75c"
+    "source": "21ad646b0887f1e80fbe9deba150c886122a51c7187719d0bca30536767fe76d"
   },
   "haast": {
     "outputs": {
       "haast-far.glb": "1f31c7db543dde860a9ecc75a994bf8357b95b158912fd423db487f81a983363",
-      "haast-mid.glb": "7ac6ae05589331086a3618e700a5d886840567361e13a3bbc555a5e60c71aa9c",
-      "haast.glb": "fc2df12e6171c95e3c953e3db47e4a845992e977a035b59c3b4f2b4a5e302145"
+      "haast-mid.glb": "00ba0a310523cddac1e1f316c629f96e3e146179a9abe3488f7e2974b8447192",
+      "haast.glb": "0b460abbcef8f8c142dc95cbfddea7df36b7e23a7e738f48f031f67a95775478"
     },
-    "source": "300fefcbbbca8667e70070ea500dd10918962a5782f10618de6e2652bcc1f32c"
+    "source": "342f9cf277a3a48b00b3ab5d90d7438136ff18d9eae3b85d96280bfe3a603776"
   },
   "kite": {
     "outputs": {
       "kite-far.glb": "50e587d0a0f297979996d7be798220c357850de7e95e3bf9808a53134f90c85e",
-      "kite-mid.glb": "0ac67533af204667996974bf4d6c11672cb9da0a3b323865b62ecabed183a433",
-      "kite.glb": "896fcc55ce21d44a179b8b7052f6eadd4b8fc86f2e6ff4c02d03e5aed5541e18"
+      "kite-mid.glb": "68fa2ebc72ccc106eda7f13c3e51797e2946bc95ec3b7803cf24aa5ab95fce97",
+      "kite.glb": "3436cfec7bf6e172a1e364630fb9271d470932f022d7a61efa41d6123c3b523f"
     },
-    "source": "b4eb42995a69e3fa81877ea42dae17b086d67c1dd588e6991a94b47012b8b742"
+    "source": "c14c5963c74ef4d6e242c2022e21b715bec3b30cd09e9f7d453209c78016face"
   },
   "koi": {
     "outputs": {
@@ -37,15 +37,15 @@
       "koi-mid.glb": "bc493906dd1f5dc8dc76af5d5704b86d0099af7fafd73663016621d5b8b22c5d",
       "koi.glb": "0fd59c396dd0939b0568ab9f6906b32357c6eddaef07d7c33901a9e26e0f0502"
     },
-    "source": "c6a10eb8d76dedc8543033c3736f9ebf468245a7e1f510a5f7b686bb63a39449"
+    "source": "8fa22b0ce7f65197e0e5e9372a65c8a0c06f47d81ac568463a8f932bf56188c0"
   },
   "rainbow": {
     "outputs": {
-      "rainbow-far.glb": "dcdb30aac0fd260ca755c4fd2272adceeb9962d0c05d3b4fc0dc14f8990321c1",
-      "rainbow-mid.glb": "0f1290a434cad6e83c17c71584c495f9693eaf48e2ad240e3f498fc1ff538dd5",
-      "rainbow.glb": "96c4e844abb8c88aac754a65c28154362800547f5c669b25f66f7526c7128020"
+      "rainbow-far.glb": "e771926c6c39817fa84c53652300c1807415b7970220a0e3d877392941d988a6",
+      "rainbow-mid.glb": "728774fc76322c053504a81f8e34820021185caa4580abd8bc6930ab72812df5",
+      "rainbow.glb": "807942aff11148f0cacd1e214864e332a6a261f6f6dccf33c230767f479200e0"
     },
-    "source": "5a1746f79a9c24438daff71713c23088940100e846115f5af9c88bebbc3e2bb3"
+    "source": "1587a09411cea11fa21c0739f179a9b02874d9a4021fc7d00caee74aa7be595c"
   },
   "river": {
     "outputs": {
@@ -66,10 +66,10 @@
   "sea-eagle": {
     "outputs": {
       "sea-eagle-far.glb": "fc1ecf5bac5f3210b05a2f961dd75926e715af5dc5fa002c2063cde380587f15",
-      "sea-eagle-mid.glb": "b455b136d3715e87454c60fd3be5a4c403130a60cb41337fa5991e5490a022fd",
-      "sea-eagle.glb": "fa1d6bf9fd6aff324a19d61bfdaa4bda03a67eca5a14190904f3130350ee8b60"
+      "sea-eagle-mid.glb": "55a0ff04924b558134dd88346c6e9ec69f801b129f5d938825f3ef13844ee728",
+      "sea-eagle.glb": "ce17e78965141269591d2ae6e527a43aac02fb95653996f851c1cdbfa36b545c"
     },
-    "source": "ab5d772d0e7d6351f3b5ca92b51b13f413f7f09e5a682bdfa790258d1132acc0"
+    "source": "6cbb6c4f76a590aaea1a2b3da8b350fb88e2d4e0795d20280e2d3dbbebfdf367"
   },
   "takhi": {
     "outputs": {

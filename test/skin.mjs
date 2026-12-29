@@ -64,3 +64,20 @@ test("馬科腹部誤綁腿骨，即使權重總和正常也要攔截", () => {
     assert.throws(() => checkSkin(raw, g, file), /Equid barrel/);
   }
 });
+
+test("鮭科三段模型的眼位和口裂必須符合該物種設定", () => {
+  const profiles = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
+  for (const p of Object.values(profiles))
+    for (const level of ["", "-mid", "-far"]) {
+      const file = "public/" + p.asset + level + ".glb";
+      const raw = fs.readFileSync(file);
+      const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+      checkSkin(raw, g, file, p);
+      const wrong = structuredClone(p);
+      wrong.cranium.eye += 0.007;
+      assert.throws(() => checkSkin(raw, g, file, wrong), /pupil/);
+      wrong.cranium.eye = p.cranium.eye;
+      wrong.cranium.gape += 0.009;
+      assert.throws(() => checkSkin(raw, g, file, wrong), /jaw pivot/);
+    }
+});

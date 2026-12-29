@@ -180,3 +180,7 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 - Takhi。專案原創體型截面、骨權重、蹄、耳、眼、鼻、鬃尾、沙色背線、幼體變化、短毛色彩與微法線、粗糙度及乾草食臺。tools/steppe.py、tools/dun.py、src/provisions.ts。輸出 public/takhi{,-mid,-far}.glb。
 - 取用前節固定版本 Mesh2Motion 馬科 CC0 骨架及 walk、trot、idle、eating。重取樣並混合進食及飲水，另有即時接地調整。無外部馬匹網格或貼圖。飲水為改編動作。
 - 外形觀察參考 Smithsonian’s National Zoo 的[物種說明](https://nationalzoo.si.edu/animals/przewalskis-horse)與[實拍](https://nationalzoo.si.edu/sites/default/files/animals/przewalskiswildhorse-001.jpg)，照片未隨附、未用作材質。
+
+## 0.1.70 · 2026-12-29 · 鮭科頭部與猛禽覆羽
+- 虹鱒、北極紅點鮭、北極茴魚的顱部截面、眼眶、虹膜、鰓蓋薄片、口裂和唇緣為專案原創設計。src/salmonids.json、tools/koi.py、tools/salmon_skin.py 產生 public/rainbow、char、grayling 三級網格與適用的 PBR 貼圖。各數值是遊戲建模參數，未經標本測量。
+- 黑鳶、白腹海鵰、哈斯特鷹沿用原 CC0 動作與原創模型。tools/raptor.py、tools/vane.py 新增覆羽內外羽瓣差異、重疊弧度、羽枝分岔與磨損，輸出 public/kite、sea-eagle、haast 近中景。史前物種的羽色與形態仍屬推測。無新增第三方素材或費用。

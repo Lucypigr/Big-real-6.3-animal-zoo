@@ -18,7 +18,10 @@ export function portrait(species: Species) {
   if (model.domain === "水生") {
     const unit = species === "錦鯉" ? 1 : model.length / 0.789;
     return {
-      point: new V(0.242, 0.002, 0).scaleInPlace(unit),
+      point: ("cranium" in model
+        ? new V(model.cranium.eye - 0.019, model.cranium.height * 0.55, 0)
+        : new V(0.242, 0.002, 0)
+      ).scaleInPlace(unit),
       distance: 0.58 * unit,
       beta: 1.03,
     };

@@ -442,9 +442,9 @@
   },
   {
     "file": "rainbow.glb",
-    "sha256": "96c4e844abb8c88aac754a65c28154362800547f5c669b25f66f7526c7128020",
-    "size": 2071984,
-    "triangles": 25616,
+    "sha256": "807942aff11148f0cacd1e214864e332a6a261f6f6dccf33c230767f479200e0",
+    "size": 2114920,
+    "triangles": 26256,
     "bones": [
       "thorax",
       "head",
@@ -464,9 +464,9 @@
   },
   {
     "file": "rainbow-mid.glb",
-    "sha256": "0f1290a434cad6e83c17c71584c495f9693eaf48e2ad240e3f498fc1ff538dd5",
-    "size": 423940,
-    "triangles": 6384,
+    "sha256": "728774fc76322c053504a81f8e34820021185caa4580abd8bc6930ab72812df5",
+    "size": 428068,
+    "triangles": 6512,
     "bones": [
       "thorax",
       "head",
@@ -486,9 +486,9 @@
   },
   {
     "file": "rainbow-far.glb",
-    "sha256": "dcdb30aac0fd260ca755c4fd2272adceeb9962d0c05d3b4fc0dc14f8990321c1",
-    "size": 139420,
-    "triangles": 1712,
+    "sha256": "e771926c6c39817fa84c53652300c1807415b7970220a0e3d877392941d988a6",
+    "size": 133812,
+    "triangles": 1632,
     "bones": [
       "thorax",
       "head",
@@ -508,9 +508,9 @@
   },
   {
     "file": "char.glb",
-    "sha256": "7a52b8fa477c0e8a4219eebed475e9876226234fc0458db0d87c78b293124334",
-    "size": 2070000,
-    "triangles": 25616,
+    "sha256": "f841c2bf686abc5a747fc0498059c5ccf5784e0fcc9d03518dfae373b5e37094",
+    "size": 2122700,
+    "triangles": 26256,
     "bones": [
       "thorax",
       "head",
@@ -530,9 +530,9 @@
   },
   {
     "file": "char-mid.glb",
-    "sha256": "7ba5dee26fcd5855429b177104fb1fa72fd073562d39e983e74038731422572e",
-    "size": 423504,
-    "triangles": 6384,
+    "sha256": "4dd7ea0490d8715f27a2804d184840e15a78a73a26d257df8a96b6c303df791a",
+    "size": 428384,
+    "triangles": 6512,
     "bones": [
       "thorax",
       "head",
@@ -552,9 +552,9 @@
   },
   {
     "file": "char-far.glb",
-    "sha256": "f3053f50c7f82277a9876aff6652b35254163a1f677c94b54cccc551850c45e7",
-    "size": 139408,
-    "triangles": 1712,
+    "sha256": "f1317aa3ffdc4cbe3a8078694d6e95ea41430efe9f254b0ecd599d7e64a014c5",
+    "size": 133756,
+    "triangles": 1632,
     "bones": [
       "thorax",
       "head",
@@ -574,9 +574,9 @@
   },
   {
     "file": "grayling.glb",
-    "sha256": "55f157c24e5c2390115d4ddaf56e441481b50caabe4660e75f87c70942cd9a9b",
-    "size": 2423200,
-    "triangles": 33072,
+    "sha256": "b821bf8483511797eac80df7ab494de48dccc94cf557a632994d3bede947b880",
+    "size": 2451152,
+    "triangles": 33712,
     "bones": [
       "thorax",
       "head",
@@ -596,9 +596,9 @@
   },
   {
     "file": "grayling-mid.glb",
-    "sha256": "abdf77f3fa6f741c9ea3f3bad4a786482ead39bea00f83d69eea57ebe167d19b",
-    "size": 442344,
-    "triangles": 6880,
+    "sha256": "1e5da076d193346d5c0cf9c0ffa3569a41afd5d23816c9ed3e65670eced440de",
+    "size": 445120,
+    "triangles": 7008,
     "bones": [
       "thorax",
       "head",
@@ -618,9 +618,9 @@
   },
   {
     "file": "grayling-far.glb",
-    "sha256": "0e7fa7f7a2f6480b959b83b1ea945f6e7313c3be401804eb9227177946243472",
-    "size": 144012,
-    "triangles": 1808,
+    "sha256": "a1436f07e592ea59ac246711a9cd07f33dc1de05c4db27f4243f260d8cc96aab",
+    "size": 138404,
+    "triangles": 1728,
     "bones": [
       "thorax",
       "head",
@@ -640,8 +640,8 @@
   },
   {
     "file": "kite.glb",
-    "sha256": "896fcc55ce21d44a179b8b7052f6eadd4b8fc86f2e6ff4c02d03e5aed5541e18",
-    "size": 3478372,
+    "sha256": "3436cfec7bf6e172a1e364630fb9271d470932f022d7a61efa41d6123c3b523f",
+    "size": 3515752,
     "triangles": 37196,
     "bones": [
       "root",
@@ -707,8 +707,8 @@
   },
   {
     "file": "kite-mid.glb",
-    "sha256": "0ac67533af204667996974bf4d6c11672cb9da0a3b323865b62ecabed183a433",
-    "size": 754268,
+    "sha256": "68fa2ebc72ccc106eda7f13c3e51797e2946bc95ec3b7803cf24aa5ab95fce97",
+    "size": 781516,
     "triangles": 9704,
     "bones": [
       "root",
@@ -841,8 +841,8 @@
   },
   {
     "file": "sea-eagle.glb",
-    "sha256": "fa1d6bf9fd6aff324a19d61bfdaa4bda03a67eca5a14190904f3130350ee8b60",
-    "size": 3478412,
+    "sha256": "ce17e78965141269591d2ae6e527a43aac02fb95653996f851c1cdbfa36b545c",
+    "size": 3515792,
     "triangles": 37196,
     "bones": [
       "root",
@@ -908,8 +908,8 @@
   },
   {
     "file": "sea-eagle-mid.glb",
-    "sha256": "b455b136d3715e87454c60fd3be5a4c403130a60cb41337fa5991e5490a022fd",
-    "size": 754308,
+    "sha256": "55a0ff04924b558134dd88346c6e9ec69f801b129f5d938825f3ef13844ee728",
+    "size": 781560,
     "triangles": 9704,
     "bones": [
       "root",
@@ -1042,8 +1042,8 @@
   },
   {
     "file": "haast.glb",
-    "sha256": "fc2df12e6171c95e3c953e3db47e4a845992e977a035b59c3b4f2b4a5e302145",
-    "size": 3478388,
+    "sha256": "0b460abbcef8f8c142dc95cbfddea7df36b7e23a7e738f48f031f67a95775478",
+    "size": 3515768,
     "triangles": 37196,
     "bones": [
       "root",
@@ -1109,8 +1109,8 @@
   },
   {
     "file": "haast-mid.glb",
-    "sha256": "7ac6ae05589331086a3618e700a5d886840567361e13a3bbc555a5e60c71aa9c",
-    "size": 754280,
+    "sha256": "00ba0a310523cddac1e1f316c629f96e3e146179a9abe3488f7e2974b8447192",
+    "size": 781528,
     "triangles": 9704,
     "bones": [
       "root",

@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter
 
 out = Path("generated")
 out.mkdir(exist_ok=True)
-def save(asset,body,norm,orm):
+def save(asset,body,norm,orm,face=None):
     # Work in the same cylindrical bind coordinates as koi.py. Keep the
     # crease, silvery leading edge and pigment continuous across the UV seam.
     carp=asset=='koi'
@@ -16,6 +16,8 @@ def save(asset,body,norm,orm):
     theta=np.arcsin(np.sin((1-row/h)*2*np.pi))
     axial=(col/w-.004)/1.44-.307
     arc=axial-.195-.033*(1-np.cos(1.9*theta))
+    if face:
+        arc=axial-face["gill"]-face["sweep"]*(1-np.cos(1.9*theta))-face["tilt"]*np.sin(theta)
     fade=np.clip((1.2-np.abs(theta))*5,0,1)
     fold=fade*np.exp(-(arc/.0024)**2)
     rim=fade*np.exp(-((arc-.004)/.0032)**2)
@@ -26,8 +28,16 @@ def save(asset,body,norm,orm):
     if not carp:
         # Salmonid maxilla narrows at the rear hinge. The surface
         # stretches with the jaw instead of exposing a pair of rods.
-        t=np.clip((.353-axial)/.094,0,1)
-        mask=np.clip((axial-.259)*160,0,1)
+        # Secondary preopercular margin and radiating, reflective cheek lamellae.
+        pre=arc-.032-.012*np.sin(2*theta)
+        crescent=fade*np.exp(-(pre/.0021)**2)
+        cheek=fade*np.exp(-((arc-.018)/.021)**2)
+        rays=cheek*np.cos(51*theta+155*arc)
+        body+=rays[...,None]*[4,6,7]-crescent[...,None]*[18,19,17]
+        body+=cheek[...,None]*np.sin(theta*5)[...,None]*[-6,7,14]
+        relief+=.096*rays-.29*crescent
+        t=np.clip((.353-axial)/(.353-face["gape"]),0,1)
+        mask=np.clip((axial-face["gape"])*160,0,1)
         d=theta+.21*t+.025
         seam=mask*np.exp(-(d/(.065+.05*(1-t)))**2)
         lip=mask*np.exp(-((d-.112)/.084)**2)
@@ -92,7 +102,7 @@ for p in json.load(open("src/salmonids.json")).values():
     norm = np.stack((nx,ny,np.full_like(nx,1.8)),axis=2)
     norm /= np.linalg.norm(norm,axis=2,keepdims=True)
     orm = np.stack((np.ones_like(nx),.26+.12*bump,.06+.07*bump),axis=2)
-    save(p['asset'],body,norm,orm)
+    save(p['asset'],body,norm,orm,p["cranium"])
 
 # Kohaku pigment is evaluated in continuous body coordinates. The low-detail
 # fallback uses the same four saddles in koi.py without sampling a texture.

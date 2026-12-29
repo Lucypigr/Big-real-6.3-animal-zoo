@@ -50,6 +50,17 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="school":
+            face=p.get("cranium")
+            limits={"eye":(.26,.30),"height":(.014,.024),"radius":(.009,.016),
+                    "gill":(.17,.215),"sweep":(.02,.04),"tilt":(-.015,.015),
+                    "gape":(.22,.29),"breadth":(.8,1.18),"brow":(.8,1.15),"rise":(-.005,.005)}
+            if (not isinstance(face,dict) or any(
+                type(face.get(k)) not in (int,float) or not lo<=face[k]<=hi for k,(lo,hi) in limits.items())
+                or not isinstance(face.get("iris"),list) or len(face["iris"])!=3
+                or any(type(v) not in (int,float) or not 0<=v<=1 for v in face["iris"])
+                or face["gape"]>=face["eye"]):
+                raise ValueError(f"Invalid cranium for {key}")
         if family=="school" and "sail" in p:
             sail=p["sail"]
             bounds={"front":(.10,.14),"base":(.20,.25),"sweep":(.05,.09)}

@@ -29,6 +29,14 @@ if profile:
  # Straight terminal jaw, narrow peduncle, lower dorsal line than a carp.
  stations=[(x,r*profile["width"],d*profile["depth"]*(.91 if -.095<x<.14 else 1),
             .002+profile["hook"]*max(0,(x-.285)/.071)**2) for x,r,d,z in stations]
+if profile:
+ face=profile["cranium"]
+ # Sculpt cheekbone and bridge independently, retaining the terminal bite anchor.
+ def skull(x,r,d,z):
+  cheek=math.exp(-((x-.267)/.051)**2)*min(1,max(0,(.349-x)/.037))
+  bridge=math.exp(-((x-.302)/.037)**2)*min(1,max(0,(.349-x)/.035))
+  return x,r*(1+(face["breadth"]-1)*cheek),d*(1+(face["brow"]-1)*bridge),z+face["rise"]*bridge
+ stations=[skull(*row) for row in stations]
 if sail:
  # Shorter, deeper cheek, longer flattened flank and narrow caudal wrist.
  stations=[(x,r*(1-.10*cos(8*x)),d*(1+.14*sin(9*(.11-x))),z) for x,r,d,z in stations]
@@ -62,11 +70,13 @@ for x in xs:
   # Round the gill plate into the flank and recess its trailing margin.
   theta=math.asin(sin(a))
   arc=x-.195-.033*(1-cos(theta*1.9))
+  if profile:arc=x-face["gill"]-face["sweep"]*(1-cos(theta*1.9))-face["tilt"]*sin(theta)
   window=max(0,min(1,(1.2-abs(theta))*5))
   relief=window*(.0031*math.exp(-((arc-.016)/.016)**2)-.0016*math.exp(-(arc/.0045)**2)) if not far else 0
-  if x>.266 and sin(a)<-.08:
+  hinge=face["gape"] if profile else .266
+  if x>hinge and sin(a)<-.08:
    # Deform a gradual hinge at the cheek, keep the upper lip on the skull.
-   opening=min(1,(x-.266)/.052)*min(1,(-sin(a)-.08)/.27)
+   opening=min(1,(x-hinge)/(.327-hinge if profile else .052))*min(1,(-sin(a)-.08)/.27)
    w={"jaw":opening,"head":1-opening}
   point((x,(r+relief)*cos(a)*(1+.06*sin(a)),z+d*sin(a)),pattern(x,a),w,((x+.307)*1.44+.004,k/n))
 strip(0,n+1,len(xs))
@@ -89,34 +99,90 @@ for side in [-1,1]:
   if not profile:tube(pts,[.0035*(1-k*.102) for k in range(10)],(.85,.62,.36),[{"head":1}]*10)
  # Recessed orbit, iridescent iris and corneal highlight. Set the
  # pupil on the same tilted plane as the iris on both sides.
- radius=.0138 if profile else .0145
- ex=.273;ez=.022 if profile else .008
- r,d,z=shape(ex)
- ey=r*math.sqrt(1-((ez-z)/d)**2)*(1+.06*(ez-z)/d)
- for layer,(size,lift,c) in enumerate([(1.17,.0015,(.046,.029,.014)),(1,.003,(.59,.36,.12)),(.69,.0048,(.006,.012,.014)),(.15,.007,(1,.95,.8))]):
-  start=len(V);steps=8 if far else 20
-  for f in [1,.64,.004]:
+ if profile:
+  # One continuous surface over the cheek, socket, limbus and domed pupil.
+  # Project every ring back onto the sloping skull, including on the far LOD.
+  ex=face["eye"];ez=face["height"];radius=face["radius"]
+  def cheek(x,z):
+   r,d,h=shape(x)
+   f=(z-h)/d
+   return r*math.sqrt(max(0,1-f*f))*(1+.06*f)
+  iris=face["iris"]
+  rim=tuple(((q+a)/510)**2.2 for q,a in zip(profile["flank"],profile["back"]))
+  pupil=(.003,.009,.012)
+  rings=[(1.65,-.10,rim),(1.32,.073,tint(rim,.69)),(1.12,.014,(.018,.023,.02)),(1,.102,tint(iris,.33)),(.91,.189,iris),(.68,.243,tint(iris,1.24)),(.63,.25,pupil),(.38,.301,pupil),(.001,.33,pupil)]
+  steps=36 if near else 20 if not far else 12
+  if far:rings=[rings[i] for i in [0,2,4,6,8]]
+  start=len(V)
+  for size,lift,c in rings:
    for k in range(steps+1):
     a=k*2*pi/steps
-    dx=cos(a)*radius*size*f+(.003 if layer==3 else 0)
-    dz=sin(a)*radius*size*f+(.004 if layer==3 else 0)
-    glint=.69+.31*sin(a)+.13*sin(7*a) if layer==1 else 1
-    point((ex+dx,side*(ey+lift+.002*(1-f*f)-.37*dx-.21*dz),ez+dz),tint(c,glint),{"head":1})
-  strip(start,steps+1,3,side>0)
+    x=ex+radius*size*cos(a)
+    z=ez+radius*size*sin(a)*(.92 if size>1 else .98)
+    h=lift+(.09*max(0,sin(a)) if size==1.32 else 0)
+    light=(.85-.29*sin(a)+.14*cos(15*a)+.083*sin(9*a)) if .65<size<=1 else 1
+    point((x,side*(cheek(x,z)+radius*h),z),tint(c,light),{"head":1})
+  strip(start,steps+1,len(rings),side>0)
+  if not far:
+   start=len(V)
+   for f in [1,.001]:
+    for k in range(13):
+     a=k*pi/6
+     x=ex+radius*(.22+.134*f*cos(a))
+     z=ez+radius*(.32+.081*f*sin(a))
+     point((x,side*(cheek(x,z)+radius*.345),z),(.82,.92,1),{"head":1})
+   strip(start,13,2,side>0)
+ else:
+  radius=.0145
+  ex=.273;ez=.008
+  r,d,z=shape(ex)
+  ey=r*math.sqrt(1-((ez-z)/d)**2)*(1+.06*(ez-z)/d)
+  for layer,(size,lift,c) in enumerate([(1.17,.0015,(.046,.029,.014)),(1,.003,(.59,.36,.12)),(.69,.0048,(.006,.012,.014)),(.15,.007,(1,.95,.8))]):
+   start=len(V);steps=8 if far else 20
+   for f in [1,.64,.004]:
+    for k in range(steps+1):
+     a=k*2*pi/steps
+     dx=cos(a)*radius*size*f+(.003 if layer==3 else 0)
+     dz=sin(a)*radius*size*f+(.004 if layer==3 else 0)
+     glint=.69+.31*sin(a)+.13*sin(7*a) if layer==1 else 1
+     point((ex+dx,side*(ey+lift+.002*(1-f*f)-.37*dx-.21*dz),ez+dz),tint(c,glint),{"head":1})
+   strip(start,steps+1,3,side>0)
  if not far:
   # Paired nares, forward of the orbit.
   pts=[]
   for i in range(13):
    a=i*pi/6
-   q=.313+.004*cos(a)
+   q=(max(.313,ex+1.95*radius) if profile else .313)+.004*cos(a)
    r,d,z=shape(q)
-   pts.append((q,side*(.80*r+.001),z+.62*d+.0018*sin(a)))
+   if profile:
+    height=z+.52*d+.0018*sin(a)
+    pts.append((q,side*(cheek(q,height)+.00065),height))
+   else:pts.append((q,side*(.80*r+.001),z+.62*d+.0018*sin(a)))
   band(pts,.00115,(.07,.038,.022),"head")
-for j in [-1,1]:
- pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
- if profile:
-  pts=[(x,y*profile["width"],z+.038+profile["hook"]) for x,y,z in pts]
- band(pts,.0026 if profile else .0038,(.22,.112,.063) if profile else (.73,.382,.18),"jaw" if j<0 else "head")
+if profile:
+ # Conform two labial folds to the taper of the snout. Pull the ventral
+ # fold down with the same hinge as the soft tissue under the maxilla.
+ for side in (-1,1):
+  for lip in (-1,1):
+   start=len(V)
+   samples=10 if far else 22
+   for k in range(samples+1):
+    t=k/samples
+    x=.314+.042*t
+    r,d,z=shape(x)
+    seam=-.025-.21*max(0,(.353-x)/(.353-face["gape"]))
+    for f in (0,.36,.72,1):
+     a=seam+lip*f*(.0051/d)*(.65+.35*t)
+     lift=sin(pi*f)*(.0003+.0016*t)
+     y=(r+lift)*cos(a)*(1+.06*sin(a))
+     opening=min(1,max(0,(x-face["gape"])/(.327-face["gape"])))*min(1,max(0,(-sin(a)-.08)/.27))
+     color=tint((.245,.111,.069) if lip<0 else (.129,.067,.038),.21+.79*sin(pi*f))
+     point((x,side*y,z+d*sin(a)),color,{"head":1-opening,"jaw":opening})
+   strip(start,4,samples+1,side*lip<0)
+else:
+ for j in [-1,1]:
+  pts=[(.35+.008*sin(a*pi/16),.023*cos(a*pi/16),-.036+j*.006*sin(a*pi/16)) for a in range(17)]
+  band(pts,.0038,(.73,.382,.18),"jaw" if j<0 else "head")
 # Parametric ruled fins. Fin rays follow the same bone weights as their web.
 def fin(fn,bone,red=False,leading=False):
  start=len(V);n=8 if far else 16 if not near else 32;rows=3 if far else 7
@@ -203,7 +269,7 @@ def add(name,p,q,parent=None):
  obj.vertex_groups.new(name=name)
 add("thorax",(.014,0,0),(.18,0,0))
 add("head",(.18,0,0),(.34,0,0),"thorax")
-if profile:add("jaw",(.26,0,-.014),(.356,0,profile["hook"]),"head")
+if profile:add("jaw",(face["gape"],0,-.014),(.356,0,profile["hook"]),"head")
 else:add("jaw",(.285,0,-.035),(.356,0,-.04),"head")
 for name,x,y,parent in [("waist",.014,-.09,"thorax"),("peduncle",-.09,-.18,"waist"),("caudal",-.18,-.265,"peduncle"),("fan",-.265,-.44,"caudal")]:
  add(name,(x,0,0),(y,0,0),parent)

@@ -27,6 +27,17 @@ with tempfile.TemporaryDirectory() as folder:
     shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
     school=project/'src/salmonids.json'
     fish=json.loads(school.read_text())
+    face=fish["北極紅點鮭"]["cranium"]
+    original=face.copy()
+    face["brow"]+=.02
+    school.write_text(json.dumps(fish))
+    check(["char"])
+    for key,value in [("radius",0),("gape",.29),("iris",[1,2,3]),("tilt",False)]:
+        fish["北極紅點鮭"]["cranium"]={**original,key:value}
+        school.write_text(json.dumps(fish))
+        bad=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
+        assert bad.returncode and "Invalid cranium for char" in bad.stderr
+    fish["北極紅點鮭"]["cranium"]=original
     fish['北極茴魚']['sail']['rays']=18
     school.write_text(json.dumps(fish))
     check(['grayling'])

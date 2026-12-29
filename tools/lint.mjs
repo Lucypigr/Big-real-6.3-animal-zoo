@@ -18,7 +18,7 @@ function inspect(file, dir) {
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
-  checkSkin(raw, g, file);
+  checkSkin(raw, g, file, p);
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const head = bones.indexOf("head");
   assert.ok(

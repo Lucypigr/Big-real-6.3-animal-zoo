@@ -1,0 +1,200 @@
+[
+  {
+    "file": "kite.glb",
+    "roots": 274,
+    "maxGap": 0.004593,
+    "folded": 0.2609,
+    "glide": 1.5209,
+    "landed": 0.2609,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "file": "kite-mid.glb",
+    "roots": 69,
+    "maxGap": 0.007622,
+    "folded": 0.2595,
+    "glide": 1.5209,
+    "landed": 0.2595,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "file": "kite-far.glb",
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.2538,
+    "glide": 1.5209,
+    "landed": 0.2538,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle.glb",
+    "roots": 274,
+    "maxGap": 0.004022,
+    "folded": 0.3496,
+    "glide": 2.0839,
+    "landed": 0.3496,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle-mid.glb",
+    "roots": 69,
+    "maxGap": 0.007349,
+    "folded": 0.3488,
+    "glide": 2.0839,
+    "landed": 0.3488,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle-far.glb",
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.3414,
+    "glide": 2.0839,
+    "landed": 0.3414,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast.glb",
+    "roots": 274,
+    "maxGap": 0.006438,
+    "folded": 0.4927,
+    "glide": 2.6612,
+    "landed": 0.4927,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast-mid.glb",
+    "roots": 69,
+    "maxGap": 0.008583,
+    "folded": 0.4929,
+    "glide": 2.6612,
+    "landed": 0.4929,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast-far.glb",
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.4833,
+    "glide": 2.6612,
+    "landed": 0.4833,
+    "sections": [
+      [
+        2,
+        2,
+        4,
+        4
+      ],
+      [
+        2,
+        2,
+        4,
+        4
+      ]
+    ]
+  }
+]

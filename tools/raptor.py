@@ -186,6 +186,11 @@ remiges={}
 def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None):
  start=len(V);rows=count(4,7,10);cols=count(3,5,7)
  value=random.uniform(.83,1.12)
+ # Feather groups follow the elbow and wrist, with individual wear at the
+ # distal margin. These perturbations leave shafts and hand slots intact.
+ phase=slot*2.39996+layer*1.671
+ if layer:
+  value=.94+.069*sin(phase)+.092*cos(slot*.63+layer)
  dx=q[0]-p[0];dy=q[1]-p[1];length=math.hypot(dx,dy)
  for j in range(rows):
   t=j/(rows-1)
@@ -202,6 +207,12 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None)
     r*=1-spread*.52*min(1,max(0,(t-.43)/.31))
     r*=1-.80*max(0,(t-.87)/.13)
     remiges[len(V)]=(ray[1],t,side,r)
+   if layer:
+    # Shorter inner web, cupped edge, offset tip. Mirror the stagger.
+    side=u*(1 if p[0]>0 else -1)
+    r*=1+.135*side+.062*sin(phase+side*1.4)
+    r*=1-.26*max(0,(t-.85)/.15)
+    center=mix(p,q,t-(.055*side*side+.031*side*sin(phase))*t**3)
    f=r*u+bow*sin(t*pi)
    pt=(center[0]+f*dy/length,center[1]-f*dx/length,center[2]+.14*r*(1-u*u)+.018*sin(t*pi))
    edge=math.exp(-((t-.91)/.067)**2)
@@ -209,6 +220,11 @@ def plume(p,q,width,color,bone,bow=0,rev=False,layer=0,slot=0,spread=0,ray=None)
    pigment=mix(color,profile['breast'],profile['fringe']*edge*(.54 if layer else .17))
    light=value*(1.16 if u==0 else 1-.24*u*u)*(1-.32*bars)
    c=shade(pigment,light*(1+.18*edge-.2*t**15))
+   if layer:
+    loft=.013*(1-u*u)*sin(t*pi)+.009*t*t*(.5+.5*sin(phase))
+    pt=(pt[0],pt[1],pt[2]+loft)
+    fringe=math.exp(-((t-.912+.027*side**2)/.055)**2)
+    c=shade(mix(c,profile['breast'],.14*fringe*profile["fringe"]),.94+.065*side+.043*sin(phase+6*t))
    vertex(pt,c,bone(pt,t) if callable(bone) else bone,.75+.248*u,.002+.996*t)
  grid(start,cols,rows,rev)
 def wing(x,s):
@@ -232,13 +248,18 @@ for sign,s in [(1,'_L'),(-1,'_R')]:
    u=(.805 if layer else .63)*(i+.5+.155*sin(3.81*i+layer))/n
    p=surface(u,.10 if layer else .28)
    extent=(1.08,.765,.525,.315)[layer]+.045*sin(14*u+layer)+.034*cos(7.7*i)
+   if layer:
+    # Greater coverts flow aft over the elbow. Lesser coverts turn
+    # towards the leading edge, without parallel bands across the wing.
+    extent+=.078*sin(6.9*u+layer*.89)+.028*cos(3.42*i+layer)+.019*sin(19*u+layer)
    q=surface(u,extent)
    reach=max(0,(u-.63)*2.7)
    # Separate the last rays, keeping their tips inside the span envelope.
    tip=profile['fingers']*reach+.026*sin(pi*reach)
    if not layer:
     q=(q[0],q[1]+reach*(.22-.33*reach),q[2]+.07*reach**2)
-   else:tip*=.26
+   else:
+    tip=tip*.26+.032*sin(u*6.1+layer*.9)+.011*cos(i*2.4+layer)
    q=(q[0]+sign*(tip-.064*(1-reach)),q[1]+.054*(1-reach),q[2]+.012*layer)
    p=(p[0],p[1],p[2]+.008*layer)
    def wt(pt,t):

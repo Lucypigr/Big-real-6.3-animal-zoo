@@ -623,3 +623,9 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 從 6142d51 接續。八景園 8 種 9 隻，Chromium WebGL2 SwiftShader 648×360，暫停後逐種開特寫，回全園、重訪錦鯉、再回全園。兩版各用相同腳本、相同遊戲存檔入口及完整靜態包。逐站確認實例、景別、載入狀態、錯誤和模擬狀態。asset 為 null 代表回全園。[兩版資料](docs/tour-0169.json) · [近景對照](docs/tour-0169.jpg)。
 - 最後回全園，模型容器 22 → 12、引擎貼圖快取 107 → 61、幾何 178 → 168。首輪未控制 GC，JS heap 171,395,437 → 191,773,081 bytes。解壓建置包同條件取樣並強制 GC 後，Runtime.getHeapUsage usedSize 95,171,808 → 72,429,956 bytes，backingStorageSize 43,248,814 → 20,108,922 bytes。這兩項不相加。單次數據僅代表本機 Chromium，沒有量測 GPU 常駐量、FPS 改善或 iPhone 真機。
 - npm test 150 + 6，失敗與跳過皆 0。首輪新增測試預期中景與近景淘汰次序寫反，按各自閒置時間修正預期後全跑通過。npm run build 成功。node tools/rig-switch.mjs 直向觸控 390×844 斷線、重試、換園、空園、遲到回應與同 ID 恢復都通過。python3 tools/package.py --preview 核對 44 檔。
+
+### 0.1.70 · 2026-12-29 · 跨物種近景及收展翼
+- 從 bb04467 接續。6 種候選外觀更新 15 個 GLB。Blender 4.3.2，兩個家族分批輸出，30 檔整體檢查。鮭科每種近中遠分別 +640、+128、−80 個三角面，猛禽面數不變。原始 GLB 合計增加 312,392 bytes。錦鯉、馬科、兩種四足和猛禽遠景保留前版檔案。[本版盤點](docs/batch-0170.json)及[翼尖、羽根](docs/mantle-0170.json)。
+- npm test 150 項模擬與整合、7 項蒙皮測試通過，0 失敗、0 跳過。python3 test/factory.py 以錯誤眼徑、口裂、虹膜和布林傾角驗證拒收，單種眉部修改只重建 char。npm run build、python3 tools/package.py --preview 成功，44 檔符合 dist 與 HTTP。
+- Chromium WebGL2 SwiftShader，前一輪 tools/lens.mjs 和 tools/shoal.mjs 驗證三種魚近景 PBR 及觸控切換。觀察到唇環突起和鼻孔過近後調整唇緣和鼻孔，最終版 KEYFRAMES=1 node tools/swim-cycle.mjs 在 800×460 各模擬 106 步、擷取 14 個動作時間點，驗證近景 PBR、覓食、進食和庫存。[虹鱒、北極紅點鮭、北極茴魚](docs/fish-0170.jpg)由上而下，每列為初始、進食第 4、14、29 步偏移。檢視選幀，未逐幀驗收。
+- tools/wings.mjs 首輪黑鳶第 50 步，橫向視距 3.011 小於舊固定限制 3.12。依 0.1.64 起的橫向構圖，改驗完整變形網格的畫面投影及現行自動視距公式，直向仍驗證飛行中視距大於兩倍翼展。遊戲飛行鏡頭未更動。844×390 和 PORTRAIT=1 NO_SHOTS=1 的 390×844 各 33 筆，投影邊界最大絕對值 0.650、0.923，均小於 1。起降高度、羽尖起伏、落地收翼、進食臺檢查通過。[量測](docs/wing-fit-0170.json)及[黑鳶、白腹海鵰、哈斯特鷹橫向選幀](docs/wings-0170.jpg)。非所有角度，未測真機或 WebGPU，無效能提升結論。
