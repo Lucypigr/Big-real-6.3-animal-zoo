@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+
+// Packed or interleaved accessors in our Blender GLB export profile.
+// Check the actual bytes, not just the metadata declared by the exporter.
+export function checkSkin(raw, g, file) {
+  const binary = 28 + raw.readUInt32LE(12);
+  assert.equal(raw.readUInt32LE(binary - 4), 0x004e4942, file);
+  const joints = g.skins[0].joints.length;
+  let total = 0;
+  for (const mesh of g.meshes)
+    for (const { attributes } of mesh.primitives) {
+      const count = g.accessors[attributes.POSITION].count;
+      assert.ok(Number.isSafeInteger(count) && count > 0, file);
+      const field = (name, lanes) => {
+        const a = g.accessors[attributes[name]];
+        assert.ok(a && !a.sparse && !a.normalized, file + " " + name);
+        assert.equal(a.type, "VEC" + lanes, file + " " + name);
+        assert.equal(a.count, count, file + " " + name);
+        const view = g.bufferViews[a.bufferView],
+          offset = a.byteOffset ?? 0;
+        const index = name === "JOINTS_0";
+        assert.ok(
+          index
+            ? [5121, 5123].includes(a.componentType)
+            : a.componentType === 5126,
+          file + " " + name,
+        );
+        const bytes = index ? (a.componentType === 5121 ? 1 : 2) : 4;
+        const stride = view.byteStride ?? bytes * lanes;
+        assert.equal(view.buffer, 0);
+        assert.ok(
+          offset >= 0 &&
+            stride >= bytes * lanes &&
+            offset + stride * (count - 1) + bytes * lanes <= view.byteLength,
+          file + " " + name,
+        );
+        const base = binary + (view.byteOffset ?? 0) + offset;
+        return (v, k) => {
+          const at = base + v * stride + k * bytes;
+          return index ? raw.readUIntLE(at, bytes) : raw.readFloatLE(at);
+        };
+      };
+      const position = field("POSITION", 3),
+        normal = field("NORMAL", 3),
+        joint = field("JOINTS_0", 4),
+        weight = field("WEIGHTS_0", 4);
+      const fail = (name, v) => {
+        throw Error(file + " " + mesh.name + " " + name + " vertex " + v);
+      };
+      for (let v = 0; v < count; v++) {
+        let length2 = 0,
+          sum = 0;
+        for (let k = 0; k < 3; k++) {
+          if (!Number.isFinite(position(v, k))) fail("POSITION", v);
+          length2 += normal(v, k) ** 2;
+        }
+        if (!(Math.abs(length2 - 1) < 0.002)) fail("NORMAL", v);
+        for (let k = 0; k < 4; k++) {
+          if (joint(v, k) >= joints) fail("JOINTS_0", v);
+          const w = weight(v, k);
+          if (!(w >= 0 && w <= 1)) fail("WEIGHTS_0", v);
+          sum += w;
+        }
+        if (Math.abs(sum - 1) > 0.0001) fail("WEIGHTS_0 sum", v);
+      }
+      total += count;
+    }
+  return total;
+}

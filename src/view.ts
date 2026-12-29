@@ -26,7 +26,14 @@ import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, inlet, projectBank } from "./bank.ts";
 import { forestShade, shadeUV, understory } from "./understory.ts";
-import { angleDelta, steering, ease, waterDepth, trayRise } from "./motion.ts";
+import {
+  angleDelta,
+  restoreMotion,
+  steering,
+  ease,
+  waterDepth,
+  trayRise,
+} from "./motion.ts";
 import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
 import { bitePose, aimHead, surfaceBite } from "./feeding.ts";
 import { mouthful, provisions } from "./provisions.ts";
@@ -1316,6 +1323,7 @@ export async function view(
       positioned: false,
     };
   }
+  let pendingMotion = restoreMotion(world(), undefined).saved;
   const actors = new Map<number, ReturnType<typeof actor>>();
   let scope: ReturnType<typeof deckScope> | undefined;
   cam.onAfterCheckInputsObservable.add(() => scope?.update());
@@ -1611,7 +1619,8 @@ export async function view(
         }
       }
       const aquatic = animal && catalog[a.species].domain === "水生";
-      const steer = previous?.steer ?? steering();
+      const resume = animal && !previous ? pendingMotion.get(a.id) : undefined;
+      const steer = previous?.steer ?? steering(resume?.turn);
       let yaw = 0,
         turn = 0,
         bend = 0;
@@ -1659,7 +1668,7 @@ export async function view(
             stepping = time < 8 || time > 22;
           }
         }
-        if (!facing && !previous && a.arrivalFrom !== undefined)
+        if (!facing && !previous && !resume && a.arrivalFrom !== undefined)
           facing = position(a.p).subtract(position(a.arrivalFrom));
         const result = steer(
           w.time + fraction,
@@ -1739,6 +1748,7 @@ export async function view(
       if (!previous || lod !== previous.lod) {
         const next = actor(animal ? catalog[a.species].asset : "", a.id, lod);
         next.steer = steer;
+        if (resume) next.phase = resume.phase;
         if (previous) {
           next.supports = previous.supports;
           next.gaze = previous.gaze;
@@ -2295,6 +2305,7 @@ export async function view(
       }
       visual.positioned = true;
     }
+    pendingMotion.clear();
     for (const [id, a] of actors)
       if (!seen.has(id)) {
         a.instance?.dispose();
@@ -2571,7 +2582,28 @@ export async function view(
     light,
     cam,
     position,
-    reset() {
+    motion() {
+      return world().animals.flatMap((a) => {
+        const visual = actors.get(a.id);
+        const hint = visual
+          ? { turn: visual.steer.snapshot(), phase: visual.phase }
+          : pendingMotion.get(a.id);
+        return hint?.turn
+          ? [
+              {
+                id: a.id,
+                species: a.species,
+                p: a.p,
+                to: a.path[0] ?? null,
+                ...hint,
+              },
+            ]
+          : [];
+      });
+    },
+    reset(raw?: unknown) {
+      const restored = restoreMotion(world(), raw);
+      pendingMotion = restored.saved;
       for (const a of actors.values()) {
         a.instance?.dispose();
         a.root.dispose();
@@ -2579,6 +2611,7 @@ export async function view(
       actors.clear();
       focus();
       rebuild();
+      return restored.fraction;
     },
   };
 }

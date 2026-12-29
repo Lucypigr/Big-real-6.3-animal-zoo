@@ -141,6 +141,13 @@ function bind(s: string, fn: () => void) {
   $(s).onclick = fn;
 }
 const key = "biosphere.1.";
+function serialize() {
+  return JSON.stringify({
+    date: new Date().toISOString(),
+    world: w,
+    motion: v.motion(),
+  });
+}
 function save(slot: string) {
   try {
     const id = key + slot,
@@ -153,10 +160,7 @@ function save(slot: string) {
         localStorage.setItem(id + ".invalid." + Date.now(), old);
       }
     }
-    localStorage.setItem(
-      id,
-      JSON.stringify({ date: new Date().toISOString(), world: w }),
-    );
+    localStorage.setItem(id, serialize());
     if (slot !== "自動") note("已儲存 " + slot);
     return true;
   } catch {
@@ -164,15 +168,15 @@ function save(slot: string) {
     return false;
   }
 }
-function replace(next: World) {
-  clock.reset(performance.now());
+function replace(next: World, motion?: unknown) {
   audio.clear();
   w = next;
   fromDeck = false;
   preference = undefined;
   juvenile = false;
   mixed = false;
-  v.reset();
+  const fraction = v.reset(motion);
+  clock.reset(performance.now(), fraction);
   tool = null;
   tab = "";
   focusIndex = -1;
@@ -195,7 +199,7 @@ function read(slot: string) {
           " 的進度？目前進度將先備份。",
       )
     ) {
-      if (save("切換前")) replace(data.world);
+      if (save("切換前")) replace(data.world, data.motion);
     }
   } catch {
     note("找不到有效存檔，請試備份");
@@ -878,10 +882,7 @@ function render() {
     action("匯出", () => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
-        new Blob(
-          [JSON.stringify({ date: new Date().toISOString(), world: w })],
-          { type: "application/json" },
-        ),
+        new Blob([serialize()], { type: "application/json" }),
       );
       a.download = "霧溪谷-" + w.time + ".json";
       a.click();
@@ -898,7 +899,7 @@ function render() {
           if (data.size > 3000000) throw Error();
           const next = decode(await data.text());
           if (confirm("匯入園區並備份目前進度？") && save("切換前"))
-            replace(next.world);
+            replace(next.world, next.motion);
         } catch {
           note("無法讀取，請確認存檔大小、格式與版本");
         }
@@ -1335,7 +1336,8 @@ async function start() {
   } catch {}
   if (previous)
     try {
-      replace(decode(previous).world);
+      const data = decode(previous);
+      replace(data.world, data.motion);
       note("已接續自動存檔");
     } catch {
       note("自動存檔異常，已保留原檔");

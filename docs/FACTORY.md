@@ -124,3 +124,7 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 同族新增物種沿用 Avian 骨架、飛行片段及 Mantle 收翼。src/raptors.json 的 primaries 為由內到外十組右側羽尖 [x,y]，使用綁定姿態座標，另一翼鏡射。x 介於 1 和 2，y 介於 -0.5 和 0.85，皆不含端點，y 必須嚴格遞減。調長度和後掠時一併核對翼展與折疊。python3 tools/factory.py --plan 先查輸入及影響，python3 tools/factory.py 執行增量生產。
 - Blender 背景匯入輸出 GLB。test/mantle.py 取滑翔左右半翼長的 86.5%、89%、91.5%、94% 四截面，投影三角形並合併間隙小於等於半翼長 0.6% 的區段。每翼至少兩個截面應有兩段或以上。這能抓到翼展合格但翼尖黏成一片的退化。仍須看飛行實景及收翼狀態。
 - 本機預覽後 URL=http://127.0.0.1:3000 node tools/remiges.mjs 輸出五姿，OUT 指定目錄。URL=http://127.0.0.1:3000 NO_SHOTS=1 node tools/wings.mjs 走觸控選園、追蹤並驗證指定模擬時刻，跳過重複截圖。
+
+## 0.1.55 批次匯出與轉向驗收
+- Blender 產物在 tools/factory.py 的暫存區由 tools/lint.mjs 呼叫 tools/skin-check.mjs，直接檢查每個 primitive 的 POSITION、NORMAL、JOINTS_0 和 WEIGHTS_0。支援現行 float 權重和法線、U8/U16 骨索引及交錯 stride。若將來引入量化或壓縮，先對應解碼再驗收。npm run lint:assets 可獨立檢查既有成品。node test/skin.mjs 在記憶體破壞四份副本，確保檢查有效。
+- 共用動作、讀檔或新增物種時，在建置預覽執行 OUT=/tmp/turns URL=http://127.0.0.1:3000 node tools/turns.mjs。依 catalog 逐種從示範園找首次非食臺直角路線，以實際移動片段暖機、套用近景模型、觸控存讀後核對世界資料及根節點角度與位置。找不到路線即報錯，須為新移動域補代表案例。同步檢視 before / after 圖，不以位置相符推論全部關節正確。

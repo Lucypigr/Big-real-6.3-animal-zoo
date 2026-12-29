@@ -6,9 +6,9 @@ export class ParkClock {
   constructor(now: number) {
     this.last = now;
   }
-  reset(now: number) {
+  reset(now: number, fraction = 0) {
     this.last = now;
-    this.pending = 0;
+    this.pending = fraction * 100;
   }
   advance(now: number, rate: number, step: () => void) {
     const elapsed = Math.max(0, now - this.last);

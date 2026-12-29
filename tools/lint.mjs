@@ -1,3 +1,4 @@
+import { checkSkin } from "./skin-check.mjs";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -16,6 +17,7 @@ function inspect(file) {
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+  checkSkin(raw, g, file);
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const head = bones.indexOf("head");
   assert.ok(

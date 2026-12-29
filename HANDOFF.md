@@ -1,11 +1,11 @@
-# Goal 1 · 霧溪谷 0.1.54
+# Goal 1 · 霧溪谷 0.1.55
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
 首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員由入口步行到設施旁卸貨。
 
-下一步先改善近景、IK 與幀時間，完善史前重建與不同移動域，逐一驗收 8 種。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
+下一步按骨架族群批量驗收八物種近景、動作與園區負載，集中處理肉眼可見問題。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。不得進入 Goal 2 或宣稱正式完成。
 
 ## 第二輪 2026-12-29
 前一候選 f9d9f5ebad7c6646d8527c19c2a1c7f00ea03a08。新候選產物 docs/field-0.1.0.zip，解壓以 HTTP 服務執行。主程式 era.js 的 SHA256 為 7ad9d871986fe22b52e0d6f06bf77d78a7310a8851a4802b179cea633cfd6679。私有雲端預覽僅服務 dist。未合併 main，未啟用 Pages、CI。未識別可寫入的專案 Notion 日誌，請保留 docs/DEVLOG.md 增量。
@@ -224,3 +224,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.54
 基準 c0d22de。八景園 → 營運 → 展區客流 → 遊客視角，第 1、4、5 臺。src/littoral.ts 併入原濕地批次，src/habitat.ts 折面葉，src/view.ts 使用原有山谷探針，未改存檔和模擬。126 項通過，建置與觸控、水陸過渡、天候檢查見 QUALITY。未發布。下一批應回到八種動物整體驗收和正式品質缺口，保留玩家通道與營運閉環，避免調整局部亮度耗時。正式美術 0/8，實機及 WebGPU 待驗。未定位 Notion 專案頁。
+
+## 2026-12-29 · 0.1.55 · goal1
+從 d142946 接續。存檔外層新增可選 motion，src/view.ts 及 src/motion.ts 還原個體轉向和步態，保留原 World v1。轉向回歸與 GLB 逐頂點批次檢查用法在 docs/FACTORY.md，結果見 QUALITY。八種轉向可續，正式美術仍 0/8。下一批先按家族核對近景可讀性、動作及相鄰個體遮擋，集中修正後再做重大候選回歸。沿用未變更素材，無須重錄本次轉彎。未發布。

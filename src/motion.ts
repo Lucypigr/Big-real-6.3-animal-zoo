@@ -1,3 +1,4 @@
+import type { World } from "./world.ts";
 // Time is measured in simulation ticks. These presentation-only values are
 // never used for route reservations, consumption, or save migration.
 export const angleDelta = (from: number, to: number) =>
@@ -6,7 +7,61 @@ export const ease = (x: number) => {
   x = Math.max(0, Math.min(1, x));
   return x * x * (3 - 2 * x);
 };
-export function steering() {
+type Turn = {
+  last: number;
+  previousProgress: number;
+  start: number;
+  heading: number;
+  began: number;
+  target: number;
+  duration: number;
+  approach: number;
+};
+type Motion = { phase: number; turn: Turn };
+// Only the renderer consumes these optional hints. Reject mismatched routes,
+// stale timestamps and malformed rows without losing a valid park.
+export function restoreMotion(w: World, raw: unknown) {
+  const saved = new Map<number, Motion>();
+  let fraction = 0;
+  if (Array.isArray(raw) && raw.length <= w.animals.length) {
+    const animals = new Map(w.animals.map((a) => [a.id, a]));
+    for (const row of raw) {
+      const a = animals.get(row?.id),
+        t = row?.turn;
+      if (
+        !a ||
+        a.species !== row.species ||
+        a.p !== row.p ||
+        (a.path[0] ?? null) !== row.to ||
+        !t
+      )
+        continue;
+      const range = (x: number, min: number, max: number) =>
+        Number.isFinite(x) && x >= min && x <= max;
+      if (
+        !range(row.phase, 0, 1e12) ||
+        !range(t.last, w.time, w.time + 1) ||
+        !range(t.began, -100, t.last) ||
+        !range(t.previousProgress, 0, 1) ||
+        !range(t.duration, 0, 26) ||
+        !range(t.approach, 0, 0.6) ||
+        ![t.start, t.heading, t.target].every((x) => range(x, -1e9, 1e9)) ||
+        Math.abs(t.target - t.start) > Math.PI + 1e-6 ||
+        !range(
+          t.heading,
+          Math.min(t.start, t.target),
+          Math.max(t.start, t.target),
+        )
+      )
+        continue;
+      if (saved.size && fraction !== t.last - w.time) continue;
+      fraction = t.last - w.time;
+      saved.set(a.id, { phase: row.phase, turn: t });
+    }
+  }
+  return { saved, fraction };
+}
+export function steering(resume?: Turn) {
   let last: number | undefined,
     previousProgress = 0;
   let start = 0,
@@ -15,7 +70,18 @@ export function steering() {
     target = 0,
     duration = 0,
     approach = 0;
-  return (
+  if (resume)
+    ({
+      last,
+      previousProgress,
+      start,
+      heading,
+      began,
+      target,
+      duration,
+      approach,
+    } = resume);
+  const sample = (
     now: number,
     desired: number | undefined,
     progress: number,
@@ -65,6 +131,21 @@ export function steering() {
       bend,
     };
   };
+  return Object.assign(sample, {
+    snapshot: (): Turn | undefined =>
+      last === undefined
+        ? undefined
+        : {
+            last,
+            previousProgress,
+            start,
+            heading,
+            began,
+            target,
+            duration,
+            approach,
+          },
+  });
 }
 
 export function waterDepth(start: boolean, end: boolean, progress: number) {

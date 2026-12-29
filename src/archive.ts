@@ -23,7 +23,11 @@ const cell = (n: number) => int(n) && n < N * N;
 function requireValue(ok: boolean) {
   if (!ok) throw Error("存檔格式無效，原有進度不變");
 }
-export function decode(raw: string): { world: World; date: string } {
+export function decode(raw: string): {
+  world: World;
+  date: string;
+  motion?: unknown;
+} {
   requireValue(raw.length <= 3000000);
   const data = JSON.parse(raw),
     w: World = data.world;

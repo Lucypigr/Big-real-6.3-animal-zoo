@@ -2938,3 +2938,84 @@ test("挖池、連池、升岸、工作門與拆池會重新判定岸帶，不�
   assert.equal(edit(w, 111, "拆除"), "");
   assert.deepEqual(read(), []);
 });
+
+import { restoreMotion } from "../src/motion.ts";
+test("轉彎中途存讀保留次刻、步態與轉向後續，世界資料不變", () => {
+  const w = demo(),
+    a = w.animals[0];
+  while (w.time < 30) tick(w);
+  const track = steering();
+  track(29, 0, 0.95, false, 0.4);
+  track(30.375, Math.PI / 2, 0.015, false, 0.4);
+  const row = {
+    id: a.id,
+    p: a.p,
+    to: a.path[0] ?? null,
+    species: a.species,
+    phase: 16.8,
+    turn: track.snapshot(),
+  };
+  const loaded = decode(
+    JSON.stringify({ world: w, date: new Date().toISOString(), motion: [row] }),
+  );
+  const { saved, fraction } = restoreMotion(loaded.world, loaded.motion);
+  assert.equal(fraction, 0.375);
+  assert.equal(saved.get(a.id)?.phase, row.phase);
+  const resumed = steering(saved.get(a.id).turn),
+    clock = new ParkClock(0);
+  clock.reset(100, fraction);
+  assert.equal(
+    clock.advance(100, 0, () => assert.fail()),
+    0.375,
+  );
+  for (let t = 0; t <= 14; t++) {
+    const sample = (s) =>
+      s(30.375 + t, Math.PI / 2, 0.015 + t * 0.04, false, 0.4);
+    assert.deepEqual(sample(resumed), sample(track));
+  }
+  let ticks = 0;
+  assert.equal(
+    clock.advance(162.5, 1, () => ticks++),
+    0,
+  );
+  assert.equal(ticks, 1);
+  assert.deepEqual(loaded.world, JSON.parse(JSON.stringify(w)));
+});
+test("忽略舊檔缺少的動作資料、錯誤路段與不可信轉向值", () => {
+  const w = demo(),
+    a = w.animals[0],
+    s = steering();
+  s(w.time, 1, 0, false, 0.5);
+  const row = {
+    id: a.id,
+    p: a.p,
+    to: a.path[0] ?? null,
+    species: a.species,
+    phase: 0.5,
+    turn: s.snapshot(),
+  };
+  assert.equal(restoreMotion(w, [row]).saved.size, 1);
+  for (const raw of [
+    undefined,
+    null,
+    {},
+    [null],
+    [{ ...row, p: -1 }],
+    [{ ...row, to: -1 }],
+    [{ ...row, species: "?" }],
+    [{ ...row, phase: Infinity }],
+    ...[
+      { last: w.time + 2 },
+      { last: w.time - 1 },
+      { duration: 1e90 },
+      { heading: NaN },
+      { approach: -1 },
+      { previousProgress: 1.2 },
+      { start: null },
+    ].map((fields) => [{ ...row, turn: { ...row.turn, ...fields } }]),
+  ]) {
+    const result = restoreMotion(w, raw);
+    assert.equal(result.fraction, 0);
+    assert.equal(result.saved.size, 0);
+  }
+});
