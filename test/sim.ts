@@ -2123,3 +2123,48 @@ test("同種同齡同體色共用網格，切換年齡後不污染原始頂點�
     engine.dispose();
   }
 });
+
+test("體色使用四通道 16 位元，遠距 RGB 補不透明，跨齡重建不釋放共用骨架緩衝", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const source = new Mesh("coarse", scene),
+      data = new VertexData();
+    data.positions = [0, 0.22, 0.1, 0.12, 0.35, 0.2, 0.18, 0.41, 0.12];
+    data.indices = [0, 1, 2];
+    data.applyToMesh(source);
+    source.setVerticesData(
+      "color",
+      new Float32Array([0.4, 0.36, 0.23, 0.4, 0.5, 0.4, 0.32, 0.24, 0.7]),
+      false,
+      3,
+    );
+    const position = source.getVertexBuffer("position")!;
+    for (let pass = 0; pass < 3; pass++) {
+      const mesh = source.clone("animal");
+      const update = coat(mesh, "灣鱷", 2);
+      for (const phase of [1, 0.3, 0]) {
+        update(phase);
+        const view = mesh.getVertexBuffer("position")!,
+          color = mesh.getVertexBuffer("color")!;
+        assert.notEqual(view, position);
+        assert.equal(view.getWrapperBuffer(), position.getWrapperBuffer());
+        assert.equal(mesh.getIndices(), source.getIndices());
+        assert.ok(color.normalized);
+        assert.equal(color.byteStride, 8);
+        assert.ok(color.getData() instanceof Uint16Array);
+        const rgb = mesh.getVerticesData("color")!;
+        assert.equal(rgb.length, 12);
+        for (const i of [3, 7, 11]) assert.equal(rgb[i], 1);
+      }
+      mesh.dispose();
+      assert.ok(
+        !position.isDisposed && !position.getWrapperBuffer().isDisposed,
+      );
+      assert.equal(scene.geometries.length, 1);
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

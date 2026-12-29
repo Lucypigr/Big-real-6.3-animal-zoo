@@ -438,3 +438,9 @@ Chromium SwiftShader 844×390 觸控模擬，由空地建園、投放、聘僱�
 - Chromium WebGL2 SwiftShader，PATTERNS=1 node tools/portraits.mjs，832×496 同鏡位，每物種三種頂點色和，24 個近景法線、ORM、基色、骨架、環境光均載入。[八列三欄實景](docs/patterns-0140.jpg) 依序為黑鳶、白腹海鵰、哈斯特鷹、虹鱒、北極紅點鮭、錦鯉、異齒龍、灣鱷，左欄保留原色。白腹海鵰主要變化在翼，魚受水面遮色影響。非獨立新模型。PATTERNS=1 ONLY=koi,rainbow,sail,river,kite node tools/growth.mjs 於 800×500 檢查五種代表，近中遠換模和三齡比例、網格釋放、成體顏色總和均符合。這兩批取自本版相機修正前的建置，體色與骨架後續未變。
 - 實際家譜選擇異齒龍 2 時，直向自動拉遠使鏡頭落入樹冠，中心射線約 0.05 場景單位先撞到葉片。src/view.ts 檢查局部樹冠世界包圍盒，直向家譜取景上移，src/style.css 限制面板高度。[同一路徑修正前後](docs/canopy-0140.jpg)。最終版 node tools/palette.mjs，390×844 觸控選擇雙親，讀甲槽前後射線均先命中骨架網格，赭紅帆頂點色和相同，844×390 追蹤恢復置中。
 - Node 24.22.3，npm test 96 通過、0 失敗、0 跳過，npm run lint:assets、npm run build、python3 tools/package.py --preview 通過，36 檔逐一相符。未重新錄製未變的動作。未測實機或 WebGPU，新增色型首次生成成本與高密度記憶體需在重大候選版分級驗證，正式美術驗收仍待完成。
+
+## 0.1.41 · 2026-12-29 · 體色資料共用
+- Node 24.22.3、Babylon.js 9.40.0 NullEngine，基準 fea37ee。tools/coat-budget.mjs 載入八種三段共 24 個 GLB，每檔各測八個變體，共 192 組。非體色靜態頂點緩衝共用，索引及原始色保留。相對理論線性色的最大通道誤差 0.00000766。遠距 RGB 使用第四通道補足不透明度。
+- 每檔各一個新增變體的獨有靜態頂點和索引位元組，近景 13,826,796 → 3,105,996，中距 4,030,820 → 856,280，遠距 1,010,464 → 250,072，總計 18,868,080 → 4,212,348，減少 77.67%。依資料格式和長度計算，排除形變、貼圖與其他資源。不能推算全園記憶體、FPS 或下載量變化。[逐檔資料](docs/coat-budget-0141.json)
+- Chromium SwiftShader WebGL2，PATTERNS=1 ONLY=kite,koi,river,sail,rainbow node tools/portraits.mjs。832×496 實景 15 張側面、6 張斜視，相對上版相同位置 JPEG 的逐張 RGB 平均絕對差最大為 0.0141（0–255）。[五種對照，上舊下新](docs/coat-0141.jpg)。同條件 node tools/growth.mjs 於 800×500 驗證三段距離與三個生長階段。node tools/palette.mjs 390×844 模擬點擊與存讀、844×390 橫向追蹤通過。
+- npm test 97 通過，0 失敗、0 跳過。npm run build 與 python3 tools/package.py --preview 通過，36 檔相符。尚未確認實機 WebGPU、裝置資源壓力和完整動態美術驗收。

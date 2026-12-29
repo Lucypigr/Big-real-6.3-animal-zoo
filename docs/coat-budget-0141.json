@@ -1,0 +1,221 @@
+{
+  "baseline": "fea37ee",
+  "version": "0.1.41",
+  "buffers": [
+    {
+      "file": "kite.glb",
+      "vertices": 24882,
+      "indices": 118572,
+      "variantBytes": 436200,
+      "maxError": 7.638750567418029e-06,
+      "baselineBytes": 1929120
+    },
+    {
+      "file": "kite-mid.glb",
+      "vertices": 6530,
+      "indices": 28032,
+      "variantBytes": 108304,
+      "maxError": 7.64086683552323e-06,
+      "baselineBytes": 500104
+    },
+    {
+      "file": "kite-far.glb",
+      "vertices": 1744,
+      "indices": 6690,
+      "variantBytes": 27332,
+      "maxError": 7.652572577176997e-06,
+      "baselineBytes": 124996
+    },
+    {
+      "file": "sea-eagle.glb",
+      "vertices": 24882,
+      "indices": 118572,
+      "variantBytes": 436200,
+      "maxError": 7.647656335429964e-06,
+      "baselineBytes": 1929120
+    },
+    {
+      "file": "sea-eagle-mid.glb",
+      "vertices": 6530,
+      "indices": 28032,
+      "variantBytes": 108304,
+      "maxError": 7.634013891227864e-06,
+      "baselineBytes": 500104
+    },
+    {
+      "file": "sea-eagle-far.glb",
+      "vertices": 1744,
+      "indices": 6690,
+      "variantBytes": 27332,
+      "maxError": 7.641874488761857e-06,
+      "baselineBytes": 124996
+    },
+    {
+      "file": "haast.glb",
+      "vertices": 24882,
+      "indices": 118572,
+      "variantBytes": 436200,
+      "maxError": 7.633407104856715e-06,
+      "baselineBytes": 1929120
+    },
+    {
+      "file": "haast-mid.glb",
+      "vertices": 6530,
+      "indices": 28032,
+      "variantBytes": 108304,
+      "maxError": 7.643882539487556e-06,
+      "baselineBytes": 500104
+    },
+    {
+      "file": "haast-far.glb",
+      "vertices": 1744,
+      "indices": 6690,
+      "variantBytes": 27332,
+      "maxError": 7.648630270806756e-06,
+      "baselineBytes": 124996
+    },
+    {
+      "file": "rainbow.glb",
+      "vertices": 14837,
+      "indices": 76848,
+      "variantBytes": 272392,
+      "maxError": 7.656812667788948e-06,
+      "baselineBytes": 1162612
+    },
+    {
+      "file": "rainbow-mid.glb",
+      "vertices": 3747,
+      "indices": 19152,
+      "variantBytes": 68280,
+      "maxError": 7.650745898479805e-06,
+      "baselineBytes": 293100
+    },
+    {
+      "file": "rainbow-far.glb",
+      "vertices": 1129,
+      "indices": 5136,
+      "variantBytes": 19304,
+      "maxError": 7.62909685089741e-06,
+      "baselineBytes": 82528
+    },
+    {
+      "file": "char.glb",
+      "vertices": 14837,
+      "indices": 76848,
+      "variantBytes": 272392,
+      "maxError": 7.65681266789997e-06,
+      "baselineBytes": 1162612
+    },
+    {
+      "file": "char-mid.glb",
+      "vertices": 3747,
+      "indices": 19152,
+      "variantBytes": 68280,
+      "maxError": 7.646083831747141e-06,
+      "baselineBytes": 293100
+    },
+    {
+      "file": "char-far.glb",
+      "vertices": 1129,
+      "indices": 5136,
+      "variantBytes": 19304,
+      "maxError": 7.638960981382059e-06,
+      "baselineBytes": 82528
+    },
+    {
+      "file": "koi.glb",
+      "vertices": 13409,
+      "indices": 70440,
+      "variantBytes": 248152,
+      "maxError": 7.653784751870951e-06,
+      "baselineBytes": 1052692
+    },
+    {
+      "file": "koi-mid.glb",
+      "vertices": 3615,
+      "indices": 18456,
+      "variantBytes": 65832,
+      "maxError": 7.65323638918236e-06,
+      "baselineBytes": 282732
+    },
+    {
+      "file": "koi-far.glb",
+      "vertices": 1057,
+      "indices": 4848,
+      "variantBytes": 18152,
+      "maxError": 7.636547088574197e-06,
+      "baselineBytes": 77344
+    },
+    {
+      "file": "sail.glb",
+      "vertices": 29876,
+      "indices": 137316,
+      "variantBytes": 513640,
+      "maxError": 7.65472650532395e-06,
+      "baselineBytes": 2306200
+    },
+    {
+      "file": "sail-mid.glb",
+      "vertices": 9396,
+      "indices": 37170,
+      "variantBytes": 149508,
+      "maxError": 7.640245638207421e-06,
+      "baselineBytes": 713268
+    },
+    {
+      "file": "sail-far.glb",
+      "vertices": 2940,
+      "indices": 16572,
+      "variantBytes": 56664,
+      "maxError": 7.630884647363834e-06,
+      "baselineBytes": 197784
+    },
+    {
+      "file": "river.glb",
+      "vertices": 31075,
+      "indices": 121110,
+      "variantBytes": 490820,
+      "maxError": 7.652044296202476e-06,
+      "baselineBytes": 2355320
+    },
+    {
+      "file": "river-mid.glb",
+      "vertices": 12814,
+      "indices": 38478,
+      "variantBytes": 179468,
+      "maxError": 7.636352247542e-06,
+      "baselineBytes": 948308
+    },
+    {
+      "file": "river-far.glb",
+      "vertices": 2930,
+      "indices": 15606,
+      "variantBytes": 54652,
+      "maxError": 7.654887174357583e-06,
+      "baselineBytes": 195292
+    }
+  ],
+  "meanAbsoluteDifference8bit": {
+    "kite-1.jpg": 0.0,
+    "kite-2.jpg": 0.001114,
+    "kite-3.jpg": 0.002735,
+    "koi-1.jpg": 0.0,
+    "koi-2.jpg": 0.001084,
+    "koi-3.jpg": 0.001542,
+    "rainbow-1.jpg": 0.0,
+    "rainbow-2.jpg": 0.000464,
+    "rainbow-3.jpg": 0.000691,
+    "river-1-front.jpg": 0.0,
+    "river-1.jpg": 0.0,
+    "river-2-front.jpg": 0.006403,
+    "river-2.jpg": 0.003938,
+    "river-3-front.jpg": 0.008894,
+    "river-3.jpg": 0.003427,
+    "sail-1-front.jpg": 0.0,
+    "sail-1.jpg": 0.0,
+    "sail-2-front.jpg": 0.013606,
+    "sail-2.jpg": 0.008641,
+    "sail-3-front.jpg": 0.014072,
+    "sail-3.jpg": 0.00752
+  }
+}

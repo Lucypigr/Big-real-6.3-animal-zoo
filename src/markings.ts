@@ -1,5 +1,5 @@
 import { tint, type Pattern } from "./pigment.ts";
-import type { Geometry, Mesh } from "@babylonjs/core";
+import { Geometry, VertexBuffer, type Mesh } from "@babylonjs/core";
 import type { Species } from "./world.ts";
 
 // Vertex coordinates are in the undistorted, local GLB bind pose.
@@ -59,6 +59,44 @@ export function mark(
   }
 }
 
+// The asset container owns the rig for the lifetime of this scene. Borrow
+// immutable vertex streams with separate descriptors. Babylon rebinds morph
+// targets when applying the geometry, and owns each GPU index buffer.
+function paintedSurface(base: Geometry, key: number, rgba: Uint16Array) {
+  const geometry = new Geometry(base.id + "-coat-" + key, base.getScene());
+  const engine = base.getEngine();
+  geometry.setIndices(base.getIndices()!);
+  for (const kind of base.getVerticesDataKinds()) {
+    if (
+      kind === "color" ||
+      /^(position|normal|tangent|uv2?_|color)\d+$/.test(kind)
+    )
+      continue;
+    const v = base.getVertexBuffer(kind)!;
+    geometry.setVerticesBuffer(
+      new VertexBuffer(engine, v.getWrapperBuffer(), kind, {
+        useBytes: true,
+        stride: v.byteStride,
+        offset: v.byteOffset,
+        size: v.getSize(),
+        type: v.type,
+        normalized: v.normalized,
+        takeBufferOwnership: false,
+      }),
+      base.getTotalVertices(),
+    );
+  }
+  geometry.setVerticesBuffer(
+    new VertexBuffer(engine, rgba, "color", {
+      size: 4,
+      stride: 4,
+      type: VertexBuffer.UNSIGNED_SHORT,
+      normalized: true,
+    }),
+  );
+  return geometry;
+}
+
 const variants = new WeakMap<Geometry, Map<number, Geometry>>();
 export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const base = mesh.geometry!;
@@ -73,11 +111,13 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     let next = key ? cache.get(key) : base;
     if (!next || next.isDisposed()) {
       const pos = base.getVerticesData("position")!,
-        color = base.getVerticesData("color", true, true)!;
+        color = base.getVerticesData("color")!;
       const channels = color.length / (pos.length / 3),
         weight = band === 1 ? 0.44 : 1;
       if (channels !== 3 && channels !== 4)
         throw Error("育成模型頂點色格式錯誤");
+      // Always RGBA for WebGPU format alignment, even for the RGB far LOD.
+      const rgba = new Uint16Array((pos.length / 3) * 4);
       for (let i = 0, j = 0; i < pos.length; i += 3, j += channels) {
         const c = band
           ? mark(
@@ -100,10 +140,13 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
           color[j + 1] + weight * (c[1] - color[j + 1]),
           color[j + 2] + weight * (c[2] - color[j + 2]),
         );
-        for (let k = 0; k < 3; k++) color[j + k] = Math.min(1, rgb[k]);
+        const dest = (i / 3) * 4;
+        for (let k = 0; k < 3; k++)
+          rgba[dest + k] = Math.round(65535 * Math.min(1, Math.max(0, rgb[k])));
+        rgba[dest + 3] =
+          channels === 4 ? Math.round(color[j + 3] * 65535) : 65535;
       }
-      next = base.copy(base.id + "-coat-" + key);
-      next.setVerticesData("color", color, false, channels);
+      next = paintedSurface(base, key, rgba);
       cache.set(key, next);
     }
     if (next !== previous) next.applyToMesh(mesh);
