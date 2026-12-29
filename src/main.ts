@@ -1,3 +1,4 @@
+import { bookmarkPanel, recall, slots } from "./bookmarks.ts";
 import {giftPanel} from "./giftPanel.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { surveyPanel } from "./surveyPanel.ts";
@@ -438,6 +439,14 @@ function direct(dt: number) {
 }
 let driveVehicle: Vehicle = "接駁";
 let leaveDrive: (() => void) | undefined;
+function showShot(i:number) {
+  if (!recall(i,v.cam,()=>v.focus())) return note("機位尚未記錄或無法讀取");
+  tab="";
+  tool=null;
+  focusIndex=-1;
+  render();
+  note("機位"+slots[i]);
+}
 function render() {
   leaveDrive?.();
   leaveDrive = undefined;
@@ -1088,6 +1097,8 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "自訂鏡頭") {
+    bookmarkPanel(p,action,v.cam,!!v.following,showShot,()=>{tab="營運";render()});
   } else if (tab === "園區熱圖") {
     refreshCare = surveyPanel(w,p,action,(next,id)=>{
       if(id!==undefined){
@@ -1103,6 +1114,7 @@ function render() {
       render();
     },()=>edits.clear());
   } else if (tab === "營運") {
+    action("自訂鏡頭",()=>{tab="自訂鏡頭";render()});
     action("園區熱圖",()=>{tab="園區熱圖";render()});
     action("混養管理", () => {
       tab = "混養";
@@ -2233,6 +2245,13 @@ async function start() {
     $("#tourPause").textContent = paused ? "繼續園區" : "暫停園區";
   });
   window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.repeat ||
+      (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest("input,select,textarea")))) return;
+    if (!screening && !tool && (!tab || tab==="自訂鏡頭")) {
+      if (/^Digit[123]$/.test(e.code)) return showShot(Number(e.code.slice(-1))-1);
+      const id:Record<string,string>={KeyH:"#home", KeyP:"#pause", KeyT:"#track", Equal:"#zoom",Minus:"#out"};
+      if(id[e.code]) {e.preventDefault();$(id[e.code]).click();return;}
+    }
     if (screening && e.key === "Escape") finishTour();
     else if (e.key === "Escape" && tab === "隨車觀景") {
       tab = driveVehicle;
@@ -2252,7 +2271,7 @@ async function start() {
     ) {
       tab = "";
     }
-    if (!tab || scope) render();
+    if (!tab || scope || tab === "自訂鏡頭") render();
     if (!tool && !tab)
       note(
         w.land.some((c) => c.type === "觀景臺")

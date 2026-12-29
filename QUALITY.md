@@ -26,7 +26,7 @@
 供應財務 | 16 | 補貨、門票試算、帳本及六期貸款 | 營運 | finance | [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | 管線、容量、備援、停機、修復、水質 | 水電管網 | utilities | utilities-touch | 進行中 | 分區清運、回收、暖通
 季節與氣候 | 17 | 四季、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 季相植被、連續水位與排水網
-手機操作與鏡頭 | 18 | 點選、旋轉、縮放、特寫景深與拍照 | 畫布與營運 → 自然導覽 | play、lens-touch、tour | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
+手機操作與鏡頭 | 18 | 點選、旋轉、縮放、特寫景深與拍照、三個固定機位 | 畫布與營運 → 自然導覽、自訂鏡頭 | play、lens-touch、tour、[機位](docs/bookmarks-g2.jpg) | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 園區熱圖 | 18 | 九層、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 噪音傳播、微氣候
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | 十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 場景內逐步定位提示
@@ -978,3 +978,9 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - 建造 → 禮品店，營運調度。tools/gift-touch.mjs 直橫觸控、交易中讀檔、磨損停業、維修復業。售出 12 張明信片與一件木雕，收入 $205，薪資 $80。tools/drive-touch.mjs 驗證接駁與纜車放行、車窗與定鏡、換艙、行車存讀及降低動態。僅沿線手動控班和速度，尚無自由駕駛及多站路網。
 - docs/crowd-026.md 記錄 20 隻動物、200 名遊客的同檔遠景減面及近景修正。軟體繪製 P95 未達標，iPhone、實體 GPU 與本版長時測試待驗。接續跨家族量產、建造、遊客服務與鏡頭。仍屬工程候選，未覆蓋 main 或既有 Pages。原 GDD 未變。
 - npm run build、npm test 41 組指令 499 通過，0 失敗或跳過。node tools/lint.mjs 比對 129 份記錄一致，python3 test/factory.py 增量與無效資料檢查通過。era.js SHA256 9be28c7e7e132149eb91a4bfcc1b49dc8e686cd5e6d22e89df2ac1622824c815。Pages 回讀仍為 0.1.117。
+
+## 2026-12-30 · 0.2.7 · goal2 自 3541696 接續
+- 營運 → 自訂鏡頭。三個機位只存裝置目前瀏覽器，跨園共用，不修改園區存檔。案例如 docs/bookmarks-g2.jpg。H 全園、T 追蹤、P 暫停、數字 1–3 召回，WASD 平移避開文字輸入。追蹤時須先回全園才能記錄，更新機位可取消。
+- npm run build 通過。tools/bookmarks-touch.mjs 在 Chromium WebGL2 844×390 記錄、取消覆寫、追蹤鎖定、重新整理鍵盤召回，390×844 直向觸控召回。目標座標、半徑、角度與視野一致。test/bookmarks.ts 1 項、test/sim.ts 相關焦點及追蹤 2 項通過。
+- tools/rig-tree.mjs 將單根、父骨、循環與跨 LOD 檢查接入量產匯出。test/skin.mjs 通過 22 項，另加強其中的批次測試並單獨重跑通過。129 份資產記錄與原清冊一致，43 個示範園重播與 docs/park-batch-026.json 相同。16 組形態母版，13 組量產，43 種候選、0 種正式。未增加物種或重建資產。
+- 本輪按影響範圍測試，未作發布回歸、長時效能或 iPhone 實機驗收。維持既有 Pages 與 main。後續持續擴充不同解剖的母版和園區系統。

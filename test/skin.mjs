@@ -45,6 +45,24 @@ test("量產一次列出跨骨架及同種不同 LOD 的錯誤，不輸出殘缺
       if (bad.includes(file)) fs.writeFileSync(to, "invalid");
       else fs.copyFileSync(path.join("public", file), to);
     }
+    // A valid tree with the same names, order, weights and clip list,
+    // but an incorrectly attached dorsal fin in exactly one LOD.
+    const mid = path.join(stage, "grayling-mid.glb");
+    const bytes = fs.readFileSync(mid);
+    const size = bytes.readUInt32LE(12);
+    const g = JSON.parse(bytes.subarray(20, 20 + size));
+    const fin = g.nodes.findIndex(n => n.name === "dorsal_6");
+    const tail = g.nodes.find(n => n.name === "peduncle");
+    const waist = g.nodes.find(n => n.name === "waist");
+    assert.ok(tail.children.includes(fin));
+    tail.children.splice(tail.children.indexOf(fin), 1);
+    waist.children.push(fin);
+    const json = Buffer.from(JSON.stringify(g));
+    assert.ok(json.length <= size);
+    bytes.fill(32, 20, 20 + size);
+    json.copy(bytes, 20);
+    fs.writeFileSync(mid, bytes);
+    bad.push("grayling-mid.glb joint parents");
     const { failures, models } = inspectBatch(stage);
     assert.equal(models, null);
     const lines = failures.map((line) => line.split(" — ")[0]);
@@ -718,4 +736,16 @@ test("三階精度拒絕同骨數的錯誤動畫、鳥類動作順序錯誤及�
     );
     assert.throws(() => rigContract("absent" + suffix), /未登錄/);
   }
+});
+
+import { jointTree } from "../tools/rig-tree.mjs";
+test("骨名與骨數未變也能辨識接錯、雙親和脫離主樹的循環", () => {
+  const tree = (a,b,c) => jointTree({
+    skins:[{joints:[0,1,2]}],
+    nodes:[{name:"body",children:a},{name:"tail",children:b},{name:"fin",children:c}]
+  }, "fixture");
+  assert.notDeepEqual(tree([1],[2]),tree([1,2]));
+  assert.throws(()=>tree([1,2],[2]), /multiple parents/);
+  assert.throws(()=>tree([],[2],[1]), /cycle/);
+  assert.throws(()=>tree([1]), /one root/);
 });

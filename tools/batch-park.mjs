@@ -1,3 +1,4 @@
+import { jointTree } from "./rig-tree.mjs";
 // Join the build manifest to the same starter parks a player can load.
 // Simulation evidence is deliberately separate from visual acceptance.
 import { rigContracts, catalog } from "../src/fauna.ts";
@@ -16,18 +17,10 @@ const families = new Map();
 const trees = new Map();
 const base = new Map();
 function tree(file, bytes) {
-  const { nodes, skins } = JSON.parse(
-    bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString("utf8"),
+  return jointTree(
+    JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12))),
+    file,
   );
-  const ids = skins[0].joints;
-  const edges = ids.map((i) => {
-    const parent = ids.find((j) => nodes[j].children?.includes(i));
-    return [nodes[i].name, nodes[parent]?.name ?? null];
-  });
-  const result = Object.fromEntries(edges);
-  assert.equal(Object.keys(result).length, ids.length, file);
-  assert.equal(edges.filter(([, parent]) => !parent).length, 1, file);
-  return result;
 }
 assert.equal(files.size, rigContracts.size * 3);
 assert.equal(Object.keys(catalog).length, rigContracts.size);
@@ -56,7 +49,11 @@ for (const [asset, { family, species }] of rigContracts) {
   if (!base.has(family)) base.set(family, skeleton);
   const parentChanges = Object.entries(skeleton)
     .filter(([joint, parent]) => base.get(family)[joint] !== parent)
-    .map(([joint, parent]) => ({ joint, from: base.get(family)[joint], parent }));
+    .map(([joint, parent]) => ({
+      joint,
+      from: base.get(family)[joint],
+      parent,
+    }));
   const { latin, source } = plate(species);
   let w = demo(species);
   assert.ok(
@@ -137,6 +134,14 @@ const issues = rows
 console.log(counts, issues);
 fs.writeFileSync(
   process.env.OUT || "docs/park-batch-026.json",
-  JSON.stringify({ counts, sameNamedTree: [...trees.values()], rows }, null, 2) + "\n",
+  JSON.stringify(
+    { counts, sameNamedTree: [...trees.values()], rows },
+    null,
+    2,
+  ) + "\n",
 );
-assert.deepEqual(issues, [], "Inspect per-animal exceptions in the batch report");
+assert.deepEqual(
+  issues,
+  [],
+  "Inspect per-animal exceptions in the batch report",
+);

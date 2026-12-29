@@ -234,7 +234,12 @@ export async function view(
   cam.pinchDeltaPercentage = 0.006;
   cam.panningSensibility = 85;
   const keys = new Set<string>();
-  window.addEventListener("keydown", (e) => keys.add(e.code));
+  window.addEventListener("focusin", () => keys.clear());
+  window.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+        (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest("input,select,textarea")))) return;
+    keys.add(e.code);
+  });
   window.addEventListener("keyup", (e) => keys.delete(e.code));
   window.addEventListener("blur", () => keys.clear());
   function pan() {

@@ -1,3 +1,4 @@
+import { jointTree } from "./rig-tree.mjs";
 import { rigContract, rigContracts, verifyClips } from "../src/fauna.ts";
 import { checkSkin } from "./skin-check.mjs";
 import fs from "node:fs";
@@ -31,7 +32,7 @@ const birds = [
   ),
   ...Object.values(JSON.parse(fs.readFileSync("src/raptors.json", "utf8"))),
 ];
-function inspect(file, dir) {
+function inspect(file, dir, trees) {
   const key = file.replace(/\.glb$/, "");
   const contract = rigContract(key);
   const asset = key.replace(/-(mid|far)$/, "");
@@ -41,6 +42,7 @@ function inspect(file, dir) {
   assert.equal(raw.readUInt32LE(), 0x46546c67);
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
+  trees.set(file, jointTree(g, file));
   checkSkin(raw, g, file, p);
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const head = bones.indexOf("head");
@@ -325,6 +327,7 @@ function inspect(file, dir) {
   };
 }
 export function inspectBatch(dir) {
+  const trees = new Map();
   const models = [],
     failures = [];
   function collect(label, check) {
@@ -337,7 +340,7 @@ export function inspectBatch(dir) {
   }
   for (const name of rigContracts.keys()) {
     const all = [name + ".glb", name + "-mid.glb", name + "-far.glb"].map(
-      (file) => collect(file, () => inspect(file, dir)),
+      (file) => collect(file, () => inspect(file, dir, trees)),
     );
     models.push(...all);
     const [near, mid, far] = all;
@@ -346,6 +349,9 @@ export function inspectBatch(dir) {
       [far, 0.25],
     ]) {
       if (!near || !other) continue;
+      collect(other.file + " joint parents", () =>
+        assert.deepEqual(trees.get(other.file), trees.get(near.file)),
+      );
       for (const field of ["bones", "clips"])
         collect(other.file + " " + field, () =>
           assert.deepEqual(other[field], near[field]),
