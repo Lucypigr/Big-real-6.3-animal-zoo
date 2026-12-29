@@ -728,3 +728,54 @@ test("自然接觸十個 tick 雙方只記一次，中途讀檔保持同伴，�
     assert.equal(w.animals[0].memory?.count, 1);
   }
 });
+
+import { Matrix, Vector3 } from "@babylonjs/core";
+import { enclosed } from "../src/visibility.ts";
+test("只有視錐四角都落在園內，且眼睛高於地表時才省略遠景", () => {
+  const down = (x: number, aspect: number, low: number, high = 0) => {
+    const eye = new Vector3(x, 5, 0);
+    const view = Matrix.LookAtLH(eye, new Vector3(x, 0, 2), Vector3.Up());
+    const proj = Matrix.PerspectiveFovLH(0.8, aspect, 0.06, 300);
+    return enclosed(eye, view.multiply(proj), low, high);
+  };
+  assert(down(0, 1.6, -1.4));
+  assert(down(0, 0.46, -1.4));
+  assert(!down(0, 1.6, -1.4, 4.95));
+  assert(!down(22, 1.6, -1.4));
+  assert(!down(23, 1.6, -1.4));
+  assert(down(17, 1.6, 0));
+  assert(!down(17, 1.6, -3));
+  assert(!down(17, 2.3, 0));
+  const eye = new Vector3(0, 4, 0);
+  assert(
+    !enclosed(
+      eye,
+      Matrix.LookAtLH(eye, new Vector3(0, 4, 5), Vector3.Up()).multiply(
+        Matrix.PerspectiveFovLH(0.8, 1.6, 0.06, 300),
+      ),
+      -1.4,
+      0,
+    ),
+  );
+});
+
+import { partner } from "../src/observe.ts";
+test("同框優先實際回應者，沒有回應時取同種最近個體，平手用穩定 ID", () => {
+  const w = demo("錦鯉");
+  const [a, b, c] = w.animals;
+  Object.assign(a, { p: 82, path: [], t: 0 });
+  Object.assign(b, { p: 81, path: [], t: 0 });
+  Object.assign(c, { p: 83, path: [], t: 0 });
+  assert.equal(partner(a, [c, b, a])?.id, Math.min(b.id, c.id));
+  c.p = 84;
+  assert.equal(partner(a, w.animals), b);
+  a.contact = { peer: c.id, since: 1 };
+  assert.equal(partner(a, w.animals), c);
+  delete a.contact;
+  b.path = [80];
+  b.t = 0.7;
+  c.path = [83];
+  c.t = 0.5;
+  assert.equal(partner(a, w.animals), c);
+  assert.equal(partner(a, [a, { ...b, species: "灣鱷" }]), undefined);
+});

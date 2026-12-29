@@ -1,3 +1,5 @@
+import { pairCamera } from "./observe.ts";
+import { visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, shoreline, terrace } from "./bank.ts";
@@ -428,6 +430,7 @@ export async function view(
     grass.isPickable = false;
   }
   const details = new TransformNode("buildings", scene);
+  const cull = visibility(scene, cam);
   const position = (p: number) => at(p, world().land[p].h * step);
   const facilities = new Map<number, Mesh[]>();
   const doors = new Map<number, TransformNode>();
@@ -834,6 +837,10 @@ export async function view(
       facility?.push(m);
     }
     makeGrass(blades);
+    cull.rebuild(
+      world().land,
+      details.getChildMeshes().filter((m) => m.parent === details) as Mesh[],
+    );
   }
   rebuild();
   const { t: shade, ctx: ground } = surface("shade", 64);
@@ -1009,7 +1016,19 @@ export async function view(
   }
   const actors = new Map<number, ReturnType<typeof actor>>();
   let follow = 0;
-  function focus(id = 0) {
+  let companion = 0,
+    framePair: ReturnType<typeof pairCamera> | undefined;
+  function focus(id = 0, peer = 0) {
+    const subject = world().animals.find((a) => a.id === id);
+    companion =
+      subject &&
+      peer !== id &&
+      world().animals.some(
+        (a) => a.id === peer && a.species === subject.species,
+      )
+        ? peer
+        : 0;
+    framePair = subject && companion ? pairCamera(subject.species) : undefined;
     cache?.invalidate();
     follow = id;
     for (const timber of ["795238", "554538"])
@@ -1232,7 +1251,13 @@ export async function view(
       );
       const dist =
         a.id === follow ? cam.radius : V.Distance(current, cam.position);
-      const detailDistance = dist * (aquatic ? 2.8 : 1);
+      // Portrait pairs occupy a large fraction of the short axis even
+      // when the fitted camera has to move farther from the subjects.
+      const trackedPair = companion && (a.id === follow || a.id === companion);
+      const detailDistance =
+        dist *
+        (aquatic ? 2.8 : 1) *
+        (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
       const wanted = level(detailDistance, previous?.lod, animal);
       let lod = wanted;
       if (animal) {
@@ -1483,7 +1508,7 @@ export async function view(
             }
           }
         }
-        if (a.id === follow)
+        if (a.id === follow && !companion)
           cam.target.copyFrom(
             root.position.add(
               new V(
@@ -1502,7 +1527,7 @@ export async function view(
           root.position.addInPlace(face.normalize().scale(1.48 * unload));
         }
         visual.pose!(progress * 3, !!a.path.length, false, unload);
-        if (a.id === follow)
+        if (a.id === follow && !companion)
           cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
       } else {
         const k = w.land[a.p].queue.indexOf(a.id);
@@ -1533,6 +1558,18 @@ export async function view(
         a.root.dispose();
         actors.delete(id);
       }
+    if (framePair) {
+      const first = actors.get(follow),
+        second = actors.get(companion);
+      if (first && second)
+        framePair(
+          cam,
+          first.root.position,
+          second.root.position,
+          engine!.getAspectRatio(cam),
+        );
+      else focus(first ? follow : 0);
+    }
     if (raining)
       drops.position.set(
         cam.target.x,
@@ -1621,6 +1658,7 @@ export async function view(
     for (const texture of sceneryMaps)
       texture.anisotropicFilteringLevel = mode.filter;
     cache?.invalidate();
+    if (mode.shadows) cull.reset();
     scene.shadowsEnabled = mode.shadows;
     engine!.setHardwareScalingLevel(mode.scale);
     engine!.resize();
@@ -1629,6 +1667,9 @@ export async function view(
   return {
     get setting() {
       return setting;
+    },
+    get companion() {
+      return companion;
     },
     cache,
     weather,

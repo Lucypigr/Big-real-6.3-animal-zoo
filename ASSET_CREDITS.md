@@ -70,3 +70,7 @@ node tools/lint.mjs | cmp - docs/assets.json
 - 沿用原創皮膚法線和粗糙度、Blender 4.3.2 與現有工具。未取得新第三方素材，未啟用 Draco。每份模型仍為一個繪製 primitive。tools/strain.py 讀回關節蒙皮，tools/limbs.mjs 以遊戲引擎取樣，tools/limbs-film.sh 使用 FFmpeg 編碼無聲影像。
 - 接地校準重做承重足墊、指節與爪尖截面，與引擎 52 mm 踝高對齊。無新增素材來源或費用。
 - docs/changes-0112.jpg 取相同視角的 tools/close.mjs 截圖，上排 0.1.11、下排 0.1.12。docs/limbs-0112.jpg 為步行取樣的第 13 號影格比較。docs/rest-0112.mp4、wildlife-0112.mp4 分別由本版 tools/rest.mjs、field-film.mjs 取樣，遊玩、補給與池塘 WebM 為本版 Playwright 操作錄影。
+
+## 0.1.13 · 2026-12-29
+- 原創雙隻觀察鏡頭。docs/pair-menu-0113.jpg、pair-landscape-0113.jpg、pair-portrait-0113.jpg 和 pairs-0113.jpg 由 tools/pair.mjs 取得實際遊戲截圖與並置比較。沿用現有九個 GLB、貼圖和音效，未新增第三方資產或付費服務。
+- docs/pair-0113.mp4 由 FILM=1 node tools/pair.mjs 產生的 180 幀 844×390 實景，FFmpeg H.264 20 fps 無音軌。

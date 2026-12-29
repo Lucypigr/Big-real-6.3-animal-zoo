@@ -1,3 +1,4 @@
+import { partner } from "./observe.ts";
 import { behaviour } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
@@ -254,10 +255,28 @@ function render() {
       render();
     });
   } else if (tab === "個體") {
+    p.textContent = w.animals.length
+      ? "選擇動物，查看體力與互動紀錄。"
+      : "請先引進動物";
+    const pair = action("雙隻同框", () => {
+      const a = w.animals[focusIndex];
+      if (!a) return;
+      const peer = partner(a, w.animals);
+      if (!peer) return;
+      v.focus(a.id, peer.id);
+      tab = "";
+      render();
+    });
+    const refreshPair = () => {
+      const a = w.animals[focusIndex];
+      pair.hidden = !a || !partner(a, w.animals);
+    };
+    refreshPair();
     for (const a of w.animals)
       action(a.species + " " + a.id, () => {
         v.focus(a.id);
         focusIndex = w.animals.indexOf(a);
+        refreshPair();
       });
     p.id = "needs";
   } else if (tab === "存檔") {
@@ -468,7 +487,22 @@ async function start() {
               a.memory.count +
               " 次"
             : "尚無持續一秒的互動紀錄");
-      else if (!tab) note(line);
+      else if (!tab) {
+        const peer = v.companion && w.animals.find((b) => b.id === v.companion);
+        if (peer)
+          note(
+            a.species +
+              " " +
+              a.id +
+              " ＋ " +
+              peer.id +
+              " · " +
+              (a.contact?.peer === peer.id
+                ? "互動中"
+                : behaviour(a) + "／" + behaviour(peer)),
+          );
+        else note(line);
+      }
     }
   }, 250);
   let previous = "";

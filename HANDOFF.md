@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.12
+# Goal 1 · 霧溪谷 0.1.13
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -96,3 +96,7 @@ TRACK=1 OLD="$OLD" NEW="$NEW" node tools/late.mjs
 基準 2b8076b。從「存檔」選示範園或二疊紀園，再點「追蹤」縮放。六份四足模型已改成跨越肘膝的混合權重，灣鱷游泳改局部收肢。Blender 4.3.2 依 ASSET_CREDITS 重建後，另跑 OUT=/tmp/strain.json blender -b -t 2 --python-exit-code 1 -P tools/strain.py。檢查 docs/strain-0112.json，勿回到水中固定腳掌的舊做法。URL 指向建置，OUT 指向新資料夾，node tools/limbs.mjs 取樣，sh tools/limbs-film.sh 資料夾 輸出.mp4。正式驗收 0/8。肩髖接合、眼球光澤、足掌和不同年齡解剖比例仍須細作。不可將成體等比縮小計入幼體。
 - e61e544 之後另修足墊。接地需同時驗證四腳後墊與外伸爪尖，不能只取整體最低點。記錄見 docs/rest-0112.json。使用同一 52 mm 踝高，保留各 LOD 的承重平面。
 - 0.1.12 程式 3741f43f29990bbc8a883db1e7b4d84e2f2e5c07，32 個瀏覽器工作正常結束。docs/benchmark-0.1.12.json 同時保留較差的單輪長測與跨版本交錯測試。後續不可將短測視為長時間流暢證據。下一步優先檢查肩髖輪廓、體型差異與近景效能。未部署 Pages，保留 main。
+
+## 0.1.13 · 2026-12-29
+0.1.12 基準 895aff7。營運 → 動物清單 → 選個體 → 雙隻同框。src/observe.ts 僅管理鏡頭，保留原本的接觸判定與固定 tick。src/visibility.ts 只處理靜態、無法點選的草叢與岸邊批次，勿直接加入會淡出的圍欄。另在視線必定落地時略過遠景。開啟即時陰影須先恢復完整索引。
+URL 指建置，OUT 指資料夾，node tools/pair.mjs 測三物種橫直切換。FILM=1 另取連續畫面。OLD、NEW 指兩份建置，OUT 指新資料夾，node tools/frustum.mjs 比對 15 個鏡頭。保留 npm test、型別及既有回歸。勿推論所有鏡頭都無遮蔽或自動構圖可以涵蓋任意大距離。

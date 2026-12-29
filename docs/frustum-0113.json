@@ -1,0 +1,137 @@
+[
+  {
+    "name": "track",
+    "tri": 57901,
+    "width": 551,
+    "height": 344,
+    "hash": "779f944363366f996b14435c8ed478ff916ed755e24a7a79181cf921a0a7baf7",
+    "after": 43460,
+    "equal": true
+  },
+  {
+    "name": "above",
+    "tri": 55711,
+    "width": 551,
+    "height": 344,
+    "hash": "39e26dec7691e667af6174a5f7604c91105f7afceb99b5c00dff7f224e229dd2",
+    "after": 41942,
+    "equal": true
+  },
+  {
+    "name": "horizon",
+    "tri": 63025,
+    "width": 551,
+    "height": 344,
+    "hash": "2147f219e316e8443932d6a8c6fdce187dc12e9c9bb31727a47e10805bcfafc5",
+    "after": 58240,
+    "equal": true
+  },
+  {
+    "name": "turn",
+    "tri": 45803,
+    "width": 551,
+    "height": 344,
+    "hash": "7588edec55eadabbd0865bb63b81bf40b9f3ffdd454fb5e7aa5ac50e413a4bb6",
+    "after": 29282,
+    "equal": true
+  },
+  {
+    "name": "edge",
+    "tri": 18829,
+    "width": 551,
+    "height": 344,
+    "hash": "90dc5535908c6baa23b20de11c1666a967ac52cb3fa7c06c9f738f455147b706",
+    "after": 13485,
+    "equal": true
+  },
+  {
+    "name": "sky",
+    "tri": 45523,
+    "width": 551,
+    "height": 344,
+    "hash": "baf93ba0196a09114707267b4fc4a438aa440328ece7a84358157c5d69a8d00b",
+    "after": 40947,
+    "equal": true
+  },
+  {
+    "name": "field",
+    "tri": 60559,
+    "width": 551,
+    "height": 344,
+    "hash": "4a59d154b363625fb16e63b9c776264dbbec98095b7766428a6a5b9b15d872d6",
+    "after": 60431,
+    "equal": true
+  },
+  {
+    "name": "near",
+    "tri": 86697,
+    "width": 551,
+    "height": 344,
+    "hash": "78900e2b113e4344b524ba7590d2003769ccedc4292406cec14098f27a9ec106",
+    "after": 71168,
+    "equal": true
+  },
+  {
+    "name": "rain",
+    "tri": 73721,
+    "width": 551,
+    "height": 344,
+    "hash": "a9f018829439ff562d86e17c5c098483ab03ecfc823b3a642ba44b40da0bded3",
+    "after": 58416,
+    "equal": true
+  },
+  {
+    "name": "dusk",
+    "tri": 69997,
+    "width": 551,
+    "height": 344,
+    "hash": "8fdcf9dde90cef8cd10189c21417e4f8662977428f1b50732114943630238616",
+    "after": 56036,
+    "equal": true
+  },
+  {
+    "name": "shadow",
+    "tri": 100383,
+    "width": 800,
+    "height": 500,
+    "hash": "3a8cd334c51880cac47b76b53f8e2727f0cf6f9c4f6bbdf4b8dc65e335a7e757",
+    "after": 100383,
+    "equal": true
+  },
+  {
+    "name": "back",
+    "tri": 57901,
+    "width": 551,
+    "height": 344,
+    "hash": "4329a9a1af0f8798b1153283ff3acd6797bdf3738ac1bd578e7deb2630425daa",
+    "after": 43460,
+    "equal": true
+  },
+  {
+    "name": "rebuild",
+    "tri": 83127,
+    "width": 551,
+    "height": 344,
+    "hash": "ea16990badf5506584f94f96bd7a84f295578947a9b087df906573327e626bbf",
+    "after": 70510,
+    "equal": true
+  },
+  {
+    "name": "portrait",
+    "tri": 58555,
+    "width": 268,
+    "height": 582,
+    "hash": "acb973f946e79c3166419d07661ce970dde4329f1f1d1c695ad195eb3e0be59c",
+    "after": 41682,
+    "equal": true
+  },
+  {
+    "name": "wide",
+    "tri": 63511,
+    "width": 582,
+    "height": 268,
+    "hash": "c2098dea5973f57c0b2e6576fb7266ddc8348be90362e73bb3331cdc87626817",
+    "after": 47694,
+    "equal": true
+  }
+]
