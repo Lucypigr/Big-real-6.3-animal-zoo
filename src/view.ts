@@ -1,3 +1,4 @@
+import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
 import { alertable, disturbance } from "./journal.ts";
 import { alertPose, vigilance } from "./startle.ts";
@@ -1523,6 +1524,11 @@ export async function view(
   let scope: ReturnType<typeof deckScope> | undefined;
   cam.onAfterCheckInputsObservable.add(() => scope?.update());
   let follow = 0;
+  let guidedYaw: number | undefined,
+    side = 1;
+  const guidedEye = new V();
+  let overviewAspect = 0,
+    overviewFit: ReturnType<typeof overview>;
   let autoRadius: number | undefined;
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
@@ -1531,6 +1537,8 @@ export async function view(
   let cheek: ReturnType<typeof contactOrbit> | undefined;
   function focus(id = 0, peer = 0, face = false, group = false) {
     lens.stop();
+    guidedYaw = undefined;
+    overviewAspect = 0;
     inspected = undefined;
     scope = undefined;
     cam.lowerBetaLimit = 0.08;
@@ -1769,6 +1777,7 @@ export async function view(
     portraitPanel = false,
     sidePanel = 0,
     rightRail = 0,
+    shot?: Shot,
   ) {
     const w = world(),
       seen = new Set<number>();
@@ -1777,6 +1786,23 @@ export async function view(
     absent.clear();
     degraded.clear();
     scope?.sync(w);
+    if (shot && !shot.id) {
+      // The tour blocks construction. Only orientation changes can alter the fit.
+      const ratio = engine!.getAspectRatio(cam);
+      if (overviewAspect !== ratio) {
+        overviewFit = overview(w, ratio, 0.67, normalFov);
+        overviewAspect = ratio;
+      }
+      const fit = overviewFit;
+      cam.alpha = -Math.PI / 2 + shot.azimuth;
+      cam.beta = 0.67;
+      cam.target.set(fit?.tx ?? 0, 0, fit?.tz ?? -3);
+      cam.fov = fit?.fov ?? normalFov;
+      cam.radius = Math.min(
+        76,
+        (fit?.radius ?? 46) * (1 + 0.08 * (1 - shot.approach)),
+      );
+    }
     const { subjects, watchers } = audience(w);
     const reserved = new Set<number>();
     const colors = displays(w);
@@ -2032,6 +2058,26 @@ export async function view(
       const single = animal && a.id === follow && !companion;
       const aspect = single ? engine!.getAspectRatio(cam) : 1;
       const shortAxis = Math.min(1, aspect);
+      if (single && shot && shot.id === a.id) {
+        // Compute the normal whole-body fit afresh before composing the
+        // shot. Never feed the previous close-up radius back into the fit.
+        cam.fov = normalFov;
+        cam.beta =
+          (aquatic ? 0.84 : horse ? 1.27 : bird ? 1.22 : 1.13) -
+          0.34 * (1 - shot.approach);
+        if (guidedYaw === undefined) {
+          guidedYaw = flank(yaw, current.x, current.z);
+          side = Math.sign(angleDelta(Math.PI - yaw, guidedYaw)) || 1;
+        }
+        if (!shot.reduced)
+          guidedYaw = guideAngle(
+            guidedYaw,
+            Math.PI - yaw + side * 1.27,
+            engine!.getDeltaTime(),
+          );
+        cam.alpha = guidedYaw + shot.azimuth;
+        autoRadius = cam.radius;
+      }
       let fitted = 0;
       if (single && autoRadius !== undefined) {
         if (Math.abs(cam.radius - autoRadius) > 0.001) autoRadius = undefined;
@@ -2058,7 +2104,8 @@ export async function view(
           : dist * (aquatic ? 2.8 : 1)) *
         (trackedPair ? Math.min(0.88, engine!.getAspectRatio(cam) * 0.88) : 1);
       const wanted =
-        (single && close) || (animal && scope?.id === a.id)
+        (single && (close || shot?.id === a.id)) ||
+        (animal && scope?.id === a.id)
           ? ""
           : level(detailDistance, previous?.lod, animal);
       let lod = wanted;
@@ -2786,6 +2833,27 @@ export async function view(
               ),
             ),
           );
+        if (single && shot && shot.id === a.id) {
+          const face = portrait(a.species);
+          // Leave airborne birds room for the entire stroke. Suppress
+          // close-ups on fallback LODs while the near rig is streaming.
+          const weight =
+            lod === ""
+              ? shot.portrait * (bird ? 1 - ease((arc?.lift ?? 0) / 0.34) : 1)
+              : 0;
+          if (weight) {
+            visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
+            visual.anchor(guidedEye);
+            V.LerpToRef(cam.target, guidedEye, weight, cam.target);
+          }
+          const distance = face.distance * Math.sqrt(size);
+          cam.lowerRadiusLimit = 0.64 * distance;
+          cam.radius =
+            cam.radius * (1 - weight) * (1 + 1.35 * (1 - shot.approach)) +
+            weight * distance;
+          cam.beta += (face.beta - cam.beta) * weight;
+          cam.fov += (portraitFov(aspect) - cam.fov) * weight;
+        }
       } else if ("job" in a) {
         const unload = Math.sin((Math.PI * a.work) / 10);
         if (a.job !== null && a.work) {

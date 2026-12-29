@@ -5262,3 +5262,49 @@ test("晴雨雙獸園的覓食及飲水衝突不應耗盡健康", () => {
     }
   }
 });
+
+import { tour, shotAt, guideAngle } from "../src/documentary.ts";
+test("自然導覽按物種去重、優先不同生境，不改寫八景園", () => {
+  const w = unpack(estates[0]),
+    before = structuredClone(w);
+  const run = tour(w.animals);
+  assert.deepEqual(
+    run.subjects.map((s) => s.species),
+    [
+      "錦鯉",
+      "黑鳶",
+      "異齒龍",
+      "灣鱷",
+      "虹鱒",
+      "北極紅點鮭",
+      "白腹海鵰",
+      "哈斯特鷹",
+    ],
+  );
+  assert.equal(run.frame().id, 0);
+  assert.ok(run.advance(60000));
+  assert.ok(run.frame().progress < 0.05);
+  for (const s of run.subjects) {
+    assert.ok(run.next());
+    assert.equal(run.frame().id, s.id);
+    assert.equal(run.frame().progress, 0);
+    for (let i = 0; i < 51; i++) assert.ok(run.advance(250));
+    assert.equal(run.advance(250), false);
+  }
+  assert.equal(run.next(), false);
+  assert.deepEqual(w, before);
+});
+test("導覽首尾淡場、穩定全身與特寫、減少動態和跨界短弧", () => {
+  for (const u of [0, 1]) {
+    assert.equal(shotAt(5, u, false).fade, 1);
+    assert.equal(shotAt(5, u, false).portrait, 0);
+  }
+  assert.equal(shotAt(5, 0.4, false).portrait, 0);
+  assert.equal(shotAt(5, 0.7, false).portrait, 1);
+  assert.equal(shotAt(0, 0.7, false).portrait, 0);
+  const still = shotAt(5, 0.7, true);
+  assert.equal(still.portrait + still.fade + Math.abs(still.azimuth), 0);
+  assert.equal(still.approach, 1);
+  assert.ok(guideAngle(3.13, -3.13, 16) > 3.13);
+  assert.ok(Math.abs(guideAngle(0, 3, 5000)) < 0.21);
+});

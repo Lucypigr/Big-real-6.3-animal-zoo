@@ -1,3 +1,4 @@
+import { tour } from "./documentary.ts";
 import { stopRain, showerTicks } from "./rain.ts";
 import { feedback } from "./reviews.ts";
 import { treatment } from "./recovery.ts";
@@ -247,6 +248,70 @@ function read(slot: string) {
 }
 let closeForecast: (() => void) | undefined;
 let refreshCare: (() => void) | undefined;
+let screening: ReturnType<typeof tour> | undefined;
+function finishTour() {
+  if (!screening) return;
+  screening = undefined;
+  $("#documentary").hidden = true;
+  document.body.classList.remove("touring");
+  focusIndex = -1;
+  v.focus();
+  render();
+  note("導覽結束 · 單指旋轉，雙指縮放與平移");
+}
+function cut() {
+  if (!screening) return;
+  const { index, subjects } = screening;
+  const current = subjects[index - 1];
+  focusIndex = current ? w.animals.findIndex((a) => a.id === current.id) : -1;
+  if (current && focusIndex < 0) return finishTour();
+  v.focus(current?.id ?? 0);
+  $("#chapter small").textContent =
+    index +
+    1 +
+    " / " +
+    (subjects.length + 1) +
+    "　" +
+    (current?.label ?? "自然導覽");
+  $("#chapter strong").textContent = current?.species ?? "霧溪谷";
+  $("#tourNext").textContent =
+    index === subjects.length ? "再看一次" : "下一景";
+  $("#tourPause").textContent = paused ? "繼續園區" : "暫停園區";
+}
+function startTour() {
+  if (!w.animals.length) return note("請先引進動物");
+  screening = tour(
+    w.animals,
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  tab = "";
+  tool = null;
+  cut();
+  render();
+  document.body.classList.add("touring");
+  $("#documentary").hidden = false;
+  $("#tourNext").focus({ preventScroll: true });
+}
+function direct(dt: number) {
+  if (!screening) return;
+  if (!screening.advance(dt)) {
+    if (!screening.next()) {
+      finishTour();
+      return;
+    }
+    cut();
+  }
+  const shot = screening.frame();
+  const a = w.animals[focusIndex];
+  const caption = a
+    ? growth(a, w.time).stage + "　·　" + behaviour(a)
+    : screening.subjects.length + " 種生物　·　" + w.animals.length + " 隻動物";
+  const line = $("#chapter span");
+  if (line.textContent !== caption) line.textContent = caption;
+  $("#timeline").style.transform = "scaleX(" + shot.progress + ")";
+  $("#shade").style.opacity = String(shot.fade);
+  return shot;
+}
 function render() {
   closeForecast?.();
   closeForecast = undefined;
@@ -480,6 +545,7 @@ function render() {
   } else if (tab === "營運") {
     p.id = "report";
     updateReport();
+    action("自然導覽", startTour).disabled = w.animals.length === 0;
     action("即時營運圖", () => {
       tab = "營運圖";
       render();
@@ -1321,6 +1387,19 @@ async function start() {
   syncRain();
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
+  bind("#tourNext", () => {
+    if (!screening) return;
+    if (!screening.next()) return startTour();
+    cut();
+  });
+  bind("#tourEnd", finishTour);
+  bind("#tourPause", () => {
+    $("#pause").click();
+    $("#tourPause").textContent = paused ? "繼續園區" : "暫停園區";
+  });
+  window.addEventListener("keydown", (e) => {
+    if (screening && e.key === "Escape") finishTour();
+  });
   bind("#home", () => {
     const scope = !!v.scope;
     v.focus();
@@ -1504,6 +1583,7 @@ async function start() {
         inspecting && portrait
           ? 1 - $("#home").getBoundingClientRect().left / innerWidth
           : 0,
+        direct(dt),
       );
       updateSchool();
       if (boot && v.scene.getActiveIndices() > 0 && v.scene.isReady()) {

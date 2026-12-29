@@ -628,3 +628,70 @@ section:has(#operations) > button {
     line-height: 1.35;
   }
 }
+
+body.touring :is(header, aside, footer, output, .fish-tag) {
+  display: none;
+}
+#documentary {
+  position: fixed;
+  inset: 0;
+  color: #fff9ed;
+  background: linear-gradient(0deg, #0b1919a6, transparent 28%);
+  touch-action: none;
+}
+#shade {
+  position: absolute;
+  inset: 0;
+  background: #0a1a18;
+  pointer-events: none;
+}
+#chapter {
+  position: absolute;
+  left: calc(var(--left) + 8px);
+  bottom: calc(var(--bottom) + 10px);
+  display: grid;
+  gap: 1px;
+  text-shadow:
+    0 1px 5px #071a16,
+    0 0 15px #10281c;
+  border-left: 2px solid #e4c27b;
+  padding-left: 14px;
+}
+#chapter small {
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffebbe;
+}
+#chapter strong {
+  font: 600 clamp(22px, 3vw, 34px)/1.4 serif;
+  letter-spacing: 4px;
+}
+#chapter span {
+  font-size: 14px;
+}
+#tourControls {
+  position: absolute;
+  top: var(--top);
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  background: #102f2ada;
+  border: 1px solid #f4edcc4a;
+  border-radius: 12px;
+}
+#tourControls button {
+  font-size: 14px;
+  padding: 0 11px;
+}
+#tourNext {
+  color: #ffdf9e;
+}
+#timeline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #edc77f;
+  transform-origin: left;
+}
