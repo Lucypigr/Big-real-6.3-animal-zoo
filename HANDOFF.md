@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.77
+# Goal 1 · 霧溪谷 0.1.78
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -300,3 +300,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 0.1.77 · 2026-12-29（台灣）
 接續 goal1 2da351b3，存檔 → 虹鱒池 → 追蹤，特寫觀察餌粒。共用背鰭七支點、年齡差異和 Blender 匯出驗收接入四種魚三層。測試與圖片見 QUALITY.md，批次指令見 docs/FACTORY.md。167 項通過、建置與 46 檔 HTTP 核對通過。10 種可玩候選，0 正式。保留 GDD 及舊存檔，未發布或同步 Notion。後續優先跨物種共用的群體避讓、急轉接觸和園區經營，沿用本批暫停切換與成幼體對照。正式美術、實機和重大版回歸仍待驗。
+
+## 0.1.78 · 2026-12-29（台灣）
+接續 goal1 acef4ad。營運 → 福利巡查 → 選魚，按建議選址或分流選址。src/channel.ts 共用單列水道位置限制與分流，src/world.ts 沿用傳統占位及扣料。舊存檔無新增欄位。npm test 162 + 8、npm run build、tools/channel-batch.mjs、tools/channel.mjs、tools/single-bank.mjs 及本機 HTTP 46 檔比對見 QUALITY.md。七個有健康損失的單站案例已驗證可用增站解決。未調整經濟、GDD、既有素材與授權。10 可玩候選、0 正式。未發布、未辨識 Notion 專案日誌、iPhone 未實測。後續優先整體近景與動作、可重用動物或環境資產、園區流程，無須重錄單列選址。

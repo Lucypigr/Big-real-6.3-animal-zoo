@@ -3824,3 +3824,92 @@ test("環景雲量在方位接縫連續，天頂一致且不因切換天候重�
   for (let row = 0; row < height / 2; row++)
     assert.equal(cover[row * width], cover[(row + 1) * width - 1]);
 });
+
+function narrowPond(sp: keyof typeof catalog, trays: number[]) {
+  const w = fresh();
+  for (const p of [80, 81, 82, 83, 84, 85])
+    assert.equal(edit(w, p, "池塘"), "");
+  for (const p of trays) assert.equal(edit(w, p, "食臺"), "");
+  for (const p of [80, 82, 84]) assert.equal(edit(w, p, sp), "");
+  return w;
+}
+
+test("單列兩端有料也不能越過同伴，施工與補料按個體可達範圍判斷", () => {
+  const w = narrowPond("錦鯉", [79, 86]);
+  const a = w.animals[1];
+  const before = structuredClone(w);
+  assert.deepEqual(assess(w, a).info.reach, [81, 82, 83, 84]);
+  assert.ok(assess(w, a).info.cutOff);
+  assert.ok(!guide(w)[4][0]);
+  const plan = suggest(w, a)!;
+  assert.equal(plan.kind, "食臺");
+  assert.deepEqual(w, before);
+  assert.ok(improve(w, { ...plan, tile: 65 }));
+  assert.deepEqual(w, before);
+  assert.equal(improve(w, plan), "");
+  assert.ok(guide(w)[4][0]);
+  assert.equal(w.cash, before.cash - 90);
+  assert.ok(improve(w, plan));
+  assert.equal(w.cash, before.cash - 90);
+  w.land[plan.tile].stock = 0;
+  const info = assess(w, a).info;
+  assert.equal(info.tray, plan.tile);
+  assert.equal(info.stock, 0);
+  assert.ok(!info.cutOff);
+  assert.equal(suggest(w, a), undefined);
+  for (let i = 0; i < 100; i++) tick(w);
+  assert.ok(!a.journal?.some((e) => e.kind === "進食"));
+  assert.equal(edit(w, plan.tile, "補料"), "");
+  for (let i = 0; i < 150; i++) tick(w);
+  assert.ok(a.journal?.some((e) => e.kind === "進食"));
+});
+
+test("四種魚單列同時取食，唯一瓶頸分流後保留健康與庫存", () => {
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    if (catalog[sp].domain !== "水生") continue;
+    for (const tile of [67, 68]) {
+      const w = narrowPond(sp, [tile]);
+      const a = w.animals[1];
+      assert.equal(assess(w, a).distribute, true);
+      assert.equal(improve(w, suggest(w, a)!), "");
+      const count = new Map<number, number>();
+      for (let i = 0; i < 1300; i++) {
+        tick(w);
+        for (const b of w.animals) {
+          assert.equal(b.health, 100, sp + " " + tile + " " + i);
+          if (b.timer === 35 && b.action === "進食")
+            count.set(b.id, (count.get(b.id) ?? 0) + 1);
+        }
+      }
+      assert.equal(count.size, 3);
+      for (const meals of count.values()) assert.ok(meals >= 2);
+      assert.equal(
+        w.land.reduce((s, t) => s + t.stock, 0),
+        20 - [...count.values()].reduce((s, n) => s + n, 0),
+      );
+    }
+  }
+});
+
+test("轉角單列維持先後次序，移動中重載一致，拓寬成環後重算可達範圍", () => {
+  const w = fresh();
+  for (const p of [80, 81, 82, 97, 112, 127])
+    assert.equal(edit(w, p, "池塘"), "");
+  for (const p of [66, 113]) assert.equal(edit(w, p, "食臺"), "");
+  for (const p of [112, 80, 82]) assert.equal(edit(w, p, "虹鱒"), "");
+  assert.deepEqual(assess(w, w.animals[2]).info.reach, [81, 82, 97, 112]);
+  for (let i = 0; i < 12; i++) tick(w);
+  assert.ok(w.animals.some((b) => b.t > 0));
+  const loaded = roundTrip(w);
+  for (let i = 0; i < 800; i++) {
+    tick(w);
+    tick(loaded);
+    const [last, first, middle] = w.animals;
+    assert.ok(first.p < middle.p && middle.p < last.p);
+  }
+  assert.deepEqual(loaded, w);
+  for (const a of loaded.animals)
+    assert.ok(a.journal?.some((e) => e.kind === "進食"));
+  assert.equal(edit(w, 96, "池塘"), "");
+  assert.equal(assess(w, w.animals[2]).info.reach, undefined);
+});

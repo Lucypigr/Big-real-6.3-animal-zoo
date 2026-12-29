@@ -1,3 +1,4 @@
+import { channel } from "./channel.ts";
 import { stock } from "./school.ts";
 import { accessRules, links, x, z, type Species, type World } from "./world.ts";
 
@@ -34,7 +35,22 @@ export function care(w: World, a: World["animals"][number]) {
     water ||= drink(p);
     for (const n of links(w, p)) if (allowed(w.land[n].type, n)) cells.add(n);
   }
+  const reach = fish
+    ? channel(
+        cells,
+        w.animals.filter((b) => cells.has(b.p)),
+      )?.range(a)
+    : undefined;
+  const anyTray = tray ?? empty;
+  if (reach) {
+    tray = empty = undefined;
+    for (const p of reach) {
+      tray ??= food(p);
+      empty ??= food(p, true);
+    }
+  }
   tray ??= empty;
+  const cutOff = tray === undefined && anyTray !== undefined;
   const peers = w.animals.filter(
     (b) => b.id !== a.id && b.species === a.species && cells.has(b.p),
   ).length;
@@ -42,7 +58,8 @@ export function care(w: World, a: World["animals"][number]) {
   const stock = tray === undefined ? 0 : w.land[tray].stock;
   const issues = [];
   if (!water) issues.push("缺水，請接通可飲水的池岸");
-  if (tray === undefined)
+  if (cutOff) issues.push("單列水道無法超越同伴，請在可停靠區旁增設食臺");
+  else if (tray === undefined)
     issues.push(fish ? "請在同高池岸加設食臺" : "請接通棲地與食臺");
   else if (!stock) issues.push("食臺已空，請補料");
   if (a.health < 100) issues.push("健康受損，先排除缺水或缺料");
@@ -72,6 +89,8 @@ export function care(w: World, a: World["animals"][number]) {
     issues.length ? issues.join("\n") : hint,
   ].join("\n");
   return {
+    reach,
+    cutOff,
     summary,
     water,
     tray,

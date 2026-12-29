@@ -1,3 +1,4 @@
+import { channel, channelPlan } from "./channel.ts";
 import { observe, subject, type Observation } from "./observation.ts";
 import { teaLoad, teaRoute } from "./tea.ts";
 import { provisionTrip } from "./forage.ts";
@@ -727,7 +728,16 @@ export function tick(w: World) {
   }
   // A queue is shared by all cells of one connected pond for this tick.
   // Paths that avoid moving bodies are still evaluated per swimmer.
-  let queues: Map<number, { capacity: number; queue: Animal[] }> | undefined;
+  let queues:
+    | Map<
+        number,
+        {
+          capacity: number;
+          queue: Animal[];
+          moves?: ReturnType<typeof channelPlan>;
+        }
+      >
+    | undefined;
   const groups = new Map<Species, number>();
   const index = new Map<number, Animal>();
   for (const b of w.animals) {
@@ -922,99 +932,118 @@ export function tick(w: World) {
               );
             return distances.get(p)!;
           };
-          const members = w.animals.filter(
-            (b) =>
-              pond.cells.has(b.p) &&
-              catalog[b.species].domain === "水生" &&
-              b.hunger >= joinAt,
+          const residents = w.animals.filter(
+            (b) => pond.cells.has(b.p) && catalog[b.species].domain === "水生",
           );
+          const members = residents.filter((b) => b.hunger >= joinAt);
           members.sort(
             (u, v) =>
               v.hunger - u.hunger ||
               distance(u.p) - distance(v.p) ||
               u.id - v.id,
           );
-          bank = { capacity: pond.stations.size, queue: members };
+          const line = members.length
+            ? channel(pond.cells, residents)
+            : undefined;
+          bank = {
+            capacity: pond.stations.size,
+            queue: members,
+            moves: line && channelPlan(line, members, feeding),
+          };
           for (const p of pond.cells) queues.set(p, bank);
         }
         const { queue, capacity } = bank;
-        const rank = queue.indexOf(a);
-        if (rank >= 0 && rank < capacity) {
-          const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
-          if (direct?.length) {
-            a.path = direct;
-            a.action = "覓食";
-          } else if (next.length > 1 && clear(next[0])) {
-            a.path = [next[0]];
-            a.action = "覓食";
-          } else {
-            a.action = "等候餵食";
-          }
-          continue;
-        }
-        if (meal !== undefined || queue.length) {
-          const leader = queue[0];
-          // Reserve the accessible approach. Otherwise a fish that has
-          // yielded can turn around and immediately block the fork again.
-          const openLane = leader
-            ? route(w, leader.p, true, feeding, (_, p) => clear(p))
-            : null;
-          const block =
-            openLane ??
-            (leader ? route(w, leader.p, true, feeding, allowed) : []);
-          if (
-            rank >= 1 &&
-            next.length > 2 &&
-            clear(next[0]) &&
-            !block?.includes(next[0])
-          ) {
-            a.path = [next[0]];
-            a.action = "覓食";
+        if (bank.moves) {
+          const step = bank.moves.get(a.id);
+          if (step && clear(step.p)) {
+            a.path = [step.p];
+            a.action = step.yielding ? "讓出水道" : "覓食";
             continue;
           }
-          const away =
-            swimmers.find(
-              (p) =>
-                !feeding(p) && !block?.includes(p) && !near(lane).includes(p),
-            ) ??
-            swimmers.find(
-              (p) =>
-                !feeding(p) &&
-                ((!next.length && !openLane?.length) || !block?.includes(p)),
-            ) ??
-            // At a fork with two feeding cells served by one tray, the
-            // waiting swimmer must be able to pull into the spare bay.
-            (block?.includes(a.p)
-              ? swimmers.find((p) => feeding(p) && !block.includes(p))
-              : undefined);
-          if (
-            away !== undefined &&
-            (next.length <= 1 ||
-              block?.includes(a.p) ||
-              // Let the second row clear a side pocket when the leader's
-              // lane is boxed in by two or more waiting fish.
-              (!openLane &&
-                leader &&
-                !leader.path.length &&
-                block?.some(
-                  (p) =>
-                    occupied.has(p) &&
-                    near(p).includes(a.p) &&
-                    !near(p).some(
-                      (q) => clear(q) && !feeding(q) && !block.includes(q),
-                    ) &&
-                    w.animals.some(
-                      (b) => b.p === p && !b.path.length && !b.timer,
-                    ),
-                )))
-          ) {
-            a.action = "讓出水道";
-            a.path = [away];
-            continue;
-          }
-          if (queue.length) {
+          if (a.energy >= 20 || a.hunger >= 45) {
             a.action = "等候餵食";
             continue;
+          }
+          // A tired standby can use the normal rest path below.
+        } else {
+          const rank = queue.indexOf(a);
+          if (rank >= 0 && rank < capacity) {
+            const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
+            if (direct?.length) {
+              a.path = direct;
+              a.action = "覓食";
+            } else if (next.length > 1 && clear(next[0])) {
+              a.path = [next[0]];
+              a.action = "覓食";
+            } else {
+              a.action = "等候餵食";
+            }
+            continue;
+          }
+          if (meal !== undefined || queue.length) {
+            const leader = queue[0];
+            // Reserve the accessible approach. Otherwise a fish that has
+            // yielded can turn around and immediately block the fork again.
+            const openLane = leader
+              ? route(w, leader.p, true, feeding, (_, p) => clear(p))
+              : null;
+            const block =
+              openLane ??
+              (leader ? route(w, leader.p, true, feeding, allowed) : []);
+            if (
+              rank >= 1 &&
+              next.length > 2 &&
+              clear(next[0]) &&
+              !block?.includes(next[0])
+            ) {
+              a.path = [next[0]];
+              a.action = "覓食";
+              continue;
+            }
+            const away =
+              swimmers.find(
+                (p) =>
+                  !feeding(p) && !block?.includes(p) && !near(lane).includes(p),
+              ) ??
+              swimmers.find(
+                (p) =>
+                  !feeding(p) &&
+                  ((!next.length && !openLane?.length) || !block?.includes(p)),
+              ) ??
+              // At a fork with two feeding cells served by one tray, the
+              // waiting swimmer must be able to pull into the spare bay.
+              (block?.includes(a.p)
+                ? swimmers.find((p) => feeding(p) && !block.includes(p))
+                : undefined);
+            if (
+              away !== undefined &&
+              (next.length <= 1 ||
+                block?.includes(a.p) ||
+                // Let the second row clear a side pocket when the leader's
+                // lane is boxed in by two or more waiting fish.
+                (!openLane &&
+                  leader &&
+                  !leader.path.length &&
+                  block?.some(
+                    (p) =>
+                      occupied.has(p) &&
+                      near(p).includes(a.p) &&
+                      !near(p).some(
+                        (q) => clear(q) && !feeding(q) && !block.includes(q),
+                      ) &&
+                      w.animals.some(
+                        (b) => b.p === p && !b.path.length && !b.timer,
+                      ),
+                  )))
+            ) {
+              a.action = "讓出水道";
+              a.path = [away];
+              continue;
+            }
+            if (queue.length) {
+              a.action = "等候餵食";
+              continue;
+            }
           }
         }
       }

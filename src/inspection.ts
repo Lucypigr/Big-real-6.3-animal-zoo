@@ -58,6 +58,7 @@ function habitatMap(
 ) {
   const { info, coverage } = report;
   const c = map.getContext("2d")!;
+  const reach = new Set(info.reach);
   for (const [i, t] of w.land.entries()) {
     const u = x(i) * 20,
       v = (N - 1 - z(i)) * 20;
@@ -70,6 +71,7 @@ function habitatMap(
         : t.type === "池塘"
           ? "#aacbd2"
           : "#e0e1d3";
+    if (reach.has(i)) c.fillStyle = "#00877d";
     if (coverage.trays.has(i))
       c.fillStyle = w.land[i].stock ? "#b55c18" : "#8d3534";
     c.fillRect(u, v, 19, 19);
@@ -91,7 +93,7 @@ function habitatMap(
       c.fillRect(u + 8, v + 2, 3, 15);
     }
   }
-  if (report.population >= 3 && coverage.longest && !plan) {
+  if (!info.reach && report.population >= 3 && coverage.longest && !plan) {
     c.beginPath();
     for (const [j, tile] of coverage.route.entries()) {
       const px = x(tile) * 20 + 10,
@@ -188,6 +190,7 @@ export function inspection(
       r.boundary,
       r.issues,
       r.info.tray,
+      r.info.reach,
       r.coverage.route,
       [...r.coverage.trays].map((i) => [i, w.land[i].stock]),
       plan,
@@ -219,7 +222,8 @@ export function inspection(
       "白點 個體　綠 陸地　深藍 可達水域　橙 食臺　紅 缺料" +
       (r.boundary.length ? "　紅方塊 可直達園界，請檢查邊界" : "") +
       (plan?.kind === "外移圍欄" ? "　藍 新圍欄　＋ 新草地" : "") +
-      (r.population >= 3 && r.coverage.longest && !plan
+      (r.info.reach ? "　藍綠 此魚可停靠區" : "") +
+      (!r.info.reach && r.population >= 3 && r.coverage.longest && !plan
         ? "　黃線 最遠取食路徑"
         : "");
     readings.replaceChildren();

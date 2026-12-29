@@ -217,3 +217,6 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 以 python3 tools/factory.py 為增量入口。共用 tools/koi.py 改動會重建錦鯉及三種鮭科，專屬 tools/dorsal.py 只影響北極茴魚。近中遠距離沿用相同 7 個背鰭支點，按鰭基長度分布，局部軸沿鰭高。鰭膜與近景鰭條套用同一組權重，根部接軀幹，上方由鄰近支點控制，每點最多四骨。物種成長量在 src/school.ts 或 src/growth.ts 設定，取樣後依年齡重設絕對長度。
 
 升版前 tools/lint.mjs 檢查骨名和旋轉通道。工廠只對受影響的魚執行 test/dorsal.py，以 Blender 回讀暫存 GLB，檢查蒙皮、兩段動作各五個時刻的變形高度、循環端點及三層偏差。全魚複驗可用 blender -b -t 2 --python-exit-code 1 -P test/dorsal.py。啟動 3000 埠預覽後，OUT=/tmp/fins node tools/fin-review.mjs 取得成幼魚側視，URL=http://127.0.0.1:3000 node tools/rig-swap.mjs 檢查暫停切換。測試機位固定，玩家鏡頭另以 ONLY=rainbow node tools/sideview.mjs 檢查。
+
+## 0.1.78 · 新水生物種的取食回歸
+node tools/channel-batch.mjs 自動選取 catalog 的水生物種。輸出各物種的配置總數、出現健康損失的組數及對應位元遮罩，最低位是第一格。合作讓位只適用同高、無岔路、具有兩端的水道。若新物種需要不同體長占格或能上下交錯，須另核對這項假設。URL 指向本機預覽，OUT 指向圖片目錄，node tools/channel.mjs 以錦鯉檢查巡查和選址的觸控操作。此測試不取代新物種的造型、動作及真機驗收。

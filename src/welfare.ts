@@ -64,7 +64,7 @@ export function assess(w: World, a: Animal) {
   const distribute =
     population >= 3 &&
     coverage.trays.size === 1 &&
-    coverage.longest > 3 &&
+    (coverage.longest > 3 || (!!info.reach && coverage.lanes.size === 1)) &&
     info.stock > 0;
   const required = residents.reduce(
     (sum, b) =>
@@ -117,6 +117,8 @@ export function assess(w: World, a: Animal) {
       );
   }
   if (fish) {
+    if (info.reach)
+      rows.push(["單列可停靠區", info.reach.length + " 格", !info.cutOff]);
     const spare = wet - residents.length;
     rows.push(["讓行水道", spare + " 格空位", spare >= 1]);
     if (spare < 1) issues.push("擴池留一格空水道");
@@ -245,8 +247,14 @@ function safe(w: World, plan: Proposal) {
   if (
     kind === "食臺"
       ? !after.coverage.trays.has(tile) ||
+        !after.info.stock ||
         (before.info.stock > 0 &&
-          after.coverage.longest >= before.coverage.longest)
+          after.coverage.longest >= before.coverage.longest &&
+          !(
+            before.info.reach &&
+            after.coverage.longest === before.coverage.longest &&
+            after.coverage.lanes.size > before.coverage.lanes.size
+          ))
       : !after.info.water ||
         (before.info.water && before.connectedWater >= after.connectedWater)
   )
@@ -280,10 +288,18 @@ export function suggest(w: World, a: Animal) {
   const ranked = [];
   for (const tile of candidates) {
     if (w.animals.some((b) => inUse(b, tile))) continue;
+    if (
+      info.reach &&
+      !info.reach.some(
+        (p) => near(p).includes(tile) && w.land[p].h === w.land[tile].h,
+      )
+    )
+      continue;
     if (kind === "食臺" && info.stock) {
       const test = feedingArea(w, info.cells, fish, tile);
       if (
-        test.longest >= coverage.longest ||
+        test.longest > coverage.longest ||
+        (!info.reach && test.longest === coverage.longest) ||
         test.lanes.size <= coverage.lanes.size
       )
         continue;

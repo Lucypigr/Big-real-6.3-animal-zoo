@@ -54,9 +54,11 @@ export function guide(w: World) {
         ponds.every((p) => p.stations.size > 0),
       hungry
         ? hungry.name +
-          (hungry.tray === undefined
-            ? " 無可達食臺，請檢查路徑與池岸高差。"
-            : " 食臺已空，請補料。")
+          (hungry.cutOff
+            ? " 無法在單列水道超車。營運 → 福利巡查 → 建議選址。"
+            : hungry.tray === undefined
+              ? " 無可達食臺，請檢查路徑與池岸高差。"
+              : " 食臺已空，請補料。")
         : fish.length
           ? "照護 → 各池岸邊放同高食臺，缺糧請補料。"
           : "照護 → 設食臺，缺糧時點補料。",
