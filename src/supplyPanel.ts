@@ -1,5 +1,7 @@
+import { cartCapacity, cartPrice } from "./circuit.ts";
 import {
   cancelSupply,
+  setCircuit,
   deliveryPath,
   gate,
   orders,
@@ -21,6 +23,24 @@ export function supplyPanel(
 ) {
   headline.id = "supply";
   const sites = supplySites(w);
+  let deck = !!w.keeper!.cart;
+  const circuit = action("", () => {
+    const start = !w.keeper!.cart;
+    if (
+      !confirm(
+        start
+          ? "租用巡迴推車 $" +
+              cartPrice +
+              "？可走觀景臺側道，入口裝 " +
+              cartCapacity +
+              " 箱，每格 8 刻。優先補食臺，卸貨每箱 10 份 $35。退車不退租金。"
+          : "結束巡迴並退車？本次運送將中止，未派出的排程保留。",
+      )
+    )
+      return;
+    notify(setCircuit(w, start) || (start ? "已啟用巡迴補給" : "已安排退車"));
+    refresh();
+  });
   const bulk = action("批次派送", () => {
     const { added, blocked } = supplyAll(w);
     notify(
@@ -42,7 +62,11 @@ export function supplyPanel(
       if (cancel !== scheduled(w, p)) notify("狀態已更新，請重新確認");
       else if (cancel) {
         cancelSupply(w, p);
-        notify("已撤單 · 缺貨時仍會自動補給");
+        notify(
+          w.keeper?.cart
+            ? "已撤單 · 10 秒後恢復自動補給"
+            : "已撤單 · 缺貨時仍會自動補給",
+        );
       } else notify(supply(w, p) || "已加入排程");
       refresh();
     });
@@ -52,6 +76,17 @@ export function supplyPanel(
   function refresh() {
     const k = w.keeper!,
       queue = orders(k);
+    const captionCart = k.cart?.returning
+      ? "返程退車中"
+      : k.cart
+        ? "結束巡迴"
+        : "巡迴補給 $" + cartPrice;
+    if (circuit.textContent !== captionCart) circuit.textContent = captionCart;
+    circuit.disabled = !!k.cart?.returning;
+    if (deck !== !!k.cart) {
+      deck = !!k.cart;
+      for (const row of rows) row.reachable = !!deliveryPath(w, gate, row.p);
+    }
     let available = 0;
     for (const { p, button, reachable } of rows) {
       const c = w.land[p],
@@ -103,7 +138,16 @@ export function supplyPanel(
       k.status +
       " · 已送 " +
       k.delivered +
-      " 趟\n待完成 " +
+      (k.cart
+        ? " 站 · 車上 " +
+          k.cart.load +
+          "/" +
+          cartCapacity +
+          " 箱 · 第 " +
+          k.cart.trips +
+          " 趟"
+        : " 趟") +
+      "\n待完成 " +
       count +
       " 站 · 預計 $" +
       count * 35 +
@@ -111,8 +155,10 @@ export function supplyPanel(
       (!sites.length
         ? "請先建食臺、茶屋、禮品店或驛站"
         : w.cash < 35
-          ? "每趟需 $35，請補足資金"
-          : "每趟 10 份，卸貨扣 $35。批次依低庫存優先，通道中斷先跳過。");
+          ? "每站需 $35，請補足資金"
+          : k.cart
+            ? "觀景臺側道開放 · 每站 10 份，卸貨扣 $35。排程優先，空車回入口裝貨。"
+            : "每趟 10 份，卸貨扣 $35。批次依低庫存優先，通道中斷先跳過。");
     if (headline.textContent !== text) headline.textContent = text;
   }
   refresh();

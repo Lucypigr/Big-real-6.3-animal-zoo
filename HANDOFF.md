@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.9
+# Goal 2 · 霧溪谷 0.2.10
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -510,3 +510,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - npm run build、npm test 47 組命令 538 項，0 失敗或跳過。node tools/lint.mjs 138 項逐檔相符。docs/park-batch-029.json、docs/breeding-029.json 各 46 園通過，含 13 園先擴池。原 GDD 未改，Pages、main 保留，無付費資源。
 - tools/soak-compare.mjs 以 5b24e50 和本版各自讀取既有八景及外環園。兩園各 9000 tick，每 300 tick 完整比對與新版重載，60 次結果一致。docs/soak-029.json 中外環在不手動補料時存在既有飢餓與卡位，末段 8 隻健康歸零。八景園最低 100。須優先處理窄口互讓和補給診斷。另以 era.js 655b18d00bdb1cb91335a9409ba02de3ce890b8de6b9e4efebe53bf85ef57686 執行開放日 15 分鐘軟體渲染，結果另記。
 - python3 test/factory.py 初次在共用 cavity.py 變更的期望清單漏列三種四鰭海爬類，補正預期後完整快取與拒絕測試通過。
+
+## 0.2.10 · 2026-12-30
+- 從 goal2 9450d96 接續。GDD 保持原 SHA。新增三種滄龍類，存檔選示範園或從科研復育。49 種候選、18 組形態母版、15 組跨種、0 正式。見 docs/FACTORY.md、docs/QUALITY_GAPS.md 與 QUALITY.md。
+- 營運 → 補給排程 → 巡迴補給 → 返回營運 → 補給通道檢查。src/circuit.ts、src/accessPlan.ts 以可達性及動物卡位分別診斷。重現指令、四組比較與 0.2.9 長測見 docs/outer-ring-0210.md。npm run build、npm test、node tools/batch-park.mjs、node tools/breeding-batch.mjs 通過。
+- 續推 Goal 2。依覆蓋缺口擴充其餘解剖家族，同步推進檢疫診療、專業員工和分區、遷園、交通及災害等矩陣缺口。保留原分支、存檔、正式品質、手機與長測要求。未驗真機，尚未進入 Goal 3。公開站維持 0.1.117。

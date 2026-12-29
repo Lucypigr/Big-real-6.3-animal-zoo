@@ -1,3 +1,4 @@
+import { accessPanel } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
 import { settlement, supportIncome } from "./funding.ts";
 import { coursePanel } from "./coursePanel.ts";
@@ -1129,6 +1130,18 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "補給通道檢查") {
+    accessPanel(w,p,action,(next)=>{
+      if(!paused||tab!=="補給通道檢查")return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"工作門完工 · 暫停時可從建造撤銷");
+      audio.build();
+    },(tile)=>{
+      focusIndex=-1;
+      v.visitSite(tile);
+      tab="";
+      render();
+    },()=>{tab="營運";render()});
   } else if (tab === "兩站觀察課") {
     refreshCare=coursePanel(w,p,action,()=>{tab="營運";render()},(tile)=>{
       focusIndex=-1;
@@ -1144,6 +1157,7 @@ function render() {
         focusIndex=w.animals.findIndex(a=>a.id===id);
         if(focusIndex>=0)v.focus(id);
       }
+      if(next==="補給通道檢查"&&!paused)$("#pause").click();
       tab=next;
       render();
     },(tile)=>{
@@ -1153,6 +1167,11 @@ function render() {
       render();
     },()=>edits.clear());
   } else if (tab === "營運") {
+    action("補給通道檢查",()=>{
+      if(!paused)$("#pause").click();
+      tab="補給通道檢查";
+      render();
+    });
     action("兩站觀察課",()=>{tab="兩站觀察課";render()});
     action("自訂鏡頭",()=>{tab="自訂鏡頭";render()});
     action("園區熱圖",()=>{tab="園區熱圖";render()});
@@ -2431,7 +2450,7 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

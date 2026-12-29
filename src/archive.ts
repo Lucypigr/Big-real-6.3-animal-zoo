@@ -1,3 +1,4 @@
+import { validCart } from "./circuit.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
 import { validDay } from "./openDay.ts";
@@ -35,7 +36,7 @@ import {
   fares,
   route,
   links,
-  serviceWay,
+  keeperWay,
   receivingEdges,
   fresh,
   gate,
@@ -375,7 +376,8 @@ function parse(
     requireValue(
       k.id === -1 &&
         cell(k.p) &&
-        serviceWay(w.land[k.p].type) &&
+        keeperWay(w, w.land[k.p].type) &&
+        validCart(w,k) &&
         Number.isFinite(k.t) &&
         k.t >= 0 &&
         k.t < 1 &&
@@ -385,7 +387,7 @@ function parse(
         k.path.every(
           (d, i) =>
             cell(d) &&
-            serviceWay(w.land[d].type) &&
+            keeperWay(w, w.land[d].type) &&
             links(w, i ? k.path[i - 1] : k.p).includes(d),
         ) &&
         station(k.job) &&
@@ -401,7 +403,7 @@ function parse(
             !k.path.length)) &&
         typeof k.status === "string" &&
         k.status.length <= 64 &&
-        !!route(w, k.p, true, (d) => d === gate, serviceWay),
+        !!route(w, k.p, true, (d) => d === gate, (t)=>keeperWay(w,t)),
     );
   } else requireValue(!w.staff);
   requireValue(validInstitute(w));

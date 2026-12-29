@@ -43,6 +43,18 @@ const plates: Record<string, [string, string, string?]> = {
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",
   ],
+  clidastes: [
+    "硬椎龍有長吻、細長軀幹與發達的尾部。白堊紀晚期的北美內海曾是牠的棲地。",
+    wiki + "Clidastes",
+  ],
+  carinodens: [
+    "龍骨齒龍有圓鈍的後齒，可能用來壓碎帶殼獵物。許多化石只有牙齒，身形採近親比較復原。",
+    wiki + "Carinodens",
+  ],
+  phosphorosaurus: [
+    "北海道出土的磷酸鹽龍眼眶很大，左右視野在前方重疊，可能有助於判斷獵物的距離。",
+    wiki + "Phosphorosaurus",
+  ],
   plesiosaurus: [
     "蛇頸龍有小頭、細頸、寬闊軀幹及兩對槳肢。安寧於英格蘭海岸發現著名的完整骨架。",
     wiki + "Plesiosaurus",

@@ -1,3 +1,4 @@
+import { cartPrice, cartSpeed, deferCart, planCart, type Cart } from "./circuit.ts";
 import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
@@ -541,7 +542,7 @@ export function edit(
     const k = w.keeper;
     if (k) {
       const from = k.t > 0 ? k.path[0] : k.p;
-      if (!route(w, from, true, (d) => d === gate, serviceWay)) {
+      if (!route(w, from, true, (d) => d === gate, (t) => keeperWay(w,t))) {
         Object.assign(c, old);
         invalidate(w, p);
         return "請保留補給員返程通道";
@@ -629,7 +630,7 @@ const newKeeper = () => ({
   status: "入口待命",
 });
 // Keep the original single-order field as the head for version 1 parks.
-export type Keeper = ReturnType<typeof newKeeper> & { backlog?: number[] };
+export type Keeper = ReturnType<typeof newKeeper> & { backlog?: number[]; cart?: Cart };
 export function orders(k: Keeper | null): number[] {
   return !k || k.requested === null ? [] : [k.requested, ...(k.backlog ?? [])];
 }
@@ -644,6 +645,7 @@ export function cancelSupply(w: World, p: number) {
   if (k.job === p) recall(k);
   else if (orders(k).includes(p)) removeOrder(k, p);
   else return false;
+  deferCart(w,p);
   return true;
 }
 export function scheduled(w: World, p: number) {
@@ -652,10 +654,40 @@ export function scheduled(w: World, p: number) {
 
 export const serviceWay = (type: Tile) =>
   ["入口", "步道", "工作門", "草地"].includes(type);
+export const keeperWay = (w:World,t:Tile) =>
+  serviceWay(t) || (!!w.keeper?.cart && t === "觀景臺");
+export const keeperPace = (k:Keeper) => k.cart?.trips ? cartSpeed : keeperSpeed;
+export function setCircuit(w:World,on:boolean) {
+  const k=w.keeper;
+  if (!k || !w.staff) return "請先聘請補給員";
+  if (on) {
+    if(k.cart) return k.cart.returning ? "請等退車完成" : "已啟用巡迴補給";
+    if(w.cash<cartPrice)return "租用巡迴車資金不足";
+    // An order in progress stays first in line. No cargo appears in the field.
+    if(k.job!==null){
+      const pending=orders(k);
+      k.requested=k.job;
+      if(pending.length) k.backlog=pending;
+    }
+    recall(k);
+    pay(w,cartPrice);
+    allocate(w,"construction",cartPrice);
+    k.cart={load:0,trips:0,drops:0};
+    k.status=k.p===gate&&!k.t?"巡迴待命":"返回入口領車";
+  } else {
+    if(!k.cart || k.cart.returning)return "未在巡迴中";
+    recall(k);
+    k.cart.returning=true;
+    k.status="返回入口退車";
+    if(k.p===gate&&!k.t){delete k.cart;k.status="入口待命";}
+  }
+  return "";
+}
 export function hire(w: World, on: boolean) {
   w.staff = on;
   if (on) w.keeper ??= newKeeper();
   else if (w.keeper) {
+    if(w.keeper.cart)w.keeper.cart.returning=true;
     w.keeper.requested = null;
     delete w.keeper.backlog;
     recall(w.keeper);
@@ -714,7 +746,7 @@ export function deliveryPath(
     from,
     true,
     (d) => ends.includes(d),
-    (t, d) => serviceWay(t) && !blocked?.has(d),
+    (t, d) => keeperWay(w,t) && !blocked?.has(d),
   );
 }
 export function keeperText(w: World) {
@@ -723,11 +755,11 @@ export function keeperText(w: World) {
   const station = (p: number) =>
     w.land[p].type + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
   return (
-    k.status +
+    (k.cart ? "巡迴 · 餘 "+k.cart.load+" 箱 · " : "") + k.status +
     (k.job === null ? "" : " · " + station(k.job)) +
     " · 已送 " +
     k.delivered +
-    " 趟" +
+    (k.cart ? " 站" : " 趟") +
     (k.requested === null
       ? ""
       : " · 待送 " + orders(k).length + " 站 · 首筆 " + station(k.requested))
@@ -735,10 +767,10 @@ export function keeperText(w: World) {
 }
 function serviceTick(w: World, occupied: Map<number, number>) {
   if (!w.staff && !w.keeper) return;
-  const k = (w.keeper ??= newKeeper());
+  const k: Keeper = (w.keeper ??= newKeeper());
   if (!w.staff && k.job !== null) recall(k);
   if (k.t > 0) {
-    move(k, keeperSpeed);
+    move(k, keeperPace(k));
     return;
   }
   if (
@@ -747,7 +779,18 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock > 10)
   )
     recall(k);
-  if (k.job === null && k.p === gate) {
+  if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
+  if (k.cart && w.staff && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
+    for(const p of orders(k)) if(w.land[p].stock>10)removeOrder(k,p);
+    if(k.p===gate&&(k.requested===null||k.status==="等待動物讓路")&&w.time%10!==0)return;
+    const dest=planCart(w,k,occupied);
+    if(dest!==undefined){
+      k.job=dest;
+      k.path=[];
+      removeOrder(k,dest);
+    }else if(k.p===gate)return;
+  }
+  if (!k.cart && k.job === null && k.p === gate) {
     k.path = [];
     if (!w.staff) {
       w.keeper = null;
@@ -813,7 +856,9 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
+      if(k.cart){ k.cart.load--; k.cart.drops++; }
       recall(k);
+      if(k.cart?.load)k.status="巡迴選站";
     }
     return;
   }
@@ -825,7 +870,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
             k.p,
             true,
             (d) => d === gate,
-            (t, d) => serviceWay(t) && !occupied.has(d),
+            (t, d) => keeperWay(w,t) && !occupied.has(d),
           )
         : deliveryPath(w, k.p, k.job, occupied);
     if (!path) {
@@ -845,24 +890,30 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       if (oncoming) {
         const side = links(w, k.p).find(
           (d) =>
-            serviceWay(w.land[d].type) &&
+            keeperWay(w,w.land[d].type) &&
             !occupied.has(d) &&
             !oncoming.path.includes(d),
         );
         if (side !== undefined) {
           k.path = [side];
           k.status = "側身讓路";
-          move(k, keeperSpeed);
+          move(k, keeperPace(k));
           return;
         }
+      }
+      if(k.cart && k.job!==null && w.time%30===0){
+        const delayed=k.job;
+        recall(k);
+        if(k.requested===null)k.requested=delayed;
+        else (k.backlog??=[]).push(delayed);
       }
       k.status = "等待動物讓路";
       return;
     }
     k.path = path;
   }
-  k.status = k.job === null ? "返回入口" : "運送中";
-  move(k, keeperSpeed);
+  k.status = k.job === null ? (k.cart?.returning ? "返回入口退車" : "返回入口") : "運送中";
+  move(k, keeperPace(k));
 }
 
 // Both the inspector and live simulation must agree on reachable resources.

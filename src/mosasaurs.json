@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "species": {
+    "硬椎龍": {
+      "asset": "clidastes",
+      "latin": "Clidastes liodontus",
+      "length": 3.29,
+      "cost": 749,
+      "stride": 1.94,
+      "speed": 0.458,
+      "domain": "水生",
+      "extinct": true
+    },
+    "龍骨齒龍": {
+      "asset": "carinodens",
+      "latin": "Carinodens belgicus",
+      "length": 2.26,
+      "cost": 682,
+      "stride": 1.325,
+      "speed": 0.357,
+      "domain": "水生",
+      "extinct": true
+    },
+    "磷酸鹽龍": {
+      "asset": "phosphorosaurus",
+      "latin": "Phosphorosaurus ponpetelegans",
+      "length": 2.84,
+      "cost": 708,
+      "stride": 1.647,
+      "speed": 0.41,
+      "domain": "水生",
+      "extinct": true
+    }
+  }
+}

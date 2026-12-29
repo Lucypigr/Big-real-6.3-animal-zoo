@@ -1,3 +1,4 @@
+import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { giftDisplay } from "./giftView.ts";
 import { travelPhase } from "./drive.ts";
@@ -153,6 +154,7 @@ import {
 import "@babylonjs/loaders/glTF";
 import {
   keeperSpeed,
+  keeperPace,
   catalog,
   pondAccess,
   near,
@@ -2009,6 +2011,7 @@ export async function view(
     -1,
     true,
   );
+  const drawCart = circuitView(scene,!!cache);
   const drawEnrichment = enrichmentView(scene, !!cache, position, contact);
   const drawRunoff = runoffView(scene);
   function draw(
@@ -2101,7 +2104,7 @@ export async function view(
       serve(w.land[p].stock, !!w.land[p].share);
     for (const [p, panel] of doors) {
       const k = w.keeper;
-      const t = k?.path.length ? Math.min(1, k.t + fraction * keeperSpeed) : 0;
+      const t = k?.path.length ? Math.min(1, k.t + fraction * keeperPace(k)) : 0;
       const doctor = w.vet?.staff;
       const step = doctor?.path.length
         ? Math.min(1, doctor.t + fraction * keeperSpeed)
@@ -2145,7 +2148,7 @@ export async function view(
                   (animal
                     ? pace(a, catalog[a.species].speed) / 10
                     : "job" in a
-                      ? keeperSpeed
+                      ? a.id===-1 && w.keeper ? keeperPace(w.keeper) : keeperSpeed
                       : 0.065),
             )
           : 0;
@@ -3294,6 +3297,12 @@ export async function view(
         const unload = Math.sin(
           (Math.PI * a.work) / (a.id === -7 ? workTime(w.personnel!) : 10),
         );
+        if (a.id===-1 && w.keeper?.cart) {
+          const rise=ease((progress-.42)/.16);
+          const side=(w.land[a.p].type==="觀景臺"?1-rise:0)+(w.land[to].type==="觀景臺"?rise:0);
+          root.position.y+=.14*side;
+          root.position.x+=.59*side;
+        }
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
         if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
@@ -3577,6 +3586,7 @@ export async function view(
         follow === -1 || !obstructs(worker.position, 0.78, 1.9),
       );
     }
+    drawCart(w.keeper,actors.get(-1)?.root);
     if (
       inspected !== undefined &&
       (cam.radius > 13 ||

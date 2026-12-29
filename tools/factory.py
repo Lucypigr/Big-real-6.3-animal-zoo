@@ -60,6 +60,8 @@ def entries():
         key=p["asset"]
         yield name,key,"cervid",shapes[key]
 
+    from mosasaurs import profiles as scullers
+    for name,p in scullers():yield name,p["asset"],"mosasaur",p
     from plesiosaurs import profiles as paddles
     for name,p in paddles():yield name,p["asset"],"plesiosaur",p
     from ichthyosaurs import profiles as marine
@@ -83,6 +85,7 @@ def plan():
         "ceratopsian":["ceratopsians.py","ceratopsian.py","pebble.py"],
         "terrapin":["terrapins.py","terrapin.py","scute.py"],
         "pterosaur":["pterosaurs.py","pterosaur.py","patagium.py"],
+        "mosasaur":["mosasaurs.py","mosasaur.py","pelagic.py"],
         "plesiosaur":["plesiosaurs.py","plesiosaur.py","pelagic.py"],
         "ichthyosaur":["ichthyosaurs.py","ichthyosaur.py","pelagic.py"],
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
@@ -187,7 +190,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -211,6 +214,7 @@ def build():
     if "ceratopsian" in families:run(sys.executable,"tools/pebble.py",*[k for _,k,f in pending if f=="ceratopsian"])
     if "terrapin" in families:run(sys.executable,"tools/scute.py",*[k for _,k,f in pending if f=="terrapin"])
     if "pterosaur" in families:run(sys.executable,"tools/patagium.py",*[k for _,k,f in pending if f=="pterosaur"])
+    if "mosasaur" in families:run(sys.executable,"tools/mosasaurs.py",*[k for _,k,f in pending if f=="mosasaur"])
     if "plesiosaur" in families:run(sys.executable,"tools/plesiosaurs.py",*[k for _,k,f in pending if f=="plesiosaur"])
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
@@ -232,7 +236,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -259,6 +263,8 @@ def build():
         if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
         deer=[key for _,key,family in pending if family=="cervid"]
         if deer:run(*blender,"test/cervid.py",MODEL_STAGE=folder,BATCH_DEER=json.dumps(deer))
+        scullers=[k for _,k,f in pending if f=="mosasaur"]
+        if scullers:run(*blender,"test/mosasaur.py",MODEL_STAGE=folder,BATCH_SCULLERS=json.dumps(scullers))
         paddles=[k for _,k,f in pending if f=="plesiosaur"]
         if paddles:run(*blender,"test/plesiosaur.py",MODEL_STAGE=folder,BATCH_PADDLES=json.dumps(paddles))
         marine=[k for _,k,f in pending if f=="ichthyosaur"]

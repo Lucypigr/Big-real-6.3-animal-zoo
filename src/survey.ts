@@ -1,4 +1,13 @@
-import { N, x, z, publicWay, visibleAnimals, type World } from "./world.ts";
+import {
+  deliveryPath,
+  gate,
+  N,
+  x,
+  z,
+  publicWay,
+  visibleAnimals,
+  type World,
+} from "./world.ts";
 import { network } from "./utilities.ts";
 import { assess } from "./welfare.ts";
 import { disturbance } from "./journal.ts";
@@ -186,17 +195,22 @@ export function survey(w: World, layer: Layer) {
       for (const [p, c] of w.land.entries())
         if (["茶屋", "驛站", "食臺", "禮品店"].includes(c.type)) {
           const fault = closedForRepair(w, p);
+          const blocked = !deliveryPath(w, gate, p);
           add(
             p,
-            fault || c.stock === 0
+            blocked || fault || c.stock === 0
               ? 3
               : c.stock <= 2
                 ? 2
                 : c.stock <= 5
                   ? 1
                   : 0,
-            (fault ? "停業待修 · " : "") + "剩餘 " + c.stock + " 份",
-            fault ? "員工管理" : "補給排程",
+            (blocked ? "通道中斷 · " : "") +
+              (fault ? "停業待修 · " : "") +
+              "剩餘 " +
+              c.stock +
+              " 份",
+            blocked ? "補給通道檢查" : fault ? "員工管理" : "補給排程",
           );
         }
       break;

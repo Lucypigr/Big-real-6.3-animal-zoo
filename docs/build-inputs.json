@@ -7,6 +7,14 @@
     },
     "source": "71fa643be950b88fbecd57d9a9caa28d90ec0831dcf9b7a61e0acbbeca5edd97"
   },
+  "carinodens": {
+    "outputs": {
+      "carinodens-far.glb": "1ead542d2d8059fffdafdd58dbfd8b16ba2ec087e0e47983fcf8f94416f1d0bd",
+      "carinodens-mid.glb": "7eceeeaade9bfc77b720b8e948996dde80d6e0bed0249229740e61f0f522c609",
+      "carinodens.glb": "c837434eeceb10391e92af569e7f98917357ee9b4ae6b021d5c41623b0f9a2c1"
+    },
+    "source": "d093bf681346a62010cbdd1cb9cdaf0d77d44d58977ab7f1cfa6bad52895b72a"
+  },
   "char": {
     "outputs": {
       "char-far.glb": "c86895e03aed73e09be5db31bf01eb8b0e518a1b00143a00e2f06355dea31bb2",
@@ -22,6 +30,14 @@
       "chital.glb": "d773d3a7e8a443dc9a7fd7630c05360673696330f72519477f3ec4f288cf6eb2"
     },
     "source": "d8602d20ccdd18e77abc9ea808a53d9ec8cd8d639846074c492a04a6e4fa0c99"
+  },
+  "clidastes": {
+    "outputs": {
+      "clidastes-far.glb": "e4e191a8b4985c3c03fe7228779de55c77948cc67213e46886f8a6bb382b57b4",
+      "clidastes-mid.glb": "58378ee80cba2b538dfe04a284d8c673688ef5be146464ec368fac1945de7585",
+      "clidastes.glb": "c314941fc90489bd29737a9f7424a6d296f3c5a69c80dc88203bcf4871e7cfe9"
+    },
+    "source": "fca831f82a712acfc562287412a3b89602ff90cb0bef75e66cf0d0d70d94e43e"
   },
   "ctenospondylus": {
     "outputs": {
@@ -166,6 +182,14 @@
       "perch.glb": "ec99be491b9b09012e8d1fc1589559c72a96bf8c63695bd1a32a87fa82bb0fad"
     },
     "source": "d97a69d9d5cc0f2b600ba4cfc49bfa3abe0eda4e6afe74fbdeffd7118ac023fc"
+  },
+  "phosphorosaurus": {
+    "outputs": {
+      "phosphorosaurus-far.glb": "0eee5b079e5ae93709e7016748cbbedc697d88c09bf855f0b91686a8b342bfb5",
+      "phosphorosaurus-mid.glb": "1fbf3c02867d6d5a1f0891f1822a84d33f92e32f643fc896a442cfd8257e4689",
+      "phosphorosaurus.glb": "8756056217de4b26d8b94e89aba6372bbfbcb61e9f8e003b0615c5222f717236"
+    },
+    "source": "8a911def8abdf5d197b86ca5fdd195e8dc8909bcb7373b4acc98af0e8d6c5c65"
   },
   "plains": {
     "outputs": {

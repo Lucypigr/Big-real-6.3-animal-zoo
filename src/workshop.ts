@@ -10,7 +10,7 @@ import {
   N,
   publicWay,
   receivingEdges,
-  serviceWay,
+  keeperWay,
   route,
   supplySites,
   type World,
@@ -153,7 +153,7 @@ export function fitHouse(w: World, p: number, h: House) {
   if (!route(w, gate, false, (n) => n === p))
     return "請在入口連通的步道旁放置，檢查高差";
   const ends = receivingEdges(w, p, h);
-  if (!route(w, gate, true, (n) => ends.includes(n), serviceWay))
+  if (!route(w, gate, true, (n) => ends.includes(n), (t)=>keeperWay(w,t)))
     return "請在店旁保留補給員可到達的卸貨點";
   const { cost, refund } = bill(h, cell.house);
   if (!cost && !refund) return "配置未改變";

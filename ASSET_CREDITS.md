@@ -381,3 +381,15 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 0.2.9 路面高差銜接由 src/terrain.ts、src/view.ts 沿用既有步道與本專案幾何。docs/roads-g2.jpg、docs/course-g2.jpg、docs/funding-g2.jpg 為 Chromium 遊戲實景與截圖拼接。觀察課文字取自本專案物種圖鑑並沿用其來源。未新增外部授權或費用。
 
 docs/plesiosaurs-g2.jpg 由本專案三池 Chromium 遊戲實景拼接。
+
+### 0.2.10 · 尾推滄龍類 · 2026-12-30
+
+本專案自製，Blender 4.3.2、Python、NumPy、SciPy 與 Pillow。三種的生產設定在 tools/mosasaurs.json，tools/mosasaur.py 生成網格、27 骨蒙皮與游泳、轉向、取食動作，tools/mosasaurs.py 沿用原創 tools/pelagic.py 皮膚底圖並加上錯列鱗脊，tools/cavity.py 烘焙遮蔽。下列條目僅供形態與命名參考，未翻製或匯入其模型、圖像、音訊或文字。體長採遊戲代表值。軟組織、尾葉輪廓、色彩、換氣及妊娠時間取推測或遊戲參數，未新增第三方素材授權或費用。
+
+- [硬椎龍 Clidastes liodontus](https://en.wikipedia.org/wiki/Clidastes) 參考較修長的吻與軀幹、尖齒列。public/clidastes.glb、clidastes-mid.glb、clidastes-far.glb。
+- [龍骨齒龍 Carinodens belgicus](https://en.wikipedia.org/wiki/Carinodens) 參考破碎硬殼的鈍圓後齒和小型體長，身體復原有較大不確定性。public/carinodens.glb、carinodens-mid.glb、carinodens-far.glb。
+- [磷酸鹽龍 Phosphorosaurus ponpetelegans](https://en.wikipedia.org/wiki/Phosphorosaurus) 參考北海道標本的大型眼眶與捕食視野。public/phosphorosaurus.glb、phosphorosaurus-mid.glb、phosphorosaurus-far.glb。
+
+docs/mosasaurs-g2.jpg 取自本專案三池 Chromium 遊戲實景，按物種拼接。
+
+- src/circuitView.ts 的卸貨推車、車輪和貨箱由本專案以 Babylon.js 程序建模，沿用專案材質。docs/circuit-g2.jpg、docs/access-plan-g2.jpg 取自本專案 Chromium 軟體渲染畫面。test/fixtures/outer-ring.json 為專案模擬產生的壓測存檔。無新增外部資源或費用。

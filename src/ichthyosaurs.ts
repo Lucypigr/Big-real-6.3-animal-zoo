@@ -104,10 +104,11 @@ const torpedo: Record<Ichthyosaur, MarineLife> = {
     naris: 0.165,
   },
 };
+import { scullers, scullingModels } from "./mosasaurs.ts";
 import { paddlers, paddleModels } from "./plesiosaurs.ts";
-export const marineModels = { ...pelagicModels, ...paddleModels };
+export const marineModels = { ...pelagicModels, ...paddleModels, ...scullingModels };
 export type MarineReptile = keyof typeof marineModels;
-export const pelagic = { ...torpedo, ...paddlers };
+export const pelagic = { ...torpedo, ...paddlers, ...scullers };
 export const isMarineReptile = (name: unknown): name is MarineReptile =>
   typeof name === "string" && Object.hasOwn(marineModels, name);
 export function pelagicMap<T>(map: (p: MarineLife, n: MarineReptile) => T) {
