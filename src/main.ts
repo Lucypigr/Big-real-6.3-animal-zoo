@@ -141,6 +141,7 @@ function save(slot: string) {
 }
 function replace(next: World) {
   clock.reset(performance.now());
+  audio.clear();
   w = next;
   juvenile = false;
   mixed = false;
@@ -262,6 +263,7 @@ function render() {
           section.scrollTop = 0;
           return;
         }
+        audio.clear();
         w = result.world;
         v.focus();
         v.rebuild();
@@ -334,10 +336,43 @@ function render() {
       tab = "客流";
       render();
     });
-    action("陣雨", () => note(v.weather() ? "預覽陣雨" : "雨停了"));
-    action("環境音", () =>
-      note(audio.toggle() ? "環境音已開啟" : "環境音已關閉"),
+    action("陣雨", () => {
+      const wet = v.weather();
+      audio.weather(wet);
+      note(wet ? "預覽陣雨" : "雨停了");
+    });
+    const sound = action(
+      "環境音",
+      () => {
+        try {
+          const on = audio.toggle();
+          sound.classList.toggle("on", on);
+          sound.setAttribute("aria-pressed", String(on));
+          slider.hidden = !on;
+          note(on ? "環境音已開啟" : "環境音已關閉");
+        } catch {
+          note("此裝置暫時無法播放環境音");
+        }
+      },
+      audio.enabled,
     );
+    sound.setAttribute("aria-pressed", String(audio.enabled));
+    const slider = document.createElement("label"),
+      volume = document.createElement("input"),
+      amount = document.createElement("span");
+    slider.className = "mix";
+    slider.hidden = !audio.enabled;
+    volume.type = "range";
+    volume.setAttribute("aria-label", "音效音量");
+    volume.step = "5";
+    volume.value = String(audio.level);
+    amount.textContent = audio.level + "%";
+    volume.oninput = () => {
+      audio.volume(volume.valueAsNumber);
+      amount.textContent = audio.level + "%";
+    };
+    slider.append("音量", volume, amount);
+    section.append(slider);
     action(w.open ? "暫停入園" : "開園", () => {
       w.open = !w.open;
       render();
@@ -868,12 +903,14 @@ async function start() {
   bind("#out", () => (v.cam.radius = Math.min(76, v.cam.radius * 1.4)));
   let suspended = document.hidden;
   const advance = () =>
-    clock.advance(performance.now(), paused || suspended ? 0 : speed, () =>
-      tick(w),
-    );
+    clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
+      tick(w);
+      audio.update(w, v.cam);
+    });
   document.addEventListener("visibilitychange", () => {
     advance();
     suspended = document.hidden;
+    audio.visibility(suspended);
   });
   bind("#pause", () => {
     advance();

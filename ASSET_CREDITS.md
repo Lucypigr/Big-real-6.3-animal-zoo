@@ -129,3 +129,6 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 
 ## 0.1.34 四足連續表皮
 專案原創 tools/girdle.py 接合演算法與 tools/river.py 眼眶、足墊、趾節和爪，套用 public/river、public/sail 三段 GLB。沿用專案原創色彩、PBR 貼圖、骨架與步態。異齒龍軟組織、眼睛和趾節比例為藝術推定。未引入外部模型、貼圖或額外費用。
+
+## 0.1.36 · 園區聲景
+專案原創 src/foley.ts、src/sound.ts、src/soundscape.ts。以濾波雜訊、短脈衝與衰減共振製作風、雨、腳步、振翅、水花、飲水、咬食、杯具及木槌，使用 Web Audio 合成。docs/sound-0136.m4a 為本遊戲 Chromium 輸出轉 AAC。無外部音訊、音樂、動物實錄、付費服務或新增署名義務。

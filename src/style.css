@@ -408,3 +408,17 @@ section .key {
   font-size: 14px;
   font-weight: 650;
 }
+.mix:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.mix input {
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  accent-color: #215f4c;
+}

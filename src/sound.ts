@@ -1,49 +1,117 @@
-// Wind filtered through the canopy, plus a short wooden knock for construction.
+import { acoustic, soundEvents, type Cue, type Ear } from "./soundscape.ts";
+import type { World } from "./world.ts";
+import { sample } from "./foley.ts";
+
 export function nature() {
-  let audio: AudioContext | undefined;
-  let master: GainNode;
-  let enabled = false;
+  let ctx: AudioContext | undefined, master: GainNode, rain: GainNode;
+  let enabled = false,
+    wet = false,
+    level = 60,
+    observe = soundEvents();
+  const bank = new Map<string, AudioBuffer>();
+  const voices = new Set<AudioBufferSourceNode>(),
+    last = new Map<Cue, number>();
+  function source(c: AudioContext, key: Parameters<typeof sample>[0]) {
+    let buffer = bank.get(key);
+    if (!buffer) {
+      const pcm = sample(key, c.sampleRate);
+      buffer = c.createBuffer(1, pcm.length, c.sampleRate);
+      buffer.copyToChannel(pcm, 0);
+      bank.set(key, buffer);
+    }
+    const player = c.createBufferSource();
+    player.buffer = buffer;
+    return player;
+  }
+  function weather(value: boolean) {
+    wet = value;
+    if (ctx) rain.gain.setTargetAtTime(wet ? 0.42 : 0, ctx.currentTime, 0.27);
+  }
+  function volume(value: number) {
+    level = Math.max(0, Math.min(value, 100));
+    if (ctx) master.gain.setTargetAtTime(level * 0.004, ctx.currentTime, 0.024);
+  }
+  function clear() {
+    for (const v of voices) v.stop();
+    voices.clear();
+    last.clear();
+    observe = soundEvents();
+  }
+  function visibility(hidden: boolean) {
+    if (!ctx) return;
+    if (hidden || !enabled) {
+      clear();
+      void ctx.suspend();
+    } else void ctx.resume();
+  }
   function toggle() {
-    if (!audio) {
-      audio = new AudioContext();
-      master = audio.createGain();
-      master.connect(audio.destination);
-      const buf = audio.createBuffer(1, audio.sampleRate * 7, audio.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const wind = audio.createBufferSource();
-      wind.buffer = buf;
-      wind.loop = true;
-      const filter = audio.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 480;
-      const lfo = audio.createOscillator();
-      lfo.frequency.value = 0.128;
-      const depth = audio.createGain();
-      depth.gain.value = 260;
-      lfo.connect(depth).connect(filter.frequency);
-      lfo.start();
-      wind.connect(filter).connect(master);
-      wind.start();
+    if (!ctx) {
+      ctx = new AudioContext();
+      master = ctx.createGain();
+      master.gain.value = level * 0.004;
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -5;
+      limiter.knee.value = 4;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.1;
+      master.connect(limiter).connect(ctx.destination);
+      rain = ctx.createGain();
+      rain.gain.value = wet ? 0.42 : 0;
+      rain.connect(master);
+      for (const key of ["wind", "rain"] as const) {
+        const player = source(ctx, key);
+        player.loop = true;
+        player.connect(key === "wind" ? master : rain);
+        player.start();
+      }
     }
     enabled = !enabled;
-    if (enabled) void audio.resume();
-    else void audio.suspend();
-    master.gain.value = 0.17;
+    visibility(document.hidden);
     return enabled;
   }
-  function build() {
-    if (!audio || !enabled) return;
-    const t = audio.currentTime,
-      osc = audio.createOscillator(),
-      env = audio.createGain();
-    osc.frequency.value = 388;
-    osc.frequency.exponentialRampToValueAtTime(104, t + 0.08);
-    env.gain.value = 0.52;
-    env.gain.exponentialRampToValueAtTime(0.001, t + 0.096);
-    osc.connect(env).connect(master);
-    osc.start();
-    osc.stop(t + 0.1);
+  function play(key: Cue, gain: number, pan: number) {
+    const c = ctx;
+    if (!enabled || !c || !level || gain < 0.048 || voices.size >= 6) return;
+    const t = c.currentTime;
+    if (t - (last.get(key) ?? -1) < 0.145) return;
+    last.set(key, t);
+    const player = source(c, key),
+      amp = c.createGain(),
+      stereo = c.createStereoPanner();
+    amp.gain.value = gain;
+    stereo.pan.value = pan * 0.86;
+    player.playbackRate.value = 0.9 + Math.random() * 0.2;
+    player.connect(amp).connect(stereo).connect(master);
+    voices.add(player);
+    player.onended = () => {
+      voices.delete(player);
+      player.disconnect();
+      amp.disconnect();
+      stereo.disconnect();
+    };
+    player.start();
   }
-  return { toggle, build };
+  function update(w: World, cam: Ear) {
+    if (!enabled) return;
+    observe(w, (key, p) => {
+      const { gain, pan } = acoustic(w, p, cam);
+      play(key, gain, pan);
+    });
+  }
+  return {
+    toggle,
+    volume,
+    weather,
+    visibility,
+    update,
+    clear,
+    build: () => play("build", 1, 0),
+    get enabled() {
+      return enabled;
+    },
+    get level() {
+      return level;
+    },
+  };
 }

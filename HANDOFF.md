@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.35
+# Goal 1 · 霧溪谷 0.1.36
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -167,3 +167,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 0.1.35 · 2026-12-29 · 基準 043b5ed
 營運 → 福利巡查 → 個體 → 建議選址。src/welfare.ts、src/inspection.ts 使用既有照護與補給導航，確認才透過 edit 扣款。存檔格式未變。npm test 82 通過、npm run build、tools/patrol.mjs 直橫向觸控與讀檔、封包比對通過。詳見 QUALITY.md。留在 Goal 1，下一批接續環境與動物動作聲景、生命週期及正式視覺驗收。仍缺真機和 WebGPU 證據，未發布。
+
+## 0.1.36 · 2026-12-29 · 基準 e518063
+營運 → 環境音 → 陣雨或追蹤。src/soundscape.ts 只觀察已提交 tick，src/foley.ts 原創合成，src/sound.ts 混音，無存檔修改。npm test 85、npm run build、node tools/sound.mjs、封包預覽核對通過。錄音見 docs/sound-0136.m4a。續留 Goal 1，優先批次檢查八物種視覺與生命週期，仍缺正式美術、真機、Safari 音訊及 WebGPU 證據。未發布。

@@ -1744,3 +1744,65 @@ test("猛禽起降不跨轉角、高低差或地圖換行", () => {
   for (let i = 118; i <= 121; i++) w.land[i].type = "草地";
   assert.equal(line(), 2);
 });
+
+import { acoustic, soundEvents, type Cue } from "../src/soundscape.ts";
+import { sample } from "../src/foley.ts";
+test("聲源隨鏡頭旋轉換邊，距離及中間建物衰減", () => {
+  const w = fresh(),
+    cam = { target: { x: 0, z: 0 }, alpha: -Math.PI / 2, radius: 3 };
+  const near = acoustic(w, 113, cam),
+    far = acoustic(w, 115, cam);
+  assert.ok(near.gain > far.gain && near.pan > 0);
+  assert.ok(acoustic(w, 115, { ...cam, alpha: Math.PI / 2 }).pan < 0);
+  assert.ok(acoustic(w, 115, { ...cam, radius: 55 }).gain < far.gain);
+  edit(w, 114, "林木");
+  assert.ok(acoustic(w, 115, cam).gain < far.gain);
+});
+test("行動音效觀察器不改世界，同一 tick 不重播，茶屋收款與音效對應", () => {
+  for (const species of ["灣鱷", "錦鯉", "異齒龍", "黑鳶"] as const) {
+    const w = demo(species),
+      baseline = structuredClone(w),
+      observe = soundEvents(),
+      counts = new Map<Cue, number>();
+    for (let i = 0; i < 1200; i++) {
+      tick(w);
+      tick(baseline);
+      observe(w, (key, p) => {
+        if (key === "cup") assert.equal(w.land[p].type, "茶屋");
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      });
+      observe(w, () => assert.fail("重播"));
+    }
+    assert.equal(counts.get("cup")! * 12, w.sales);
+    assert.ok(
+      counts.has(
+        species === "黑鳶" ? "wing" : species === "錦鯉" ? "splash" : "step",
+      ),
+    );
+    if (species === "灣鱷") assert.ok(counts.has("splash"));
+    assert.equal(counts.has("sip"), species !== "錦鯉");
+    assert.equal(counts.has("bite"), species !== "錦鯉");
+    assert.deepEqual(w, baseline);
+  }
+});
+test("九種音效雙取樣率振幅有效且無削波，風雨循環兩端歸零", () => {
+  for (const rate of [44100, 48000]) {
+    for (const kind of [
+      "wind",
+      "rain",
+      "step",
+      "splash",
+      "bite",
+      "cup",
+      "build",
+      "sip",
+      "wing",
+    ] as const) {
+      const d = sample(kind, rate);
+      const peak = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+      assert.ok(peak > 0.05 && peak < 1, kind);
+      if (kind === "wind" || kind === "rain")
+        assert.ok(d[0] === 0 && d.at(-1) === 0);
+    }
+  }
+});
