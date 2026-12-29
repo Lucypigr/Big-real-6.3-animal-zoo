@@ -3,7 +3,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { percidMap } from "./school.ts";
-import { herd, pasture } from "./equids.ts";
+import { grazers, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
 import { channel } from "./channel.ts";
 import { stock } from "./school.ts";
@@ -27,7 +27,7 @@ export const notes = {
   ...percidMap((p) => p.care),
   ...reefMap((p) => p.care),
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
-  ...herd((n) => pasture[n].care),
+  ...grazers((n) => pasture[n].care),
   ...den((n) => burrows[n].care),
   異齒龍: [
     "肉食 · 史前食性推定",

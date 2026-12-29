@@ -1,3 +1,4 @@
+import { shared } from "./federation.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
 import { active } from "./expedition.ts";
 import { allocate } from "./finance.ts";
@@ -128,6 +129,16 @@ export function chance(t: Task, careful: boolean) {
         : 70
       : 100;
 }
+export function duration(w: World, n: Species, t: Task) {
+  return Math.ceil(
+    projects[t].ticks *
+      (active(w, "快速研究")
+        ? 0.5
+        : shared(w, n) && (t === "考證" || t === "救援")
+          ? 0.75
+          : 1),
+  );
+}
 export function commission(w: World, n: Species, t: Task, careful = false) {
   const s = w.institute;
   if (!s) return "請先設站";
@@ -147,7 +158,7 @@ export function commission(w: World, n: Species, t: Task, careful = false) {
   s.current = {
     species: n,
     phase: t,
-    due: w.time + job.ticks / (active(w, "快速研究") ? 2 : 1),
+    due: w.time + duration(w, n, t),
     attempt: ++s.attempts,
     careful,
   };
@@ -175,6 +186,7 @@ export function fieldTick(w: World) {
   else if (outcome >= chance(t, c.careful))
     c.phase = t === "發掘" ? "線索中斷" : "培育中止";
   else c.phase = projects[t].result;
+  if (w.training && c.phase === "可安置") w.training.clear = true;
   delete c.due;
 }
 export function reserve(w: World, mode: "放歸" | "保護區") {
@@ -251,6 +263,10 @@ export function validInstitute(w: World) {
     credit += Math.floor(note.lessons / 5) + note.restored * 2;
     total += (note.restored + note.admitted) * (extinct(note.species) ? 4 : 2);
   }
+  if (w.district) {
+    credit += w.district.pointsIn - w.district.pointsOut;
+    total += w.district.workOut - w.district.workIn;
+  }
   if (lessons > w.views || credit < s.points || total > s.attempts)
     return false;
   const c = s.current;
@@ -260,7 +276,7 @@ export function validInstitute(w: World) {
     !valid(c.species) ||
     !count(c.attempt) ||
     c.attempt !== s.attempts ||
-    !c.attempt ||
+    (!c.attempt && !(w.district?.workIn && c.phase === "待檢疫")) ||
     typeof c.careful !== "boolean" ||
     typeof c.phase !== "string"
   )

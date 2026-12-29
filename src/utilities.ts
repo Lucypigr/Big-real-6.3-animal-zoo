@@ -1,3 +1,4 @@
+import { skyAt } from "./climate.ts";
 import { active } from "./expedition.ts";
 import { allocate } from "./finance.ts";
 import { gate, links, near, publicWay, type World } from "./world.ts";
@@ -247,7 +248,13 @@ export function utilitiesTick(w: World) {
   if (!u) return;
   const grid = network(w)!;
   if (grid.power) {
-    u.power += grid.power;
+    const climate = w.climate && skyAt(w.climate, w.time);
+    // Lighting and climate control draw only available spare capacity.
+    const extra = climate
+      ? Number(climate.light === "夜間") +
+        Number(climate.temp >= 30 || climate.temp < 5)
+      : 0;
+    u.power += Math.min(packs[u.tier].power, grid.power + extra);
     u.water += grid.water;
     const fee = Math.floor((u.power + u.water) / 100) - u.billed;
     if (fee) {

@@ -2,7 +2,7 @@ import { catsharkModels, isCatshark } from "./catsharks.ts";
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer, isCervid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
 import { isSalmonid, stock } from "./school.ts";
@@ -88,7 +88,26 @@ export function mark(
     const shade = parrShade(species, x, y, z);
     return [r * (1 - shade), g * (1 - shade * 0.84), b * (1 - shade * 0.57)];
   }
-  if (isEquid(species) && species !== "普氏野馬")
+  if (isCervid(species)) {
+    const flank =
+      blend(-0.71, -0.53, x) *
+      blend(0.64, 0.45, x) *
+      blend(0.87, 0.94, y) *
+      blend(1.32, 1.24, y);
+    const spot =
+      flank *
+      blend(
+        1.25,
+        1.85,
+        Math.cos(51 * x + 3 * Math.sin(14 * y)) + Math.sin(74 * y + 2 * x),
+      );
+    return [
+      r * 1.12 + spot * 0.51,
+      g * 0.9 + spot * 0.59,
+      b * 0.72 + spot * 0.48,
+    ];
+  }
+  if (isGrazer(species) && species !== "普氏野馬")
     return [r * 1.08, g * 0.91, b * 0.74];
   if (isFox(species))
     return species === "赤狐"
@@ -219,7 +238,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const neutral =
     species in raptors
       ? neutralUV.plumage
-      : isFox(species) || isEquid(species)
+      : isFox(species) || isGrazer(species)
         ? neutralUV.equid
         : species === "錦鯉" ||
             isSalmonid(species) ||

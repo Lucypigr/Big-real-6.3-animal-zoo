@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    for file in ['src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
         shutil.copyfile(root/file,project/file)
     for file in ['catsharks','fauna','equids','foxes','permian','school']:
         shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
@@ -49,8 +49,15 @@ with tempfile.TemporaryDirectory() as folder:
     check(["edaphosaurus"])
     shutil.copyfile(root/"tools/permian.json",spec)
     herd=['takhi','plains','grevy','mountain']
+    shape=project/"tools/cervids.json"
+    profiles_deer=json.loads(shape.read_text())
+    deer=list(profiles_deer)
+    profiles_deer["sika"]["neck"]+=.01
+    shape.write_text(json.dumps(profiles_deer))
+    check(["sika"])
+    shutil.copyfile(root/"tools/cervids.json",shape)
     with open(project/'tools/dun.py','a') as f:f.write('\n# modified\n')
-    check(foxes+herd)
+    check(foxes+herd+deer)
     shutil.copyfile(root/'tools/dun.py',project/'tools/dun.py')
     profile=project/'tools/equid/zebras.json'
     zebras=json.loads(profile.read_text())
@@ -168,7 +175,7 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     spec["packages"]["node_modules/meshoptimizer"]["version"]="1.7.0"
     lock.write_text(json.dumps(spec))
-    check(foxes+herd+[p['asset'] for p in profiles.values()])
+    check(foxes+herd+[p['asset'] for p in profiles.values()]+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(sharks))
+    check(['river','sail','koi']+foxes+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(sharks)+deer)

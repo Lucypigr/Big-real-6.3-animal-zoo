@@ -1,5 +1,5 @@
 import { isFox } from "./foxes.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import type { Skeleton } from "@babylonjs/core";
 import { angleDelta, ease } from "./motion.ts";
 import { aimHead } from "./feeding.ts";
@@ -17,7 +17,7 @@ export function vigilance(
   const domain = catalog[species].domain,
     bird = domain === "飛行",
     fish = domain === "水生",
-    horse = isEquid(species);
+    horse = isGrazer(species);
   const t = age * (1 + young * 0.13);
   const pulse = (start: number, peak: number, end: number) =>
     ease((t - start) / (peak - start)) * ease((end - t) / (end - peak));
@@ -57,7 +57,7 @@ export function alertPose(
     rotate("spine_3", -0.19 * recoil + 0.11 * look, 0.35 * turn);
     rotate("head", -0.16 * recoil + 0.095 * look, 0.65 * turn - 0.13 * flick);
     rotate("tail_1", 0.18 * recoil, 0.12 * flick);
-  } else if (isFox(species) || isEquid(species)) {
+  } else if (isFox(species) || isGrazer(species)) {
     rotate(
       isFox(species) ? "spine_5" : "spine_6",
       0.17 * recoil + 0.1 * look,

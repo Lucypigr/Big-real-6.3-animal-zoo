@@ -2,7 +2,7 @@ import { catsharkModels } from "./catsharks.ts";
 import { vulpines } from "./foxes.ts";
 import { reconstructions } from "./permian.ts";
 import { percidModels } from "./school.ts";
-import { equidModels } from "./equids.ts";
+import { equidModels, cervidModels } from "./equids.ts";
 import salmonids from "./salmonids.json" with { type: "json" };
 import raptors from "./raptors.json" with { type: "json" };
 const singletons = {
@@ -44,6 +44,7 @@ const masters = {
   sail: [{ 異齒龍: singletons.異齒龍 }, "陸地", 18, "SpineAction"],
   river: [{ 灣鱷: singletons.灣鱷 }, "兩棲", 18, "SpineAction"],
   catshark: [catsharkModels, "水生", 27, "BenthicAction"],
+  cervid: [cervidModels, "陸地", 66, "Cervid"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

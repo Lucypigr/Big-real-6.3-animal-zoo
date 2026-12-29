@@ -1,3 +1,9 @@
+import { begin, handbook } from "./tutorial.ts";
+import { bulletin, enableClimate } from "./climate.ts";
+import { ridePanel } from "./ridePanel.ts";
+import { groupPanel } from "./groupPanel.ts";
+import { title as parkTitle } from "./federation.ts";
+import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
@@ -7,7 +13,7 @@ let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import { DraftPanel } from "./draftPanel.ts";
 import { BuildHistory, isEdit } from "./plots.ts";
 import { tour } from "./documentary.ts";
@@ -91,7 +97,7 @@ let juvenile = false,
 let w = demo(),
   speed = 1,
   paused = false,
-  tool: Tool | "安置" | "派工" | null = null,
+  tool: Tool | "車站" | "安置" | "派工" | null = null,
   tab = "",
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
@@ -175,7 +181,15 @@ function visitDeck(i: number, index: number) {
       (animal ? "追蹤 " + animal.species : "目前看不到動物"),
   );
 }
+let stationPick: ((p: number) => void) | undefined;
 function pick(p: number) {
+  if (tool === "車站") {
+    tool = null;
+    section.hidden = false;
+    const choose = stationPick;
+    stationPick = undefined;
+    return choose?.(p);
+  }
   if (tab === "自訂藍圖") return drafts.pick(p);
   const c = w.land[p];
   if (tool === "安置") {
@@ -249,6 +263,11 @@ function serialize() {
 }
 function save(slot: string) {
   try {
+    const raw = serialize();
+    if (raw.length > 3000000) {
+      note("存檔過大，已保留舊檔");
+      return false;
+    }
     const id = key + slot,
       old = localStorage.getItem(id);
     if (old) {
@@ -259,7 +278,7 @@ function save(slot: string) {
         localStorage.setItem(id + ".invalid." + Date.now(), old);
       }
     }
-    localStorage.setItem(id, serialize());
+    localStorage.setItem(id, raw);
     if (slot !== "自動") note("已儲存 " + slot);
     return true;
   } catch {
@@ -373,6 +392,8 @@ function direct(dt: number) {
   return shot;
 }
 function render() {
+  if (tool === "車站") tool = null;
+  stationPick = undefined;
   drafts.leave();
   closeForecast?.();
   closeForecast = undefined;
@@ -654,11 +675,92 @@ function render() {
         render();
       },
     );
+  } else if (tab === "接駁") {
+    refreshCare = ridePanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      () => {
+        edits.clear();
+        render();
+      },
+      () => {
+        tab = "";
+        tool = null;
+        focusIndex = -3;
+        v.focus(-3);
+        render();
+      },
+      (label, choose) => {
+        tool = "車站";
+        stationPick = choose;
+        v.focus();
+        focusIndex = -1;
+        section.hidden = true;
+        note(label);
+      },
+      note,
+    );
+  } else if (tab === "安全中心") {
+    refreshCare = safetyPanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      (id) => {
+        focusIndex = w.animals.findIndex((a) => a.id === id);
+        v.focus(id);
+        tab = "";
+        render();
+        if (id === -2) note("保全 · 巡查與救援");
+      },
+    );
   } else if (tab === "水電") {
     refreshCare = utilityPanel(w, p, action, () => {
       tab = "營運";
       render();
     });
+  } else if (tab === "氣象") {
+    refreshCare = () => {
+      const value =
+        bulletin(w) +
+        "\n每 60 秒一天，三天一季。熱天加快口渴，寒天加快飢餓。夜間、降雪或暴雨時來客減半，夜間照明及冷暖設備耗電。大霧、雪、暴雨會影響接駁。";
+      if (p.textContent !== value) p.textContent = value;
+    };
+    refreshCare();
+    action(w.climate ? "停止四季循環" : "啟用四季循環", () => {
+      edits.clear();
+      enableClimate(w);
+      syncRain();
+      render();
+    });
+    action("返回營運", () => {
+      tab = "營運";
+      render();
+    });
+  } else if (tab === "分園") {
+    refreshCare = groupPanel(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      (next) => {
+        if (save("切換前")) {
+          replace(next);
+          note("已切換 · " + parkTitle(next));
+        }
+      },
+    );
   } else if (tab === "財務") {
     refreshCare = financePanel(
       w,
@@ -711,12 +813,21 @@ function render() {
         true,
       );
     updateReport();
+    action(w.training?.hidden ? "重開實習手冊" : "實習手冊", () => {
+      tab = "實習";
+      render();
+    });
     action("圖鑑與研究", () => {
       field = { filter: "全錄" };
       tab = "圖鑑";
       render();
     });
     action("自然導覽", startTour).disabled = w.animals.length === 0;
+    action("多園區", () => {
+      edits.clear();
+      tab = "分園";
+      render();
+    });
     action("即時營運圖", () => {
       tab = "營運圖";
       render();
@@ -731,6 +842,14 @@ function render() {
     });
     action("門票設定", () => {
       tab = "票價";
+      render();
+    });
+    action("遊園接駁", () => {
+      tab = "接駁";
+      render();
+    });
+    action("安全中心", () => {
+      tab = "安全中心";
       render();
     });
     action("水電管網", () => {
@@ -751,6 +870,10 @@ function render() {
     });
     action("茶屋調度", () => {
       tab = "茶屋調度";
+      render();
+    });
+    action("園區氣象", () => {
+      tab = "氣象";
       render();
     });
     action("陣雨", () => {
@@ -804,6 +927,7 @@ function render() {
     slider.append("音量", volume, amount);
     section.append(slider);
     action(w.open ? "暫停入園" : "開園", () => {
+      if (w.watch?.incident) return note("救援中，請等待保全返回入口");
       w.open = !w.open;
       note(w.open ? "霧溪谷 · 開園中" : "霧溪谷 · 休園中");
       render();
@@ -1042,6 +1166,22 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "實習") {
+    edits.clear();
+    if (!w.training) begin(w);
+    refreshCare = handbook(
+      w,
+      p,
+      action,
+      () => {
+        tab = "營運";
+        render();
+      },
+      () => {
+        tab = "";
+        render();
+      },
+    );
   } else if (tab === "指引") {
     p.id = "guide";
     updateGuide();
@@ -1442,7 +1582,7 @@ function render() {
       ...Object.keys(catalog)
         .filter(
           (k) =>
-            (isEquid(k) && k !== "普氏野馬") ||
+            (isGrazer(k) && k !== "普氏野馬") ||
             catalog[k as keyof typeof catalog].domain === "飛行",
         )
         .map(
@@ -1622,11 +1762,17 @@ function updateReport() {
     "\n總支出 $" +
     w.spent +
     "　淨額 $" +
-    (w.tickets + w.sales - w.spent) +
+    (w.tickets + w.sales + (w.transport?.income ?? 0) - w.spent) +
+    (w.transport ? " · 車資 $" + w.transport.income : "") +
+    (w.climate ? "\n" + bulletin(w) : "") +
     (w.finance?.loan ? " · 待還 $" + w.finance.loan.balance : "") +
     "\n補給員每 10 秒 $20，送達 10 份 $35。\n" +
     keeperText(w) +
     utilityStatus(w) +
+    (w.watch
+      ? "\n安全中心 · " +
+        (w.watch.incident?.stage ?? "門閂損耗 " + w.watch.risk + " / 100")
+      : "") +
     (w.rainUntil
       ? "\n降雨剩 " +
         Math.ceil((w.rainUntil - w.time) / 10) +
@@ -1756,16 +1902,19 @@ async function start() {
       note("照片無法匯出，請稍後重試");
     }
   });
-  bind("#dusk", () => v.light());
-  bind(
-    "#zoom",
-    () =>
-      (v.cam.radius = Math.max(
-        v.cam.lowerRadiusLimit ?? 2,
-        v.cam.radius * 0.72,
-      )),
+  bind("#dusk", () =>
+    w.climate ? note("日照隨時間變化 · 營運 → 園區氣象") : v.light(),
   );
-  bind("#out", () => (v.cam.radius = Math.min(76, v.cam.radius * 1.4)));
+  function zoomBy(scale: number) {
+    const before = v.cam.radius;
+    v.cam.radius = Math.min(
+      76,
+      Math.max(v.cam.lowerRadiusLimit ?? 2, before * scale),
+    );
+    if (w.training && v.cam.radius !== before) w.training.zoom = true;
+  }
+  bind("#zoom", () => zoomBy(0.72));
+  bind("#out", () => zoomBy(1.4));
   let suspended = document.hidden;
   const advance = () =>
     clock.advance(performance.now(), paused || suspended ? 0 : speed, () => {
@@ -1776,7 +1925,7 @@ async function start() {
       if (!!wet !== !!w.rainUntil) {
         syncRain();
         if (tab === "營運") render();
-        note("雨停了");
+        note(w.rainUntil ? "園區開始降雨" : "雨停了");
       }
       audio.update(w, v.cam);
     });
@@ -1891,8 +2040,39 @@ async function start() {
       }
     }
   });
+  let priorRisk = 0;
+  const warning = document.createElement("button");
+  warning.style.background = "#933c26";
+  warning.setAttribute("aria-live", "polite");
+  warning.hidden = true;
+  $("#info").after(warning);
+  warning.onclick = () => {
+    tab = "安全中心";
+    tool = null;
+    render();
+  };
   setInterval(() => {
     showModels();
+    const emergency = w.watch?.incident;
+    const risk = w.watch?.risk ?? 0;
+    if (risk >= 80 && priorRisk < 80 && !emergency)
+      note(
+        "工作門損耗達 " +
+          risk +
+          " / 100 · 請至營運的安全中心恢復巡查或加裝監測器",
+      );
+    priorRisk = risk;
+    if (emergency && warning.hidden)
+      note("緊急休園 · 請點上方警示進入安全中心");
+    if (!emergency && !warning.hidden && w.watch?.report && !w.open)
+      note("保全已返回入口 · 可至營運重新開園");
+    $("#info").hidden = !!emergency;
+    warning.hidden = !emergency;
+    if (emergency) {
+      const label =
+        (emergency.drill ? "演練" : "警報") + " · " + emergency.stage + " ›";
+      if (warning.textContent !== label) warning.textContent = label;
+    }
     $("#info").textContent =
       "$" +
       w.cash.toLocaleString() +
@@ -1907,6 +2087,19 @@ async function start() {
     if (tab === "客流") updateTraffic();
     if (tab === "茶屋調度") updateTea();
     refreshCare?.();
+    if (focusIndex === -3 && !tool && !tab) {
+      const l = w.transport?.line;
+      if (l)
+        note(
+          "遊園接駁 · " +
+            l.mode +
+            " · 乘車 " +
+            l.onboard.length +
+            " 人 · 車資 $" +
+            l.fare,
+        );
+      else focusIndex = -1;
+    }
     if (focusIndex === -2 && !tool && !tab) {
       if (!w.keeper) {
         focusIndex = -1;

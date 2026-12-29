@@ -7,6 +7,8 @@ export const supplyReserve = 70;
 export const relief = 600;
 type Loan = { amount: number; balance: number; due: number; extended: boolean };
 type Costs =
+  | "safety"
+  | "transport"
   | "utilities"
   | "research"
   | "construction"
@@ -16,6 +18,10 @@ type Costs =
   | "wages"
   | "maintenance";
 const counters = () => ({
+  safety: 0,
+  transport: 0,
+  sent: 0,
+  received: 0,
   utilities: 0,
   research: 0,
   construction: 0,
@@ -33,6 +39,7 @@ const counters = () => ({
 type Counters = ReturnType<typeof counters>;
 type Snapshot = Counters & {
   tick: number;
+  fares: number;
   tickets: number;
   sales: number;
   spent: number;
@@ -51,6 +58,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     cups: { ...totals.cups },
     deliveries: { ...totals.deliveries },
     tick: w.time,
+    fares: w.transport?.income ?? 0,
     tickets: w.tickets,
     sales: w.sales,
     spent: w.spent,
@@ -151,18 +159,28 @@ export function statement(w: World, monthly = false, ago = 0) {
   const delta = (key: Exclude<keyof Snapshot, "cups" | "deliveries">) =>
     to[key] - from[key];
   const spent = delta("spent");
-  const income = delta("tickets") + delta("sales");
+  const income = delta("tickets") + delta("sales") + delta("fares");
   const opening =
     w.cash -
+    ((w.transport?.income ?? 0) - from.fares) -
+    (f.totals.received - from.received) +
+    (f.totals.sent - from.sent) -
     (w.tickets - from.tickets) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
     (f.totals.draws - from.draws) +
     (f.totals.repayments - from.repayments);
   const net = income - spent;
-  const change = net + delta("draws") - delta("repayments");
+  const change =
+    net +
+    delta("received") -
+    delta("sent") +
+    delta("draws") -
+    delta("repayments");
   const unclassified =
     spent -
+    delta("safety") -
+    delta("transport") -
     delta("utilities") -
     delta("research") -
     delta("construction") -
@@ -228,7 +246,11 @@ function validTotals(t: Counters, w: World, sales: number, spent: number) {
     t.repayments % 100 === 0 &&
     t.draws >= t.repayments &&
     t.draws - t.repayments <= 4200 &&
+    t.sent % 500 === 0 &&
+    t.received % 500 === 0 &&
     t.interest +
+      t.transport +
+      t.safety +
       t.utilities +
       t.research +
       t.construction +
@@ -286,7 +308,7 @@ export function validFinance(w: World) {
       if (
         !s ||
         s.tick !== Math.max(f.opened, (current - rows.length + 1 + i) * step) ||
-        ![s.tickets, s.sales, s.spent].every(nat) ||
+        ![s.fares, s.tickets, s.sales, s.spent].every(nat) ||
         !validTotals(s, w, s.sales, s.spent)
       )
         return false;
@@ -300,4 +322,19 @@ export function validFinance(w: World) {
     }
   }
   return true;
+}
+
+// v0.2.0 ledgers predate inter-park and transit accounting.
+export function upgradeLedger(w: World) {
+  const f = w.finance;
+  if (!f || !f.totals || "sent" in f.totals || w.district || w.transport)
+    return;
+  const added = { safety: 0, transport: 0, sent: 0, received: 0 };
+  Object.assign(f.totals, added);
+  for (const row of [...f.days, ...f.months])
+    Object.assign(row, added, { fares: 0 });
+}
+export function transfers(w: World) {
+  const t = w.finance?.totals;
+  return t ? t.received - t.sent : 0;
 }

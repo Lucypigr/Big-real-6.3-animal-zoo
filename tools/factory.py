@@ -53,11 +53,20 @@ def entries():
     from catsharks import profiles as sharks
     for name,p in sharks().items():yield name,p["asset"],"catshark",p
 
+    deer=json.loads(Path("src/cervids.json").read_text())
+    shapes=json.loads(Path("tools/cervids.json").read_text())
+    if deer["version"]!=1 or set(shapes)!={p["asset"] for p in deer["species"].values()}:raise ValueError("Unmatched cervid master")
+    for name,p in deer["species"].items():
+        key=p["asset"]
+        yield name,key,"cervid",shapes[key]
+
 def output(key,lod):
     return key+("" if lod=="near" else "-"+lod)+".glb"
 
 def plan():
     families = {
+        "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
+                 *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "catshark":["catsharks.py","catshark.py","denticle.py"],
         "fox":["fox.mjs","vulpes.py","rig-library.mjs","dun.py",
                *sorted(p.relative_to("tools").as_posix() for p in Path("tools/fox").glob("*.glb"))],
@@ -81,6 +90,12 @@ def plan():
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
         if family=="permian":params["stride"]=p["stride"]
+        if family=="cervid":
+            for field,lo,hi in [("spots",0,8),("tail",.18,.41),("rise",-.26,.22),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","neck","cheek","ear"))]:
+                if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+            if type(p["spots"])!=int or len(p["coat"])!=3 or not all(.01<c<1 for c in p["coat"]):raise ValueError(f"Invalid {key} coat")
+            if len(p["crown"])<3 or any(len(branch)<2 or any(not(.04<x<.53 and .4<u<1.68 and 1.8<z<3 and 0<r<=.05) for x,u,z,r in branch) for branch in p["crown"]):
+                raise ValueError(f"Invalid {key} antlers")
         if family=="equid" and key!="takhi":
             sources["zebra.py"]=digest("tools/zebra.py")
             for field,lo,hi in [("bands",4,16),("ear",1,1.65),("round",1,1.8),("dewlap",0,.13),("tuck",0,.09),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","quarter","neck","cheek","crest","stock"))]:
@@ -136,7 +151,7 @@ def plan():
                 raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
-        if family in {"equid","fox"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
+        if family in {"equid","fox","cervid"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()
     return inputs
@@ -152,7 +167,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -176,11 +191,12 @@ def build():
     if "fox" in families:
         run("node","tools/fox.mjs")
         run(sys.executable,"tools/dun.py")
-    if "equid" in families:
+    if families & {"equid","cervid"}:
         run("node","tools/equid.mjs")
         run(*blender,"tools/equid.py")
         run(sys.executable,"tools/dun.py")
-        run(sys.executable,"tools/zebra.py",*[k for _,k,f in pending if f=="equid" and k!="takhi"])
+        if "cervid" in families:run(sys.executable,"tools/deercoat.py",*[k for _,k,f in pending if f=="cervid"])
+        if "equid" in families:run(sys.executable,"tools/zebra.py",*[k for _,k,f in pending if f=="equid" and k!="takhi"])
     if "aviary" in families:
         run("node","tools/flight.mjs")
         run(*blender,"tools/flight.py")
@@ -190,7 +206,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -215,6 +231,8 @@ def build():
         if birds:run(*blender,"test/mantle.py",MODEL_STAGE=folder,BATCH_BIRDS=json.dumps(birds))
         sharks=[key for _,key,family in pending if family=="catshark"]
         if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
+        deer=[key for _,key,family in pending if family=="cervid"]
+        if deer:run(*blender,"test/cervid.py",MODEL_STAGE=folder,BATCH_DEER=json.dumps(deer))
         if inputs!=plan():sys.exit("Source changed during batch, discarding")
         print("Different outputs:",changed)
         if options.check:return

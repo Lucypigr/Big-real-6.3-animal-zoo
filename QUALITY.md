@@ -1,12 +1,12 @@
 # 霧溪谷 · Goal 2 驗收
-目前 25 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
+目前 28 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
 
 功能類別 | 章 | 玩家行為 | 入口 | 證據 | 動態與效能 | 狀態 | 缺口
 ---|---|---|---|---|---|---|---
 核心循環與原創性 | 01–02 | 建園與看動物 | 首頁 | sim | 待實機 | 進行中 | 深度與品質
-生涯、挑戰、沙盒、多園區、地圖 | 03 | 六站通關、重試、八種地形 | 存檔 → 新遊戲 | journey | [模式](docs/journey-g2.jpg) | 進行中 | 多園區、地區環境深化、沙盒完整開關
+生涯、挑戰、沙盒、多園區、地圖 | 03 | 六站通關、重試、八地形、同檔四園與撥款 | 存檔 → 新遊戲、營運 → 多園區 | journey、parks | [模式](docs/journey-g2.jpg)、[分園](docs/parks-g2.jpg) | 進行中 | 園內既有個體遷園、地域深化與沙盒完整開關
 社群及藍圖交換 | 03、12 | 署名、本機儲存及離線 JSON 交換 | 建造 → 自訂藍圖 | plots | drafts-touch | 進行中 | 線上持久服務未確認、情境交換
-物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 75 個 GLB | [三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
+物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | 84 個 GLB | [鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 25 種待驗、獨立骨架與正式音景
 動物 AI／生態 | 05 | [取食](docs/meal-0195.jpg)、[食水讓路](docs/lanes-01106.jpg)、飲水、休息、[施工警戒](docs/startle-01100.jpg) | 照護、福利巡查 | sim、[水面接觸](docs/contact-0186.jpg)、[單列水道](docs/channel-0178.jpg) | 追蹤 | 進行中 | 完整氣候、日夜與動作同步
 個體／社群 | 05 | 接近同伴、互動紀錄、魚群同框 | 營運 → 動物清單 | sim、memory | [先後回望](docs/greetings-0188.jpg) | 進行中 | 長期關係、群體決策、身體避讓
 移動域 | 05 | [四足草坡](docs/grade-01105.jpg)、涉水、魚群游動與[猛禽起落](docs/flight-adult-01104.jpg)、[越坡](docs/ridge-01110.jpg) | 追蹤 | sim | 高度插值與動作取樣 | 進行中 | 游泳步態、空中轉向、攀爬、潛水
@@ -21,14 +21,14 @@
 道路圍欄 | 12 | 建拆、暫停時撤銷重做 | 建造 | plots | drafts-touch | 進行中 | 曲線、樓梯、門禁
 自由建築藍圖 | 12 | 框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖 | plots | [實測](docs/editor-g2.jpg) | 進行中 | 零件式自由建築
 展場與服務 | 13 | 觀賞、用餐 | 建造 | sim | — | 進行中 | 正式套組及其餘服務
-交通與路線 | 14 | 搭車轉乘 | — | — | — | 未開始 | 全部載具
-逃逸撤離修復 | 15 | 保全應變 | — | — | — | 未開始 | 全部事件
+交通與路線 | 14 | 雙站選線、排隊、收費、停駛維修 | 營運 → 遊園接駁 | transport | [乘車](docs/shuttle-g2.jpg) | 進行中 | 轉乘、其他載具與路網
+逃逸撤離修復 | 15 | 巡檢、疏散、隔離、修門、復園 | 營運 → 安全中心 | safety | [演練](docs/safety-g2.jpg) | 進行中 | 飛行水生、一般牆體破損、災害
 供應財務 | 16 | 補貨、門票試算、帳本及六期貸款 | 營運 | finance | [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | 管線、容量、備援、停機、修復、水質 | 水電管網 | utilities | utilities-touch | 進行中 | 分區清運、回收、暖通
-季節與氣候 | 17 | 晴雨與日暮觀察、[限時降雨](docs/rain-touch-01102.jpg) | 暮色、營運 → 陣雨或降雨 90 秒 | horizon、tide、[地面投影](docs/sun-0192.jpg) | 動物避雨、遊客選站、雨具與光照 | 進行中 | 自動天候週期
+季節與氣候 | 17 | 四季、晝夜、降水、溫度、用電與客流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 季相植被、水位與災害
 手機操作與鏡頭 | 18 | 點選、旋轉、縮放、特寫景深與拍照 | 畫布與營運 → 自然導覽 | play、lens-touch、tour | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
-教學 | 03、18 | 跟隨建園步驟、逐隻核對食水 | 營運 → 建園指引 | sim、play | 即時勾選 | 進行中 | 引導鏡頭與進階系統
+教學 | 03、18 | 十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | climate-touch | 進行中 | 全十課連續觸控回歸、步驟定位提示
 敘事與物種圖鑑 | 19 | 物種來源、照護、個體定位、實際觀賞解說 | 圖鑑與研究 | institute | field-touch | 進行中 | 更多任務分支及教育場館
 平台及架構 | 23–24 | 雙圖形 API | 啟動 | build | WebGL2 | 進行中 | WebGPU、分區串流及路徑預算
 存檔與匯出 | 25 | 重載 | 存檔 | sim | — | 進行中 | 舊版遷移、進階損壞復原
@@ -923,3 +923,14 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - [藍圖與閱讀輔助](docs/editor-g2.jpg) tools/drafts-touch.mjs、tools/access-touch.mjs。暫停時保留最多 32 步，恢復模擬後清除，避免追溯變更既有金流。12 個本機自訂藍圖槽，格狀地形與設施可離線分享，素材、庫存、金錢和動物不會複製。三段字級、行距、形狀與對比、減少動態、字幕與音量可重載。
 - [財務與水電](docs/ledger-g2.jpg) tools/finance-touch.mjs、tools/utilities-touch.mjs。手動借 $600、休園後救急、存讀、開園、六次自動扣款及提早結清，餘 $1305，利息 $126。水電安裝 $120、管線 $12 與 $36、備援 $40。停機時備援 30 秒，停機 50 秒水質降至 90，復供 50 秒回到 100。茶飲收入 $132 → $264，水電帳單 $70 → $120。兩個腳本用正式 tick 加速等待。首次太早停機，茶屋尚未成交，已改為開園 40 秒後停機。
 - Chromium WebGL2 SwiftShader 觸控模擬，390×844、844×390。動物實景另為 832×496。多項功能分批實測，後續納入水電與地圖的聯動另有模擬檢查。npm test 九組 297 項通過、失敗及跳過 0。node tools/estate.mjs、node tools/lint.mjs、python3 test/factory.py、npm run build 通過。實體 GPU、iPhone、正式驗收及大型園區流暢度仍待驗。
+
+## 0.2.1 · 2026-12-30 · Goal 2 第二批
+- 三種鹿與 9 份新 GLB 見 [鹿科實景](docs/cervids-g2.jpg) 及 [逐種缺口](docs/QUALITY_GAPS.md)。84 GLB 合計 109,042,412 bytes。11 組形態母版，8 組有跨物種代表。28 候選，0 正式合格。舊 75 件的資料未替換。工廠回讀、增量、三階公母角與成長檢查通過。
+- npm test 15 組共 331 項通過，失敗、跳過、取消皆 0。包含 sim 的兩次故意斷線與重試。額外用 npm run build、node tools/lint.mjs、python3 test/factory.py。末次視覺調整為晨霧減淡及 B 站字形，重新建置與局部檢查。dist/era.js SHA256 0303e5d7f23df9846537c9cbacf8e9f2fc34688e3fd6912ef12a02f689b08234。
+- [分園](docs/parks-g2.jpg) tools/parks-touch.mjs 390×844 及 844×390 模擬觸控，空地、濕地分園、撥款、切換、存甲、重建、載入、切回。test/parks.ts 四園輪換、自然池、跨站檢疫及放歸後保育點、跨園研究、舊帳與篡改。個體編號只在同一園內唯一。轉運只處理檢疫通過且尚未入園的研究個案。
+- [接駁](docs/shuttle-g2.jpg) tools/ride-touch.mjs 844×390，從八景園選站、建線、跟拍載客、存讀、到站計費、維修與重建。兩版八景園各 9,000 tick 反覆停復駛與存讀，分別運送 118 和 68 人。四座一車，每園一條同高直線，不支援轉乘。
+- [安全](docs/safety-g2.jpg) tools/safety-touch.mjs 390×844 及 844×390。二疊紀 I 期演練疏散 11 人，支出 $110，462 tick，隔離中存讀、修門後復園。二疊紀及雙狐各 12,000 tick、15 次撤離。只涵蓋工作門外側接步道、內側草地或食臺的陸生與兩棲非育幼成體。
+- [手冊與天候](docs/weather-g2.jpg) test/tutorial.ts 從空地建雙狐園，實際補料、配對生育、檢疫、放歸、遊客消費和保全演練。鏡頭另用 tools/climate-touch.mjs 操作。各課分開取證，十課連續手機操作仍待驗。test/climate.ts 驗證四季、雨停、雪地緩行、需求、電費、夜間入園及重載。所有瀏覽器均為 Chromium SwiftShader 模擬。
+
+### 0.2.0 凍結版八景園測量
+[逐分鐘資料](docs/estate-perf-0200.json)。tools/measure.mjs 設定 ESTATE=1 和 DURATION=60000 或 900000。800×500 Chromium WebGL2 平衡模式觸控模擬，SwiftShader 共用 CPU。開場 tick 11498、種子 651815299、9 動物 20 遊客。前 60 秒 0.1.117 為 21.85 FPS、P95 75.7ms，0.2.0 為 24.59 FPS、P95 68.6ms。後者 15 分鐘全程平均 13.04 FPS、P95 240.5ms，平均 84.51 draw calls，結尾 66,065 三角形、JS heap 約 89.7 MB，tick 20498。期間與建置、Blender 及其他 Chromium 任務共用主機，無法歸因版本或熱降頻。均未達 30 FPS 目標。無法推論實機或 0.2.1 效能。

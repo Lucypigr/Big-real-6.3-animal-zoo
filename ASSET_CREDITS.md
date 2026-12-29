@@ -301,3 +301,14 @@ docs/bank-01111.jpg 是 tools/bank-grade.mjs 擷取 0.1.110 與 0.1.111 的三�
 - [Florida Museum · Small-spotted Catshark](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/) 。小斑貓鯊 Scyliorhinus canicula，public/smallspotted.glb、smallspotted-mid.glb、smallspotted-far.glb。細斑、背鞍、圓鈍短吻、狹長眼、鰓裂和卵鞘。
 - [Two Oceans Aquarium · Pyjama catshark](https://www.aquarium.co.za/animals/pyjama-catshark) 。條紋貓鯊 Poroderma africanum，public/pyjama.glb、pyjama-mid.glb、pyjama-far.glb。縱紋、寬胸鰭、後置雙背鰭及南非近岸棲地。
 - [Two Oceans Aquarium · Leopard catshark](https://www.aquarium.co.za/animals/leopard-catshark) 。豹紋貓鯊 Poroderma pantherinum，public/leopardcat.glb、leopardcat-mid.glb、leopardcat-far.glb。礁邊沙底、夜間食性及體長。環斑採其中一種外觀表現。
+
+## 0.2.1 · 鹿科 · 2026-12-30
+
+三種鹿各自的網格、角枝路徑、額頂角骨、分趾骨、短尾重定向、斑紋、皮毛、PBR 圖集與幼體形變均由本專案製作。製作檔在 tools/cervid.py、cervids.json、deercoat.py 與 dun.py。動作來源為 [Scott Petrovic 及 Mesh2Motion 貢獻者的 horse](https://github.com/scottpetrovic/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/horse)，取用 0.1.67 已鎖定的 skeleton、walk、trot、idle、eating，經重取樣、混合和改造。依 [CC0 1.0](https://github.com/scottpetrovic/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD) 可修改、商用及再散布，本地保留 tools/equid/LICENSE-CC0.MD。下列 Animal Diversity Web 網頁僅用於查對形態與撰寫圖鑑，未匯入原文、圖像或模型。
+
+- 梅花鹿 [Cervus nippon](https://animaldiversity.org/accounts/Cervus_nippon/) 。public/sika.glb、sika-mid.glb、sika-far.glb。直立後傾枝角、短尾和較疏的縱列白斑。
+- 印度花鹿 [Axis axis](https://animaldiversity.org/accounts/Axis_axis/) 。public/chital.glb、chital-mid.glb、chital-far.glb。長三叉角、細頸和較密的白點。
+- 白尾鹿 [Odocoileus virginianus](https://animaldiversity.org/accounts/Odocoileus_virginianus/) 。public/whitetail.glb、whitetail-mid.glb、whitetail-far.glb。前彎主枝、向上分叉、長耳與白色尾底。
+
+### 0.2.1 · 園區與天候
+- 本專案原創的四座接駁車、雙站標牌、輪軸及塗裝由 src/shuttleView.ts 用 Babylon.js 組合網格與頂點色建立。保全沿用 src/visitor.ts 的專案人物造型，增加制服配色和工作動作。src/view.ts 與 src/valley.ts 擴充原有雲層、動態天空與降雪。未引入額外外部模型、圖片或音樂，既有引擎與材質授權維持不變。

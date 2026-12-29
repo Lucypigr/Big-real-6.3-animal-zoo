@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "species": {
+    "梅花鹿": {
+      "asset": "sika",
+      "latin": "Cervus nippon",
+      "stride": 1.296,
+      "cost": 460,
+      "length": 1.55,
+      "speed": 0.345
+    },
+    "印度花鹿": {
+      "asset": "chital",
+      "latin": "Axis axis",
+      "stride": 1.296,
+      "cost": 490,
+      "length": 1.65,
+      "speed": 0.36
+    },
+    "白尾鹿": {
+      "asset": "whitetail",
+      "latin": "Odocoileus virginianus",
+      "stride": 1.296,
+      "cost": 520,
+      "length": 1.78,
+      "speed": 0.37
+    }
+  }
+}

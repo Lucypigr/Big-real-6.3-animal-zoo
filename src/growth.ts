@@ -2,7 +2,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
-import { isEquid, herd, pasture } from "./equids.ts";
+import { isCervid, isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import type { Species } from "./world.ts";
 import type { Skeleton } from "@babylonjs/core";
@@ -28,7 +28,7 @@ export const nursery = {
     tail: burrows[n].tail,
     appetite: 0.16,
   })),
-  ...herd((n) => ({
+  ...grazers((n) => ({
     minutes: pasture[n].minutes,
     size: pasture[n].size,
     head: pasture[n].head,
@@ -137,7 +137,7 @@ export function proportions(rig: Skeleton, species: Species) {
     head: p.head,
     [p.fin
       ? "fan"
-      : p.wing || isFox(species) || isEquid(species)
+      : p.wing || isFox(species) || isGrazer(species)
         ? "tail_1"
         : "tail1"]: p.tail,
   };
@@ -160,7 +160,19 @@ export function proportions(rig: Skeleton, species: Species) {
         return joint;
       })
     : [];
-  return (young: number, flare = 0) => {
+  const crown = isCervid(species)
+    ? ["l", "r"].map((side) => {
+        const node = rig.bones
+          .find((b) => b.name === "antler_" + side)
+          ?.getTransformNode();
+        if (!node) throw Error("缺少枝角骨骼 " + side);
+        return node;
+      })
+    : [];
+  return (young: number, flare = 0, male = false) => {
+    // Both beams retract into the skull in does and fawns. Keep matrices invertible.
+    for (const node of crown)
+      node.scaling.setAll(male ? Math.max(0.001, 1 - young * 2.4) : 0.001);
     for (const [i, joint] of dorsal.entries())
       joint.scaling.y =
         1 -

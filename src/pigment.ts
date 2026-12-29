@@ -2,7 +2,7 @@ import { reefMap, isCatshark } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
-import { isEquid, herd, pasture } from "./equids.ts";
+import { isGrazer, grazers, pasture } from "./equids.ts";
 import { stock, isSalmonid } from "./school.ts";
 import type { World, Species } from "./world.ts";
 type Animal = World["animals"][number];
@@ -35,7 +35,7 @@ const palettes: Record<Species, string[]> = {
   ...percidMap((p) => p.coats),
   ...reefMap((p) => p.coats),
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
-  ...herd((n) => pasture[n].coats),
+  ...grazers((n) => pasture[n].coats),
   ...den((n) => burrows[n].coats),
   異齒龍: ["棕褐", "赭紅帆", "灰褐帆"],
   黑鳶: ["褐羽", "栗羽", "暗褐羽"],
@@ -76,7 +76,7 @@ export function tint(
         : scale(body, 1.42, 0.82, 0.56);
     return scale(body * (1 - 0.76 * belly), 0.45, 0.84, 1.22);
   }
-  if (isEquid(species) && species !== "普氏野馬")
+  if (isGrazer(species) && species !== "普氏野馬")
     return scale(
       clamp((y - 0.32) * 3),
       warm ? 1.03 : 0.93,

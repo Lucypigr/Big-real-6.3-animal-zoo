@@ -102,14 +102,16 @@ export function valley(scene: Scene) {
   // every sky pixel, including the sunset and the overcast palette.
   material.emissiveColor = Color3.Black();
   sky.material = material;
-  const paint = (dusk: boolean, wet: boolean) => {
-    const palette = wet
-      ? dusk
-        ? ["#5c5d69", "#ba8575", "#d9a98f"]
-        : ["#506471", "#9aaeb6", "#d3dddc"]
-      : dusk
-        ? ["#384e78", "#d27764", "#ffe0ac"]
-        : ["#3378aa", "#8dbdd6", "#deebe4"];
+  const paint = (dusk: boolean, wet: boolean, night = false) => {
+    const palette = night
+      ? ["#071026", "#183154", "#395375"]
+      : wet
+        ? dusk
+          ? ["#5c5d69", "#ba8575", "#d9a98f"]
+          : ["#506471", "#9aaeb6", "#d3dddc"]
+        : dusk
+          ? ["#384e78", "#d27764", "#ffe0ac"]
+          : ["#3378aa", "#8dbdd6", "#deebe4"];
     const ctx = map.getContext() as CanvasRenderingContext2D;
     const gradient = ctx.createLinearGradient(0, 0, 0, 266);
     gradient.addColorStop(0, palette[0]);
@@ -118,14 +120,20 @@ export function valley(scene: Scene) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
     const half = ctx.getImageData(0, 0, width, height / 2);
-    const shade = wet
-      ? dusk
-        ? [87, 76, 85]
-        : [91, 111, 126]
+    const shade = night
+      ? [29, 43, 68]
+      : wet
+        ? dusk
+          ? [87, 76, 85]
+          : [91, 111, 126]
+        : dusk
+          ? [219, 139, 121]
+          : [206, 223, 234];
+    const glow = night
+      ? [85, 102, 128]
       : dusk
-        ? [219, 139, 121]
-        : [206, 223, 234];
-    const glow = dusk ? [255, 213, 157] : [255, 253, 242];
+        ? [255, 213, 157]
+        : [255, 253, 242];
     for (let i = 0; i < clouds.length; i++) {
       const alpha = clouds[i] / 255;
       if (!alpha) continue;

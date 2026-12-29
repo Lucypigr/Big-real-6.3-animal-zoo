@@ -1,0 +1,504 @@
+import { growth } from "./growth.ts";
+import { allocate } from "./finance.ts";
+import { evacuateRide } from "./transport.ts";
+import {
+  gate,
+  links,
+  publicWay,
+  route,
+  catalog,
+  keeperSpeed,
+  accessRules,
+  type World,
+} from "./world.ts";
+
+type Animal = World["animals"][number];
+type Station = { door: number; inside: number; outside: number; post: number };
+type Stage = "清場" | "越界" | "隔離" | "引導" | "檢修" | "返回";
+type Incident = Station & {
+  id: number;
+  stage: Stage;
+  since: number;
+  visitors: number;
+  drill: boolean;
+  responding: boolean;
+  work: number;
+  cost: number;
+};
+export type Watch = {
+  version: 1;
+  risk: number;
+  auto: boolean;
+  patrol: boolean;
+  monitor: boolean;
+  rounds: number;
+  drills: number;
+  accidents: number;
+  evacuated: number;
+  officer: {
+    id: -2;
+    p: number;
+    t: number;
+    path: number[];
+    job: number | null;
+    work: number;
+  };
+  destination?: number;
+  incident?: Incident;
+  report?: {
+    at: number;
+    cause: string;
+    id: number;
+    count: number;
+    elapsed: number;
+    cost: number;
+  };
+};
+export function evacuating(w: World) {
+  return !!w.watch?.incident;
+}
+const charge = (w: World, n: number) => {
+  w.cash -= n;
+  w.spent += n;
+  allocate(w, "safety", n);
+};
+export function startWatch(w: World) {
+  if (w.watch) return "保全已到職";
+  if (w.cash < 90) return "保全到職需要 $90";
+  charge(w, 90);
+  w.watch = {
+    version: 1,
+    risk: 0,
+    auto: true,
+    patrol: true,
+    monitor: false,
+    rounds: 0,
+    drills: 0,
+    accidents: 0,
+    evacuated: 0,
+    officer: { id: -2, p: gate, t: 0, path: [], job: null, work: 0 },
+  };
+  return "";
+}
+export function sensors(w: World) {
+  const s = w.watch;
+  if (!s || s.monitor || s.incident) return "請先結案或檢查監測器";
+  if (w.cash < 150) return "監測器需要 $150";
+  charge(w, 150);
+  s.monitor = true;
+  s.risk = Math.max(0, s.risk - 25);
+  return "";
+}
+function stations(w: World) {
+  const result: Station[] = [];
+  for (const [door, t] of w.land.entries()) {
+    if (t.type !== "工作門") continue;
+    for (const outside of links(w, door)) {
+      if (w.land[outside].type !== "步道") continue;
+      const inside = 2 * door - outside;
+      if (
+        !links(w, door).includes(inside) ||
+        !["草地", "食臺"].includes(w.land[inside].type)
+      )
+        continue;
+      const path = route(w, gate, false, (p) => p === outside);
+      if (!path?.length) continue;
+      const post = path.at(-2) ?? gate;
+      result.push({ door, inside, outside, post });
+    }
+  }
+  return result;
+}
+function candidate(w: World) {
+  const sites = stations(w);
+  const k = w.keeper;
+  for (const a of w.animals) {
+    const domain = catalog[a.species].domain;
+    if (
+      domain === "水生" ||
+      domain === "飛行" ||
+      a.brood ||
+      a.contact ||
+      a.passage ||
+      growth(a, w.time).remaining ||
+      w.animals.some((b) => b.brood?.sire === a.id)
+    )
+      continue;
+    const blocked = new Set<number>();
+    if (k) {
+      blocked.add(k.p);
+      if (k.t) blocked.add(k.path[0]);
+    }
+    for (const b of w.animals)
+      if (b !== a) {
+        blocked.add(b.p);
+        if (b.t) blocked.add(b.path[0]);
+        if (b.passage) for (const n of b.path) blocked.add(n);
+      }
+    const start = a.t ? a.path[0] : a.p;
+    if (blocked.has(start)) continue;
+    const { allowed } = accessRules(w, a);
+    for (const site of sites) {
+      if ([site.inside, site.outside, site.door].some((n) => blocked.has(n)))
+        continue;
+      const path = route(
+        w,
+        start,
+        true,
+        (p) => p === site.inside,
+        (t, p) => allowed(t, p) && !blocked.has(p),
+      );
+      if (path) return { a, site, path: a.t ? [start, ...path] : path };
+    }
+  }
+}
+function clearVisitors(w: World) {
+  w.open = false;
+  evacuateRide(w);
+  for (const c of w.land) {
+    c.queue = [];
+    c.service = 0;
+  }
+  for (const g of w.guests) {
+    const start = g.t ? g.path[0] : g.p;
+    const way = route(w, start, false, (d) => d === gate)!;
+    g.path = g.t ? [start, ...way] : way;
+    g.phase = 2;
+    g.goal = gate;
+    g.wait = 0;
+    delete g.glimpse;
+    delete g.redirected;
+    if (g.visit) g.visit.evacuated = true;
+  }
+}
+export function alarm(w: World, drill = true) {
+  const s = w.watch;
+  if (!s || s.incident) return "請先聘任保全或完成現場處置";
+  const chosen = candidate(w);
+  if (!chosen)
+    return "找不到可通行的陸生或兩棲成體。可用二疊紀藍圖一期，並稍候同伴與補給員讓路。";
+  const { a, site, path } = chosen;
+  const g = s.officer;
+  delete s.destination;
+  g.path = g.t ? [g.path[0]] : [];
+  g.work = 0;
+  g.job = null;
+  s.incident = {
+    ...site,
+    id: a.id,
+    stage: "清場",
+    since: w.time,
+    visitors: w.guests.length,
+    drill,
+    responding: s.auto,
+    work: 0,
+    cost: 0,
+  };
+  a.path = path;
+  a.action = "接近故障門";
+  a.timer = 0;
+  delete a.restEnergy;
+  delete a.mealPortion;
+  delete a.mealSource;
+  clearVisitors(w);
+  return "";
+}
+export function dispatch(w: World) {
+  const e = w.watch?.incident;
+  if (!e || e.responding) return "現場已派員或無警報";
+  e.responding = true;
+  return "";
+}
+export function safetyLock(w: World, p: number) {
+  const s = w.watch;
+  if (!s) return false;
+  if (s.incident) return true;
+  return s.officer.job === p || s.officer.p === p || s.officer.path.includes(p);
+}
+export function riskRate(w: World) {
+  const tired = w.animals.some(
+    (a) => a.health < 90 || Math.max(a.hunger, a.thirst) > 80,
+  );
+  const exposed = w.rainUntil !== undefined;
+  return (
+    (w.animals.length ? 2 : 0) +
+    (tired ? 3 : 0) +
+    (exposed ? 4 : 0) +
+    (w.guests.length > 15 ? 1 : 0)
+  );
+}
+function move(a: { path: number[]; p: number; t: number }, speed: number) {
+  if (!a.path.length) return;
+  a.t += speed;
+  if (a.t >= 1) {
+    a.p = a.path.shift()!;
+    a.t = 0;
+  }
+}
+function patrol(w: World, s: Watch) {
+  const g = s.officer;
+  if (g.path.length) {
+    move(g, keeperSpeed);
+    return;
+  }
+  if (s.destination !== undefined) {
+    const goal = s.destination;
+    if (g.p === goal && w.land[goal].type === "步道") {
+      if (++g.work < 10) return;
+      s.rounds++;
+      s.risk = Math.max(0, s.risk - 16);
+    }
+    g.job = null;
+    g.work = 0;
+    delete s.destination;
+  }
+  if (g.p !== gate) {
+    g.path = route(w, g.p, false, (p) => p === gate)!;
+    return;
+  }
+  if (!s.patrol || w.time % 200 !== 0) return;
+  const sites = stations(w);
+  if (!sites.length) return;
+  const site = sites[s.rounds % sites.length];
+  s.destination = site.outside;
+  g.path = route(w, g.p, false, (p) => p === site.outside)!;
+  g.job = site.door;
+}
+export function watchTick(w: World) {
+  const s = w.watch;
+  if (!s) return;
+  if (w.time % 100 === 0) {
+    charge(w, 8);
+    if (!s.incident) {
+      const rate = riskRate(w);
+      s.risk = Math.min(100, s.risk + (s.monitor ? Math.ceil(rate / 2) : rate));
+    }
+  }
+  if (!s.incident && s.risk === 100 && w.time % 10 === 0) alarm(w, false);
+  const e = s.incident;
+  if (!e) {
+    patrol(w, s);
+    return;
+  }
+  w.open = false;
+  const g = s.officer;
+  if (!e.responding && w.time - e.since >= 300) e.responding = true;
+  if (!g.path.length) {
+    const destination =
+      e.stage === "返回"
+        ? gate
+        : e.stage === "檢修"
+          ? e.outside
+          : e.responding
+            ? e.post
+            : gate;
+    if (g.p !== destination)
+      g.path = route(w, g.p, false, (p) => p === destination)!;
+  }
+  move(g, keeperSpeed);
+  if (e.stage === "返回" && g.p === gate && !g.path.length) {
+    if (e.drill) s.drills++;
+    else s.accidents++;
+    s.evacuated += e.visitors;
+    s.report = {
+      at: w.time,
+      id: e.id,
+      count: e.visitors,
+      cause: e.drill ? "模擬門閂鬆脫" : "門閂損耗達上限",
+      cost: e.cost,
+      elapsed: w.time - e.since,
+    };
+    s.risk = 0;
+    delete s.incident;
+    g.job = null;
+    g.work = 0;
+  }
+}
+export function reserveRescue(w: World, occupied: Map<number, number>) {
+  const e = w.watch?.incident;
+  if (!e || e.stage === "返回") return;
+  const a = w.animals.find((a) => a.id === e.id)!;
+  for (const p of [e.door, e.inside, e.outside, ...a.path]) occupied.set(p, -2);
+}
+export function rescueTick(w: World, a: Animal) {
+  const s = w.watch,
+    e = s?.incident;
+  if (!s || !e || a.id !== e.id || e.stage === "返回") return false;
+  const g = s.officer;
+  if (a.path.length) {
+    const prior = a.p;
+    a.energy = Math.max(0, a.energy - 0.12);
+    move(a, catalog[a.species].speed / 10);
+    if (prior !== a.p) a.arrivalFrom = prior;
+    return true;
+  }
+  const arrived = g.p === e.post && !g.path.length;
+  if (e.stage === "清場") {
+    if (w.guests.length || g.p === e.outside || g.path.includes(e.outside))
+      return true;
+    e.stage = "越界";
+    a.action = "離開故障門";
+    a.path = [e.door, e.outside];
+  } else if (e.stage === "越界") {
+    e.stage = "隔離";
+    a.action = "警戒隔離";
+  } else if (e.stage === "隔離" && arrived && e.responding) {
+    // Care and repair are mandatory emergency expenses. Allow a deficit
+    // instead of locking a distressed park out of its only recovery route.
+    if (++e.work >= 40) {
+      charge(w, 45);
+      e.cost += 45;
+      e.work = 0;
+      e.stage = "引導";
+      a.action = "引導回欄";
+      a.path = [e.door, e.inside];
+    }
+  } else if (e.stage === "引導") {
+    e.stage = "檢修";
+    a.action = "隔離觀察";
+  } else if (e.stage === "檢修" && g.p === e.outside && !g.path.length) {
+    g.job = e.door;
+    g.work = Math.floor(e.work / 4);
+    if (++e.work >= 40) {
+      charge(w, 65);
+      e.cost += 65;
+      e.work = 0;
+      e.stage = "返回";
+      a.action = "適應";
+      g.job = null;
+      g.work = 0;
+    }
+  }
+  return true;
+}
+
+const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
+export function validWatch(w: World) {
+  const s = w.watch;
+  if (s === undefined) return true;
+  if (
+    !s ||
+    s.version !== 1 ||
+    ![s.risk, s.rounds, s.drills, s.accidents, s.evacuated].every(count) ||
+    s.risk > 100 ||
+    ![s.patrol, s.auto, s.monitor].every((v) => typeof v === "boolean")
+  )
+    return false;
+  const g = s.officer,
+    e = s.incident,
+    r = s.report;
+  if (
+    !g ||
+    g.id !== -2 ||
+    !count(g.work) ||
+    g.work >= 10 ||
+    !Number.isFinite(g.t) ||
+    g.t < 0 ||
+    g.t >= 1 ||
+    !Array.isArray(g.path) ||
+    g.path.length >= w.land.length ||
+    (g.t && !g.path.length)
+  )
+    return false;
+  if (
+    ![g.p, ...g.path].every(
+      (p, i) =>
+        count(p) &&
+        w.land[p] &&
+        publicWay(w.land[p].type) &&
+        (!i || links(w, i === 1 ? g.p : g.path[i - 2]).includes(p)),
+    )
+  )
+    return false;
+  if (g.job !== null && (!count(g.job) || w.land[g.job]?.type !== "工作門"))
+    return false;
+  if (
+    s.destination !== undefined &&
+    (e ||
+      !count(s.destination) ||
+      w.land[s.destination]?.type !== "步道" ||
+      (g.path.at(-1) ?? g.p) !== s.destination ||
+      g.job === null ||
+      !links(w, g.job).includes(s.destination))
+  )
+    return false;
+  if (
+    r !== undefined &&
+    (!r ||
+      ![r.at, r.id, r.elapsed, r.count].every(count) ||
+      !r.id ||
+      r.id >= w.next ||
+      r.at > w.time ||
+      r.elapsed > r.at ||
+      r.count > 200 ||
+      r.cost !== 110 ||
+      !["模擬門閂鬆脫", "門閂損耗達上限"].includes(r.cause))
+  )
+    return false;
+  if (!e) return e === undefined;
+  if (
+    (e.stage !== "清場" && w.guests.length) ||
+    (e.work && !["隔離", "檢修"].includes(e.stage)) ||
+    (!e.responding &&
+      (w.time - e.since >= 300 ||
+        e.work ||
+        ["引導", "檢修", "返回"].includes(e.stage))) ||
+    w.transport?.line?.mode === "行駛" ||
+    w.transport?.line?.mode === "停靠"
+  )
+    return false;
+  if (
+    w.open ||
+    w.guests.some(
+      (g) =>
+        g.phase !== 2 || g.goal !== gate || (g.visit && !g.visit.evacuated),
+    ) ||
+    !count(e.since) ||
+    e.since > w.time ||
+    !count(e.visitors) ||
+    e.visitors > 200 ||
+    e.visitors < w.guests.length ||
+    typeof e.drill !== "boolean" ||
+    typeof e.responding !== "boolean" ||
+    !count(e.work) ||
+    e.work >= 40
+  )
+    return false;
+  if (
+    !stations(w).some(
+      (v) =>
+        v.door === e.door &&
+        v.inside === e.inside &&
+        v.outside === e.outside &&
+        v.post === e.post,
+    )
+  )
+    return false;
+  const a = w.animals.find((a) => a.id === e.id);
+  if (!a || ["水生", "飛行"].includes(catalog[a.species].domain)) return false;
+  if (e.stage === "返回") return e.cost === 110;
+  if (a.brood || w.animals.some((b) => b.brood?.sire === a.id)) return false;
+  if (e.cost !== (["引導", "檢修"].includes(e.stage) ? 45 : 0) || a.timer)
+    return false;
+  const routeIs = (cells: number[]) =>
+    [a.p, ...a.path].join() === cells.slice(-a.path.length - 1).join();
+  switch (e.stage) {
+    case "清場":
+      return (
+        (a.path.at(-1) ?? a.p) === e.inside &&
+        [a.p, ...a.path].every((p) =>
+          accessRules(w, a).allowed(w.land[p].type, p),
+        )
+      );
+    case "越界":
+      return routeIs([e.inside, e.door, e.outside]);
+    case "隔離":
+      return routeIs([e.outside]);
+    case "引導":
+      return routeIs([e.outside, e.door, e.inside]);
+    case "檢修":
+      return routeIs([e.inside]);
+    default:
+      return false;
+  }
+}

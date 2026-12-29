@@ -1,4 +1,4 @@
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import { subject } from "./observation.ts";
 import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
 import { angleDelta, ease } from "./motion.ts";
@@ -86,7 +86,7 @@ export function peerGaze(a: Animal, peer: Animal, delta: number, age: number) {
       ? 0.36
       : fish
         ? 0.15
-        : isEquid(a.species)
+        : isGrazer(a.species)
           ? 0.58
           : 0.41;
   const rise = settled ? 0.21 : fish ? 0.054 : bird ? 0.083 : 0.132;

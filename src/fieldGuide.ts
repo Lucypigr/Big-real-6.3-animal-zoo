@@ -58,6 +58,18 @@ const plates: Record<string, [string, string, string?]> = {
     "眼內的反光構造有助於在昏暗水域尋找獵物。尾鰭下葉末端呈白色。",
     adw + "Sander_vitreus/",
   ],
+  sika: [
+    "雄鹿的角向上伸展，稍微向後傾。夏毛可見成行白點，臀部有淺色斑塊。",
+    adw + "Cervus_nippon/",
+  ],
+  chital: [
+    "雌雄都有醒目的縱列白斑。成熟雄鹿的每側鹿角通常分成三個尖端。",
+    adw + "Axis_axis/",
+  ],
+  whitetail: [
+    "幼鹿身上的白點會隨成長消退。遇到威脅時，牠會揚起尾巴，露出白色的尾底。",
+    adw + "Odocoileus_virginianus/",
+  ],
   takhi: [
     "短而直立的鬃毛與深色背線是普氏野馬的特徵。",
     "https://nationalzoo.si.edu/animals/przewalskis-horse",

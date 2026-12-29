@@ -50,9 +50,12 @@ export function feedingArea(
 export function nurserySite(w: World, dam: Animal) {
   const { cells } = care(w, dam);
   const { food, drink, fish } = accessRules(w, dam);
+  const alarm = w.watch?.incident;
+  const reserved = alarm ? w.animals.find(a=>a.id===alarm.id)?.path : undefined;
   const free = new Set(
     [...cells].filter(
       (p) =>
+        alarm?.inside !== p && !reserved?.includes(p) &&
         !(w.keeper && (w.keeper.p === p || w.keeper.path[0] === p)) &&
         !w.animals.some((b) => inUse(b, p)),
     ),

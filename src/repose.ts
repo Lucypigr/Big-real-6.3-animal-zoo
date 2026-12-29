@@ -1,6 +1,6 @@
 import { isFox, burrows } from "./foxes.ts";
 import { synapsid, cranial, isPermian } from "./permian.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import {
   Mesh,
   Vector3 as V,
@@ -66,7 +66,7 @@ export function eyelids(
   mesh.renderingGroupId = group;
   mesh.isPickable = false;
   const sail = synapsid(species);
-  const horse = isEquid(species);
+  const horse = isGrazer(species);
   const tint = isFox(species)
     ? species === "赤狐"
       ? [0.46, 0.105, 0.025]

@@ -18,10 +18,10 @@ export function visitors(scene: Scene, dynamic: boolean) {
     const key = style + ":" + kind + (near ? "-near" : "-far");
     const existing = sources.get(key);
     if (existing) return existing;
-    const clothes = ["b75334", "c4a450", "39716c", "5a7d99", "46775d"][style];
-    const pants = ["414952", "595646", "8d795e", "303c48", "544e34"][style];
-    const skin = ["a5603c", "d99669", "804431", "e0a47e", "c5885e"][style];
-    const hair = ["342723", "5c3e27", "2f2422", "292327", "2f241c"][style];
+    const clothes = ["b75334", "c4a450", "39716c", "5a7d99", "46775d", "283f61"][style];
+    const pants = ["414952", "595646", "8d795e", "303c48", "544e34", "27354d"][style];
+    const skin = ["a5603c", "d99669", "804431", "e0a47e", "c5885e", "cb8657"][style];
+    const hair = ["342723", "5c3e27", "2f2422", "292327", "2f241c", "2b2521"][style];
     const trim = "e4dbc3",
       boot = "46362c";
     const pos: number[] = [],
@@ -201,7 +201,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
           ]);
         }
       }
-      if (style === 4) {
+      if (style >= 4) {
         loft("efaf35", [
           [1.09, 0.204, 0.15],
           [1.14, 0.201, 0.152],
@@ -278,7 +278,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
     } else if (kind === "slicker") {
       // Short waterproof shoulder cape and sloping brim clear the existing
       // backpacks and field hats. The free forearms still reach the counter.
-      const coat = ["e2a538", "447e81", "aa553a", "64799c", "b69145"][style];
+      const coat = ["e2a538", "447e81", "aa553a", "64799c", "b69145", "d9a12c"][style];
       loft(coat, [
         [1.196, 0.337, 0.295, -0.049],
         [1.209, 0.341, 0.296, -0.049],
@@ -375,7 +375,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
   }
   return function create(root: TransformNode, id: number, near: boolean) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
-      const item = source(id === -1 ? 4 : id % 4, kind, near).createInstance(
+      const item = source(id === -2 ? 5 : id === -1 ? 4 : id % 4, kind, near).createInstance(
         "visitor-" + kind,
       );
       item.parent = parent;
@@ -391,7 +391,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       arm.rotation.z = side * 0.089;
       return { side, hip, knee, arm };
     });
-    root.scaling.setAll(id === -1 ? 1 : 0.918 + (id % 7) * 0.02);
+    root.scaling.setAll(id < 0 ? 1 : 0.918 + (id % 7) * 0.02);
     let coat: ReturnType<typeof attach> | undefined;
     return function pose(
       distance: number,
@@ -400,6 +400,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       unload = 0,
       reach = 0,
       wet = false,
+      seated = false,
     ) {
       if (wet) coat ??= attach("slicker", body);
       coat?.setEnabled(wet);
@@ -409,6 +410,12 @@ export function visitors(scene: Scene, dynamic: boolean) {
       body.position.y -= 0.15 * unload;
       body.rotation.y = walk * 0.069 * Math.sin(t);
       for (const { side, hip, knee, arm } of sides) {
+        if (seated) {
+          hip.rotation.x = -1.49;
+          knee.rotation.x = 1.49;
+          arm.rotation.x = -0.42;
+          continue;
+        }
         const swing = side * Math.cos(t) * walk;
         hip.rotation.x = -0.405 * swing - 0.076 * walk - 0.46 * unload;
         knee.rotation.x =

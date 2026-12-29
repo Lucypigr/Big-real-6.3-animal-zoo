@@ -1,5 +1,5 @@
 import { supplied } from "./utilities.ts";
-import { active } from "./expedition.ts";
+import { duration } from "./institute.ts";
 import { gate, catalog, type Species, type World } from "./world.ts";
 import { targets } from "./welfare.ts";
 import { notes } from "./care.ts";
@@ -162,7 +162,7 @@ export function fieldPanel(
           (outcome ? outcome + "\n" : "") +
             job.role +
             " · " +
-            job.ticks / (active(w, "快速研究") ? 20 : 10) +
+            duration(w, n, t) / 10 +
             " 秒 · 耗材 1" +
             (odds < 100 ? " · 成功率 " + odds + "%" : ""),
         );

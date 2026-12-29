@@ -38,9 +38,17 @@ function inspect(file, dir) {
   verifyClips(key, clips);
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
   const fox = contract.family === "fox",
-    horse = contract.family === "equid",
+    deer = contract.family === "cervid",
+    horse = contract.family === "equid" || deer,
     fish = contract.domain === "水生";
   assert.equal(bones.length, contract.bones);
+  if (deer)
+    for (const side of ["l", "r"]) {
+      assert.ok(bones.includes("antler_" + side));
+      for (const foot of ["front_leg_foot", "back_leg_toe"])
+        for (const digit of ["III", "IV"])
+          assert.ok(bones.includes([foot, side, digit].join("_")));
+    }
   if (horse || fox) {
     for (const joint of [
       "tail_4",
@@ -152,6 +160,13 @@ function inspect(file, dir) {
   if (fox)
     assert.ok(
       Math.abs(pos.max[0] - pos.min[0] - 3.68) < 0.18 && pos.max[1] > 1.54,
+    );
+  else if (deer)
+    assert.ok(
+      pos.max[0] - pos.min[0] > 2.27 &&
+        pos.max[0] - pos.min[0] < 2.5 &&
+        pos.max[1] > 2.21,
+      file,
     );
   else if (horse)
     assert.ok(

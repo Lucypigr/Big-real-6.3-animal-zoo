@@ -2,7 +2,7 @@ import { catsharkModels, reefMap } from "./catsharks.ts";
 import { den } from "./foxes.ts";
 import { fossils, fern, cranial } from "./permian.ts";
 import { percidModels, percidMap } from "./school.ts";
-import { herd } from "./equids.ts";
+import { herd, stags } from "./equids.ts";
 // Rest-space development. Local +X points toward the snout, +Y is up.
 // Both the surface and attached details see the same continuous field.
 import {
@@ -109,6 +109,15 @@ const profiles: Record<Species, Section> = {
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
+  ...stags<Section>(() => (x, y) => {
+    const trunk =
+      ramp(-0.79, -0.48, x) *
+      ramp(0.81, 0.49, x) *
+      ramp(0.44, 0.73, y) *
+      ramp(1.4, 1.07, y);
+    const waist = ramp(-0.55, -0.3, x) * ramp(0.56, 0.27, x) * trunk;
+    return [y + 0.077 * waist + 0.029 * trunk, 1 - 0.193 * trunk];
+  }),
   ...den<Section>(() => (x, y) => {
     const belly =
       ramp(-0.77, -0.33, x) *

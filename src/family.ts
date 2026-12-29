@@ -3,7 +3,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows, isFox } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
-import { isEquid, herd, pasture } from "./equids.ts";
+import { isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, catalog, type World, type Species, introduce } from "./world.ts";
 import { growth } from "./growth.ts";
@@ -31,7 +31,7 @@ export const incubation: Record<Species, number> = {
   白腹海鵰: 36,
   哈斯特鷹: 40,
   灣鱷: 34,
-  ...herd((n) => pasture[n].gestation),
+  ...grazers((n) => pasture[n].gestation),
   ...den((n) => burrows[n].gestation),
   異齒龍: 38,
 };
@@ -61,7 +61,7 @@ export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
     isFox(a.species) ||
-    isEquid(a.species) ||
+    isGrazer(a.species) ||
     catalog[a.species].domain === "飛行"
   );
 }
@@ -253,6 +253,7 @@ export function condition(w: World, a: Animal, b: Animal) {
   return "";
 }
 export function begin(w: World, first: number, second: number) {
+  if (w.watch?.incident && [first,second].includes(w.watch.incident.id)) return "救援結案後才能配對";
   if (active(w, "節育")) return "本園已啟用節育";
   const a = w.animals.find((x) => x.id === first),
     b = w.animals.find((x) => x.id === second);

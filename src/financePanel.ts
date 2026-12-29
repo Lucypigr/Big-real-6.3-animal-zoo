@@ -84,6 +84,12 @@ export function financePanel(
           line("門票", d("tickets")) +
           "　" +
           line("茶飲", d("sales")) +
+          "　" +
+          line("車資", d("fares")) +
+          "\n" +
+          line("撥入", d("received")) +
+          "　" +
+          line("撥出", d("sent")) +
           "\n" +
           line("支出", d("spent")) +
           "　" +
@@ -98,6 +104,7 @@ export function financePanel(
         line("工程", d("construction")) + "　" + line("引進", d("animals")),
         line("醫療", d("care")) + "　" + line("補貨", d("supplies")),
         line("薪資", d("wages")) + "　" + line("維護", d("maintenance")),
+        line("交通", d("transport")) + "　" + line("安全", d("safety")),
         line("科研", d("research")) + "　" + line("水電", d("utilities")),
         line("利息", d("interest")) + "　" + line("其他", r.unclassified),
         ...(r.sites.length
@@ -241,7 +248,10 @@ export function financePanel(
         "園區財務　" +
         line("現金", w.cash) +
         "\n" +
-        line("累計收支", w.sales + w.tickets - w.spent) +
+        line(
+          "累計收支",
+          w.sales + w.tickets + (w.transport?.income ?? 0) - w.spent,
+        ) +
         " · 不含借還本金";
       if (!loan) {
         update(

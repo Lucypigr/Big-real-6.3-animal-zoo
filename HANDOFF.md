@@ -440,3 +440,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - goal2 從 goal1 a0b1460 分出，main 與 gh-pages 維持原樣。GDD SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。Node 24.22.3，npm ci、npm test、npm run build。dist/era.js SHA256 6d9b4d5939c6b729ae295164ecef5bfeaea528b8a139ded890ad14f4a842b383。遊戲目錄 HTTP 服務後以 URL=http://127.0.0.1:3000 執行 QUALITY 對應工具。
 - src/catsharks.ts、tools/catshark.py 新家族。src/expedition.ts、regions.ts、journeyPanel.ts 三模式及八地形。institute.ts、transfer.ts、fieldGuide.ts、fieldPanel.ts 研究與安置。finance.ts、utilities.ts 接帳務、管網、需求與復原。plots.ts、draftPanel.ts 施工交易。access.ts 獨立裝置設定。World 仍為 v1，各選配資料檢查見 archive.ts。新增內容、入口及驗收限制見 README 及 QUALITY。
 - 25 可玩候選、0 正式。下一批需補多園區、完整生命週期、危機、運輸、專職人員、建築模組、其他母版與 GDD 剩餘項。保留原始 26 組路線圖，貓鯊只覆蓋底棲小型支系。未交接 Goal 3。遠端網頁仍為 0.1.117。
+
+## 2026-12-30 · Goal 2 · 0.2.1 · 基準 4d50dcc
+- goal2 候選分支。新增鹿科三種，可玩候選 28、正式 0。操作入口見 README，三階資產來源及重製見 docs/FACTORY.md。84 份 GLB 已核對，原 GDD 未改。
+- 營運可開實習手冊、四季、多園區、接駁及安全中心。四園同檔，切換保留各自時間和帳本。跨園移交限研究站待安置個體。工作門離園救援與雙站接駁皆為首種路線。驗證 npm test、npm run build、node tools/lint.mjs、python3 test/factory.py、tools/*-touch.mjs。結果與限制見 QUALITY。
+- 接續改善密集人群避碰負擔，擴增解剖母版及其他 GDD 系統。待補完整生命週期、遊客與職業分工、建築、路網、多類災害、社群、逐種正式驗收和真機。0.2.0 的長測不是這版的手機證明。公開站維持 0.1.117。

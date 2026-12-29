@@ -2,7 +2,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
-import { herd, pasture } from "./equids.ts";
+import { grazers, pasture } from "./equids.ts";
 import { healthText } from "./journal.ts";
 import { stock } from "./school.ts";
 import { feedingArea } from "./nurserySite.ts";
@@ -36,7 +36,7 @@ export const targets: Record<Species, Plan> = {
   ...reefMap((p) => p.space),
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
-  ...herd((n) => ({ area: pasture[n].area, line: 0, pool: 0, social: true })),
+  ...grazers((n) => ({ area: pasture[n].area, line: 0, pool: 0, social: true })),
   異齒龍: { area: 6, line: 0, pool: 0, social: false },
   黑鳶: { area: 4, line: 3, pool: 0, social: false },
   白腹海鵰: { area: 5, line: 4, pool: 0, social: false },

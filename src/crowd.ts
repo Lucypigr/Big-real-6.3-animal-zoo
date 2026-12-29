@@ -44,6 +44,18 @@ function aim(w: World, g: Guest) {
     v = Math.min(v, -0.25); // Put the head of the line next to the open side of the counter.
     if (k >= 0) u *= -teaSide(w, p);
   }
+  const line = w.transport?.line;
+  if (line?.track.includes(p)) {
+    const waiting = line.queue[p === line.track[0] ? 0 : 1].findIndex(r => r.id === g.id);
+    const offset = waiting < 0 ? 0.76 : 0.98;
+    if (line.track[1] - line.track[0] === 1) {
+      v = -offset;
+      if (waiting >= 0) u = (waiting - 1.5) * 0.6;
+    } else {
+      u = offset;
+      if (waiting >= 0) v = (waiting - 1.5) * 0.6;
+    }
+  }
   const sx = ax + u,
     sz = az + v;
   const old = g.walk;
@@ -100,7 +112,14 @@ function separate(a: Agent, b: Agent) {
 }
 export function crowdStep(w: World) {
   if (!w.guests.length) return;
-  const agents = w.guests.map((g) => aim(w, g));
+  const seats = w.transport?.line?.onboard;
+  const walkers = seats?.length ? w.guests.filter(g => {
+    if (!seats.includes(g.id)) return true;
+    const {ax,az,px,pz} = aim(w,g);
+    g.walk = {x:ax,z:az,px,pz,metres:g.walk?.metres ?? 0};
+    return false;
+  }) : w.guests;
+  const agents = walkers.map((g) => aim(w, g));
   // Each anchor can deviate by at most 1.05 m. Neighbours farther
   // than one 3 m bin apart cannot make contact even during correction.
   const bins = new Map<number, Agent[]>();

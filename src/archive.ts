@@ -1,7 +1,12 @@
+import { validTraining } from "./tutorial.ts";
+import { validClimate } from "./climate.ts";
+import { validTransport } from "./transport.ts";
+import { validGroup } from "./federation.ts";
+import { validWatch } from "./safety.ts";
 import { validUtilities } from "./utilities.ts";
 import { validExpedition, capital } from "./expedition.ts";
 import { validInstitute } from "./institute.ts";
-import { validFinance } from "./finance.ts";
+import { validFinance, upgradeLedger, transfers } from "./finance.ts";
 import { showerTicks } from "./rain.ts";
 import { validVisit, validReviews } from "./reviews.ts";
 import { eligible, shelfLife, familySlot } from "./sharing.ts";
@@ -31,7 +36,13 @@ const cell = (n: number) => int(n) && n < N * N;
 function requireValue(ok: boolean) {
   if (!ok) throw Error("存檔格式無效，原有進度不變");
 }
-export function decode(raw: string): {
+export function decode(raw: string) {
+  return parse(raw, false);
+}
+function parse(
+  raw: string,
+  child: boolean,
+): {
   world: World;
   date: string;
   motion?: unknown;
@@ -61,6 +72,7 @@ export function decode(raw: string): {
   }
   for (const key of Object.keys(fresh()) as (keyof World)[])
     requireValue(typeof w[key] === typeof fresh()[key]);
+  upgradeLedger(w);
   requireValue(
     [w.next, w.time, w.seed, w.sales, w.tickets, w.views, w.spent].every(int) &&
       Number.isSafeInteger(w.cash) &&
@@ -68,6 +80,8 @@ export function decode(raw: string): {
       validExpedition(w) &&
       w.cash ===
         capital(w.expedition) +
+          transfers(w) +
+          (w.transport?.income ?? 0) +
           w.sales +
           w.tickets -
           w.spent +
@@ -265,7 +279,9 @@ export function decode(raw: string): {
     requireValue(
       Object.hasOwn(price, c.type) &&
         (c.naturalPond === undefined ||
-          (c.naturalPond === true && c.type === "池塘" && !!w.expedition)) &&
+          (c.naturalPond === true &&
+            c.type === "池塘" &&
+            (!!w.expedition || !!w.district?.id))) &&
         (p === gate || c.type !== "入口") &&
         Number.isInteger(c.h) &&
         Math.abs(c.h) <= 3 &&
@@ -355,6 +371,23 @@ export function decode(raw: string): {
     );
   } else requireValue(!w.staff);
   requireValue(validInstitute(w));
+  requireValue(validTraining(w));
+  requireValue(validClimate(w));
   requireValue(validUtilities(w));
+  requireValue(validWatch(w));
+  requireValue(validTransport(w));
+  if (child) requireValue(w.peers === undefined);
+  else {
+    if (w.peers !== undefined) {
+      requireValue(
+        Array.isArray(w.peers) && w.peers.length > 0 && w.peers.length <= 3,
+      );
+      w.peers = w.peers.map(
+        (world) =>
+          parse(JSON.stringify({ world, date: data.date }), true).world,
+      );
+    }
+    requireValue(validGroup(w));
+  }
   return data;
 }

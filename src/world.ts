@@ -1,3 +1,12 @@
+import { climateTick, type Climate } from "./climate.ts";
+import {
+  safetyLock,
+  reserveRescue,
+  watchTick,
+  rescueTick,
+  type Watch,
+} from "./safety.ts";
+import { shuttleTick, type Transport } from "./transport.ts";
 import {
   supplied,
   utilitiesTick,
@@ -17,7 +26,7 @@ import {
 import { isFox } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
-import { isEquid, pasture } from "./equids.ts";
+import { isGrazer, pasture } from "./equids.ts";
 import { showerTicks, rainCost, rainTick, seekCover } from "./rain.ts";
 import {
   startVisit,
@@ -186,9 +195,15 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  district?: import("./federation.ts").District;
+  peers?: World[];
+  transport?: Transport;
   expedition?: Expedition;
   institute?: Institute;
+  training?: import("./tutorial.ts").Training;
+  climate?: Climate;
   rainUntil?: number;
+  watch?: Watch;
   utilities?: Utilities;
   finance?: Finance;
 };
@@ -309,6 +324,8 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if (w.watch && tool !== "治療" && tool !== "補料" && safetyLock(w, p))
+    return "救援中或保全正在通行，請稍後再施工";
   const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {
@@ -332,6 +349,7 @@ export function edit(
       return "請點庫存不超過 10 的食臺或茶屋";
     if (w.keeper) removeOrder(w.keeper, p);
     if (w.keeper?.job === p) recall(w.keeper);
+    if (w.training && c.type === "食臺") w.training.feed = true;
     c.stock += 10;
     if (c.stock === 20) delete c.share;
   } else if (tool === "治療") {
@@ -347,6 +365,18 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    const line = w.transport?.line;
+    if (
+      line &&
+      w.guests.some(
+        (g) =>
+          g.path.includes(p) &&
+          (line.onboard.includes(g.id) ||
+            line.queue.some((q) => q.some((r) => r.id === g.id))),
+      )
+    )
+      return "接駁旅客仍需此路，請稍候或先停駛";
+    if (line?.track.includes(p)) return "此處有接駁車道，請先拆線或改線";
     const old = structuredClone(c);
     if (tool === "升高" || tool === "降低") {
       if (c.type !== "草地" || Math.abs(c.h + (tool === "升高" ? 1 : -1)) > 3)
@@ -783,7 +813,9 @@ export function tick(w: World) {
   if (active(w, "自然陣雨") && !w.rainUntil && w.time % 1800 === 0)
     w.rainUntil = w.time + showerTicks;
   rainTick(w);
+  const sky = climateTick(w);
   fieldTick(w);
+  if (w.watch) watchTick(w);
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -800,6 +832,7 @@ export function tick(w: World) {
       allocate(w, "maintenance", total - wages);
     }
   }
+  if (w.watch?.incident) reserveRescue(w, occupied);
   serviceTick(w, occupied);
   if (w.keeper) {
     occupied.set(w.keeper.p, -1);
@@ -845,15 +878,20 @@ export function tick(w: World) {
     if (stage) logEvent(a, w.time, stage);
     a.hunger = Math.min(
       100,
-      a.hunger + 0.09 * (1 + nursery[a.species].appetite * youth(a, w.time)),
+      a.hunger +
+        (sky && sky.temp < 5 ? 0.11 : 0.09) *
+          (1 + nursery[a.species].appetite * youth(a, w.time)),
     );
   }
   waitForFamily(w, visits, seeking);
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
-    a.thirst = fish ? 0 : Math.min(100, a.thirst + 0.12);
+    a.thirst = fish
+      ? 0
+      : Math.min(100, a.thirst + (sky && sky.temp >= 30 ? 0.16 : 0.12));
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
+    if (w.watch?.incident && rescueTick(w, a)) continue;
     if (a.timer > 0) {
       // Legacy saves can already be at 100. Distribute only the missing
       // stamina over the remaining ticks, including after a reload.
@@ -1553,7 +1591,16 @@ export function tick(w: World) {
     }
     return best;
   }
-  if (w.open && w.time % 26 === 0 && w.guests.length < 200) {
+  if (
+    w.open &&
+    w.time % 26 === 0 &&
+    w.guests.length < 200 &&
+    (!sky ||
+      w.time % 52 === 0 ||
+      (sky.light !== "夜間" &&
+        sky.weather !== "降雪" &&
+        !(w.rainUntil && sky.weather === "暴雨")))
+  ) {
     const species = [...new Set(w.animals.map((a) => a.species))];
     const interest = species[w.next % species.length];
     const path = target(gate, 0, interest);
@@ -1579,7 +1626,9 @@ export function tick(w: World) {
       }
     }
   }
+  const passengers = w.transport?.line ? shuttleTick(w) : undefined;
   for (const g of w.guests) {
+    if (passengers?.has(g.id)) continue;
     if (move(g, guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];
@@ -1739,7 +1788,7 @@ export function demo(
   // The base enclosure leaves 26 pasture cells. Reserve adult space for a foal.
   const south =
     11 +
-    (isEquid(species)
+    (isGrazer(species)
       ? Math.max(0, Math.ceil((3 * pasture[species].area - 26) / 7))
       : 0);
   for (let i = 3; i <= 11; i++)
@@ -1776,7 +1825,7 @@ export function demo(
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
   if (isPermian(species) || isFox(species)) edit(w, 8 + 5 * N, "食臺");
-  if (isEquid(species)) {
+  if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
     if (pasture[species].extraTray) edit(w, 5 + 5 * N, "食臺");
   }

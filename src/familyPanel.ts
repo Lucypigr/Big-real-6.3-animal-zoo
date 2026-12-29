@@ -1,5 +1,5 @@
 import { isFox } from "./foxes.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import { signals } from "./nuptial.ts";
 import { isSalmonid } from "./school.ts";
 import { catalog } from "./world.ts";
@@ -54,7 +54,7 @@ export function familyPanel(
       const label = d
         ? d.brood!.laid === undefined
           ? "配對中"
-          : isFox(x.species) || isEquid(x.species)
+          : isFox(x.species) || isGrazer(x.species)
             ? "妊娠中"
             : "孵育中"
         : growth(x, w.time).stage;
@@ -74,7 +74,7 @@ export function familyPanel(
         select(undefined);
     };
   }
-  const gestation = isFox(a.species) || isEquid(a.species);
+  const gestation = isFox(a.species) || isGrazer(a.species);
   const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");

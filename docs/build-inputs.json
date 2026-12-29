@@ -15,6 +15,14 @@
     },
     "source": "4b9c050578946263edc03f0300178770eab8a215d2619124617db16cc66ca988"
   },
+  "chital": {
+    "outputs": {
+      "chital-far.glb": "d17ec54675d106fd73d05f1b6d53dbe939c4c5637e5477cbae698155e5991bcd",
+      "chital-mid.glb": "a66dc773e3cb49aba274eadc057d9affe5d11c0708f0a228f6b45e99a28bf1fb",
+      "chital.glb": "d773d3a7e8a443dc9a7fd7630c05360673696330f72519477f3ec4f288cf6eb2"
+    },
+    "source": "d8602d20ccdd18e77abc9ea808a53d9ec8cd8d639846074c492a04a6e4fa0c99"
+  },
   "ctenospondylus": {
     "outputs": {
       "ctenospondylus-far.glb": "ad9f0a63536fe31e25758941ff7522093aa4bc52696fc507d9ad1cc944fc7d25",
@@ -159,6 +167,14 @@
     },
     "source": "a5ff6b1d5822aca349985fe882882da870895917f8d0f219c02194b111f4dc2c"
   },
+  "sika": {
+    "outputs": {
+      "sika-far.glb": "22f296bc7aeb02e6832c8fbe63f4db810e86faf96e8efce0633ae8f23b1d5b7f",
+      "sika-mid.glb": "0807348c5135ee982f5d523a200020f39c9eeb667134513e384b10a788ddc58e",
+      "sika.glb": "85e41a099d7330d9efcaa7377ee73aaac57169ac8d12737995966605ea9c48c0"
+    },
+    "source": "053dfb38fa076191497ffcae8214527b5ea03c890eee4e3caa46f7e5f873fbd3"
+  },
   "smallspotted": {
     "outputs": {
       "smallspotted-far.glb": "64461c3faa44dbc52061a607e5abc394670879d36544ba9374fadecf878f1ccb",
@@ -190,6 +206,14 @@
       "walleye.glb": "1fcbe918e96607090e8e4d9d585656c4203ec96a89d1aeafe346e2b7c22048f2"
     },
     "source": "847d77bba5ddcb0b2ff5a778d7e77e0ece83f2ecbda9fdea4a669f88f2c87e47"
+  },
+  "whitetail": {
+    "outputs": {
+      "whitetail-far.glb": "67c88ba1fd965a931faea58a3547982c74aa02a1dfc699550be58c8de70c62ee",
+      "whitetail-mid.glb": "ac28c51983ac28c038db044b888756562ab4b443e6c89027747836257382a2a1",
+      "whitetail.glb": "f05dce1caa09a6e8c6ec1fd62e70d0c1a1b8936ec492c4a1c7ac80b0171500f7"
+    },
+    "source": "8661a87a1cd6ca4f4b4aa3614aa80cd02a8cd8ec226f892f95caad7343514e30"
   },
   "yellowperch": {
     "outputs": {

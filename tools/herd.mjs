@@ -1,3 +1,5 @@
+import { cervids } from "../src/equids.ts";
+const deer = process.env.DEER === "1";
 import { foxes } from "../src/foxes.ts";
 const fox = process.env.FOX === "1";
 import { fossilNames, isPermian } from "../src/permian.ts";
@@ -33,36 +35,43 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const species of fox
-    ? foxes
-    : ancient
-      ? fossilNames
-      : ["平原斑馬", "格氏斑馬", "山斑馬"]) {
+  for (const species of deer
+    ? cervids
+    : fox
+      ? foxes
+      : ancient
+        ? fossilNames
+        : ["平原斑馬", "格氏斑馬", "山斑馬"]) {
     await tap("存檔");
     await tap(species + "園");
     const w = await state();
     assert.equal(w.animals.length, 2);
     assert.ok(w.animals.every((a) => a.species === species));
     await tap("追蹤");
-    const a = w.animals[0],
+    const a = w.animals[deer ? 1 : 0],
       samples = [];
-    for (const [action, offset] of ancient
+    for (const [action, offset] of deer && process.env.SHORE === "1"
       ? [
           ["飲水", 15],
-          ["覓食", 12],
-          ["覓食", 9],
-          ["進食", 11],
+          ["覓食", 6],
         ]
-      : [
-          ["飲水", 15],
-          ["覓食", 6],
-          ["覓食", 6],
-          ["進食", 17],
-        ]) {
+      : ancient
+        ? [
+            ["飲水", 15],
+            ["覓食", 12],
+            ["覓食", 9],
+            ["進食", 11],
+          ]
+        : [
+            ["飲水", 15],
+            ["覓食", 6],
+            ["覓食", 6],
+            ["進食", 17],
+          ]) {
       for (let n = 0; n < 1000 && a.action !== action; n++) tick(w);
-      // On a fox shore approach, retain the first crouching tick so the
+      // On a fox or deer shore approach, retain the first crouching tick so the
       // walk-to-drink blend has elapsed at the capture instant.
-      const approach = fox && action === "飲水" ? 9 : 0;
+      const approach = (fox || deer) && action === "飲水" ? 9 : 0;
       for (let n = 0; n < approach; n++) tick(w);
       samples.push(structuredClone(w));
       for (let n = approach; n < offset; n++) tick(w);
@@ -70,20 +79,21 @@ try {
       samples.push(structuredClone(w));
     }
     const images = await p.evaluate(
-      async ({ samples, ancient, length, fox }) => {
+      async ({ samples, ancient, length, fox, deer }) => {
         const v = lab.v,
           out = [];
         const actor = () =>
           v.scene.transformNodes.find(
             (n) =>
-              n.name === "actor" && n.metadata.id === samples[0].animals[0].id,
+              n.name === "actor" &&
+              n.metadata.id === samples[0].animals[deer ? 1 : 0].id,
           );
         function draw() {
           v.engine.beginFrame();
           v.draw(0, 0);
           v.engine.endFrame();
         }
-        v.focus(samples[0].animals[0].id);
+        v.focus(samples[0].animals[deer ? 1 : 0].id);
         for (const [step, sample] of samples.entries()) {
           Object.assign(lab.world(), sample);
           for (let i = 0; i < 150; i++) {
@@ -96,9 +106,31 @@ try {
           const mesh = actor()
             .getChildMeshes()
             .find((m) => m.skeleton);
-          if (mesh.skeleton.bones.length !== (fox ? 53 : ancient ? 19 : 56))
+          if (
+            mesh.skeleton.bones.length !==
+            (deer ? 66 : fox ? 53 : ancient ? 19 : 56)
+          )
             throw Error("wrong skeleton");
-          v.cam.alpha = Math.PI - actor().rotation.y + 1.42;
+          if (deer) {
+            const crown = (id) =>
+              v.scene.transformNodes
+                .find((n) => n.name === "actor" && n.metadata.id === id)
+                ?.getChildMeshes()
+                .find((m) => m.skeleton)
+                ?.skeleton.bones.find((b) => b.name === "antler_l")
+                .getTransformNode()?.scaling.x;
+            if (
+              Math.abs(actor().scaling.x - length / 2.4) > 0.001 ||
+              crown(2) !== 1 ||
+              !(crown(1) < 0.002)
+            )
+              throw Error(
+                "deer scale or antler state " +
+                  [actor().scaling.x, crown(1), crown(2)],
+              );
+          }
+          v.cam.alpha =
+            Math.PI - actor().rotation.y + (deer && step === 3 ? 2.11 : 1.42);
           v.cam.beta = 1.33;
           if (ancient) {
             const neck = mesh.skeleton.bones.find((b) => b.name === "cervical");
@@ -114,7 +146,13 @@ try {
               !mesh.skeleton.bones.some((b) => b.name === "ear_tip_l"))
           )
             throw Error("wrong fox adapter");
-          v.cam.radius = fox ? length * 1.36 : ancient ? length * 1.14 : 3.8;
+          v.cam.radius = deer
+            ? length * 1.65
+            : fox
+              ? length * 1.36
+              : ancient
+                ? length * 1.14
+                : 3.8;
           draw();
           out.push(
             v.engine
@@ -127,6 +165,7 @@ try {
       },
       {
         samples,
+        deer,
         fox,
         ancient: isPermian(species),
         length: catalog[species].length,
@@ -140,7 +179,7 @@ try {
     );
     console.log(
       species,
-      samples.map((w) => w.animals[0].action),
+      samples.map((w) => w.animals[deer ? 1 : 0].action),
     );
   }
   assert.deepEqual(errors, []);

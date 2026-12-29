@@ -1,3 +1,4 @@
+import deer from "./cervids.json" with { type: "json" };
 import data from "./equids.json" with { type: "json" };
 const models = data.species;
 export type Equid = keyof typeof models;
@@ -29,7 +30,71 @@ type Care = {
   head: number;
   tail: number;
 };
-export const pasture: Record<Equid, Care> = {
+type Deer = keyof typeof deer.species;
+export const cervids = Object.keys(deer.species) as Deer[];
+export function isCervid(name: unknown): name is Deer {
+  return typeof name === "string" && Object.hasOwn(deer.species, name);
+}
+export function stags<T>(map: (name: Deer) => T) {
+  return Object.fromEntries(cervids.map((n) => [n, map(n)])) as Record<Deer, T>;
+}
+export const cervidModels = stags((n) => ({
+  ...deer.species[n],
+  domain: "陸地" as const,
+}));
+export const deerSize = (name: unknown) =>
+  isCervid(name) ? cervidModels[name].length / 2.4 : 1;
+export function isGrazer(name: unknown): name is Equid | Deer {
+  return isEquid(name) || isCervid(name);
+}
+export function grazers<T>(map: (name: Equid | Deer) => T) {
+  return { ...herd(map), ...stags(map) };
+}
+export const pasture: Record<Equid | Deer, Care> = {
+  梅花鹿: {
+    care: ["草食 · 禾草、嫩枝與葉", "保留林緣草地與飲水岸，分設兩處乾草食臺。"],
+    grass: [158, 173, 91, 0.31, 0.48],
+    bank: ["#7a9a4d", "#a18e65", 0.64, 0.57],
+    soil: ["211,201,120", "150,163,73"],
+    coats: ["赤褐白點", "暖栗白點", "淡褐白點"],
+    extraTray: true,
+    area: 7,
+    gestation: 38,
+    minutes: 19,
+    size: 0.51,
+    head: 0.19,
+    tail: -0.26,
+  },
+  印度花鹿: {
+    care: ["草食 · 嫩草與灌木葉", "留出群鹿活動的開闊草地，飲水岸需保持暢通。"],
+    grass: [176, 166, 76, 0.39, 0.56],
+    bank: ["#8f9b4d", "#bd9957", 0.66, 0.6],
+    soil: ["226,192,125", "178,163,72"],
+    coats: ["棕紅花斑", "深栗花斑", "淺栗花斑"],
+    area: 8,
+    gestation: 40,
+    minutes: 18,
+    size: 0.52,
+    head: 0.2,
+    tail: -0.23,
+  },
+  白尾鹿: {
+    care: [
+      "草食 · 嫩梢、落果與草本",
+      "在掩蔽物間預留通道，維持飲水與取食空間。",
+    ],
+    grass: [140, 162, 88, 0.26, 0.66],
+    bank: ["#78924a", "#a18759", 0.62, 0.72],
+    soil: ["195,194,116", "143,156,69"],
+    coats: ["灰棕白尾", "暖褐白尾", "灰褐白尾"],
+    area: 9,
+    gestation: 34,
+    minutes: 20,
+    size: 0.49,
+    head: 0.21,
+    tail: -0.27,
+  },
+
   普氏野馬: {
     care: [
       "草食 · 牧草與禾本科植物",

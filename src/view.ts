@@ -1,3 +1,6 @@
+import { skyAt } from "./climate.ts";
+import { shuttleView } from "./shuttleView.ts";
+import { slowTransit } from "./climate.ts";
 import { benthic, isCatshark } from "./catsharks.ts";
 import { rigContract, verifyClips } from "./fauna.ts";
 import { foxSize, isFox, burrows } from "./foxes.ts";
@@ -8,7 +11,7 @@ import {
   fossilSize,
   herbivore,
 } from "./permian.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer, isCervid, deerSize } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
 import { alertable, disturbance } from "./journal.ts";
@@ -18,7 +21,7 @@ import { baitSkin } from "./bait.ts";
 import { trayClearance } from "./trayClearance.ts";
 import { development } from "./allometry.ts";
 import { spray, stand, whorls } from "./conifer.ts";
-import { caregiver } from "./family.ts";
+import { caregiver, sex } from "./family.ts";
 import { pelletBatch } from "./surfaceFeed.ts";
 import { RigPool } from "./rigPool.ts";
 import { sunprint, type BeamPrint, type Card } from "./sunprint.ts";
@@ -1041,12 +1044,12 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || isEquid(resident) || herbivore(resident)
+          fishBanks.has(p) || isGrazer(resident) || herbivore(resident)
             ? dryFeed
             : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          isEquid(resident) || herbivore(resident),
+          isGrazer(resident) || herbivore(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1421,9 +1424,10 @@ export async function view(
   lidMaterial.disableLighting = true;
   lidMaterial.emissiveColor = C.White();
   const visitor = visitors(scene, !!cache);
+  const drawShuttle = shuttleView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
-    const horse = binding?.family === "equid",
+    const horse = binding?.family === "equid" || binding?.family === "cervid",
       fox = isFox(binding?.species) ? binding.species : undefined;
     const animal = !!asset;
     const bird = binding?.domain === "飛行",
@@ -1640,6 +1644,12 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
+    if (id === -3) {
+      const track = world().transport?.line?.track;
+      cam.alpha = track && track[1] - track[0] === 1 ? -2.04 : -0.47;
+      cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 9.8 : 5.8;
+      cam.beta = 1.29;
+    }
     const selected = actors.get(id)?.root;
     if (subject && selected && !companion) {
       cam.alpha = flank(
@@ -1763,6 +1773,61 @@ export async function view(
   drops.isPickable = false;
   drops.setEnabled(false);
 
+  let lastSky = "",
+    mist = false,
+    snow: typeof drops | undefined;
+  function season(w: World, fraction: number) {
+    if (!w.climate && !lastSky) return;
+    const info = w.climate && skyAt(w.climate, w.time);
+    const flakes = info?.weather === "降雪" && !raining;
+    const id = info ? [info.light, info.weather, raining].join("/") : "";
+    if (lastSky !== id) {
+      lastSky = id;
+      cache?.invalidate();
+      mist = info?.weather === "晨霧";
+      const night = info?.light === "夜間";
+      dusk = info?.light === "夕照" || info?.light === "晨曦";
+      updateSky();
+      paintSky(dusk, raining || flakes, night);
+      sun.direction.set(dusk ? 0.64 : 0.53, dusk ? -0.35 : -1, 0.44);
+      if (!scene.shadowsEnabled && !raining) refreshShade();
+      sun.diffuse = night
+        ? new C(0.54, 0.68, 1)
+        : dusk
+          ? new C(1, 0.49, 0.19)
+          : new C(1, 0.88, 0.68);
+      sun.intensity = night ? 0.48 : raining || flakes ? 0.52 : 1.44;
+      sky.intensity = night ? 0.36 : dusk ? 0.45 : 0.74;
+      if (night) {
+        scene.environmentIntensity = 0.15;
+        scene.fogColor = new C(0.13, 0.2, 0.31);
+        scene.clearColor = Color4.FromColor3(scene.fogColor);
+      }
+      if (flakes && !snow) {
+        const lines = Array.from({ length: 950 }, (_, i) => {
+          const a = new V(
+            Math.sin(78 * i) * 19,
+            (i * 1.618) % 14,
+            Math.sin(i * 39.72) * 19,
+          );
+          return [a, a.add(new V(0.02, 0.052, 0.02))];
+        });
+        snow = M.CreateLineSystem("snowfall", { lines }, scene);
+        snow.isPickable = false;
+        snow.alpha = 0.82;
+        if (cache) snow.renderingGroupId = 1;
+      }
+      snow?.setEnabled(flakes);
+    }
+    if (flakes && snow && info) {
+      const t = w.time + fraction;
+      snow.position.set(
+        cam.target.x + (Math.sin(t * 0.036) * info.wind) / 10,
+        -((t * 0.105) % 5),
+        cam.target.z,
+      );
+    }
+  }
   function weather(wet = !raining) {
     if (wet === raining) return raining;
     cache?.invalidate();
@@ -1823,11 +1888,21 @@ export async function view(
   ) {
     const w = world(),
       seen = new Set<number>();
+    season(w, fraction);
     active.clear();
     pinned.clear();
     absent.clear();
     degraded.clear();
     scope?.sync(w);
+    const line = w.transport?.line;
+    const bus = drawShuttle(
+      line,
+      line && slowTransit(w, w.time + 1) ? 0 : fraction,
+    );
+    if (follow === -3) {
+      if (bus) cam.target.copyFrom(bus.position.add(new V(0, 1, 0)));
+      else focus();
+    }
     if (shot && !shot.id) {
       // The tour blocks construction. Only orientation changes can alter the fit.
       const ratio = engine!.getAspectRatio(cam);
@@ -1878,12 +1953,17 @@ export async function view(
       const k = w.keeper;
       const t = k?.path.length ? Math.min(1, k.t + fraction * keeperSpeed) : 0;
       const proximity = k?.p === p ? 1 - t : k?.path[0] === p ? t : 0;
-      panel.position.x = 1.63 * Math.min(1, proximity * 1.6);
+      const fault = w.watch?.incident;
+      panel.position.x =
+        fault?.door === p && fault.stage !== "返回"
+          ? 1.63
+          : 1.63 * Math.min(1, proximity * 1.6);
     }
     for (const a of [
       ...w.animals,
       ...w.guests,
       ...(w.keeper ? [w.keeper] : []),
+      ...(w.watch ? [w.watch.officer] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -1914,7 +1994,7 @@ export async function view(
       // cell the snout, not the belly, should reach the serving surface.
       const origin = position(a.p),
         destination = position(to);
-      const horse = animal && isEquid(a.species),
+      const horse = animal && isGrazer(a.species),
         fox = animal && isFox(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const age =
@@ -1923,7 +2003,9 @@ export async function view(
           : null;
       const size =
           (age?.scale ?? 1) *
-          (animal ? fossilSize(a.species) * foxSize(a.species) : 1),
+          (animal
+            ? fossilSize(a.species) * foxSize(a.species) * deerSize(a.species)
+            : 1),
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
       let terrace: ReturnType<typeof terraceStance> | undefined;
@@ -2253,7 +2335,13 @@ export async function view(
         const display = colors.get(a.id) ?? 0;
         visual.coat(age?.remaining ?? 0, display);
         visual.develop?.(young);
-        if (age || fox || isPermian(a.species) || a.species === "北極茴魚") {
+        if (
+          age ||
+          fox ||
+          isCervid(a.species) ||
+          isPermian(a.species) ||
+          a.species === "北極茴魚"
+        ) {
           root.scaling.setAll(size);
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
@@ -2655,6 +2743,7 @@ export async function view(
                 a.species === "北極茴魚" && display === 2
                   ? 0.13 + 0.045 * Math.sin(now * 0.23)
                   : 0,
+                sex(a) === "雄",
               );
               if (terrace && visual.bite)
                 terraceNeck(
@@ -2888,7 +2977,8 @@ export async function view(
                       : 0.36) * size;
           }
         }
-        if (age || fox || isPermian(a.species)) visual.blob.position.y /= size;
+        if (age || fox || isCervid(a.species) || isPermian(a.species))
+          visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
         if (bird && lod !== "" && (ground || visual.draped)) {
@@ -2988,6 +3078,15 @@ export async function view(
         }
       } else if ("job" in a) {
         const unload = Math.sin((Math.PI * a.work) / 10);
+        // Separate the guard from the keeper even at their shared entrance.
+        if (a.id === -2) {
+          root.position.x += 0.72 * (1 - unload);
+          const rescue = w.watch?.incident;
+          if (rescue?.responding && a.p === rescue.post && !a.path.length) {
+            const facing = position(rescue.outside).subtract(root.position);
+            root.rotation.y = Math.atan2(facing.x, facing.z);
+          }
+        }
         if (a.job !== null && a.work) {
           const face = position(a.job).subtract(position(a.p));
           root.rotation.y = Math.atan2(face.x, face.z);
@@ -3057,6 +3156,15 @@ export async function view(
           : 1;
         root.rotation.y +=
           Math.atan2(Math.sin(delta), Math.cos(delta)) * factor;
+      }
+      if ("budget" in a) {
+        const seat = line?.onboard.indexOf(a.id) ?? -1;
+        visual.blob.setEnabled(seat < 0);
+        if (seat >= 0 && bus) {
+          root.position = bus.seat(seat, root.scaling.y);
+          root.rotation.y = bus.yaw + Math.PI / 2;
+          visual.pose!(0, false, false, 0, 0, !!w.rainUntil, true);
+        }
       }
       visual.positioned = true;
     }
@@ -3241,7 +3349,9 @@ export async function view(
     }
     for (const g of w.guests) {
       const root = actors.get(g.id)!.root;
-      root.setEnabled(!obstructs(root.position, 0.78, 1.9));
+      root.setEnabled(
+        line?.onboard.includes(g.id) || !obstructs(root.position, 0.78, 1.9),
+      );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game
     // sight tests remain unchanged. Re-evaluate after every orbit and move.
@@ -3305,7 +3415,8 @@ export async function view(
       clippingFringe = edgeOrbit;
     }
     // Preserve mist on the horizon without washing out the management view.
-    scene.fogDensity = (raining ? 0.028 : 0.012) / Math.max(1, cam.radius / 26);
+    scene.fogDensity =
+      (mist ? 0.021 : raining ? 0.028 : 0.012) / Math.max(1, cam.radius / 26);
     pan();
     ripple.uOffset = w.time * 0.0009;
     normalMap.vOffset = (w.time + fraction) * 0.0018;

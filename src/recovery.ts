@@ -1,5 +1,5 @@
 import { isFox } from "./foxes.ts";
-import { isEquid } from "./equids.ts";
+import { isGrazer } from "./equids.ts";
 import { ease } from "./motion.ts";
 import { catalog, type World } from "./world.ts";
 import { aimHead } from "./feeding.ts";
@@ -64,7 +64,7 @@ export function recoverPose(
     rotate("spine_3", -0.16 * weak + 0.105 * lift, 0.25 * scan);
     rotate("head", -0.19 * weak + 0.13 * lift, 0.57 * scan + 0.12 * flick);
     rotate("tail_1", 0.08 * weak, 0.085 * flick);
-  } else if (isFox(a.species) || isEquid(a.species)) {
+  } else if (isFox(a.species) || isGrazer(a.species)) {
     rotate(
       isFox(a.species) ? "spine_5" : "spine_6",
       -0.18 * weak + 0.12 * lift,

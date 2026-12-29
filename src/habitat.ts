@@ -2,7 +2,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
-import { herd, pasture } from "./equids.ts";
+import { grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import { near, x, z, type World, type Species } from "./world.ts";
 import { center, step } from "./terrain.ts";
@@ -15,7 +15,7 @@ const profiles = {
   ...stock("bank"),
   ...percidMap((p) => p.bank),
   ...reefMap((p) => p.bank),
-  ...herd((n) => pasture[n].bank),
+  ...grazers((n) => pasture[n].bank),
   ...den((n) => burrows[n].bank),
   異齒龍: ["#90913c", "#aa704c", 0.55, 0.85],
   灣鱷: ["#347543", "#544d37", 1.15, 0.39],
@@ -225,7 +225,7 @@ const soil = {
   ...stock("soil"),
   ...percidMap((p) => p.soil),
   ...reefMap((p) => p.soil),
-  ...herd((n) => pasture[n].soil),
+  ...grazers((n) => pasture[n].soil),
   ...den((n) => burrows[n].soil),
   異齒龍: ["255,170,83", "239,119,62"],
   灣鱷: ["91,190,92", "100,140,92"],
