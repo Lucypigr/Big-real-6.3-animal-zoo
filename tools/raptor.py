@@ -34,34 +34,88 @@ def skin(x,keys):
 # Stations are transverse sections from beak to rump. Blend neck into thorax.
 body=[(-.914,.012,.019,.55),(-.885,.068,.076,.553),(-.815,.118,.119,.568),(-.74,.133,.135,.568),(-.68,.134,.127,.547),(-.586,.134,.132,.515),(-.46,.158,.168,.48),(-.355,.202,.211,.467),(-.221,.235,.231,.461),(-.055,.222,.215,.465),(.127,.172,.167,.486),(.265,.122,.116,.515),(.383,.077,.062,.552),(.421,.01,.015,.563)]
 def axial(y):return skin(y,[(-.727,'head'),(-.598,'spine_3'),(-.453,'spine_2'),(-.29,'spine_1'),(-.105,'spine_0'),(.135,'hips'),(.368,'tail_1')])
+def contour(y):
+ # Smooth transverse sections, using physical spacing for the tangents.
+ # Sample both the base skin and feather roots on the same curve.
+ j=next((i for i in range(len(body)-1) if body[i+1][0]>=y),len(body)-2)
+ left,right=body[j:j+2]
+ prev,nxt=body[max(0,j-1)],body[min(len(body)-1,j+2)]
+ delta=right[0]-left[0]
+ t=(y-left[0])/delta
+ r,h,z=[left[k]+(right[k]-left[k])*t*t*(3-2*t)
+   +t*(1-t)**2*delta*(right[k]-prev[k])/(right[0]-prev[0])
+   -t*t*(1-t)*delta*(nxt[k]-left[k])/(nxt[0]-left[0]) for k in range(1,4)]
+ breast=math.exp(-((y+.30)/.19)**2)
+ h*=1+breast*(.12+.38*(profile.get('build',1)-1))
+ return r,h,z-breast*.018
+
+def tintAt(y,a):
+ dorsal=max(0,min(1,.54+.95*sin(a)))
+ base=mix(profile['breast'],profile['back'],dorsal)
+ hue=mix(profile['head'],base,max(0,min(1,(y+.61)*6)))
+ throat=max(0,min(1,(-.48-y)*6))*max(0,-sin(a))
+ hue=mix(hue,shade(profile['head'],1.48),.68*throat)
+ if asset=='sea-eagle':
+  hue=mix(hue,profile['breast'],max(0,min(1,1.16-1.5*sin(a))))
+ # Dark lores, an arcing supercilium, and a paler throat.
+ eye=math.exp(-((y+.806)/.081)**2)
+ mask=eye*math.exp(-((sin(a)-.13-1.2*(y+.81))/.19)**2)
+ brow=eye*math.exp(-((sin(a)-.39-1.45*(y+.81))/.10)**2)
+ streak=cos(a*17+.75*sin(14*y)+.28*sin(32*y))
+ patch=.55+.45*sin(36*y+3*cos(5*a))
+ return shade(hue,(1-.71*mask+.27*brow)*(.98+.035*cos(71*y)
+    +profile['streaks']*(.19*streak-.48*max(0,streak)**3*patch+.12*sin(5*a))))
+
 n=count(10,22,52);steps=count(1,2,4)
 for i in range((len(body)-1)*steps+1):
  j=min(i//steps,len(body)-2)
- y,r,h,z=mix(body[j],body[j+1],i/steps-j)
- # Round out the pectoral muscle below the leading edge of the wing.
- breast=math.exp(-((y+.30)/.19)**2)
- h*=1+breast*(.12+.38*(profile.get('build',1)-1))
- z-=breast*.018
+ y=mix(body[j],body[j+1],i/steps-j)[0]
+ r,h,z=contour(y)
  for k in range(n+1):
   a=2*pi*k/n
-  dorsal=max(0,min(1,.54+.95*sin(a)))
-  base=mix(profile['breast'],profile['back'],dorsal)
-  hue=mix(profile['head'],base,max(0,min(1,(y+.61)*6)))
-  # Scalloped covert rows with a brighter edge and a dark rachis.
-  mask=math.exp(-((y+.81)/.083)**2-((sin(a)-.13)/.17)**2)
-  throat=max(0,min(1,(-.48-y)*6))*max(0,-sin(a))
-  hue=mix(hue,shade(profile['head'],1.48),.68*throat)
-  # Stipple the upper breast and stream the nape markings along the neck.
-  streak=cos(a*17+.75*sin(14*y)+.28*sin(32*y))
-  patch=.55+.45*sin(36*y+3*cos(5*a))
-  tint=(1-.53*mask)*(.98+.035*cos(71*y)
-    +profile['streaks']*(.19*streak-.48*max(0,streak)**3*patch+.12*sin(5*a)))
-  if asset=='sea-eagle':
-   hue=mix(hue,profile['breast'],max(0,min(1,1.16-1.5*sin(a))))
-  # Small raised nape tips break up the conical silhouette.
-  lift=.009*max(0,sin(80*y+1.7*cos(14*a)))*max(0,min(1,(-y-.12)*5))*max(0,min(1,(y+.78)*8))
-  vertex(((r+lift)*cos(a),y,z+(h+lift)*sin(a)),shade(hue,tint),axial(y),k/n*.5,(y+.92)/1.35)
+  vertex((r*cos(a),y,z+h*sin(a)),tintAt(y,a),axial(y),k/n*.5,(y+.92)/1.35)
 grid(0,n+1,len(V)//(n+1),True)
+
+# Shingled contour feathers. Their cross section cups the body; distal
+# edges rise above the next row. No transparency, separate draw or new bone.
+skinEnd=len(V)
+plumeNormals=[]
+if rank:
+ rng=random.Random(758)
+ plumage=profile['contour']
+ for row,y0 in enumerate([-.837,-.80,-.761,-.719,-.67,-.616,-.554,-.486,-.411,-.327,-.234,-.13]):
+  head=row<4
+  # Reserve the face for the orbit and beak. Leave room for folded wings.
+  for k in range(30):
+   a0=2*pi*(k+.5*(row%2)+rng.uniform(-.15,.15))/30
+   if row<2 and -.45<sin(a0)<.56:continue
+   if row>=8 and sin(a0)>-.17:continue
+   if rank==1 and (k%2 or row%2):continue
+   length=(.068+.010*row)*rng.uniform(.86,1.15)*plumage['length']
+   drift=.13*cos(a0)+rng.uniform(-.07,.07)
+   root=y0+length*rng.uniform(-.10,.10)
+   width=(.16 if rank==2 else .28)*rng.uniform(.88,1.14)
+   tone=rng.uniform(.90,1.10)
+   start=len(V)
+   sections=[(0,.56,-.004),(.47,1,.005),(.81,.70,.007),(1,.08,.009)] if rank==2 else [(0,.8,-.003),(.65,1,.006),(1,.13,.009)]
+   for t,breadth,raiseBy in sections:
+    for side in (-1,0,1):
+     a=a0+side*width*breadth*.83+drift*t
+     y=root+length*(t-.075*abs(side)*t)
+     r,h,z=contour(y)
+     lift=raiseBy*plumage['lift']*(.62 if head else 1)-.0016*abs(side)
+     # Dark central streaks break up the brown bib. The sea eagle
+     # retains a substantially unmarked white neck.
+     line=plumage['shaft']*(1-abs(side))*(1-.65*t)
+     value=tone*(1.07+.06*t-line*.84)
+     color=shade(tintAt(y,a),value)
+     # Align the downy edges to the underlying skin. The rachis
+     # keeps more of the vane curvature than the fine outer barbs.
+     r2,h2,z2=contour(y+.001)
+     slope=((r2-r)*cos(a)**2+(h2-h)*sin(a)**2+(z2-z)*sin(a))/.001
+     plumeNormals.append((Vector((cos(a),-slope,sin(a))).normalized(),.58+.24*abs(side)))
+     vertex(((r+lift)*cos(a),y,z+(h+lift)*sin(a)),color,axial(y),.75+.21*side*breadth,.11+.59*t)
+   grid(start,3,len(sections),True)
 def tube(points,radii,c,w,sidecount=None):
  start=len(V);m=sidecount or count(5,8,14)
  for i,pt in enumerate(points):
@@ -230,9 +284,18 @@ import sys
 sys.path.insert(0,os.path.abspath('tools'))
 from cavity import bake
 bake(mesh,attr,0.060, 0.85)
+# Avoid baking permanent dark cracks under feathers that move with the neck.
+for i in range(skinEnd+len(plumeNormals)):
+ factor=.46 if i<skinEnd else .34
+ attr.data[i].color=mix(attr.data[i].color,C[i],factor)
 uv=mesh.uv_layers.new(name='Vane')
 for loop in mesh.loops:uv.data[loop.index].uv=UV[loop.vertex_index]
 for poly in mesh.polygons:poly.use_smooth=True
+if plumeNormals:
+ normals=[v.normal.copy() for v in mesh.vertices]
+ for i,(normal,weight) in enumerate(plumeNormals,skinEnd):
+  normals[i]=normals[i].lerp(normal,weight).normalized()
+ mesh.normals_split_custom_set_from_vertices(normals)
 mat=b.data.materials.new('Plumage');mat.use_nodes=True;mat.use_backface_culling=False
 nt=mat.node_tree;sh=nt.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=.65
 color=nt.nodes.new('ShaderNodeVertexColor');color.layer_name='Color'

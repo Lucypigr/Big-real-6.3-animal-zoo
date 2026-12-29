@@ -40,6 +40,22 @@ def slots(mesh):
         result.append(counts)
     return result
 
+# Root centres use the middle of the individual feather swatch. Measure
+# them against the skinned torso (left atlas), not the bind-pose body.
+from mathutils.bvhtree import BVHTree
+def contours(data):
+    uv=data.uv_layers.active.data
+    roots={loop.vertex_index for loop in data.loops
+           if abs(uv[loop.index].uv.x-.75)<1e-5 and abs(uv[loop.index].uv.y-.11)<1e-5}
+    skin=[list(poly.vertices) for poly in data.polygons
+          if all(uv[j].uv.x<=.50001 for j in poly.loop_indices)]
+    return roots,skin
+
+def root_gap(data,roots,skin):
+    coords=[v.co for v in data.vertices]
+    tree=BVHTree.FromPolygons(coords,skin,all_triangles=True)
+    return max(tree.find_nearest(coords[i])[3] for i in roots)
+
 report=[]
 for profile in json.loads(Path("src/raptors.json").read_text()).values():
     key=profile["asset"]
@@ -60,9 +76,16 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
         assert len(tracks)==1 and rig.animation_data.action, file
         keys.animation_data_create().action=tracks[0]
         samples=[]
+        roots,skin=contours(mesh.data)
+        assert len(roots)=={"":274,"-mid":69,"-far":0}[lod],(file,len(roots))
+        maximum=0
         for t in (0,35,53,68,80,96,112,126,145,160):
             scene.frame_set(t)
             node=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            if roots:
+                gap=root_gap(node.data,roots,skin)
+                maximum=max(maximum,gap)
+                assert gap < .008*profile["span"], (file,t,"detached",gap)
             width=node.dimensions.x
             blend=keys.key_blocks["Mantle"].value
             assert all(math.isfinite(x) for x in node.dimensions)
@@ -75,7 +98,7 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
                 print("SLOTS",file,gaps,flush=True)
                 assert blend<.02 and .8*profile["span"]<width<1.16*profile["span"],(file,t,blend,width)
         widths.append(samples)
-        report.append(dict(file=file,folded=round(samples[0],4),glide=round(samples[5],4),
+        report.append(dict(file=file,roots=len(roots),maxGap=round(maximum,6),folded=round(samples[0],4),glide=round(samples[5],4),
                            landed=round(samples[8],4),sections=gaps))
     for frame in zip(*widths):
         assert max(frame)-min(frame)<.08*profile["span"],(key,frame)

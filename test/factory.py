@@ -24,6 +24,16 @@ with tempfile.TemporaryDirectory() as folder:
     check([])
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
+    contour=profiles['黑鳶']['contour']
+    for bad in (None,{},dict(contour,length=0),dict(contour,lift=2),dict(contour,shaft=True)):
+        profiles['黑鳶']['contour']=bad
+        bird.write_text(json.dumps(profiles))
+        result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
+        assert result.returncode and "Invalid contour feathers for kite" in result.stderr
+    profiles['黑鳶']['contour']=dict(contour,length=1.01)
+    bird.write_text(json.dumps(profiles))
+    check(["kite"])
+    profiles['黑鳶']['contour']=contour
     fan=profiles['白腹海鵰']['primaries']
     for bad in (fan[:9],fan[::-1],fan[:9]+[[1.7]]):
         profiles['白腹海鵰']['primaries']=bad

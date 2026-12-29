@@ -57,6 +57,13 @@ def plan():
                         1.0<pair[0]<2.0 and -.5<pair[1]<.85 for pair in fan) or
                 any(a[1]<=b[1] for a,b in zip(fan,fan[1:]))):
                 raise ValueError(f"Invalid primary fan for {key}")
+            # Stay within the mantle surface and leave the eye sockets clear.
+            contour=p.get("contour")
+            bounds={"length":(.75,1.20),"lift":(.55,1.35),"shaft":(0,.85)}
+            if not isinstance(contour,dict) or any(
+                    type(contour.get(k)) not in (float,int) or not lo<=contour[k]<=hi
+                    for k,(lo,hi) in bounds.items()):
+                raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()

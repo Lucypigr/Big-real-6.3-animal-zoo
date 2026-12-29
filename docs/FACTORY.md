@@ -132,3 +132,9 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 ## 0.1.56 批次診斷及飛行追蹤
 - tools/lint.mjs 逐檔收集首個結構錯誤，並分別比較可讀取的近中、近遠景骨名、片段及面數。失敗時將檔名與診斷送 stderr，exit 1，不寫出部分清單。成功時 stdout 保持 docs/assets.json 格式。tools/factory.py 既有暫存驗證共用同一入口。
 - 共用飛行或鏡頭修改後，啟動建置預覽，再執行 OUT=/tmp/flight-fit URL=http://127.0.0.1:3000 node tools/flight-fit.mjs。使用 390×844 視窗，依 src/raptors.json 遍歷三種猛禽。取示範園首段三格飛行的 13 個時點，從正前、側面和斜後方檢查近景蒙皮頂點投影界限。另核對側面中段畫寬至少四成，避免動物過小卻通過入鏡判斷。新鳥若改動航線、速度或體型需核對時點及構圖。輸出 report.json 與四姿影像。實際遊戲只需一次視角估算，逐頂點投影只在離線驗收執行。
+
+## 0.1.58 · 猛禽頭頸與胸部的覆羽
+- src/raptors.json 的 contour 是與原 55 骨 Avian 骨架共用的形態參數。length 為相對羽長（0.75–1.20），lift 為羽尖抬高倍率（0.55–1.35），shaft 控制中央深色條紋（0–0.85）。這些是美術參數。更改其中一種只重建該種三階。tools/raptor.py 共用表面變更才需要整批。
+- 以相鄰身體截面的斜率插值頭、頸與胸肌，羽根與基底共用同一曲面。每片沿身體長軸分段套用相鄰關節權重。沿用 vane 圖集右側的羽軸紋理及身體材質，保留眼窩和收翼空間。近景 274 片，每片 12 個三角面。中景 69 片，每片 8 個三角面。遠景只保留主體色帶與曲線。
+- python3 tools/factory.py --plan 檢查增量，MANTLE_REPORT=/tmp/plumage.json python3 tools/factory.py --family aviary 執行。test/mantle.py 以 UV (0.75,0.11) 識別羽根中心，從貼圖左半選取基底三角面。檢查十個姿勢的最近表面距離小於翼展 0.8%。只用 UV 識別採樣點，不會改寫材質。距離無正負號，不能獨立證明沒有穿插。增減羽片或更換圖集要同步核對映射與預期數量。
+- python3 test/factory.py 驗證無效形態資料和雜湊範圍。建置後設定 URL 為本機預覽網址，OUT 為輸出目錄。ONLY=kite,sea-eagle,haast node tools/lens.mjs 檢查三種近景和景深，node tools/remiges.mjs 核對收翼、起飛、振翅、滑翔和落地。

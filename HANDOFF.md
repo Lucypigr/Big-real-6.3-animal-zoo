@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.57
+# Goal 1 · 霧溪谷 0.1.58
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -233,3 +233,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.57 · goal1
 由 9e7150b 接續。營運 → 補給排程，單站或批次加入、撤單，茶屋和個體照護共用排程。World v1 保留 keeper.requested 作首筆，後續站存入可選 backlog。src/world.ts、archive.ts、main.ts、supplyPanel.ts 及 style.css。npm test、npm run build、node tools/supply-touch.mjs 和預覽包通過。未出發的斷路站會保留，在途遇斷路仍可能召回。僅一位補給員。未發布。下一步回到跨物種模型與園區視覺品質，現有八種均可玩，正式美術仍 0/8，完整回歸及真機待驗。
+
+## 2026-12-29 · 0.1.58 · goal1
+從 9bf2bb7 接續。猛禽三種、三階 GLB 已由同一套頭頸胸曲面及覆羽參數生成，見 docs/FACTORY.md。存檔 → 黑鳶園／白腹海鵰園／哈斯特鷹園 → 追蹤 → 特寫。圖、驗證指令及限制見 QUALITY.md。正式美術仍 0/8。下一批優先補跨骨架視覺缺口，對照四足組的皮膚、體幹與關節在正常觀賞距離的可讀性，不重錄本次猛禽動作。未發布，不動 main。
