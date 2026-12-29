@@ -1,3 +1,4 @@
+import { extended } from "./perimeter.ts";
 import {
   N,
   edit,
@@ -57,7 +58,7 @@ export function nextPhase(w: World) {
         Object.hasOwn(catalog, tool)
           ? w.animals.filter((a) => a.species === tool).length >=
             phase.lots.filter((l) => l.tool === tool).length
-          : w.land[p].type === tool,
+          : w.land[p].type === tool || (tool === "圍欄" && extended(w, p)),
       )
     )
       return phase;

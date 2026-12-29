@@ -1,4 +1,5 @@
-import { N, x, z, toolCost, type World } from "./world.ts";
+import { extension, extend, type Extension } from "./perimeter.ts";
+import { catalog, N, x, z, toolCost, type World } from "./world.ts";
 import {
   assess,
   patrol,
@@ -7,6 +8,7 @@ import {
   address,
   type Proposal,
 } from "./welfare.ts";
+type Project = Proposal | Extension;
 type Animal = World["animals"][number];
 type Button = (label: string, click: () => void) => HTMLButtonElement;
 export function dashboard(
@@ -52,7 +54,7 @@ function habitatMap(
   w: World,
   a: Animal,
   report: ReturnType<typeof assess>,
-  plan?: Proposal,
+  plan?: Project,
 ) {
   const { info, coverage } = report;
   const c = map.getContext("2d")!;
@@ -71,6 +73,16 @@ function habitatMap(
     if (coverage.trays.has(i))
       c.fillStyle = w.land[i].stock ? "#b55c18" : "#8d3534";
     c.fillRect(u, v, 19, 19);
+    if (report.boundary.includes(i)) {
+      c.fillStyle = "#c93452";
+      c.fillRect(u + 3, v + 3, 13, 13);
+    }
+    if (plan?.kind === "外移圍欄" && plan.wall.includes(i)) {
+      c.fillStyle = "#1251ab";
+      c.fillRect(u, v, 19, 19);
+      c.fillStyle = "white";
+      c.fillRect(u + 3, v + 8, 13, 3);
+    }
     if (plan?.tile === i) {
       c.fillStyle = "#482843";
       c.fillRect(u, v, 19, 19);
@@ -125,7 +137,7 @@ export function inspection(
   message.setAttribute("role", "status");
   message.hidden = true;
   section.append(legend, status, message);
-  let plan: Proposal | undefined;
+  let plan: Project | undefined;
   const preview = action("建議選址", () => {
     plan = suggest(w, a);
     message.hidden = false;
@@ -134,11 +146,25 @@ export function inspection(
       : "找不到合適空地，請檢查資金、通道及占用。";
     refresh();
   });
+  const enlarge = action("擴地選址", () => {
+    plan = extension(w, a);
+    message.hidden = false;
+    message.textContent = plan
+      ? "＋ 新草地 " +
+        address(plan.tile) +
+        " · 外側建三段圍欄，再拆一段。確認後才扣款。"
+      : "需有同高直欄及外側三格空地，請檢查資金與補給動線。";
+    refresh();
+  });
   const confirm = action("確認施工", () => {
     if (!plan) return;
-    const result = improve(w, plan);
+    const result =
+      plan.kind === "外移圍欄" ? extend(w, plan) : improve(w, plan);
     message.textContent =
-      result || "已建" + plan.kind + " " + address(plan.tile);
+      result ||
+      (plan.kind === "外移圍欄" ? "已擴地 1 格" : "已建" + plan.kind) +
+        " " +
+        address(plan.tile);
     plan = undefined;
     if (!result) rebuilt();
     refresh();
@@ -159,6 +185,7 @@ export function inspection(
       r.stage,
       r.age,
       r.rows,
+      r.boundary,
       r.issues,
       r.info.tray,
       r.coverage.route,
@@ -179,11 +206,19 @@ export function inspection(
       r.age;
     map.setAttribute(
       "aria-label",
-      "個體位於 " + address(a.p) + "，可達 " + r.info.space + " 格",
+      "個體位於 " +
+        address(a.p) +
+        "，可達 " +
+        r.info.space +
+        " 格，通往園界 " +
+        r.boundary.length +
+        " 格",
     );
     habitatMap(map, w, a, r, plan);
     legend.textContent =
       "白點 個體　綠 陸地　深藍 可達水域　橙 食臺　紅 缺料" +
+      (r.boundary.length ? "　紅方塊 可直達園界，請檢查邊界" : "") +
+      (plan?.kind === "外移圍欄" ? "　藍 新圍欄　＋ 新草地" : "") +
       (r.population >= 3 && r.coverage.longest && !plan
         ? "　黃線 最遠取食路徑"
         : "");
@@ -202,9 +237,17 @@ export function inspection(
     preview.textContent =
       r.distribute && r.missing === "食臺" ? "分流選址" : "建議選址";
     preview.hidden = !!plan || !r.missing;
+    enlarge.hidden =
+      !!plan ||
+      r.space >= r.reserved ||
+      !!r.boundary.length ||
+      catalog[a.species].domain === "水生";
     confirm.hidden = cancel.hidden = !plan;
     if (plan)
-      confirm.textContent = "建" + plan.kind + " $" + toolCost(plan.kind);
+      confirm.textContent =
+        plan.kind === "外移圍欄"
+          ? "擴地 1 格 $" + plan.cost
+          : "建" + plan.kind + " $" + toolCost(plan.kind);
     detail.textContent =
       r.info.diet +
       "\n空間為可用格數／建議格數，全部成年預留 " +

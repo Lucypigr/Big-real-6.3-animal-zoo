@@ -201,3 +201,7 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 ## 2026-12-29（台灣）0.1.51 · Goal 1 · goal1
 - 由 51cd323 接續。黑鳶、白腹海鵰與哈斯特鷹左右翼各十片初級飛羽，滑翔分叉，降落疊收。src/raptors.json 共用 tools/raptor.py 生成器和既有骨架，tools/factory.py 先驗證羽尖資料。只重建九個模型，其他五種保留。額外 NT$0。
 - test/mantle.py 新增左右翼截面退化檢查。Blender 九檔步態及收翼、Chromium 844×390 模擬觸控追蹤與 33 個時刻、900×560 五姿對照、119 項自動測試、建置與 37 檔預覽包通過。見 fan-0151.jpg、flight-0151.jpg、fan-0151.json。遠景每隻增加 144 三角面。未發布，正式美術、長測、WebGPU、iPhone 待驗。
+
+## 2026-12-29（台灣）0.1.52 · Goal 1 · goal1
+- 基準 3e4db58。新增園界通達檢視和非水生圍欄外移，補足八景園灣鱷區缺的一格，舊存檔可自行選擇施工。保留原始福利需求、價格及四期藍圖。src/perimeter.ts、inspection.ts、welfare.ts、blueprint.ts、world.ts。
+- npm test 122 項、建置及 37 檔預覽包核對通過。兩園各 2400 步，九隻進食，八臺均有新觀看，補給、茶屋與收支正常。Chromium 直橫向觸控取消、確認與重載通過。見 extension-0152.jpg、estate-0152.jpg。軟體渲染，無 iPhone 實測。未部署。下一步檢查整園鏡頭與近景遮擋。

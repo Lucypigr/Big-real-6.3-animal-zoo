@@ -2744,3 +2744,93 @@ test("換級或清園時收回個體變形管理器，同一模型可共用並�
   }
   engine.dispose();
 });
+
+import { extension, extend } from "../src/perimeter.ts";
+test("兩版八景園擴地後九隻空間達標，保留藍圖、補給、參觀和帳目", () => {
+  for (const saved of estates) {
+    const w = unpack(saved),
+      a = w.animals.find((b) => b.species === "灣鱷")!;
+    assert.equal(assess(w, a).space, 7);
+    const before = structuredClone(w);
+    const plan = extension(w, a)!;
+    assert.deepEqual(w, before);
+    assert.equal(plan.cost, 145);
+    assert.equal(extend(w, plan), "");
+    assert.equal(assess(w, a).space, 8);
+    assert.ok(
+      patrol(w).every((r) => r.space >= r.required && !r.boundary.length),
+    );
+    assert.deepEqual(
+      patrol(w)
+        .filter((r) => r.id !== a.id)
+        .map((r) => r.issues),
+      patrol(before)
+        .filter((r) => r.id !== a.id)
+        .map((r) => r.issues),
+    );
+    assert.equal(w.cash, before.cash - 145);
+    assert.equal(w.spent, before.spent + 145);
+    const restored = roundTrip(w);
+    assert.ok(extend(w, plan));
+    assert.deepEqual(w, restored);
+    assert.equal(nextPhase(restored), undefined);
+    const meals = new Set<number>();
+    const views = restored.land.map((t) => t.sightings ?? 0);
+    for (let step = 0; step < 2400; step++) {
+      tick(restored);
+      for (const b of restored.animals)
+        if (b.action === "進食") meals.add(b.id);
+    }
+    assert.equal(meals.size, 9);
+    assert.ok(
+      restored.land.every(
+        (t, i) => t.type !== "觀景臺" || t.sightings! > views[i],
+      ),
+    );
+    assert.ok(
+      restored.sales > w.sales &&
+        restored.keeper!.delivered > w.keeper!.delivered,
+    );
+    assert.equal(
+      restored.cash,
+      6000 + restored.sales + restored.tickets - restored.spent,
+    );
+    assert.deepEqual(roundTrip(restored), restored);
+  }
+});
+test("擴地拒絕資金不足、地形改動、偽造施工及切斷補給，沒有半段圍欄", () => {
+  const w = unpack(estates[0]),
+    a = w.animals.at(-1)!;
+  const plan = extension(w, a)!;
+  for (const reason of ["cash", "height", "quote", "supply"]) {
+    const trial = structuredClone(w),
+      p = structuredClone(plan);
+    if (reason === "cash") trial.cash = 144;
+    if (reason === "height") assert.equal(edit(trial, p.wall[2], "升高"), "");
+    if (reason === "quote") p.wall[2] = 7;
+    if (reason === "supply") {
+      const q = p.wall[0] - N;
+      assert.equal(edit(trial, q, "食臺"), "");
+      assert.equal(edit(trial, q - N, "圍欄"), "");
+    }
+    const before = structuredClone(trial);
+    assert.ok(extend(trial, p), reason);
+    assert.deepEqual(trial, before);
+  }
+});
+test("園界通達依可走地形與物種區分，拆欄後可見，補回後消失", () => {
+  const w = unpack(estates[0]),
+    a = w.animals.at(-1)!;
+  const p = extension(w, a)!;
+  assert.equal(edit(w, p.tile, "拆除"), "");
+  assert.ok(assess(w, a).boundary.length);
+  assert.equal(extension(w, a), undefined);
+  assert.ok(nextPhase(w));
+  assert.equal(edit(w, p.tile, "圍欄"), "");
+  assert.equal(assess(w, a).boundary.length, 0);
+  const pond = fresh();
+  for (const i of [15, 16, 17]) assert.equal(edit(pond, i, "池塘"), "");
+  assert.equal(edit(pond, 17, "虹鱒"), "");
+  assert.deepEqual(assess(pond, pond.animals[0]).boundary, [15]);
+  assert.equal(extension(pond, pond.animals[0]), undefined);
+});

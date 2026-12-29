@@ -158,6 +158,9 @@ export function fresh() {
 export type World = ReturnType<typeof fresh>;
 export const x = (p: number) => p % N,
   z = (p: number) => Math.floor(p / N);
+export const atEdge = (p: number) =>
+  x(p) === 0 || x(p) === N - 1 || z(p) === 0 || z(p) === N - 1;
+
 export function near(p: number) {
   return [p - 1, p + 1, p - N, p + N].filter(
     (d) => d >= 0 && d < N * N && Math.abs(x(p) - x(d)) <= 1,

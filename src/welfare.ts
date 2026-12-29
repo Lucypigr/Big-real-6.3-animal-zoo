@@ -1,6 +1,7 @@
 import { feedingArea } from "./nurserySite.ts";
 import { care } from "./care.ts";
 import {
+  atEdge,
   toolCost,
   deliveryPath,
   gate,
@@ -84,6 +85,12 @@ export function assess(w: World, a: Animal) {
   const rows = [
     ["活動空間", space + " / " + required + " 格", space >= required],
   ] as [string, string, boolean][];
+  const boundary = [...cells].filter(atEdge);
+  rows.push([
+    "園界通達",
+    boundary.length ? boundary.length + " 格臨界" : "未通園界",
+    !boundary.length,
+  ]);
   if (space < required)
     issues.push(
       "擴充" +
@@ -171,6 +178,7 @@ export function assess(w: World, a: Animal) {
       : "現代";
   return {
     info,
+    boundary,
     coverage,
     distribute,
     population,
