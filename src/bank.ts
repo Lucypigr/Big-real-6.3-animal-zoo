@@ -117,11 +117,24 @@ export function inlet(land: World["land"], p: number) {
     return { d, margin, height, water, noise, fall, access, ford, rim, toe };
   };
 }
+// Deposit above the structural liner, leaving the ford, feeder approach,
+// raised terraces and deep centre intact. Coordinates are in metres.
+export function sediment(site: ReturnType<ReturnType<typeof inlet>>) {
+  const { d, noise, height, access, toe } = site;
+  if (d <= 0.25 || d >= 1.25 || toe || (access && d <= 0.5)) return height;
+  const t = d - 0.25;
+  const apron =
+    -0.07 - 1.265 * t + Math.sin(Math.PI * t) * (0.098 * noise - 0.105);
+  return Math.max(height, apron);
+}
+
 export function banks(land: World["land"], natural = false) {
   const positions: number[] = [],
     indices: number[] = [],
     uvs: number[] = [],
     colors: number[] = [];
+  // Weld before normal generation, even when UVs later split by face axis.
+  const shared = new Map<string, number>();
   land.forEach(({ h, type }, p) => {
     if (type !== "池塘") return;
     const dist = shoreline(land, p),
@@ -134,7 +147,19 @@ export function banks(land: World["land"], natural = false) {
         v = (Math.floor(k / 13) - 6) * 0.25;
       const a = center(x(p)) + u,
         b = center(z(p)) + v;
-      const { d, margin, noise, fall, height } = sample(u, v);
+      const site = sample(u, v);
+      const { d, margin, noise } = site;
+      const height = natural ? sediment(site) : site.height;
+      const fall = natural
+        ? Math.min(1, Math.max(0, (-height - 0.42) / 0.91))
+        : site.fall;
+      const seam = natural && (Math.abs(u) === 1.5 || Math.abs(v) === 1.5);
+      const key = seam ? [a, b, h].join("/") : "";
+      if (seam) {
+        const existing = shared.get(key);
+        if (existing !== undefined) return (grid[k] = existing);
+        shared.set(key, positions.length / 3);
+      }
       const value = (0.92 + 0.21 * noise) * Math.max(0.52, 1 - d * 0.68);
       const moss = Math.max(0, Math.min(1, 0.77 - 2.3 * margin + noise * 0.24));
       grid[k] = positions.length / 3;
@@ -142,10 +167,11 @@ export function banks(land: World["land"], natural = false) {
         ? toeShift(a, b, Math.min(-height, d * 1.8))
         : [a, b];
       positions.push(sx, y + height, sz);
+      // Blend the deep edge into the floor using the bed/soil colour ratio.
       colors.push(
-        value * (1.15 - 0.47 * moss) * (1 - fall) + 0.353 * fall,
-        value * (1 - fall) + 0.46 * fall,
-        value * (0.79 - 0.5 * moss) * (1 - fall) + 0.47 * fall,
+        value * (1.15 - 0.47 * moss) * (1 - fall) + (80 / 233) * fall,
+        value * (1 - fall) + (124 / 213) * fall,
+        value * (0.79 - 0.5 * moss) * (1 - fall) + (121 / 181) * fall,
         1,
       );
       uvs.push(a / 15, b / 15);
@@ -153,7 +179,8 @@ export function banks(land: World["land"], natural = false) {
     };
     for (let i = 0; i < 12; i++)
       for (let j = 0; j < 12; j++) {
-        if (dist((i - 5.5) * 0.25, (j - 5.5) * 0.25) > 0.88) continue;
+        if (dist((i - 5.5) * 0.25, (j - 5.5) * 0.25) > (natural ? 1.43 : 0.88))
+          continue;
         const k = j * 13 + i;
         const a = at(k),
           b = at(k + 1),

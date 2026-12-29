@@ -2300,3 +2300,50 @@ test("觀景臺空景等待、動物進出及遮擋都依既有視線規則", ()
     engine.dispose();
   }
 });
+
+import { sediment } from "../src/bank.ts";
+test("沉積坡延伸至深水，保留取食口與高池堤頂，魚池中心不堆高", () => {
+  const { land } = fresh();
+  const p = 112;
+  land[p].type = "池塘";
+  land[p - 1].type = "食臺";
+  const sample = inlet(land, p);
+  for (const u of [-1.5, -1.25, -1]) {
+    const site = sample(u, 0);
+    assert.equal(sediment(site), site.height);
+  }
+  const profile = [1, 0.75, 0.5, 0.25, 0].map((u) => sediment(sample(u, 0)));
+  assert.ok(profile[1] > -1 && profile[1] < -0.7);
+  assert.ok(profile[2] < profile[1] && profile[2] > -1.32);
+  assert.ok(profile[3] < -1.32 && profile[3] === profile[4]);
+  land[p].h++;
+  const crest = inlet(land, p)(1, 0.75);
+  assert.ok(crest.toe > 0);
+  assert.equal(sediment(crest), crest.height);
+});
+
+test("相接水池共用岸坡頂點，合併後不重疊，拆池後恢復原岸", () => {
+  const { land } = fresh();
+  land[112].type = "池塘";
+  const initial = banks(land, true);
+  land[113].type = "池塘";
+  const g = banks(land, true);
+  const vertices = new Set<string>();
+  let joins = 0;
+  for (let i = 0; i < g.positions.length; i += 3) {
+    const key = g.positions.slice(i, i + 3).join(",");
+    assert.ok(!vertices.has(key));
+    vertices.add(key);
+    if (g.positions[i] === 1.5) {
+      const adjacent = g.indices
+        .flatMap((id, k) =>
+          id === i / 3 ? g.indices.slice(k - (k % 3), k - (k % 3) + 3) : [],
+        )
+        .map((j) => g.positions[3 * j]);
+      if (Math.min(...adjacent) < 1.5 && Math.max(...adjacent) > 1.5) joins++;
+    }
+  }
+  assert.ok(joins >= 2);
+  land[113].type = "草地";
+  assert.deepEqual(banks(land, true), initial);
+});

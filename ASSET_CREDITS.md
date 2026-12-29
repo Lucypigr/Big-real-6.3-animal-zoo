@@ -139,3 +139,5 @@ src/habitat.ts 圍欄內緣岩石、葉叢、src/grain.ts 岩紋與樹皮是原�
 0.1.40 · 八物種的體色、斑紋遮罩與遊戲遺傳規則由本專案於 src/pigment.ts、src/markings.ts 實作，使用既有模型和 PBR 材質。異齒龍與哈斯特鷹為美術推定。無新增第三方素材、生成服務或費用。
 
 0.1.42 · src/meadow.ts、src/tread.ts 的草葉分布和受力變形為專案原創。沿用原動物骨架與植被材質，未新增外部資產、服務或費用。
+
+0.1.44 · 本專案原創 public/alluvium.jpg，執行 python3 tools/alluvium.py 以 NumPy、SciPy、Pillow 和固定種子生成，無外部影像輸入。供池岸、池底、岸石共用。無新增署名義務或費用。

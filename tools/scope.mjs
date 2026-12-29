@@ -53,12 +53,27 @@ try {
       return { tile: s.tile, id: s.id, auto: s.automatic, fov: c.fov, hits };
     });
   };
+  const fish = new Map([
+    [0, "Koi"],
+    [3, "rainbow"],
+    [4, "char"],
+  ]);
+  const waterOnly = process.env.SHORE === "1";
   for (let i = 0; i < 8; i++) {
+    if (waterOnly && !fish.has(i)) continue;
     await p.locator("[data-deck]").nth(i).tap();
     const info = await check();
     console.log(i + 1, JSON.stringify(info));
     await shot(String(i + 1));
-    if (!i) {
+    if (fish.has(i)) {
+      const solid = info.hits.find((name) => name !== "pondSurface");
+      assert.equal(
+        solid,
+        "Clone of " + fish.get(i),
+        "岸坡或其他幾何遮住觀景臺中央的魚",
+      );
+    }
+    if (!i && !waterOnly) {
       await tap("放大");
       await p.waitForFunction((f) => lab.v.cam.fov < f, info.fov);
       await tap("下一隻");
@@ -70,49 +85,55 @@ try {
     if (i === 7) break;
     await tap("換臺");
   }
-  await p.setViewportSize({ width: 390, height: 844 });
-  await p.waitForFunction(
-    () => lab.v.engine.getRenderHeight() > lab.v.engine.getRenderWidth(),
-  );
-  await shot("phone");
-  const cdp = await p.context().newCDPSession(p);
-  for (const [type, x] of [
-    ["touchStart", 150],
-    ["touchMove", 210],
-    ["touchEnd", 0],
-  ]) {
-    await cdp.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: x ? [{ x, y: 370 }] : [],
-    });
+  if (waterOnly) {
+    assert.deepEqual(await state(), before);
+    assert.deepEqual(errors, []);
+    console.log("PASS shore");
+  } else {
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForFunction(
+      () => lab.v.engine.getRenderHeight() > lab.v.engine.getRenderWidth(),
+    );
+    await shot("phone");
+    const cdp = await p.context().newCDPSession(p);
+    for (const [type, x] of [
+      ["touchStart", 150],
+      ["touchMove", 210],
+      ["touchEnd", 0],
+    ]) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x ? [{ x, y: 370 }] : [],
+      });
+    }
+    await p.waitForFunction(() => !lab.v.scope.automatic);
+    await check();
+    await tap("對準");
+    assert.ok((await check()).auto);
+    await tap("全園");
+    assert.ok(await p.evaluate(() => !lab.v.scope));
+    assert.deepEqual(await state(), before);
+    await tap("營運");
+    await tap("展區客流");
+    await tap("遊客視角");
+    await p.locator("[data-deck]").nth(2).tap();
+    assert.equal((await check()).id, 0);
+    await p.locator("#speed").tap();
+    await p.locator("#speed").tap();
+    await tap("繼續");
+    await p.waitForFunction(() => lab.v.scope.id > 0, null, { timeout: 90000 });
+    await tap("暫停");
+    const live = await check();
+    const now = await state();
+    console.log("live", now.time - before.time, live);
+    assert.equal(now.animals.find((a) => a.id === live.id)?.species, "異齒龍");
+    assert.ok(live.auto);
+    await shot("arrival");
+    await tap("建造");
+    assert.ok(await p.evaluate(() => !lab.v.scope));
+    assert.deepEqual(errors, []);
+    console.log("PASS");
   }
-  await p.waitForFunction(() => !lab.v.scope.automatic);
-  await check();
-  await tap("對準");
-  assert.ok((await check()).auto);
-  await tap("全園");
-  assert.ok(await p.evaluate(() => !lab.v.scope));
-  assert.deepEqual(await state(), before);
-  await tap("營運");
-  await tap("展區客流");
-  await tap("遊客視角");
-  await p.locator("[data-deck]").nth(2).tap();
-  assert.equal((await check()).id, 0);
-  await p.locator("#speed").tap();
-  await p.locator("#speed").tap();
-  await tap("繼續");
-  await p.waitForFunction(() => lab.v.scope.id > 0, null, { timeout: 90000 });
-  await tap("暫停");
-  const live = await check();
-  const now = await state();
-  console.log("live", now.time - before.time, live);
-  assert.equal(now.animals.find((a) => a.id === live.id)?.species, "異齒龍");
-  assert.ok(live.auto);
-  await shot("arrival");
-  await tap("建造");
-  assert.ok(await p.evaluate(() => !lab.v.scope));
-  assert.deepEqual(errors, []);
-  console.log("PASS");
 } finally {
   await b.close();
 }

@@ -457,3 +457,10 @@ Chromium SwiftShader 844×390 觸控模擬，由空地建園、投放、聘僱�
 - Node 24.22.3，npm test 通過 101、失敗 0、跳過 0。npm run build 成功。python3 tools/package.py --preview 逐位元比對建置、ZIP、預覽共 36 檔。沒有新增外部資產。
 - Chromium WebGL2 SwiftShader，node tools/scope.mjs，844×390 觸控操作八景園八座觀景臺，七座有動物、一座空景。切換兩尾錦鯉、放大、轉為 390×844、拖曳環視、重新對準、回全園，暫停前後世界一致。[八臺橫向畫面](docs/scopes-0143.jpg) · [兩池取景上舊下新](docs/lens-0143.jpg)。node tools/lookouts.mjs 原追蹤入口與空景提示通過。未重跑長時間壓測，未驗證 WebGPU 或 iPhone 實機。八種可操作，商業級近景正式驗收仍為 0/8。
 - 第三臺由空景啟動四倍速，固定模擬第 66 tick 首見異齒龍。觸控實測按下暫停時經過 151 tick，已對準異齒龍 32，中心射線與模型相交，切換建造後鏡頭退出。[直向灣鱷與異齒龍](docs/decks-phone-0143.jpg)
+
+## 0.1.44 · 池岸沉積與跨格照明
+- 基準 f073804。結構池底不變，顯示用沉積層最遠延伸至離岸 1.25 m。保留食臺取食口、飲水口和高池堤頂，同高共邊頂點先合併再計算法線。以每個水草根和石塊中心在兩個三角面上的重心座標取樣坡面。只在重建地形時處理。
+- 固定 src/estate.json 第一園 18 水格，以 banks(land,true) 套用 coast.warp 後，統計重心高度低於 -0.05 m 且水平投影面積小於表面積一半的三角面。超過 60° 的水下岸坡面積由 139.18 降至 54.86 m²。岸坡三角面 3872 → 5088，水平投影翻面 0。此統計含池底遮住的部分，非畫面像素或手機效能。512² 碎石貼圖增加下載 132993 bytes，沿用共享材質與既有渲染批次。
+- npm test 103 通過，0 失敗、0 跳過。涵蓋取食深度、跨格共邊、拆池復原。npm run build 通過。python3 tools/package.py --preview 建置、預覽及 ZIP 37 檔逐一相符。
+- Chromium SwiftShader WebGL2 844×390 觸控模擬。SHORE=1 OUT=/tmp/final44 node tools/scope.mjs 通過，第一、四、五座觀景臺中央射線穿過水面後先命中對應魚體。[對照圖上舊下新](docs/shore-0144.jpg)。初版石群共用高度造成懸空風險，已改為逐根定位。仍有狹窄水道和角落稜線，未覆蓋所有角度。
+- URL=http://127.0.0.1:3000 FISH=虹鱒 node tools/play.mjs 從空地鋪道路建圍欄、升降地形、建四格池、補料與引進、開園至指引 9/9，tick 171 觀賞 2、消費額 12、存糧 19、健康 100。重載甲槽後世界完全相同。未執行長測或 WebGPU、iPhone 實機驗證。
