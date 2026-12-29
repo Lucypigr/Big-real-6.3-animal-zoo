@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<script type="module" crossorigin src="./assets/index-CArpixut.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-DTlkT7En.css">
+
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+  /><link rel="icon" href="data:," /><title>萬物紀元 · 霧溪谷</title>
+  <dialog id="arrival" aria-labelledby="title">
+    <div>
+      <small>BIOSPHERE ERA</small>
+      <h1 id="title">萬物紀元</h1>
+      <p>霧溪谷　⁄　生態園區</p>
+      <span id="stage" role="status">載入園區程式</span>
+      <button id="retry" hidden>重新載入</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const arrival = document.getElementById("arrival");
+      const retry = document.getElementById("retry");
+      arrival.showModal();
+      arrival.oncancel = (event) => event.preventDefault();
+      retry.onclick = () => location.reload();
+      const slow = setTimeout(() => {
+        if (arrival.isConnected) retry.hidden = false;
+      }, 20000);
+      window.addEventListener(
+        "error",
+        (e) => {
+          if (arrival.isConnected && e.target instanceof HTMLScriptElement)
+            window.dispatchEvent(new Event("booterror"));
+        },
+        true,
+      );
+      window.addEventListener(
+        "booterror",
+        () => {
+          clearTimeout(slow);
+          arrival.dataset.failed = "true";
+          document.getElementById("stage").textContent =
+            "無法載入園區，請檢查網路或瀏覽器繪圖支援";
+          retry.hidden = false;
+        },
+        { once: true },
+      );
+    }
+  </script>
+  <canvas></canvas>
+  <header>
+    <b>萬物紀元</b><span id="info">正在載入霧溪谷…</span
+    ><button id="pause">暫停</button><button id="speed">1×</button>
+  </header>
+  <aside>
+    <button id="home">全園</button><button id="track">追蹤</button
+    ><button id="dusk">暮色</button><button id="zoom">放大</button
+    ><button id="out">縮小</button><button id="portrait" hidden>特寫</button>
+    <button id="lens" hidden>景深</button
+    ><button id="photo" hidden>拍照</button>
+  </aside>
+  <div id="documentary" hidden>
+    <div id="shade"></div>
+    <div id="chapter"><small></small><strong></strong><span></span></div>
+    <div id="tourControls">
+      <button id="tourPause"></button>
+      <button id="tourNext">下一景</button>
+      <button id="tourEnd">結束導覽</button>
+    </div>
+    <div id="timeline"></div>
+  </div>
+  <section hidden></section>
+  <output>單指旋轉 · 雙指縮放與平移 · 點地塊查看</output>
+  <button id="rigNotice" hidden aria-live="polite"></button>
+  <footer>
+    <button>地景</button><button>建造</button><button>照護</button
+    ><button>營運</button><button>存檔</button>
+  </footer>
+</html>
