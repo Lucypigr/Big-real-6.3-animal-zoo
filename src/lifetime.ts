@@ -1,3 +1,4 @@
+import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
 import { nursery, seniorAt } from "./growth.ts";
 import { validJournal } from "./journal.ts";
@@ -93,6 +94,7 @@ function remember(w: World, a: Animal, reason: Reason) {
     ...(reason === "病危" ? { criticalSince: l.critical[id] } : {}),
   });
   delete l.critical[id];
+  detach(w,new Map([[id,0]]));
   w.animals = w.animals.filter((b) => b !== a);
   for (const b of w.animals) {
     if (b.contact?.peer === id) delete b.contact;

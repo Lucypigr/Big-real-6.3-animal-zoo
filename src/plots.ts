@@ -141,6 +141,7 @@ export function trace(
   for (let row = 0; row < height; row++)
     for (let col = 0; col < width; col++) {
       const { type, h, house } = w.land[left + col + (front + row) * N];
+      if (type === "棧橋") throw Error("棧橋依地形施工，請將橋面排除於藍圖範圍");
       if (type === "入口" || (type === "草地" && !h)) continue;
       plots.push({ col, row, type, h, ...(house ? { house } : {}) });
     }

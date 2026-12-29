@@ -14,6 +14,7 @@ const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/ankylosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/skates.json","utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/cetaceans.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/mosasaurs.json", "utf8")).species),
@@ -80,6 +81,14 @@ function inspect(file, dir, trees) {
         id !== undefined && a.channels.some((c) => c.target.node === id),
         file + " missing " + name,
       );
+    }
+  }
+  if (contract.family === "ankylosaur") {
+    const a=g.animations[0];
+    assert.ok(Math.abs(g.accessors[a.samplers[0].input].max[0]-248/30)<.001,file);
+    for(const name of ["club","handle","tail4","yoke_L","yoke_R","squamosal_L","squamosal_R","mandible","cervical","nape","atlas","scapula_L","scapula_R",...["fore1","fore-1","hind1","hind-1"].map(n=>n+"Digits")]){
+      const id=g.skins[0].joints[bones.indexOf(name)];
+      assert.ok(id!==undefined && a.channels.some(c=>c.target.node===id),file+" missing "+name);
     }
   }
   if (contract.family === "stegosaur") {
@@ -344,7 +353,7 @@ function inspect(file, dir, trees) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -354,7 +363,7 @@ function inspect(file, dir, trees) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? width / 2
             : width,
         );

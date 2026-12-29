@@ -1,3 +1,4 @@
+import { shiftStatus } from "./shifts.ts";
 import {
   closeWard,
   openWard,
@@ -150,12 +151,12 @@ export function vetPanel(
         "待診 " +
           v.orders.length +
           " 隻 · " +
-          (v.duty ? "值勤 $16 / 10 秒" : "排休不計薪") +
+          (w.shifts?.獸醫 ? shiftStatus(w,"獸醫") : v.duty ? "值勤 $16 / 10 秒" : "排休不計薪") +
           (v.auto ? " · 自動派工" : " · 僅預約"),
       );
     } else if (v && page === "整備")
       rows.push(
-        "排休即停止計薪並返回入口，保留預約。等獸醫回站後補藥、保養或訓練。" +
+        (w.shifts?.獸醫 ? "排休返程仍計薪，回站後停薪並可整備。" : "排休即停止計薪並返回入口，保留預約。等獸醫回站後補藥、保養或訓練。") +
           (v.trained
             ? "進階診察 2 秒。"
             : "訓練後診察時間由 4 秒縮短至 2 秒。"),

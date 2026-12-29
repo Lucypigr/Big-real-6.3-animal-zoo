@@ -747,3 +747,12 @@ section:has(#journey){width:min(390px,76vw)}
   color: #153c31;
 }
 .roster-search button {margin:0;}
+
+section:has(#companions) { width: min(76vw, 360px); }
+section:has(#companions) select {
+  width:100%; min-height:44px; font:inherit; font-size:16px;
+  padding:6px; background:#fffdf3; color:#163b31;
+  border:1px solid #819781; border-radius:9px;
+}
+#companions button {width:calc(100% - 6px);text-align:left;line-height:1.45;}
+section:has(#companions) small {display:block;margin:9px 3px;line-height:1.5;}

@@ -1,3 +1,4 @@
+import { shiftStatus } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import {
   capacity,
@@ -62,7 +63,7 @@ export function cleaningPanel(
           state.disposed +
           " · 回收 " +
           state.recycled,
-        status(state) +
+        (w.shifts?.清潔員 ? shiftStatus(w,"清潔員")+" · " : "") + status(state) +
           " · 聘薪 $" +
           salary(state) +
           " · 處理 $" +

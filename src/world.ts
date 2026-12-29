@@ -1,3 +1,6 @@
+import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
+import {bridgeAnchor,type Span} from "./bridge.ts";
+import {friends,inclination,type Society} from "./bonds.ts";
 import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
 import { assigned,type Workzones } from "./workzones.ts";
 import { lifeTick, type Lifetime } from "./lifetime.ts";
@@ -14,6 +17,7 @@ import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.t
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
 import { invitation,campaignExit,type Campaign } from "./marketing.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
+import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
@@ -136,6 +140,7 @@ export const N = 15,
 export const price = {
   草地: 0,
   步道: 20,
+  棧橋: 95,
   員工道: 30,
   圍欄: 45,
   工作門: 45,
@@ -205,6 +210,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  span?:Span;
   gift?: Gift;
   house?: House;
   rested?: number;
@@ -263,11 +269,13 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  society?: Society;
   quiet?: QuietPlan;
   life?: Lifetime;
   personnel?: Personnel;
   workzones?: Workzones;
   skills?: Skills;
+  shifts?: Schedule;
   retail?: Retail;
   funding?: Funding;
   cleaning?: Cleaning;
@@ -309,7 +317,7 @@ export function near(p: number) {
   );
 }
 export const publicWay = (t: Tile) =>
-  ["入口", "步道", "禮品店", "茶屋", "觀景臺", "驛站"].includes(t);
+  ["入口", "步道", "棧橋", "禮品店", "茶屋", "觀景臺", "驛站"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
 // Each 5 x 5 region owns its outgoing arcs. A height or building change
 // can affect only the edited cell and the neighbouring regions touching it.
@@ -329,7 +337,10 @@ export function links(w: World, p: number) {
   }
   const cached = graph.get(p);
   if (cached) return cached;
-  const edges = near(p).filter((n) => Math.abs(w.land[n].h - w.land[p].h) <= 1);
+  const edges = near(p).filter((n) => {
+    const a=w.land[p],b=w.land[n];
+    return Math.abs(b.h-a.h)<=1 && (!a.span||a.span.axis===Math.abs(p-n)) && (!b.span||b.span.axis===Math.abs(p-n));
+  });
   graph.set(p, edges);
   return edges;
 }
@@ -410,9 +421,12 @@ export function edit(
   tool: Tool,
   juvenile = false,
   preference?: Sex,
+  bridge?: {span?:Span},
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if ((tool==="棧橋"&&!bridge?.span)||(tool==="拆除"&&!bridge&&(c.span || (c.type==="步道"&&bridgeAnchor(w,p)))))
+    return "請至路線施工 → 跨水棧橋，重選兩岸整橋拆除";
   if (w.docent && tool !== "治療" && tool !== "補料" && lockGuide(w,p))
     return "導覽路線使用中，請等返程並移除排定的站點";
   if (w.personnel && tool !== "治療" && tool !== "補料" && repairInUse(w, p))
@@ -505,6 +519,7 @@ export function edit(
       if (
         tool !== "拆除" &&
         c.type !== "草地" &&
+        !(tool === "棧橋" && c.type === "池塘") &&
         !(tool === "工作門" && c.type === "圍欄")
       )
         return "請先拆除原設施";
@@ -516,6 +531,14 @@ export function edit(
       delete c.rested;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
+      if (tool==="棧橋"&&bridge?.span) {
+        c.span=bridge.span;
+        c.h=bridge.span.bed==="池塘"?c.h:w.land[p-bridge.span.axis].h;
+      } else if (tool==="拆除"&&old.span) {
+        c.h=old.span.level;
+        c.type=old.span.bed;
+        delete c.span;
+      }
       c.stock = ["食臺", "茶屋", "驛站", "禮品店"].includes(c.type) ? 10 : 0;
     }
     invalidate(w, p);
@@ -556,7 +579,7 @@ export function edit(
       return "請保留遊客通道";
     }
     if (
-      publicWay(old.type) &&
+      !bridge && publicWay(old.type) &&
       w.land.some(
         (l, i) => publicWay(l.type) && !route(w, i, false, (d) => d === gate),
       )
@@ -690,7 +713,7 @@ export function scheduled(w: World, p: number) {
 }
 
 export const serviceWay = (type: Tile) =>
-  ["入口", "步道", "員工道", "工作門", "草地"].includes(type);
+  ["入口", "步道", "棧橋", "員工道", "工作門", "草地"].includes(type);
 export const keeperWay = (w:World,t:Tile) =>
   serviceWay(t) || (!!w.keeper?.cart && t === "觀景臺");
 export const keeperPace = (k:Keeper) => k.cart?.trips ? cartSpeed : keeperSpeed;
@@ -817,8 +840,9 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   )
     recall(k);
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
+  if (w.staff && !onShift(w,"補給員")) { k.status=shiftStatus(w,"補給員"); return; }
   if (w.skills?.補給員?.remaining && studying(w,"補給員")) return;
-  if (k.cart && w.staff && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
+  if (k.cart && w.staff && !closing(w,"補給員") && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
     for(const p of orders(k)) if(w.land[p].stock>10)removeOrder(k,p);
     if(k.p===gate&&(k.requested===null||k.status==="等待動物讓路")&&w.time%10!==0)return;
     const dest=planCart(w,k,occupied);
@@ -1007,7 +1031,7 @@ export function upkeep(w: World) {
   return (
     base -
     (applied(w, "設施") ? Math.floor(base / 10) : 0) +
-    (w.staff ? 20 : 0)
+    (w.staff && !w.shifts?.補給員 ? 20 : 0)
   );
 }
 export function tick(w: World) {
@@ -1023,7 +1047,8 @@ export function tick(w: World) {
   const danger = extreme(w);
   fieldTick(w);
   if (w.research?.current) studyTick(w);
-  if (w.watch) watchTick(w);
+  if (w.watch) watchTick(w, w.shifts ? clock : undefined);
+  else if (w.shifts) clock(w);
   if (w.personnel) personnelTick(w);
   if (w.retail) payroll(w);
   if (w.cleaning?.staff) cleaningTick(w);
@@ -1041,7 +1066,7 @@ export function tick(w: World) {
     const total = upkeep(w);
     pay(w, total);
     if (w.finance) {
-      const wages = w.staff ? 20 : 0;
+      const wages = w.staff && !w.shifts?.補給員 ? 20 : 0;
       allocate(w, "wages", wages);
       allocate(w, "maintenance", total - wages);
     }
@@ -1080,6 +1105,7 @@ export function tick(w: World) {
   expireShares(w, index);
   const visits = attendance(w, index);
   const nesting = new Set<number>();
+  let familiar: Map<number,Animal> | undefined;
 
   let seeking: Map<number, Animal> | undefined;
   for (const dam of w.animals) {
@@ -1733,11 +1759,20 @@ export function tick(w: World) {
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
         ? a.parents
         : undefined;
+    const social=!!mate||random(w)<(young?0.55:inclination(w,a));
+    const friend=w.society?.active&&social&&!mate&&!young&&!relative
+      ? (familiar ??= friends(w,index,nesting)).get(a.id) : undefined;
     const choices: [number, string, (p: number) => boolean][] = [
       [fish ? -1 : a.hunger - 45, "覓食", (p) => food(p) !== undefined],
       [a.thirst - 40, "找水", drink],
       [
-        mate || random(w) < (young ? 0.55 : 0.3) ? 0 : -1,
+        friend ? 0 : -1,
+        "社交",
+        (p) => !!friend && w.land[p].type!=="食臺" && w.land[p].h===w.land[friend.p].h &&
+          near(p).includes(friend.p) && (p===a.p||!occupied.has(p)),
+      ],
+      [
+        social ? 0 : -1,
         "社交",
         (p) =>
           mate
@@ -1788,7 +1823,7 @@ export function tick(w: World) {
         a.action = label;
         // Replan courtship at each landing so a slow pair will not trade
         // places on opposite sides of the pond chasing stale positions.
-        a.path = mate && (isBenthos(a.species) ||
+        a.path = (friend && label==="社交") || mate && (isBenthos(a.species) ||
           ((isBeakedGrazer(a.species) || isDromaeosaur(a.species)) && label === "社交"))
           ? path.slice(0, 1) : path;
         if (!path.length) a.timer = 40;
@@ -2209,7 +2244,7 @@ export function demo(
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
   if (isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
-  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species))
+  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,

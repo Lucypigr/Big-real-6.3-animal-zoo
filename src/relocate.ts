@@ -1,3 +1,4 @@
+import {detach} from "./bonds.ts";
 import { pedigree } from "./lifetime.ts";
 import { edit, gate, links, route, catalog, type World } from "./world.ts";
 import { sex } from "./family.ts";
@@ -147,6 +148,7 @@ function departure(
   }
   if (w.life)
     w.life.records = w.life.records.filter((r) => !ids.has(r.animal.id));
+  detach(w,ids,to);
   w.animals = w.animals.filter((a) => !ids.has(a.id));
   for (const a of w.animals) {
     if (a.memory && ids.has(a.memory.peer)) delete a.memory;

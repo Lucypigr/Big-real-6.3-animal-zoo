@@ -1,9 +1,11 @@
+import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
 import { staffMark } from "./staffRoad.ts";
 import { unloadTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { giftDisplay, giftVendor } from "./giftView.ts";
 import { travelPhase } from "./drive.ts";
+import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { enrichmentView } from "./enrichmentView.ts";
@@ -809,7 +811,8 @@ export async function view(
     cutRush = undefined;
     waterMargins.clear();
     sheets.clear();
-    const shapeCoast = coast(world().land);
+    const groundTiles=underDeck(world().land);
+    const shapeCoast = coast(groundTiles);
     const zones = habitats(world());
     let ordinal = 0;
     const blades: number[] = [];
@@ -848,8 +851,9 @@ export async function view(
       };
       if (type === "員工道") staffMark(world(),p,box);
       if (type === "驛站" && !world().land[p].house) lodge(box);
-      if (type === "池塘") {
-        const dist = inlet(world().land, p);
+      if (type === "棧橋") timberSpan(world(),p,box);
+      if (groundTiles[p].type === "池塘") {
+        const dist = inlet(groundTiles, p);
         waterMargins.set(p, dist);
         const pool = M.CreateGround(
           "inlet",
@@ -1191,7 +1195,7 @@ export async function view(
       mesh.receiveShadows = true;
     }
     if (waterTiles.length) {
-      const bank = banks(world().land, true);
+      const bank = banks(groundTiles, true);
       shapeCoast.warp(bank.positions);
       const normals: number[] = [];
       VertexData.ComputeNormals(bank.positions, bank.indices, normals);
@@ -1266,7 +1270,7 @@ export async function view(
           : (c, trees) => projectSun(c, sun.direction, trees, beams),
       );
     refreshShade();
-    const ground = terrain(world().land);
+    const ground = terrain(groundTiles);
     const materials = { turf, bed, path: mat("857463") };
     for (const key of ["turf", "bed", "path"] as const) {
       const data = waterTiles.length
@@ -2324,6 +2328,8 @@ export async function view(
         arc?.travel ?? progress,
       );
 
+      if (!animal && (w.land[a.p].span || w.land[to].span))
+        current.y+=deckRise(w,w.land[a.p].span?a.p:to,current.x,current.z);
       const slope =
         animal &&
         !bird &&
@@ -2454,8 +2460,8 @@ export async function view(
       // A two-metre ichthyosaur occupies the same screen width farther
       // from the lens than the original 789 mm reference swimmer.
       const detailFactor =
-        // Keep a tracked long-bodied stegosaur at the same projected detail as a 2.84 m grazer.
-        animal && a.id === follow && isStegosaur(a.species)
+        // Keep a tracked long-bodied armored grazer at the same projected detail as a 2.84 m grazer.
+        animal && a.id === follow && (isStegosaur(a.species) || isAnkylosaur(a.species))
           ? 2.84 / catalog[a.species].length
           :
         animal && isAirBreather(a.species)

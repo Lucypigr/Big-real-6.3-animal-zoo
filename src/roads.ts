@@ -1,3 +1,4 @@
+import {estimateBridge} from "./bridge.ts";
 import {crewRoute} from "./staffRoad.ts";
 import { brushCells, compareAccess } from "./brush.ts";
 import { inUse } from "./flight.ts";
@@ -23,7 +24,7 @@ import {
 export const modes = ["避障", "沿線", "先橫", "先直", "矩形"] as const;
 type Mode = (typeof modes)[number];
 export type Road = {
-  tool: "步道" | "員工道" | "圍欄";
+  tool: "步道" | "員工道" | "圍欄" | "棧橋";
   points: number[];
   mode: Mode;
   width: 1 | 3;
@@ -87,6 +88,7 @@ function segment(w: World, a: number, b: number, plan: Road) {
   return line(a, b);
 }
 export function estimateRoad(w: World, b: Road): Estimate {
+  if(b?.tool==="棧橋")return estimateBridge(w,b);
   const q: Estimate = {
     cells: [],
     changed: [],

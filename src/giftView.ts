@@ -1,3 +1,4 @@
+import { onShift } from "./shifts.ts";
 import { TransformNode, type Mesh } from "@babylonjs/core";
 import type { House } from "./workshop.ts";
 import type { visitors } from "./visitor.ts";
@@ -135,8 +136,9 @@ export function giftVendor(
   return (w: World, visible: boolean, fraction: number) => {
     const c = w.land[p],
       s = c.gift!;
-    seller.setEnabled(visible && s.open);
-    if (!visible || !s.open) return;
+    const selling = s.open && onShift(w,"售貨員");
+    seller.setEnabled(visible && selling);
+    if (!visible || !selling) return;
     const serving = c.service && !issue(w, p);
     const phase = serving
       ? (c.service + fraction) / serviceRules.禮品店.ticks

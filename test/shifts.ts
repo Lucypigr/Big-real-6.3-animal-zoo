@@ -1,0 +1,201 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  demo,
+  tick,
+  edit,
+  gate,
+  supply,
+  setCircuit,
+  type World,
+} from "../src/world.ts";
+import { decode } from "../src/archive.ts";
+import {
+  paidSince,
+  pauseShift,
+  setShift,
+  roles,
+  validShifts,
+} from "../src/shifts.ts";
+import { enableCleaning, recruitCleaner } from "../src/cleaning.ts";
+import { startWatch, alarm } from "../src/safety.ts";
+import { recruit, request } from "../src/vet.ts";
+import { establish } from "../src/institute.ts";
+import { recruitGuide, planGuide, duty } from "../src/docent.ts";
+import { toggleClerk, issue } from "../src/gift.ts";
+import { statement } from "../src/finance.ts";
+import { forecast } from "../src/forecast.ts";
+const reload = (world: World) =>
+  decode(JSON.stringify({ date: "2026-12-30", world })).world;
+function run(w: World, n: number) {
+  while (n-- > 0) {
+    tick(w);
+    assert.ok(validShifts(w), "tick " + w.time);
+  }
+}
+function until(w: World, f: () => boolean, n = 1500) {
+  while (n-- > 0 && !f()) run(w, 1);
+  assert.ok(f(), JSON.stringify(w.shifts));
+}
+test("舊園不自動入班、無職不開帳；早晚換班與疲勞、停薪及復工", () => {
+  const w = demo();
+  w.open = false;
+  const old = structuredClone(w);
+  assert.ok(setShift(w, "導覽員", "停班"));
+  assert.deepEqual(reload(w), old);
+  assert.equal(setShift(w, "補給員", "晚班"), "");
+  run(w, 300);
+  assert.equal(w.finance!.totals.wages, 0);
+  run(w, 300);
+  assert.equal(paidSince(w, "補給員"), 60);
+  assert.equal(w.finance!.totals.wages, 60);
+  assert.equal(w.shifts!.補給員!.fatigue, 300);
+  setShift(w, "補給員", "早班");
+  run(w, 60);
+  assert.equal(w.shifts!.補給員!.fatigue, 0);
+  assert.equal(w.shifts!.補給員!.worked, 300);
+  run(w, 100);
+  assert.equal(paidSince(w, "補給員"), 80);
+  assert.equal(statement(w)!.delta("wages"), 20);
+  assert.deepEqual(reload(w), w);
+});
+test("巡迴補給員完成在途交付才返程，保留候單和已計工時", () => {
+  const w = demo();
+  w.open = false;
+  assert.equal(setCircuit(w, true), "");
+  assert.equal(setShift(w, "補給員", "停班"), "");
+  assert.equal(supply(w, 50), "");
+  assert.equal(supply(w, 96), "");
+  run(w, 25);
+  assert.equal(w.keeper!.job, null);
+  setShift(w, "補給員", "全天");
+  until(w, () => w.keeper!.p !== gate);
+  setShift(w, "補給員", "停班");
+  until(w, () => !w.shifts!.補給員!.on);
+  assert.equal(w.keeper!.p, gate);
+  assert.equal(w.keeper!.delivered, 1);
+  assert.equal(w.keeper!.requested, 96);
+  assert.deepEqual(reload(w), w);
+  setShift(w, "補給員", "全天");
+  until(w, () => w.keeper!.delivered >= 2);
+});
+test("清潔員途中休息先交運，重載不重複交貨，休息後再派工", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  setShift(w, "清潔員", "停班");
+  run(w, 320);
+  assert.ok(w.cleaning!.created > 0);
+  assert.equal(w.cleaning!.staff!.hours, 0);
+  setShift(w, "清潔員", "全天");
+  run(w, 30);
+  assert.equal(pauseShift(w, "清潔員"), "");
+  assert.ok(pauseShift(w, "清潔員"));
+  run(w, 50);
+  assert.ok(w.shifts!.清潔員!.closing);
+  const copy = reload(w);
+  run(w, 150);
+  run(copy, 150);
+  assert.deepEqual(copy, w);
+  assert.equal(w.cleaning!.trips, 1);
+  assert.equal(w.cleaning!.staff!.p, gate);
+  assert.ok(!w.shifts!.清潔員!.on);
+  const hours = w.cleaning!.staff!.hours;
+  run(w, w.shifts!.清潔員!.rest);
+  assert.equal(w.cleaning!.staff!.hours, hours);
+  until(w, () => w.cleaning!.staff!.job !== null);
+  assert.equal(paidSince(w, "清潔員"), 24);
+});
+test("保全停班不巡查，警報強制召回且救援薪資可對帳；獸醫保留排隊並完成巡診", () => {
+  const w = demo();
+  w.open = false;
+  startWatch(w);
+  recruit(w);
+  setShift(w, "保全", "停班");
+  setShift(w, "獸醫", "停班");
+  assert.equal(request(w, w.animals[0].id), "");
+  run(w, 250);
+  assert.equal(w.watch!.rounds, 0);
+  assert.equal(w.vet!.checks, 0);
+  assert.equal(w.vet!.orders.length, 1);
+  assert.equal(alarm(w), "");
+  until(w, () => w.watch!.drills > 0);
+  assert.ok(paidSince(w, "保全") > 0);
+  assert.equal(w.finance!.totals.safety, paidSince(w, "保全") + 110);
+  assert.equal(w.finance!.totals.vet, 0);
+  setShift(w, "獸醫", "全天");
+  until(w, () => w.vet!.target !== undefined);
+  setShift(w, "獸醫", "停班");
+  until(w, () => !w.shifts!.獸醫!.on);
+  assert.equal(w.vet!.checks, 1);
+  assert.equal(w.vet!.staff.p, gate);
+  assert.equal(w.finance!.totals.vet, paidSince(w, "獸醫"));
+  assert.deepEqual(reload(w), w);
+});
+test("售貨員停班完成收銀後休店，重新排班開張；導覽員完成一輪再下班", () => {
+  const w = demo();
+  edit(w, 36, "禮品店");
+  toggleClerk(w, 36);
+  establish(w);
+  recruitGuide(w);
+  planGuide(w, 52);
+  duty(w);
+  setShift(w, "售貨員", "停班");
+  setShift(w, "導覽員", "停班");
+  run(w, 100);
+  assert.equal(w.retail!.hours, 0);
+  assert.equal(w.docent!.hours, 0);
+  setShift(w, "售貨員", "全天");
+  setShift(w, "導覽員", "全天");
+  until(w, () => w.docent!.arrived !== undefined);
+  setShift(w, "導覽員", "停班");
+  until(w, () => w.land[36].service > 0);
+  setShift(w, "售貨員", "停班");
+  until(w, () => !w.shifts!.售貨員!.on && !w.shifts!.導覽員!.on);
+  assert.ok(w.retail!.income > 0);
+  assert.equal(issue(w, 36), "換班休店");
+  assert.equal(w.docent!.staff.p, gate);
+  assert.equal(w.docent!.circuits, 1);
+  assert.ok(w.docent!.income > 0);
+  const hours = w.docent!.hours;
+  run(w, 100);
+  assert.equal(w.docent!.hours, hours);
+  assert.deepEqual(reload(w), w);
+});
+test("六職同園跨日、警報、試算及不合法班表拒載", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  edit(w, 36, "禮品店");
+  toggleClerk(w, 36);
+  startWatch(w);
+  recruit(w);
+  establish(w);
+  recruitGuide(w);
+  planGuide(w, 52);
+  duty(w);
+  for (const r of roles) assert.equal(setShift(w, r, "全天"), "");
+  run(w, 852);
+  assert.equal(alarm(w), "");
+  run(w, 948);
+  assert.deepEqual(reload(w), w);
+  const before = structuredClone(w);
+  const sim = forecast(w)[0];
+  assert.deepEqual(w, before);
+  const copy = reload(w);
+  copy.open = true;
+  run(copy, 600);
+  assert.equal(sim.net, copy.cash - w.cash);
+  for (const patch of [
+    { shift: "未知" },
+    { rest: 61 },
+    { fatigue: 401 },
+    { worked: 0 },
+    { base: 60 },
+    { closing: true, on: false },
+  ]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.shifts!.補給員!, patch);
+    assert.throws(() => reload(bad));
+  }
+});

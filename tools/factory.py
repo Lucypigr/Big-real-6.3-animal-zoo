@@ -94,6 +94,8 @@ def entries():
     for name,p in cliff():yield name,p["asset"],"pterosaur",p
     from terrapins import profiles as shells
     for name,p in shells():yield name,p["asset"],"terrapin",p
+    from ankylosaurs import profiles as clubs
+    for name,p in clubs():yield name,p["asset"],"ankylosaur",p
     from stegosaurs import profiles as plates
     for name,p in plates():yield name,p["asset"],"stegosaur",p
     from ceratopsians import profiles as crowns
@@ -107,6 +109,7 @@ def output(key,lod):
 def plan():
     families = {
         "dromaeosaur":["dromaeosaurs.py","dromaeosaur.py","pennon.py"],
+        "ankylosaur":["ankylosaur.py","ankylosaurs.py","pebble.py"],
         "stegosaur":["stegosaur.py","stegosaurs.py","pebble.py"],
         "ceratopsian":["ceratopsians.py","ceratopsian.py","pebble.py"],
         "terrapin":["terrapins.py","terrapin.py","scute.py"],
@@ -144,7 +147,7 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
-        if family in {"permian","stegosaur"}:params["stride"]=p["stride"]
+        if family in {"permian","stegosaur","ankylosaur"}:params["stride"]=p["stride"]
         if family=="bovid":
             for field,lo,hi in [("horn",.85,1.43),("tail",.43,.79),("bend",.1,1.3),("twist",0,.084),("hoof",.9,1.34),("mane",.11,.43),("cadence",-.04,.04),*((k,.63,1.3) for k in ("rib","neck","cheek","ear"))]:
                 if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
@@ -226,7 +229,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -247,6 +250,7 @@ def build():
     if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
     if "dromaeosaur" in families:run(sys.executable,"tools/pennon.py",*[k for _,k,f in pending if f=="dromaeosaur"])
+    if "ankylosaur" in families:run(sys.executable,"tools/ankylosaurs.py",*[k for _,k,f in pending if f=="ankylosaur"])
     if "stegosaur" in families:run(sys.executable,"tools/stegosaurs.py",*[k for _,k,f in pending if f=="stegosaur"])
     if "ceratopsian" in families:run(sys.executable,"tools/pebble.py",*[k for _,k,f in pending if f=="ceratopsian"])
     if "terrapin" in families:run(sys.executable,"tools/scute.py",*[k for _,k,f in pending if f=="terrapin"])
@@ -275,7 +279,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -318,6 +322,8 @@ def build():
         if marine:run(*blender,"test/ichthyosaur.py",MODEL_STAGE=folder,BATCH_MARINE=json.dumps(marine))
         runners=[k for _,k,f in pending if f=="dromaeosaur"]
         if runners:run(*blender,"test/dromaeosaur.py",MODEL_STAGE=folder,BATCH_TALON=json.dumps(runners))
+        clubs=[k for _,k,f in pending if f=="ankylosaur"]
+        if clubs:run(*blender,"test/ankylosaur.py",MODEL_STAGE=folder,BATCH_CLUB=json.dumps(clubs))
         plates=[k for _,k,f in pending if f=="stegosaur"]
         if plates:run(*blender,"test/stegosaur.py",MODEL_STAGE=folder,BATCH_ARMOR=json.dumps(plates))
         crowns=[k for _,k,f in pending if f=="ceratopsian"]

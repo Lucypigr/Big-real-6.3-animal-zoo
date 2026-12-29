@@ -81,3 +81,12 @@ export function describeTraits(t: Traits) {
     t.adaptation
   );
 }
+
+// Stable after transfer. Evaluating a profile never advances the simulation RNG.
+export function disposition(a: Animal) {
+  return [
+    {name:"慢熟",chance:0.18},
+    {name:"隨和",chance:0.3},
+    {name:"親群",chance:0.46},
+  ][sample(a, 7103, 3)];
+}

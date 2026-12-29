@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "species": {
+    "甲龍": {
+      "asset": "ankylosaurus",
+      "latin": "Ankylosaurus magniventris",
+      "length": 6.35,
+      "speed": 0.295,
+      "stride": 0.864,
+      "orbit": 0.061,
+      "cost": 1175,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "包頭龍": {
+      "asset": "euoplocephalus",
+      "latin": "Euoplocephalus tutus",
+      "length": 5.3,
+      "speed": 0.304,
+      "stride": 0.778,
+      "orbit": 0.052,
+      "cost": 1055,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "祖魯龍": {
+      "asset": "zuul",
+      "latin": "Zuul crurivastator",
+      "length": 6,
+      "speed": 0.31,
+      "stride": 0.82,
+      "orbit": 0.055,
+      "cost": 1115,
+      "domain": "陸地",
+      "extinct": true
+    }
+  }
+}

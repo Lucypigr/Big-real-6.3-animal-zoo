@@ -1,0 +1,158 @@
+[
+  {
+    "species": "南非劍羚",
+    "trials": [
+      {
+        "plan": "基準",
+        "zones": [],
+        "highSeconds": 79,
+        "samples": 360,
+        "mean": 17.038888888888888,
+        "peak": 100,
+        "entered": 9,
+        "seen": 6,
+        "sales": 135,
+        "views": 28,
+        "health": 100,
+        "cash": 1267
+      },
+      {
+        "plan": "僅觀景臺",
+        "zones": [
+          52
+        ],
+        "highSeconds": 56,
+        "samples": 360,
+        "mean": 9.811111111111112,
+        "peak": 97,
+        "entered": 10,
+        "seen": 7,
+        "sales": 150,
+        "views": 45,
+        "health": 100,
+        "cash": 1560
+      },
+      {
+        "plan": "依熱圖追加",
+        "zones": [
+          52,
+          50
+        ],
+        "highSeconds": 12,
+        "samples": 360,
+        "mean": 1.7,
+        "peak": 35,
+        "entered": 10,
+        "seen": 7,
+        "sales": 150,
+        "views": 45,
+        "health": 100,
+        "cash": 1515
+      }
+    ]
+  },
+  {
+    "species": "彎角劍羚",
+    "trials": [
+      {
+        "plan": "基準",
+        "zones": [],
+        "highSeconds": 64,
+        "samples": 360,
+        "mean": 13.441666666666666,
+        "peak": 100,
+        "entered": 9,
+        "seen": 6,
+        "sales": 135,
+        "views": 29,
+        "health": 100,
+        "cash": 1195
+      },
+      {
+        "plan": "僅觀景臺",
+        "zones": [
+          52
+        ],
+        "highSeconds": 88,
+        "samples": 360,
+        "mean": 17.76388888888889,
+        "peak": 100,
+        "entered": 10,
+        "seen": 8,
+        "sales": 150,
+        "views": 40,
+        "health": 100,
+        "cash": 1250
+      },
+      {
+        "plan": "依熱圖追加",
+        "zones": [
+          52,
+          50
+        ],
+        "highSeconds": 0,
+        "samples": 360,
+        "mean": 0.8611111111111112,
+        "peak": 22,
+        "entered": 10,
+        "seen": 8,
+        "sales": 150,
+        "views": 44,
+        "health": 100,
+        "cash": 1330
+      }
+    ]
+  },
+  {
+    "species": "旋角羚",
+    "trials": [
+      {
+        "plan": "基準",
+        "zones": [],
+        "highSeconds": 125,
+        "samples": 360,
+        "mean": 26.052777777777777,
+        "peak": 100,
+        "entered": 9,
+        "seen": 6,
+        "sales": 135,
+        "views": 29,
+        "health": 100,
+        "cash": 1190
+      },
+      {
+        "plan": "僅觀景臺",
+        "zones": [
+          52
+        ],
+        "highSeconds": 85,
+        "samples": 360,
+        "mean": 11.983333333333333,
+        "peak": 73,
+        "entered": 10,
+        "seen": 7,
+        "sales": 150,
+        "views": 45,
+        "health": 100,
+        "cash": 1408
+      },
+      {
+        "plan": "依熱圖追加",
+        "zones": [
+          52,
+          50
+        ],
+        "highSeconds": 0,
+        "samples": 360,
+        "mean": 0.16944444444444445,
+        "peak": 8,
+        "entered": 10,
+        "seen": 7,
+        "sales": 150,
+        "views": 45,
+        "health": 100,
+        "cash": 1363
+      }
+    ]
+  }
+]

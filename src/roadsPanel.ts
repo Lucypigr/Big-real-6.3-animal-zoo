@@ -112,6 +112,12 @@ export class RoadsPanel {
           8,
       ),
     );
+    if(this.plan.tool==="棧橋"){
+      v.cam.beta=1.06;
+      v.cam.alpha=(x0===x1?0:-Math.PI/2)+.39;
+      v.cam.target.y=q.world.land[q.cells[0]].h*.52;
+      v.cam.radius=Math.max(11,Math.max(x1-x0,z1-z0)*pitch*1.5/v.engine.getAspectRatio(v.cam)+5);
+    }
     this.show();
   }
   private submit() {
@@ -160,8 +166,9 @@ export class RoadsPanel {
       root.append(el);
       return el;
     };
+    const bridge=b.tool==="棧橋";
     const build = (q: Estimate) =>
-      button("整段施工 $" + q.price, () => this.submit(), true);
+      button((bridge&&q.warning?.startsWith("拆除")?"整橋拆除 $":"整段施工 $") + q.price, () => this.submit(), true);
     if (this.preview) {
       text(
         "strong",
@@ -191,7 +198,7 @@ export class RoadsPanel {
           " 至 " +
           location(b.points.at(-1)!) +
           " · " +
-          b.mode,
+          (bridge?"直跨":b.mode),
       );
       if (q.errors.size) {
         for (const [p, msg] of [...q.errors].slice(0, 2))
@@ -231,7 +238,7 @@ export class RoadsPanel {
             this.show();
           });
       }
-      if (b.mode !== "矩形") {
+      if (!bridge && b.mode !== "矩形") {
         button("追加一段", () => this.listen("終點")).disabled =
           b.points.length >= 225;
         if (b.points.length > 2)
@@ -274,6 +281,7 @@ export class RoadsPanel {
         b.tool === "圍欄",
       );
       button("連續員工道",()=>{b.tool="員工道";b.width=1;this.show()},b.tool==="員工道");
+      button("跨水棧橋",()=>{b.tool="棧橋";b.width=1;b.mode="沿線";this.show()},bridge);
       if (b.tool !== "圍欄")
         button("從入口起線", () => {
           b.points = [gate];
@@ -282,10 +290,10 @@ export class RoadsPanel {
       button("自選起點", () => this.listen("起點"));
       text(
         "small",
-        "避障會繞過占用與陡坡。沿線以相鄰格接近直線，先橫與先直可指定折角，矩形請點對角。",
+        bridge?"點選直線兩岸同高的步道、入口或草地。中間需為同階水面或更低的空地。選原橋兩岸可拆除。":"避障會繞過占用與陡坡。沿線以相鄰格接近直線，先橫與先直可指定折角，矩形請點對角。",
       );
     }
-    for (const m of modes)
+    if(!bridge)for (const m of modes)
       button(
         m,
         () => {
@@ -308,7 +316,7 @@ export class RoadsPanel {
     button("取消路線", this.h.back);
     text(
       "small",
-      b.tool === "步道"
+      bridge?"每格 $95，兩岸空地自動鋪路每格 $20。至少一側須接通入口。整橋拆除每格 $10。":b.tool === "步道"
         ? "每格 $20，路線需接回入口。三格寬向兩側各加一道，請檢查路肩。"
         : b.tool==="員工道"?"每格 $30。只供員工通行，行經既有步道時沿用公共路段。遊客、接駁車及動物不走員工道。": "圍欄與工作門每格 $45，已建圍欄改門另計。直段可留一扇工作門，供員工穿越。",
     );

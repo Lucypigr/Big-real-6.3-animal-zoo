@@ -1,3 +1,4 @@
+import { onShift } from "./shifts.ts";
 import {
   gate,
   serviceRules,
@@ -151,6 +152,7 @@ export function guideTick(w: World) {
     s.duty = false;
     back(w, s);
   }
+  if (!onShift(w,"導覽員")) { if(s.rest)s.rest--; return; }
   if (!s.duty && atBase(s)) return;
   if (++s.hours % 100 === 0) spend(w, 14, "wages");
   if (k.path.length) {

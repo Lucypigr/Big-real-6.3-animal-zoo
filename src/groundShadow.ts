@@ -19,6 +19,14 @@ const land: Lobe[] = [
     [leg + "Foot", leg + "Foot", 0, 1, 0.22, 0.89],
   ]),
 ];
+const armored: Lobe[] = [
+  ["body", "nape", -.53, 1.65, .78, .86],
+  ["nape", "head", -.38, 1.73, .38, .7],
+  ["tail1", "handle", -.62, 1.31, .27, .68],
+  ["handle", "club", -.26, 1.28, .105, .61],
+  ["handle", "club", .88, 1.84, .26, .77],
+  ...land.slice(4),
+];
 const runners: Lobe[] = [
   ["body","thorax",-.74,1.99,.51,.67],
   ["thorax","head",.5,1.64,.32,.57],
@@ -91,7 +99,7 @@ export function groundShadow(
   const horse = rig.bones.some((b) => b.name === "front_leg_leaf_l");
   const fox = rig.bones.some((b) => b.name === "front_leg_tip_l");
   const unit = horse || fox ? 1 : length / (aquatic ? 0.79 : bird ? 1.176 : 4);
-  const layout = rig.bones.some(b=>b.name==="hind1Metatarsus") ? runners : fox
+  const layout = rig.bones.some(b=>b.name==="club") ? armored : rig.bones.some(b=>b.name==="hind1Metatarsus") ? runners : fox
     ? horses.map(([a, b, ...rest]): Lobe => [
         a.replace("_leaf_", "_tip_"),
         b.replace("_leaf_", "_tip_"),

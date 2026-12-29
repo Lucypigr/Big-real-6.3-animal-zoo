@@ -1,3 +1,4 @@
+import { onShift } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
@@ -153,6 +154,7 @@ export function cleaningTick(w: World) {
     k = s.staff!;
   // Finish a trip even after clocking out. Disposal and recycling are
   // charged only once the same worker brings the load back to the gate.
+  if (!onShift(w,"清潔員")) { if(k.rest)k.rest--; return; }
   if (!k.duty && k.p === gate && !k.path.length && !k.loose && !k.sorted)
     return;
   if (++k.hours % 100 === 0) pay(w, 12, "wages");

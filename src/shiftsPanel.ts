@@ -1,0 +1,133 @@
+import {
+  hired,
+  roles,
+  rates,
+  setShift,
+  paidSince,
+  shiftStatus,
+  pauseShift,
+  type Role,
+} from "./shifts.ts";
+import { shifts } from "./personnel.ts";
+import type { World } from "./world.ts";
+type Action = (
+  name: string,
+  run: () => void,
+  on?: boolean,
+) => HTMLButtonElement;
+export function shiftsPanel(
+  w: World,
+  p: HTMLElement,
+  action: Action,
+  back: () => void,
+  maintenance: () => void,
+  clear: () => void,
+) {
+  const section = p.parentElement!;
+  let role: Role | undefined,
+    message = "";
+  const update = () => {
+    const s = w.time % 600;
+    const text = [
+      "員工班表 · " +
+        (s < 300 ? "早班" : "晚班") +
+        "剩 " +
+        Math.ceil((300 - (s % 300)) / 10) +
+        " 秒 · 現金 $" +
+        w.cash,
+      message,
+    ];
+    if (!role) {
+      for (const r of roles)
+        if (hired(w, r)) {
+          const e = w.shifts?.[r];
+          text.push(
+            r +
+              " · " +
+              (e ? e.shift + " · " + shiftStatus(w, r) : "原規則") +
+              " · $" +
+              rates[r] +
+              "/10 秒",
+          );
+        }
+      text.push(
+        "點已聘職種排班。原規則不變，選班後改按出勤累計工時，每滿 10 秒發薪。職務開關另由各單位管理。",
+        "維護員沿用員工管理。售貨員全店同班，每間開店各計一份薪資。",
+      );
+    } else {
+      const e = w.shifts?.[role];
+      text.push(
+        role + " · " + (e?.shift ?? "原規則") + " · " + shiftStatus(w, role),
+      );
+      if (e)
+        text.push(
+          "疲勞 " +
+            Math.round(e.fatigue / 3) +
+            "% · 出勤 " +
+            e.worked / 10 +
+            " 秒 · 已發 $" +
+            paidSince(w, role),
+        );
+      text.push(
+        "每滿 10 秒 $" +
+          rates[role] +
+          "。早晚各 30 秒，滿 30 秒疲勞後自動休息 6 秒。下班及班表休息停薪。",
+        "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
+      );
+      if (role === "保全")
+        text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
+      if (role === "售貨員")
+        text.push(
+          "全店同班，服務完正在前往或排隊的顧客後休店。出勤列班次秒數，薪資合計各開店櫃員。",
+        );
+      if (role === "導覽員")
+        text.push("本輪全線走完才休息。另需在現場導覽開始路線。");
+      if (role === "補給員")
+        text.push("停班仍可排補給，巡迴車送完目前一站返程。");
+    }
+    const value = text.filter(Boolean).join("\n");
+    if (p.textContent !== value) p.textContent = value;
+  };
+  function show() {
+    section.replaceChildren(p);
+    section.scrollTop = 0;
+    const r = role;
+    if (r) {
+      for (const shift of shifts) {
+        const selected = shift === w.shifts?.[r]?.shift;
+        action(
+          shift,
+          () => {
+            message = setShift(w, r, shift) || r + " · 已排" + shift;
+            clear();
+            show();
+          },
+          selected,
+        ).setAttribute("aria-pressed", String(selected));
+      }
+      if (w.shifts?.[r])
+        action("休息 6 秒", () => {
+          message = pauseShift(w, r) || "已安排休息";
+          clear();
+          show();
+        });
+      action("所有職種", () => {
+        role = undefined;
+        message = "";
+        show();
+      });
+    } else {
+      for (const job of roles)
+        if (hired(w, job))
+          action("排班 · " + job, () => {
+            role = job;
+            show();
+          });
+      action("維護員班次", maintenance);
+    }
+    action("返回營運", back);
+    update();
+  }
+  show();
+  return update;
+}

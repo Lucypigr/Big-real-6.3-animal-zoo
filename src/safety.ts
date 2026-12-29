@@ -1,3 +1,4 @@
+import { onShift } from "./shifts.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import { practice, studying, rescueTicks } from "./staffSkill.ts";
 import { reconcile } from "./course.ts";
@@ -282,20 +283,21 @@ function patrol(w: World, s: Watch) {
   g.path = crewRoute(w, g.p, (p) => p === site.outside)!;
   g.job = site.door;
 }
-export function watchTick(w: World) {
+export function watchTick(w: World, beforeWork?: (w:World)=>void) {
   const s = w.watch;
   if (!s) return;
   if (w.time % 100 === 0) {
-    charge(w, 8);
+    if (!w.shifts?.保全) charge(w, 8);
     if (!s.incident) {
       const rate = active(w, "安全門閂") ? 0 : riskRate(w);
       s.risk = Math.min(100, s.risk + (s.monitor ? Math.ceil(rate / 2) : rate));
     }
   }
   if (!s.incident && s.risk === 100 && w.time % 10 === 0) alarm(w, false);
+  beforeWork?.(w);
   const e = s.incident;
   if (!e) {
-    if (!studying(w, "保全")) patrol(w, s);
+    if (onShift(w,"保全") && !studying(w, "保全")) patrol(w, s);
     return;
   }
   w.open = false;

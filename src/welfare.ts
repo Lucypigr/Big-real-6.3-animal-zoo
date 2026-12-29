@@ -1,3 +1,4 @@
+import {companions} from "./bonds.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { isGrazer } from "./equids.ts";
@@ -201,6 +202,13 @@ export function assess(w: World, a: Animal) {
     ]);
     if (distribute)
       issues.push("同區含繁育計畫共 " + population + " 隻，建議增設食臺分流");
+  }
+  if(w.society?.active){
+    const known=companions(w,a.id).filter(r=>r.score>=20);
+    const together=known.filter(r=>residents.some(b=>b.id===r.peer));
+    const separated=!!known.length&&!together.length&&profile.social;
+    rows.push(["熟伴同區",together.length+" / "+known.length+" 隻",!separated]);
+    if(separated)issues.push("熟伴不在同區，檢查棲地分隔與通行路線");
   }
   if (profile.social && !info.peers) issues.push("空間充足後可引進同種同伴");
   rows.push([

@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.15
+# Goal 2 · 霧溪谷 0.2.16
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -541,3 +541,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 從 goal2 c6341f1 接續，未更新公開站。64 候選、192 GLB、23 母版、20 跨種、0 正式。請看 docs/COVERAGE.md 的實際形態對照，原訂 26 組尚缺蹠行熊、長鼻象、靈長、蜥腳、鴨嘴龍、甲龍。另有 3 組擴充。追加母版時在 tools/family-plan.mjs 歸類，保留原規劃與新增形態的區別。羚羊轉向、遮擋、幼體動態需補實景。
 - 噪音圖層未啟用時只讀。src/crowdNoise.ts 以每秒人聲調整壓力，近 60 秒每次只計一筆同地聲源，壓力高才影響自主巡遊。不要用觀景臺單格推論全棲地。招客與開放日互斥，前期招客尚有人未離園時不能開下一期。模組茶屋舊碼保留，新增驛站與禮品店。搜尋僅作用於選單，不寫入世界。
 - 重現用 npm test、npm run build、python3 test/factory.py、npm run test:parks。tools/noise-load.mjs 量測無渲染的模擬負荷。觸控腳本見 QUALITY.md 末段。下一輪交錯推進未涵蓋體態、動物社會行為、長期營運與員工職業，保留舊檔與 main。iPhone 與人工美術仍需獨立驗收。
+
+## 0.2.16 · 2026-12-30
+- 基準 goal2 9e2b1cb，未發布。67 候選、201 GLB、24 形態母版、21 組跨種、0 正式。路線圖仍缺蹠行熊科、長鼻象類、攀爬靈長類、長頸蜥腳、鴨嘴龍。甲龍類寬體與長尾槌、動作連續性及幼體見 docs/QUALITY_GAPS.md。
+- README 前五項為新入口。src/riverPark.ts 將空地建園、雙岸棧橋、補給班表、同伴與噪音串成實例。src/bonds.ts 只在滿一秒互動時增加交情。共同遷園轉換編號和時間差，留在別園及已故親屬不作活體同伴。兩端同時遷移時，接收園預設保留記錄而不開啟模擬。既有班表和舊檔不自動啟用新規則。
+- npm test、npm run build、python3 test/factory.py、npm run test:parks。更新操作證據與限制見 QUALITY 末段。下一輪補原計畫體態及尚缺玩法，如物種社群階序、場館、更多交通路網與救援。優先保留原 GDD、三階素材與玩家存檔，效能及人工美術需獨立驗證。

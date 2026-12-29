@@ -1,3 +1,4 @@
+import { onShift, shiftStatus } from "./shifts.ts";
 import {
   protectedContact,
   wardTick,
@@ -319,7 +320,7 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     s = v.staff;
   healthTick(w, v);
   if (v.ward || v.clearance) wardTick(w);
-  if (w.time % 100 === 0 && v.duty) expense(w, 16);
+  if (!w.shifts?.獸醫 && w.time % 100 === 0 && v.duty) expense(w, 16);
   if (
     v.target !== undefined &&
     (w.watch?.incident || w.time - v.started > 600)
@@ -330,6 +331,7 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     if (home(v)) {
       if (w.time % 10 === 0 && (!v.duty || v.energy < 100))
         v.energy = Math.min(100, v.energy + 5);
+      if (!onShift(w,"獸醫")) { v.status=shiftStatus(w,"獸醫"); return; }
       if (
         w.time % 10 ||
         !v.duty ||

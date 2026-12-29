@@ -7,6 +7,14 @@
     },
     "source": "012765b92ec0dd33336d60382206c449b4a936d2eb658a9366aa9f92421759b2"
   },
+  "ankylosaurus": {
+    "outputs": {
+      "ankylosaurus-far.glb": "a654eadef87f2d3fd1bc895fad9c91c2d4e987653cedb3aba812188d81cb36b1",
+      "ankylosaurus-mid.glb": "0b44520f18f638678e98be4f941b7b2d832e9ac78a01470fc303fa6a1796043f",
+      "ankylosaurus.glb": "c63982435643e190d0ebb9c27f658fa7353e0950896e058f91beef3f96480391"
+    },
+    "source": "291a6169b9e4924ea97a55d0ff29210c34c5b760d471733ae882a10163a61cab"
+  },
   "arctic-fox": {
     "outputs": {
       "arctic-fox-far.glb": "2cbba27d74d7ac1b1505766928c0c1032751de334b8d8272936299f00d42571b",
@@ -126,6 +134,14 @@
       "eudimorphodon.glb": "6a4217064c2ba6a37ecc14e3773a40e4fa56bf6c30f379dc853ec15b150c0b30"
     },
     "source": "4a53ac68c74e8134cfd9163546b6de16f2d1ac1203bb49c2d71536c6fe0aecf1"
+  },
+  "euoplocephalus": {
+    "outputs": {
+      "euoplocephalus-far.glb": "8cb7b871a3b08072f70a80e6d9770fdf5c7d7f3ce988d510198c09dd4c818fe9",
+      "euoplocephalus-mid.glb": "7f536cffa9e730940bded6421a95a1c1b6eac2d8b82ab1cf04776914e046d3e9",
+      "euoplocephalus.glb": "9af73104b94dfe827e90cef53f8822677a905e12f17ff27ddccfc5ea0aa275f6"
+    },
+    "source": "6b08a6b1221203edc078835a78685771b27964940e0a9700f8f9cffc0092e574"
   },
   "gemsbok": {
     "outputs": {
@@ -510,5 +526,13 @@
       "zuniceratops.glb": "82b7f407eedd13cedcb61b524b4d6f0d45bc1088bc255504870ae07bf86dd91e"
     },
     "source": "a0d660282358ef0422e55d0eb6f524bc09aabbceba4d158bde5f84e5a42708d0"
+  },
+  "zuul": {
+    "outputs": {
+      "zuul-far.glb": "0f85acf57f13cbe13aaec9ed042d71d227486b9179bba91221e24bc360798070",
+      "zuul-mid.glb": "414321e5c8e1c273647b951b7f98b637732e83320cd9c5ae8a1297a40473b242",
+      "zuul.glb": "f75b66392f3588b22f497990b7f91d90f89f4ae3d925b9c1861b22bb5d1c597a"
+    },
+    "source": "a55a71b027314ba4e6b26a1e9220d3bce924defd6e3ca68bc5eef0f3d6f1739b"
   }
 }

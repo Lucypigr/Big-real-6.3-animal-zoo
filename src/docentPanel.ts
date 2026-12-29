@@ -1,3 +1,4 @@
+import { onShift, shiftStatus } from "./shifts.ts";
 import { type World, x, z } from "./world.ts";
 import { establish } from "./institute.ts";
 import { plate } from "./fieldGuide.ts";
@@ -22,6 +23,7 @@ export function guideStatus(w: World) {
     k = s.staff;
   if (w.watch?.incident) return "警報停課 · 解除後手動出勤";
   if (k.job === null && !atBase(s)) return "步行返回入口";
+  if (!onShift(w,"導覽員")) return shiftStatus(w,"導覽員");
   if (!s.books) return "缺教材 · 請加印";
   if (!s.duty) return "入口待命";
   if (s.rest) return "入口休息 · " + Math.ceil(s.rest / 10) + " 秒";

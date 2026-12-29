@@ -1,3 +1,5 @@
+import { catalog } from "../src/fauna.ts";
+import { extinct } from "../src/institute.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -40,9 +42,12 @@ try {
   const query = p.getByLabel("搜尋物種"),
     mode = p.getByLabel("篩選物種");
   const count = () => p.locator(".roster-search small").innerText();
-  assert.equal(await count(), "64 種符合");
+  assert.equal(await count(), Object.keys(catalog).length + " 種符合");
   await mode.selectOption("史前");
-  assert.equal(await count(), "27 種符合");
+  assert.equal(
+    await count(),
+    Object.keys(catalog).filter(extinct).length + " 種符合",
+  );
   await query.fill("Addax");
   assert.match(await count(), /找不到/);
   await tap("清除篩選");

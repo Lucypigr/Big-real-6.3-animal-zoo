@@ -1,4 +1,5 @@
 import { talonMap, dromaeosaurModels } from "./dromaeosaurs.ts";
+import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { scrubMap, grazerModels } from "./ceratopsians.ts";
 import { shoalsMap, terrapinModels } from "./terrapins.ts";
@@ -119,6 +120,11 @@ const profiles: Record<Species, Section> = {
   }),
   ...scrubMap<Section>((_,n)=>(x,y)=>{
     const L=grazerModels[n].length;
+    if(isAnkylosaur(n)){
+      const shield=ramp(.229,.327,y/L)*ramp(.352,.274,x/L);
+      const knob=ramp(-.403,-.465,x/L);
+      return [y-.039*L*shield,1-.124*shield-.51*knob];
+    }
     if(isStegosaur(n)){
       const plates=ramp(.298,.476,y/L)*ramp(.34,.14,x/L);
       const spines=ramp(-.24,-.414,x/L);

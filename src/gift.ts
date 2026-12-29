@@ -1,3 +1,4 @@
+import { onShift, closing } from "./shifts.ts";
 import { discard } from "./cleaning.ts";
 import { allocate, openLedger } from "./finance.ts";
 import { limit, usedFacility } from "./personnel.ts";
@@ -96,6 +97,7 @@ export function repairGift(w: World, p: number) {
   return "";
 }
 export function payroll(w: World) {
+  if (!onShift(w,"售貨員")) return;
   const r = w.retail!;
   for (const p of r.sites)
     if (w.land[p].gift!.open && ++r.hours % 100 === 0) {
@@ -108,6 +110,7 @@ export function issue(w: World, p: number) {
     s = c?.gift;
   if (!s?.hired) return "待招募";
   if (!s.open) return "休店";
+  if (!onShift(w,"售貨員")) return "換班休店";
   if (damage(w, p) >= limit) return "故障";
   if (!supplied(w, p)) return "水電中斷";
   if (!c.stock) return "缺貨";
@@ -124,6 +127,7 @@ export function affordable(g: Guest, s: Gift) {
   );
 }
 export function shopRoute(w: World, g: Guest) {
+  if (closing(w,"售貨員")) return;
   let best: number[] | undefined,
     score = Infinity;
   for (const p of w.retail!.sites) {

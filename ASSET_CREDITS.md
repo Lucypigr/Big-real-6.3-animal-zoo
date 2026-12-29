@@ -454,3 +454,15 @@ docs/stegosaurs-g2.jpg 取自本專案三座示範園實景。無額外支出。
 docs/bovids-g2.jpg 收錄本專案三座示範園畫面。無額外費用。
 
 0.2.15 · docs/noise-g2.jpg、docs/roster-g2.jpg、docs/service-kit-g2.jpg、docs/marketing-g2.jpg 來自本專案遊戲實景截圖。禮品店、驛站零件沿用本專案模組系統及程序化內裝，未另引入外部圖片、模型或付費資產。
+
+### 0.2.16 甲龍科尾槌型 · 2026-12-30
+
+專案原創的 tools/ankylosaur.py、tools/ankylosaurs.py 和 tools/ankylosaurs.json 定義解剖、蒙皮、骨架、步行與低位取食動作。延用專案自製的截面曲線、工具 tools/pebble.py 與 tools/cavity.py 生成色彩、鱗紋、法線、粗糙度與局部陰影。下列英文維基百科頁面用於查核形態及圖鑑資料，未重製或匯入文句、貼圖、模型、骨架或動作。骨甲排列、軟組織及顏色為藝術推測，未經古生物專家複核。
+
+- [甲龍 Ankylosaurus magniventris](https://en.wikipedia.org/wiki/Ankylosaurus) · 寬扁顱、兩側上下突角、寬胸及長扁尾槌。public/ankylosaurus.glb、ankylosaurus-mid.glb、ankylosaurus-far.glb。
+- [包頭龍 Euoplocephalus tutus](https://en.wikipedia.org/wiki/Euoplocephalus) · 短角、頸部半環與兩側圓鉤狀尾槌骨板。public/euoplocephalus.glb、euoplocephalus-mid.glb、euoplocephalus-far.glb。
+- [祖魯龍 Zuul crurivastator](https://en.wikipedia.org/wiki/Zuul) · 後伸顱角、顯著側棘和尾柄上的尖骨甲。public/zuul.glb、zuul-mid.glb、zuul-far.glb。
+
+docs/ankylosaurs-g2.jpg 來自此專案的三座示範園。無額外費用。
+
+0.2.16 · 棧橋與欄杆由本專案程序化建造，雙岸羚谷使用既有園區模型與布局工具。docs/bridge-g2.jpg、river-g2.jpg、bonds-g2.jpg、shifts-g2.jpg 為本專案操作及實景截圖，未加入外部圖片、模型或付費服務。

@@ -1,3 +1,6 @@
+import {riverPanel} from "./riverPark.ts";
+import {bondPanel} from "./bondPanel.ts";
+import {ankylosaurs} from "./ankylosaurs.ts";
 import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
@@ -17,6 +20,7 @@ import { capacities, dayReport, invite, endDay, inSession } from "./openDay.ts";
 import { ceratopsians } from "./ceratopsians.ts";
 import { stegosaurs } from "./stegosaurs.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
+import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
 import { setMixing, divert, mixingText } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
@@ -323,6 +327,8 @@ function pick(p: number) {
       p,
       w.land.slice(0, p + 1).filter((c) => c.type === "觀景臺").length,
     );
+  } else if (c.span) {
+    note("棧橋 · 橋下"+c.span.bed+" · 路線施工選跨水棧橋，點原兩岸可整橋拆除");
   } else if (c.type === "池塘") {
     const { cells, count, stations } = pondAccess(w, p);
     note(
@@ -579,7 +585,7 @@ function render() {
   if (choices[tab]) {
     p.textContent =
       tab === "建造"
-        ? "從入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。路線施工可鋪員工道。"
+        ? "從入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。路線施工可鋪員工道、跨水棧橋。"
         : tab === "照護"
           ? "各物種請分區。猛禽在相鄰草地短飛，喝水需同高池岸。魚類需兩格相連的同高池塘，岸邊放同高食臺，多尾請分散投餌。史前動物為推測重建。"
           : "選工具後點地面，再點頁籤結束。";
@@ -645,6 +651,13 @@ function render() {
         render();
       });
     if (tab === "建造")
+      action("雙岸羚谷", () => {
+        if(!paused)$("#pause").click();
+        tool=null;
+        tab="雙岸羚谷";
+        render();
+      });
+    if (tab === "建造")
       action("八區藍圖", () => {
         tab = "藍圖";
         render();
@@ -706,6 +719,12 @@ function render() {
         : "先按暫停再施工，可撤銷與重做。開啟自訂藍圖會暫停。";
       section.append(tip);
     }
+  } else if(tab==="雙岸羚谷"){
+    riverPanel(w,p,action,(next)=>{
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"雙岸羚谷完工 · 請至營運開園並繼續");
+      audio.build();
+    },()=>{tab="建造";render();});
   } else if (tab === "路線施工") {
     roads.open();
   } else if (tab === "區域筆刷") {
@@ -989,6 +1008,8 @@ function render() {
       else {v.visitSite(tile);focusIndex=-1}
       render();
     });
+  } else if (tab === "員工班表") {
+    refreshCare=shiftsPanel(w,p,action,()=>{tab="營運";render()},()=>{tab="員工管理";render()},()=>edits.clear());
   } else if (tab === "員工管理") {
     refreshCare = personnelPanel(
       w,
@@ -1320,6 +1341,7 @@ function render() {
       render();
     });
     action("環境清潔",()=>{tab="環境清潔";render()});
+    action("員工班表",()=>{tab="員工班表";render()});
     action("員工管理", () => {
       tab = "員工管理";
       render();
@@ -1934,7 +1956,20 @@ function render() {
       heal.hidden = subject.health >= 100;
     };
     refreshCare();
+  } else if (tab === "同伴關係") {
+    refreshCare=bondPanel(w,p,action,w.animals[focusIndex]?.id,(id,peer)=>{
+      focusIndex=w.animals.findIndex(a=>a.id===id);
+      if(focusIndex<0)return;
+      v.focus(id,peer);
+      tab="";
+      render();
+    },id=>{
+      focusIndex=w.animals.findIndex(a=>a.id===id);
+      tab="個體";
+      render();
+    },()=>edits.clear());
   } else if (tab === "個體") {
+    action("同伴關係",()=>{tab="同伴關係";render();});
     p.textContent = w.animals.length
       ? "選擇動物，查看體力與互動紀錄。"
       : "請先引進動物";
@@ -2148,6 +2183,7 @@ function render() {
       ["示範園", () => demo("灣鱷", mixed)],
       ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
+      ...ankylosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...stegosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ["錦鯉池", () => demo("錦鯉", mixed)],
@@ -2582,7 +2618,7 @@ async function start() {
     paused = !paused;
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

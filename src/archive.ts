@@ -1,3 +1,6 @@
+import { validShifts } from "./shifts.ts";
+import {validBridges} from "./bridge.ts";
+import {validSociety} from "./bonds.ts";
 import {validSound} from "./crowdNoise.ts";
 import {validWorkzones} from "./workzones.ts";
 import { validLife } from "./lifetime.ts";
@@ -433,18 +436,21 @@ function parse(
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
+  requireValue(validSociety(w));
   requireValue(validSound(w));
   requireValue(validWorkzones(w));
   requireValue(validSkills(w));
   requireValue(validRetail(w));
   requireValue(validCleaning(w));
   requireValue(validGuide(w));
+  requireValue(validShifts(w));
   requireValue(validDrainage(w));
   requireValue(crewExit(w));
   requireValue(validFunding(w));
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validWorkshop(w));
+  requireValue(validBridges(w));
   if (child) requireValue(w.peers === undefined);
   else {
     if (w.peers !== undefined) {

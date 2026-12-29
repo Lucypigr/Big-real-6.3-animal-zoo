@@ -21,11 +21,13 @@ export type Life = {
   };
 };
 import {bracken,stegosaurModels,type Stegosaur} from "./stegosaurs.ts";
-type BeakedGrazer=Stegosaur|Ceratopsian;
-export const grazerModels={...ceratopsianModels,...stegosaurModels};
+import {lowBrowse, ankylosaurModels, type Ankylosaur} from "./ankylosaurs.ts";
+type BeakedGrazer=Ankylosaur|Stegosaur|Ceratopsian;
+export const grazerModels={...ceratopsianModels,...stegosaurModels,...ankylosaurModels};
 export const isBeakedGrazer=(name:unknown):name is BeakedGrazer=>typeof name==="string" && Object.hasOwn(grazerModels,name);
 export const scrub: Record<BeakedGrazer, Life> = {
   ...bracken,
+  ...lowBrowse,
   祖尼角龍: {
     grass: [154, 152, 86, 0.16, 0.38],
     bank: ["#768355", "#a1744b", 0.73, 0.59],

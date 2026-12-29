@@ -1,3 +1,4 @@
+import { shiftStatus } from "./shifts.ts";
 import { rescueTicks } from "./staffSkill.ts";
 import { alarm, dispatch, riskRate, sensors, startWatch } from "./safety.ts";
 import { x, z, type World } from "./world.ts";
@@ -32,6 +33,7 @@ export function safetyPanel(
       e = s?.incident,
       r = s?.report;
     const rows: string[] = [];
+    if (w.shifts?.保全) rows.push("保全 · "+shiftStatus(w,"保全"));
     if (!s) {
       rows.push(
         "安全中心 · 保全尚未到職",
@@ -127,7 +129,7 @@ export function safetyPanel(
     } else {
       action(s.patrol ? "暫停巡查" : "恢復巡查", () => {
         s.patrol = !s.patrol;
-        message = s.patrol ? "" : "目前巡查結束後待命，薪資照付。";
+        message = s.patrol ? "" : "目前巡查結束後待命，值班期間照付。";
         rebuild();
       });
       action(s.auto ? "改為手動派遣" : "改為自動派遣", () => {
