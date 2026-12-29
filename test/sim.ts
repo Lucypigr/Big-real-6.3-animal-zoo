@@ -4769,3 +4769,86 @@ test("茶屋缺貨不算購買，舊回饋不因新客抵達而改寫，拒收�
   assert.throws(() => unpack({ ...w, reviews: null }));
   assert.deepEqual(unpack(w), w);
 });
+
+test("隊首目擊後動物走遠，讀檔保留當時動作，本站完成只結算一次", () => {
+  const w = demo(),
+    deck = w.land[52];
+  while (w.time < 317) tick(w);
+  const guest = w.guests.find((g) => g.id === deck.queue[0])!;
+  const sight = guest.glimpse!;
+  assert.ok(sight.at < w.time);
+  assert.equal(visibleAnimals(w, 52).length, 0);
+  assert.equal(deck.service, 34);
+  assert.ok(deck.lastView!.at < sight.at);
+  const before = w.views;
+  const saved = unpack(w);
+  const legacy = structuredClone(w);
+  for (const g of legacy.guests) delete g.glimpse;
+  const migrated = unpack(legacy);
+  for (const version of [w, saved, migrated]) {
+    tick(version);
+    assert.equal(version.views, before);
+    tick(version);
+  }
+  assert.equal(migrated.views, before);
+  assert.deepEqual(w, saved);
+  assert.deepEqual(deck.lastView, sight);
+  assert.equal(w.views, before + 1);
+  assert.equal(guest.visit!.views, 1);
+  assert.equal(guest.seen, "灣鱷");
+  assert.equal(guest.glimpse, undefined);
+  assert.equal(w.guests.filter((g) => g.glimpse).length, 0);
+  assert.deepEqual(unpack(w), w);
+});
+test("拒絕排隊旁觀、前一場、超時及錯誤站點的暫存目擊", () => {
+  const w = demo();
+  while (w.time < 317) tick(w);
+  const id = w.land[52].queue[0];
+  const head = w.guests.find((g) => g.id === id)!;
+  const seen = head.glimpse!;
+  for (const patch of [
+    { at: w.time + 1 },
+    { at: w.time - w.land[52].service },
+    { subject: 99999 },
+  ]) {
+    head.glimpse = { ...seen, ...patch };
+    assert.throws(() => unpack(w));
+  }
+  head.glimpse = seen;
+  const other = w.guests.find((g) => g.id !== id && g.phase === 0)!;
+  other.glimpse = seen;
+  assert.throws(() => unpack(w));
+  delete other.glimpse;
+  head.phase = 1;
+  assert.throws(() => unpack(w));
+});
+test("觀景臺同一 tick 完成交接，下一位首刻目擊可讀回但不提前入帳", () => {
+  const w = demo();
+  while (w.time < 109) tick(w);
+  const deck = w.land[52],
+    g = w.guests.find((g) => g.id === deck.queue[0])!;
+  assert.equal(deck.service, 1);
+  assert.equal(deck.lastView!.at, w.time);
+  assert.equal(g.glimpse!.at, w.time);
+  assert.equal(w.views, 1);
+  const resumed = unpack(w);
+  for (let i = 0; i < 35; i++) {
+    tick(w);
+    tick(resumed);
+  }
+  assert.deepEqual(resumed, w);
+  assert.equal(w.views, 2);
+});
+test("不同偏好在交接瞬間分別看見雙隻和單隻，後一站須服務完才能保留同時刻紀錄", () => {
+  const w = unpack(estates[0]);
+  const deck = w.land.find((c) => c.type === "觀景臺")!;
+  const at = w.time - 35;
+  recordView(deck, { at, subject: 1, peer: 2, action: "互動" });
+  recordView(deck, { at, subject: 3, action: "短飛" });
+  assert.deepEqual(unpack(w), w);
+  deck.lastView!.at = deck.lastPair!.at = at + 1;
+  assert.throws(() => unpack(w));
+  deck.lastView!.at = deck.lastPair!.at = at;
+  deck.lastView!.subject = 1;
+  assert.throws(() => unpack(w));
+});

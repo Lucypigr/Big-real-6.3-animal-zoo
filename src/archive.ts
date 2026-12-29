@@ -195,7 +195,18 @@ export function decode(raw: string): {
   }
   for (const g of w.guests)
     requireValue(
-      (g.visit === undefined || validVisit(g.visit, w.time)) &&
+      (g.glimpse === undefined ||
+        (g.phase === 0 &&
+          g.goal === g.p &&
+          w.land[g.p]?.type === "觀景臺" &&
+          w.land[g.p].queue?.[0] === g.id &&
+          w.land[g.p].service > 0 &&
+          w.land[g.p].service < serviceRules.觀景臺.ticks &&
+          validObservation(g.glimpse, w.time, byId) &&
+          g.glimpse.at > w.time - w.land[g.p].service &&
+          g.glimpse.at >= (w.land[g.p].lastView?.at ?? 0) &&
+          byId.get(g.glimpse.subject)?.species !== g.seen)) &&
+        (g.visit === undefined || validVisit(g.visit, w.time)) &&
         cell(g.goal) &&
         validWalk(g) &&
         (g.redirected === undefined ||
@@ -250,7 +261,14 @@ export function decode(raw: string): {
             c.lastView.peer === undefined &&
             validObservation(c.lastPair, w.time, byId) &&
             c.lastPair.peer !== undefined &&
-            c.lastPair.at < c.lastView.at)) &&
+            // Two interests may select different species at handoff. If
+            // the incoming visitor saw nothing later, both timestamps
+            // coincide, but their full service must have elapsed.
+            (c.lastPair.at < c.lastView.at ||
+              (c.lastPair.at === c.lastView.at &&
+                w.time - c.lastView.at >= serviceRules.觀景臺.ticks - 1 &&
+                byId.get(c.lastPair.subject)?.species !==
+                  byId.get(c.lastView.subject)?.species)))) &&
         (c.cups === undefined || (c.type === "茶屋" && int(c.cups))) &&
         int(c.stock) &&
         c.stock <= 20 &&

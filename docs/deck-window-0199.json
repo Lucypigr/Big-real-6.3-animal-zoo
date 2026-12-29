@@ -1,0 +1,228 @@
+{
+  "baseline": "822ecef",
+  "ticksOpen": 3000,
+  "before": [
+    {
+      "name": "黑鳶",
+      "served": 77,
+      "blank": 7,
+      "lost": 7,
+      "recovered": 0,
+      "views": 63,
+      "sales": 924,
+      "tickets": 1925,
+      "clear": 3348
+    },
+    {
+      "name": "白腹海鵰",
+      "served": 77,
+      "blank": 7,
+      "lost": 7,
+      "recovered": 0,
+      "views": 63,
+      "sales": 924,
+      "tickets": 1925,
+      "clear": 3348
+    },
+    {
+      "name": "哈斯特鷹",
+      "served": 76,
+      "blank": 10,
+      "lost": 7,
+      "recovered": 0,
+      "views": 59,
+      "sales": 912,
+      "tickets": 1900,
+      "clear": 3323
+    },
+    {
+      "name": "虹鱒",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 888,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "北極紅點鮭",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 876,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "北極茴魚",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 948,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "錦鯉",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 912,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "普氏野馬",
+      "served": 84,
+      "blank": 3,
+      "lost": 3,
+      "recovered": 0,
+      "views": 78,
+      "sales": 1008,
+      "tickets": 2100,
+      "clear": 3315
+    },
+    {
+      "name": "異齒龍",
+      "served": 83,
+      "blank": 4,
+      "lost": 6,
+      "recovered": 0,
+      "views": 73,
+      "sales": 948,
+      "tickets": 2075,
+      "clear": 3314
+    },
+    {
+      "name": "灣鱷",
+      "served": 84,
+      "blank": 5,
+      "lost": 2,
+      "recovered": 0,
+      "views": 77,
+      "sales": 888,
+      "tickets": 2100,
+      "clear": 3322
+    }
+  ],
+  "after": [
+    {
+      "name": "黑鳶",
+      "served": 77,
+      "blank": 7,
+      "lost": 0,
+      "recovered": 7,
+      "views": 70,
+      "sales": 924,
+      "tickets": 1925,
+      "clear": 3348
+    },
+    {
+      "name": "白腹海鵰",
+      "served": 77,
+      "blank": 7,
+      "lost": 0,
+      "recovered": 7,
+      "views": 70,
+      "sales": 924,
+      "tickets": 1925,
+      "clear": 3348
+    },
+    {
+      "name": "哈斯特鷹",
+      "served": 76,
+      "blank": 10,
+      "lost": 0,
+      "recovered": 7,
+      "views": 66,
+      "sales": 912,
+      "tickets": 1900,
+      "clear": 3323
+    },
+    {
+      "name": "虹鱒",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 888,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "北極紅點鮭",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 876,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "北極茴魚",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 948,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "錦鯉",
+      "served": 89,
+      "blank": 0,
+      "lost": 0,
+      "recovered": 0,
+      "views": 89,
+      "sales": 912,
+      "tickets": 2225,
+      "clear": 3338
+    },
+    {
+      "name": "普氏野馬",
+      "served": 84,
+      "blank": 3,
+      "lost": 0,
+      "recovered": 3,
+      "views": 81,
+      "sales": 1008,
+      "tickets": 2100,
+      "clear": 3315
+    },
+    {
+      "name": "異齒龍",
+      "served": 83,
+      "blank": 4,
+      "lost": 0,
+      "recovered": 6,
+      "views": 79,
+      "sales": 948,
+      "tickets": 2075,
+      "clear": 3314
+    },
+    {
+      "name": "灣鱷",
+      "served": 84,
+      "blank": 5,
+      "lost": 0,
+      "recovered": 2,
+      "views": 79,
+      "sales": 888,
+      "tickets": 2100,
+      "clear": 3322
+    }
+  ]
+}

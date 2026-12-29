@@ -127,6 +127,7 @@ type Animal = Mobile & {
 };
 type Guest = Mobile & {
   visit?: Visit;
+  glimpse?: Observation;
   walk?: Walk;
   redirected?: true;
   interest?: Species;
@@ -1321,10 +1322,16 @@ export function tick(w: World) {
         if (g.visit) g.visit[g.phase === 0 ? "deckWait" : "teaWait"]++;
         continue;
       }
-      if (++c.service < rules.ticks) continue;
+      // Only the guest actually occupying the lookout samples its view.
+      // Hold the latest sighting until checkout, even if the animal moves.
       if (!g.phase) {
         const options = audienceAt(g.p);
-        const watched = subject(options, g);
+        const animal = subject(options, g);
+        if (animal) g.glimpse = observe(w.time, animal, options);
+      }
+      if (++c.service < rules.ticks) continue;
+      if (!g.phase && g.glimpse) {
+        const watched = w.animals.find((a) => a.id === g.glimpse!.subject);
         if (watched) {
           if (g.visit) {
             g.visit.views++;
@@ -1332,7 +1339,7 @@ export function tick(w: World) {
           }
           w.views++;
           c.sightings = (c.sightings ?? 0) + 1;
-          recordView(c, observe(w.time, watched, options));
+          recordView(c, g.glimpse);
           if (g.firstDeck === undefined) g.seen = watched.species;
         }
       }
@@ -1353,6 +1360,7 @@ export function tick(w: World) {
     if (c.queue[0] === g.id) c.service = 0;
     c.queue = c.queue.filter((i) => i !== g.id);
     g.wait = 0;
+    delete g.glimpse;
     delete g.redirected;
     let path: number[] | null = null;
     if (!g.phase && g.firstDeck === undefined) {

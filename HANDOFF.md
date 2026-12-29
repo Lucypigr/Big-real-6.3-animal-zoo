@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.98
+# Goal 1 · 霧溪谷 0.1.99
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -363,3 +363,6 @@ src/trayClearance、view 共用食臺讓道，進入灣鱷或異齒龍園 → �
 
 ## 0.1.98 · 2026-12-29
 基準 goal1 0867eb7。營運 → 離園回饋，可轉往展區客流或茶屋調度。src/reviews.ts、world.ts、archive.ts、main.ts、style.css。存檔 v1 新增 reviews 與遊客 visit，舊檔由 decode 補空陣列，中途遊客不追溯。讀歷史八景園須走 decode。npm test 202 通過、tools/tea.mjs 六組對照、tools/reviews-touch.mjs、建置及 46 檔 HTTP 核對通過。[建置](docs/field-0.1.98.zip) · [操作](docs/reviews-0198.jpg)。10 候選、0 正式，未發布，iPhone 待驗。下一批可用回饋資料評估觀景視線、分區與需求，或接續跨家族動作。原 GDD 不動。
+
+## 0.1.99 · 2026-12-29
+基準 goal1 822ecef。營運 → 展區客流 → 目擊追蹤。src/world.ts 將隊首觀景期間最後見到的對象暫存在 guest.glimpse，src/archive.ts 驗證站點、同 tick 交接與服務時間。舊存檔保留。npm test 206 通過、十園 837 場、四期擴建、六組單雙茶屋、灣鱷與普氏野馬觸控存讀、建置及 46 檔 HTTP 核對通過。[建置](docs/field-0.1.99.zip) · [證據](QUALITY.md)。10 候選、0 正式，未發布，iPhone 待驗。36 場全程空景屬動物移動與觀景分布，不可虛增觀賞數。接續優先代表物種正式動作與近景美術缺口。

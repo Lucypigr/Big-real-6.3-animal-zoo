@@ -1150,7 +1150,7 @@ function updateTraffic() {
     ? deckMode === "互動同框"
       ? "選擇觀景臺，查看最近一起被遊客目擊的兩隻動物。鏡頭顯示牠們現在的位置。"
       : deckMode === "目擊追蹤"
-        ? "選擇觀景臺，追蹤上次目擊的個體。鏡頭顯示現在的位置與動作。"
+        ? "觀景結束時記錄本次最後看到的動物。點選觀景臺追蹤牠現在的位置。"
         : deckMode === "遊客視角"
           ? "選一座觀景臺。拖曳環視，雙指縮放，按對準恢復追蹤。"
           : "點選下方清單或園內觀景臺追蹤可見動物。遊客最多造訪兩站，偏好不同物種。"
@@ -1174,7 +1174,9 @@ function updateTraffic() {
         " · " +
         (current.animal
           ? "正看 " + describeView(w, observe(w.time, current.animal, options))
-          : "等待可看見的新物種")
+          : current.guest.glimpse
+            ? "本站已見 " + describeView(w, current.guest.glimpse)
+            : "等待可看見的新物種")
       : "";
     const pair = recentPair(c);
     const history =
