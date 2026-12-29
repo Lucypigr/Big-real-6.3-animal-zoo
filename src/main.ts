@@ -1,3 +1,4 @@
+import {studyPanel} from "./supplyStudyPanel.ts";
 import {sluicePanel} from "./sluicePanel.ts";
 import {boundaryPark,partition} from "./partition.ts";
 import { clinicPanel } from "./clinicPanel.ts";
@@ -1406,7 +1407,18 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if (tab === "補給比較") {
+    closeForecast=studyPanel(w,p,action,next=>{
+      if(!paused||tab!=="補給比較")return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"補給方案已套用 · 暫停時可從建造撤銷");
+      audio.build();
+    },tile=>{
+      focusIndex=-1;v.visitSite(tile);tab="";render();
+    },()=>{tab="補給通道檢查";render()});
   } else if (tab === "補給通道檢查") {
+    if(w.staff&&w.keeper&&w.land.some(c=>c.type==="食臺"))
+      action("比較補給方案",()=>{tab="補給比較";render()});
     accessPanel(w,p,action,(next)=>{
       if(!paused||tab!=="補給通道檢查")return;
       edits.record(w,JSON.stringify(w),next);
@@ -2845,7 +2857,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

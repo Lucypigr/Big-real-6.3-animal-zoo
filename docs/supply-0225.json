@@ -1,0 +1,462 @@
+{
+  "fixture": "5e1f18386e58a7711e739496f95b2a7cab7edb936586e7afd32f51c15f87a68f",
+  "runs": [
+    {
+      "mode": "不改建",
+      "paid": 0,
+      "gates": [],
+      "blocked": [
+        57,
+        92,
+        146,
+        183,
+        190
+      ],
+      "minStock": {
+        "35": 2,
+        "39": 2,
+        "57": 0,
+        "80": 2,
+        "84": 1,
+        "92": 0,
+        "125": 2,
+        "129": 2,
+        "146": 0,
+        "170": 2,
+        "174": 2,
+        "183": 0,
+        "190": 0
+      },
+      "minHealth": 0,
+      "steps": 251,
+      "decks": 0,
+      "samples": [
+        {
+          "tick": 16066,
+          "cash": 9069,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 59
+        },
+        {
+          "tick": 16966,
+          "cash": 9880,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 64
+        },
+        {
+          "tick": 17866,
+          "cash": 10679,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 69
+        },
+        {
+          "tick": 18766,
+          "cash": 11502,
+          "animals": 20,
+          "zero": 1,
+          "delivered": 72
+        },
+        {
+          "tick": 19666,
+          "cash": 12348,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 76
+        },
+        {
+          "tick": 20566,
+          "cash": 13111,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 81
+        },
+        {
+          "tick": 21466,
+          "cash": 13852,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 86
+        },
+        {
+          "tick": 22366,
+          "cash": 14591,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 91
+        },
+        {
+          "tick": 23266,
+          "cash": 15437,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 94
+        },
+        {
+          "tick": 24166,
+          "cash": 16260,
+          "animals": 20,
+          "zero": 8,
+          "delivered": 99
+        }
+      ]
+    },
+    {
+      "mode": "只改門",
+      "paid": 135,
+      "gates": [
+        {
+          "tile": 26,
+          "stations": [
+            57
+          ]
+        },
+        {
+          "tile": 204,
+          "stations": [
+            190
+          ]
+        },
+        {
+          "tile": 198,
+          "stations": [
+            183
+          ]
+        }
+      ],
+      "blocked": [
+        92,
+        146
+      ],
+      "minStock": {
+        "35": 0,
+        "39": 0,
+        "57": 0,
+        "80": 0,
+        "84": 0,
+        "92": 0,
+        "125": 0,
+        "129": 2,
+        "146": 0,
+        "170": 2,
+        "174": 0,
+        "183": 0,
+        "190": 0
+      },
+      "minHealth": 0,
+      "steps": 398,
+      "decks": 0,
+      "samples": [
+        {
+          "tick": 16066,
+          "cash": 8934,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 59
+        },
+        {
+          "tick": 16966,
+          "cash": 9780,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 63
+        },
+        {
+          "tick": 17866,
+          "cash": 10421,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 66
+        },
+        {
+          "tick": 18766,
+          "cash": 10967,
+          "animals": 20,
+          "zero": 1,
+          "delivered": 68
+        },
+        {
+          "tick": 19666,
+          "cash": 11584,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 71
+        },
+        {
+          "tick": 20566,
+          "cash": 12334,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 75
+        },
+        {
+          "tick": 21466,
+          "cash": 12965,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 78
+        },
+        {
+          "tick": 22366,
+          "cash": 13666,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 81
+        },
+        {
+          "tick": 23266,
+          "cash": 14142,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 86
+        },
+        {
+          "tick": 24166,
+          "cash": 14843,
+          "animals": 20,
+          "zero": 4,
+          "delivered": 89
+        }
+      ]
+    },
+    {
+      "mode": "先租車再檢查",
+      "paid": 180,
+      "gates": [],
+      "blocked": [],
+      "minStock": {
+        "35": 6,
+        "39": 4,
+        "57": 0,
+        "80": 5,
+        "84": 8,
+        "92": 0,
+        "125": 7,
+        "129": 10,
+        "146": 0,
+        "170": 10,
+        "174": 10,
+        "183": 0,
+        "190": 8
+      },
+      "minHealth": 0,
+      "steps": 396,
+      "decks": 14,
+      "samples": [
+        {
+          "tick": 16066,
+          "cash": 8609,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 67,
+          "cart": 11
+        },
+        {
+          "tick": 16966,
+          "cash": 9420,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 72,
+          "cart": 16
+        },
+        {
+          "tick": 17866,
+          "cash": 10161,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 79,
+          "cart": 23
+        },
+        {
+          "tick": 18766,
+          "cash": 10949,
+          "animals": 20,
+          "zero": 2,
+          "delivered": 83,
+          "cart": 27
+        },
+        {
+          "tick": 19666,
+          "cash": 11795,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 87,
+          "cart": 31
+        },
+        {
+          "tick": 20566,
+          "cash": 12618,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 92,
+          "cart": 36
+        },
+        {
+          "tick": 21466,
+          "cash": 13464,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 94,
+          "cart": 38
+        },
+        {
+          "tick": 22366,
+          "cash": 14135,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 103,
+          "cart": 47
+        },
+        {
+          "tick": 23266,
+          "cash": 14958,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 107,
+          "cart": 51
+        },
+        {
+          "tick": 24166,
+          "cash": 15839,
+          "animals": 20,
+          "zero": 6,
+          "delivered": 110,
+          "cart": 54
+        }
+      ]
+    },
+    {
+      "mode": "巡迴加卸貨通道",
+      "paid": 360,
+      "gates": [
+        {
+          "tile": 58,
+          "stations": [
+            57
+          ]
+        },
+        {
+          "tile": 91,
+          "stations": [
+            92
+          ]
+        },
+        {
+          "tile": 148,
+          "stations": [
+            146
+          ]
+        },
+        {
+          "tile": 198,
+          "stations": [
+            183
+          ]
+        }
+      ],
+      "blocked": [],
+      "minStock": {
+        "35": 5,
+        "39": 4,
+        "57": 4,
+        "80": 5,
+        "84": 3,
+        "92": 6,
+        "125": 4,
+        "129": 10,
+        "146": 4,
+        "170": 9,
+        "174": 8,
+        "183": 4,
+        "190": 6
+      },
+      "minHealth": 96.4000000000002,
+      "steps": 806,
+      "decks": 127,
+      "samples": [
+        {
+          "tick": 16066,
+          "cash": 8569,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 63,
+          "cart": 7
+        },
+        {
+          "tick": 16966,
+          "cash": 9158,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 74,
+          "cart": 18
+        },
+        {
+          "tick": 17866,
+          "cash": 9864,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 82,
+          "cart": 26
+        },
+        {
+          "tick": 18766,
+          "cash": 10547,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 89,
+          "cart": 33
+        },
+        {
+          "tick": 19666,
+          "cash": 11428,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 92,
+          "cart": 36
+        },
+        {
+          "tick": 20566,
+          "cash": 12157,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 99,
+          "cart": 43
+        },
+        {
+          "tick": 21466,
+          "cash": 12863,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 105,
+          "cart": 49
+        },
+        {
+          "tick": 22366,
+          "cash": 13639,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 111,
+          "cart": 55
+        },
+        {
+          "tick": 23266,
+          "cash": 14357,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 118,
+          "cart": 62
+        },
+        {
+          "tick": 24166,
+          "cash": 15133,
+          "animals": 20,
+          "zero": 0,
+          "delivered": 124,
+          "cart": 68
+        }
+      ]
+    }
+  ]
+}

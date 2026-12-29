@@ -16,7 +16,7 @@
 繁殖幼體家譜 | 08 | 配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、高齡照護、[生命紀念簿](docs/lifetime-g2.jpg)、[選育分析](docs/traits-g2.jpg) | 照護與營運 | family、growth、senior、lifetime、[79 園傳代](docs/breeding-0222.json) | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、個體體型外觀與族群管理
 科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、預約與退房、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
-工作調度 | 11 | [入口倉](docs/harbour-g2.jpg)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0210.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 同職多人協作、其餘職業技能、多倉調撥、士氣與人員替班
+工作調度 | 11 | [入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 同職多人協作、其餘職業技能、多倉調撥、士氣與人員替班
 土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | [跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 建造 → 路線施工 | plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
@@ -1140,3 +1140,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - [84 園](docs/park-batch-0224.json)和[靜態檔案](docs/static-0224.json)通過。最終建置本機 Pages 同名子路徑核對 19 個資源，三個存檔可載入，20 隻動物、200 人外環繼續運作。無正式站更新。無新增 iPhone、60 秒或 15 分鐘渲染證據。
 - [兩園各 9000 刻對照](docs/soak-0224.json)每 300 刻比對 54593f1 並存讀，結果一致。八景園最低健康 100，外環原有供應不足案例仍降到 0，尚未解決。
 - Node 24.22.3 依 package.json 的 test 清單以 node --test --test-concurrency=3 執行，107 個測試檔全部通過，0 失敗、0 跳過，共 296.76 秒。
+
+## 0.2.25 · 2026-12-30 · 補給決策
+- [四案對照](docs/supply-study-0225.md)與[靜態檔案](docs/static-0225.json)。原園步行中斷五站，原狀長測仍有八隻健康歸零。可選 $360 租車及四門，9000 刻無食臺缺料。原始存檔、需求、步速、扣款與經濟參數不變。
+- Node 24.22.3 分範圍回歸 12 檔通過、0 失敗、0 跳過。首次新增測試錯把施工後動物紀錄當成未動工，實際施工會留下警戒。改以同檔手動租車及逐門施工的全園狀態比對。建置後另驗預測工作檔三個用途。
+- Chromium SwiftShader、本機 Pages 同名子路徑 390×844 匯入外環園、取消、比較、查看缺料、採用、撤銷、重做，844×390 跨園存讀一致。另跑票價中斷、重試及套用。未做完整發布回歸、iPhone 或新渲染長測。

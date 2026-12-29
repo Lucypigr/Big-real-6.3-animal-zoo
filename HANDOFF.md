@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.24
+# Goal 2 · 霧溪谷 0.2.25
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -592,3 +592,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 基準 54593f1。存檔 → 錦鯉池 → 營運 → 安全中心 → 聘請保全 → 水閘救援站。施工併入 BuildHistory。恢復時間關閉試算。每園一站，水生個體只能在事件指定的兩段路線跨越。舊檔可無 watch.sluice。
 - src/sluice.ts 用正常 edit 試算整站與通路。src/safety.ts 接續救援，保全在岸上，換氣使用既有週期。src/sluiceView.ts 與 view.ts 處理升降、近拍及跳幀朝向。不得把緩衝池接回一般棲地路線。
 - node test/sluice.ts、node tools/sluice-study.mjs，建置後以 URL 指向靜態站執行 node tools/sluice-touch.mjs。結果見 docs/sluice-0224.md。未發布，main 和 GDD 不變。後續驗大型動物轉身和淨空，續做一般牆體維修、大貓疾跑及壓力園補給。仍缺 iPhone 與正式美術驗收。
+
+## 2026-12-30 · 0.2.25 · goal2
+- 基準 b4ff3be。營運 → 補給通道檢查 → 比較補給方案。src/supplyStudy.ts 產生可付費的草案並用副本逐刻投影。src/forecast.worker.js 也服務票價及封園演練。src/supplyStudyPanel.ts 在確認時重新核對快照與報價，src/main.ts 負責整筆施工歷史。
+- 參見 docs/supply-study-0225.md 和 test/supplyStudy.ts。外環園的解法是選擇租車及卸貨門。原未改建負例刻意保留，避免擅自開門、扣款或改存檔。長測仍須區分已採用與未採用的存檔。
+- 84 種候選、0 正式。後續處理大貓追逐的疾跑步態、一般牆體損壞、同職多人合作與裝置實測。沒有改動 GDD、main 或正式站。

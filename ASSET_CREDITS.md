@@ -554,3 +554,6 @@ src/view.ts 和 src/flight.ts 沿用專案既有貓科及飛行骨架與動作�
 
 ### 0.2.24 · 升降水閘
 src/sluiceView.ts 是本專案原創 Babylon.js 程序建模。以材質色、兩岸護欄、刻度、吊索及可升降格柵構成。未下載新模型、貼圖、聲音或字型。水面、植被與動物沿用既有來源和條款。docs/sluice-g2.jpg 與 docs/sluice-motion-g2.jpg 為遊戲實景截圖拼版。
+
+### 0.2.25 · 補給比較
+docs/supply-study-g2.jpg 為本專案 Chromium 操作截圖拼版。遊戲模型、材質與音訊沿用既有資產，本次未引入第三方素材。
