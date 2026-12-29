@@ -2,7 +2,7 @@ import { pedigree } from "./lifetime.ts";
 import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
-import { isDigitigrade } from "./foxes.ts";
+import { isDenMammal } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { signals } from "./nuptial.ts";
 import { isSalmonid } from "./school.ts";
@@ -63,7 +63,7 @@ export function familyPanel(
       const label = d
         ? d.brood!.laid === undefined
           ? "配對中"
-          : isDigitigrade(x.species) || isGrazer(x.species) || isAirBreather(x.species)
+          : isDenMammal(x.species) || isGrazer(x.species) || isAirBreather(x.species)
             ? "妊娠中"
             : "孵育中"
         : growth(x, w.time).stage;
@@ -84,7 +84,7 @@ export function familyPanel(
     };
   }
   const gestation =
-    isDigitigrade(a.species) || isGrazer(a.species) || isAirBreather(a.species);
+    isDenMammal(a.species) || isGrazer(a.species) || isAirBreather(a.species);
   const term = gestation ? "妊娠" : "孵育";
   const dam = mother(w, a);
   const summary = document.createElement("p");

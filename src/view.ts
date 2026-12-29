@@ -1,3 +1,4 @@
+import {amenityDisplay}from "./amenityView.ts";
 import {balloonView} from "./balloonView.ts";
 import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
 import { staffMark } from "./staffRoad.ts";
@@ -30,7 +31,7 @@ import { shuttleView } from "./shuttleView.ts";
 import { slowTransit } from "./climate.ts";
 import { benthic, isBenthos } from "./catsharks.ts";
 import { rigContract, verifyClips } from "./fauna.ts";
-import { foxSize, isDigitigrade, burrows } from "./foxes.ts";
+import { foxSize, isDenMammal, burrows } from "./foxes.ts";
 import {
   synapsid,
   isPermian,
@@ -779,6 +780,7 @@ export async function view(
   // facility inspection draw only its lower prefix, without a second mesh.
   const interiors = new Map<Mesh, number>();
   let inspected: number | undefined;
+  let amenityTarget: number | undefined;
   const facilities = new Map<number, Mesh[]>();
   const visitor = visitors(scene, !!cache);
   const bins = new Map<number,ReturnType<typeof wasteView>>();
@@ -854,6 +856,15 @@ export async function view(
         return piece(part, c, [a, b, d], [u, v, w]);
       };
       if (type === "員工道") staffMark(world(),p,box);
+      const amenity=world().amenities?.sites[p];
+      if(amenity){
+        facilities.set(p,[]);part.metadata=p;
+        sign(part,amenity.kind);
+        bins.set(p,wasteView(part,p,piece,!!cache));
+        tills.set(p,amenityDisplay(amenity.kind,p,box,!!cache));
+        beams.push([base.x,2.96,base.z,2.97,.22,2.97]);
+        return;
+      }
       if (type === "驛站" && world().inns?.sites[p]) {
         facilities.set(p, []);
         part.metadata = p;
@@ -1095,12 +1106,12 @@ export async function view(
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident)
+          fishBanks.has(p) || resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident)
             ? dryFeed
             : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident),
+          resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident),
         );
         serve(stock);
         portions.set(p, serve);
@@ -1502,7 +1513,7 @@ export async function view(
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
     const horse = binding?.family === "equid" || binding?.family === "cervid" || binding?.family === "bovid",
-      fox = isDigitigrade(binding?.species) ? binding.species : undefined;
+      fox = isDenMammal(binding?.species) ? binding.species : undefined;
     const animal = !!asset;
     const bird = binding?.domain === "飛行",
       swimmer = binding?.domain === "水生";
@@ -1560,7 +1571,7 @@ export async function view(
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = !!crownLength || !!fossilAsset(asset)?.grazer;
+      const plant = fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
       const food = mouthful(
         scene,
         root,
@@ -1618,7 +1629,7 @@ export async function view(
         instance && !swimmer
           ? instance.skeletons[0].bones
               .filter((b) =>
-                fox
+                fox && binding?.family!=="bear"
                   ? b.name.includes("_leg_tip_")
                   : horse
                     ? b.name.includes("_leg_leaf_")
@@ -1683,6 +1694,7 @@ export async function view(
     guidedYaw = undefined;
     overviewAspect = 0;
     inspected = undefined;
+    amenityTarget = undefined;
     scope = undefined;
     cam.lowerBetaLimit = 0.08;
     cam.panningSensibility = 85;
@@ -1721,7 +1733,7 @@ export async function view(
       ? Math.sqrt(growth(subject, world().time).scale)
       : 1;
     cam.lowerRadiusLimit =
-      subject && (isDigitigrade(subject.species) || isTerrapin(subject.species))
+      subject && (isDenMammal(subject.species) || isTerrapin(subject.species))
         ? 0.29 * framing
         : (aquatic ? 0.7 : bird ? 1.15 : 2) * framing;
     cam.upperBetaLimit = aquatic ? 1.06 : 1.49;
@@ -1842,7 +1854,11 @@ export async function view(
     focus();
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
-    if (world().inns?.sites[tile]) {
+    if(world().amenities?.sites[tile]){
+      amenityTarget=tile;
+      cam.target.y+=1.4;cam.radius=engine!.getAspectRatio(cam)<.8?10:6.8;
+      cam.beta=1.28;cam.alpha=-1.82;
+    } else if (world().inns?.sites[tile]) {
       cam.target.y += 2.49;
       cam.radius = engine!.getAspectRatio(cam)<.8 ? 10.3 : 8.6;
       cam.beta = 1.41;
@@ -2202,7 +2218,7 @@ export async function view(
       const origin = position(a.p),
         destination = position(to);
       const horse = animal && isGrazer(a.species),
-        fox = animal && isDigitigrade(a.species);
+        fox = animal && isDenMammal(a.species);
       const bird = animal && catalog[a.species].domain === "飛行";
       const runner=animal && isDromaeosaur(a.species) ? catalog[a.species].length : 0;
       const crown=animal && isBeakedGrazer(a.species) ? catalog[a.species].length : 0;
@@ -3443,7 +3459,7 @@ export async function view(
             ).subtract(root.position);
             root.rotation.y = Math.atan2(aim.x, aim.z);
           } else if (w.land[a.p].type === "驛站") {
-            root.rotation.y = Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
+            root.rotation.y = w.amenities?.sites[a.p]?0:Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
           } else if (!deck) {
             const pose = counterPose(w, a, k, fraction);
             root.rotation.y = pose.yaw;
@@ -3476,7 +3492,7 @@ export async function view(
         const seat = line?.onboard.indexOf(a.id) ?? -1;
         visual.blob.setEnabled(seat < 0);
         if (
-          a.outing?.rest &&
+          a.outing?.rest && !a.outing.detour &&
           w.land[a.p].queue[0] === a.id &&
           w.land[a.p].service > 5
         ) {
@@ -3550,6 +3566,7 @@ export async function view(
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
+    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||!w.amenities?.sites[amenityTarget]))amenityTarget=undefined;
     if (raining)
       drops.position.set(
         cam.target.x,
@@ -3559,7 +3576,7 @@ export async function view(
     // Cut away the obstructing pavilion as a unit. The visitor and
     // facility simulations always run, regardless of camera visibility.
     const obstructs = (base: V, width: number, height: number) => {
-      if (!follow && !scope && !mockup) return false;
+      if (!follow && !scope && !mockup && amenityTarget===undefined) return false;
       const delta = base.subtract(cam.target);
       const along =
         delta.x * Math.cos(cam.alpha) + delta.z * Math.sin(cam.alpha);
@@ -3682,7 +3699,7 @@ export async function view(
           ? false
           : scope
             ? p !== scope.tile
-            : !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
+            : p===amenityTarget || !obstructs(position(p), mockup ? 4.2 : 2.5, 3.8);
       if (w.cleaning) bins.get(p)?.(w,visible||p===inspected);
       tills.get(p)?.(w,visible,fraction);
       for (const m of parts) {
@@ -3706,7 +3723,8 @@ export async function view(
     for (const g of w.guests) {
       const root = actors.get(g.id)!.root;
       root.setEnabled(
-        w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9),
+        !(w.amenities?.sites[g.p]?.kind==="公廁" && w.land[g.p].queue[0]===g.id && w.land[g.p].service>3) &&
+        (g.p===amenityTarget || w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9)),
       );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game

@@ -275,6 +275,7 @@ function wants(w: World, l: RideLine, g: Guest, i: number) {
   // Compare departure time and fare against walking the same path. Tea money
   // is reserved when the next stop is a shop.
   if (
+    g.outing?.detour ||
     l.queue[i].length >= waitingLimit ||
     g.budget <
       l.fare + (g.outing?.room?.rate ?? 0) +

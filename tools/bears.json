@@ -1,0 +1,41 @@
+{
+  "brown-bear": {
+    "bulk": 1,
+    "hump": 0.178,
+    "forehead": 0.021,
+    "ear": 0.91,
+    "muzzle": 1.589,
+    "neck": 1.02,
+    "paw": 1,
+    "claw": 0.094,
+    "coat": [0.171, 0.082, 0.037],
+    "guard": 0.053,
+    "step": 0.241
+  },
+  "moon-bear": {
+    "bulk": 0.886,
+    "hump": 0.034,
+    "forehead": 0.006,
+    "ear": 1.27,
+    "muzzle": 1.552,
+    "neck": 1.136,
+    "paw": 0.897,
+    "claw": 0.06,
+    "coat": [0.027, 0.024, 0.027],
+    "guard": 0.073,
+    "step": 0.218
+  },
+  "cave-bear": {
+    "bulk": 1.079,
+    "hump": 0.204,
+    "forehead": 0.117,
+    "ear": 0.81,
+    "muzzle": 1.514,
+    "neck": 1.092,
+    "paw": 1.145,
+    "claw": 0.084,
+    "coat": [0.113, 0.064, 0.042],
+    "guard": 0.063,
+    "step": 0.259
+  }
+}

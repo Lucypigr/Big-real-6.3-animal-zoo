@@ -1,3 +1,4 @@
+import {amenityPanel} from "./amenityPanel.ts";
 import {lodgePanel} from "./riverLodge.ts";
 import {balloonPanel,balloonStatus} from "./balloonPanel.ts";
 import {meter,measurePanel,interrupt} from "./meter.ts";
@@ -56,6 +57,7 @@ import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive } from "./transfer.ts";
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
+import { bears } from "./bears.ts";
 import { felids } from "./felids.ts";
 import { foxes } from "./foxes.ts";
 import { fossilNames } from "./permian.ts";
@@ -347,7 +349,7 @@ function pick(p: number) {
     );
   } else
     note(
-      c.type +
+      (w.amenities?.sites[p]?.kind??c.type) +
         " · 高度 " +
         c.h +
         (c.type === "禮品店" || c.type === "驛站" || c.type === "茶屋" || c.type === "食臺"
@@ -1161,7 +1163,7 @@ function render() {
       render();
     });
     for (const [i, c] of w.land.entries())
-      if (c.type === "驛站" && !w.inns?.sites[i])
+      if (c.type === "驛站" && !w.inns?.sites[i] && !w.amenities?.sites[i])
         action("查看驛站 " + (x(i) + 1) + "・" + (z(i) + 1), () => {
           v.focus();
           focusIndex = -1;
@@ -1394,6 +1396,7 @@ function render() {
       render();
     });
     action("林間旅宿",()=>{tab="林間旅宿";render()});
+    action("公共衛生站",()=>{tab="公共衛生站";render()});
     action("團體與驛站", () => {
       tab = "團客";
       render();
@@ -1626,6 +1629,12 @@ function render() {
       tab = "營運";
       render();
     });
+  } else if(tab==="公共衛生站"){
+    refreshCare=amenityPanel(w,p,action,()=>{tab="營運";render()},
+      ()=>{edits.clear();v.rebuild()},
+      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="公共衛生站";render()},
+      n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note(w.amenities!.sites[n].kind+" · 服務現場")},
+      (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)});
   } else if (tab === "林間旅宿") {
     refreshCare=innPanel(w,p,action,()=>{tab="營運";render()},(rebuild,site)=>{
       if (site!==undefined) {
@@ -2238,6 +2247,7 @@ function render() {
       ["草原試養園", () => demo("普氏野馬", mixed)],
       ...foxes.map((name) => [name + "園", () => demo(name, mixed)] as const),
       ...felids.map((name) => [name + "園", () => demo(name, mixed)] as const),
+      ...bears.map((name) => [name + "園", () => demo(name, mixed)] as const),
       ...fossilNames.map(
         (name) => [name + "園", () => demo(name, mixed)] as const,
       ),
@@ -2426,6 +2436,7 @@ function updateReport() {
     w.tickets +
     "　茶飲 $" +
     w.sales +
+    (w.amenities?"　公共衛生 $"+w.amenities.income:"")+
     (w.inns ? "　旅宿 $" + w.inns.income : "") +
     (w.docent ? "　導覽 $" + w.docent.income : "") +
     (w.retail ? "　禮品 $" + w.retail.income : "") +
@@ -2436,6 +2447,7 @@ function updateReport() {
     "　淨額 $" +
     (w.tickets +
       supportIncome(w) +
+      (w.amenities?.income ?? 0) +
       (w.inns?.income ?? 0) +
       (w.docent?.income ?? 0) +
       (w.retail?.income ?? 0) +

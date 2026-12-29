@@ -71,7 +71,7 @@ export function targets(w: World, r: Crew) {
     if (
       c.type !== "茶屋" &&
       c.type !== "禮品店" &&
-      !(c.type === "驛站" && r !== "清潔員") &&
+      !(c.type === "驛站" && (r !== "清潔員" || w.amenities?.sites[p])) &&
       !(c.type === "食臺" && r === "補給員")
     )
       return [];

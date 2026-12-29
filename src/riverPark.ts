@@ -1,3 +1,4 @@
+import { enableHerd } from "./herd.ts";
 import { edit, gate, hire, N, upkeep, type World, type Tool } from "./world.ts";
 import { estimateRoad } from "./roads.ts";
 import { setShift } from "./shifts.ts";
@@ -84,6 +85,16 @@ export function riverPark(source: World, managed: boolean): Quote {
   return { world: w, cost: w.spent - before, upkeep: upkeep(w) };
 }
 
+export function herdPark(source: World): Quote {
+  const plan = riverPark(source, true);
+  if (!plan.world) return plan;
+  const w = plan.world;
+  const error = edit(w, 140, "食臺") || edit(w, 139, "旋角羚", false, "雌");
+  if (error) return { error };
+  enableHerd(w, true);
+  return { world: w, cost: w.spent - source.spent, upkeep: upkeep(w) };
+}
+
 export function riverPanel(
   w: World,
   p: HTMLElement,
@@ -147,7 +158,7 @@ export function riverPanel(
   section.append(info);
   function commit(managed: boolean) {
     const current = riverPark(w, managed);
-    const quote=managed ? plan : plain;
+    const quote = managed ? plan : plain;
     if (!current.world || !quote.world || current.cost !== quote.cost) {
       info.textContent = current.error ?? "報價已變，請返回重新預覽";
       return;
@@ -164,5 +175,20 @@ export function riverPanel(
       commit(true),
     );
   else note.textContent += " " + plan.error;
+  const herd = herdPark(w);
+  const detail = document.createElement("p");
+  detail.textContent =
+    "群居方案含管理及南側第三座食臺，再引進第三隻旋角羚，啟用群體帶隊。先到營運開園，再從營運 → 動物清單 → 同伴關係追蹤。" +
+    (herd.error ?? "");
+  section.append(detail);
+  if (herd.world)
+    action("群居方案 $" + herd.cost + " · 餘 $" + herd.world.cash, () => {
+      const current = herdPark(w);
+      if (!current.world || current.cost !== herd.cost) {
+        detail.textContent = current.error ?? "請返回重新預覽";
+        return;
+      }
+      apply(current.world);
+    });
   action("返回建造", back);
 }

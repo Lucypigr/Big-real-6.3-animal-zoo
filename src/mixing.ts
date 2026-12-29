@@ -25,7 +25,7 @@ export type Mixing = {
   injuries: number;
   last?: Pair & { at: number };
 };
-const hunters = new Set<Species>([...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
+const hunters = new Set<Species>(["棕熊", ...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
   isGrazer(s) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export function shares(w: World, a: Species, b: Species) {

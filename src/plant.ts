@@ -68,9 +68,15 @@ export function contactRig(skeleton: Skeleton) {
   // Equid pasterns extend past the lower leg. Solve to the ankle and
   // measure floor error at the hoof, preserving the distal chain orientation.
   const paw = byName.has("front_leg_tip_l");
-  if (paw || byName.has("front_leg_leaf_l")) {
+  const bear = byName.has("hind1Digit4");
+  if (bear || paw || byName.has("front_leg_leaf_l")) {
     const limbs = ["front", "back"].flatMap((end) =>
       ["l", "r"].map((side) => {
+        if (bear) {
+          const name = (end === "front" ? "fore" : "hind") + (side === "l" ? "1" : "-1");
+          return {name, hip:byName.get(name+"Upper")!,knee:byName.get(name+"Lower")!,
+            ankle:byName.get(name+"Heel")!,hoof:byName.get(name+"Foot")!};
+        }
         const joint = (part: string) =>
           byName.get(end + "_leg_" + part + "_" + side)!;
         return {
@@ -95,7 +101,7 @@ export function contactRig(skeleton: Skeleton) {
       if (blending || settle) supports.clear();
       for (const { name, hip, knee, ankle, hoof } of limbs) {
         const point = hoof.computeWorldMatrix(true).getTranslation();
-        const gap = (point.y - (ground?.(point.x, point.z) ?? floor)) / size;
+        const gap = (point.y - (ground?.(point.x, point.z) ?? floor)) / size - (bear ? .075 : 0);
         const delta = V.Zero();
         delta.y = Math.max(0, 0.014 - gap) * size;
         const prior = supports.get(name);
@@ -226,7 +232,7 @@ export type Blend = {
   shoreHip?: V;
 };
 export function poseRig(skeleton: Skeleton, bird = false) {
-  const fox = skeleton.bones.some((b) => b.name === "front_leg_tip_l");
+  const fox = skeleton.bones.some((b) => b.name === "front_leg_tip_l" || b.name==="hind1Digit4");
   const hip =
     bird || fox
       ? skeleton.bones.find((b) => b.name === "hips")?.getTransformNode()

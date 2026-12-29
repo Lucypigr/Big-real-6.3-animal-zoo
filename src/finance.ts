@@ -1,3 +1,4 @@
+import { emptyRegister, registerRows, registerPage, consistent, type Register } from "./register.ts";
 import { adFee } from "./marketing.ts";
 import { underwrite, cashSupport } from "./sandboxCash.ts";
 import { supportIncome } from "./funding.ts";
@@ -45,6 +46,7 @@ const counters = () => ({
 });
 type Counters = ReturnType<typeof counters>;
 type Snapshot = Counters & {
+  register?: Register;
   tick: number;
   fares: number;
   cable: number;
@@ -54,6 +56,7 @@ type Snapshot = Counters & {
   gifts?: number;
   education?: number;
   rooms?: number;
+  amenities?: number;
   marketing?: number;
   float?: number;
   sponsored?: number;
@@ -64,6 +67,7 @@ type Snapshot = Counters & {
   spent: number;
 };
 export type Finance = {
+  register?: Register;
   version: 1;
   opened: number;
   totals: Counters;
@@ -71,9 +75,10 @@ export type Finance = {
   months: Snapshot[];
   loan?: Loan;
 };
-function snapshot(w: World, totals: Counters): Snapshot {
+function snapshot(w: World, totals: Counters, register=w.finance?.register): Snapshot {
   return {
     ...totals,
+    ...(register ? {register:structuredClone(register)} : {}),
     cups: { ...totals.cups },
     deliveries: { ...totals.deliveries },
     tick: w.time,
@@ -91,6 +96,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
     } : {}),
     ...(w.campaign ? { marketing:w.campaign.cost } : {}),
     ...(w.inns ? { rooms:w.inns.income } : {}),
+    ...(w.amenities?{amenities:w.amenities.income}:{}),
     ...(w.docent ? { education:w.docent.income } : {}),
     ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
@@ -101,9 +107,11 @@ export function openLedger(w: World) {
   if (w.finance) return w.finance;
   // Old parks only have aggregate counters. Do not invent historic transactions.
   const totals = counters();
-  const first = snapshot(w, totals);
+  const register=emptyRegister(w.time);
+  const first = snapshot(w, totals, register);
   return (w.finance = {
     version: 1,
+    register,
     opened: w.time,
     totals,
     days: [first],
@@ -190,7 +198,7 @@ export function statement(w: World, monthly = false, ago = 0) {
   const from = history[i];
   if (!from) return;
   const to = history[i + 1] ?? snapshot(w, f.totals);
-  const delta = (key: Exclude<keyof Snapshot, "cups" | "deliveries">) =>
+  const delta = (key: Exclude<keyof Snapshot, "cups" | "deliveries" | "register">) =>
     (to[key] ?? 0) - (from[key] ?? 0);
   const spent = delta("spent");
   const income =
@@ -198,6 +206,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("sales") +
     delta("gifts") +
     delta("rooms") +
+    delta("amenities") +
     delta("education") +
     delta("management") +
     delta("grants") +
@@ -217,6 +226,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     (supportIncome(w) - (from.management ?? 0) - (from.grants ?? 0) - (from.donations ?? 0)) -
     ((w.retail?.income ?? 0) - (from.gifts ?? 0)) -
     ((w.inns?.income ?? 0) - (from.rooms ?? 0)) -
+    ((w.amenities?.income ?? 0) - (from.amenities ?? 0)) -
     ((w.docent?.income ?? 0) - (from.education ?? 0)) -
     (w.sales - from.sales) +
     (w.spent - from.spent) -
@@ -268,6 +278,8 @@ export function statement(w: World, monthly = false, ago = 0) {
     net,
     delta,
     unclassified,
+    income,
+    register:registerRows(from,to,sites),
     sites,
   };
 }
@@ -322,6 +334,13 @@ function validTotals(t: Counters, w: World, sales: number, spent: number) {
       spent
   );
 }
+function sameAnchor(a:unknown,b:unknown):boolean {
+  if(a===b) return true;
+  if(!a||!b||typeof a!=="object"||typeof b!=="object") return false;
+  const right=b as Record<string,unknown>;
+  return Object.keys(a).length===Object.keys(b).length &&
+    Object.entries(a).every(([k,v])=>Object.hasOwn(right,k)&&sameAnchor(v,right[k]));
+}
 export function validFinance(w: World) {
   const f = w.finance;
   if (f === undefined) return true;
@@ -330,6 +349,7 @@ export function validFinance(w: World) {
     f.version !== 1 ||
     !nat(f.opened) ||
     f.opened > w.time ||
+    !registerPage(f.register,w.time,f.opened,w.land.length) ||
     !validTotals(f.totals, w, w.sales, w.spent - (w.funding?.outreach ?? 0) - (w.campaign?.cost ?? 0))
   )
     return false;
@@ -367,6 +387,8 @@ export function validFinance(w: World) {
       const s = rows[i];
       if (
         !s ||
+        !registerPage(s.register,s.tick,f.opened,w.land.length) ||
+        !consistent(s,next) ||
         s.tick !== Math.max(f.opened, (current - rows.length + 1 + i) * step) ||
         ![s.cable, s.salvage, s.fares, s.tickets, s.sales, s.spent].every(
           nat,
@@ -375,6 +397,7 @@ export function validFinance(w: World) {
           (!w.expedition?.backing || !nat(s.float!) || !nat(s.sponsored!) || s.sponsored! > s.spent ||
             (s.float !== 0 && (s.float! < 1000000 || s.float! > 1000000 + s.spent)))) ||
         (s.marketing !== undefined && (!w.campaign || !nat(s.marketing) || s.marketing % adFee !== 0 || s.marketing>(next.marketing??0))) ||
+        (s.amenities!==undefined&&(!w.amenities||!nat(s.amenities)||s.amenities%2!==0||s.amenities>(next.amenities??0))) ||
         (s.rooms !== undefined && (!w.inns || !nat(s.rooms) || s.rooms%2!==0 || s.rooms>(next.rooms??0))) ||
         (s.education !== undefined && (!w.docent || !nat(s.education) || s.education%6!==0 || s.education>(next.education??0))) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
@@ -386,7 +409,7 @@ export function validFinance(w: World) {
       )
         return false;
       for (const key of Object.keys(next) as (keyof Snapshot)[]) {
-        if (key === "float") continue;
+        if (key === "float" || key === "register") continue;
         if (key === "cups" || key === "deliveries") {
           if (Object.entries(s[key]).some(([p, n]) => n > (next[key][+p] ?? 0)))
             return false;
@@ -394,6 +417,13 @@ export function validFinance(w: World) {
       }
       next = s;
     }
+    if (!consistent({tick:0,maintenance:0,wages:0},next)) return false;
+  }
+  // Monthly and daily opening balances come from the exact same boundary.
+  // Compare values independently of JSON key order, including site counters.
+  for(const row of f.months){
+    const anchor=f.days.find(d=>d.tick===row.tick);
+    if(anchor&&!sameAnchor(row,anchor)) return false;
   }
   return true;
 }

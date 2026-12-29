@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { catalog } from "../src/fauna.ts";
 import { extinct } from "../src/institute.ts";
 const base = new URL(process.env.URL);
+if (!base.pathname.endsWith("/")) base.pathname += "/";
 assert.ok(base.pathname.endsWith("/Big-real-6.3-animal-zoo/"));
 const errors = [],
   seen = new Set();
@@ -40,7 +41,7 @@ try {
     await count(),
     Object.keys(catalog).filter(extinct).length + " 種符合",
   );
-  for (const id of ["river", "outer"]) {
+  for (const id of ["river", "entrance", "outer"]) {
     if (id !== "river") await tap("存檔");
     const file = "docs/device-" + id + ".json",
       expected = JSON.parse(readFileSync(file)).world;
@@ -53,6 +54,18 @@ try {
       expected.seed,
     );
     assert.deepEqual(await page.evaluate(() => lab.world()), expected);
+    if (id === "entrance") {
+      await tap("營運");
+      await tap("公共衛生站");
+      await tap("入口雙站方案");
+      await tap("巡迴雙站 $780");
+      const next = await page.evaluate(() => lab.world());
+      assert.equal(next.cash, expected.cash - 780);
+      assert.ok(next.parties && next.keeper.cart);
+      assert.equal(next.amenities.sites[6].kind, "公廁");
+      assert.equal(next.amenities.sites[8].kind, "飲水站");
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+    }
     console.log(
       id,
       expected.time,

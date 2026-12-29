@@ -48,6 +48,16 @@ def entries():
         if body.get("pattern") not in ("stripe","rosette","plain") or len(body["coat"])!=3 or not all(.012<v<.89 for v in body["coat"]):
             raise ValueError("Invalid felid markings")
         yield name,key,"felid",body
+    bears=json.loads(Path("src/bears.json").read_text())
+    shapes=json.loads(Path("tools/bears.json").read_text())
+    if bears["version"]!=1 or set(shapes)!={p["asset"] for p in bears["species"].values()}:raise ValueError("Unmatched bear master")
+    for name,p in bears["species"].items():
+        key=p["asset"]
+        shape=shapes[key]
+        for field,lo,hi in [("bulk",.84,1.11),("hump",.01,.255),("forehead",0,.14),("ear",.71,1.33),("muzzle",1.469,1.628),("neck",.84,1.19),("paw",.861,1.16),("claw",.037,.104),("guard",.032,.093),("step",.14,.33)]:
+            if type(shape.get(field)) not in (float,int) or not lo<=shape[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+        if len(shape["coat"])!=3 or not all(.01<v<.72 for v in shape["coat"]):raise ValueError("Invalid bear coat")
+        yield name,key,"bear",dict(p,**shape)
     from permian import stock
     yield from stock()
     herd=json.loads(Path("src/equids.json").read_text())
@@ -111,6 +121,7 @@ def output(key,lod):
 def plan():
     families = {
         "dromaeosaur":["dromaeosaurs.py","dromaeosaur.py","pennon.py"],
+        "bear":["bear.py","dun.py"],
         "hadrosaur":["hadrosaur.py","hadrosaurs.py","pebble.py"],
         "ankylosaur":["ankylosaur.py","ankylosaurs.py","pebble.py"],
         "stegosaur":["stegosaur.py","stegosaurs.py","pebble.py"],
@@ -141,6 +152,10 @@ def plan():
         "aviary":["raptor.py","perch.py","vane.py","flight.mjs","rig-library.mjs","flight.py",
                   *sorted(p.relative_to("tools").as_posix() for p in Path("tools/avian").glob("*.glb"))]
     }
+    # Lifetime is one plan, not the whole process: the second plan must
+    # detect source changes made while Blender was exporting.
+    from functools import lru_cache
+    source_digest = lru_cache(maxsize=None)(digest)
     version = subprocess.check_output(["blender","--version"],text=True).splitlines()[0]
     inputs = {}
     names = set()
@@ -149,8 +164,8 @@ def plan():
             raise ValueError(f"Duplicate or invalid asset: {name}/{key}")
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
-        sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
-        if family in {"permian","stegosaur","ankylosaur","hadrosaur"}:params["stride"]=p["stride"]
+        sources = {s:source_digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family in {"bear","permian","stegosaur","ankylosaur","hadrosaur"}:params["stride"]=p["stride"]
         if family=="bovid":
             for field,lo,hi in [("horn",.85,1.43),("tail",.43,.79),("bend",.1,1.3),("twist",0,.084),("hoof",.9,1.34),("mane",.11,.43),("cadence",-.04,.04),*((k,.63,1.3) for k in ("rib","neck","cheek","ear"))]:
                 if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
@@ -232,23 +247,36 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["bear","hadrosaur","ankylosaur","bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--species",action="append",default=[],metavar="NAME",
+                        help="Chinese name or asset key. Repeat to select a subset.")
     options=parser.parse_args()
+    if (root/".factory-recovery").exists():
+        sys.exit("Unfinished or active promotion: inspect .factory-recovery before retrying")
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
         input=json.dumps([[name,key,family] for name,key,family,_ in roster]))
     inputs=plan()
-    last=json.loads(cache.read_text()) if cache.exists() else {}
+    baseline={path:path.read_bytes() if path.exists() else None
+              for path in [cache,Path("docs/assets.json")]}
+    last=json.loads(baseline[cache]) if baseline[cache] is not None else {}
+    selected=set(options.species)
+    known={alias for name,key,family,_ in roster if not options.family or family==options.family
+           for alias in (name,key)}
+    if selected-known:
+        parser.error("Unknown species in selection: "+", ".join(sorted(selected-known)))
     pending=[]
     for name,key,family,p in roster:
+        if options.family and family!=options.family:continue
+        if selected and not selected.intersection((name,key)):continue
         record=last.get(key,{})
         files=[output(key,lod) for lod in lods]
         valid=record.get("source")==inputs[key] and all(
             (Path("public")/f).is_file() and digest(Path("public")/f)==record["outputs"].get(f) for f in files)
-        if (not valid or options.force) and (not options.family or options.family==family):
+        if not valid or options.force:
             pending.append((name,key,family))
     print("Rebuild:",[key for _,key,_ in pending],"of",len(inputs),flush=True)
-    if options.plan:return
+    if options.plan or (selected and not pending and not options.check):return
     families={f for _,_,f in pending}
     if families & {"river","permian"}:run(sys.executable,"tools/hide.py")
     if families & {"school","koi","percid"}:run(sys.executable,"tools/salmon_skin.py",*[k for _,k,f in pending if f in {"school","koi","percid"}])
@@ -265,6 +293,7 @@ def build():
     if "ichthyosaur" in families:run(sys.executable,"tools/pelagic.py",*[k for _,k,f in pending if f=="ichthyosaur"])
     if "skate" in families:run(sys.executable,"tools/skates.py",*[k for _,k,f in pending if f=="skate"])
     if "catshark" in families:run(sys.executable,"tools/denticle.py",*[k for _,k,f in pending if f=="catshark"])
+    if "bear" in families and not families & {"fox","felid"}:run(sys.executable,"tools/dun.py")
     if families & {"fox","felid"}:
         run("node","tools/fox.mjs")
         run(sys.executable,"tools/dun.py")
@@ -283,7 +312,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"bear":"bear","hadrosaur":"hadrosaur","ankylosaur":"ankylosaur","bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -302,6 +331,8 @@ def build():
         if fish:run(*blender,"test/dorsal.py",MODEL_STAGE=folder,BATCH_FISH=json.dumps(fish))
         quads=[key for _,key,family in pending if family in {"river","permian"}]
         if quads:run(*blender,"test/tetrapod.py",MODEL_STAGE=folder,BATCH_QUADS=json.dumps(quads))
+        bears=[key for _,key,family in pending if family=="bear"]
+        if bears:run(*blender,"test/bear.py",MODEL_STAGE=folder,BATCH_BEARS=json.dumps(bears))
         cats=[key for _,key,family in pending if family=="felid"]
         if cats:run(*blender,"test/felid.py",MODEL_STAGE=folder,BATCH_FELIDS=json.dumps(cats))
         foxes=[key for _,key,family in pending if family=="fox"]
@@ -343,8 +374,7 @@ def build():
         if options.check:return
         for _,key,_ in pending:
             last[key]={"source":inputs[key],"outputs":{output(key,lod):digest(stage/output(key,lod)) for lod in lods}}
-        for f in changed:os.replace(stage/f,Path("public")/f)
-        Path('docs/assets.json').write_bytes(report)
-        cache.write_text(json.dumps(last,indent=2,sort_keys=True)+"\n")
+        from promotion import promote
+        promote(root,stage,changed,report,last,baseline)
 
 if __name__=="__main__":build()

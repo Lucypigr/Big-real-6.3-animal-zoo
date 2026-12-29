@@ -68,6 +68,7 @@ export function forecastPanel(
               tickets,
               sales,
               gifts,
+              amenities,
               rooms,
               education,
               awards,
@@ -104,6 +105,7 @@ export function forecastPanel(
               tickets +
               " · 茶飲 $" +
               sales +
+              (amenities?" · 公共衛生 $"+amenities:"")+
               (rooms ? " · 旅宿 $" + rooms : "") +
               (education ? " · 現場導覽 $" + education : "") +
               (gifts ? " · 禮品 $" + gifts : "") +

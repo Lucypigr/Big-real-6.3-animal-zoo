@@ -125,6 +125,7 @@ function inspect(file, dir, trees) {
     }
   }
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
+  const bear = contract.family === "bear";
   const cat = contract.family === "felid";
   if (cat) {
     for (const joint of ["mystacial_l","mystacial_r","tail_5","tail_6","tail_7","tail_8"]) {
@@ -146,7 +147,17 @@ function inspect(file, dir, trees) {
         for (const digit of bovid ? ["II","III","IV","V"] : ["III", "IV"])
           assert.ok(bones.includes([foot, side, digit].join("_")));
     }
-  if (horse || fox) {
+  if (bear) {
+    const a = g.animations[0], span=g.accessors[a.samplers[0].input];
+    assert.ok(Math.abs(span.max[0]-span.min[0]-248/30)<.001,file);
+    for(const limb of ["fore1","fore-1","hind1","hind-1"]) {
+      for(const tag of ["Girdle","Upper","Lower","Heel","Foot","Digit0","Digit1","Digit2","Digit3","Digit4"]) {
+        const node = g.skins[0].joints[bones.indexOf(limb+tag)];
+        assert.ok(node!==undefined && a.channels.some(c=>c.target.node===node),file+" "+limb+tag);
+      }
+    }
+    for(const joint of ["mouth","head","nose","tail_1","spine_5","ear_1_l","ear_1_r"])assert.ok(bones.includes(joint));
+  } else if (horse || fox) {
     for (const joint of [
       "tail_4",
       "nose",
@@ -291,7 +302,7 @@ function inspect(file, dir, trees) {
     assert.ok(Number.isInteger(primitive.attributes[attr]));
   // Unclamped Blender float colours can wrap modulo 65536 on normalized
   // export, turning warm shoulder highlights into saturated cyan or blue.
-  if (horse || fox) {
+  if (horse || fox || bear) {
     const color = g.accessors[primitive.attributes.COLOR_0];
     assert.equal(color.componentType, 5123, file);
     const view = g.bufferViews[color.bufferView];
@@ -311,7 +322,8 @@ function inspect(file, dir, trees) {
     }
   }
   const pos = g.accessors[primitive.attributes.POSITION];
-  if (fox)
+  if (bear) assert.ok(Math.abs(pos.max[0]-pos.min[0]-2.94)<.123 && pos.max[1]>1.631,file);
+  else if (fox)
     assert.ok(
       Math.abs(pos.max[0] - pos.min[0] - 3.68) < 0.18 && pos.max[1] > 1.54,
     );
@@ -362,7 +374,7 @@ function inspect(file, dir, trees) {
           (g.bufferViews[image.bufferView].byteOffset ?? 0);
         assert.equal(image.mimeType, "image/png");
         const width =
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bear || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? file.endsWith("-mid.glb")
               ? 256
               : 1024
@@ -372,7 +384,7 @@ function inspect(file, dir, trees) {
         assert.equal(raw.readUInt32BE(start + 16), width);
         assert.equal(
           raw.readUInt32BE(start + 20),
-          horse || fox || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
+          horse || fox || bear || bird || fish || contract.family === "terrapin" || contract.family === "hadrosaur" || contract.family === "ankylosaur" || contract.family === "stegosaur" || contract.family === "ceratopsian" || contract.family === "dromaeosaur"
             ? width / 2
             : width,
         );

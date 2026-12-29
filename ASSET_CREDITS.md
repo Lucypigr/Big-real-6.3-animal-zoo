@@ -480,3 +480,18 @@ docs/hadrosaurs-g2.jpg 為本專案三座示範園畫面。無額外費用。
 ### 0.2.17 · 園區
 - src/balloonView.ts 的球囊、纜繩、乘籃與地勤設施，src/innView.ts 的旅宿樓層、外牆與房務設施皆為本專案原創程序造型，使用原有渲染資源，無新增第三方素材或費用。
 - docs/balloon-g2.jpg、basket-g2.jpg、inn-g2.jpg、lodge-g2.jpg、lodge-plan-g2.jpg、meter-g2.jpg 取自本專案 Chromium 畫面，園內既有素材沿用前述授權。
+
+### 0.2.18 熊科 · 2026-12-30
+
+三種蹠行動物均由本專案以 Blender 4.3.2 和 tools/bear.py、tools/bears.json、src/bears.json 原創製作。沿用本專案 tools/felid.py 的體素融合、眼鼻貼合、護毛與輸出方法，使用 tools/dun.py 原創毛流 PBR 與 tools/cavity.py 局部陰影。51 骨、步態、趾爪、蹠部權重及各物種外形為本專案設計。本批未匯入狐狸或 Mesh2Motion 模型、骨架或動作。以下英文維基百科頁面僅供形態與圖鑑查考，未重製圖片或文章段落。
+
+- [棕熊 Ursus arctos](https://en.wikipedia.org/wiki/Brown_bear) · 肩部肌隆、掘土長前爪與長吻。public/brown-bear.glb、brown-bear-mid.glb、brown-bear-far.glb。
+- [亞洲黑熊 Ursus thibetanus](https://en.wikipedia.org/wiki/Asian_black_bear) · 大耳、頸側長毛、淺色月形胸斑與短爪。public/moon-bear.glb、moon-bear-mid.glb、moon-bear-far.glb。
+- [洞熊 Ursus spelaeus](https://en.wikipedia.org/wiki/Cave_bear) · 高隆前額、短吻和厚重前軀。毛色、軟組織、步態及食性為史前推測重建。public/cave-bear.glb、cave-bear-mid.glb、cave-bear-far.glb。
+
+docs/bears-g2.jpg 為本專案遊戲畫面。無新增第三方素材或費用。
+
+### 0.2.18 · 服務設施與群體觀察
+src/amenityView.ts 的公廁與飲水站立面、指標與設備為本專案程序建模。docs/wc-g2.jpg、drink-g2.jpg、entrance-g2.jpg、herd-g2.jpg、herd-study-g2.jpg、profits-g2.jpg 取自遊戲操作畫面，園內既有資源與字體沿用前述授權。無新增第三方素材與費用。
+
+docs/moon-0218.jpg 是本專案增設觀景臺後的六幀亞洲黑熊實景，縮圖拼版供檢視。

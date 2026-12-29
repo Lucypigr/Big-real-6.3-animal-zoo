@@ -187,6 +187,7 @@ function clearVisitors(w: World) {
     if (g.outing) {
       delete g.outing.regroup;
       delete g.outing.rest;
+      delete g.outing.detour;
     }
     if (g.visit) g.visit.evacuated = true;
   }

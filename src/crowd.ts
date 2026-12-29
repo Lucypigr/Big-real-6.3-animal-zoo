@@ -46,6 +46,11 @@ function aim(w: World, g: Guest) {
   if (cell.type === "驛站" && k >= 0) {
     u = k ? 0.7 - (k - 1) * 0.7 : 0.58;
     v = k ? -0.74 : 0.77;
+    const amenity=w.amenities?.sites[p];
+    if(amenity){
+      u=k?(k-2)*.53:amenity.kind==="公廁"?-.48:0;
+      v=k?-.88:-.15;
+    }
   }
   if ((cell.type === "茶屋" || cell.type === "禮品店") && dx && !cell.house) v = -0.97;
   if ((w.land[q].type === "茶屋" || w.land[q].type === "禮品店") && dx && !w.land[q].house) v = -0.25;

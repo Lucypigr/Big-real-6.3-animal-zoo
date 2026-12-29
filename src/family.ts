@@ -7,7 +7,7 @@ import { cliffMap } from "./pterosaurs.ts";
 import { pelagicMap } from "./ichthyosaurs.ts";
 import { active } from "./expedition.ts";
 import { reefMap } from "./catsharks.ts";
-import { den, burrows, isDigitigrade } from "./foxes.ts";
+import { den, burrows, isDenMammal } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { percidMap } from "./school.ts";
 import { isGrazer, grazers, pasture } from "./equids.ts";
@@ -75,7 +75,7 @@ export function energyCost(a: Animal, now = 0) {
 export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
-    isDigitigrade(a.species) ||
+    isDenMammal(a.species) ||
     isGrazer(a.species) ||
     catalog[a.species].domain === "飛行"
   );

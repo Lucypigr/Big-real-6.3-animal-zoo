@@ -1,3 +1,4 @@
+import type {Study} from "./herdStudy.ts";
 import type { World } from "./world.ts";
 import { disposition } from "./traits.ts";
 type Animal = World["animals"][number];
@@ -11,12 +12,15 @@ type Bond = {
 export type Society = {
   version: 1;
   active: boolean;
+  herds?:true;
+  study?:Study;
   links: Record<string, Bond>;
 };
 const key = (a: number, b: number) => Math.min(a, b) + "-" + Math.max(a, b);
 export function setSociety(w: World, active: boolean) {
   const s = (w.society ??= { version: 1, active: false, links: {} });
   s.active = active;
+  if(!active)stopStudy(w);
 }
 // A full 10-tick reciprocal encounter counts once. The score loses one point
 // per 20 seconds apart, independently of how often a player opens the panel.
@@ -101,8 +105,13 @@ export function friends(
   }
   return result;
 }
+export function stopStudy(w:World){
+  const study=w.society?.study;
+  if(study&&study.samples<60)study.stopped=true;
+}
 export function detach(w: World, ids: Map<number, number>, to?: World) {
   if (!w.society) return;
+  if(w.society.study&&ids.has(w.society.study.id))stopStudy(w);
   for (const [id, b] of Object.entries(w.society.links)) {
     const a = ids.get(b.lo),
       c = ids.get(b.hi);
@@ -125,6 +134,7 @@ export function validSociety(w: World) {
   if (
     !s ||
     s.version !== 1 ||
+    (s.herds!==undefined && s.herds!==true) ||
     typeof s.active !== "boolean" ||
     typeof s.links !== "object" ||
     !s.links ||

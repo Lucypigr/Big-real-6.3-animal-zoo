@@ -47,7 +47,7 @@ export type Personnel = {
 const site = (w: World, p: number) =>
   ["茶屋", "驛站", "禮品店"].includes(w.land[p]?.type);
 export const label = (w: World, p: number) =>
-  w.land[p].type + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
+  (w.amenities?.sites[p]?.kind??w.land[p].type) + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
 export function closedForRepair(w: World, p: number) {
   return (w.personnel?.wear[p] ?? 0) >= limit;
 }
@@ -326,7 +326,7 @@ export function validPersonnel(w: World) {
       !nat(n) ||
       !n ||
       n > limit ||
-      n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0))
+      n > (c.gift ? c.gift.cards + c.gift.carvings : c.type === "茶屋" ? (c.cups ?? 0) : (c.rested ?? 0) + (c.amenityUses ?? 0))
     )
       return false;
   }

@@ -192,6 +192,7 @@ function approach(w: World, l: CableLine, i: Station, g: Guest) {
     g.t ||
     g.wait ||
     g.outing?.regroup ||
+    g.outing?.detour ||
     g.path.length < 3 ||
     g.p !== l.stops[i] ||
     g.budget < l.fare + (g.outing?.room?.rate ?? 0) + (g.phase === 1 ? (w.land[g.goal]?.gift ? prices[w.land[g.goal].gift!.product] : 12) : 0)

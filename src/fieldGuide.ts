@@ -60,6 +60,9 @@ const plates: Record<string, [string, string, string?]> = {
     "花豹常將獵物拖到樹上保存。身側的黑色環斑像玫瑰花，形成斷續的輪廓。",
     adw + "Panthera_pardus/",
   ],
+  "brown-bear": ["棕熊以整個腳掌著地。肩部隆起的肌群和前爪有助掘土，取食根莖及其他食物。",wiki+"Brown_bear"],
+  "moon-bear": ["亞洲黑熊耳廓較大，胸口常帶一彎淺色月形斑。牠們善於攀樹，也會到地面覓食。",wiki+"Asian_black_bear"],
+  "cave-bear": ["洞熊前額高隆，許多骨骼出土於洞穴。部分化石顯示以植物為主，不同地區的食譜可能有差異。",wiki+"Cave_bear"],
   cougar: [
     "美洲獅的後肢強健，長尾協助跳躍和轉身時維持平衡。幼獸的斑點會隨成長消退。",
     adw + "Puma_concolor/",

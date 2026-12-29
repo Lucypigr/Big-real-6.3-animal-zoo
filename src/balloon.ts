@@ -247,6 +247,7 @@ export function balloonTick(w: World, road?: Set<number>, lift?: Set<number>) {
       g.wait ||
       !g.path.length ||
       g.outing?.regroup ||
+      g.outing?.detour ||
       g.skyPass ||
       road?.has(g.id) ||
       lift?.has(g.id)

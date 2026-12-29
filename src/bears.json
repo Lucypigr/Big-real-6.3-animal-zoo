@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "species": {
+    "棕熊": {
+      "asset": "brown-bear",
+      "latin": "Ursus arctos",
+      "length": 2.31,
+      "cost": 815,
+      "stride": 1.31,
+      "speed": 0.397,
+      "domain": "陸地"
+    },
+    "亞洲黑熊": {
+      "asset": "moon-bear",
+      "latin": "Ursus thibetanus",
+      "length": 1.72,
+      "cost": 690,
+      "stride": 1.04,
+      "speed": 0.425,
+      "domain": "陸地"
+    },
+    "洞熊": {
+      "asset": "cave-bear",
+      "latin": "Ursus spelaeus",
+      "length": 2.65,
+      "cost": 1070,
+      "stride": 1.38,
+      "speed": 0.361,
+      "domain": "陸地",
+      "extinct": true
+    }
+  }
+}

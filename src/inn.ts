@@ -1,3 +1,4 @@
+import { postSite } from "./register.ts";
 import { gate, route, type World } from "./world.ts";
 import { openLedger, allocate } from "./finance.ts";
 import { onShift, closing } from "./shifts.ts";
@@ -37,7 +38,7 @@ function spend(
 }
 export function upgradeInn(w: World, p: number) {
   const c = w.land[p];
-  if (!Number.isInteger(p) || c?.type !== "驛站" || c.house || w.inns?.sites[p])
+  if (!Number.isInteger(p) || c?.type !== "驛站" || c.house || w.amenities?.sites[p] || w.inns?.sites[p])
     return "請選一般驛站";
   if (!route(w, gate, false, (q) => q === p)) return "請先接通入口步道";
   if (w.cash < 240) return "含房務聘金需要 $240";
@@ -45,6 +46,7 @@ export function upgradeInn(w: World, p: number) {
   openLedger(w);
   spend(w, 180, "construction");
   spend(w, 60, "wages");
+  postSite(w,"hiring",p,60);
   const s = (w.inns ??= {
     sites: {},
     builds: 0,
@@ -84,6 +86,7 @@ export function repairRoom(w: World, p: number) {
   if (!s?.wear || residents(w, p).length) return "請等待空房且有耗損";
   if (w.cash < 36) return "整修需 $36";
   spend(w, 36, "maintenance");
+  postSite(w,"repairs",p,36);
   s.wear = 0;
   w.inns!.repairs++;
   return "";
@@ -184,6 +187,7 @@ export function stay(w: World, g: Guest) {
   g.budget -= b.rate;
   w.cash += b.rate;
   s.income += b.rate;
+  postSite(w,"rooms",p,b.rate);
   if (b.rate === 18) h.budget++;
   else h.premium++;
   h.wear++;
@@ -232,7 +236,7 @@ export function validInns(w: World) {
       !nat(p) ||
       String(p) !== key ||
       c?.type !== "驛站" ||
-      c.house ||
+      c.house || w.amenities?.sites[p] ||
       !tariffs.includes(h.rate) ||
       typeof h.open !== "boolean" ||
       ![h.wear, h.budget, h.premium, h.lost].every(nat) ||

@@ -1,3 +1,4 @@
+import { profitsPanel } from "./profitsPanel.ts";
 import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
 import { N } from "./world.ts";
@@ -56,6 +57,10 @@ export function financePanel(
       book(monthly, index - 1),
     );
     action(monthly ? "切換日帳" : "切換月帳", () => book(!monthly));
+    action("本期損益",()=>{
+      const period=statement(w,monthly,index)?.period;
+      refresh=profitsPanel(w,p,action,home,monthly,period);
+    });
     action("返回財務", home);
     const details = document.createElement("p");
     details.style.overflowWrap = "anywhere";
@@ -85,6 +90,7 @@ export function financePanel(
           line("門票", d("tickets")) +
           "　" +
           line("茶飲", d("sales")) +
+          (w.amenities?"　"+line("公共衛生",d("amenities")):"")+
           (w.inns ? "　" + line("旅宿", d("rooms")) : "") +
           (w.docent ? "　" + line("現場導覽", d("education")) : "") +
           (w.retail ? "　" + line("禮品", d("gifts")) : "") +
@@ -257,6 +263,7 @@ export function financePanel(
       action("每日帳本", () => book(false));
       action("每月帳本", () => book(true));
     }
+    action("跨園損益",()=>{refresh=profitsPanel(w,p,action,home)});
     action("門票設定", pricing);
     action("返回營運", back);
     refresh = () => {
@@ -272,6 +279,7 @@ export function financePanel(
         line(
           "累計收支",
           supportIncome(w) +
+          (w.amenities?.income ?? 0) +
           (w.inns?.income ?? 0) +
           (w.docent?.income ?? 0) +
           (w.retail?.income ?? 0) +

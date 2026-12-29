@@ -4,7 +4,7 @@ import { shoalsMap, isTerrapin } from "./terrapins.ts";
 import { cliffMap, isPterosaur } from "./pterosaurs.ts";
 import { pelagicMap, isAirBreather } from "./ichthyosaurs.ts";
 import { reefMap, isBenthos } from "./catsharks.ts";
-import { den, burrows, isDigitigrade } from "./foxes.ts";
+import { den, burrows, isDenMammal } from "./foxes.ts";
 import { fossils, fern, isPermian } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
 import { isGrazer, grazers, pasture } from "./equids.ts";
@@ -98,7 +98,7 @@ export function tint(
       warm ? 0.94 : 0.98,
       warm ? 0.83 : 1.04,
     );
-  if (isDigitigrade(species))
+  if (isDenMammal(species))
     return warm ? scale(0.76, 1, 0.86, 0.77) : scale(0.76, 0.59, 0.72, 0.87);
   if (isPermian(species))
     return warm

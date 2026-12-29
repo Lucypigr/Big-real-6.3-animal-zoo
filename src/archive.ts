@@ -1,3 +1,5 @@
+import {validStudy} from "./herdStudy.ts";
+import {validAmenities} from "./amenities.ts";
 import { validInns } from "./inn.ts";
 import {validBalloon} from "./balloon.ts";
 import { validShifts } from "./shifts.ts";
@@ -119,6 +121,7 @@ function parse(
           (w.transport?.income ?? 0) +
           (w.salvage ?? 0) +
           supportIncome(w) +
+          (w.amenities?.income ?? 0) +
           (w.inns?.income ?? 0) +
           (w.docent?.income ?? 0) +
           (w.retail?.income ?? 0) +
@@ -440,7 +443,7 @@ function parse(
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
-  requireValue(validSociety(w));
+  requireValue(validSociety(w)&&validStudy(w));
   requireValue(validSound(w));
   requireValue(validWorkzones(w));
   requireValue(validSkills(w));
@@ -448,6 +451,7 @@ function parse(
   requireValue(validCleaning(w));
   requireValue(validGuide(w));
   requireValue(validInns(w));
+  requireValue(validAmenities(w));
   requireValue(validShifts(w));
   requireValue(validDrainage(w));
   requireValue(crewExit(w));

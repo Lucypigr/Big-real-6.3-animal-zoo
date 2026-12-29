@@ -11,14 +11,20 @@ type Digitigrade = keyof typeof digitigrades;
 export function isDigitigrade(n: unknown): n is Digitigrade {
   return typeof n === "string" && Object.hasOwn(digitigrades,n);
 }
-export function den<T>(fn: (n: Digitigrade) => T) {
-  return Object.fromEntries((Object.keys(digitigrades) as Digitigrade[]).map((n) => [n, fn(n)])) as Record<Digitigrade, T>;
+import { bearModels, isBear, ursids } from "./bears.ts";
+const denStock={...digitigrades,...bearModels};
+type DenMammal = keyof typeof denStock;
+export function isDenMammal(n: unknown):n is DenMammal {
+  return isDigitigrade(n) || isBear(n);
+}
+export function den<T>(fn: (n: DenMammal) => T) {
+  return Object.fromEntries((Object.keys(denStock) as DenMammal[]).map((n) => [n, fn(n)])) as Record<DenMammal, T>;
 }
 export const vulpines = Object.fromEntries(foxes.map(n=>[n,{ ...stock[n], domain:"陸地" }])) as {
   [K in Fox]: (typeof stock)[K] & {domain:"陸地"}
 };
 export function foxSize(n: unknown) {
-  return isDigitigrade(n) ? digitigrades[n].length / 3.65 : 1;
+  return isBear(n) ? bearModels[n].length/2.94 : isDigitigrade(n) ? digitigrades[n].length / 3.65 : 1;
 }
 export type Adaptation = {
   care: [string, string];
@@ -73,4 +79,4 @@ const dens: Record<Fox, Adaptation> = {
     eye: 0.151,
   },
 };
-export const burrows = { ...dens, ...prides };
+export const burrows = { ...dens, ...prides, ...ursids };

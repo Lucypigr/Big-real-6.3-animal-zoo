@@ -64,7 +64,7 @@ export function innPanel(
         show();
       });
       for (const [i, c] of w.land.entries())
-        if (c.type === "驛站" && !c.house) {
+        if (c.type === "驛站" && !c.house && !w.amenities?.sites[i]) {
           if (w.inns?.sites[i])
             action("管理旅宿 " + coord(i), () => {
               selected = i;

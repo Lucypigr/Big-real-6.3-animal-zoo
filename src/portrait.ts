@@ -7,7 +7,7 @@ import { isTerrapin } from "./terrapins.ts";
 import { isAirBreather, pelagic } from "./ichthyosaurs.ts";
 import { isSkate } from "./skates.ts";
 import { isCatshark } from "./catsharks.ts";
-import { isDigitigrade } from "./foxes.ts";
+import { isDenMammal } from "./foxes.ts";
 import { cranial, isPermian } from "./permian.ts";
 import { isGrazer } from "./equids.ts";
 import { Vector3 as V, type Skeleton } from "@babylonjs/core";
@@ -24,7 +24,7 @@ export function portrait(species: Species) {
   if (isStegosaur(species)) return {point:new V(.398,.226,0).scaleInPlace(model.length),distance:.477*model.length,beta:1.32};
   if (isCeratopsian(species)) return {point:new V(.345,.272,0).scaleInPlace(model.length),distance:.602*model.length,beta:1.3};
   if (isDromaeosaur(species)) return {point:new V(.338,.362,0).scaleInPlace(model.length),distance:.434*model.length,beta:1.3};
-  if (isDigitigrade(species))
+  if (isDenMammal(species))
     return { point: new V(1.22, 1.345, 0), distance: 1.56, beta: 1.36 };
   if (isGrazer(species))
     return { point: new V(1.238, 1.546, 0), distance: 1.61, beta: 1.36 };

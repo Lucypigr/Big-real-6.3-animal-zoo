@@ -23,6 +23,14 @@
     },
     "source": "71fa643be950b88fbecd57d9a9caa28d90ec0831dcf9b7a61e0acbbeca5edd97"
   },
+  "brown-bear": {
+    "outputs": {
+      "brown-bear-far.glb": "29ee50f1fc70c8023784ea571407e958527d1842392679c01df552da5d37b9dd",
+      "brown-bear-mid.glb": "3bcd7fcf1c7a840c4db3a3f79d6232fcfe6bf405c93967088b8dd3c8c68d32e0",
+      "brown-bear.glb": "782c36c1d048ed349b9ce0805d3a98b1ce04c62afdd21908bc72f52e48db2396"
+    },
+    "source": "9eb52223cc98b73a888065025c41cb67f9ac2f0ff97a8efbf8e29f0063c24b20"
+  },
   "carinodens": {
     "outputs": {
       "carinodens-far.glb": "1ead542d2d8059fffdafdd58dbfd8b16ba2ec087e0e47983fcf8f94416f1d0bd",
@@ -30,6 +38,14 @@
       "carinodens.glb": "c837434eeceb10391e92af569e7f98917357ee9b4ae6b021d5c41623b0f9a2c1"
     },
     "source": "d093bf681346a62010cbdd1cb9cdaf0d77d44d58977ab7f1cfa6bad52895b72a"
+  },
+  "cave-bear": {
+    "outputs": {
+      "cave-bear-far.glb": "1abf96ebe5b2f296b44efa9da5ed1de80e8422a71290d03d1758a9015b3ccb66",
+      "cave-bear-mid.glb": "0737d17e1c4082682821616f588bcc7b6414010db6208f19f92b04212d73eec0",
+      "cave-bear.glb": "c9e7448f39d81fda6b86bbc54cdae5f6c0c33f1fa1ef356b9f4a63eed96af9f3"
+    },
+    "source": "d77d942169e4ea59da9b7a2e7487524534e6e4812ab7ceb14ec1625b55d9b44a"
   },
   "char": {
     "outputs": {
@@ -278,6 +294,14 @@
       "montagui.glb": "baa036fc5ad88f982bed91ae11aa116f4e32b5b637cbf1f82e1a8dfeb645e9f1"
     },
     "source": "5ac1bc657b0d41658e33a74d31d7f02c09aa92f5e8ff6d85694f75806abb50cd"
+  },
+  "moon-bear": {
+    "outputs": {
+      "moon-bear-far.glb": "d7d0a7c78d8cdbae24d8016590d6bb05dca89aa760440ec70b63f43871dff5f0",
+      "moon-bear-mid.glb": "c06e6c9363939ce68ee03fcc10cc2f9d1f1b465480c7673211df541e547ef55e",
+      "moon-bear.glb": "8e85d09848b44f5d15e2afabe3409542ba0cef6fd3ebba85f71be0ad10ee664a"
+    },
+    "source": "e31b3c6151048363debe06e2eaba9d8ed2ff97c882f463b39a0e123f0c73f7e3"
   },
   "mountain": {
     "outputs": {

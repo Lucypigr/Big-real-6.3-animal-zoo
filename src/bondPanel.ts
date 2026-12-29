@@ -1,3 +1,6 @@
+import { running, startStudy, studyText } from "./herdStudy.ts";
+import { stopStudy } from "./bonds.ts";
+import { enableHerd, herds, report } from "./herd.ts";
 import type { World } from "./world.ts";
 import { companions, setSociety } from "./bonds.ts";
 import { disposition } from "./traits.ts";
@@ -26,6 +29,34 @@ export function bondPanel(
     changed();
     refresh(true);
   });
+  const herdInfo = document.createElement("p");
+  herdInfo.style.whiteSpace = "pre-line";
+  section.append(herdInfo);
+  const herdToggle = action("啟用群體帶隊", () => {
+    enableHerd(w, !(w.society?.active && w.society.herds));
+    changed();
+    refresh(true);
+  });
+  const observe = action("同框看帶隊", () => {
+    const a = selected();
+    const group = a && herds(w).get(a.id);
+    if (!group?.leader || !a) return refresh(true);
+    const peer = group.leader === a ? group.order[1].animal : group.leader;
+    focus(a.id, peer.id);
+  });
+  const journal = document.createElement("p");
+  journal.style.whiteSpace = "pre-line";
+  section.append(journal);
+  const record = action("觀察群體 60 秒", () => {
+    if (running(w.society?.study)) stopStudy(w);
+    else if (!startStudy(w, Number(pick.value))) return refresh(true);
+    changed();
+    refresh(true);
+  });
+  const model = document.createElement("small");
+  model.textContent =
+    "同區至少三隻才成群。由健康成體依體重、個性與熟伴支持排序，離群時優先回到帶隊者附近。此為遊戲行為模型。";
+  section.append(model);
   const track = action("追蹤個體", () => {
     const a = selected();
     if (a) focus(a.id);
@@ -51,6 +82,21 @@ export function bondPanel(
     const a = selected();
     pick.hidden = track.hidden = !a;
     const active = !!w.society?.active;
+    const on = active && !!w.society?.herds;
+    const group = a && on ? herds(w).get(a.id) : undefined;
+    herdToggle.textContent = on ? "停止群體帶隊" : "啟用群體帶隊";
+    herdToggle.setAttribute("aria-pressed", String(on));
+    observe.hidden = !group?.leader;
+    const study = w.society?.study;
+    journal.hidden = !study;
+    journal.textContent = study ? studyText(study) : "";
+    record.hidden = !group?.leader && !running(study);
+    record.textContent = running(study)
+      ? "中止群體觀察"
+      : study
+        ? "重新觀察 60 秒"
+        : "觀察群體 60 秒";
+    herdInfo.textContent = a ? report(a, group) : "";
     toggle.textContent = active ? "停用並保留關係" : "啟用同伴關係";
     p.textContent = "同伴關係 · " + (active ? "觀察中" : "未啟用");
     if (!a) {

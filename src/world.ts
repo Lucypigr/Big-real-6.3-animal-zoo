@@ -1,3 +1,6 @@
+import {herdStudyTick} from "./herdStudy.ts";
+import {herds,regroup,eligible} from "./herd.ts";
+import { fixedCosts } from "./register.ts";
 import { roomTick, type Inns } from "./inn.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
 import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
@@ -83,7 +86,7 @@ import {
   rollLedger,
   type Finance,
 } from "./finance.ts";
-import { isDigitigrade } from "./foxes.ts";
+import { isDenMammal } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid } from "./school.ts";
 import { isGrazer, pasture } from "./equids.ts";
@@ -219,6 +222,7 @@ type Cell = {
   gift?: Gift;
   house?: House;
   rested?: number;
+  amenityUses?:number;
   naturalPond?: true;
   type: Tile;
   h: number;
@@ -275,6 +279,7 @@ function initialWorld() {
 }
 export type World = ReturnType<typeof initialWorld> & {
   balloon?:Balloon;
+  amenities?:import("./amenities.ts").Amenities;
   society?: Society;
   quiet?: QuietPlan;
   life?: Lifetime;
@@ -492,6 +497,7 @@ export function edit(
       w.guests.some((g) => g.p === p || g.path[0] === p || g.goal === p)
     )
       return "使用中，請稍後操作";
+    if (w.amenities?.sites[p]) return "請先於公共衛生站還原驛站";
     if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
     if (w.drainage?.inlets[p]) return "請先到雨水排水移除截水溝";
     if (w.drainage?.depth[p]) return "步道積水，請先排水或等待乾燥";
@@ -539,6 +545,7 @@ export function edit(
       delete c.lastPair;
       delete c.cups;
       delete c.rested;
+      delete c.amenityUses;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
       if (tool==="棧橋"&&bridge?.span) {
@@ -1021,7 +1028,7 @@ export function accessRules(w: World, a: Animal) {
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
       if (!delta) return n;
-      if (!levelOnly && !bird && !isDigitigrade(a.species) && Math.abs(delta) === 1)
+      if (!levelOnly && !bird && !isDenMammal(a.species) && Math.abs(delta) === 1)
         steep ??= n;
     }
     if (steep !== undefined && isPermian(a.species)) {
@@ -1080,6 +1087,7 @@ export function tick(w: World) {
       const wages = w.staff && !w.shifts?.補給員 ? 20 : 0;
       allocate(w, "wages", wages);
       allocate(w, "maintenance", total - wages);
+      fixedCosts(w,total-wages);
     }
   }
   if (w.watch?.incident) reserveRescue(w, occupied);
@@ -1116,6 +1124,7 @@ export function tick(w: World) {
   expireShares(w, index);
   const visits = attendance(w, index);
   const nesting = new Set<number>();
+  let herding:ReturnType<typeof herds>|undefined;
   let familiar: Map<number,Animal> | undefined;
 
   let seeking: Map<number, Animal> | undefined;
@@ -1770,6 +1779,10 @@ export function tick(w: World) {
       a.parents && tendsYoung(a) && youth(a, w.time) > 0.48
         ? a.parents
         : undefined;
+    if(w.society?.active&&w.society.herds&&!mate&&!relative&&!young&&!nesting.has(a.id)&&eligible(a)){
+      const step=regroup(w,a,(herding??=herds(w)).get(a.id),occupied);
+      if(step!==undefined){a.path=[step];a.action="社交";continue}
+    }
     const social=!!mate||random(w)<(young?0.55:inclination(w,a));
     const friend=w.society?.active&&social&&!mate&&!young&&!relative
       ? (familiar ??= friends(w,index,nesting)).get(a.id) : undefined;
@@ -1861,6 +1874,7 @@ export function tick(w: World) {
   encounters(w, seeking);
   greet(w, index);
   hatch(w);
+  if(w.society?.study)herdStudyTick(w);
   // Lazily share sight lines across admissions and service completions this tick.
   let decks: number[] | undefined;
   const animalsByDeck = new Map<number, Animal[]>();
@@ -2206,7 +2220,7 @@ export function demo(
           // Let keepers reach the eastern feeding ledge after expanding the pool.
           j === 4 && (i === 4 || (i === 9 && isSkate(species)))
             ? "工作門"
-            : (isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
+            : (species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
               : "圍欄",
         );
@@ -2241,10 +2255,10 @@ export function demo(
     return w;
   }
   for (let j = 6; j <= 9; j++)
-    for (let i = 7; i <= 10; i++)
+    for (let i = 7; i <= (species === "洞熊" ? 9 : 10); i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isDigitigrade(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
+  if (isPermian(species) || isDenMammal(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");
@@ -2256,8 +2270,8 @@ export function demo(
   if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
-  if (isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
-  if (species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
+  if (species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");
+  if (species === "亞洲黑熊" || species === "喙嘴翼龍" || species === "鑽紋龜" || species === "祖尼角龍" || species === "原角龍" || isStegosaur(species) || isAnkylosaur(species) || isHadrosaur(species))
     edit(w, 4 + 8 * N, "食臺");
   edit(
     w,

@@ -1,3 +1,4 @@
+import { postSite } from "./register.ts";
 import { onShift, closing } from "./shifts.ts";
 import { discard } from "./cleaning.ts";
 import { allocate, openLedger } from "./finance.ts";
@@ -72,6 +73,7 @@ export function toggleClerk(w: World, p: number) {
   if (!gift.hired) {
     if (w.cash < 55) return "招募需要 $55";
     charge(w, 55, "wages");
+    postSite(w,"hiring",p,55);
     gift.hired = true;
     w.retail!.hires++;
   }
@@ -93,6 +95,7 @@ export function repairGift(w: World, p: number) {
   if (!g || !g.wear || w.personnel) return "請確認耗損或至員工管理派工";
   if (w.cash < 40) return "外包需要 $40";
   charge(w, 40, "maintenance");
+  postSite(w,"repairs",p,40);
   g.wear = 0;
   return "";
 }
@@ -174,6 +177,7 @@ export function checkout(w: World, g: Guest) {
     c.stock--;
     g.budget -= price;
     r.income += price;
+    postSite(w,"gifts",g.p,price);
     w.cash += price;
     const item = s.product === "棲地明信片" ? "cards" : "carvings";
     r[item]++;

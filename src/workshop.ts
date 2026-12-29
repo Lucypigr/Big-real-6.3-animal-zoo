@@ -204,6 +204,7 @@ export function validWorkshop(w: World) {
 // after its roads have been laid.
 export function fitHouse(w: World, p: number, h: House) {
   const cell = w.land[p];
+  if(w.amenities?.sites[p])return "請先於公共衛生站還原驛站";
   if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
   if (!isHouse(h) || cell?.type !== venue(h)) return "需要同類建築的有效部件";
   if (!clearBack(w, p, h)) return "櫃台背面擋住道路，請旋轉或移位";

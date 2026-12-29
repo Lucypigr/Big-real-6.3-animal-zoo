@@ -1,3 +1,4 @@
+import {detour,amenityTick,type Detour} from "./amenities.ts";
 import { offer, stay, type Booking } from "./inn.ts";
 import { usedFacility, closedForRepair } from "./personnel.ts";
 import {
@@ -23,6 +24,7 @@ export type Outing = {
   comfort: number;
   rest?: boolean;
   room?: Booking;
+  detour?:Detour;
   regroup?: number;
   waited: number;
 };
@@ -71,7 +73,7 @@ function lounge(w: World, g: Guest, exclude = -1) {
   let best: number[] | undefined,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
-    if (w.inns?.sites[p]) continue;
+    if (w.inns?.sites[p]||w.amenities?.sites[p]) continue;
     if (c.type !== "驛站" || p === exclude || closedForRepair(w, p) || !supplied(w, p) || !c.stock)
       continue;
     const booked = w.guests.filter(
@@ -104,8 +106,10 @@ function leave(w: World, g: Guest) {
 }
 export function finalStop(w: World, g: Guest) {
   const a = g.outing;
+  if (a && w.amenities && g.phase===1) {detour(w,g);return}
   if (!a || g.phase !== 2) return;
   if (w.inns && offer(w,g)) return;
+  if (w.amenities && detour(w,g)) return;
   if (Math.max(a.bladder, a.hunger, a.fatigue, a.thirst) >= 48 && lounge(w, g))
     return;
   leave(w, g);
@@ -128,6 +132,11 @@ export function together(w: World, g: Guest) {
 export function restTick(w: World, g: Guest) {
   const a = g.outing;
   if (!a?.rest) return false;
+  if (a.detour) {
+    const state=amenityTick(w,g);
+    if(state==="離開"||(state==="失敗"&&!lounge(w,g,g.p)))leave(w,g);
+    return true;
+  }
   if (a.room) {
     const state=stay(w,g);
     if(state==="退房" || (state==="失敗"&&!lounge(w,g,g.p))) leave(w,g);
@@ -186,7 +195,7 @@ export function validOutings(w: World) {
       o.waited > w.time ||
       (o.rest !== undefined &&
         (o.rest !== true ||
-          g.phase !== 2 ||
+          (g.phase !== 2 && !(g.phase===1&&o.detour)) ||
           w.land[g.goal].type !== "驛站" ||
           (!!w.inns?.sites[g.goal]!==!!o.room) ||
           g.visit.rested ||
@@ -256,7 +265,7 @@ export function outingReport(w: World) {
       groups.filter((a) => a.regroup).length,
     "建造 → 驛站。每次免費休息、飲水、點心及如廁消耗一份補給，滿四人時改道。",
     ...w.land.flatMap((c, p) =>
-      c.type === "驛站" && !w.inns?.sites[p]
+      c.type === "驛站" && !w.inns?.sites[p] && !w.amenities?.sites[p]
         ? [
             "(" +
               ((p % N) + 1) +
