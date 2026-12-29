@@ -31,7 +31,7 @@ import {
   type Brood,
   type Pedigree,
 } from "./family.ts";
-import { logEvent, type EventEntry } from "./journal.ts";
+import { construction, logEvent, type EventEntry } from "./journal.ts";
 import { crowdStep, type Walk } from "./crowd.ts";
 import { inUse, held, runway, pace, type Passage } from "./flight.ts";
 import { milestone, nursery, youth } from "./growth.ts";
@@ -424,6 +424,7 @@ export function edit(
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
+    if (tool !== "林木" && tool !== "草地") construction(w, p);
   }
   pay(w, cost);
   return "";

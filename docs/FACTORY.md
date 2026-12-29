@@ -305,3 +305,8 @@ src/recovery.ts 依既有活動紀錄重建狀態，src/view.ts 在骨架取樣�
 ## 0.1.97 · 已能飛行的幼鳥
 src/allometry.ts 的 profiles 用 Record 要求新增物種提供育成輪廓。猛禽沿用 tools/raptor.py 的 span / 3.5 還原座標，以 fledgling 校準胸骨下緣、胸寬。保留 GLB 的 Mantle 為索引 0，依其位移排除翼羽，再將 Juvenile 加入個體管理器。成年只移除 Juvenile，收翼繼續由動畫控制。三階表面按原始 geometry 快取，新引進的成年個體不建立額外目標。沒有重新匯出模型。
 以 URL 指向建置預覽，各自指定 OUT 目錄。node tools/growth.mjs 驗證全部育成，ONLY=kite,sea-eagle,haast 可只跑猛禽。JUVENILE=1 node tools/wings.mjs 從含幼體示範園檢查飛行、鏡頭與著陸。省略 JUVENILE 保留原成鳥測試。
+
+## 0.1.100 · 施工警戒
+src/journal.ts 只在成功施工後記錄聲源格。src/startle.ts 在既有動畫取樣後，以聲源相對方位、個體、幼體權重及模擬時間計算瞬時姿勢。魚用 head、waist、peduncle、caudal、fan 做反向曲身。猛禽用 spine_3、head、tail_1，普氏野馬用 spine_6、head、雙耳、tail_1，灣鱷及異齒龍用 head、mandible、tail2、tail3。新家族要確認骨名、局部轉軸、形態與行為後再登錄。無須重製 GLB。
+- node test/skin.mjs 實載全物種三階 LOD，確認動畫重採樣後警戒不累加，至少三個關節有反應且避開翼、腿、腳與趾骨。
+- 設 URL 為建置預覽，各測試指定不同 OUT 目錄。ALERT=1 node tools/repose.mjs 以固定基底相位比較十種近景。SWIM_ALERT=1 node tools/repose.mjs 以幼魚實際遊戲時序檢查全身。node tools/startle-touch.mjs 操作地形、存讀、追蹤和活動紀錄。

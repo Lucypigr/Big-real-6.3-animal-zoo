@@ -1,5 +1,5 @@
 import { milestone } from "./growth.ts";
-import type { World } from "./world.ts";
+import { N, x, z, catalog, type World } from "./world.ts";
 
 type Animal = World["animals"][number];
 export const limit = 12;
@@ -7,7 +7,13 @@ const measures = { 進食: "飢餓", 飲水: "口渴", 休息: "體力", 治療:
 export type EventEntry = {
   at: number;
   kind:
-    keyof typeof measures | "分食給" | "取用留食" | "互動" | "成年" | "亞成年";
+    | keyof typeof measures
+    | "施工警戒"
+    | "分食給"
+    | "取用留食"
+    | "互動"
+    | "成年"
+    | "亞成年";
   value: number;
 };
 
@@ -38,6 +44,8 @@ export function validJournal(a: Animal, now: number, aquatic: boolean) {
       )
         return false;
       prev = e.at;
+      if (e.kind === "施工警戒")
+        return Number.isInteger(e.value) && e.value >= 0 && e.value < N * N;
       if (e.kind === "互動" || e.kind === "分食給" || e.kind === "取用留食")
         return Number.isSafeInteger(e.value) && e.value > 0 && e.value !== a.id;
       if (e.kind === "成年" || e.kind === "亞成年")
@@ -63,6 +71,10 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if (e.kind === "施工警戒")
+    return (
+      "施工警戒 · 聲源 (" + (x(e.value) + 1) + ", " + (z(e.value) + 1) + ")"
+    );
   if (e.kind === "分食給") return "分食給幼鳥 " + e.value;
   if (e.kind === "取用留食") return "取用親鳥 " + e.value + " 的留食";
   if (e.kind === "互動") return "與同伴 " + e.value + " 互動";
@@ -76,4 +88,39 @@ export function describe(e: EventEntry) {
     " → " +
     (e.kind === "休息" || e.kind === "治療" ? 100 : 0)
   );
+}
+
+// Deduplicate adjacent edits during a single construction burst.
+// Never suspend feeding, social contact, rest or an airborne passage.
+export function alertable(a: Animal) {
+  return (
+    a.health === 100 &&
+    !a.contact &&
+    !a.passage &&
+    !["進食", "飲水", "休息"].includes(a.action) &&
+    !(catalog[a.species].domain === "飛行" && a.path.length)
+  );
+}
+export function disturbance(a: Animal, now: number, window = 30) {
+  const events = a.journal;
+  if (!events) return;
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (now - e.at >= window || e.kind === "治療") return;
+    if (e.kind === "施工警戒" && now >= e.at) return e;
+  }
+}
+export function construction(w: World, p: number) {
+  for (const a of w.animals) {
+    if (
+      !alertable(a) ||
+      disturbance(a, w.time, 80) ||
+      a.journal?.some((e) => e.kind === "治療" && w.time - e.at < 30)
+    )
+      continue;
+    const to = a.path[0] ?? a.p;
+    const dx = x(a.p) + (x(to) - x(a.p)) * a.t - x(p);
+    const dz = z(a.p) + (z(to) - z(a.p)) * a.t - z(p);
+    if (dx * dx + dz * dz <= 6.25) logEvent(a, w.time, "施工警戒", p);
+  }
 }

@@ -15,7 +15,13 @@ import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
 import { familyContact, familyEvent, type Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
-import { describe, limit, healthText } from "./journal.ts";
+import {
+  alertable,
+  disturbance,
+  describe,
+  limit,
+  healthText,
+} from "./journal.ts";
 import { care } from "./care.ts";
 import { budget, expand, nextPhase, phases } from "./blueprint.ts";
 import estates from "./estate.json";
@@ -74,7 +80,13 @@ function behaviour(a: (typeof w.animals)[number]) {
     const label = b && familyContact(a, b, w.time);
     if (label) return label + " " + b!.id;
   }
-  return (treatment(a, w.time) ? "治療後觀察 · " : "") + activity(a);
+  return (
+    (treatment(a, w.time)
+      ? "治療後觀察 · "
+      : alertable(a) && disturbance(a, w.time)
+        ? "施工警戒 · "
+        : "") + activity(a)
+  );
 }
 function scopeReadout() {
   const scope = v.scope;

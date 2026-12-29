@@ -1,0 +1,72 @@
+{
+  "ageTicks": [
+    0,
+    1,
+    7,
+    15,
+    30
+  ],
+  "metric": "L2 distance across head matrix elements 0..11, look at tick 7, fixed idle phase",
+  "samples": {
+    "kite": {
+      "maxDrift": 0,
+      "lookVsStart": 0.456765,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "sea-eagle": {
+      "maxDrift": 0,
+      "lookVsStart": 0.614876,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "haast": {
+      "maxDrift": 0,
+      "lookVsStart": 0.7847,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "takhi": {
+      "maxDrift": 0,
+      "lookVsStart": 0.577864,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "sail": {
+      "maxDrift": 0,
+      "lookVsStart": 0.528655,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "river": {
+      "maxDrift": 0,
+      "lookVsStart": 0.528655,
+      "endVsStart": 0.0,
+      "closedAt1": true
+    },
+    "rainbow": {
+      "maxDrift": 0,
+      "lookVsStart": 0.331484,
+      "endVsStart": 0.0,
+      "closedAt1": false
+    },
+    "char": {
+      "maxDrift": 0,
+      "lookVsStart": 0.331483,
+      "endVsStart": 0.0,
+      "closedAt1": false
+    },
+    "grayling": {
+      "maxDrift": 0,
+      "lookVsStart": 0.331483,
+      "endVsStart": 0.0,
+      "closedAt1": false
+    },
+    "koi": {
+      "maxDrift": 0,
+      "lookVsStart": 0.331484,
+      "endVsStart": 0.0,
+      "closedAt1": false
+    }
+  }
+}

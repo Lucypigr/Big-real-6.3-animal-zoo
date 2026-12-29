@@ -1,3 +1,5 @@
+import { alertable, disturbance } from "./journal.ts";
+import { alertPose, vigilance } from "./startle.ts";
 import { recovery, recoverPose } from "./recovery.ts";
 import { baitSkin } from "./bait.ts";
 import { trayClearance } from "./trayClearance.ts";
@@ -2274,11 +2276,22 @@ export async function view(
           !a.passage
             ? recovery(a, now)
             : undefined;
+        const noise =
+          !reaction && !stepping && alertable(a) && disturbance(a, now);
+        let alert: ReturnType<typeof vigilance> | undefined;
+        if (noise) {
+          const site = position(noise.value);
+          const bearing =
+            Math.atan2(root.position.z - site.z, site.x - root.position.x) +
+            Math.PI -
+            yaw;
+          alert = vigilance(a.species, a.id, now - noise.at, young, bearing);
+        }
         const watcher = watchers.get(a.id);
         const look = visual.gaze!(
           now,
           greeting ??
-            (!reaction
+            (!reaction && !alert
               ? watcher && notice(w, a, watcher, root.position, yaw, fraction)
               : undefined),
           !!greeting ||
@@ -2384,6 +2397,8 @@ export async function view(
               }
               if (glance || carePitch)
                 aimHead(instance!.skeletons[0], yaw, carePitch, glance);
+              if (alert)
+                alertPose(instance!.skeletons[0], a.species, yaw, alert);
               if (reaction)
                 recoverPose(instance!.skeletons[0], a, yaw, reaction);
               settleBird(instance!.skeletons[0], yaw, a.id, rest, breath);
@@ -2448,6 +2463,8 @@ export async function view(
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
               else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
+              if (alert)
+                alertPose(instance!.skeletons[0], a.species, yaw, alert);
               if (reaction)
                 recoverPose(instance!.skeletons[0], a, yaw, reaction);
             },
@@ -2626,6 +2643,7 @@ export async function view(
           const amount = Math.max(
             closure(a.species, a.id, now, rest),
             reaction?.blink ?? 0,
+            alert?.blink ?? 0,
           );
           if (amount > 0.001)
             visual.lids ??= eyelids(

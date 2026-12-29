@@ -4852,3 +4852,68 @@ test("不同偏好在交接瞬間分別看見雙隻和單隻，後一站須服�
   deck.lastView!.subject = 1;
   assert.throws(() => unpack(w));
 });
+
+import { disturbance, alertable } from "../src/journal.ts";
+import { vigilance } from "../src/startle.ts";
+test("施工成功才驚動附近個體，連續編輯只記一次，存讀保留聲源、有效期及費用", () => {
+  const w = demo(),
+    a = w.animals[0],
+    other = w.animals[1];
+  assert.ok(edit(w, a.p, "升高"));
+  assert.equal(edit(w, 180, "升高"), "");
+  assert.equal(edit(w, 96, "補料"), "");
+  assert.equal(a.journal, undefined);
+  const balance = w.cash;
+  assert.equal(edit(w, 66, "拆除"), "");
+  assert.equal(edit(w, 66, "圍欄"), "");
+  assert.equal(w.cash, balance - 55);
+  assert.equal(a.journal?.length, 1);
+  assert.equal(other.journal, undefined);
+  const e = disturbance(a, 0)!;
+  assert.equal(e.value, 66);
+  assert.match(describe(e), /施工警戒 · 聲源 \(7, 5\)/);
+  assert.equal(a.health, 100);
+  const saved = unpack(w);
+  assert.deepEqual(saved, w);
+  assert.deepEqual(disturbance(saved.animals[0], 29), e);
+  assert.equal(disturbance(a, 30), undefined);
+  w.time = 80;
+  assert.equal(edit(w, 66, "拆除"), "");
+  assert.equal(a.journal?.length, 2);
+  for (const value of [-1, 0.5, N * N]) {
+    e.value = value;
+    assert.throws(() => unpack(w));
+  }
+});
+test("施工不打斷飲食、休息、親子互動、飛行、治療及恢復", () => {
+  for (const action of ["進食", "飲水", "休息"]) {
+    const w = demo(),
+      a = w.animals[0];
+    a.action = action;
+    assert.equal(edit(w, 66, "拆除"), "");
+    assert.equal(a.journal, undefined);
+  }
+  const w = demo("黑鳶"),
+    a = w.animals[0];
+  assert.ok(!alertable({ ...a, path: [85] }));
+  assert.ok(!alertable({ ...a, contact: { peer: 2, since: 0 } }));
+  a.health = 65;
+  assert.ok(!alertable(a));
+  assert.equal(edit(w, a.p, "治療"), "");
+  assert.equal(edit(w, 68, "拆除"), "");
+  assert.deepEqual(
+    a.journal?.map((e) => e.kind),
+    ["治療"],
+  );
+});
+test("水陸空警戒以施工方向轉頭，幼體反應較早，動作起訖回到原骨架", () => {
+  for (const name of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const pose = (t: number, y = 0, angle = 1) =>
+      vigilance(name, 1, t, y, angle);
+    assert.ok(pose(6).turn > 0 && pose(6, 0, -1).turn < 0);
+    assert.ok(pose(1, 1).recoil > pose(1).recoil);
+    assert.equal(pose(7, 0, Math.PI).turn, 0);
+    for (const t of [0, 30])
+      assert.ok(Object.values(pose(t)).every((n) => n === 0));
+  }
+});

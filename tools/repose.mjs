@@ -2,6 +2,8 @@ import { chromium } from "playwright";
 import { demo, catalog, tick, edit } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const swimAlert = !!process.env.SWIM_ALERT;
+const startled = !!process.env.ALERT;
 const recovering = !!process.env.RECOVERY;
 const out = process.env.OUT;
 fs.mkdirSync(out, { recursive: true });
@@ -30,10 +32,27 @@ try {
   for (const [s, c] of Object.entries(catalog)) {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
       continue;
-    const w = demo(s),
+    if (swimAlert && c.domain !== "水生") continue;
+    const w = demo(s, swimAlert),
       a = w.animals[0];
     const samples = [];
-    if (recovering) {
+    if (swimAlert) {
+      assert.equal(edit(w, 66, "拆除"), "");
+      for (let t = 0; t <= 30; t++) {
+        if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30].includes(t))
+          samples.push(structuredClone(w));
+        tick(w);
+      }
+    } else if (startled) {
+      assert.equal(edit(w, a.p - 16, "拆除"), "");
+      assert.equal(a.journal.at(-1).kind, "施工警戒");
+      for (const age of [0, 1, 7, 15, 30]) {
+        const state = structuredClone(w);
+        state.time = 30;
+        state.animals[0].journal.at(-1).at = 30 - age;
+        samples.push(state);
+      }
+    } else if (recovering) {
       a.health = 48;
       assert.equal(edit(w, a.p, "治療"), "");
       // Same idle clip phase at every sample isolates the additive pose.
@@ -53,12 +72,12 @@ try {
     }
     const start = samples[0].time;
     const shots = await p.evaluate(
-      async ({ samples, c }) => {
+      async ({ samples, c, swimAlert }) => {
         const v = lab.v;
         const apply = (w) => Object.assign(lab.world(), w);
         apply(samples[0]);
         v.reset();
-        v.focus(1, 0, true);
+        v.focus(1, 0, !swimAlert);
         function draw() {
           v.engine.beginFrame();
           v.draw(0, 0);
@@ -81,6 +100,11 @@ try {
           fish = c.domain === "水生";
         v.cam.alpha = Math.PI - actor().rotation.y + (bird ? -2.13 : 1.38);
         if (!fish) v.cam.radius *= bird ? 0.86 : 0.74;
+        if (swimAlert) {
+          v.cam.alpha = -Math.PI / 2;
+          v.cam.beta = 0.76;
+          v.cam.radius = c.length * 0.88;
+        }
         const result = [];
         for (const w of samples) {
           apply(w);
@@ -130,7 +154,7 @@ try {
         }
         return result;
       },
-      { samples, c },
+      { samples, c, swimAlert },
     );
     console.log(
       c.asset,
@@ -144,7 +168,13 @@ try {
         Buffer.from(shot, "base64"),
       ),
     );
-    if (recovering) {
+    if (swimAlert) {
+      assert.ok(shots.length === 16 && shots.every((s) => !s.closed));
+      assert.ok(
+        Math.hypot(...shots.at(-1).head.map((v, i) => v - shots[0].head[i])) >
+          1.2,
+      );
+    } else if (recovering || startled) {
       const rotation = shots[2].rotation;
       const distance = (s) =>
         Math.hypot(...s.rotation.map((v, i) => v - rotation[i]));

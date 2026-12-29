@@ -366,3 +366,60 @@ test("魚鰓蓋左右誤綁與漏綁，即使骨數及權重和正確亦拒收",
     }
   }
 });
+
+import { alertPose, vigilance } from "../src/startle.ts";
+import { catalog } from "../src/world.ts";
+test("量產骨架實載三階 LOD，警戒關節有動作、暫停重新取樣不漂移且不扭動支撐腳", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const [species, c] of Object.entries(catalog))
+      for (const lod of ["", "-mid", "-far"]) {
+        const key = c.asset + lod;
+        const asset = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const inst = asset.instantiateModelsToScene(),
+          rig = inst.skeletons[0];
+        const groups = inst.animationGroups;
+        for (const g of groups) g.start(true, 1, g.from, g.to).pause();
+        const sample = () => {
+          for (const g of groups) g.goToFrame(g.from + 0.04 * (g.to - g.from));
+        };
+        const snapshot = () =>
+          Object.fromEntries(
+            rig.bones.map((b) => [
+              b.name,
+              b.getTransformNode().rotationQuaternion.asArray(),
+            ]),
+          );
+        sample();
+        const base = snapshot();
+        const apply = () => {
+          sample();
+          alertPose(rig, species, 0, vigilance(species, 1, 2, 0.7, 1.1));
+          return snapshot();
+        };
+        const once = apply(),
+          again = apply();
+        let moving = 0;
+        for (const [name, q] of Object.entries(once)) {
+          const delta = (other) =>
+            Math.hypot(...q.map((v, i) => v - other[name][i]));
+          assert.ok(delta(again) < 1e-5, key + " drift " + name);
+          if (delta(base) > 0.001) {
+            moving++;
+            assert.doesNotMatch(name, /foot|leg|toe|ankle|wing/i, key);
+          }
+        }
+        assert.ok(moving >= 3, key + " missing pose channels");
+        inst.dispose();
+        asset.dispose();
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
