@@ -1,0 +1,126 @@
+import {
+  Matrix,
+  Vector3 as V,
+  VertexData,
+  type Mesh,
+  type Skeleton,
+} from "@babylonjs/core";
+
+// Each lobe spans two projected joint centres. Ratios outside 0..1 extend
+// past a terminal bone pivot to cover the beak, muzzle or tail tip.
+type Lobe = [string, string, number, number, number, number];
+const land: Lobe[] = [
+  ["body", "head", -0.38, 1.33, 0.58, 0.83],
+  ["body", "head", 0.58, 1.93, 0.34, 0.67],
+  ["tail1", "tail2", -0.52, 1.68, 0.41, 0.71],
+  ["tail2", "tail3", -0.33, 2.35, 0.26, 0.68],
+  ...["fore-1", "fore1", "hind-1", "hind1"].flatMap((leg): Lobe[] => [
+    [leg, leg + "Foot", -0.2, 1.43, 0.23, 0.55],
+    [leg + "Foot", leg + "Foot", 0, 1, 0.22, 0.89],
+  ]),
+];
+const birds: Lobe[] = [
+  ["tail_3", "hips", -0.61, 1.61, 0.24, 0.64],
+  ["hips", "head", -0.67, 1.58, 0.32, 0.75],
+  ...["L", "R"].flatMap((s): Lobe[] => [
+    ["Foot_" + s, "Toes_" + s, -1, 2, 0.12, 0.95],
+    ["wing_1_" + s, "wing_3_" + s, -0.42, 1.6, 0.21, 0.46],
+    ["wing_3_" + s, "wing_tip_" + s, -0.35, 1.36, 0.18, 0.41],
+  ]),
+];
+const fish: Lobe[] = [
+  ["thorax", "head", -1.35, 2.56, 0.195, 0.82],
+  ["thorax", "caudal", -0.66, 1.54, 0.169, 0.77],
+  ["peduncle", "fan", -0.08, 2.42, 0.116, 0.7],
+];
+export function groundShadow(
+  mesh: Mesh,
+  rig: Skeleton,
+  length: number,
+  domain: string,
+) {
+  const aquatic = domain === "水生",
+    bird = domain === "飛行";
+  const unit = length / (aquatic ? 0.79 : bird ? 1.176 : 4);
+  const layout = aquatic ? fish : bird ? birds : land;
+  const joints = [...new Set(layout.flatMap(([a, b]) => [a, b]))].map(
+    (name) => {
+      const node = rig.bones.find((b) => b.name === name)?.getTransformNode();
+      if (!node) throw Error("Missing shadow joint " + name);
+      return { name, node, point: new V() };
+    },
+  );
+  const n = layout.length,
+    positions = new Float32Array(n * 12),
+    colors = new Float32Array(n * 16).fill(1);
+  const data = new VertexData();
+  data.positions = positions;
+  data.colors = colors;
+  data.normals = new Float32Array(n * 12);
+  const indices: number[] = [],
+    uvs: number[] = [];
+  data.indices = indices;
+  data.uvs = uvs;
+  const patches = layout.map(([a, b, start, end, width, alpha], i) => {
+    const v = i * 4;
+    indices.push(v + 3, v + 1, v, v + 2, v + 3, v);
+    uvs.push(0, 0, 1, 0, 0, 1, 1, 1);
+    for (let j = 0; j < 4; j++) data.normals![(v + j) * 3 + 1] = 1;
+    return {
+      a: joints.find((j) => j.name === a)!.point,
+      b: joints.find((j) => j.name === b)!.point,
+      start,
+      end,
+      width,
+      alpha,
+    };
+  });
+  data.applyToMesh(mesh, true);
+  mesh.hasVertexAlpha = true;
+  const inv = Matrix.Identity(),
+    local = new V();
+  return (floor: number, size: number, sun: V, cast: boolean) => {
+    // Retain the existing contact mesh, material and parent disposal. Invert
+    // the final world transform so even a pitching fish casts onto a flat bed.
+    mesh.computeWorldMatrix(true).invertToRef(inv);
+    const scale = unit * size;
+    const drift = cast ? Math.min(1.6, -0.72 / sun.y) : 0;
+    for (const j of joints) {
+      j.node.computeWorldMatrix(true).getTranslationToRef(j.point);
+      const h = Math.max(0, j.point.y - floor);
+      const offset = h * drift * (aquatic ? 0.54 : 1);
+      j.point.x += offset * sun.x;
+      j.point.z += offset * sun.z;
+      j.point.y = h;
+    }
+    let k = 0;
+    for (const { a, b, start, end, width, alpha } of patches) {
+      const dx = b.x - a.x,
+        dz = b.z - a.z,
+        d = Math.hypot(dx, dz);
+      const ux = d < 1e-5 ? 1 : dx / d,
+        uz = d < 1e-5 ? 0 : dz / d;
+      const h = (a.y + b.y) * 0.5;
+      const radius =
+        width * scale + Math.min(0.18 * scale, h * (aquatic ? 0.04 : 0.14));
+      const fade = alpha / (1 + (h * (aquatic ? 0.48 : 0.54)) / scale);
+      const pad = Math.max(0, radius - d * (end - start) * 0.5);
+      for (let i = 0; i < 4; i++) {
+        const along = i % 2 ? end * d + pad : start * d - pad;
+        const cross = i < 2 ? radius : -radius;
+        V.TransformCoordinatesFromFloatsToRef(
+          a.x + along * ux - cross * uz,
+          floor,
+          a.z + along * uz + cross * ux,
+          inv,
+          local,
+        );
+        local.toArray(positions, 3 * k);
+        colors[4 * k + 3] = fade;
+        k++;
+      }
+    }
+    mesh.updateVerticesData("position", positions, true);
+    mesh.updateVerticesData("color", colors);
+  };
+}

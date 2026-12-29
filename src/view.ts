@@ -1,3 +1,4 @@
+import { groundShadow } from "./groundShadow.ts";
 import { littoral } from "./littoral.ts";
 import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
@@ -1302,6 +1303,7 @@ export async function view(
     return {
       root,
       blob,
+      shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
       peck: undefined as ReturnType<typeof peckRig> | undefined,
       lids: undefined as ReturnType<typeof eyelids> | undefined,
@@ -2262,6 +2264,24 @@ export async function view(
           }
         }
         if (age) visual.blob.position.y /= size;
+        if (lod === "") {
+          const model = catalog[a.species];
+          visual.shadePose ??= groundShadow(
+            visual.blob,
+            instance!.skeletons[0],
+            model.length,
+            model.domain,
+          );
+          const floor = aquatic
+            ? position(a.p).y - 1.29
+            : root.position.y + visual.blob.position.y * size;
+          visual.shadePose(
+            floor,
+            size,
+            sun.direction,
+            !scene.shadowsEnabled && !raining,
+          );
+        }
         if (single && close) {
           visual.anchor ??= headAnchor(instance!.skeletons[0], a.species);
           visual.anchor(cam.target);

@@ -241,3 +241,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ### 2026-12-29 · 0.1.62 · goal1
 基準 bdf9327。整合茶屋和觀景臺現場剖視、折返排隊朝向和隊首伸手。沿用現有建物材質批次，保留佇列、收入、存檔。npm test 137 + 5 全過，無跳過，npm run build 成功。counter-touch、map-touch、tea-touch、crowd 通過，預覽包 37 檔與本機 HTTP 比對一致。服務時間點截圖和限制見 QUALITY。未發布。
+
+### 2026-12-29 · 0.1.63 · goal1
+基準 d21abf0，八種動物近景共用骨架投影，沿用原本中遠景。npm test 138 + 5 全過，零跳過。npm run build、八種近景、三種飛行取樣、八景園觸控追蹤及旋轉通過。python3 tools/package.py --preview 比對 37 檔一致。見 QUALITY.md。未部署。

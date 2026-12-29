@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.62
+# Goal 1 · 霧溪谷 0.1.63
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
@@ -247,3 +247,6 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 
 ## 2026-12-29 · 0.1.62 · goal1
 由 bdf9327 接續。營運 → 即時營運圖 → 茶屋或觀景臺 → 看現場，或茶屋調度點店名。src/view.ts 的 visitSite 暫時只畫建物下半部，縮遠、移開或切全園恢復。src/attention.ts、visitor.ts、crowd.ts 控制隊列朝向及伸手，未變更服務契約。測試和圖見 QUALITY。下一批回到全園與八物種整體驗收，保留取茶未實際持杯、人群仍可能局部穿插的限制。商業級寫實 0/8，WebGPU、真機與重大版本完整回歸待辦。未發布。
+
+## 2026-12-29 · 0.1.63 · goal1
+從 d21abf0 接續。存檔 → 八景園 → 追蹤 → 放大。src/view.ts 與 groundShadow.ts 套用近景骨架投影，指令及限制見 docs/FACTORY.md、QUALITY.md。八種可玩，商業級寫實正式驗收 0/8。後續宜按八景園玩家路徑整批評估各個體的畫面占比與棲地反差，特別是鳥起降與水陸交界。維持手動旋轉縮放，不為觀察改動模擬。尚未完成重大回歸、WebGPU、iPhone 實機。未發布。

@@ -3270,3 +3270,56 @@ test("六位茶客沿折返隊伍面向前一位，僅隊首取茶，反向入�
   c.stock = 0;
   assert.equal(head(26), 0);
 });
+
+import { Skeleton, Bone, MeshBuilder } from "@babylonjs/core";
+import { groundShadow } from "../src/groundShadow.ts";
+test("游魚俯仰時陰影貼住池底，擺尾只改尾影，光向隨雨天停用", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    const root = new TransformNode("fish", scene);
+    root.position.set(7, -0.26, -9);
+    root.rotation.set(0.06, 0.84, -0.41);
+    root.scaling.setAll(0.53);
+    const rig = new Skeleton("fish", "fish", scene);
+    const joints = ["head", "thorax", "peduncle", "caudal", "fan"].map(
+      (name, i) => {
+        const joint = new TransformNode(name, scene);
+        joint.parent = root;
+        joint.position.x = (1 - i) * 0.09;
+        new Bone(name, rig).linkTransformNode(joint);
+        return joint;
+      },
+    );
+    const mesh = MeshBuilder.CreateGround("contact", {}, scene);
+    mesh.parent = root;
+    mesh.rotation.z = 0.41;
+    mesh.position.y = -1.8;
+    mesh.scaling.set(0.22, 1, 0.24);
+    const shadow = groundShadow(mesh, rig, 0.79, "水生");
+    const run = (offset: number, cast: boolean) => {
+      shadow(-1.29, 0.53, new Vector3(offset, -1, 0.44), cast);
+      const pos = mesh.getVerticesData("position")!;
+      assert.equal(pos.length, 36);
+      for (let i = 0; i < pos.length; i += 3) {
+        const v = Vector3.TransformCoordinates(
+          Vector3.FromArray(pos, i),
+          mesh.computeWorldMatrix(true),
+        );
+        assert.ok(Math.abs(v.y + 1.29) < 1e-5);
+      }
+      return Array.from(pos);
+    };
+    const start = run(0.5, true);
+    joints.at(-1)!.position.z = 0.08;
+    const next = run(0.5, true);
+    assert.deepEqual(next.slice(0, 24), start.slice(0, 24));
+    assert.notDeepEqual(next.slice(24), start.slice(24));
+    assert.notDeepEqual(next, run(-0.5, true));
+    assert.deepEqual(run(0.5, false), run(-0.5, false));
+    assert.equal(mesh.subMeshes.length, 1);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

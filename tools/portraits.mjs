@@ -22,10 +22,13 @@ try {
   await p.goto((process.env.URL || "http://localhost:4173") + "/?gl2&lab");
   await p.waitForFunction(() => window.lab?.frames.length > 2);
   await p.tap("#pause");
-  await p.evaluate(() => {
-    lab.v.engine.stopRenderLoop();
-    lab.v.quality(1);
-  });
+  await p.evaluate(
+    (q) => {
+      lab.v.engine.stopRenderLoop();
+      lab.v.quality(q);
+    },
+    process.env.SHADOW ? 0 : 1,
+  );
   for (const [s, c] of Object.entries(catalog)) {
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(c.asset))
       continue;
@@ -40,7 +43,7 @@ try {
     for (const id of process.env.PATTERNS ? [1, 2, 3] : [1]) {
       w.animals[0].id = id;
       const data = await p.evaluate(
-        async ({ w, c, soar }) => {
+        async ({ w, c, soar, shade }) => {
           const v = lab.v;
           Object.assign(lab.world(), w);
           v.reset();
@@ -50,6 +53,11 @@ try {
           v.cam.radius = fish ? 0.82 : bird ? c.length * 1.07 : 3.12;
           v.cam.beta = fish ? 0.92 : 1.42;
           v.cam.alpha = -1.97;
+          if (shade) {
+            v.cam.radius = fish ? 1.52 : bird ? c.length * 1.52 : 4.05;
+            v.cam.beta = fish ? 0.32 : 0.89;
+            v.cam.alpha = -1.67;
+          }
           if (soar) {
             v.cam.radius = c.span * 1.06;
             v.cam.alpha = -1.31;
@@ -92,10 +100,35 @@ try {
             probe: !!v.scene.environmentTexture?.isReady(),
             indices: v.scene.getActiveIndices(),
           };
+          if (shade) {
+            const contacts = node
+              .getChildMeshes()
+              .filter((m) => m.name === "contact");
+            const contact = contacts[0];
+            const pos = contact.getVerticesData("position");
+            const m = contact.computeWorldMatrix(true).m;
+            const heights = [];
+            for (let i = 0; i < pos.length; i += 3)
+              heights.push(
+                m[1] * pos[i] + m[5] * pos[i + 1] + m[9] * pos[i + 2] + m[13],
+              );
+            const count = (bird ? 8 : fish ? 3 : 12) * 6;
+            if (
+              contacts.length !== 1 ||
+              contact.subMeshes[0].indexCount !== count ||
+              !pos.every(Number.isFinite)
+            )
+              throw Error(
+                c.asset + " invalid batch " + contact.subMeshes[0].indexCount,
+              );
+            const spread = Math.max(...heights) - Math.min(...heights);
+            if (!(spread < 0.0001)) throw Error(c.asset + " unlevel " + spread);
+            info.shadow = { indices: count, floor: heights[0], spread };
+          }
           if (JSON.stringify(lab.world()) !== JSON.stringify(w))
             throw Error("sim changed");
           let oblique;
-          if (c.asset === "river" || c.asset === "sail") {
+          if (!shade && (c.asset === "river" || c.asset === "sail")) {
             v.cam.radius = 2.12;
             v.cam.alpha = -2.47;
             v.cam.beta = 1.27;
@@ -105,7 +138,7 @@ try {
           }
           return { day, info, oblique };
         },
-        { w, c, soar: !!process.env.SOAR },
+        { w, c, soar: !!process.env.SOAR, shade: !!process.env.SHADOW },
       );
       console.log(c.asset, JSON.stringify(data.info));
       assert.equal(data.info.lod, "");

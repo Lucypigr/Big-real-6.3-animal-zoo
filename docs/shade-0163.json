@@ -1,0 +1,190 @@
+{
+  "standing": {
+    "kite": {
+      "pigment": 29399.473341149278,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 125028,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.018000000000000016,
+        "spread": 0
+      },
+      "previousIndices": 124986
+    },
+    "sea-eagle": {
+      "pigment": 42055.37505888101,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 126324,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.018000000000000016,
+        "spread": 0
+      },
+      "previousIndices": 126282
+    },
+    "haast": {
+      "pigment": 29084.65182596119,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 127620,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.018000000000000016,
+        "spread": 0
+      },
+      "previousIndices": 127578
+    },
+    "rainbow": {
+      "pigment": 40313.92826483655,
+      "lod": "",
+      "ready": true,
+      "bones": 11,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 84642,
+      "shadow": {
+        "indices": 18,
+        "floor": -1.290000032988606,
+        "spread": 5.8966165283891314e-12
+      },
+      "previousIndices": 84630
+    },
+    "char": {
+      "pigment": 40543.42291734973,
+      "lod": "",
+      "ready": true,
+      "bones": 11,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 84642,
+      "shadow": {
+        "indices": 18,
+        "floor": -1.2900000329910102,
+        "spread": 6.601608149026106e-12
+      },
+      "previousIndices": 84630
+    },
+    "koi": {
+      "pigment": 44052.984408141114,
+      "lod": "",
+      "ready": true,
+      "bones": 11,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 78234,
+      "shadow": {
+        "indices": 18,
+        "floor": -1.290000032990417,
+        "spread": 6.1592952960154435e-12
+      },
+      "previousIndices": 78222
+    },
+    "sail": {
+      "pigment": 39211.965206096414,
+      "lod": "",
+      "ready": true,
+      "bones": 18,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 161808,
+      "shadow": {
+        "indices": 72,
+        "floor": 0.018000000000000016,
+        "spread": 0
+      },
+      "previousIndices": 161742
+    },
+    "river": {
+      "pigment": 40340.36766186659,
+      "lod": "",
+      "ready": true,
+      "bones": 18,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 144882,
+      "shadow": {
+        "indices": 72,
+        "floor": 0.018000000000000016,
+        "spread": 0
+      },
+      "previousIndices": 144816
+    }
+  },
+  "flight": {
+    "kite": {
+      "pigment": 29399.473341149278,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 130284,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.017999999999999794,
+        "spread": 0
+      }
+    },
+    "sea-eagle": {
+      "pigment": 42055.37505888101,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 131580,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.017999999999999794,
+        "spread": 0
+      }
+    },
+    "haast": {
+      "pigment": 29084.65182596119,
+      "lod": "",
+      "ready": true,
+      "bones": 55,
+      "normal": true,
+      "orm": true,
+      "albedo": true,
+      "probe": true,
+      "indices": 132876,
+      "shadow": {
+        "indices": 48,
+        "floor": 0.017999999999999794,
+        "spread": 0
+      }
+    }
+  }
+}

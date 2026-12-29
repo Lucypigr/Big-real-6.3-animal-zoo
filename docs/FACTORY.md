@@ -141,3 +141,6 @@ test/tetrapod.py 讀回後只在測試圖中合併座標相等的 UV 接縫點�
 
 ### 0.1.59 四足家族
 tools/river.py 依截面站點與環角展開軀幹和上下顎，腹側留縫，末端依周長減少重複。四肢、骨板與帆仍為投影。眼、牙、口腔與鼻孔取 tools/hide.py 同一色圖、法線與 ORM 的平滑小區域。新頭型需同步核對 test/tetrapod.py 的吻背取樣區，不能把無樣本視為通過。python3 tools/factory.py --family river 同批匯出兩種三級模型。
+
+### 0.1.63 · 近景骨架投影
+src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨架時須核對各段起點、終點、兩端延伸比例、半寬與遮蔽強度，特別是翼尖、足爪、吻部和尾末。沿用各個體的 contact 網格、材質與銷毀流程，近景以外保留原單面片。SHADOW=1 OUT=/tmp/check URL=http://127.0.0.1:3000 node tools/portraits.mjs 批次核對八種骨架、貼圖、平面高度和索引數。加 SOAR=1 檢查三種猛禽的短飛姿勢。此模式使用平衡畫質與俯視鏡位。
