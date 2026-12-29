@@ -1,3 +1,4 @@
+import { switchStudy, sign, signPrice, suggestion } from "./crowdNoise.ts";
 import { type World, N, publicWay } from "./world.ts";
 import {
   survey,
@@ -41,7 +42,7 @@ export function surveyPanel(
   group.className = "survey-controls";
   section.append(menu, map, key, group);
   group.append(list, info, message);
-  menu.value=initial;
+  menu.value = initial;
   let layer: Layer = initial,
     selected: number | undefined,
     tracked: number | undefined,
@@ -60,8 +61,30 @@ export function surveyPanel(
     message.textContent = error || "已接通 · 支付 $" + quote;
     refresh(true);
   });
+  const help = document.createElement("small");
+  const study = action("啟用噪音模擬", () => {
+    const error = switchStudy(w);
+    if (!error) changed();
+    message.textContent =
+      error || (w.quiet ? "開始記錄人聲壓力" : "已停用並清除壓力");
+    refresh(true);
+  });
+  let site: number | undefined,
+    install = true;
+  const quiet = action("設安靜區", () => {
+    if (site === undefined) return;
+    const error = sign(w, site, install);
+    if (!error) changed();
+    message.textContent =
+      error || (install ? "已設安靜區，壓力將隨人聲降低而恢復" : "已撤下告示");
+    refresh(true);
+  });
+  let suggested: number | undefined;
+  const pinpoint = action("查看聲源", () => {
+    if (suggested !== undefined) select(suggested);
+  });
   const back = action("返回營運", () => go("營運"));
-  group.append(jump, handle, repair, back);
+  group.append(help, quiet, pinpoint, study, jump, handle, repair, back);
   function select(p: number) {
     selected = p;
     tracked = report.find((r) => r.p === p)?.animal;
@@ -178,6 +201,24 @@ export function surveyPanel(
         destination === "補給排程" && !w.staff ? "營運" : destination,
         current?.animal,
       );
+    study.hidden = help.hidden = layer !== "噪音";
+    study.textContent = w.quiet ? "停用並清除壓力" : "啟用噪音模擬";
+    help.textContent = w.quiet
+      ? "人聲達 22 會累積壓力，壓力達 25 時巡遊會避開人群。告示讓本格和上下左右的人聲減少 75%。"
+      : "目前僅預覽。啟用後動物會避開持續的喧鬧聲。";
+    const hot = layer === "噪音" ? suggestion(w) : undefined;
+    suggested = hot?.[0];
+    pinpoint.hidden = !hot;
+    if (hot)
+      pinpoint.textContent =
+        "定位未涵蓋聲源 " + coord(hot[0]) + " · 近 60 秒有 " + hot[1] + " 秒";
+    site = current?.emitter;
+    quiet.hidden = layer !== "噪音" || !w.quiet || site === undefined;
+    if (site !== undefined) {
+      install = !w.quiet?.zones.includes(site);
+      quiet.textContent =
+        (install ? "設安靜區 $" + signPrice : "撤下告示") + " · " + coord(site);
+    }
     const plan =
       layer === "水電" && current ? pipePlan(w, current.p) : undefined;
     repair.hidden = !plan;

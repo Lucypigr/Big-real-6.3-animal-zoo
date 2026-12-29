@@ -116,14 +116,16 @@ function inspect(file, dir, trees) {
   }
   const fox = cat || contract.family === "fox",
     deer = contract.family === "cervid",
-    horse = contract.family === "equid" || deer,
+    bovid = contract.family === "bovid",
+    horse = contract.family === "equid" || deer || bovid,
     fish = contract.domain === "水生";
   assert.equal(bones.length, contract.bones);
-  if (deer)
+  if (bovid) assert.ok(bones.includes("tail_6"));
+  if (deer || bovid)
     for (const side of ["l", "r"]) {
-      assert.ok(bones.includes("antler_" + side));
+      assert.ok(bones.includes((bovid ? "horn_" : "antler_") + side));
       for (const foot of ["front_leg_foot", "back_leg_toe"])
-        for (const digit of ["III", "IV"])
+        for (const digit of bovid ? ["II","III","IV","V"] : ["III", "IV"])
           assert.ok(bones.includes([foot, side, digit].join("_")));
     }
   if (horse || fox) {
@@ -294,6 +296,13 @@ function inspect(file, dir, trees) {
   if (fox)
     assert.ok(
       Math.abs(pos.max[0] - pos.min[0] - 3.68) < 0.18 && pos.max[1] > 1.54,
+    );
+  else if (bovid)
+    assert.ok(
+      pos.max[0] - pos.min[0] > 2.31 &&
+        pos.max[0] - pos.min[0] < 2.83 &&
+        pos.max[1] > 2.31,
+      file,
     );
   else if (deer)
     assert.ok(

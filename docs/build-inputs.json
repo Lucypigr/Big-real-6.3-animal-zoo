@@ -1,4 +1,12 @@
 {
+  "addax": {
+    "outputs": {
+      "addax-far.glb": "0b5d24482418d853fe9985c21a393b5c41308307cb2034e5072f6a61a8a7cbc2",
+      "addax-mid.glb": "9d2405f4640e5db1daec2b9185d8545d31b90b5397212df303fb50af6bcf93d5",
+      "addax.glb": "861942138318b26c87aefbfe6799590fc4e9fa3f7fa3f41f7b7c7cc16ee36b65"
+    },
+    "source": "012765b92ec0dd33336d60382206c449b4a936d2eb658a9366aa9f92421759b2"
+  },
   "arctic-fox": {
     "outputs": {
       "arctic-fox-far.glb": "2cbba27d74d7ac1b1505766928c0c1032751de334b8d8272936299f00d42571b",
@@ -118,6 +126,14 @@
       "eudimorphodon.glb": "6a4217064c2ba6a37ecc14e3773a40e4fa56bf6c30f379dc853ec15b150c0b30"
     },
     "source": "4a53ac68c74e8134cfd9163546b6de16f2d1ac1203bb49c2d71536c6fe0aecf1"
+  },
+  "gemsbok": {
+    "outputs": {
+      "gemsbok-far.glb": "0a1cfcf2c383b29e439b4e94f13ccd2270f3f72237a4377e1b8801261e0e7bdc",
+      "gemsbok-mid.glb": "a4811663306468ceb9120fa4fd0d97dac89e633fb83ad74004fa516b7cdf88a3",
+      "gemsbok.glb": "05a12b42162c784271909f2dd3b9a5924bce60bb6dff5bc86860d03590877487"
+    },
+    "source": "922a0d16234d5c42db67f1613c50d7530a229dee431fbad759680cffd6a4fa78"
   },
   "grayling": {
     "outputs": {
@@ -342,6 +358,14 @@
       "sail.glb": "04b4c574d59bff585994a7e0390f3b758b53760705a6025d8789b791accac704"
     },
     "source": "2a4abbfb10e128354586d8cf4641c9bb167cfe45e7a819d361b952403419d4cd"
+  },
+  "scimitar": {
+    "outputs": {
+      "scimitar-far.glb": "720b8658c8934cadb01a749d2298d25f1b8573fa33252db8ff45b238ac0b2bc0",
+      "scimitar-mid.glb": "2a5877e4f7301509aeb4001e3cd733a2d68a912aeb067bd2e3fdeb75bb643e30",
+      "scimitar.glb": "997fa4876948888a0446324928fa3b7baa75dd50c0bea52c12eeada5ae4142f2"
+    },
+    "source": "ea4cbefd7a5fd6bd2270de0b63dafcb9f2a0db3e3a907e0cb2c0c1b3fd680e87"
   },
   "sea-eagle": {
     "outputs": {

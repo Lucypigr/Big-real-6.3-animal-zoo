@@ -13,6 +13,7 @@ import { felineModels } from "./felids.ts";
 import { vulpines } from "./foxes.ts";
 import { reconstructions } from "./permian.ts";
 import { percidModels } from "./school.ts";
+import { bovidModels } from "./bovids.ts";
 import { equidModels, cervidModels } from "./equids.ts";
 import salmonids from "./salmonids.json" with { type: "json" };
 import raptors from "./raptors.json" with { type: "json" };
@@ -67,6 +68,7 @@ const masters = {
   stegosaur: [stegosaurModels, "陸地", 31, "ArmorAction"],
   skate: [skateModels, "水生", 43, "RajiformAction"],
   felid: [felineModels, "陸地", 59, "Stalk"],
+  bovid: [bovidModels, "陸地", 76, "Bovid"],
 } as const;
 type Family = keyof typeof masters;
 type Stock = (typeof masters)[Family][0];

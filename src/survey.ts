@@ -1,3 +1,4 @@
+import {sound,walkers} from "./crowdNoise.ts";
 import { contactSources, exposure } from "./vet.ts";
 import { protectedContact, sheltered } from "./ward.ts";
 import {
@@ -25,6 +26,7 @@ export const layers = [
   "水電",
   "安全",
   "干擾",
+  "噪音",
   "氣候",
   "補給",
   "檢疫",
@@ -37,6 +39,7 @@ export type Reading = {
   level: number;
   detail: string;
   animal?: number;
+  emitter?: number;
   destination: string;
 };
 export function survey(w: World, layer: Layer) {
@@ -102,17 +105,23 @@ export function survey(w: World, layer: Layer) {
         );
       }
       break;
+    case "噪音": {
+      const {people,index,source,hushed} = sound(w);
+      const label=(p:number)=>"人聲 "+index[p]+"/100";
+      const level=(v:number)=>v>=50?3:v>=22?2:v>=14?1:0;
+      for (const [p,c] of w.land.entries()) if(publicWay(c.type)) {
+        add(p,level(index[p]), c.type+" · "+(people.get(p)??0)+" 人 · "+label(p)+(w.quiet?.zones.includes(p)?" · 已設告示":hushed.has(p)?" · 安靜區":""),"團客");
+        spots.get(p)!.emitter=p;
+      }
+      for (const a of w.animals) {
+        const p=a.p, q=source[p], pressure=a.tension??0;
+        add(p,Math.max(level(index[p]),pressure>=60?3:pressure>=25?2:0),a.species+" #"+a.id+" · "+label(p)+(w.quiet?" · 壓力 "+pressure:"")+(q>=0?" · 主聲源 "+coord(q)+" "+w.land[q].type:" · 周圍無人"),"評估",a.id);
+        if(q>=0)spots.get(p)!.emitter=q;
+      }
+      break;
+    }
     case "擁塞": {
-      const counts = new Map<number, number>();
-      const passengers = new Set([
-        ...(w.transport?.line?.onboard ?? []),
-        ...(w.cable?.line?.riders.flat() ?? []),
-      ]);
-      for (const g of w.guests)
-        if (!passengers.has(g.id)) {
-          const p = g.t >= 0.5 ? (g.path[0] ?? g.p) : g.p;
-          counts.set(p, (counts.get(p) ?? 0) + 1);
-        }
+      const counts = walkers(w);
       for (const [p, c] of w.land.entries())
         if (publicWay(c.type)) {
           const people = counts.get(p) ?? 0;

@@ -9,6 +9,7 @@ import { isFelid } from "./felids.ts";
 import { isDigitigrade } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
+import { isBovid } from "./bovids.ts";
 import { isGrazer, isCervid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
@@ -126,6 +127,11 @@ export function mark(
   if (isSalmonid(species)) {
     const shade = parrShade(species, x, y, z);
     return [r * (1 - shade), g * (1 - shade * 0.84), b * (1 - shade * 0.57)];
+  }
+  if (isBovid(species)) {
+    // Juvenile ochre coat before the adult flank bars and mask develop.
+    const f = .73 * blend(.27,.56,y);
+    return [r+(.57-r)*f,g+(.296-g)*f,b+(.105-b)*f];
   }
   if (isCervid(species)) {
     const flank =

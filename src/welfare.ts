@@ -112,6 +112,11 @@ export function assess(w: World, a: Animal) {
   const rows = [
     ["活動空間", space + " / " + required + " 格", space >= required],
   ] as [string, string, boolean][];
+  if (w.quiet) {
+    const pressure = a.tension ?? 0;
+    rows.push(["人聲壓力", pressure + " / 100", pressure < 25]);
+    if (pressure >= 25) issues.push("查看園區熱圖的噪音層，在聲源設安靜區");
+  }
   if (w.mixing) {
     const mixed = residents.filter((b) => b.species !== a.species);
     if (mixed.length) {

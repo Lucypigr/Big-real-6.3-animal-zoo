@@ -727,3 +727,23 @@ section:has(#journey){width:min(390px,76vw)}
 .courseOption {display:inline-grid; gap:3px; font-size:.91em; margin:0 .35em .4em 0; max-width:100%}
 .courseOption select {font:inherit; font-size:16px; background:#fffef8; color:#163e32; min-height:44px; border-radius:7px; border:1px solid #79957e; padding:4px; max-width:100%}
 .courseOption select:disabled {opacity:1;background:#e1e9db}
+
+.roster-search {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 3px;
+}
+.roster-search input, .roster-search select {
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 9px;
+  border: 1px solid #819781;
+  background: #fffdf3;
+  color: #153c31;
+}
+.roster-search button {margin:0;}

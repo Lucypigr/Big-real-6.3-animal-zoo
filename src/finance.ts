@@ -1,3 +1,4 @@
+import { adFee } from "./marketing.ts";
 import { underwrite, cashSupport } from "./sandboxCash.ts";
 import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
@@ -52,6 +53,7 @@ type Snapshot = Counters & {
   sales: number;
   gifts?: number;
   education?: number;
+  marketing?: number;
   float?: number;
   sponsored?: number;
   management?: number;
@@ -86,6 +88,7 @@ function snapshot(w: World, totals: Counters): Snapshot {
       donations: w.funding.donations,
       outreach: w.funding.outreach,
     } : {}),
+    ...(w.campaign ? { marketing:w.campaign.cost } : {}),
     ...(w.docent ? { education:w.docent.income } : {}),
     ...(w.retail ? {gifts:w.retail.income} : {}),
     spent: w.spent,
@@ -226,6 +229,7 @@ export function statement(w: World, monthly = false, ago = 0) {
     delta("repayments");
   const unclassified =
     spent -
+    delta("marketing") -
     delta("outreach") -
     delta("disaster") -
     delta("vet") -
@@ -322,7 +326,7 @@ export function validFinance(w: World) {
     f.version !== 1 ||
     !nat(f.opened) ||
     f.opened > w.time ||
-    !validTotals(f.totals, w, w.sales, w.spent - (w.funding?.outreach ?? 0))
+    !validTotals(f.totals, w, w.sales, w.spent - (w.funding?.outreach ?? 0) - (w.campaign?.cost ?? 0))
   )
     return false;
   const l = f.loan;
@@ -366,13 +370,14 @@ export function validFinance(w: World) {
         ((s.float !== undefined || s.sponsored !== undefined) &&
           (!w.expedition?.backing || !nat(s.float!) || !nat(s.sponsored!) || s.sponsored! > s.spent ||
             (s.float !== 0 && (s.float! < 1000000 || s.float! > 1000000 + s.spent)))) ||
+        (s.marketing !== undefined && (!w.campaign || !nat(s.marketing) || s.marketing % adFee !== 0 || s.marketing>(next.marketing??0))) ||
         (s.education !== undefined && (!w.docent || !nat(s.education) || s.education%6!==0 || s.education>(next.education??0))) ||
         (s.gifts !== undefined && (!w.retail || !nat(s.gifts))) ||
         (s.gifts ?? 0) > (next.gifts ?? 0) ||
         (["management", "grants", "donations", "outreach"] as const).some(
           key => s[key] !== undefined && (!w.funding || !nat(s[key]!) || s[key]! > (next[key] ?? 0))
         ) ||
-        !validTotals(s, w, s.sales, s.spent - (s.outreach ?? 0))
+        !validTotals(s, w, s.sales, s.spent - (s.outreach ?? 0) - (s.marketing ?? 0))
       )
         return false;
       for (const key of Object.keys(next) as (keyof Snapshot)[]) {

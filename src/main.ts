@@ -1,3 +1,4 @@
+import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { memorialPanel } from "./memorial.ts";
@@ -34,6 +35,7 @@ import { title as parkTitle } from "./federation.ts";
 import { vetPanel, vetStatus } from "./vetPanel.ts";
 import { safetyPanel } from "./safetyPanel.ts";
 import { utilityPanel, utilityStatus } from "./utilityPanel.ts";
+import { marketingPanel } from "./marketingPanel.ts";
 import { docentPanel, guideStatus } from "./docentPanel.ts";
 import { drainagePanel } from "./drainagePanel.ts";
 import { cleaningPanel } from "./cleaningPanel.ts";
@@ -168,6 +170,7 @@ const brush = new BrushPanel(section, {
     audio.build();
   },
 });
+let workshopKind: import("./workshop.ts").Venue = "茶屋";
 const workshop = new WorkshopPanel(section, {
   world: () => w,
   notify: note,
@@ -219,7 +222,7 @@ function behaviour(a: (typeof w.animals)[number]) {
       ? "治療後觀察 · "
       : alertable(a) && disturbance(a, w.time)
         ? "施工警戒 · "
-        : "") + activity(a)
+        : "") + activity(a) + (a.tension ? " · 人聲壓力 " + a.tension : "")
   );
 }
 function scopeReadout() {
@@ -523,7 +526,9 @@ function fieldLesson(){
   lessonMark.textContent=(x(target.p)+1)+" · "+(z(target.p)+1);
   note(target.tool?"只在點選標記格後扣款":"已定位 · 可調整視角查看");
 }
+const searchState={query:"",filter:""};
 function render() {
+  if(tab!=="存檔"&&tab!=="照護")searchState.query=searchState.filter="";
   leaveLesson();
   leaveDrive?.();
   leaveDrive = undefined;
@@ -567,10 +572,8 @@ function render() {
     地景: ["升高", "降低", "池塘", "林木", "拆除"],
     建造: ["步道", "圍欄", "工作門", "觀景臺", "茶屋", "禮品店", "驛站", "拆除"],
     照護: [
+      "食臺", "補料", "治療",
       ...(Object.keys(catalog).reverse() as Tool[]),
-      "食臺",
-      "補料",
-      "治療",
     ],
   };
   if (choices[tab]) {
@@ -632,7 +635,8 @@ function render() {
       });
     if (tab === "照護") section.append(document.createElement("hr"));
     if (tab === "建造")
-      action("模組茶屋", () => {
+      for (const kind of ["茶屋", "禮品店", "驛站"] as const) action("模組"+kind, () => {
+        workshopKind = kind;
         if (!paused) $("#pause").click();
         v.focus();
         focusIndex = -1;
@@ -655,8 +659,11 @@ function render() {
         tab = "狐園";
         render();
       });
-    for (const t of choices[tab])
-      action(
+    let filter: ReturnType<typeof rosterFilter> | undefined;
+    for (const t of choices[tab]) {
+      const species=Object.hasOwn(catalog,t)?t as keyof typeof catalog:undefined;
+      if(species && !filter) filter=rosterFilter(section,searchState);
+      const button=action(
         t + " $" + toolCost(t),
         () => {
           tool = t;
@@ -669,6 +676,9 @@ function render() {
         },
         tool === t,
       );
+      if(species)filter!.items.set(button,species);
+    }
+    filter?.update();
     if (tab === "建造" || tab === "地景") {
       section.append(document.createElement("hr"));
       action("自訂藍圖", () => {
@@ -701,7 +711,7 @@ function render() {
   } else if (tab === "區域筆刷") {
     brush.open();
   } else if (tab === "模組茶屋") {
-    workshop.open();
+    workshop.open(workshopKind);
   } else if (tab === "自訂藍圖") {
     drafts.open();
   } else if (tab === "藍圖" || tab === "古林" || tab === "狐園") {
@@ -801,9 +811,12 @@ function render() {
       tab = "票價";
       render();
     });
+  } else if (tab === "物種招客") {
+    refreshCare=marketingPanel(w,p,action,()=>{tab="票價";render()},()=>edits.clear());
   } else if (tab === "票價") {
     p.id = "pricing";
     updatePricing();
+    action("物種招客",()=>{tab="物種招客";render()});
     action("試算 60 秒收支", () => {
       tab = "試算";
       render();
@@ -1107,7 +1120,7 @@ function render() {
           focusIndex = -1;
           v.cam.target.copyFrom(v.position(i));
           v.cam.radius = 8;
-          v.cam.alpha = -1.5;
+          v.cam.alpha = -1.5 - (c.house?.turn ?? 0) * Math.PI / 2;
           v.cam.beta = 1;
           tab = "";
           render();
@@ -2118,6 +2131,7 @@ function render() {
         young === mixed,
       ).setAttribute("aria-pressed", String(young === mixed));
     }
+    const findDemo=rosterFilter(section,searchState);
     for (const [name, fn] of [
       ["空地新園", fresh],
       [
@@ -2167,12 +2181,16 @@ function render() {
             () => demo(k as keyof typeof catalog, mixed, true),
           ] as const,
         ]),
-    ] as const)
-      action(name, () => {
+    ] as const) {
+      const button=action(name, () => {
         if (confirm("目前進度將備份，開始" + name + "？")) {
           if (save("切換前")) replace(fn());
         }
       });
+      const species=demoSpecies(name);
+      if(species)findDemo.items.set(button,species);
+    }
+    findDemo.update();
     section.append(document.createElement("hr"));
     action("閱讀與輔助", () => {
       tab = "閱讀與輔助";
@@ -2579,6 +2597,7 @@ async function start() {
     (b) =>
       (b.onclick = () => {
         if (v.scope) v.focus();
+        searchState.query=searchState.filter="";
         tab = tab === b.textContent && !section.hidden ? "" : b.textContent!;
         tool = null;
         render();

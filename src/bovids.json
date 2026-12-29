@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "species": {
+    "南非劍羚": {
+      "asset": "gemsbok",
+      "latin": "Oryx gazella",
+      "length": 1.91,
+      "speed": 0.355,
+      "stride": 1.296,
+      "cost": 643,
+      "domain": "陸地"
+    },
+    "彎角劍羚": {
+      "asset": "scimitar",
+      "latin": "Oryx dammah",
+      "length": 1.72,
+      "speed": 0.362,
+      "stride": 1.296,
+      "cost": 717,
+      "domain": "陸地"
+    },
+    "旋角羚": {
+      "asset": "addax",
+      "latin": "Addax nasomaculatus",
+      "length": 1.62,
+      "speed": 0.338,
+      "stride": 1.296,
+      "cost": 694,
+      "domain": "陸地"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "node": "v24.22.3",
+  "fixture": "test/fixtures/outer-ring.json",
+  "initial": {
+    "animals": 20,
+    "guests": 200,
+    "time": 15166
+  },
+  "unit": "ms per 100ms simulation tick",
+  "warmup": 200,
+  "ticks": 600,
+  "rounds": 4,
+  "disabled": {
+    "final": {
+      "time": 15766,
+      "guests": 170,
+      "animals": 20,
+      "views": 2036,
+      "alerts": 0,
+      "cash": 8779
+    },
+    "median": 0.7543669999995473,
+    "p95": 3.2483759999995527,
+    "p99": 9.027109999999993,
+    "max": 53.03714899999977
+  },
+  "active": {
+    "final": {
+      "time": 15766,
+      "guests": 180,
+      "animals": 20,
+      "views": 2033,
+      "alerts": 1148,
+      "cash": 8884
+    },
+    "median": 0.7721889999993437,
+    "p95": 3.799451000000772,
+    "p99": 7.023628000000826,
+    "max": 76.42431999999917
+  }
+}

@@ -111,6 +111,7 @@ export function financePanel(
       );
       const detail = [
         "支出明細 · 含利息，還本另計",
+        ...(w.campaign ? [line("物種招客", d("marketing"))] : []),
         ...(w.funding ? [line("簽約準備與捐款箱", d("outreach"))] : []),
         line("工程", d("construction")) + "　" + line("引進", d("animals")),
         line("手動醫療", d("care")) +

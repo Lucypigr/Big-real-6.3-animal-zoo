@@ -5,7 +5,10 @@ import {
   parts,
   planHouse,
   rotateHouse,
-  sample,
+  template,
+  fits,
+  venue,
+  type Venue,
   sockets,
   type House,
 } from "./workshop.ts";
@@ -19,7 +22,7 @@ type Hooks = {
   preview: (p?: number, h?: House) => void;
   notify: (s: string) => void;
 };
-const saved = "biosphere.house.1";
+
 export class WorkshopPanel {
   private panel: HTMLElement;
   private hooks: Hooks;
@@ -46,10 +49,12 @@ export class WorkshopPanel {
     this.editing = [h];
     this.index = 0;
   }
-  open() {
+  private kind: Venue = "茶屋";
+  open(kind: Venue = "茶屋") {
+    this.kind = kind;
     this.p = undefined;
     this.source = "";
-    this.reset(sample);
+    this.reset(template(kind));
     this.panel.classList.add("house-kit");
     this.listen(true);
   }
@@ -60,7 +65,9 @@ export class WorkshopPanel {
     this.viewing = false;
     this.panel.hidden = true;
     this.hooks.notify(
-      load ? "點空地建茶屋，或點既有茶屋改裝" : "點空地複製或移動未施工的圖樣",
+      load
+        ? "點空地建" + this.kind + "，或點既有" + this.kind + "改裝"
+        : "點空地複製或移動未施工的圖樣",
     );
   }
   private load = false;
@@ -68,11 +75,13 @@ export class WorkshopPanel {
     if (!this.locating) return;
     const w = this.hooks.world(),
       c = w.land[p];
-    if (c.type !== "草地" && !(this.load && c.type === "茶屋"))
-      return this.hooks.notify(this.load ? "請改點空地或茶屋" : "請點空地");
+    if (c.type !== "草地" && !(this.load && c.type === this.kind))
+      return this.hooks.notify(
+        this.load ? "請改點空地或" + this.kind : "請點空地",
+      );
     this.locating = false;
     this.p = p;
-    if (this.load) this.reset(c.house ?? align(w, p, sample));
+    if (this.load) this.reset(c.house ?? align(w, p, template(this.kind)));
     this.panel.hidden = false;
     this.hooks.notify("暫停中 · 施工前可自由調整");
     this.show();
@@ -122,7 +131,12 @@ export class WorkshopPanel {
       if (
         remove &&
         !confirm(
-          "拆除整座茶屋及庫存？支出 $" + check.cost + "，回收 $" + check.refund,
+          "拆除整座" +
+            this.kind +
+            "及庫存？支出 $" +
+            check.cost +
+            "，回收 $" +
+            check.refund,
         )
       )
         return;
@@ -131,7 +145,9 @@ export class WorkshopPanel {
     };
     const confirmBuild = () => {
       const b = btn(
-        (c.type === "茶屋" ? "確認改裝" : "確認興建") + " $" + (plan.cost ?? 0),
+        (c.type === this.kind ? "確認改裝" : "確認興建") +
+          " $" +
+          (plan.cost ?? 0),
         () => commit(),
         !plan.world,
       );
@@ -153,7 +169,8 @@ export class WorkshopPanel {
       "strong",
       location(p) +
         " · " +
-        (c.type === "茶屋" ? "茶屋改裝" : "茶屋新建") +
+        this.kind +
+        (c.type === this.kind ? "改裝" : "新建") +
         " ／ " +
         ["南", "西", "北", "東"][h.turn] +
         "向",
@@ -163,7 +180,7 @@ export class WorkshopPanel {
     make(
       "p",
       "支出 $" +
-        (totals.cost + (c.type === "草地" ? toolCost("茶屋") : 0)) +
+        (totals.cost + (c.type === "草地" ? toolCost(this.kind) : 0)) +
         " · 回收 $" +
         totals.refund +
         (plan.world ? " · 餘 $" + plan.world.cash : ""),
@@ -203,6 +220,7 @@ export class WorkshopPanel {
       const select = make("select", "", row);
       select.setAttribute("aria-label", s);
       for (const [part, cost] of Object.entries(parts[s])) {
+        if (!fits(h, s, part)) continue;
         const el = make("option", part + " $" + cost, select);
         el.value = part;
         el.selected = part === h[s];
@@ -221,21 +239,35 @@ export class WorkshopPanel {
         飾面: "赤陶",
       }),
     );
-    btn("套用茶坊", () => this.update({ ...sample, turn: h.turn }));
+    btn(this.kind === "茶屋" ? "套用茶坊" : "套用標準" + this.kind, () =>
+      this.update({ ...template(this.kind), turn: h.turn }),
+    );
     make(
       "p",
-      "保留前方與兩側客道。到店享用茶點 $12，沿用排隊、補貨及水電。換件回收舊件半價，轉向 $8。",
+      "保留前方與兩側客道。" +
+        {
+          茶屋: "到店享用茶點 $12，沿用排隊、補貨及水電。",
+          禮品店: "請至禮品店營運聘員開店、選擇販售品。展示櫃僅供陳列。",
+          驛站: "至團體與驛站開放分組入園，供遊客返程飲水、如廁及休息。",
+        }[this.kind] +
+        "換件回收舊件半價，轉向 $8。",
     );
+    const saved = "biosphere.house.1" + (h.kind ? "." + h.kind : "");
     const code = make("textarea", "");
     code.value = this.source;
-    code.setAttribute("aria-label", "茶屋設計碼");
+    code.setAttribute("aria-label", this.kind + "設計碼");
     code.placeholder = "在此貼上設計碼";
     code.maxLength = 2049;
     code.oninput = () => (this.source = code.value);
     const status = make("small", "");
     const restore = (raw: string) => {
       try {
-        this.update(decodeHouse(raw));
+        const next = decodeHouse(raw);
+        if (venue(next) !== this.kind) {
+          status.textContent = "請至模組" + venue(next) + "匯入此設計";
+          return;
+        }
+        this.update(next);
         this.hooks.notify("已載入設計，確認後才施工");
       } catch {
         status.textContent = "請檢查設計碼版本、部件及大小";

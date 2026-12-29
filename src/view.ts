@@ -2,7 +2,7 @@ import { staffMark } from "./staffRoad.ts";
 import { unloadTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
-import { giftDisplay } from "./giftView.ts";
+import { giftDisplay, giftVendor } from "./giftView.ts";
 import { travelPhase } from "./drive.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
@@ -33,6 +33,7 @@ import {
   fossilSize,
   herbivore,
 } from "./permian.ts";
+import { isBovid } from "./bovids.ts";
 import { isGrazer, isCervid, deerSize } from "./equids.ts";
 import { guideAngle, type Shot } from "./documentary.ts";
 import { displays } from "./nuptial.ts";
@@ -846,7 +847,7 @@ export async function view(
         return piece(part, c, [a, b, d], [u, v, w]);
       };
       if (type === "員工道") staffMark(world(),p,box);
-      if (type === "驛站") lodge(box);
+      if (type === "驛站" && !world().land[p].house) lodge(box);
       if (type === "池塘") {
         const dist = inlet(world().land, p);
         waterMargins.set(p, dist);
@@ -1089,13 +1090,14 @@ export async function view(
         serve(stock);
         portions.set(p, serve);
       }
-      if (type === "禮品店" || type === "茶屋" || type === "入口" || type === "觀景臺") {
+      if (type === "禮品店" || type === "茶屋" || type === "入口" || type === "觀景臺" || (type === "驛站" && world().land[p].house)) {
         if(type==="茶屋"||type==="禮品店") bins.set(p,wasteView(part,p,piece,!!cache));
         facilities.set(p, []);
         part.metadata = p;
         const design = world().land[p].house;
-        if (type === "茶屋" && design) {
+        if (design) {
           teaHouse(part, design, piece, sign);
+          if (type === "禮品店") tills.set(p, giftVendor(part, p, visitor));
           beams.push([base.x, 2.98, base.z, 2.96, 0.19, 2.96]);
           return;
         }
@@ -1300,7 +1302,7 @@ export async function view(
       const facility = facilities.get(tile);
       const kind = world().land[tile]?.type;
       let lower: number | undefined;
-      if (kind === "禮品店" || kind === "茶屋" || kind === "觀景臺") {
+      if (kind === "禮品店" || kind === "茶屋" || kind === "觀景臺" || kind === "驛站") {
         const overhead = (part: Mesh) =>
           Number(part.position.y > 2.42 || part.scaling.y > 2.8 ||
             (kind === "禮品店" && part.position.z < -1 && part.position.y > 2));
@@ -1483,7 +1485,7 @@ export async function view(
   const drawCable = cableView(scene, !!cache, position);
   function actor(asset: string, id: number, lod: Level) {
     const binding = asset ? rigContract(asset) : undefined;
-    const horse = binding?.family === "equid" || binding?.family === "cervid",
+    const horse = binding?.family === "equid" || binding?.family === "cervid" || binding?.family === "bovid",
       fox = isDigitigrade(binding?.species) ? binding.species : undefined;
     const animal = !!asset;
     const bird = binding?.domain === "飛行",
@@ -1824,13 +1826,13 @@ export async function view(
       cam.target.y += front ? 1.55 : 1.05;
       cam.radius = engine!.getAspectRatio(cam) < .8 ? 11.5 : 5.6;
       cam.beta = front ? 1.31 : .86;
-      cam.alpha = front ? -1.84 : -1.02;
-    } else if (type === "茶屋" || type === "觀景臺") {
+      cam.alpha = (front ? -1.84 : -1.02) - (world().land[tile].house?.turn ?? 0)*Math.PI/2;
+    } else if (type === "茶屋" || type === "觀景臺" || (type === "驛站" && world().land[tile].house)) {
       inspected = tile;
       cam.radius = engine!.getAspectRatio(cam) < 0.8 ? 9 : 6.6;
       cam.beta = 0.59;
       cam.alpha =
-        type === "茶屋"
+        type !== "觀景臺"
           ? -Math.PI / 2 -
             teaSide(world(), tile) * 0.35 -
             ((world().land[tile].house?.turn ?? 0) * Math.PI) / 2
@@ -2540,7 +2542,7 @@ export async function view(
         if (
           age ||
           fox ||
-          isCervid(a.species) ||
+          isCervid(a.species) || isBovid(a.species) ||
           isPermian(a.species) ||
           a.species === "北極茴魚"
         ) {
@@ -3210,7 +3212,7 @@ export async function view(
                       : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
-        if (age || fox || isCervid(a.species) || isPermian(a.species))
+        if (age || fox || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
           visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.
@@ -3278,7 +3280,7 @@ export async function view(
                   : bird
                     ? 0.29
                     : fox || horse
-                      ? 0.97
+                      ? (isBovid(a.species) ? 1.35 : 0.97)
                       : synapsid(a.species)
                         ? 0.79
                         : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.38) *
@@ -3405,7 +3407,7 @@ export async function view(
             ).subtract(root.position);
             root.rotation.y = Math.atan2(aim.x, aim.z);
           } else if (w.land[a.p].type === "驛站") {
-            root.rotation.y = Math.PI;
+            root.rotation.y = Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
           } else if (!deck) {
             const pose = counterPose(w, a, k, fraction);
             root.rotation.y = pose.yaw;

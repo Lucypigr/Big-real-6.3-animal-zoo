@@ -68,6 +68,12 @@ def entries():
     from catsharks import profiles as sharks
     for name,p in sharks().items():yield name,p["asset"],"catshark",p
 
+    oxen=json.loads(Path("src/bovids.json").read_text())
+    shapes=json.loads(Path("tools/bovids.json").read_text())
+    if oxen["version"]!=1 or set(shapes)!={p["asset"] for p in oxen["species"].values()}:raise ValueError("Unmatched bovid master")
+    for name,p in oxen["species"].items():
+        key=p["asset"]
+        yield name,key,"bovid",shapes[key]
     deer=json.loads(Path("src/cervids.json").read_text())
     shapes=json.loads(Path("tools/cervids.json").read_text())
     if deer["version"]!=1 or set(shapes)!={p["asset"] for p in deer["species"].values()}:raise ValueError("Unmatched cervid master")
@@ -109,6 +115,8 @@ def plan():
         "mosasaur":["mosasaurs.py","mosasaur.py","pelagic.py"],
         "plesiosaur":["plesiosaurs.py","plesiosaur.py","pelagic.py"],
         "ichthyosaur":["ichthyosaurs.py","ichthyosaur.py","pelagic.py"],
+        "bovid":["equid.py","equid.mjs","rig-library.mjs","bovid.py","dun.py",
+                 *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "cervid":["equid.py","equid.mjs","rig-library.mjs","cervid.py","dun.py","deercoat.py",
                  *sorted(p.relative_to("tools").as_posix() for p in Path("tools/equid").glob("*.glb"))],
         "skate":["skate.py","skates.py"],
@@ -137,6 +145,10 @@ def plan():
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
         if family in {"permian","stegosaur"}:params["stride"]=p["stride"]
+        if family=="bovid":
+            for field,lo,hi in [("horn",.85,1.43),("tail",.43,.79),("bend",.1,1.3),("twist",0,.084),("hoof",.9,1.34),("mane",.11,.43),("cadence",-.04,.04),*((k,.63,1.3) for k in ("rib","neck","cheek","ear"))]:
+                if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
+            if len(p["coat"])!=3 or not all(.01<c<1 for c in p["coat"]):raise ValueError(f"Invalid {key} coat")
         if family=="cervid":
             for field,lo,hi in [("spots",0,8),("tail",.18,.41),("rise",-.26,.22),("cadence",-.04,.04),*((k,.78,1.3) for k in ("rib","neck","cheek","ear"))]:
                 if type(p.get(field)) not in (int,float) or not lo<=p[field]<=hi:raise ValueError(f"Invalid {key} {field}")
@@ -198,7 +210,7 @@ def plan():
                 raise ValueError(f"Invalid contour feathers for {key}")
             params["stride"]=p["stride"]
             sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
-        if family in {"equid","fox","felid","cervid"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
+        if family in {"equid","fox","felid","cervid","bovid"}:sources["meshoptimizer"]=json.loads(Path("package-lock.json").read_text())["packages"]["node_modules/meshoptimizer"]
         blob = json.dumps([name,version,params,sources],sort_keys=True).encode()
         inputs[key] = hashlib.sha256(blob).hexdigest()
     return inputs
@@ -214,7 +226,7 @@ def build():
     parser.add_argument("--force",action="store_true")
     parser.add_argument("--plan",action="store_true")
     parser.add_argument("--check",action="store_true",help="Rebuild and compare in staging only")
-    parser.add_argument("--family",choices=["stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
+    parser.add_argument("--family",choices=["bovid","stegosaur","skate","felid","cetacean","mosasaur","plesiosaur","dromaeosaur","ceratopsian","terrapin","pterosaur","ichthyosaur","cervid","catshark","fox","river","koi","school","aviary","equid","percid","permian"])
     options=parser.parse_args()
     roster=list(entries())
     subprocess.run(["node","tools/contract.mjs"],check=True,text=True,
@@ -248,7 +260,7 @@ def build():
     if families & {"fox","felid"}:
         run("node","tools/fox.mjs")
         run(sys.executable,"tools/dun.py")
-    if families & {"equid","cervid"}:
+    if families & {"equid","cervid","bovid"}:
         run("node","tools/equid.mjs")
         run(*blender,"tools/equid.py")
         run(sys.executable,"tools/dun.py")
@@ -263,7 +275,7 @@ def build():
         failed=[]
         changed=[]
         for name,key,family in pending:
-            script={"stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
+            script={"bovid":"bovid","stegosaur":"stegosaur","skate":"skate","felid":"felid","cetacean":"cetacean","mosasaur":"mosasaur","plesiosaur":"plesiosaur","dromaeosaur":"dromaeosaur","ceratopsian":"ceratopsian","terrapin":"terrapin","pterosaur":"pterosaur","ichthyosaur":"ichthyosaur","cervid":"cervid","catshark":"catshark","fox":"vulpes","permian":"river","equid":"steppe","river":"river","koi":"koi","school":"koi","percid":"koi","aviary":"raptor"}[family]
             for lod in lods:
                 f=output(key,lod)
                 try:
@@ -292,6 +304,8 @@ def build():
         if skates:run(*blender,"test/skate.py",MODEL_STAGE=folder,BATCH_SKATES=json.dumps(skates))
         sharks=[key for _,key,family in pending if family=="catshark"]
         if sharks:run(*blender,"test/catshark.py",MODEL_STAGE=folder,BATCH_SHARKS=json.dumps(sharks))
+        oxen=[key for _,key,family in pending if family=="bovid"]
+        if oxen:run(*blender,"test/bovid.py",MODEL_STAGE=folder,BATCH_BOVID=json.dumps(oxen))
         deer=[key for _,key,family in pending if family=="cervid"]
         if deer:run(*blender,"test/cervid.py",MODEL_STAGE=folder,BATCH_DEER=json.dumps(deer))
         pods=[k for _,k,f in pending if f=="cetacean"]

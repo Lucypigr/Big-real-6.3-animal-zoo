@@ -16,7 +16,7 @@ export const equidModels = herd((name) => ({
   ...models[name],
   domain: "陸地" as const,
 }));
-type Care = {
+export type Care = {
   care: [string, string];
   grass: number[];
   bank: [string, string, number, number];
@@ -30,6 +30,7 @@ type Care = {
   head: number;
   tail: number;
 };
+import {antelopes,isBovid,bovidModels,steppe,type Bovid} from "./bovids.ts";
 type Deer = keyof typeof deer.species;
 export const cervids = Object.keys(deer.species) as Deer[];
 export function isCervid(name: unknown): name is Deer {
@@ -43,14 +44,15 @@ export const cervidModels = stags((n) => ({
   domain: "陸地" as const,
 }));
 export const deerSize = (name: unknown) =>
-  isCervid(name) ? cervidModels[name].length / 2.4 : 1;
-export function isGrazer(name: unknown): name is Equid | Deer {
-  return isEquid(name) || isCervid(name);
+  isCervid(name) ? cervidModels[name].length / 2.4 : isBovid(name) ? bovidModels[name].length / 2.4 : 1;
+export function isGrazer(name: unknown): name is Equid | Deer | Bovid {
+  return isEquid(name) || isCervid(name) || isBovid(name);
 }
-export function grazers<T>(map: (name: Equid | Deer) => T) {
-  return { ...herd(map), ...stags(map) };
+export function grazers<T>(map: (name: Equid | Deer | Bovid) => T) {
+  return { ...herd(map), ...stags(map), ...antelopes(map) };
 }
-export const pasture: Record<Equid | Deer, Care> = {
+export const pasture: Record<Equid | Deer | Bovid, Care> = {
+  ...steppe,
   梅花鹿: {
     care: ["草食 · 禾草、嫩枝與葉", "保留林緣草地與飲水岸，分設兩處乾草食臺。"],
     grass: [158, 173, 91, 0.31, 0.48],

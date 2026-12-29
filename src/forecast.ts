@@ -1,3 +1,4 @@
+import { results } from "./marketing.ts";
 import { fares, tick, type World } from "./world.ts";
 
 // One snapshot, four independent copies. Include current queues, paid
@@ -16,7 +17,7 @@ export function forecast(w: World) {
     return {
       fee,
       tickets,
-      admissions: tickets / fee,
+      admissions: (tickets + (w.campaign ? w.campaign.discount * (results(trial.campaign!).entered - results(w.campaign).entered) : 0)) / fee,
       sales: trial.sales - w.sales,
       ...(w.funding ? {
         awards: trial.funding!.grants + trial.funding!.management - w.funding.grants - w.funding.management,

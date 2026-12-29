@@ -169,6 +169,9 @@ const plates: Record<string, [string, string, string?]> = {
     "眼內的反光構造有助於在昏暗水域尋找獵物。尾鰭下葉末端呈白色。",
     adw + "Sander_vitreus/",
   ],
+  gemsbok: ["南非劍羚雌雄都有長角，臉側、脊背及腹側有明顯黑紋。", adw+"Oryx_gazella/"],
+  scimitar: ["彎角劍羚的角像彎刀向後延伸。幼羚初生時呈黃褐色，長大才顯出栗色頸斑。", adw+"Oryx_dammah/"],
+  addax: ["旋角羚的角呈螺旋形。兩趾向外張開，較寬的蹄面適合在沙地行走。", adw+"Addax_nasomaculatus/"],
   sika: [
     "雄鹿的角向上伸展，稍微向後傾。夏毛可見成行白點，臀部有淺色斑塊。",
     adw + "Cervus_nippon/",

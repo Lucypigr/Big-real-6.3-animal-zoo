@@ -1,4 +1,5 @@
 import { TransformNode, type Mesh } from "@babylonjs/core";
+import type { House } from "./workshop.ts";
 import type { visitors } from "./visitor.ts";
 import { serviceRules, type World } from "./world.ts";
 import { issue } from "./gift.ts";
@@ -19,6 +20,11 @@ export function giftDisplay(
   piece: Piece,
   visitor: ReturnType<typeof visitors>,
 ) {
+  giftBooth(root, piece);
+  return giftVendor(root, p, visitor);
+}
+export function giftBooth(root: TransformNode, piece: Piece, kit?: House) {
+  const width = kit ? 0.84 : 1;
   function item(
     c: string,
     x: number,
@@ -29,7 +35,13 @@ export function giftDisplay(
     d: number,
     kind?: string,
   ) {
-    const m = piece(root, c, [x, y, z], [w, h, d], kind);
+    const m = piece(
+      root,
+      c,
+      [x * width, y, kit && z > 1 ? z - 0.14 : z],
+      [w * width, h, d],
+      kind,
+    );
     m.name = "part";
     return m;
   }
@@ -38,13 +50,14 @@ export function giftDisplay(
     cream = "f4dda3",
     spruce = "314e47",
     red = "a25434";
-  item(cedar, 0, 0.06, 0.66, 2.84, 0.12, 1.48);
+  if (!kit) item(cedar, 0, 0.06, 0.66, 2.84, 0.12, 1.48);
   item(spruce, 0, 0.52, 0.23, 2.84, 0.94, 0.3);
   item(oak, 0, 1, 0.23, 2.93, 0.11, 0.53);
   item(cream, 0, 0.89, 0.065, 2.86, 0.04, 0.03);
   for (let j = -5; j <= 5; j++) {
     const x = j * 0.242;
     item(j % 2 === 0 ? oak : cedar, x, 0.46, 0.055, 0.196, 0.73, 0.04);
+    if (kit) continue;
     item(
       j % 2 === 0 ? cream : red,
       x,
@@ -57,8 +70,8 @@ export function giftDisplay(
     item(j % 2 === 0 ? cream : red, x, 2.04, -1.49, 0.242, 0.17, 0.04);
   }
   for (const s of [-1, 1]) {
-    item(oak, s * 1.34, 1.22, 1.29, 0.1, 2.4, 0.12);
-    item(cedar, s * 1.11, 1.2, 1.25, 0.44, 2.12, 0.065);
+    if (!kit) item(oak, s * 1.34, 1.22, 1.29, 0.1, 2.4, 0.12);
+    if (kit?.家具 !== "無") item(cedar, s * 1.11, 1.2, 1.25, 0.44, 2.12, 0.065);
     item(spruce, s * 1.08, 1.12, 0.35, 0.38, 0.09, 0.22);
     for (let j = 0; j < 4; j++) {
       item(
@@ -72,6 +85,7 @@ export function giftDisplay(
       );
     }
   }
+  if (kit?.家具 === "無") return;
   for (const y of [0.78, 1.28, 1.78, 2.28])
     item(oak, 0, y, 1.25, 2.75, 0.06, 0.44);
   // Landscape postcards on a brass rail, each with a mountain, horizon and sun.
@@ -83,6 +97,7 @@ export function giftDisplay(
     item(cedar, x - 0.03, 1.995, 1.15, 0.13, 0.13, 0.01).rotation.z = 0.78;
     item("46775d", x, 1.958, 1.14, 0.23, 0.061, 0.01);
   }
+  if (kit?.家具 === "風景架") return;
   for (let i = -3; i <= 3; i++) {
     const x = i * 0.35;
     const coat = i % 2 === 0 ? red : cedar;
@@ -107,6 +122,12 @@ export function giftDisplay(
     item(cream, x, 1.086, 1.22, 0.282, 0.034, 0.23);
     item(cream, x, 0.98, 1.103, 0.03, 0.29, 0.013);
   }
+}
+export function giftVendor(
+  root: TransformNode,
+  p: number,
+  visitor: ReturnType<typeof visitors>,
+) {
   const seller = new TransformNode("gift seller", root.getScene());
   seller.parent = root;
   const pose = visitor(seller, -2, true);

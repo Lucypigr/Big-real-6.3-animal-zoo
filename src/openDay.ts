@@ -1,3 +1,4 @@
+import { running } from "./marketing.ts";
 import type { World } from "./world.ts";
 import { allocate } from "./finance.ts";
 export const capacities = [12, 48, 120, 200] as const;
@@ -16,6 +17,7 @@ export function inSession(w: World) {
   return !!e && e.cancelled === undefined && w.time - e.start < 600;
 }
 export function invite(w: World, limit: number) {
+  if (running(w)) return "請先停止物種招客";
   if (inSession(w)) return "已有開放日在進行";
   if (!w.open) return "請先開園";
   if (!capacities.some((n) => n === limit)) return "請選擇入場上限";

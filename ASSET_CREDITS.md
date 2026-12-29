@@ -442,3 +442,15 @@ docs/skates-g2.jpg 為本專案遊戲內三個池區的 Chromium 畫面組圖。
 docs/stegosaurs-g2.jpg 取自本專案三座示範園實景。無額外支出。
 
 0.2.14 的 lesson、lineage、workzones、docent 四張 -g2.jpg 為本專案遊戲實景紀錄，標記與介面以原創程式、CSS 及既有園區資源繪製，未引進外部字型、圖片或付費服務。
+
+### 0.2.15 牛科長角羚 · 2026-12-30
+
+三種沿用 [Scott Petrovic 及 Mesh2Motion 貢獻者的馬科骨架和動作](https://github.com/scottpetrovic/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/horse)，來源同 0.1.67 鎖定的 skeleton、walk、trot、idle、eating，依 [CC0 1.0](https://github.com/scottpetrovic/mesh2motion-app/blob/342da14956893dab0d2a4687588c2ce09f423e01/LICENSE-CC0.MD) 可改作、商用與再散布，本地保留 tools/equid/LICENSE-CC0.MD。動作經混合和重取樣，重排尾鏈，擴充角、主副蹄關節與動作。專案原創的 tools/bovid.py、tools/bovids.json、tools/dun.py 產生以下網格、蒙皮、花紋與毛流 PBR。Animal Diversity Web 各條目供形態及圖鑑資料查對，未匯入其圖文素材。
+
+- [南非劍羚 Oryx gazella](https://animaldiversity.org/accounts/Oryx_gazella/) · 近直雙角、黑腹帶、長尾帚。public/gemsbok.glb、gemsbok-mid.glb、gemsbok-far.glb。
+- [彎角劍羚 Oryx dammah](https://animaldiversity.org/accounts/Oryx_dammah/) · 後彎長角、栗頸白軀。public/scimitar.glb、scimitar-mid.glb、scimitar-far.glb。
+- [旋角羚 Addax nasomaculatus](https://animaldiversity.org/accounts/Addax_nasomaculatus/) · 螺旋角、寬蹄與額部白斑。public/addax.glb、addax-mid.glb、addax-far.glb。
+
+docs/bovids-g2.jpg 收錄本專案三座示範園畫面。無額外費用。
+
+0.2.15 · docs/noise-g2.jpg、docs/roster-g2.jpg、docs/service-kit-g2.jpg、docs/marketing-g2.jpg 來自本專案遊戲實景截圖。禮品店、驛站零件沿用本專案模組系統及程序化內裝，未另引入外部圖片、模型或付費資產。

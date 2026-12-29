@@ -1,0 +1,133 @@
+[
+  {
+    "species": "赤狐",
+    "checks": 57,
+    "care": 0,
+    "end": 49770,
+    "cash": 7889,
+    "visits": 1390,
+    "child": {
+      "id": 19,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 51,
+        "traits": {
+          "mass": 47,
+          "fertility": 67,
+          "resilience": 50,
+          "adaptation": 56
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 47,
+        "fertility": 67,
+        "resilience": 50,
+        "adaptation": 56
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        49050,
+        2,
+        "高齡"
+      ],
+      [
+        49770,
+        1,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "棘背鰩",
+    "checks": 62,
+    "care": 0,
+    "end": 53568,
+    "cash": 4815,
+    "visits": 1497,
+    "child": {
+      "id": 20,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 50,
+        "traits": {
+          "mass": 49,
+          "fertility": 56,
+          "resilience": 65,
+          "adaptation": 56
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 49,
+        "fertility": 56,
+        "resilience": 65,
+        "adaptation": 56
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        52320,
+        2,
+        "高齡"
+      ],
+      [
+        53088,
+        1,
+        "高齡"
+      ],
+      [
+        53568,
+        3,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "黑鳶",
+    "checks": 31,
+    "care": 0,
+    "end": 26544,
+    "cash": 4888,
+    "visits": 695,
+    "child": {
+      "id": 35,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 47,
+        "traits": {
+          "mass": 64,
+          "fertility": 53,
+          "resilience": 48,
+          "adaptation": 51
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 64,
+        "fertility": 53,
+        "resilience": 48,
+        "adaptation": 51
+      }
+    },
+    "health": 90.10000000000056,
+    "history": [
+      [
+        26160,
+        2,
+        "高齡"
+      ],
+      [
+        26544,
+        1,
+        "高齡"
+      ]
+    ]
+  }
+]

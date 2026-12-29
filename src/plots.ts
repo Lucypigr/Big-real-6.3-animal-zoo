@@ -3,6 +3,7 @@ import {
   bill,
   fitHouse,
   isHouse,
+  venue,
   rotateHouse,
   type House,
 } from "./workshop.ts";
@@ -109,7 +110,7 @@ export function decodeDrawing(raw: string): Drawing {
         "h",
         ...(p?.house === undefined ? [] : ["house"]),
       ]) ||
-      (p.house !== undefined && (p.type !== "茶屋" || !isHouse(p.house))) ||
+      (p.house !== undefined && (!isHouse(p.house) || p.type !== venue(p.house))) ||
       !bounded(p.col, 0, d.width - 1) ||
       !bounded(p.row, 0, d.height - 1) ||
       !bounded(p.h, -3, 3) ||

@@ -1,3 +1,5 @@
+import { lodge } from "./lodge.ts";
+import { giftBooth } from "./giftView.ts";
 import type { Mesh, StandardMaterial, TransformNode } from "@babylonjs/core";
 import type { House } from "./workshop.ts";
 
@@ -21,7 +23,7 @@ export function teaHouse(
   root: TransformNode,
   h: House,
   make: Factory,
-  sign: (r: TransformNode, tea: boolean) => void,
+  sign: (r: TransformNode, tea: boolean | "gift" | "lodge") => void,
 ) {
   const tone = {
     原木: "875b3d",
@@ -137,50 +139,64 @@ export function teaHouse(
         wall(tone, 0, 1.87 + 0.384 * j, width, 0.038);
     }
   }
-  part(cedar, 0, 0.518, 0.657, 2.42, 0.94, 1.122);
-  part("a48762", 0, 1.015, 0.665, 2.54, 0.088, 1.225);
-  for (let i = -9; i <= 9; i++)
-    part(i % 2 ? tone : oak, i * 0.126, 0.544, 0.09, 0.116, 0.799, 0.053);
-  for (const y of [0.127, 0.928]) part(edge, 0, y, 0.062, 2.443, 0.052, 0.079);
-  if (h.家具 !== "無") {
-    for (const j of s) part(cedar, j * 1.064, 1.73, 1.1, 0.072, 1.43, 0.301);
-    if (h.家具 === "茶櫃") part(tone, 0, 1.738, 1.203, 2.151, 1.402, 0.053);
-    for (const y of [1.09, 1.57, 2.02, 2.45]) {
-      part(oak, 0, y, 1.072, 2.227, 0.06, 0.378);
-      if (y < 2.4)
-        for (let j = -3; j <= 3; j++) {
-          const d = 0.199 + (j % 2) * 0.035;
-          part(
-            j % 2 ? linen : tone,
-            j * 0.286,
-            y + d / 2 + 0.025,
-            1.036,
-            0.205,
-            d,
-            0.205,
-            "pole",
-          );
-          part(
-            edge,
-            j * 0.286,
-            y + d + 0.043,
-            1.036,
-            0.182,
-            0.038,
-            0.182,
-            "pole",
-          );
-        }
+  if (h.kind === "禮品店") giftBooth(root, make, h);
+  else if (h.kind === "驛站") lodge(part, h);
+  else {
+    part(cedar, 0, 0.518, 0.657, 2.42, 0.94, 1.122);
+    part("a48762", 0, 1.015, 0.665, 2.54, 0.088, 1.225);
+    for (let i = -9; i <= 9; i++)
+      part(i % 2 ? tone : oak, i * 0.126, 0.544, 0.09, 0.116, 0.799, 0.053);
+    for (const y of [0.127, 0.928])
+      part(edge, 0, y, 0.062, 2.443, 0.052, 0.079);
+    if (h.家具 !== "無") {
+      for (const j of s) part(cedar, j * 1.064, 1.73, 1.1, 0.072, 1.43, 0.301);
+      if (h.家具 === "茶櫃") part(tone, 0, 1.738, 1.203, 2.151, 1.402, 0.053);
+      for (const y of [1.09, 1.57, 2.02, 2.45]) {
+        part(oak, 0, y, 1.072, 2.227, 0.06, 0.378);
+        if (y < 2.4)
+          for (let j = -3; j <= 3; j++) {
+            const d = 0.199 + (j % 2) * 0.035;
+            part(
+              j % 2 ? linen : tone,
+              j * 0.286,
+              y + d / 2 + 0.025,
+              1.036,
+              0.205,
+              d,
+              0.205,
+              "pole",
+            );
+            part(
+              edge,
+              j * 0.286,
+              y + d + 0.043,
+              1.036,
+              0.182,
+              0.038,
+              0.182,
+              "pole",
+            );
+          }
+      }
+      if (h.家具 === "茶櫃")
+        for (const i of s)
+          part(tone, i * 0.852, 1.76, 0.861, 0.418, 1.37, 0.081);
     }
-    if (h.家具 === "茶櫃")
-      for (const i of s) part(tone, i * 0.852, 1.76, 0.861, 0.418, 1.37, 0.081);
+    for (const i of s)
+      for (const j of [0.41, 0.621, 0.821]) {
+        part(
+          linen,
+          i * j,
+          1.119,
+          0.257,
+          0.147,
+          0.128,
+          0.147,
+          "pole",
+        ).rotation.x = Math.PI;
+        part("68482d", i * j, 1.183, 0.257, 0.112, 0.012, 0.112, "pole");
+      }
   }
-  for (const i of s)
-    for (const j of [0.41, 0.621, 0.821]) {
-      part(linen, i * j, 1.119, 0.257, 0.147, 0.128, 0.147, "pole").rotation.x =
-        Math.PI;
-      part("68482d", i * j, 1.183, 0.257, 0.112, 0.012, 0.112, "pole");
-    }
   if (h.門廊 === "側推門")
     for (const i of s) {
       part(cedar, i * 1.047, 1.158, -1.306, 0.368, 2.194, 0.065);
@@ -201,9 +217,12 @@ export function teaHouse(
         0.166,
       ).rotation.z = -Math.atan2(0.79 * Math.sin(a), 1.22 * Math.cos(a));
     }
-  if (h.招牌 === "茶牌") {
+  if (h.招牌 !== "吊燈" && h.招牌 !== "無") {
     part(cedar, 0, 2.55, -1.25, 2.38, 0.65, 0.14);
-    sign(root, true);
+    sign(
+      root,
+      h.kind === "禮品店" ? "gift" : h.kind === "驛站" ? "lodge" : true,
+    );
   }
   if (h.招牌 === "吊燈")
     for (const i of s) {

@@ -1,3 +1,4 @@
+import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
 import { assigned,type Workzones } from "./workzones.ts";
 import { lifeTick, type Lifetime } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
@@ -11,6 +12,7 @@ import { guideTick, guided, lockGuide, liveGuide, type GuideService } from "./do
 import { drainTick, type Drainage } from "./drainage.ts";
 import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.ts";
 import {checkout, payroll, shopRoute, openShop, closeShop, type Gift, type Retail} from "./gift.ts";
+import { invitation,campaignExit,type Campaign } from "./marketing.ts";
 import { inSession, type OpenDay } from "./openDay.ts";
 import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
@@ -162,6 +164,7 @@ export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
 type Animal = Mobile & {
+  tension?: number;
   passport?: import("./passport.ts").Passport;
   play?: import("./enrichment.ts").PlayMemory;
   species: keyof typeof catalog;
@@ -260,6 +263,7 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  quiet?: QuietPlan;
   life?: Lifetime;
   personnel?: Personnel;
   workzones?: Workzones;
@@ -281,6 +285,7 @@ export type World = ReturnType<typeof initialWorld> & {
   research?: Research;
   training?: import("./tutorial.ts").Training;
   openDay?: OpenDay;
+  campaign?: Campaign;
   parties?: true;
   hazards?: Hazards;
   climate?: Climate;
@@ -490,7 +495,7 @@ export function edit(
       return "接駁旅客仍需此路，請稍候或先停駛";
     if (line?.track.includes(p)) return "此處有接駁車道，請先拆線或改線";
     if (publicWay(tool as Tile) && cutsCounter(w, p))
-      return "此處是模組茶屋的櫃台背面，請先旋轉茶屋";
+      return "此處是模組建築的櫃台背面，請先旋轉建築";
     const old = structuredClone(c);
     if (tool === "升高" || tool === "降低") {
       if (c.type !== "草地" || Math.abs(c.h + (tool === "升高" ? 1 : -1)) > 3)
@@ -586,6 +591,7 @@ export function edit(
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
     if (tool === "禮品店") openShop(w,p);
+    if (w.quiet && !publicWay(c.type)) w.quiet.zones=w.quiet.zones.filter(q=>q!==p);
     if (old.gift && tool === "拆除") closeShop(w,p);
     if (w.personnel && tool === "拆除") removeStation(w, p);
     if (old.house && tool === "拆除") {
@@ -1022,6 +1028,8 @@ export function tick(w: World) {
   if (w.retail) payroll(w);
   if (w.cleaning?.staff) cleaningTick(w);
   if (w.docent) guideTick(w);
+  if (w.quiet && w.time % 10 === 0) hear(w);
+  let soundMap: Float64Array | undefined;
   const occupied = new Map<number, number>();
   for (const a of w.animals) {
     occupied.set(a.p, a.id);
@@ -1795,7 +1803,11 @@ export function tick(w: World) {
           !occupied.has(d),
       );
       const free = options.filter((d) => food(d) === undefined);
-      const pool = free.length ? free : options;
+      const legal = free.length ? free : options;
+      // Only steer discretionary roaming. Feeding, flight, rest and rescue take precedence.
+      const pool = w.quiet && (a.tension ?? 0) >= 25 && legal.length
+        ? retreat(soundMap ??= sound(w).index, a.p, legal)
+        : legal;
       if (pool.length) a.path = [pool[Math.floor(random(w) * pool.length)]];
       else a.action = "受困";
     }
@@ -1827,6 +1839,7 @@ export function tick(w: World) {
     seen?: Species,
     kind?: Outing["kind"],
     seats = 1,
+    requireInterest = false,
   ) {
     if (stage === 2) return route(w, p, false, (d) => d === gate);
     if (stage === 1) return teaRoute(w, p);
@@ -1836,7 +1849,7 @@ export function tick(w: World) {
     for (const d of decks) {
       if (d === firstDeck) continue;
       const options = subjects(d).filter((s) => s !== seen);
-      if (!options.length) continue;
+      if (!options.length || (requireInterest && interest && !options.includes(interest))) continue;
       const load = w.guests.filter((g) => g.phase === 0 && g.goal === d).length;
       if (load + seats > serviceRules.觀景臺.limit) continue;
       const path = route(w, p, false, (n) => n === d);
@@ -1863,20 +1876,20 @@ export function tick(w: World) {
     return best;
   }
   const event = inSession(w) ? w.openDay : undefined;
+  const ad=w.campaign ? invitation(w) : undefined;
   const slot = event ? w.time - event.start : w.time;
-  if (
-    w.open &&
+  const regular = w.open &&
     slot % (event ? 4 : 26) === 0 &&
     (event || w.guests.length < 200) &&
     (!sky ||
       slot % (event ? 8 : 52) === 0 ||
       (sky.light !== "夜間" &&
         sky.weather !== "降雪" &&
-        !(w.rainUntil && sky.weather === "暴雨")))
-  ) {
+        !(w.rainUntil && sky.weather === "暴雨")));
+  if (ad || regular) {
     const species = [...new Set(w.animals.map((a) => a.species))];
-    const interest = species[w.next % species.length];
-    const arrival = slot / (event ? 4 : 26);
+    const interest = ad?.species ?? species[w.next % species.length];
+    const arrival = ad ? Math.ceil(w.time/26) : slot / (event ? 4 : 26);
     const group = w.parties ? arriving(w, arrival) : undefined;
     const size = group?.size ?? 1;
     const path = target(
@@ -1887,15 +1900,21 @@ export function tick(w: World) {
       undefined,
       group?.kind,
       size,
+      !!ad,
     );
-    if (event && w.guests.length + size > event.limit) event.full += size;
+    if (ad && !w.open) ad.waves.push({size,status:"休園"});
+    else if (ad && sky && ad.waves.length % 2 && (sky.light==="夜間" || sky.weather==="降雪" || (w.rainUntil && sky.weather==="暴雨"))) ad.waves.push({size,status:"天候"});
+    else if (ad && (!path?.length || w.guests.length+size>200)) ad.waves.push({size,status:"無席"});
+    else if (event && w.guests.length + size > event.limit) event.full += size;
     else if (event && !path?.length) event.unavailable += size;
     else if (path?.length && w.guests.length + size <= 200) {
-      const { fee } = w.pricing;
+      const fee = w.pricing.fee - (ad?.discount ?? 0);
       if (fee > 25 && fee > priceCeiling(displaySpecies(w).size, arrival)) {
         w.pricing.declined += size;
         if (event) event.denied += size;
+        if (ad) ad.waves.push({size,status:"超價"});
       } else {
+        if (ad) ad.waves.push({size,status:"購票",first:w.next,fee});
         for (let member = 0; member < size; member++)
           w.guests.push({
             ...(group ? { outing: outing(w.next, group) } : {}),
@@ -1945,6 +1964,7 @@ export function tick(w: World) {
     if (g.phase === 2) {
       if (g.visit && g.p === gate) {
         if (w.funding) departure(w, g);
+        if (w.campaign) campaignExit(w,g);
         completeVisit(w.reviews, g.visit, w.time);
       }
       g.phase = 3;

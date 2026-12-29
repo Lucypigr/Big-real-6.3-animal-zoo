@@ -1,3 +1,4 @@
+import {validSound} from "./crowdNoise.ts";
 import {validWorkzones} from "./workzones.ts";
 import { validLife } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
@@ -9,6 +10,7 @@ import { validGuide } from "./docent.ts";
 import { validCleaning } from "./cleaning.ts";
 import { validFunding, supportIncome } from "./funding.ts";
 import {validRetail} from "./gift.ts";
+import { validCampaign } from "./marketing.ts";
 import { validDay } from "./openDay.ts";
 import { validPersonnel } from "./personnel.ts";
 import { validEnrichment } from "./enrichment.ts";
@@ -424,12 +426,14 @@ function parse(
   requireValue(validResearch(w));
   requireValue(validOutings(w));
   requireValue(validDay(w));
+  requireValue(validCampaign(w));
   requireValue(validTraining(w));
   requireValue(validClimate(w) && validHazards(w));
   requireValue(validUtilities(w));
   requireValue(validWatch(w));
   requireValue(validVet(w));
   requireValue(validPersonnel(w));
+  requireValue(validSound(w));
   requireValue(validWorkzones(w));
   requireValue(validSkills(w));
   requireValue(validRetail(w));

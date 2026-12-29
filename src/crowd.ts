@@ -54,7 +54,7 @@ function aim(w: World, g: Guest) {
     const c = [1, 0, -1, 0][house.turn],
       s = [0, 1, 0, -1][house.turn];
     const sideways = dx * c - dz * s;
-    const along = k >= 0 ? -u * teaSide(w, p) : 0.47 * (dx * s + dz * c);
+    const along = k >= 0 ? (cell.type === "驛站" ? u : -u * teaSide(w, p)) : 0.47 * (dx * s + dz * c);
     const depth = k >= 0 ? v : sideways && cell.house ? -0.97 : -0.25;
     u = c * along + s * depth;
     v = c * depth - s * along;

@@ -1,3 +1,4 @@
+import {familyPlan} from "./family-plan.mjs";
 import { evidence, version } from "./evidence.mjs";
 // Join the three independently generated park runs against live registration.
 // Existing footage is evidence of inspection, never automatic art approval.
@@ -109,6 +110,7 @@ writeFileSync(
       suffix +
       ".json)。出生為配對園時鐘，結案為新接收園時鐘。每秒 10 tick，各測試分開執行。",
     "",
+    ...familyPlan(groups),
     "母版 | 物種 | 時代 | 移動 | 近景骨數 | 近中遠三角形 | 出生 tick | 結案 tick | 實景",
     "---|---|---|---|---:|---:|---:|---:|---",
     ...table,

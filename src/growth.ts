@@ -9,6 +9,7 @@ import { reefMap } from "./catsharks.ts";
 import { den, burrows, isDigitigrade } from "./foxes.ts";
 import { fossils, fern } from "./permian.ts";
 import { isPercid, percidMap } from "./school.ts";
+import { isBovid } from "./bovids.ts";
 import { isCervid, isGrazer, grazers, pasture } from "./equids.ts";
 import { stock } from "./school.ts";
 import type { Species } from "./world.ts";
@@ -190,19 +191,24 @@ export function proportions(rig: Skeleton, species: Species) {
         return joint;
       })
     : [];
-  const crown = isCervid(species)
+  const permanent=isBovid(species);
+  const crown = permanent || isCervid(species)
     ? ["l", "r"].map((side) => {
         const node = rig.bones
-          .find((b) => b.name === "antler_" + side)
+          .find((b) => b.name === (permanent ? "horn_" : "antler_") + side)
           ?.getTransformNode();
         if (!node) throw Error("缺少枝角骨骼 " + side);
         return node;
       })
     : [];
   return (young: number, flare = 0, male = false) => {
-    // Both beams retract into the skull in does and fawns. Keep matrices invertible.
+    // Does lack antlers. These oryx and addax retain horns in both sexes.
     for (const node of crown)
-      node.scaling.setAll(male ? Math.max(0.001, 1 - young * 2.4) : 0.001);
+      node.scaling.setAll(
+        permanent
+          ? Math.max(.001,(1-1.09*young)*(male ? 1 : .92))
+          : male ? Math.max(0.001, 1 - young * 2.4) : 0.001,
+      );
     for (const [i, joint] of dorsal.entries())
       joint.scaling.y =
         1 -
