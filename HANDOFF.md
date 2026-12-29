@@ -1,4 +1,4 @@
-# Goal 1 · 霧溪谷 0.1.70
+# Goal 1 · 霧溪谷 0.1.71
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。8、40 是參考，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal1，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -276,3 +276,7 @@ goal1 基準 94f1d9c。八景園可直接接手，四期固定配置可從空地
 基準 bb04467。src/salmonids.json 的 cranium 同時驅動模型、鰓蓋圖集和鏡頭。猛禽覆羽及羽枝保留翼展、羽根和原飛羽骨架。存檔 → 選魚池或猛禽園 → 追蹤 → 特寫／全身。10 種可玩候選，0 種通過全部正式標準。詳見 QUALITY.md、docs/FACTORY.md 與 docs/QUALITY_GAPS.md。
 - npm test 150 + 7，全過。npm run build、44 檔預覽、增量工廠、魚池抽樣及雙向短飛通過。使用 KEYFRAMES=1、PORTRAIT=1、NO_SHOTS=1 參數按範圍驗收。保留存檔與原版 GDD。仍在 goal1，未部署，Notion 專案頁未確認。
 - 下一批優先處理可見的空中收爪與水面進食接觸。沿用攝影證據，穿插園區視覺、動物行為及經營深度，不重跑相同長測。iPhone、WebGPU、連續動態及生命階段差異仍未正式驗收。
+
+## 0.1.71 · 2026-12-29 · 七種動物共用動作
+基準 f276849。存檔 → 魚池或猛禽園 → 追蹤。tools/perch.py 和 src/surfaceFeed.ts 處理收足與浮餌。docs/FACTORY.md 有批次命令，QUALITY.md 有茴魚舊測試誤判與重測結果。npm test 151 + 7 全過，建置包 44 檔核對。10 種可玩候選，0 種完成正式驗收。未部署，Notion 專案頁未確認。
+下一批轉向同園多物種互動與照護，核對社交、幼體行為和遊客觀察到的回饋，沿用現有短飛與取食證據。保留實機、完整連續動態及重大回歸。

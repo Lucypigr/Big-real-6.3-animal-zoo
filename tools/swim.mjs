@@ -36,8 +36,12 @@ try {
         frames.push(structuredClone(w));
       tick(w);
     }
-    const input = { frames, face: process.env.FACE === "1" };
-    const samples = await p.evaluate(async ({ frames, face }) => {
+    const input = {
+      frames,
+      length: profile.length,
+      face: process.env.FACE === "1",
+    };
+    const samples = await p.evaluate(async ({ frames, length, face }) => {
       const v = lab.v;
       Object.assign(lab.world(), frames[0]);
       v.reset();
@@ -86,13 +90,29 @@ try {
               m.isEnabled() &&
               m.metadata.recipient === root.metadata.id,
           );
+          const bait = feed.getVerticesData("position");
+          const transform = feed.computeWorldMatrix(true);
+          let nearest = Infinity;
+          for (let j = 0; j < bait.length; j += 3) {
+            if (bait[j] > 0) throw Error("pellet behind lip");
+            if (bait[j] === 0 && bait[j + 1] === 0 && bait[j + 2] === 0)
+              continue;
+            const V = root.position.constructor;
+            const point = V.TransformCoordinates(
+              V.FromArray(bait, j),
+              transform,
+            );
+            nearest = Math.min(nearest, V.Distance(point, feed.position));
+          }
+          if (nearest > 0.012)
+            throw Error("no pellet near the feeding anchor: " + nearest);
           const vertices = mesh.getPositionData(true, false);
           const original = mesh.getVerticesData("position");
           const V = root.position.constructor;
           const world = mesh.computeWorldMatrix(true);
           gap = Infinity;
           for (let j = 0; j < vertices.length; j += 3) {
-            if (original[j] < 0.33) continue;
+            if (original[j] < (0.33 * length) / 0.789) continue;
             const point = V.TransformCoordinates(
               V.FromArray(vertices, j),
               world,
@@ -133,7 +153,10 @@ try {
       );
     const fan = travel("fan", samples.slice(0, 5)),
       fin = travel("fin", samples.slice(0, 5)),
-      jaw = travel("jaw", samples.slice(7, -1));
+      // Full excursion across all bite samples, including the first-to-rest
+      // comparison. A first sample midway through a bite is not a neutral pose.
+      bites = samples.slice(7, -1),
+      jaw = Math.max(...bites.map((_, i) => travel("jaw", bites.slice(i))));
     const lift = samples[8].height - samples[0].height;
     const gaps = samples.map((s) => s.gap).filter((n) => n !== null);
     console.log(species, { fan, fin, jaw, lift, gaps });

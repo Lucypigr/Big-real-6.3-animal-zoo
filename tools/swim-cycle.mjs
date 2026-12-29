@@ -5,7 +5,11 @@ import fish from "../src/salmonids.json" with { type: "json" };
 import fs from "node:fs";
 import assert from "node:assert/strict";
 const profiles =
-  process.env.ONLY === "takhi" ? { 普氏野馬: { asset: "takhi" } } : fish;
+  process.env.ONLY === "takhi"
+    ? { 普氏野馬: { asset: "takhi" } }
+    : process.env.ALL_PONDS
+      ? { ...fish, 錦鯉: { asset: "koi" } }
+      : fish;
 const out = process.env.OUT || "/tmp/swim66";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",

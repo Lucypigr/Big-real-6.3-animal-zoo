@@ -81,6 +81,18 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
         maximum=0
         for t in (0,35,53,68,80,96,112,126,145,160):
             scene.frame_set(t)
+            if t in (80,96):
+                def point(n):
+                    return rig.matrix_world @ rig.pose.bones[n].head
+                hip=point('hips')
+                aft=point('tail_1')-hip
+                scale=aft.length
+                for side in ('_L','_R'):
+                    pad=point('Foot'+side)
+                    toe=point('Toes'+side)
+                    tip=point('Toes_tip'+side)
+                    assert (pad-hip).dot(aft)>2.4*scale**2 and abs(pad.z-hip.z)<1.25*scale,(file,t,side,pad-hip)
+                    assert (toe-pad).dot(aft)>.45*scale**2 and tip.z<toe.z,(file,t,side,tip-toe)
             node=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
             if roots:
                 gap=root_gap(node.data,roots,skin)

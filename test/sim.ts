@@ -3581,3 +3581,20 @@ test("全園保留各物種遠景，追蹤只淘汰各級最早閒置的模型",
   assert.equal(disposed.length, 16);
   assert.equal(pool.ready.size, 0);
 });
+
+import { pelletBatch } from "../src/surfaceFeed.ts";
+test("魚餌只在吻端前方，逐粒抵嘴後消失，重播不累積位移", () => {
+  const grains = pelletBatch([-1, 0, 0, 1, 0, 0], [0, 1]);
+  assert.equal(grains.indices.at(-1), 23);
+  const start = grains.update(0).slice();
+  for (let t = 0; t <= 29; t += 0.25) {
+    const xyz = grains.update(t);
+    for (let i = 0; i < 12; i++) {
+      assert.ok(xyz[6 * i] <= xyz[6 * i + 3] && xyz[6 * i + 3] <= 0);
+      if (t >= 11 + i * 1.35) assert.equal(Math.abs(xyz[6 * i]), 0);
+    }
+  }
+  assert.equal(grains.update(10)[3], 0);
+  assert.ok(grains.update(11)[6] < 0);
+  assert.deepEqual(grains.update(0), start);
+});

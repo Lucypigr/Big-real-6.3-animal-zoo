@@ -1,3 +1,4 @@
+import { pelletBatch } from "./surfaceFeed.ts";
 import { RigPool } from "./rigPool.ts";
 import { groundShadow } from "./groundShadow.ts";
 import { littoral } from "./littoral.ts";
@@ -1131,42 +1132,8 @@ export async function view(
   const contact = mat("0e1709");
   contact.diffuseTexture = shade;
   contact.useAlphaFromDiffuseTexture = true;
-  const { t: feedMap, ctx: grain } = surface("koi feed", 256);
-  for (let j = 0; j < 24; j++) {
-    const r = 16 + Math.sqrt(j) * 18,
-      angle = j * 2.399;
-    const x = 128 + Math.cos(angle) * r,
-      y = 128 + Math.sin(angle) * r;
-    for (const [color, offset] of [
-      ["#542c12", 1],
-      ["#e6ab61", -1],
-    ] as const) {
-      grain.fillStyle = color;
-      grain.beginPath();
-      grain.arc(x + offset, y + offset, 4 + (j % 3), 0, Math.PI * 2);
-      grain.fill();
-    }
-  }
-  for (const radius of [48, 79, 111]) {
-    grain.strokeStyle = "#dbfff780";
-    grain.lineWidth = 1.8;
-    grain.beginPath();
-    grain.ellipse(
-      128,
-      128,
-      radius,
-      radius * 0.88,
-      0,
-      radius,
-      0.9 * Math.PI + radius,
-    );
-    grain.stroke();
-  }
-  feedMap.hasAlpha = true;
-  feedMap.update();
-  const grains = mat("fffdf2");
-  grains.diffuseTexture = feedMap;
-  grains.useAlphaFromDiffuseTexture = true;
+  const hull = VertexData.CreateSphere({ segments: 1, diameter: 2 });
+  const grains = mat("e3a358");
   const { t: ringMap, ctx: rings } = surface("surface tension", 128);
   for (const radius of [33, 44, 58]) {
     rings.lineWidth = 2;
@@ -1271,12 +1238,18 @@ export async function view(
     blob.parent = root;
     blob.position.y = 0.018;
     let ration: Mesh | undefined;
-    if (swimmer) {
-      ration = M.CreateGround(
-        "floating feed",
-        { width: 0.4, height: 0.4 },
-        scene,
-      );
+    const pellets = swimmer
+      ? pelletBatch(hull.positions!, hull.indices!)
+      : undefined;
+    if (pellets) {
+      ration = new Mesh("floating feed", scene);
+      const data = new VertexData();
+      data.positions = pellets.positions;
+      data.indices = pellets.indices;
+      data.normals = new Float32Array(pellets.positions.length);
+      for (let j = 0; j < data.normals.length; j += hull.normals!.length)
+        data.normals.set(hull.normals!, j);
+      data.applyToMesh(ration, true);
       ration.material = grains;
       ration.metadata = { recipient: id };
       ration.alphaIndex = 12;
@@ -1311,6 +1284,7 @@ export async function view(
       wake: undefined as Mesh | undefined,
       bow: undefined as ReturnType<typeof bow> | undefined,
       ration,
+      pellets,
       lip: undefined as ReturnType<typeof surfaceBite> | undefined,
       instance,
       pose,
@@ -1924,11 +1898,12 @@ export async function view(
             );
             portion.position.copyFrom(origin.add(toward.scale(1.21)));
             portion.position.y += 0.056;
-            portion.rotation.y = wave * 0.46;
-            portion.scaling.setAll(
-              0.55 +
-                0.4 * Math.min(1, a.timer / 20) +
-                0.06 * Math.sin(3 * wave),
+            portion.rotation.y = yaw;
+            portion.scaling.setAll((size * catalog[a.species].length) / 0.789);
+            portion.updateVerticesData(
+              "position",
+              visual.pellets!.update(35 - a.timer + fraction),
+              true,
             );
           }
           root.position.y -=

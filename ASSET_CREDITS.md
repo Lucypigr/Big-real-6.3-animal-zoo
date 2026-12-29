@@ -184,3 +184,6 @@ src/littoral.ts 岸石與莎草、src/habitat.ts 折面葉片、src/bank.ts 濕�
 ## 0.1.70 · 2026-12-29 · 鮭科頭部與猛禽覆羽
 - 虹鱒、北極紅點鮭、北極茴魚的顱部截面、眼眶、虹膜、鰓蓋薄片、口裂和唇緣為專案原創設計。src/salmonids.json、tools/koi.py、tools/salmon_skin.py 產生 public/rainbow、char、grayling 三級網格與適用的 PBR 貼圖。各數值是遊戲建模參數，未經標本測量。
 - 黑鳶、白腹海鵰、哈斯特鷹沿用原 CC0 動作與原創模型。tools/raptor.py、tools/vane.py 新增覆羽內外羽瓣差異、重疊弧度、羽枝分岔與磨損，輸出 public/kite、sea-eagle、haast 近中景。史前物種的羽色與形態仍屬推測。無新增第三方素材或費用。
+
+### 0.1.71
+沿用原有三種猛禽的來源、署名及授權，tools/perch.py 新增飛行收足動畫修正並烘入九份 GLB。魚餌為專案原創程序幾何與動作，使用既有 Babylon.js 球面網格生成工具，沒有新增下載或付費素材。

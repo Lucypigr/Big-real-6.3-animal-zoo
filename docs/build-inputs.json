@@ -17,19 +17,19 @@
   },
   "haast": {
     "outputs": {
-      "haast-far.glb": "1f31c7db543dde860a9ecc75a994bf8357b95b158912fd423db487f81a983363",
-      "haast-mid.glb": "00ba0a310523cddac1e1f316c629f96e3e146179a9abe3488f7e2974b8447192",
-      "haast.glb": "0b460abbcef8f8c142dc95cbfddea7df36b7e23a7e738f48f031f67a95775478"
+      "haast-far.glb": "be29c4b784067aca9f99963cef60808af41f8964e9c616dca414b47081ae1a72",
+      "haast-mid.glb": "f3d211bbbaa0b38fe8624043773fdb08a45c7c183706baa15f5ab883b82409fe",
+      "haast.glb": "42768cbb4c40a57329d85b7f01f02eaeb69212550ce62fbd66f0fe8113a63cf3"
     },
-    "source": "342f9cf277a3a48b00b3ab5d90d7438136ff18d9eae3b85d96280bfe3a603776"
+    "source": "cee3606088b35a5bfa59b831379701d2acd48c477e4763fc30bdad879fe538b9"
   },
   "kite": {
     "outputs": {
-      "kite-far.glb": "50e587d0a0f297979996d7be798220c357850de7e95e3bf9808a53134f90c85e",
-      "kite-mid.glb": "68fa2ebc72ccc106eda7f13c3e51797e2946bc95ec3b7803cf24aa5ab95fce97",
-      "kite.glb": "3436cfec7bf6e172a1e364630fb9271d470932f022d7a61efa41d6123c3b523f"
+      "kite-far.glb": "93f10acf413c2b92d47d966b86cf497f9d6b46c70a31c005e9052da5aa50746e",
+      "kite-mid.glb": "ba1b18a58829c221f0221e530a8bbd0fbc154913503514cb1717f9375dede00f",
+      "kite.glb": "b1813d9313d85a83bf4929397cb616782661f198ed936b5d33b36618e4779673"
     },
-    "source": "c14c5963c74ef4d6e242c2022e21b715bec3b30cd09e9f7d453209c78016face"
+    "source": "f4ab7ad1ec7382abff06a2d5845143f516a8612bb7787359350b4d1e4954c73e"
   },
   "koi": {
     "outputs": {
@@ -65,11 +65,11 @@
   },
   "sea-eagle": {
     "outputs": {
-      "sea-eagle-far.glb": "fc1ecf5bac5f3210b05a2f961dd75926e715af5dc5fa002c2063cde380587f15",
-      "sea-eagle-mid.glb": "55a0ff04924b558134dd88346c6e9ec69f801b129f5d938825f3ef13844ee728",
-      "sea-eagle.glb": "ce17e78965141269591d2ae6e527a43aac02fb95653996f851c1cdbfa36b545c"
+      "sea-eagle-far.glb": "568c657d66fc50dee0c887c4df55ad41b0ae2bac6d0c36ad2dcf6ab866194d85",
+      "sea-eagle-mid.glb": "647fa2006f1c4c3ca6b60520059ab831a0a2a805a46611ef8a009deb3fcb08ff",
+      "sea-eagle.glb": "32aa587761ef72a4d81cbb522856897897c4666d525d10b5e72116ff4e5cf170"
     },
-    "source": "6cbb6c4f76a590aaea1a2b3da8b350fb88e2d4e0795d20280e2d3dbbebfdf367"
+    "source": "c6641b3f672f76d64cad7ef596e3d1cd86e7942c07315738c41010f7d5a45f21"
   },
   "takhi": {
     "outputs": {

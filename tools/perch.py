@@ -1,4 +1,4 @@
-"""Retarget grounded clips to the species stride without modifying flight.
+"""Retarget grounded clips to the species stride and tuck talons beneath the tail in flight.
 All lengths here are in unscaled avian armature coordinates. Forward is -Y.
 """
 from math import sin, cos, pi, sqrt
@@ -62,6 +62,19 @@ def plant(scene, rig, reel, profile):
                 local = (parent @ parent_rest.inverted() @ rest).inverted() @ desired
                 record(joint, 'rotation_quaternion', t, local)
                 parent = desired
+    # Keep the source hock path. Fold the tarsus aft, then flex the
+    # digits back under the pad. Release before the landing flare.
+    for t in range(54,125):
+        scene.frame_set(t)
+        blend = min(1, (t-54)/18, (124-t)/15)
+        blend = blend*blend*(3-2*blend)
+        for side in 'LR':
+            for name, angle in [('AnkleLeg',.56), ('Foot',.55), ('Toes',-.92)]:
+                joint = bones[name+'_'+side]
+                basis = joint.matrix.to_quaternion()
+                axis = basis.inverted() @ Vector((1,0,0))
+                record(joint, 'rotation_quaternion', t,
+                       joint.rotation_quaternion @ Quaternion(axis, angle*blend))
     for name, rows in keys.items():
         for i in range(len(next(iter(rows.values())))):
             curve = reel.fcurves.find(name, index=i)

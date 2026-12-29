@@ -185,3 +185,7 @@ src/groundShadow.ts 使用三類骨架的關節名稱及體長比例。新增骨
 - 工廠先拒絕不完整、型別或數值越界的頭部。對輸出檢查兩眼中心、頭骨權重及下顎樞軸。test/skin.mjs 用故意錯配的眼位和口裂驗證九個 GLB 均能被攔截。使用 test/factory.py 檢查失效範圍。
 - KEYFRAMES=1 OUT=/tmp/pond node tools/swim-cycle.mjs 依初次取食事件選擇接近、咬餌、離開的關鍵步，逐步跑完 106 步，另存每個畫面對應的動作與倒數。適合批次篩查外觀，不據此判定連續性或幀率。省略 KEYFRAMES 可保留全部固定步。
 - 猛禽沿用每側十枚初級飛羽，在次級飛羽上方調整覆羽軸向、內外羽瓣和羽枝紋理。工廠 test/mantle.py 驗證九個 GLB 在十個時間點的輪廓、羽根和收展，展翼另測翼尖空隙。URL 指向靜態建置，node tools/wings.mjs 在 844×390 的觸控頁面依序進入三座猛禽園，擷取測量當幀。UI=1 可保留完整介面，NO_SHOTS=1 則僅驗證動作。
+
+### 0.1.71 · 按解剖與動作共用修正
+- python3 tools/factory.py --family aviary 以 tools/perch.py 在 Flight 54–124 幀間漸入及解除跗蹠、足與趾旋轉，保留來源髖與飛行高度。test/mantle.py 回讀三段 GLB，80、96 幀以髖至尾根距離為尺度檢查左右足後收及趾端朝下。換骨架或動作剪輯先核對骨名、軸與時段。
+- 魚類共用 src/surfaceFeed.ts，一個可更新網格包含 12 粒餌，局部 -X 朝前。依體長和個體大小縮放，沿用原本 35 tick 交易。ALL_PONDS=1 KEYFRAMES=1 OUT=/tmp/pond node tools/swim-cycle.mjs 含錦鯉。OUT=/tmp/contact node tools/swim.mjs 檢查變形後吻端、實際餌粒與攝食動作。以上瀏覽器腳本設 URL=http://127.0.0.1:3000。
