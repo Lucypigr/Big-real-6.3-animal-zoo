@@ -77,7 +77,11 @@ export function staticScenery(scene: Scene, gl: WebGL2RenderingContext) {
   });
   scene.onDisposeObservable.add(dispose);
   scene.onBeforeCameraRenderObservable.add(() => {
-    if (scene.shadowsEnabled || stats.disabled) {
+    if (
+      scene.shadowsEnabled ||
+      stats.disabled ||
+      scene.activeCamera?._postProcesses.some(Boolean)
+    ) {
       invalidate();
       return;
     }

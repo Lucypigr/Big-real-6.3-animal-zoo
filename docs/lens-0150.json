@@ -1,0 +1,162 @@
+{
+  "river.glb": {
+    "before": {
+      "white": 0,
+      "black": 0,
+      "background": 7.928,
+      "centre": 7.163
+    },
+    "plain": {
+      "white": 0,
+      "black": 0,
+      "background": 7.808,
+      "centre": 8.043
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.305,
+      "centre": 7.343
+    }
+  },
+  "sail.glb": {
+    "before": {
+      "white": 0,
+      "black": 0,
+      "background": 9.091,
+      "centre": 4.843
+    },
+    "plain": {
+      "white": 0,
+      "black": 0,
+      "background": 8.935,
+      "centre": 5.215
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.07,
+      "centre": 5.215
+    }
+  },
+  "koi.glb": {
+    "before": {
+      "white": 2438,
+      "black": 0,
+      "background": 10.024,
+      "centre": 4.419
+    },
+    "plain": {
+      "white": 0,
+      "black": 0,
+      "background": 10.024,
+      "centre": 4.55
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.119,
+      "centre": 4.545
+    }
+  },
+  "rainbow.glb": {
+    "before": {
+      "white": 22,
+      "black": 0,
+      "background": 10.009,
+      "centre": 7.135
+    },
+    "plain": {
+      "white": 0,
+      "black": 0,
+      "background": 10.009,
+      "centre": 8.224
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.137,
+      "centre": 8.224
+    }
+  },
+  "char.glb": {
+    "before": {
+      "white": 28,
+      "black": 0,
+      "background": 10.007,
+      "centre": 5.71
+    },
+    "plain": {
+      "white": 1,
+      "black": 0,
+      "background": 10.007,
+      "centre": 6.436
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.114,
+      "centre": 6.436
+    }
+  },
+  "kite.glb": {
+    "before": {
+      "white": 7,
+      "black": 1,
+      "background": 11.069,
+      "centre": 6.18
+    },
+    "plain": {
+      "white": 0,
+      "black": 15,
+      "background": 11.058,
+      "centre": 6.909
+    },
+    "depth": {
+      "white": 0,
+      "black": 6,
+      "background": 2.479,
+      "centre": 6.254
+    }
+  },
+  "sea-eagle.glb": {
+    "before": {
+      "white": 2407,
+      "black": 0,
+      "background": 11.236,
+      "centre": 8.551
+    },
+    "plain": {
+      "white": 0,
+      "black": 5,
+      "background": 11.236,
+      "centre": 8.58
+    },
+    "depth": {
+      "white": 0,
+      "black": 2,
+      "background": 2.449,
+      "centre": 8.261
+    }
+  },
+  "haast.glb": {
+    "before": {
+      "white": 10,
+      "black": 1,
+      "background": 11.064,
+      "centre": 4.547
+    },
+    "plain": {
+      "white": 0,
+      "black": 1,
+      "background": 11.064,
+      "centre": 4.737
+    },
+    "depth": {
+      "white": 0,
+      "black": 0,
+      "background": 2.497,
+      "centre": 4.586
+    }
+  }
+}

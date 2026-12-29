@@ -2659,3 +2659,88 @@ test("四期全園構圖保留入口與邊界，直橫向不超過鏡頭上限",
     }
   }
 });
+
+import { photoSize, animalLight } from "../src/lens.ts";
+import {
+  PBRMaterial,
+  StandardMaterial,
+  ImageProcessingConfiguration,
+} from "@babylonjs/core";
+test("特寫照片保留方向與長寬比，已達輸出尺寸不降畫質", () => {
+  for (const [x, y] of [
+    [268, 582],
+    [582, 268],
+    [1440, 900],
+    [1920, 1080],
+    [2160, 3840],
+  ]) {
+    const [a, b] = photoSize(x, y);
+    assert.equal(Math.max(a, b), Math.max(x, y, 1600));
+    assert.ok(Math.abs(a * y - b * x) <= Math.max(x, y) / 2);
+  }
+});
+test("八物種各級共用動物亮部曲線，不變更環境或一般材質", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  const base = scene.imageProcessingConfiguration;
+  const coat = new PBRMaterial("plumage", scene),
+    scales = new PBRMaterial("scales", scene),
+    wood = new StandardMaterial("wood", scene);
+  const prepare = animalLight();
+  prepare([coat, wood]);
+  prepare([scales]);
+  assert.equal(
+    coat.imageProcessingConfiguration,
+    scales.imageProcessingConfiguration,
+  );
+  assert.ok(coat.imageProcessingConfiguration.toneMappingEnabled);
+  assert.equal(
+    coat.imageProcessingConfiguration.toneMappingType,
+    ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL,
+  );
+  assert.equal(wood.imageProcessingConfiguration, base);
+  assert.equal(base.toneMappingEnabled, false);
+  engine.dispose();
+});
+test("八種棲地的草葉從窄根展至葉腹，固定頂點預算與單位法線", () => {
+  const w = fresh();
+  for (const c of w.land) c.type = "步道";
+  w.land[112].type = "草地";
+  for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    const {
+      positions: p,
+      normals: n,
+      indices,
+    } = meadow(w.land, new Map([[112, sp]]), coast(w.land).shift);
+    assert.equal(indices.length, 144 * 9);
+    const width = (i: number) =>
+      Math.hypot(p[i + 3] - p[i], p[i + 5] - p[i + 2]);
+    for (let i = 0; i < p.length; i += 15) {
+      assert.ok(width(i) < width(i + 6) * 0.5 && width(i + 6) < 0.023);
+      for (let k = i; k < i + 15; k += 3)
+        assert.ok(Math.abs(Math.hypot(n[k], n[k + 1], n[k + 2]) - 1) < 1e-6);
+    }
+  }
+});
+
+import { TransformNode, MorphTargetManager } from "@babylonjs/core";
+import { ownMorphs } from "../src/detail.ts";
+test("換級或清園時收回個體變形管理器，同一模型可共用並保留原始模板", () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  const template = new MorphTargetManager(scene);
+  for (let i = 0; i < 3; i++) {
+    const root = new TransformNode("actor", scene),
+      owned = new MorphTargetManager(scene);
+    for (const manager of [owned, owned, template]) {
+      const mesh = new Mesh("wing", scene);
+      mesh.parent = root;
+      mesh.morphTargetManager = manager;
+    }
+    ownMorphs(root, [template]);
+    for (const mesh of root.getChildMeshes()) mesh.dispose();
+    root.dispose();
+    assert.deepEqual(scene.morphTargetManagers, [template]);
+  }
+  engine.dispose();
+});

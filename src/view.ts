@@ -1,3 +1,4 @@
+import { animalLight, portraitLens } from "./lens.ts";
 import { overview } from "./overview.ts";
 import { audience, notice, followGaze } from "./attention.ts";
 import { peckRig, stance } from "./peck.ts";
@@ -31,7 +32,7 @@ import { mouthful, provisions } from "./provisions.ts";
 import { forestFloor, terrain, center, step } from "./terrain.ts";
 import { marsh } from "./marsh.ts";
 import { gravel, wind } from "./pond.ts";
-import { level, type Level } from "./detail.ts";
+import { level, ownMorphs, type Level } from "./detail.ts";
 import { finishes, lookouts } from "./finishes.ts";
 import { visitors } from "./visitor.ts";
 import { bindTouch } from "./touch.ts";
@@ -131,6 +132,8 @@ export async function view(
     new V(0, 0, -3),
     scene,
   );
+  const lens = portraitLens(cam);
+  const lightRig = animalLight();
   cam.attachControl(canvas, true);
   cam.lowerRadiusLimit = 2;
   cam.upperRadiusLimit = 76;
@@ -1152,6 +1155,7 @@ export async function view(
         rig.dispose();
         throw Error("動物骨架載入失敗 " + file);
       }
+      lightRig(rig.materials);
       libraries.set(file, rig);
       if (required)
         progress(
@@ -1188,6 +1192,7 @@ export async function view(
       : null;
     if (instance) {
       instance.rootNodes[0].parent = root;
+      ownMorphs(root, libraries.get(asset + lod)!.morphTargetManagers);
       for (const group of instance.animationGroups) {
         group.start(true);
         group.pause();
@@ -1286,6 +1291,7 @@ export async function view(
   const normalFov = cam.fov;
   let close = false;
   function focus(id = 0, peer = 0, face = false) {
+    lens.stop();
     scope = undefined;
     cam.lowerBetaLimit = 0.08;
     cam.panningSensibility = 85;
@@ -2459,6 +2465,7 @@ export async function view(
     ripple.uOffset = w.time * 0.0009;
     normalMap.vOffset = (w.time + fraction) * 0.0018;
     normalMap.uOffset = (w.time + fraction) * 0.00034;
+    lens.update();
     scene.render();
   }
   window.addEventListener("resize", () => {
@@ -2501,6 +2508,7 @@ export async function view(
   }
   quality(setting);
   return {
+    lens,
     atDeck,
     get scope() {
       return scope;

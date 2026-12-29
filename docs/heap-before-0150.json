@@ -1,0 +1,218 @@
+[
+  {
+    "cycle": 0,
+    "park": "八景園",
+    "raw": {
+      "usedSize": 135158032,
+      "totalSize": 184782848,
+      "embedderHeapUsedSize": 8595624,
+      "backingStorageSize": 28484753
+    },
+    "clean": {
+      "usedSize": 60555944,
+      "totalSize": 62824448,
+      "embedderHeapUsedSize": 1992120,
+      "backingStorageSize": 14410058
+    },
+    "resources": {
+      "meshes": 413,
+      "transforms": 537,
+      "geometry": 146,
+      "materials": 48,
+      "skeletons": 9,
+      "animation": 12,
+      "textures": 44,
+      "targets": 45,
+      "shadows": 200
+    }
+  },
+  {
+    "cycle": 0,
+    "park": "空地新園",
+    "raw": {
+      "usedSize": 40707880,
+      "totalSize": 63586304,
+      "embedderHeapUsedSize": 1740120,
+      "backingStorageSize": 16994402
+    },
+    "clean": {
+      "usedSize": 40366860,
+      "totalSize": 41304064,
+      "embedderHeapUsedSize": 1735248,
+      "backingStorageSize": 12937274
+    },
+    "resources": {
+      "meshes": 163,
+      "transforms": 228,
+      "geometry": 41,
+      "materials": 48,
+      "skeletons": 0,
+      "animation": 0,
+      "textures": 35,
+      "targets": 36,
+      "shadows": 5
+    }
+  },
+  {
+    "cycle": 1,
+    "park": "八景園",
+    "raw": {
+      "usedSize": 101899668,
+      "totalSize": 166285312,
+      "embedderHeapUsedSize": 4802832,
+      "backingStorageSize": 17249566
+    },
+    "clean": {
+      "usedSize": 61483648,
+      "totalSize": 63086592,
+      "embedderHeapUsedSize": 1700608,
+      "backingStorageSize": 14493786
+    },
+    "resources": {
+      "meshes": 413,
+      "transforms": 537,
+      "geometry": 146,
+      "materials": 48,
+      "skeletons": 9,
+      "animation": 12,
+      "textures": 47,
+      "targets": 48,
+      "shadows": 200
+    }
+  },
+  {
+    "cycle": 1,
+    "park": "空地新園",
+    "raw": {
+      "usedSize": 43758568,
+      "totalSize": 64421888,
+      "embedderHeapUsedSize": 1915448,
+      "backingStorageSize": 17078114
+    },
+    "clean": {
+      "usedSize": 41425012,
+      "totalSize": 42614784,
+      "embedderHeapUsedSize": 1620752,
+      "backingStorageSize": 13020986
+    },
+    "resources": {
+      "meshes": 163,
+      "transforms": 228,
+      "geometry": 41,
+      "materials": 48,
+      "skeletons": 0,
+      "animation": 0,
+      "textures": 38,
+      "targets": 39,
+      "shadows": 5
+    }
+  },
+  {
+    "cycle": 2,
+    "park": "八景園",
+    "raw": {
+      "usedSize": 101639692,
+      "totalSize": 164352000,
+      "embedderHeapUsedSize": 4694576,
+      "backingStorageSize": 17380082
+    },
+    "clean": {
+      "usedSize": 62142336,
+      "totalSize": 64659456,
+      "embedderHeapUsedSize": 1833192,
+      "backingStorageSize": 14577498
+    },
+    "resources": {
+      "meshes": 413,
+      "transforms": 537,
+      "geometry": 146,
+      "materials": 48,
+      "skeletons": 9,
+      "animation": 12,
+      "textures": 50,
+      "targets": 51,
+      "shadows": 200
+    }
+  },
+  {
+    "cycle": 2,
+    "park": "空地新園",
+    "raw": {
+      "usedSize": 42215868,
+      "totalSize": 63848448,
+      "embedderHeapUsedSize": 1444952,
+      "backingStorageSize": 17161826
+    },
+    "clean": {
+      "usedSize": 41677284,
+      "totalSize": 43401216,
+      "embedderHeapUsedSize": 1531992,
+      "backingStorageSize": 13104698
+    },
+    "resources": {
+      "meshes": 163,
+      "transforms": 228,
+      "geometry": 41,
+      "materials": 48,
+      "skeletons": 0,
+      "animation": 0,
+      "textures": 41,
+      "targets": 42,
+      "shadows": 5
+    }
+  },
+  {
+    "cycle": 3,
+    "park": "八景園",
+    "raw": {
+      "usedSize": 94100784,
+      "totalSize": 163504128,
+      "embedderHeapUsedSize": 4814880,
+      "backingStorageSize": 16746698
+    },
+    "clean": {
+      "usedSize": 62545184,
+      "totalSize": 65241088,
+      "embedderHeapUsedSize": 1879824,
+      "backingStorageSize": 14661210
+    },
+    "resources": {
+      "meshes": 413,
+      "transforms": 537,
+      "geometry": 146,
+      "materials": 48,
+      "skeletons": 9,
+      "animation": 12,
+      "textures": 53,
+      "targets": 54,
+      "shadows": 200
+    }
+  },
+  {
+    "cycle": 3,
+    "park": "空地新園",
+    "raw": {
+      "usedSize": 42248232,
+      "totalSize": 62857216,
+      "embedderHeapUsedSize": 1395992,
+      "backingStorageSize": 17245538
+    },
+    "clean": {
+      "usedSize": 42066724,
+      "totalSize": 43458560,
+      "embedderHeapUsedSize": 1518176,
+      "backingStorageSize": 13188410
+    },
+    "resources": {
+      "meshes": 163,
+      "transforms": 228,
+      "geometry": 41,
+      "materials": 48,
+      "skeletons": 0,
+      "animation": 0,
+      "textures": 44,
+      "targets": 45,
+      "shadows": 5
+    }
+  }
+]

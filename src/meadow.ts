@@ -40,10 +40,10 @@ export function meadow(
   let vertex = 0,
     index = 0;
   const sections = [
-    [0, -1, 0.22],
-    [0, 1, 0.22],
-    [0.63, -0.68, 0.78],
-    [0.63, 0.68, 0.78],
+    [0, -0.38, 0.38],
+    [0, 0.38, 0.38],
+    [0.48, -1, 0.67],
+    [0.48, 1, 0.98],
     [1, 0, 1.18],
   ];
   const patches: Patch[] = [];
@@ -74,6 +74,15 @@ export function meadow(
           opacity: 0.25,
           tint: straw ? "217,160,77" : "51,142,43",
         });
+      // Root shade shares the terrain atlas. Avoid a separate decal per tuft.
+      if (species)
+        patches.push({
+          u,
+          v,
+          r: extent * 0.55,
+          opacity: 0.34,
+          tint: "40,58,21",
+        });
       // Short grazed runs along the two axes between neighbouring tile centres.
       const height =
         size *
@@ -86,25 +95,32 @@ export function meadow(
         const angle = a + j * 2.4,
           sx = Math.cos(angle),
           sz = Math.sin(angle);
-        const scatter = rnd() * extent;
+        // Most stems converge near the crown, with a few runners farther out.
+        const scatter = rnd() * extent * (j % 4 === 0 ? 0.72 : 0.14);
         const [px, pz] = shift(
           center(x(p)) + Math.max(-1.42, Math.min(1.42, dx + sx * scatter)),
           center(z(p)) + Math.max(-1.42, Math.min(1.42, dz + sz * scatter)),
         );
         const length = height * (0.55 + rnd() * 0.6);
-        const width = (0.009 + rnd() * 0.011) * (straw ? 0.74 : 1);
+        const width =
+          Math.min(length * 0.072, 0.0055 + rnd() * 0.0055) *
+          (straw ? 0.65 : 1);
         const bow = length * (0.3 + 0.65 * rnd());
         const tone = (0.78 + 0.39 * rnd()) / 255;
         const k = vertex;
         for (const [t, side, light] of sections) {
           const p3 = vertex * 3,
             p4 = vertex * 4;
-          positions[p3] = px + sx * bow * t * t - sz * width * side + 0.036 * t;
+          positions[p3] =
+            px + sx * bow * t * t - sz * width * side + length * 0.12 * t;
           positions[p3 + 1] = base + (t ? length * t : -0.013);
           positions[p3 + 2] = pz + sz * bow * t * t + sx * width * side;
-          normals[p3] = sx * 0.36;
-          normals[p3 + 1] = 0.933;
-          normals[p3 + 2] = sz * 0.36;
+          // Twist the reflected light across the midrib as the blade bends.
+          const tilt = 0.53 - 0.32 * t,
+            roll = 0.36 * side;
+          normals[p3] = sx * tilt - sz * roll;
+          normals[p3 + 1] = Math.sqrt(1 - tilt * tilt - roll * roll);
+          normals[p3 + 2] = sz * tilt + sx * roll;
           colors[p4] = tint[0] * tone * light;
           colors[p4 + 1] = tint[1] * tone * light;
           colors[p4 + 2] = tint[2] * tone * light;

@@ -448,3 +448,8 @@ section button:disabled {
     max-height: min(46dvh, calc(100dvh - 210px));
   }
 }
+@media (max-height: 490px) {
+  aside:has(#photo:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

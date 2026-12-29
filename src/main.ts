@@ -1,3 +1,4 @@
+import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
 import { familyPanel } from "./familyPanel.ts";
 import type { Sex } from "./family.ts";
@@ -208,6 +209,10 @@ function render() {
   $("#track").textContent = v.scope ? "換臺" : "追蹤";
   portrait.hidden =
     (!v.scope && !w.animals[focusIndex]) || !!v.companion || !!tab;
+  $("#photo").hidden = !v.close || !!tab;
+  $("#lens").hidden = !v.close || !v.lens.supported || !!tab;
+  $("#lens").classList.toggle("on", v.lens.enabled);
+  $("#lens").setAttribute("aria-pressed", String(v.lens.enabled));
   portrait.textContent = v.close ? "全身" : "特寫";
   if (v.scope) scopeReadout();
   section.replaceChildren();
@@ -1103,16 +1108,15 @@ async function start() {
   progress("準備園區畫面");
   let boot: HTMLElement | null = $("#arrival");
   bind("#home", () => {
-    const wasDeck = !!v.scope;
+    const scope = !!v.scope;
     v.focus();
-    if (wasDeck) render();
     focusIndex = -1;
     if (
       ["個體", "檢查", "活動", "評估", "巡查", "繁育", "家譜"].includes(tab)
     ) {
       tab = "";
-      render();
     }
+    if (!tab || scope) render();
     if (!tool && !tab)
       note(
         w.land.some((c) => c.type === "觀景臺")
@@ -1144,6 +1148,29 @@ async function start() {
     if (!subject) return;
     v.focus(subject.id, 0, !v.close);
     render();
+  });
+  bind("#lens", () => {
+    v.lens.toggle();
+    render();
+  });
+  bind("#photo", () => {
+    const subject = w.animals[focusIndex];
+    if (!v.close || !subject) return;
+    const link = document.createElement("a");
+    link.download =
+      "霧溪谷-" + subject.species + "-" + subject.id + "-" + w.time + ".jpg";
+    try {
+      if (v.lens.enabled && !v.lens.active) {
+        note("鏡頭準備中，請稍後拍照");
+        return;
+      }
+      const url = photograph(v.cam);
+      if (!url.startsWith("data:image/jpeg")) throw Error("無法擷取");
+      link.href = url;
+      link.click();
+    } catch {
+      note("照片無法匯出，請稍後重試");
+    }
   });
   bind("#dusk", () => v.light());
   bind(
