@@ -1,0 +1,209 @@
+[
+  {
+    "file": "kite.glb",
+    "midline": 0.01172,
+    "roots": 274,
+    "maxGap": 0.004593,
+    "folded": 0.2716,
+    "glide": 1.5209,
+    "landed": 0.2716,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "file": "kite-mid.glb",
+    "midline": 0.011597,
+    "roots": 69,
+    "maxGap": 0.007622,
+    "folded": 0.2686,
+    "glide": 1.5209,
+    "landed": 0.2686,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "file": "kite-far.glb",
+    "midline": 0.01172,
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.2645,
+    "glide": 1.5209,
+    "landed": 0.2645,
+    "sections": [
+      [
+        2,
+        2,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle.glb",
+    "midline": 0.014827,
+    "roots": 274,
+    "maxGap": 0.004022,
+    "folded": 0.3639,
+    "glide": 2.0839,
+    "landed": 0.3639,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle-mid.glb",
+    "midline": 0.014637,
+    "roots": 69,
+    "maxGap": 0.007349,
+    "folded": 0.3613,
+    "glide": 2.0839,
+    "landed": 0.3613,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "sea-eagle-far.glb",
+    "midline": 0.014827,
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.3559,
+    "glide": 2.0839,
+    "landed": 0.3559,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast.glb",
+    "midline": 0.014711,
+    "roots": 274,
+    "maxGap": 0.006438,
+    "folded": 0.511,
+    "glide": 2.6612,
+    "landed": 0.511,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast-mid.glb",
+    "midline": 0.014433,
+    "roots": 69,
+    "maxGap": 0.008583,
+    "folded": 0.5089,
+    "glide": 2.6612,
+    "landed": 0.5089,
+    "sections": [
+      [
+        2,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        4
+      ]
+    ]
+  },
+  {
+    "file": "haast-far.glb",
+    "midline": 0.014711,
+    "roots": 0,
+    "maxGap": 0,
+    "folded": 0.5019,
+    "glide": 2.6612,
+    "landed": 0.5019,
+    "sections": [
+      [
+        2,
+        2,
+        4,
+        4
+      ],
+      [
+        2,
+        2,
+        4,
+        4
+      ]
+    ]
+  }
+]

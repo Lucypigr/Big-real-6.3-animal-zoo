@@ -56,6 +56,34 @@ def root_gap(data,roots,skin):
     tree=BVHTree.FromPolygons(coords,skin,all_triangles=True)
     return max(tree.find_nearest(coords[i])[3] for i in roots)
 
+# The Blender import rotates local -Y onto world +X. Check the actual
+# skinned pads, including toes with no remaining Foot influence.
+def feet(mesh):
+    groups={g.index:g.name[-1] for g in mesh.vertex_groups
+            if g.name.startswith(("Foot_","Toes_")) and g.name[-1] in "LR"}
+    ids={"L":[], "R":[]}
+    for v in mesh.data.vertices:
+        for weight in v.groups:
+            if weight.group in groups and weight.weight>.5:
+                ids[groups[weight.group]].append(v.index)
+                break
+    return ids
+
+def contact(node,ids,unit,file,t):
+    clearance=[]
+    for side,sign in (("L",1),("R",-1)):
+        points=[(node.matrix_world@node.data.vertices[i].co)/unit for i in ids[side]]
+        lateral=min(sign*p.y for p in points)
+        assert lateral>0,(file,t,side,"crossed centre",lateral)
+        assert abs(min(p.z for p in points))<.003,(file,t,side,"support")
+        tips=[]
+        for p in points:
+            if p.z<.002 and all((p-q).length>.008 for q in tips):
+                tips.append(p)
+        assert len(tips)==4,(file,t,side,"grounded talons",len(tips))
+        clearance.append(lateral)
+    return min(clearance)*unit
+
 report=[]
 for profile in json.loads(Path("src/raptors.json").read_text()).values():
     key=profile["asset"]
@@ -78,6 +106,8 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
         samples=[]
         roots,skin=contours(mesh.data)
         assert len(roots)=={"":274,"-mid":69,"-far":0}[lod],(file,len(roots))
+        toes=feet(mesh)
+        support=[]
         maximum=0
         for t in (0,35,53,68,80,96,112,126,145,160):
             scene.frame_set(t)
@@ -94,6 +124,8 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
                     assert (pad-hip).dot(aft)>2.4*scale**2 and abs(pad.z-hip.z)<1.25*scale,(file,t,side,pad-hip)
                     assert (toe-pad).dot(aft)>.45*scale**2 and tip.z<toe.z,(file,t,side,tip-toe)
             node=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            if t in (0,35):
+                support.append(contact(node,toes,profile["span"]/3.5,file,t))
             if roots:
                 gap=root_gap(node.data,roots,skin)
                 maximum=max(maximum,gap)
@@ -110,7 +142,7 @@ for profile in json.loads(Path("src/raptors.json").read_text()).values():
                 print("SLOTS",file,gaps,flush=True)
                 assert blend<.02 and .8*profile["span"]<width<1.16*profile["span"],(file,t,blend,width)
         widths.append(samples)
-        report.append(dict(file=file,roots=len(roots),maxGap=round(maximum,6),folded=round(samples[0],4),glide=round(samples[5],4),
+        report.append(dict(file=file,midline=round(min(support),6),roots=len(roots),maxGap=round(maximum,6),folded=round(samples[0],4),glide=round(samples[5],4),
                            landed=round(samples[8],4),sections=gaps))
     for frame in zip(*widths):
         assert max(frame)-min(frame)<.08*profile["span"],(key,frame)

@@ -282,3 +282,8 @@ tools/koi.py 的軸向單位是 789 mm，鮭科以 length 換回綁定座標。s
 - src/view.ts 在合批前由近景樹的每片枝葉保留三個角點。模型建好後不讀回 GPU。src/sunprint.ts 將貼圖透明度依實例朝向與實際日照投到同一遮罩。固定梁柱、圍欄沿用 box 尺寸，兩個太陽方向都朝 +X、+Z，改光源象限前需調整凸包。
 - 只在重建、時段、天候或切換陰影模式時合成到 src/understory.ts 既有 UV2 貼圖。共用一張 512² 的畫布，未加地表材質取樣。新增物種不需另烘場景。動物自身投影仍依原有骨架處理。
 - 以 3000 提供 dist。URL=http://127.0.0.1:3000 OUT=/tmp/sun node tools/sunlight.mjs 跑八景園，BASE=1 可測沒有本功能的舊版。SUNLIGHT=1 OUT=/tmp/deck node tools/scope.mjs 從第八座觀景臺檢查動物可讀性。
+
+### 0.1.93 猛禽趾爪與接地
+- src/raptors.json 的 shank 使用三個線性 RGB 分量，hook 控制爪弧，talon 控制趾展與長度。美術參數不代表實測生物尺寸。tools/raptor.py 以足墊為原點先產生趾節和角質鉤爪，再分配 Foot 與 Toes 權重。內趾單獨限制展幅，避免身軀寬度或骨權重切換再次縮放末節。
+- python3 tools/factory.py --family aviary。test/mantle.py 自動回讀每種三個 LOD，從變形後蒙皮檢查第 0、35 幀左右腳未越過中線、足底高度與四個分開的著地趾尖。僅適用此四趾骨架與站姿。midline 為兩幀中最接近中線的足部頂點距離，單位為世界座標。舊版哈斯特鷹第 0 幀左足可重現越界。
+- python3 test/factory.py 驗證比例及色彩錯誤、修改單隻鉤爪時只重建對應物種。以 URL=http://127.0.0.1:3000 OUT=/tmp/talon node tools/talon.mjs 核對三種成幼鳥啄食，BASELINE=1 僅取舊版第 17 個 tick。

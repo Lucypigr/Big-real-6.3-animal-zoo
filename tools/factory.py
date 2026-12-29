@@ -69,6 +69,14 @@ def plan():
                 raise ValueError(f"Invalid display fin for {key}")
             sources["dorsal.py"]=digest("tools/dorsal.py")
         if family=="aviary":
+            for field in ("hook","talon"):
+                value=p.get(field,1 if field=="talon" else None)
+                if type(value) not in (int,float) or not .7<=value<=1.6:
+                    raise ValueError(f"Invalid claw proportions for {key}")
+            pigment=p.get("shank")
+            if not isinstance(pigment,list) or len(pigment)!=3 or any(
+                    type(v) not in (int,float) or not 0<v<=1 for v in pigment):
+                raise ValueError(f"Invalid tarsus pigment for {key}")
             # Ten shaft tips in rig coordinates, from the inner hand outward.
             # Declining rearward offset keeps adjacent rays from crossing.
             fan=p.get("primaries")

@@ -1,6 +1,8 @@
 {
   "黑鳶": {
     "asset": "kite",
+    "shank": [0.38, 0.191, 0.032],
+    "hook": 0.87,
     "latin": "Milvus migrans",
     "span": 1.56,
     "chord": 0.92,
@@ -100,6 +102,8 @@
   },
   "白腹海鵰": {
     "asset": "sea-eagle",
+    "shank": [0.32, 0.237, 0.107],
+    "hook": 1.08,
     "latin": "Icthyophaga leucogaster",
     "span": 2.1,
     "chord": 1.12,
@@ -199,6 +203,8 @@
   },
   "哈斯特鷹": {
     "asset": "haast",
+    "shank": [0.274, 0.147, 0.046],
+    "hook": 1.34,
     "latin": "Hieraaetus moorei",
     "span": 2.68,
     "chord": 1.22,

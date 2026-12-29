@@ -52,6 +52,17 @@ with tempfile.TemporaryDirectory() as folder:
         shutil.copyfile(root/'tools'/source,project/'tools'/source)
     bird=project/'src/raptors.json'
     profiles=json.loads(bird.read_text())
+    original=profiles["哈斯特鷹"].copy()
+    for key,value,reason in [("shank",[.3,1.2,0],"tarsus pigment"),
+                             ("talon",2,"claw proportions"),("hook",False,"claw proportions")]:
+        profiles["哈斯特鷹"]={**original,key:value}
+        bird.write_text(json.dumps(profiles))
+        result=subprocess.run([sys.executable,"tools/factory.py","--plan"],cwd=project,text=True,capture_output=True)
+        assert result.returncode and f"Invalid {reason} for haast" in result.stderr
+    profiles["哈斯特鷹"]=dict(original,hook=1.31)
+    bird.write_text(json.dumps(profiles))
+    check(["haast"])
+    profiles["哈斯特鷹"]=original
     contour=profiles['黑鳶']['contour']
     for bad in (None,{},dict(contour,length=0),dict(contour,lift=2),dict(contour,shaft=True)):
         profiles['黑鳶']['contour']=bad

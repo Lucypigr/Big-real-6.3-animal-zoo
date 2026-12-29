@@ -162,24 +162,47 @@ for sign,side in [(1,'L'),(-1,'R')]:
    vertex((sign*(axis+r*.78*cos(a)),y+r*sin(a),z-depth+.32*r*sin(a)),
     shade(feather,(1-.22*edge)*(.93-.26*j/8)),weight,k/segments*.5,.27+j*.061)
  grid(start,segments+1,len(tibia),sign<0)
+ shank=profile["shank"]
  tarsus=[(.198,.23,.026),(.187,.201,.025),(.155,.154,.018),(.105,.089,.018),(.078,.047,.022),(.063,.03,.025)]
  tube([(sign*.086,y,z) for y,z,r in tarsus],[r for y,z,r in tarsus],
-      [shade(gold,k) for k in [.58,.77,1,.88,.72,.82]],[ankle]*5+[foot])
+      [shade(shank,k) for k in [.58,.77,1,.88,.72,.82]],[ankle]*5+[foot])
  if rank:
   for j in range(8):
    t=(j+.5)/8
    y=.177-.097*t;z=.186-.138*t
    tube([(sign*.086,y+.003,z+.004),(sign*.086,y,z),(sign*.086,y-.004,z-.005)],
-        [.018,.021,.018],[shade(gold,.74),shade(gold,1.16),shade(gold,.66)],ankle,7)
+        [.018,.021,.018],[shade(shank,.74),shade(shank,1.16),shade(shank,.66)],ankle,7)
+ # Model lengths around the pad directly. Do not resize a digit according
+ # to which joint happens to have the largest weight at a given ring.
+ gain=profile.get("talon",1)-1
  for i in [-1,0,1,2]:
-  pts=[];weights=[]
-  length={-1:.133,0:.168,1:.145,2:-.085}[i]
-  for t in [0,.26,.51,.68,.87,1]:
-   pts.append((sign*(.086+(.065*i if i!=2 else -.031)*t),.063-length*t,.026-.011*t+.003*sin(t*pi*4)))
-   weights.append(foot if i==2 else skin(t,[(.55,foot),(.88,toes)]))
-  tube(pts,[.017,.015,.013,.014,.01,.008],[shade(gold,k) for k in [.72,1,.84,1.06,.68,.75]],weights)
-  x,y,z=pts[-1];d=1 if i==2 else -1
-  tube([pts[-1],(x,y+.017*d,z+.012),(x,y+.031*d,z+.009),(x,y+.04*d,z-.002),(x,y+.035*d,z-.015)],[.011,.01,.007,.004,.001],black,weights[-1])
+  rear=i==2
+  inner=i==-1
+  power=profile["hook"]*(1.17 if rear else 1.09 if inner else .82)
+  length={-1:.133,0:.168,1:.145,2:-.085}[i]*(1+.65*gain)
+  # The medial toe must clear the other foot even in a large eagle.
+  spread={-1:-.057,0:.003,1:.065,2:-.031}[i]*(1+(.12 if inner else .88)*gain)
+  pts=[];weights=[];radii=[];tones=[]
+  rings=count(5,8,16)
+  for j in range(rings+1):
+   t=j/rings
+   pad=sin(pi*t*(2 if rear else 3))**2
+   scute=cos(pi*j) if rank==2 else 0
+   radius=(.016-.007*t+.0027*pad+.0007*scute)*(1+.27*gain)
+   pts.append((sign*(.086+spread*t),.063-length*t,.026-.010*t+.002*pad))
+   radii.append(radius)
+   tones.append(shade(shank,.66+.17*pad+.13*scute))
+   weights.append(foot if rear else skin(t,[(.55,foot),(.88,toes)]))
+  tube(pts,radii,tones,weights,count(5,7,9))
+  # Thicker inner and opposing claws with a hooked, ground-level point.
+  x,y,z=pts[-1];d=1 if rear else -1
+  curve=[(0,0),(.012,.009),(.026,.013),(.039,.008),(.046,-.003),(.044,-.012)]
+  hook=[(x,y+d*u*power,z+v*power*.7) for u,v in curve]
+  hook.append((x,y+d*.038*power,0))
+  # End the arc above its tip even for the strongest hallux.
+  hook[-2]=(x,hook[-2][1],.005)
+  tube(hook,[r*power**.62 for r in [.010,.012,.010,.008,.005,.003,.0006]],
+       [shade((.038,.027,.021),k) for k in [1,.88,.72,.58,.39,.28,.25]],weights[-1],count(5,7,10))
 # Each primary stores its shaft position and cross section for folding.
 # Folding the entire fan as a single wing chord crushed the outer primaries.
 remiges={}
@@ -312,10 +335,12 @@ for i,(x,y,z) in enumerate(V):
  if y<-.52:
   f=1+(profile.get('skull',1)-1)*min(1,(-.52-y)/.18)
   V[i]=(x*f,y,.56+(z-.56)*f)
- elif z<.24 and any(k.startswith(('AnkleLeg','Foot','LowerLeg')) for k in weights):
+ elif any(k.startswith(('Foot','Toes')) for k in weights):
+  continue
+ elif z<.24 and any(k.startswith(('AnkleLeg','LowerLeg')) for k in weights):
   f=profile.get("talon",1)
   mid=.086*(1 if x>0 else -1)
-  V[i]=(mid+(x-mid)*f,.063+(y-.063)*(1+(f-1)*.65) if z<.05 else y,z)
+  V[i]=(mid+(x-mid)*(1+.27*(f-1)),y,z)
  elif y<.28:
   V[i]=(x*profile.get('build',1),y,z)
 mesh=b.data.meshes.new(asset);mesh.from_pydata(V,[],F);mesh.update()
