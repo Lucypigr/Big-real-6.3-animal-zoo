@@ -1,3 +1,4 @@
+import { foxCare } from "../src/foxCare.ts";
 import { mammalCare, hasMeal, nurse } from "../src/nursing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -142,3 +143,35 @@ test("母乳照護按實際母幼接觸轉移營養，不能重用餐食、借�
   assert.throws(()=>reload(falseParent));
   assert.throws(()=>reload({...opted,nursing:1} as unknown as World));
 });
+
+for (const [species, at] of [["赤狐", 2272], ["北極狐", 2200]] as const)
+  test(species+"母幼靠近、停留與退出不跨越鄰格，重載不重複結算",()=>{
+    const w=demo(species);
+    w.nursing=true;
+    assert.equal(begin(w,1,2),"");
+    while(w.time<at-9)tick(w);
+    const [dam,,kit]=w.animals;
+    const positions=[dam.p,kit.p];
+    let replay:World|undefined;
+    for(let t=-9;t<=28;t++){
+      const mother=foxCare(w,dam,kit,w.time,0);
+      const young=foxCare(w,kit,dam,w.time,0);
+      assert.deepEqual([dam.p,kit.p],positions);
+      if(t===28){
+        assert.equal(mother,undefined);
+        assert.equal(young,undefined);
+        break;
+      }
+      assert.ok(mother&&young);
+      const md=Math.hypot(mother.dx,mother.dz), yd=Math.hypot(young.dx,young.dz);
+      assert.ok(md<1.5&&yd<1.5);
+      if(t>=0&&t<=13)assert.ok(3-md-yd<.45&&3-md-yd>.24);
+      if(t===-9||t===27)assert.ok(md+yd<.05);
+      if(t===4)replay=reload(w);
+      tick(w);
+      if(replay)tick(replay);
+    }
+    assert.deepEqual(replay,w);
+    assert.equal(kit.journal!.filter(e=>e.kind==="接受哺乳").length,1);
+    assert.equal(dam.journal!.filter(e=>e.kind==="哺乳給").length,1);
+  });

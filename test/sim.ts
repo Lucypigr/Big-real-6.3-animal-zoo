@@ -5638,3 +5638,29 @@ test("雙狐繁育園從空地引進兩對，兩區工作門補給、出生、�
   );
   assert.deepEqual(roundTrip(w), w);
 });
+
+test("兩種狐從母獸或幼狐家譜進入時同側取景，手動旋轉後不搶回", () => {
+  const engine = new NullEngine();
+  const scene = new Scene(engine);
+  try {
+    const cam = new ArcRotateCamera("母幼", 1, 1, 8, Vector3.Zero(), scene);
+    const kit = Vector3.Zero(), dam = new Vector3(0, 0, 0.32);
+    for (const species of ["赤狐", "北極狐"] as const) {
+      for (const ratio of [0.46, 1.8]) {
+        pairCamera(species, true)(cam, kit, dam, ratio);
+        const alpha = cam.alpha;
+        assert.ok(Math.sin(alpha) < 0);
+        assert.ok(cam.target.y > 0.17 && cam.target.y < 0.23);
+        const reverse = pairCamera(species, true, true);
+        reverse(cam, dam, kit, ratio);
+        assert.ok(Math.cos(cam.alpha - alpha) > 0.9999);
+        cam.alpha = 0.1;
+        reverse(cam, dam, kit, ratio);
+        assert.equal(cam.alpha, 0.1);
+      }
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -1,3 +1,4 @@
+import { isFox } from "./foxes.ts";
 import { isTerrapin } from "./terrapins.ts";
 import type { ArcRotateCamera, Vector3 } from "@babylonjs/core";
 import {
@@ -53,7 +54,8 @@ export function partner(a: Animal, animals: Animal[]) {
 
 // Bound each animal independently rather than enclosing the empty space
 // between the two in a large sphere. Reserve margins for the phone controls.
-export function pairCamera(species: Species, perched = false) {
+export function pairCamera(species: Species, perched = false, motherFirst = false) {
+  const fox = isFox(species);
   const fish = catalog[species].domain === "水生";
   let initial = true,
     lastAspect = 0,
@@ -71,7 +73,7 @@ export function pairCamera(species: Species, perched = false) {
     const midpoint = p.add(q);
     for (const body of extra) midpoint.addInPlace(body);
     midpoint.scaleInPlace(1 / bodies.length);
-    midpoint.y += fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : 0.7;
+    midpoint.y += fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : fox ? catalog[species].length*.19 : 0.7;
     const span = catalog[species].length;
     const reframe = initial || aspect > 1 !== lastAspect > 1;
     const ease =
@@ -94,7 +96,11 @@ export function pairCamera(species: Species, perched = false) {
       cam.alpha =
         Math.atan2(right.z - left.z, right.x - left.x) -
         (aspect > 1 ? Math.PI / 2 : 0);
-      if (initial) cam.beta = fish ? 0.39 : 0.6;
+      if (initial) cam.beta = fish ? 0.39 : fox && perched ? 1.02 : 0.6;
+      if (initial && fox && perched) {
+        // Keep the kit on the near side of the dam from either journal.
+        cam.alpha += (motherFirst ? Math.PI : 0) + (aspect > 1 ? -.74 : Math.PI-.34);
+      }
       // On the first landscape view of a perched greeting choose the
       // broadside that shows the focal bird's face, not the back of its head.
       if (
@@ -133,7 +139,7 @@ export function pairCamera(species: Species, perched = false) {
         const dx = body.x - cam.target.x,
           dz = body.z - cam.target.z,
           dy =
-            body.y - cam.target.y + (fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : 0.7);
+            body.y - cam.target.y + (fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : fox ? catalog[species].length*.19 : 0.7);
         const along = dx * ca + dz * sa;
         const toward = along * sb + dy * cb;
         required = Math.max(

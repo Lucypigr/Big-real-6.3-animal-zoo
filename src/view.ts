@@ -1,3 +1,4 @@
+import { foxCare } from "./foxCare.ts";
 import {heatAt,fanRate} from "./earCooling.ts";
 import {bindEars} from "./earMotion.ts";
 import {equipment,escortPace,handover} from "./escortVehicle.ts";
@@ -1865,7 +1866,7 @@ export async function view(
     const largest = inspectingPond && subject ? world().animals.reduce((best,a) =>
       school.includes(a.id) && catalog[a.species].length > catalog[best.species].length ? a : best, subject) : subject;
     framePair =
-      largest && companion ? pairCamera(largest.species, greeting) : undefined;
+      largest && companion ? pairCamera(largest.species, greeting, world().animals.some(a=>a.id===companion && a.parents?.dam===id)) : undefined;
     cache?.invalidate();
     follow = id;
     for (const timber of ["795238", "554538"])
@@ -2638,6 +2639,14 @@ export async function view(
         arc?.travel ?? progress,
       );
 
+      const relativeFox=fox && animal && a.contact ? partners.get(a.contact.peer) : undefined;
+      const nursingPose=animal && relativeFox ? foxCare(w,a,relativeFox,w.time+fraction,yaw) : undefined;
+      if(nursingPose){
+        current.x+=nursingPose.dx;
+        current.z+=nursingPose.dz;
+        yaw=nursingPose.yaw;
+        stepping=nursingPose.step;
+      }
       if (!animal && (w.land[a.p].span || w.land[to].span))
         current.y+=deckRise(w,w.land[a.p].span?a.p:to,current.x,current.z);
       const slope =
@@ -2960,6 +2969,10 @@ export async function view(
               greeting = familyGaze(delta, age, guarding, weight);
               glance = carePitch = 0;
             }
+            if(nursingPose){
+              carePitch=nursingPose.pitch;
+              glance=nursingPose.glance;
+            }
             pitch += carePitch;
           } else {
             greeting = peerGaze(a, peer, delta, age);
@@ -3114,7 +3127,7 @@ export async function view(
         const propel = running || action === 0 || (aquatic && action === 1);
         if (propel)
           visual.phase =
-            visual.phase + (backing ? -1 : 1) *
+            visual.phase + (backing || nursingPose?.reverse ? -1 : 1) *
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
               ((running ? cat.gallop : catalog[a.species].stride) * (longNeck ? age?.scale ?? 1 : size));
         const phase =

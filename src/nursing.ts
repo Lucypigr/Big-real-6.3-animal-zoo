@@ -1,4 +1,5 @@
-import { isDenMammal } from "./foxes.ts";
+
+import { isDenMammal, isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { isSauropod } from "./sauropods.ts";
 import { caregiver } from "./family.ts";
@@ -32,6 +33,16 @@ export function hasMeal(dam: Animal) {
   return false;
 }
 
+export const holdTicks = 28;
+export function settled(w: World, dam: Animal, kit: Animal) {
+  return (
+    isFox(dam.species) &&
+    [dam, kit].every(
+      (a) => !a.t && !a.path.length && w.land[a.p].type === "草地",
+    )
+  );
+}
+
 export function nurse(w: World, index: Map<number, Animal>) {
   if (!w.nursing || w.watch?.incident) return;
   for (const child of w.animals) {
@@ -57,6 +68,12 @@ export function nurse(w: World, index: Map<number, Animal>) {
       w.vet?.ward?.ids.some((id) => id === dam.id || id === child.id)
     )
       continue;
+    if (settled(w, dam, child)) {
+      for (const a of [dam, child]) {
+        a.timer = Math.max(a.timer, holdTicks);
+        a.action = "社交";
+      }
+    }
     child.hunger -= 15;
     dam.hunger += 15;
     logEvent(dam, w.time, "哺乳給", child.id);
