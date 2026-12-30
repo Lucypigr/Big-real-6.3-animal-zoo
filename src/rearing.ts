@@ -59,15 +59,26 @@ export function projectRearing(
       if (animal.id !== child && animal.id !== first && animal.id !== second)
         continue;
       minHealth = Math.min(minHealth, animal.health);
-      maxHunger = Math.max(maxHunger, animal.hunger);
-      if (animal.hunger > 85) firstHunger ??= i;
+      // A meal or drink can clear the need on the same tick that caused
+      // damage. Read the pre-relief value, never a meal from the input save.
+      let { hunger, thirst } = animal;
+      const journal = animal.journal;
+      if (i && journal) {
+        for (let j = journal.length - 1; j >= 0 && journal[j].at === w.time; j--) {
+          const event = journal[j];
+          if (event.kind === "進食") hunger = Math.max(hunger, event.value);
+          if (event.kind === "飲水") thirst = Math.max(thirst, event.value);
+        }
+      }
+      maxHunger = Math.max(maxHunger, hunger);
+      if (hunger > 85) firstHunger ??= i;
       if (animal.health < 100 && firstLoss === undefined) {
         firstLoss = i;
         warning = {
           id: animal.id,
           stock: assess(w, animal).info.stock,
-          hunger: animal.hunger,
-          thirst: animal.thirst,
+          hunger,
+          thirst,
           action: animal.action,
         };
       }
@@ -200,18 +211,20 @@ export function trialTrays(
         cash: number;
       }
     | undefined;
+  const limit = move ? 6 : catalog[subject.species].domain === "飛行" ? 4 : 3;
   let count = 0;
   // Try alternative sources at each target before moving farther away.
-  // Never auto-select a relocation that overdraws the park.
+  // Never recommend a feeder that overdraws the park.
   for (const { tile } of ranked)
     for (const from of sources) {
       const draft = trayDraft(w, first, tile, from);
       if (!draft) continue;
-      progress?.(++count);
+      count++;
+      progress?.(count);
       const r = projectRearing(draft, first, second);
       if (
         r.outcome === "已模擬至成年" &&
-        (!move || r.lowest >= 0) &&
+        r.lowest >= 0 &&
         (!best || r.minHealth > best.health)
       )
         best = {
@@ -221,7 +234,7 @@ export function trialTrays(
           lowest: r.lowest,
           cash: r.cash,
         };
-      if (best?.health === 100 || count >= (move ? 6 : 3)) return best;
+      if (best?.health === 100 || count >= limit) return best;
     }
   return best;
 }
@@ -306,7 +319,8 @@ export function trialWater(
   for (const { tile } of ranked) {
     const draft = waterDraft(w, first, tile);
     if (!draft) continue;
-    progress?.(++n);
+    n++;
+    progress?.(n);
     const r = projectRearing(draft, first, second);
     if (
       r.outcome === "已模擬至成年" &&

@@ -98,7 +98,7 @@ export function rearingPanel(
                 ? "未找到提高最低健康且全程不透支的飲水池配置。\n"
                 : move
                   ? "未找到能提高最低健康且全程不透支的移設方案。請檢查配送或先擴建。\n"
-                  : "未找到可施工且提升最低健康的配置。請檢查空間與資金。\n") +
+                  : "未找到能提高最低健康且全程不透支的配置。請檢查空間與資金。\n") +
               description;
             return;
           }
@@ -189,11 +189,11 @@ export function rearingPanel(
               q.id +
               " " +
               q.action,
-            "當時飢餓 " +
+            (q.action === "進食" || q.action === "飲水" ? "回補前飢餓 " : "當時飢餓 ") +
               q.hunger.toFixed(1) +
               " · 口渴 " +
               q.thirst.toFixed(1) +
-              " · 可達存糧 " +
+              " · 剩餘可達存糧 " +
               q.stock +
               " 份",
             q.thirst > 90

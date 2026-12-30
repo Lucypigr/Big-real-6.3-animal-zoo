@@ -1875,6 +1875,21 @@ export function tick(w: World) {
       seekCover(w, a, occupied)
     )
       continue;
+    // After three park days without contact, give a flying partner a
+    // stationary target between feeding trips. Only wait on a free perch
+    // with a level approach, never while airborne or blocking a resource.
+    if (
+      bird && mate && a.brood && w.time - a.brood.started >= 3 * 600 &&
+      mate.action === "社交" && mate.path.length && near(a.p).includes(mate.path.at(-1)!) &&
+      a.hunger < 45 && a.thirst < 40 && a.energy >= 20 &&
+      w.land[a.p].type === "草地" && !drink(a.p) &&
+      near(a.p).some(p => w.land[p]?.type === "草地" &&
+        w.land[p].h === w.land[a.p].h && (p === mate.p || !occupied.has(p)))
+    ) {
+      a.action = "社交";
+      a.timer = 40;
+      continue;
+    }
     // A slow benthic pair can exhaust its entire feeding interval chasing a
     // stale destination. Hold the dam off the feeder while the sire is near,
     // and let the approaching shark replan after every completed segment.

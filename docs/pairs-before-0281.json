@@ -1,0 +1,272 @@
+[
+  {
+    "species": "黑鳶",
+    "delay": 0,
+    "laid": 726,
+    "born": 1026,
+    "adult": 5826,
+    "health": 98.4,
+    "peak": 87.49
+  },
+  {
+    "species": "黑鳶",
+    "delay": 100,
+    "laid": 626,
+    "born": 926,
+    "adult": 5726,
+    "health": 100,
+    "peak": 87.49
+  },
+  {
+    "species": "黑鳶",
+    "delay": 300,
+    "laid": 1559,
+    "born": 1859,
+    "adult": 6659,
+    "health": 85.4,
+    "peak": 76.77
+  },
+  {
+    "species": "黑鳶",
+    "delay": 450,
+    "laid": 1046,
+    "born": 1346,
+    "adult": 6146,
+    "health": 100,
+    "peak": 72.25
+  },
+  {
+    "species": "黑鳶",
+    "delay": 600,
+    "laid": 896,
+    "born": 1196,
+    "adult": 5996,
+    "health": 92.7,
+    "peak": 97.14
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 0,
+    "laid": 726,
+    "born": 1086,
+    "adult": 7686,
+    "health": 100,
+    "peak": 89.37
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 100,
+    "laid": 626,
+    "born": 986,
+    "adult": 7586,
+    "health": 100,
+    "peak": 87.49
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 300,
+    "laid": 1559,
+    "born": 1919,
+    "adult": 8519,
+    "health": 75.1,
+    "peak": 89.73
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 450,
+    "laid": 1046,
+    "born": 1406,
+    "adult": 8006,
+    "health": 100,
+    "peak": 84.45
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 600,
+    "laid": 896,
+    "born": 1256,
+    "adult": 7856,
+    "health": 96,
+    "peak": 93.42
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 0,
+    "laid": 1300,
+    "born": 1700,
+    "adult": 9500,
+    "health": 100,
+    "peak": 88.39
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 100,
+    "laid": 1200,
+    "born": 1600,
+    "adult": 9400,
+    "health": 100,
+    "peak": 88.39
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 300,
+    "laid": 11130,
+    "born": 11530,
+    "adult": 19330,
+    "health": 90.4,
+    "peak": 98.46
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 450,
+    "laid": 1367,
+    "born": 1767,
+    "adult": 9567,
+    "health": 100,
+    "peak": 87.12
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 600,
+    "laid": 1217,
+    "born": 1617,
+    "adult": 9417,
+    "health": 100,
+    "peak": 87.12
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 0,
+    "laid": 1046,
+    "born": 1406,
+    "adult": 9206,
+    "health": 100,
+    "peak": 83.89
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 100,
+    "laid": 2672,
+    "born": 3032,
+    "adult": 10832,
+    "health": 100,
+    "peak": 85.15
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 300,
+    "laid": 4325,
+    "born": 4685,
+    "adult": 12485,
+    "health": 100,
+    "peak": 84.24
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 450,
+    "laid": 1889,
+    "born": 2249,
+    "adult": 10049,
+    "health": 100,
+    "peak": 74.52
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 600,
+    "laid": 1739,
+    "born": 2099,
+    "adult": 9899,
+    "health": 100,
+    "peak": 82.92
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 0,
+    "laid": 1300,
+    "born": 1640,
+    "adult": 8840,
+    "health": 100,
+    "peak": 88.39
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 100,
+    "laid": 1200,
+    "born": 1540,
+    "adult": 8740,
+    "health": 100,
+    "peak": 88.39
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 300,
+    "laid": 11130,
+    "born": 11470,
+    "adult": 18670,
+    "health": 100,
+    "peak": 77.52
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 450,
+    "laid": 1367,
+    "born": 1707,
+    "adult": 8907,
+    "health": 91.2,
+    "peak": 97.74
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 600,
+    "laid": 1217,
+    "born": 1557,
+    "adult": 8757,
+    "health": 85.9,
+    "peak": 100
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 0,
+    "laid": 524,
+    "born": 804,
+    "adult": 6804,
+    "health": 100,
+    "peak": 88.03
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 100,
+    "laid": 414,
+    "born": 694,
+    "adult": 6694,
+    "health": 100,
+    "peak": 89.29
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 300,
+    "laid": 1120,
+    "born": 1400,
+    "adult": 7400,
+    "health": 100,
+    "peak": 87.3
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 450,
+    "laid": 3842,
+    "born": 4122,
+    "adult": 10122,
+    "health": 100,
+    "peak": 84.42
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 600,
+    "laid": 1491,
+    "born": 1771,
+    "adult": 7771,
+    "health": 100,
+    "peak": 67.75
+  }
+]

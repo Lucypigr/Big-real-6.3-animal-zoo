@@ -1,0 +1,170 @@
+[
+  {
+    "species": "黑鳶",
+    "delay": 0,
+    "health": 98.4,
+    "cash": 2328,
+    "warning": {
+      "id": 2,
+      "stock": 4,
+      "hunger": 40.680000000000284,
+      "thirst": 90.00000000000038,
+      "action": "找水"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "池塘",
+      "at": "F10",
+      "health": 100,
+      "cash": 2287,
+      "lowest": 1558
+    }
+  },
+  {
+    "species": "黑鳶",
+    "delay": 300,
+    "health": 85.4,
+    "cash": 2451,
+    "warning": {
+      "id": 64,
+      "stock": 5,
+      "hunger": 25.30719450000001,
+      "thirst": 90.04000000000079,
+      "action": "找水"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "池塘",
+      "at": "F10",
+      "health": 100,
+      "cash": 2190,
+      "lowest": 1655
+    }
+  },
+  {
+    "species": "黑鳶",
+    "delay": 600,
+    "health": 92.7,
+    "cash": 2690,
+    "warning": {
+      "id": 57,
+      "stock": 6,
+      "hunger": 90.03144250000013,
+      "thirst": 17.039999999999964,
+      "action": "覓食"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "食臺",
+      "at": "G11",
+      "health": 100,
+      "cash": 331,
+      "lowest": 331
+    }
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 300,
+    "health": 75.1,
+    "cash": 2373,
+    "warning": {
+      "id": 2,
+      "stock": 6,
+      "hunger": 24.659999999999968,
+      "thirst": 90.00000000000038,
+      "action": "找水"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "池塘",
+      "at": "F10",
+      "health": 100,
+      "cash": 2149,
+      "lowest": 1435
+    }
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 600,
+    "health": 96,
+    "cash": 2129,
+    "warning": {
+      "id": 2,
+      "stock": 4,
+      "hunger": 90.00000000000215,
+      "thirst": 49.319999999999716,
+      "action": "覓食"
+    },
+    "attempts": 2,
+    "result": {
+      "kind": "食臺",
+      "at": "H11",
+      "health": 100,
+      "cash": 1497,
+      "lowest": 1422
+    }
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 300,
+    "health": 99.9,
+    "cash": 1911,
+    "warning": {
+      "id": 136,
+      "stock": 5,
+      "hunger": 90.00474253846157,
+      "thirst": 65.39999999999945,
+      "action": "進食"
+    },
+    "attempts": 4,
+    "result": {
+      "kind": "食臺",
+      "at": "H10",
+      "health": 100,
+      "cash": 374,
+      "lowest": 374
+    }
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 450,
+    "health": 91.2,
+    "cash": 2852,
+    "warning": {
+      "id": 1,
+      "stock": 6,
+      "hunger": 90.00000000000215,
+      "thirst": 34.44000000000003,
+      "action": "覓食"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "食臺",
+      "at": "G11",
+      "health": 100,
+      "cash": 487,
+      "lowest": 433
+    }
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 600,
+    "health": 85.9,
+    "cash": 2584,
+    "warning": {
+      "id": 2,
+      "stock": 8,
+      "hunger": 90.00000000000215,
+      "thirst": 38.639999999999944,
+      "action": "覓食"
+    },
+    "attempts": 1,
+    "result": {
+      "kind": "食臺",
+      "at": "G11",
+      "health": 100,
+      "cash": 1393,
+      "lowest": 919
+    }
+  }
+]

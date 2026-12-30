@@ -195,3 +195,69 @@ test("黑鳶飲水試算保持原狀，施工撤銷、重做、重載後真實�
   assert.equal(real.cash, plan.cash);
   assert.equal(low, plan.lowest);
 });
+
+import { compatible, recognitionTicks } from "../src/encounters.ts";
+import { cancel } from "../src/family.ts";
+for(const species of ["哈斯特鷹","矛頜翼龍"] as const){
+  test(species+" 遲配對能在試算內會合，接觸中讀檔保留認親時間，取消不產卵",()=>{
+    let w=demo(species);
+    while(w.time<300) tick(w);
+    const prediction=projectRearing(w,1,2);
+    assert.equal(prediction.outcome,"已模擬至成年");
+    assert.equal(begin(w,1,2),"");
+    let streak=0,reloaded=false;
+    while(w.time<6300 && !w.animals[0].brood?.laid){
+      tick(w);
+      const [a,b]=w.animals;
+      streak=compatible(w,a,b)?streak+1:0;
+      if(streak===recognitionTicks-1 && !reloaded){
+        const snapshot=JSON.stringify({world:w,date:"2026-12-30"});
+        const stopped=decode(snapshot).world;
+        assert.ok(cancel(stopped,1));
+        tick(stopped);
+        assert.ok(!stopped.animals[0].brood);
+        w=decode(snapshot).world;
+        reloaded=true;
+      }
+    }
+    assert.ok(reloaded);
+    assert.equal(w.animals[0].brood?.laid,w.time);
+    assert.ok(streak>=recognitionTicks);
+    while(!w.animals[2] && w.time<6300) tick(w);
+    assert.equal(w.time-300,prediction.born);
+    assert.deepEqual([w.animals[2].parents?.dam,w.animals[2].parents?.sire],[1,2]);
+  });
+}
+
+test("同一步進食先扣健康再清空飢餓，成年試算能追溯原因與比較新食臺",()=>{
+  const w=demo("哈斯特鷹");
+  while(w.time<300)tick(w);
+  const before=structuredClone(w), result=projectRearing(w,1,2);
+  assert.equal(result.warning?.action,"進食");
+  assert.ok(result.warning && result.warning.hunger>90 && result.warning.stock>0);
+  assert.equal(result.maxHunger,result.warning.hunger);
+  const plan=trialTrays(w,1,2);
+  const checked:number[]=[];
+  assert.deepEqual(trialTrays(w,1,2,n=>checked.push(n)),plan);
+  assert.deepEqual(checked,[1,2,3,4]);
+  assert.deepEqual(w,before);
+  assert.ok(plan && plan.health===100 && plan.lowest>=0);
+  const actual=trayDraft(w,1,plan.tile,plan.from)!;
+  assert.equal(begin(actual,1,2),"");
+  while(actual.time<18000 && (!actual.animals[2]||growth(actual.animals[2],actual.time).remaining)){
+    tick(actual);
+    for(const a of actual.animals)assert.equal(a.health,100);
+  }
+  assert.equal(growth(actual.animals[2],actual.time).stage,"成年");
+  assert.equal(actual.cash,plan.cash);
+});
+
+test("增設食臺跳過中途透支的位置，即使該方案期末有盈餘",()=>{
+ const w=demo("白腹海鵰");
+ while(w.time<600)tick(w);
+ const unsafe=projectRearing(trayDraft(w,1,156)!,1,2);
+ assert.ok(unsafe.lowest!<0 && unsafe.cash!>0 && unsafe.minHealth===100);
+ const safe=trialTrays(w,1,2);
+ assert.ok(safe && safe.health===100 && safe.lowest>=0);
+ assert.notEqual(safe.tile,156);
+});
