@@ -189,3 +189,69 @@ test("混養接觸受傷後，獸醫換區並通過工作門治療，不解除�
   assert.equal(next.vet!.treatments, 1);
   assert.equal(reload(next).animals[1].health, 100);
 });
+
+import { partition } from "../src/partition.ts";
+import { catalog, demo, type Species } from "../src/world.ts";
+import { approachingTray, feedFor, trayMenus, type Feed } from "../src/trayMenu.ts";
+import { mixedProvisions, traySlot } from "../src/provisions.ts";
+import { NullEngine, Scene, StandardMaterial, TransformNode } from "@babylonjs/core";
+
+test("各示範園至少一座食臺可達，水龜與魚類飼料分開辨認", () => {
+  assert.equal(feedFor("佛羅里達紅腹龜"), "植物");
+  assert.equal(feedFor("北美地圖龜"), "魚料");
+  assert.equal(feedFor("錦鯉"), "顆粒");
+  for (const s of Object.keys(catalog) as Species[]) {
+    const menus = trayMenus(demo(s));
+    assert.ok(menus.size, s);
+    for (const menu of menus.values()) assert.deepEqual(menu, [feedFor(s)], s);
+  }
+});
+
+test("雙區演練園依通道共用食臺，隔開後各吃一種，讀檔後逐份扣庫存", () => {
+  const w = boundaryPark(fresh(), "異齒龍").world!;
+  const menus = trayMenus(w);
+  for (const p of [79,85]) assert.deepEqual(menus.get(p), ["植物","魚料"]);
+  assert.deepEqual(trayMenus({...w, animals: [...w.animals].reverse()}), menus);
+  const separate = trayMenus(partition(w).world!);
+  assert.deepEqual(separate.get(79), ["魚料"]);
+  assert.deepEqual(separate.get(85), ["植物"]);
+  run(w,456);
+  const atTray = (park: World) => feedFor(park.animals.find(a => approachingTray(park,a) === 85)!.species);
+  assert.equal(atTray(w),"魚料");
+  tick(w);
+  assert.equal(w.land[85].stock,9);
+  run(w,151);
+  const restored = reload(w);
+  assert.equal(atTray(restored),"植物");
+  tick(restored);
+  assert.equal(restored.land[85].stock,8);
+  assert.equal(edit(restored,85,"補料"),"");
+  assert.equal(restored.land[85].stock,18);
+});
+
+test("混養盤從空臺到滿臺切換下一份，不增生網格或多顯示庫存", () => {
+  const engine = new NullEngine();
+  try {
+    const scene = new Scene(engine);
+    const material = new StandardMaterial("test",scene);
+    const menu: Feed[] = ["植物","魚料"];
+    const serve = mixedProvisions(scene,new TransformNode("tray",scene),material,material,false,menu);
+    const meshes = scene.meshes.length;
+    for (let n=0;n<=20;n++) for (const arriving of [undefined,...menu]) {
+      serve(n,false,arriving);
+      const expected = Array.from({length:n},(_,i)=> i===n-1 && arriving ? arriving : menu[i%2]);
+      assert.equal(scene.meshes.length,meshes);
+      for (const kind of menu) {
+        const bins = scene.meshes.filter(m=>m.metadata.kind===kind);
+        const next = bins.find(m=>m.name==="next ration")!;
+        const indices = bins.reduce((total,m)=>total+(m.isEnabled()?m.subMeshes[0].indexCount:0),0);
+        assert.equal(indices,expected.filter(f=>f===kind).length*next.getTotalIndices());
+        if (next.isEnabled()) {
+          const slot = traySlot(n-1);
+          assert.equal(next.position.x,slot.x);
+          assert.equal(next.position.z,slot.z);
+        }
+      }
+    }
+  } finally { engine.dispose(); }
+});

@@ -60,7 +60,6 @@ import {
   isPermian,
   fossilAsset,
   fossilSize,
-  herbivore,
 } from "./permian.ts";
 import { isSauropod, sauropodModels } from "./sauropods.ts";
 import { isElephant } from "./elephants.ts";
@@ -150,7 +149,8 @@ import {
   aimHead,
   surfaceBite,
 } from "./feeding.ts";
-import { mouthful, provisions } from "./provisions.ts";
+import { trayMenus, plantDiet, feedFor, approachingTray, type Feed } from "./trayMenu.ts";
+import { mouthful, provisions, mixedProvisions } from "./provisions.ts";
 import { bole, fork } from "./canopy.ts";
 import {
   forestHeight,
@@ -199,7 +199,6 @@ import {
   keeperSpeed,
   keeperPace,
   catalog,
-  pondAccess,
   near,
   N,
   x,
@@ -400,7 +399,9 @@ export async function view(
 
   const sheets = new Map<number, ReturnType<typeof waterSheet>>();
   const waterMargins = new Map<number, ReturnType<typeof inlet>>();
-  const portions = new Map<number, ReturnType<typeof provisions>>();
+  const portions = new Map<number, ReturnType<typeof mixedProvisions>>();
+  const mixed = new Set<number>();
+  const nextFeeds = new Map<number, Feed>();
   const dryFeed = mat("fffcf8");
   dryFeed.backFaceCulling = false;
   dryFeed.twoSidedLighting = true;
@@ -874,12 +875,8 @@ export async function view(
     const waterTiles: Mesh[] = [];
     const shores: Mesh[] = [];
     const beams: BeamPrint[] = [];
-    const fishBanks = new Set<number>();
-    for (const a of world().animals)
-      if (catalog[a.species].domain === "水生")
-        for (const tile of pondAccess(world(), a.p).cells)
-          for (const n of near(tile))
-            if (world().land[n].h === world().land[tile].h) fishBanks.add(n);
+    mixed.clear();
+    const menus=trayMenus(world());
     world().land.forEach(({ type, h, stock }, p) => {
       // Tile-local seed prevents rebuilding a pond from moving distant trees.
       seed = (Math.imul(7919, p) + 321) >>> 0;
@@ -1223,17 +1220,11 @@ export async function view(
         }
         for (let j = -2; j <= 2; j++)
           box("966944", 0, 0.061, 0.168 * j, 1.34, 0.046, 0.164);
-        const plantFeed = resident === "佛羅里達紅腹龜" || resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident);
-        const serve = provisions(
-          scene,
-          part,
-          fishBanks.has(p) || plantFeed
-            ? dryFeed
-            : rationMaterial,
-          fishBanks.has(p),
-          !!cache,
-          plantFeed,
-        );
+        const menu=menus.get(p) ?? ["魚料"];
+        if (menu.length>1) mixed.add(p);
+        const serve = menu.length>1
+          ? mixedProvisions(scene,part,dryFeed,rationMaterial,!!cache,menu)
+          : provisions(scene,part,menu[0]==="魚料"?rationMaterial:dryFeed,menu[0]==="顆粒",!!cache,menu[0]==="植物");
         serve(stock);
         portions.set(p, serve);
       }
@@ -1713,7 +1704,7 @@ export async function view(
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = binding?.species==="佛羅里達紅腹龜" || binding?.family==="primate" || binding?.family==="sauropod" || binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
+      const plant = plantDiet(binding?.species);
       const food = mouthful(
         scene,
         root,
@@ -2353,7 +2344,13 @@ export async function view(
     const reserved = new Set<number>();
     const colors = displays(w);
     const partners = new Map<number, World["animals"][number]>();
+    nextFeeds.clear();
     for (const a of w.animals) {
+      if (mixed.size) {
+        const tray=approachingTray(w,a);
+        if (tray!==undefined && mixed.has(tray) && (!nextFeeds.has(tray) || a.p===tray))
+          nextFeeds.set(tray,feedFor(a.species));
+      }
       active.add(catalog[a.species].asset);
       reserved.add(a.p);
       if (a.contact) partners.set(a.id, a);
@@ -2381,7 +2378,7 @@ export async function view(
       if (w.vet.staff.t) reserved.add(w.vet.staff.path[0]);
     }
     for (const [p, serve] of portions)
-      serve(w.land[p].stock, !!w.land[p].share);
+      serve(w.land[p].stock, !!w.land[p].share, nextFeeds.get(p));
     if(updateSluice && w.watch?.sluice){
       const d=w.watch.sluice.door;
       updateSluice(w,cam.radius<13 && w.watch.incident?.door===d && follow===w.watch.incident.id &&

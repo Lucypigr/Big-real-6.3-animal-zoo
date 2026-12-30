@@ -1,3 +1,4 @@
+import type { Feed } from "./trayMenu.ts";
 import { baitBody } from "./bait.ts";
 import { familySlot } from "./sharing.ts";
 import {
@@ -30,6 +31,8 @@ function build(
   dynamic: boolean,
   bite = false,
   hay = false,
+  offset = 0,
+  step = 1,
 ) {
   const mesh = new Mesh("ration", scene);
   const positions: number[] = [],
@@ -42,7 +45,7 @@ function build(
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   type RGB = [number, number, number];
-  for (let portion = 0; portion < (bite ? 1 : 20); portion++) {
+  for (let portion = offset; portion < (bite ? 1 : 20); portion += step) {
     const slot = traySlot(portion);
     const x = bite ? 0 : slot.x,
       z = bite ? 0 : slot.z;
@@ -189,4 +192,68 @@ export function mouthful(
   mesh.name = "bite";
   mesh.setEnabled(false);
   return mesh;
+}
+
+// Round-robin slots keep mixed rations in one stock count. The last
+// serving alone can change for an approaching animal. Reuse its mesh.
+export function mixedProvisions(
+  scene: Scene,
+  parent: TransformNode,
+  dry: StandardMaterial,
+  bait: StandardMaterial,
+  dynamic: boolean,
+  menu: Feed[],
+) {
+  const bins = menu.map((kind, i) => {
+    const material = kind === "魚料" ? bait : dry;
+    const tray = build(
+      scene,
+      parent,
+      material,
+      kind === "顆粒",
+      dynamic,
+      false,
+      kind === "植物",
+      i,
+      menu.length,
+    );
+    const next = build(
+      scene,
+      parent,
+      material,
+      kind === "顆粒",
+      dynamic,
+      true,
+      kind === "植物",
+    ).mesh;
+    next.name = "next ration";
+    next.setEnabled(false);
+    tray.mesh.metadata = { kind };
+    next.metadata = { kind };
+    return { tray, next };
+  });
+  let last = -1,
+    prior: Feed | undefined;
+  return (stock: number, _shared = false, arriving?: Feed) => {
+    if (stock === last && prior === arriving) return;
+    last = stock;
+    prior = arriving;
+    const swap =
+      stock > 0 &&
+      arriving &&
+      menu.includes(arriving) &&
+      menu[(stock - 1) % menu.length] !== arriving;
+    const prefix = stock - Number(!!swap);
+    bins.forEach(({ tray, next }, i) => {
+      tray.serve(Math.max(0, Math.ceil((prefix - i) / menu.length)));
+      const show = !!swap && menu[i] === arriving;
+      next.setEnabled(show);
+      if (show) {
+        const slot = traySlot(stock - 1);
+        next.position.set(slot.x, 0.105, slot.z);
+        next.rotation.y = slot.yaw;
+        if (arriving === "魚料") next.scaling.set(slot.length, 1, slot.depth);
+      }
+    });
+  };
 }

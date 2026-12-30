@@ -1,3 +1,4 @@
+import {trayMenus} from "./trayMenu.ts";
 import {carried,lockedStore} from "./relay.ts";
 import {deliveryPrice} from "./depot.ts";
 import {assigned} from "./workzones.ts";
@@ -26,6 +27,7 @@ export function supplyPanel(
 ) {
   headline.id = "supply";
   const sites = supplySites(w);
+  const menus=trayMenus(w);
   let deck = !!w.keeper!.cart;
   const circuit = action("", () => {
     const start = !w.keeper!.cart;
@@ -118,7 +120,7 @@ export function supplyPanel(
         (z(p) + 1) +
         ")　" +
         c.stock +
-        " / 20\n" + (!assigned(w,"補給員",p)?"區外 · ":"") +
+        " / 20" + ((menus.get(p)?.length??0)>1?" · "+menus.get(p)!.join("／"):"") + "\n" + (!assigned(w,"補給員",p)?"區外 · ":"") +
         status +
         (pending ? "　撤單" : ready && w.cash >= deliveryPrice(w) ? "　加入排程" : "");
       if (button.textContent !== label) button.textContent = label;
