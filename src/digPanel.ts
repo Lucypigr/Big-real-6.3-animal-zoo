@@ -8,6 +8,8 @@ import {
   respondDig,
   trialDig,
   successLimit,
+  crossingFee,
+  combinedLimit,
 } from "./dig.ts";
 import {
   explore,
@@ -96,6 +98,28 @@ export function digPanel(
   });
   const here = sites[site],
     waiting = pending(w);
+  const previous = d?.first && successLimit(n, s.seed, c!.attempt, d.first);
+  const score = (value: number) => combinedLimit(previous, value);
+  if (d?.first)
+    text(
+      "第二站 · " +
+        sites[d.first.site].name +
+        " → " +
+        here.name +
+        "。首站" +
+        d.first.decision +
+        "取得 " +
+        previous +
+        " 分，以下顯示合併成功率。",
+    );
+  if (d?.next !== undefined)
+    text(
+      "第一站 · " +
+        here.name +
+        " → " +
+        sites[d.next].name +
+        "。本區百分比為首站評分，第二站結束才決定入藏。",
+    );
   if (!d) {
     text(here.note);
     text(
@@ -114,15 +138,31 @@ export function digPanel(
       () => run(() => explore(w, n, site), "調查隊已出發"),
       true,
     );
+    text(
+      "雙區調查 · 加 $" +
+        crossingFee +
+        "，兩站各處理一次事件，工時約兩倍。兩站分數平均後無條件捨去小數，再加 7，最高 99%。共一次入藏機會。",
+      "small",
+    );
+    sites.forEach((dest, i) => {
+      if (i !== site)
+        action(
+          "續查" +
+            dest.name +
+            " · 共 $" +
+            (commissionCost(w, "發掘") + crossingFee),
+          () => run(() => explore(w, n, site, i), "雙區調查隊已出發"),
+        );
+    });
   } else if (waiting) {
     const [story, gear, detour] = eventFor(s.seed, c!.attempt, site);
     text(story);
     action(
-      gear + " · 耗材 1 · " + odds(n, site, true) + "%",
+      gear + " · 耗材 1 · " + score(odds(n, site, true)) + "%",
       () => run(() => respondDig(w, "裝備"), "已送出裝備"),
       true,
     );
-    action(detour + " · 加 4 秒 · " + odds(n, site, false) + "%", () =>
+    action(detour + " · 加 4 秒 · " + score(odds(n, site, false)) + "%", () =>
       run(() => respondDig(w, "繞行"), "已採用備案"),
     );
     const survey = sectionFor(s.seed, c!.attempt, site);
@@ -135,9 +175,9 @@ export function digPanel(
         "、加 " +
         trialTicks / 10 +
         " 秒，不加耗材。線索吻合 " +
-        (base + 12) +
+        score(base + 12) +
         "%，未吻合 " +
-        (base - 5) +
+        score(base - 5) +
         "%。",
       "small",
     );
@@ -163,7 +203,7 @@ export function digPanel(
     if (d.decision === "試掘") text(reading(s.seed, c!.attempt, site, d.row!));
     text(
       d.decision
-        ? "現場回報已收到 · 成功率 " +
+        ? (d.next !== undefined ? "第一站評分 " : "現場回報已收到 · 成功率 ") +
             successLimit(n, s.seed, c!.attempt, d) +
             "%"
         : "調查隊正在前往" + here.name + "，抵達後請決定如何應對。",
@@ -179,6 +219,7 @@ export function digPanel(
         " 次 · " +
         r.species +
         "／" +
+        (r.first ? sites[r.first.site].name + " → " : "") +
         sites[r.site].name +
         " · " +
         r.decision +
@@ -189,6 +230,10 @@ export function digPanel(
   return () => {
     if (!s.current?.dig && nextTask(w, n) !== "發掘") {
       exit();
+      return;
+    }
+    if (d && c?.dig && d !== c.dig) {
+      choose(c.dig.site);
       return;
     }
     if ((d && !c?.dig) || pending(w) !== waiting) {

@@ -1,6 +1,6 @@
 import { escortTick, validEscort, type Escort } from "./transfer.ts";
 import { rangeTick, rangeReport } from "./range.ts";
-import {holdDig,validDig,successLimit,isSite,type Dig,type DigRecord} from "./dig.ts";
+import {crossingFee,continueDig,holdDig,validDig,successLimit,isSite,type Dig,type DigRecord} from "./dig.ts";
 import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
 import { fastTrack } from "./trends.ts";
 import {
@@ -216,12 +216,22 @@ export function commission(w: World, n: Species, t: Task, careful = false, local
   }
   return "";
 }
-export function explore(w:World,n:Species,site:number){
+export function explore(w:World,n:Species,site:number,next?:number){
   if(!isSite(site))return "請選擇地圖上的調查區";
+  if(next!==undefined){
+    if(!isSite(next)||next===site)return "請選擇另一個調查區";
+    if(w.cash<commissionCost(w,"發掘")+crossingFee)return "跨區經費不足，可改派單區";
+  }
   const reason=commission(w,n,"發掘");
   if(reason)return reason;
   const c=w.institute!.current!;
   c.dig={site,half:Math.ceil((c.due!-w.time)/2),wait:0};
+  if(next!==undefined){
+    c.dig.next=next;
+    w.cash-=crossingFee;
+    w.spent+=crossingFee;
+    allocate(w,"research",crossingFee);
+  }
   return "";
 }
 // Keep field outcomes independent of visitor traffic and camera sampling.
@@ -274,13 +284,14 @@ export function fieldTick(w: World) {
   }
   if(c.dig && holdDig(w)){c.due++;return;}
   if (c.due > w.time) return;
+  if(c.dig && continueDig(w))return;
   const t = c.phase as Task,
     outcome = roll(c, w.institute!.seed);
   if(local)finishHatch(w);
   const limit=c.dig?successLimit(c.species,w.institute!.seed,c.attempt,c.dig):local?85:chance(t,c.careful);
   if(c.dig){
     const log=w.institute!.digs??=[];
-    log.push({species:c.species,site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,...(c.dig.row===undefined?{}:{row:c.dig.row}),found:outcome<limit});
+    log.push({species:c.species,...(c.dig.first?{first:c.dig.first}:{}),site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,...(c.dig.row===undefined?{}:{row:c.dig.row}),found:outcome<limit});
     if(log.length>6)log.shift();
     delete c.dig;
   }
@@ -389,7 +400,7 @@ export function validInstitute(w: World) {
   }
   if (!validDig(w,extinct)) return false;
   for (const r of s.digs ?? []) {
-    if (r.decision !== "試掘") continue;
+    if (!r.first && r.decision !== "試掘") continue;
     const outcome = roll({ species:r.species, attempt:r.attempt, phase:"發掘" },s.seed);
     if (r.found !== (outcome < successLimit(r.species,s.seed,r.attempt,r))) return false;
   }

@@ -603,3 +603,67 @@ test("護送預留至交接，召回釋出，額滿禁止重派和直接安置",
   assert.match(receive(w, 110), /族群上限/);
   assert.deepEqual(w, before);
 });
+
+test("雙區只付一次委託與跨區費，首站不結算，第二站斷電與重載保留原決策",()=>{
+  const w=fresh();
+  const totals=openLedger(w).totals;
+  establish(w);
+  upgrade(w,0);
+  const research=totals.research;
+  const poor=structuredClone(w);
+  poor.cash=114;
+  const before=structuredClone(poor);
+  assert.match(explore(poor,"阿氏海蜥",2,1),/經費/);
+  assert.deepEqual(poor,before);
+  assert.ok(explore(w,"阿氏海蜥",2,2));
+  assert.ok(explore(w,"阿氏海蜥",2,-1));
+  assert.equal(explore(w,"阿氏海蜥",2,0),"");
+  assert.equal(totals.research-research,115);
+  steps(w,60);
+  assert.equal(respondDig(w,"裝備"),"");
+  steps(w,60);
+  assert.equal(w.institute!.digs,undefined);
+  assert.equal(w.institute!.current!.dig!.site,0);
+  assert.equal(w.institute!.attempts,1);
+  assert.equal(w.institute!.materials,3);
+  const v=copy(w);
+  steps(v,90);
+  assert.ok(pending(v));
+  breaker(v);
+  steps(v,25);
+  assert.match(respondDig(v,"裝備"),/供電/);
+  assert.equal(v.institute!.materials,3);
+  breaker(v);
+  const row=sectionFor(v.institute!.seed,1,0).answer;
+  assert.equal(trialDig(v,row),"");
+  assert.ok(trialDig(v,row));
+  assert.equal(successLimit("阿氏海蜥",v.institute!.seed,1,v.institute!.current!.dig!),97);
+  const end=copy(v);
+  steps(end,80);
+  assert.equal(end.institute!.digs!.length,1);
+  assert.equal(end.institute!.attempts,1);
+  assert.deepEqual(copy(end),end);
+  const log=end.institute!.digs![0];
+  log.found=!log.found;
+  assert.throws(()=>copy(end));
+});
+test("拒絕重疊或錯誤的跨區進度，首站試掘線索只記錄一次",()=>{
+  const w=fresh();
+  establish(w);
+  explore(w,"長吻伸展龍",2,1);
+  steps(w,60);
+  const row=sectionFor(w.institute!.seed,1,2).answer;
+  assert.equal(trialDig(w,row),"");
+  steps(w,80);
+  const d=w.institute!.current!.dig!;
+  assert.deepEqual(d.first,{site:2,decision:"試掘",row});
+  for(const invalid of [{next:2},{first:{...d.first,site:1}},{first:{...d.first,row:3}},{first:{site:2,decision:"繞行",row:1}}]){
+    const bad=structuredClone(w);
+    Object.assign(bad.institute!.current!.dig!,invalid);
+    assert.throws(()=>copy(bad));
+  }
+  steps(w,60);
+  assert.equal(respondDig(w,"繞行"),"");
+  steps(w,100);
+  assert.deepEqual(copy(w).institute!.digs![0].first,d.first);
+});

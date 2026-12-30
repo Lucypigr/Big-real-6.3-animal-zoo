@@ -41,7 +41,15 @@ export const sites = [
     ],
   },
 ] as const;
+export const crossingFee = 35;
+type Leg = {
+  site: number;
+  decision: "裝備" | "繞行" | "試掘";
+  row?: number;
+};
 export type Dig = {
+  next?: number;
+  first?: Leg;
   site: number;
   half: number;
   decision?: "裝備" | "繞行" | "試掘";
@@ -49,6 +57,7 @@ export type Dig = {
   wait: number;
 };
 export type DigRecord = {
+  first?: Leg;
   site: number;
   attempt: number;
   species: Species;
@@ -73,7 +82,7 @@ export function pending(w: World) {
     c.due - w.time <= d.half
   );
 }
-export function successLimit(
+function localLimit(
   n: Species,
   seed: number,
   attempt: number,
@@ -82,6 +91,33 @@ export function successLimit(
   const base = odds(n, d.site, d.decision === "裝備");
   if (d.decision !== "試掘") return base;
   return base + (sectionFor(seed, attempt, d.site).answer === d.row ? 12 : -5);
+}
+// A paired survey resolves once, using the original attempt and both clues.
+export function combinedLimit(first: number | undefined, local: number) {
+  return first === undefined
+    ? local
+    : Math.min(99, Math.floor((first + local) / 2) + 7);
+}
+export function successLimit(
+  n: Species,
+  seed: number,
+  attempt: number,
+  d: Pick<Dig, "site" | "decision" | "row" | "first">,
+) {
+  return combinedLimit(
+    d.first && localLimit(n, seed, attempt, d.first),
+    localLimit(n, seed, attempt, d),
+  );
+}
+export function continueDig(w: World) {
+  const c = w.institute?.current,
+    d = c?.dig;
+  if (!c || !d || d.next === undefined || !d.decision) return false;
+  const first: Leg = { site: d.site, decision: d.decision };
+  if (d.row !== undefined) first.row = d.row;
+  c.dig = { first, site: d.next, half: d.half, wait: 0 };
+  c.due = w.time + d.half * 2;
+  return true;
 }
 const validRow = (row: number | undefined) =>
   row !== undefined && Number.isInteger(row) && row >= 0 && row < 3;
@@ -123,6 +159,19 @@ export function holdDig(w: World) {
   d.wait--;
   return true;
 }
+function validFirst(first: Leg | undefined, site: number) {
+  if (first === undefined) return true;
+  return (
+    !!first &&
+    isSite(first.site) &&
+    first.site !== site &&
+    Object.keys(first).every((k) => ["site", "decision", "row"].includes(k)) &&
+    (first.decision === "試掘"
+      ? validRow(first.row)
+      : (first.decision === "裝備" || first.decision === "繞行") &&
+        first.row === undefined)
+  );
+}
 export function validDig(w: World, extinct: (n: Species) => boolean) {
   const s = w.institute!,
     a = s.current,
@@ -135,6 +184,9 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
       a.careful ||
       a.due === undefined ||
       !isSite(d.site) ||
+      !validFirst(d.first, d.site) ||
+      (d.next !== undefined &&
+        (!isSite(d.next) || d.next === d.site || d.first !== undefined)) ||
       !Number.isSafeInteger(d.half) ||
       ![60, 45, 30, 23].includes(d.half) ||
       !Number.isSafeInteger(d.wait) ||
@@ -165,6 +217,7 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
     if (
       !r ||
       !isSite(r.site) ||
+      !validFirst(r.first, r.site) ||
       !Number.isSafeInteger(r.attempt) ||
       r.attempt <= attempt ||
       r.attempt > s.attempts ||
