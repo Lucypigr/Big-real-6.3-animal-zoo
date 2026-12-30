@@ -85,5 +85,66 @@
     "fore": 0.226,
     "blade": 0.031,
     "sweep": 1.067
+  },
+  "gigantspinosaurus": {
+    "ankle": 0.264,
+    "girth": 1.044,
+    "shoulder": 0.167,
+    "plate": 0.096,
+    "pairs": 15,
+    "spines": 11,
+    "terminal": 2,
+    "coat": [
+      0.091,
+      0.146,
+      0.102
+    ],
+    "rim": [
+      0.702,
+      0.376,
+      0.084
+    ],
+    "face": [
+      0.095,
+      0.072,
+      0.041
+    ],
+    "band": 7,
+    "seed": 781,
+    "fore": 0.233,
+    "blade": 0.019,
+    "sweep": 0.766,
+    "scapularReach": 0.212,
+    "rootWidth": 0.039
+  },
+  "bashanosaurus": {
+    "ankle": 0.259,
+    "girth": 0.921,
+    "shoulder": 0.076,
+    "plate": 0.132,
+    "pairs": 13,
+    "spines": 10,
+    "terminal": 2,
+    "coat": [
+      0.242,
+      0.127,
+      0.103
+    ],
+    "rim": [
+      0.482,
+      0.296,
+      0.182
+    ],
+    "face": [
+      0.139,
+      0.068,
+      0.045
+    ],
+    "band": 17,
+    "seed": 782,
+    "fore": 0.224,
+    "blade": 0.026,
+    "sweep": 0.841,
+    "keel": 0.009
   }
 }

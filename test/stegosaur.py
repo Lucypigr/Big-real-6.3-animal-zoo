@@ -32,6 +32,16 @@ for p in json.loads(Path('src/stegosaurs.json').read_text())['species'].values()
         assert max(v.z for v in rest)>.40*p["length"],file
         spines=[v for v in rest if v.x<-.37*p["length"]]
         assert all(max(s*v.y for v in spines)>.07*p["length"] for s in [-1,1]),file
+        # Check the actual lateral tip, not just the scapula joint or UI scale.
+        if key in ("gigantspinosaurus","bashanosaurus"):
+            for sign,side in [(1,"_L"),(-1,"_R")]:
+                tip=max((rest[i] for i in groups["scapula"+side]),key=lambda point:sign*point.y)
+                x,y=tip.x/p["length"],sign*tip.y/p["length"]
+                print(file,side,"normalized shoulder tip",round(x,4),round(y,4))
+                if key=="gigantspinosaurus":
+                    assert x<-.07 and y>.22,(file,tip)
+                else:
+                    assert .02<x<.08 and .13<y<.18,(file,tip)
         for frame in [rest,step,stride]:
             assert abs(min(v.z for v in frame))<.007,file
         for limb in limbs:

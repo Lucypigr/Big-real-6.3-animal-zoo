@@ -1,6 +1,7 @@
 import { penPlan } from "./penPlan.ts";
 import { pondPlan } from "./pondPlan.ts";
-import { catalog, edit, type Species, type World } from "./world.ts";
+import { pitch } from "./terrain.ts";
+import { catalog, edit, x, z, type Species, type World } from "./world.ts";
 import { begin, familySpace } from "./family.ts";
 import { room } from "./population.ts";
 import { assess } from "./welfare.ts";
@@ -38,7 +39,19 @@ export function admission(
       (!report.info.cells.has(second) || second === site)
     )
       return { issue: "第二個落腳處必須在同一活動區" };
-    for (const q of second === undefined ? report.info.cells : [second]) {
+    // Long adults can intersect when spawned nose to tail on adjacent
+    // cells. Keep walking order within each group and preserve explicit sites.
+    let choices: Iterable<number> = second === undefined ? report.info.cells : [second];
+    const model = catalog[species];
+    if (second === undefined && model.domain === "陸地" && model.length > pitch) {
+      const clear: number[] = [], close: number[] = [];
+      for (const q of choices) {
+        const gap = pitch * Math.hypot(x(q) - x(site), z(q) - z(site));
+        (gap >= model.length ? clear : close).push(q);
+      }
+      choices = clear.concat(close);
+    }
+    for (const q of choices) {
       const tile = next.land[q].type;
       if (q === site || (tile !== "草地" && tile !== "池塘")) continue;
       if (!edit(next, q, species, false, "雄")) {

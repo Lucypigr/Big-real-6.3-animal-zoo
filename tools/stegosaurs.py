@@ -16,6 +16,8 @@ def profiles():
         if not all(type(p[k])==int for k in ("pairs","spines","terminal","seed")) or not (
             11<=p["pairs"]<=17 and 4<=p["spines"]<p["pairs"] and 2<=p["terminal"]<=3):
             raise ValueError("Invalid armour")
+        for k,lo,hi in [("scapularReach",.04,.23),("rootWidth",.019,.044),("keel",.002,.011)]:
+            if k in p and (type(p[k]) not in (float,int) or not lo<=p[k]<=hi):raise ValueError(k)
         for k in ("coat","rim","face"):
             if len(p[k])!=3 or not all(.01<v<.91 for v in p[k]):raise ValueError(k)
         yield name,p

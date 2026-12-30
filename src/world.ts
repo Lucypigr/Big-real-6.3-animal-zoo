@@ -47,7 +47,7 @@ import { inSession, type OpenDay } from "./openDay.ts";
 import { isHadrosaur } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
 import { isStegosaur } from "./stegosaurs.ts";
-import { isBeakedGrazer } from "./ceratopsians.ts";
+import { isBeakedGrazer, scrub } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
 import {canopyCell, advanceClimb, seekFrame, type Climb} from "./climb.ts";
 import { baskIssue, choosePlay, finishPlay } from "./enrichment.ts";
@@ -2458,10 +2458,12 @@ export function demo(
   breeding = false,
 ) {
   const w = fresh();
-  // The base enclosure leaves 26 pasture cells. Reserve adult space for a foal.
+  // The extra shore and feeding lane leave 24 grazeable cells for plated animals.
   const south =
     11 +
-    (isGrazer(species)
+    (isStegosaur(species)
+      ? Math.max(0, Math.ceil((3 * scrub[species].space.area - 24) / 7))
+      : isGrazer(species)
       ? Math.max(0, Math.ceil((3 * pasture[species].area - (isPrimate(species) || isSauropod(species) || isElephant(species) ? 24 : 26)) / 7))
       : 0);
   for (let i = 3; i <= 11; i++)

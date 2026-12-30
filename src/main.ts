@@ -85,10 +85,11 @@ import { status as cleaningStatus } from "./cleaning.ts";
 import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
+import { siteSpecies } from "./siteSpecies.ts";
 import { admission, type Party } from "./admission.ts";
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive, dispatch, escortStatus } from "./transfer.ts";
-let candidate: {species: keyof typeof catalog; site?:number; second?:number; split?:boolean; compact?:boolean; side?:number; expand?:boolean; party:Party} | undefined;
+let candidate: {compareSpecies?:boolean; species: keyof typeof catalog; site?:number; second?:number; split?:boolean; compact?:boolean; side?:number; expand?:boolean; party:Party} | undefined;
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { bears } from "./bears.ts";
@@ -732,6 +733,24 @@ function render() {
     const current=candidate;
     const {species,site,party,side,second}=current;
     const work=catalog[species].domain==="陸地"?"擴欄":"擴池";
+    if (current.compareSpecies && site !== undefined) {
+      p.textContent = "同址比較 · "+(party==="一對" ? "雌雄一對" : "單隻"+party)+"\n比較相同體型類別的引進條件，點地圖可換位置。試算不扣款。";
+      action("返回原試算",()=>{current.compareSpecies=false;render()});
+      for(const row of siteSpecies(w,species,site,party)){
+        const label=document.createElement("h3");
+        label.textContent=row.title;
+        section.append(label);
+        const detail=document.createElement("p");
+        detail.textContent=row.lines?.join("\n") ?? row.issue ?? "無法引進";
+        section.append(detail);
+        if(row.lines)action("試算"+row.species,()=>{
+          if(!paused || tab!=="引進試算" || current!==candidate || current.site!==site)return;
+          candidate={species:row.species,site,party};
+          render();
+        },row.species===species);
+      }
+      return;
+    }
     const plan=site===undefined?undefined:admission(w,species,site,party,side,second);
     p.textContent="成體引進試算 · 已暫停，尚未扣款\n"+
       (plan?.lines?.join("\n")??(species+" · "+catalog[species].domain+" · 每隻 $"+catalog[species].cost+
@@ -748,6 +767,8 @@ function render() {
         current.party=mode;delete current.side;delete current.second;render();
       },mode===party).setAttribute("aria-pressed",String(mode===party));
     }
+    if(site!==undefined && side===undefined && second===undefined)
+      action("同址比較物種",()=>{current.compareSpecies=true;render()});
     if(plan?.next){
       shoreMark=mark(v,[...plan.places,...plan.expansion,...plan.wall],{changed:plan.places,errors:new Map(),wall:plan.wall});
       if(side===undefined)action("比較兩天取食",()=>{current.expand=false;current.split=false;tab="取食比較";render();});

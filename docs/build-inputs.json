@@ -47,6 +47,14 @@
     },
     "source": "28d984272fd02d093f6a73e102cdd79c83b23591af5b6cff308be56918574c95"
   },
+  "bashanosaurus": {
+    "outputs": {
+      "bashanosaurus-far.glb": "bcc9607d690db4c64133c8429d1f84774779646d83ad5c8537671983bbed3adb",
+      "bashanosaurus-mid.glb": "af9a6bbd82ecf55eabee54c8cb5516c2f648c6be7cad16860830674a03d53979",
+      "bashanosaurus.glb": "ecb31f038a0fd26c1163145a0fb43ce20ea4d49518e174cc0f74e723d91a8e26"
+    },
+    "source": "76500a24e8c9d540d6d19cb2b2c63bc9e6594000f36d8201e10e42614a519d0a"
+  },
   "brachyura": {
     "outputs": {
       "brachyura-far.glb": "429f14249a0b8b352bec9f99f1d67d32fd8de6d22a9902bd4994096a82278684",
@@ -125,7 +133,7 @@
       "chungkingosaurus-mid.glb": "37138c7dd6b5034387ea5da7c170a9e5b7f49f0e29d8187c2574833ff28fe78b",
       "chungkingosaurus.glb": "a74dc2a5472a1ada225482bc753206b905353994d7cf8e3a2548d7a5a97ef054"
     },
-    "source": "487985acedf30f375d06d86900ca301e7a7537fe6bd15734a7ac4608c7db911a"
+    "source": "d5ab2a9a9887415a0f2c100007cd0221555ad3a8082d30d1fc5503f8a01b6c16"
   },
   "clavata": {
     "outputs": {
@@ -295,6 +303,14 @@
     },
     "source": "922a0d16234d5c42db67f1613c50d7530a229dee431fbad759680cffd6a4fa78"
   },
+  "gigantspinosaurus": {
+    "outputs": {
+      "gigantspinosaurus-far.glb": "570820c75b2d80d017486fba748da7c3da33d29abe3d560b3e2c2f6ab4b4fa04",
+      "gigantspinosaurus-mid.glb": "49953b918dd423e5ddb3549a85e174cfd832a3b213cd5338688a70809ae8cc19",
+      "gigantspinosaurus.glb": "850e75a1179db9cc414af9f6006c88b0256e4d1b554264e94732e2627abe69fd"
+    },
+    "source": "3e50d76b3d629b7f301a921c1ec8b7f92ae81f0174e06c876460c8ed7e7e45b3"
+  },
   "grasscarp": {
     "outputs": {
       "grasscarp-far.glb": "d28328230c7b341a864ad3a466b3b7d63acaf852379b77ce9fc0daae27ad6b76",
@@ -357,7 +373,7 @@
       "huayangosaurus-mid.glb": "61480894bd228e3f128359e034869c734c7c8ba5d26cb155003868daa793892d",
       "huayangosaurus.glb": "a02adc9e0948e7cf9d086539f6e02f6c0a0d655cccb53ed05d7657f8bab8d52a"
     },
-    "source": "247c589696502aa4392d44829d0905507b52e8240fd9b477cdb43b9814e21bbf"
+    "source": "25ca1f613616817f2987db1a1afe6c007683a31bd27f6dcde1b843ae70d74f66"
   },
   "ichthyosaurus": {
     "outputs": {
@@ -381,7 +397,7 @@
       "kentrosaurus-mid.glb": "28a1ef069bea75bf7fa8526752aed60b7163362e9f0272677437e56a07f5793f",
       "kentrosaurus.glb": "80e95baab8b91d9917a5ba3b5d6600a034e03cb5f54c3d3485d9cd97bd39d1ba"
     },
-    "source": "499f499264013e6f10e41ffbe733bce8efdae0999077759d18e7f9ec178c5b47"
+    "source": "c9b76ee695a975313974c2668b4b20dac85f3c3be864eb400b8c1cdc3509d284"
   },
   "kite": {
     "outputs": {

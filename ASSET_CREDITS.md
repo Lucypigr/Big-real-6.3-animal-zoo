@@ -768,3 +768,9 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 0.2.137 · 曬背石灘由本專案 src/baskingStone.ts 原創生成，分層岩面、周邊碎石、頂點色與 PBR 材質，共用實例，無外部模型、貼圖或新增費用。docs/bask-02137.jpg 為本作遊戲實景，沿用既有動物與地景授權。
 
 0.2.138 · docs/repair-02138.jpg 為本專案 Chromium 實景與介面，沿用既有授權，無新增外部資產。
+
+### 0.2.139 · 劍龍類新增成品
+
+- 巨刺龍 Gigantspinosaurus sichuanensis，public/gigantspinosaurus{,-mid,-far}.glb。形態延伸閱讀 https://en.wikipedia.org/wiki/Gigantspinosaurus 。肩刺方向、色澤、甲列與步態為原創推估。
+- 巴山龍 Bashanosaurus primitivus，public/bashanosaurus{,-mid,-far}.glb。形態延伸閱讀 https://en.wikipedia.org/wiki/Bashanosaurus 。以厚背板基部為辨識線索，完整甲列、體長、色澤與步態為原創推估。
+- 兩者由本專案 tools/stegosaur.py、stegosaurs.py、pebble.py 與 cavity.py 產生模型、蒙皮、動作及材質。沿用既有專案授權，無引用外部模型、圖片或動作。docs/plates-02139.jpg、docs/site-species-02139.jpg 為本版遊戲取樣。無新增費用。

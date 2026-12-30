@@ -33,6 +33,28 @@
       "cost": 955,
       "domain": "陸地",
       "extinct": true
+    },
+    "巨刺龍": {
+      "asset": "gigantspinosaurus",
+      "latin": "Gigantspinosaurus sichuanensis",
+      "length": 4.32,
+      "speed": 0.289,
+      "stride": 0.791,
+      "orbit": 0.039,
+      "cost": 1120,
+      "domain": "陸地",
+      "extinct": true
+    },
+    "巴山龍": {
+      "asset": "bashanosaurus",
+      "latin": "Bashanosaurus primitivus",
+      "length": 3.48,
+      "speed": 0.335,
+      "stride": 0.612,
+      "orbit": 0.034,
+      "cost": 920,
+      "domain": "陸地",
+      "extinct": true
     }
   }
 }

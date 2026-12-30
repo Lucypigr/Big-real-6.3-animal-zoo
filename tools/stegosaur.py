@@ -152,13 +152,13 @@ for sign,side in sideNames:
     for j,(r,c) in enumerate([(.0105,skin),(.0076,black),(.0067,(.626,.283,.05)),(.0037,black),(.0012,ivory)]):
         oval(eye+V((j*.0003,j*.00132*sign,.002 if j==4 else 0)),(r,r*.69,r),c,"head",detail(20,12,8))
     tube([eye+V((-.014,0,.007)),eye+V((-.004,.001*sign,.012)),eye+V((.012,-.003*sign,.005))],[.004,.006,.001],skin,["head"]*3,detail(12,8,6))
-    # Laterally projecting shoulder spine on Kentrosaurus and Huayangosaurus.
+    # Independent lateral projection, rearward sweep and basal width of the parascapular spine.
     root=V((.108,.077*sign,shoulder+.052))
     name="scapula"+side
     oval(root,(.033,.019,.041),shade(pelage,.84),name,detail(21,13,8))
     if p["shoulder"]:
-        line=[root+V((-.059*t*t,p["shoulder"]*t*sign,.031*t+.019*t*t)) for t in [j/12 for j in range(13)]]
-        tube(line,[.023*(1-j/12)**.95+.00036 for j in range(13)],rim,[name]*13,detail(18,10,6))
+        line=[root+V((-p.get("scapularReach",.059)*t*t,p["shoulder"]*t*sign,.031*t+.019*t*t)) for t in [j/12 for j in range(13)]]
+        tube(line,[p.get("rootWidth",.023)*(1-j/12)**.95+.00036 for j in range(13)],rim,[name]*13,detail(18,10,6))
     # Two paramedian rows. Elliptical sections retain a thick median keel
     # while the trailing edge flares out. Rigid osteoderms travel with the
     # local spinal segment and are never animated as independent feathers.
@@ -176,7 +176,7 @@ for sign,side in sideNames:
             u=row/m
             taper=.001+(1-u**1.39)**.79
             width=breadth*taper*(1+.5*(1-isSpine)*sin(1.7*pi*u))
-            thick=(.006+.004*isSpine+.003*(asset=="chungkingosaurus"))*taper
+            thick=(.006+.004*isSpine+.003*(asset=="chungkingosaurus")+p.get("keel",0)*(1-u)**2)*taper
             for j in range(n+1):
                 a=j*2*pi/n
                 ridge=1+.4*exp(-18*cos(a)**2)+.056*sin(11*a+.42*u)

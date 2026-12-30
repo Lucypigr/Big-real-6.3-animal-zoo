@@ -118,6 +118,11 @@ with tempfile.TemporaryDirectory() as folder:
     plates["huayangosaurus"]["plate"]+=.004
     shape.write_text(json.dumps(plates))
     check(["huayangosaurus"])
+    for key,field in [("gigantspinosaurus","scapularReach"),("bashanosaurus","keel")]:
+        variant=json.loads((root/"tools/stegosaurs.json").read_text())
+        variant[key][field]-=.001
+        shape.write_text(json.dumps(variant))
+        check([key])
     shutil.copyfile(root/"tools/stegosaurs.json",shape)
     shape=project/"tools/ceratopsians.json"
     crowns=json.loads(shape.read_text())

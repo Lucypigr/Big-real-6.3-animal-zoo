@@ -27,6 +27,8 @@ const plates: Record<string, [string, string, string?]> = {
   zuul: ["祖魯龍的化石留下完整尾巴。尾槌前方的長柄兩旁排列著尖突的骨甲。", wiki+"Zuul"],
   kentrosaurus: ["釘狀龍的頸背小板往後逐漸變成尖刺。肩刺與尾刺的方向是依化石推測。",wiki+"Kentrosaurus"],
   huayangosaurus: ["華陽龍的前後肢長度差異較小，頸背有成對骨板，尾端長出兩對長刺。",wiki+"Huayangosaurus"],
+  gigantspinosaurus: ["巨刺龍生活在晚侏羅世的四川。肩部兩側有大型棘刺，與較小的背板形成對比。棘刺的角度與顏色為遊戲復原。",wiki+"Gigantspinosaurus"],
+  bashanosaurus: ["巴山龍發現於重慶，是早期劍龍類之一。背板基部厚實，化石未保存完整的甲列，成年體長及排列為遊戲推估。",wiki+"Bashanosaurus"],
   chungkingosaurus: ["重慶龍背板中央較厚。尾刺參照歸入此屬的 CV 00208 標本，最末一對長刺後伸。",wiki+"Chungkingosaurus"],
   zuniceratops: [
     "祖尼角龍出土於美國新墨西哥州。牠有一對突出的眉角，沒有大型鼻角。",

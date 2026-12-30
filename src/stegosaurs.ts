@@ -63,4 +63,42 @@ export const bracken: Record<Stegosaur, Life> = {
       appetite: 0.132,
     },
   },
+  巨刺龍: {
+    grass: [113, 143, 76, 0.24, 0.26],
+    bank: ["#5a7345", "#87643e", 0.76, 0.58],
+    soil: ["152,137,90", "113,136,74"],
+    coats: ["橄欖金肩", "苔褐背紋", "灰綠刺甲"],
+    care: [
+      "草食 · 史前低位啃食推定",
+      "肩刺向外後方伸展。將食臺設在開闊平地，讓個體分散進食。",
+    ],
+    space: { area: 9, line: 0, pool: 0, social: false },
+    incubation: 65,
+    nursery: {
+      minutes: 24,
+      size: 0.41,
+      head: 0.18,
+      tail: -0.15,
+      appetite: 0.138,
+    },
+  },
+  巴山龍: {
+    grass: [151, 138, 72, 0.18, 0.36],
+    bank: ["#787339", "#986745", 0.69, 0.54],
+    soil: ["175,127,92", "143,134,71"],
+    coats: ["栗褐厚脊", "赭紅斑背", "淡沙脊紋"],
+    care: [
+      "草食 · 史前低位啃食推定",
+      "小型體態與背板排列屬推測。池岸保留平坦入口，方便幼體飲水。",
+    ],
+    space: { area: 7, line: 0, pool: 0, social: false },
+    incubation: 56,
+    nursery: {
+      minutes: 19,
+      size: 0.46,
+      head: 0.16,
+      tail: -0.126,
+      appetite: 0.119,
+    },
+  },
 };

@@ -142,3 +142,65 @@ for (const species of ["密西西比短吻鱷", "澳洲淡水鱷","古巴鱷","�
     assert.ok(water && back && ate && drank);
   });
 }
+
+import { siteSpecies } from "../src/siteSpecies.ts";
+import { rigContract } from "../src/fauna.ts";
+test("同址比較用相同原園分別試算，不帶入上一個物種的配額與預留", () => {
+  const w = fresh();
+  assert.equal(setLimit(w, "巨刺龍", 1), "");
+  const before = structuredClone(w);
+  const rows = siteSpecies(w, "巨刺龍", 112, "一對");
+  assert.equal(rows.length, 5);
+  assert.equal(rows[0].species, "巨刺龍");
+  assert.match(rows[0].issue!, /上限/);
+  const smaller = rows.find((r) => r.species === "巴山龍")!;
+  assert.equal(smaller.cost, 1840);
+  assert.match(smaller.lines!.join(" "), /含一隻子代需 21 格/);
+  assert.deepEqual(w, before);
+  const lowCash = { ...w, cash: 1850 };
+  const other = siteSpecies(lowCash, "釘狀龍", 112, "一對");
+  assert.match(other[0].issue!, /資金/);
+  assert.equal(other.filter((r) => r.lines).length, 1);
+  assert.equal(w.animals.length, 0);
+});
+test("全物種同址清單和正式引進回覆一致，體型分組不混用移動域", () => {
+  const w = fresh();
+  for (const q of [97, 98, 99, 112, 113, 114])
+    assert.equal(edit(w, q, "池塘"), "");
+  const before = structuredClone(w);
+  const all = Object.keys(catalog) as Species[];
+  for (const name of all) {
+    const model = catalog[name],
+      family = rigContract(model.asset).family;
+    const site = model.domain === "水生" ? 112 : 81;
+    const rows = siteSpecies(w, name, site, "雄");
+    assert.equal(rows[0].species, name);
+    assert.equal(
+      rows.length,
+      all.filter((n) => rigContract(catalog[n].asset).family === family).length,
+    );
+    assert.equal(new Set(rows.map((r) => r.species)).size, rows.length);
+    for (const row of rows) {
+      assert.equal(catalog[row.species].domain, model.domain);
+      const plan = admission(w, row.species, site, "雄");
+      assert.equal(row.issue, plan.issue);
+      assert.equal(row.cost, plan.cost);
+      assert.deepEqual(row.lines, plan.lines?.slice(1));
+    }
+  }
+  assert.deepEqual(w, before);
+});
+
+test("長身成對引進優先留出體長，保留指定落腳及狹小園區的照護警示",()=>{
+  const w=fresh();
+  for(const species of ["巨刺龍","巴山龍"] as const){
+    const pair=admission(w,species,112,"一對");
+    const q=pair.places![1];
+    assert.ok(Math.hypot(q%15-7,Math.floor(q/15)-7)*3>=catalog[species].length);
+    assert.equal(admission(w,species,112,"一對",undefined,111).places![1],111);
+  }
+  for(const p of [96,97,110,113,126,127])assert.equal(edit(w,p,"圍欄"),"");
+  const tight=admission(w,"巨刺龍",112,"一對");
+  assert.deepEqual(tight.places,[112,111]);
+  assert.ok(tight.gap!>0);
+});

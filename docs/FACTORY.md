@@ -741,3 +741,7 @@ src/crocodilians.json 定義遊戲體長與四公尺母版步幅。tools/crocodi
 ### 0.2.136 · 同批製作兩種現代鱷類
 
 python3 tools/factory.py --species cuban --species tomistoma 從 105 筆挑兩筆，僅六個 GLB 改變。使用既有 river.py、hide.py 與 18 骨 SpineAction，四段吻寬、牙數、背甲高度、胸圍、四肢比例、色帶、步幅和擺尾分別設定。src/crocodilians.json 只放遊戲參數，tools/crocodilians.json 保留雕形資料。完成後 --plan 為空。抽跑 test/factory.py 的來源與鱷類失效案例，改動 hide.py 或 girdle.py 觸發十一種，獨立調整 freshie、cuban、tomistoma 背甲僅觸發該種。詳見[兩種鱷類實景](marsh-02136.md)。
+
+### 0.2.139 · 劍龍類肩刺與背板
+
+製作端 tools/stegosaurs.json 新增可選肩刺後伸距離 scapularReach、基部半徑 rootWidth 及背板基部厚度增量 keel。長度以母版體長為單位。前兩者控制肩胛局部曲線與錐度，後者往板端按平方衰減，不改關節拓撲。共用腳本改動用 python3 tools/factory.py --family stegosaur --resume。五種重驗，只有巨刺龍與巴山龍六個 GLB 有差異。test/factory.py 在副本分別調低後伸與厚度，只重建對應物種。test/stegosaur.py 從三階成品回讀肩胛權重頂點，量測左右刺端相對位置，保留趾端、尾鏈與攝食接觸檢查。
