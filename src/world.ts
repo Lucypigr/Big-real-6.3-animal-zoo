@@ -906,11 +906,24 @@ export function supplyAll(w: World) {
   }
   return { added, blocked };
 }
+// The apron is outside the rear wing. Never add a walking link through the shop.
+export function apron(w: World, p: number) {
+  const c=w.land[p], r=c.rear;
+  if (r===undefined || c.front===undefined || !["茶屋","禮品店","驛站"].includes(c.type)) return;
+  const d=shiftTile(r,x(r)-x(p),z(r)-z(p));
+  if (w.land[d]) return d;
+}
+function loadingBay(w: World, p: number) {
+  const d=apron(w,p);
+  if (d!==undefined && w.land[d].type==="員工道" && Math.abs(w.land[d].h-w.land[p].h)<=1) return d;
+}
 export function receivingEdges(w: World, p: number, house = w.land[p].house) {
   const linked = links(w, p);
   if(w.land[p].front!==undefined){
     // A separate staff walkway can receive deliveries without creating a public shortcut.
     const side=near(p,w).filter(n=>(w.land[n].type==="員工道"||house?.後牆==="敞開"&&n===rear(p,house.turn)&&w.land[n].type==="草地"&&w.land[n].wingOf===undefined)&&Math.abs(w.land[n].h-w.land[p].h)<=1);
+    const bay=loadingBay(w,p);
+    if (bay!==undefined) side.unshift(bay);
     return [...side,...linked];
   }
   if (!house || house.後牆 === "敞開") return linked;
@@ -921,15 +934,24 @@ export function deliveryPath(
   from: number,
   p: number,
   blocked?: Map<number, number>,
+  allowed: (t: Tile) => boolean = t => keeperWay(w,t),
 ) {
-  const ends = receivingEdges(w, p);
-  return route(
-    w,
-    from,
-    true,
-    (d) => ends.includes(d),
-    (t, d) => keeperWay(w,t) && !blocked?.has(d),
-  );
+  const pass=(t:Tile,d:number)=>allowed(t) && !blocked?.has(d);
+  const bay=loadingBay(w,p);
+  if (bay!==undefined && (bay===from || !blocked?.has(bay))) {
+    const path=route(w,from,true,d=>d===bay,pass);
+    if (path) return path;
+  }
+  const ends=receivingEdges(w,p);
+  return route(w,from,true,d=>ends.includes(d),pass);
+}
+// A route can pass the customer entrance before reaching the loading bay.
+// Finish unloading at a previously valid edge when resuming a save.
+export function atReceiving(w: World, from: number, p: number, work:number,
+  blocked: Map<number,number>, allowed?: (t:Tile)=>boolean) {
+  if (!receivingEdges(w,p).includes(from)) return false;
+  const bay=loadingBay(w,p);
+  return work>0 || bay===undefined || from===bay || deliveryPath(w,from,p,blocked,allowed)?.length===0;
 }
 export function keeperText(w: World) {
   const k = w.keeper;
@@ -1049,7 +1071,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
     k.job = candidates[0].p;
     removeOrder(k, k.job);
   }
-  if (k.job !== null && receivingEdges(w, k.job).includes(k.p)) {
+  if (k.job !== null && atReceiving(w,k.p,k.job,k.work,occupied)) {
     k.path = [];
     if (w.cash < deliveryPrice(w)) {
       k.status = "待款 $"+deliveryPrice(w);

@@ -148,3 +148,76 @@ test("擴建區的獸醫巡診範圍由目前個體所在格決定", () => {
   assert.equal(request(next, fox.id), "");
   assert.deepEqual(load(next).vet!.orders, [fox.id]);
 });
+
+import {
+  apron,
+  deliveryPath,
+  receivingEdges,
+  hire,
+  supply,
+} from "../src/world.ts";
+import { door } from "../src/expansion.ts";
+import { pathTo } from "../src/courier.ts";
+
+test("四向雙格後場跨區收貨，遊客無法穿過後門，封路或坡差過大時保留店面收貨", () => {
+  for (const turn of [0, 1, 2, 3]) {
+    const w = expandPark(expandPark(fresh()));
+    const p = at(29, 14),
+      front = door(p, turn),
+      reverse = (turn + 2) % 4;
+    for (let i = 8; i <= x(front); i++) assert.ok(!edit(w, at(i, 0), "步道"));
+    const offset = turn === 2 ? 2 : 0;
+    for (let j = 1; j <= z(front); j++)
+      assert.ok(!edit(w, at(x(front) + offset, j), "步道"));
+    for (let i = 0; i < offset; i++) {
+      assert.ok(!edit(w, at(x(front) + i + 1, 0), "步道"));
+      assert.ok(!edit(w, at(x(front) + i, z(front)), "步道"));
+    }
+    const site = planLot(
+      w,
+      p,
+      (["茶屋", "驛站", "禮品店", "茶屋"] as const)[turn],
+      turn,
+      true,
+    );
+    assert.ok(site.world, site.error);
+    const park = site.world,
+      wing = door(p, reverse),
+      bay = door(wing, reverse);
+    assert.equal(apron(park, p), bay);
+    assert.ok(!edit(park, bay, "員工道"));
+    assert.equal(deliveryPath(park, gate, p)?.at(-1), bay);
+    assert.equal(pathTo(park, gate, p)?.at(-1), bay);
+    assert.deepEqual(links(park, p), [front]);
+    assert.deepEqual(links(park, wing), []);
+    assert.equal(
+      route(park, gate, false, (n) => n === bay),
+      null,
+    );
+    assert.equal(
+      deliveryPath(park, gate, p, new Map([[bay, 1]]))?.at(-1),
+      front,
+    );
+    const isolated = load(park);
+    for (const n of near(bay, isolated))
+      if (n !== wing) assert.ok(!edit(isolated, n, "圍欄"));
+    assert.equal(deliveryPath(isolated, gate, p)?.at(-1), front);
+    park.land[bay].h = 2;
+    assert.ok(!receivingEdges(park, p).includes(bay));
+  }
+});
+test("茶屋正門緊靠入口，補給員繞至後場，卸貨中存讀只入帳一次", () => {
+  let w = planLot(fresh(), 22, "茶屋", 0, true).world!;
+  assert.deepEqual(deliveryPath(w, gate, 22), []);
+  assert.ok(!edit(w, 52, "員工道"));
+  hire(w, true);
+  assert.equal(supply(w, 22), "");
+  for (let n = 0; n < 200 && !w.keeper!.work; n++) tick(w);
+  assert.ok(w.keeper!.work);
+  assert.equal(w.keeper!.p, 52);
+  w = load(w);
+  for (let n = 0; n < 150; n++) tick(w);
+  assert.equal(w.keeper!.delivered, 1);
+  assert.equal(w.land[22].stock, 20);
+  assert.equal(w.keeper!.p, gate);
+});

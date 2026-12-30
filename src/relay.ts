@@ -1,7 +1,7 @@
 import { reservedBranch } from "./branchRun.ts";
 import {handleParcel,validMealRun,type Parcel} from "./mealRun.ts";
 import {
-  deliveryPath,
+  deliveryPath, atReceiving,
   gate,
   keeperPace,
   move,
@@ -184,7 +184,7 @@ export function relayTick(w: World, occupied: Map<number, number>) {
     d = w.depot!,
     r = d.relay!;
   const target = r.parcel || r.phase === "送達" ? r.to : r.from;
-  if (!receivingEdges(w, target).includes(k.p)) {
+  if (!atReceiving(w,k.p,target,r.work,occupied)) {
     r.work = 0;
     if (!k.path.length || occupied.has(k.path[0])) {
       const path = deliveryPath(w, k.p, target, occupied);

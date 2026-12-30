@@ -9,7 +9,7 @@ import {
   move,
   route,
   serviceWay,
-  receivingEdges,
+  receivingEdges, atReceiving, deliveryPath,
   type World,
 } from "./world.ts";
 
@@ -32,12 +32,12 @@ export function pathTo(
   job: number | null,
   occupied?: Map<number, number>,
 ) {
-  const ends = job === null ? [gate] : receivingEdges(w, job);
+  if (job!==null) return deliveryPath(w,p,job,occupied,serviceWay);
   return route(
     w,
     p,
     true,
-    (d) => ends.includes(d),
+    (d) => d===gate,
     (type, d) => serviceWay(type) && !occupied?.has(d),
   );
 }
@@ -114,7 +114,7 @@ export function courierTick(w: World, occupied: Map<number, number>) {
       delete d.courier;
       return;
     }
-    if (c.job !== null && receivingEdges(w, c.job).includes(c.p)) {
+    if (c.job !== null && atReceiving(w,c.p,c.job,c.work,occupied,serviceWay)) {
       c.path = [];
       if (++c.work === 10) {
         if (c.feed === "分倉") {

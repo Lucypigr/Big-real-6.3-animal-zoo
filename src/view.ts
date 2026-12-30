@@ -1001,7 +1001,19 @@ export async function view(
         box("746656",0,.08,0,2.86,.16,2.94);
         for(let k=-5;k<=5;k++)box(k%2?"a88156":"ba956c",0,.18,k*.25,2.7,.06,.235);
         for(const i of [-1,1])for(const j of [-1,1])box("594633",i*1.2,1.22,j*1.15,.13,2.36,.13);
-        for(let k=-5;k<=5;k++)box("806949",k*.23,1.16,1.18,.18,1.96,.09);
+        const loading=world().land[q].type!=="觀景臺";
+        for(let k=-5;k<=5;k++)if(!loading||Math.abs(k)>2)box("806949",k*.23,1.16,1.18,.18,1.96,.09);
+        if(loading){
+          box("283d38",0,1.17,1.14,1.24,1.96,.11);
+          for(const side of [-1,1]){
+            box("497367",side*.29,1.13,1.21,.55,1.82,.07);
+            box("243f42",side*.29,1.65,1.26,.4,.42,.04);
+            box("edc47b",side*.09,1.06,1.28,.04,.34,.07);
+            box("efd295",side*.79,1.72,1.28,.14,.26,.16);
+          }
+          box("34554c",0,2.16,1.28,1.94,.09,.44).rotation.x=.16;
+          box("f5bd63",0,.22,1.39,1.34,.02,.08);
+        }
         for(const i of [-1,1]){
           box("4a675f",.71*i,2.51,0,1.55,.17,2.96).rotation.z=-i*.29;
           for(let j=0;j<3;j++)box("a47c51",i*1.2,.48+j*.25,0,.1,.11,2.3);
@@ -2128,10 +2140,19 @@ export async function view(
     cam.alpha = -Math.PI / 2 - (house.turn * Math.PI) / 2 + 0.48;
     cam.beta = 1.27;
   }
-  function visitSite(tile: number, front = false) {
+  function visitSite(tile: number, front = false, shop?:number) {
     focus();
     cam.target.copyFrom(position(tile));
     const type = world().land[tile].type;
+    if(shop!==undefined){
+      const wing=world().land[shop].rear!;
+      cam.target.copyFrom(position(wing));
+      cam.target.y+=.82;
+      cam.alpha=Math.atan2(z(tile)-z(wing),x(tile)-x(wing))-.36;
+      cam.beta=1.06;
+      cam.radius=engine!.getAspectRatio(cam)<.8?12:8.4;
+      return;
+    }
     if(type==="入口"&&world().depot&&front){cam.target.z-=2.56;cam.target.y+=1.25;cam.alpha=1.06;cam.beta=1.14;cam.radius=engine!.getAspectRatio(cam)<.8?11:6.5;return;}
     const sluice=world().watch?.sluice;
     if(sluice?.door===tile){

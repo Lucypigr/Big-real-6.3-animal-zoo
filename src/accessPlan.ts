@@ -1,7 +1,7 @@
 import { shoreRepair } from "./shoreRepair.ts";
 import { location } from "./plots.ts";
 import {
-  deliveryPath,
+  deliveryPath, apron,
   gate,
   links,
   near,
@@ -155,7 +155,7 @@ export function accessPanel(
   p: HTMLElement,
   action: (label: string, fn: () => void) => HTMLButtonElement,
   commit: (draft: World) => void,
-  locate: (tile: number) => void,
+  locate: (tile: number, shop?:number) => void,
   back: () => void,
 ) {
   const before = JSON.stringify(w);
@@ -192,6 +192,15 @@ export function accessPanel(
     "\n" +
     (w.staff ? "通路不保證即時送達。" : "請至營運聘請補給員。") +
     (plan.changes.length ? "加門只改圍欄，遊客不能進入。" : "");
+  for (const site of supplySites(w)) {
+    const d=apron(w,site);
+    if (d===undefined) continue;
+    const path=deliveryPath(w,gate,site);
+    const reason=w.land[d].type!=="員工道" ? "需鋪員工道" :
+      Math.abs(w.land[d].h-w.land[site].h)>1 ? "高差過大" : "後路不通";
+    const status=path?.at(-1)===d ? "後門卸貨" : reason+(path?"，改走店面":"，補給中斷");
+    action(label(site)+" · "+status+" "+location(d),()=>locate(d,site));
+  }
   if (plan.changes.length)
     action("加裝 " + plan.changes.length + " 扇門 $" + plan.cost, () => {
       if (JSON.stringify(w) !== before) return back();

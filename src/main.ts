@@ -174,7 +174,7 @@ import {
   visibleAnimals,
   supply,
   scheduled,
-  keeperText,
+  keeperText, apron,
   pondAccess,
   catalog,
   demo,
@@ -459,7 +459,9 @@ function pick(p: number) {
     const next=plan.world,loss=treeLoss(w,next);
     if(lotSelection!==p){
       lotSelection=p;grid?.select(p);
+      const dock=apron(next,p);
       return note(plotName(p)+" · "+tool+" "+(deepLot?"1×2":"1×1")+" · "+directions[lotTurn]+"門接 "+plotName(door(p,lotTurn))+
+        (dock===undefined?"":" · 後門員工道 "+plotName(dock))+
         (loss.length?" · 清樹 "+loss.length+" 棵":"")+" · 再點正門施工");
     }
     if(!approveTrees(next))return;
@@ -2146,9 +2148,9 @@ function renderPanel() {
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"補給通路施工完成 · 暫停時可從建造撤銷");
       audio.build();
-    },(tile)=>{
+    },(tile,shop)=>{
       focusIndex=-1;
-      v.visitSite(tile);
+      v.visitSite(tile,false,shop);
       tab="";
       render();
     },()=>{tab="營運";render()});
