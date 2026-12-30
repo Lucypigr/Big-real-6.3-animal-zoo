@@ -1,7 +1,7 @@
 import { location } from "./plots.ts";
 import {
   supplyOptions,
-  supplyHorizon,
+  projectionTicks,
   type Projection,
 } from "./supplyStudy.ts";
 import type { World } from "./world.ts";
@@ -45,11 +45,18 @@ export function studyPanel(
     "\n卸貨 " +
     r.drops +
     " 次 · 期末 $" +
-    r.cash;
+    r.cash +
+    (r.depot
+      ? "\n卸貨款 $" +
+        r.depot.charges +
+        " · 各臺缺料共 " +
+        (r.depot.emptyTicks / 10).toFixed(1) +
+        " 秒"
+      : "");
   function compare() {
     reset(
       "補給比較 · " +
-        supplyHorizon / 10 +
+        projectionTicks(w) / 10 +
         " 秒\n維持目前" +
         (w.open ? "開園" : "休園") +
         "狀態起算。點選方案看位置和費用。" +
@@ -64,6 +71,17 @@ export function studyPanel(
     const r = rows[i];
     reset(
       summary(r) +
+        (r.depot
+          ? "\n" +
+            (r.depot.auto ? "自動補訂" : "手動訂貨") +
+            " · " +
+            (r.depot.aid ? "缺貨互助" : "停派互助") +
+            " · 調撥 " +
+            r.depot.moved +
+            " 趟\n各動物飢餓超過 90 共 " +
+            (r.depot.hungry / 10).toFixed(1) +
+            " 秒。保留在途訂單及派工。"
+          : "") +
         "\n現金低點 $" +
         r.low +
         (r.subject ? " · " + r.subject : "") +
@@ -94,6 +112,9 @@ export function studyPanel(
           !plan ||
           plan.name !== r.name ||
           plan.cost !== r.cost ||
+          (r.depot &&
+            (r.depot.auto !== plan.draft.depot?.auto ||
+              r.depot.aid !== !!plan.draft.depot?.mutualAid)) ||
           plan.doors.join() !== r.doors.join()
         )
           return failed();

@@ -6,7 +6,7 @@ import {
   projectSupply,
   supplyHorizon,
 } from "../src/supplyStudy.ts";
-import { edit, tick, orders, setCircuit, type World } from "../src/world.ts";
+import { gate, edit, tick, orders, setCircuit, type World } from "../src/world.ts";
 import { decode } from "../src/archive.ts";
 const load = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
@@ -66,4 +66,32 @@ test("運送途中租車保留訂單，預覽不清掉原任務", () => {
   assert.equal(w.keeper!.job, job);
   assert.equal(orders(draft.keeper!)[0], job);
   assert.equal(draft.keeper!.cart!.load, 0);
+});
+
+import {toggleDepot, orderLot} from "../src/depot.ts";
+import {projectionTicks} from "../src/supplyStudy.ts";
+test("四種入口倉政策不改在途訂單，停自動時解除提前訂貨，預覽不動原園",()=>{
+  const w=park();
+  assert.equal(projectionTicks(w),supplyHorizon);
+  assert.match(toggleDepot(w),/回到入口/);
+  for (let i=0;i<1500 && (w.keeper!.p!==gate || w.keeper!.t || w.keeper!.job!==null);i++) tick(w);
+  assert.equal(toggleDepot(w),"");
+  w.depot!.ahead=true;
+  assert.equal(orderLot(w), "");
+  const before=structuredClone(w);
+  const choices=supplyOptions(w).slice(0,4);
+  assert.equal(projectionTicks(w),3600);
+  assert.equal(new Set(choices.map(p=>[p.draft.depot!.auto,!!p.draft.depot!.mutualAid].join())).size,4);
+  for(const plan of choices){
+    const v=load(plan.draft);
+    assert.deepEqual(v.depot!.order,before.depot!.order);
+    assert.equal(v.depot!.ahead,v.depot!.auto?true:undefined);
+    assert.equal(v.time,w.time);
+    assert.equal(v.cash,w.cash);
+    assert.equal(plan.cost,0);
+  }
+  assert.deepEqual(w,before);
+  assert.equal(toggleDepot(w),"");
+  assert.equal(projectionTicks(w),supplyHorizon);
+  assert.ok(!supplyOptions(w).some(p=>p.name.includes("互助")));
 });

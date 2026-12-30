@@ -1223,15 +1223,16 @@ export async function view(
         }
         for (let j = -2; j <= 2; j++)
           box("966944", 0, 0.061, 0.168 * j, 1.34, 0.046, 0.164);
+        const plantFeed = resident === "佛羅里達紅腹龜" || resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident);
         const serve = provisions(
           scene,
           part,
-          fishBanks.has(p) || resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident)
+          fishBanks.has(p) || plantFeed
             ? dryFeed
             : rationMaterial,
           fishBanks.has(p),
           !!cache,
-          resident === "洞熊" || resident === "亞洲黑熊" || isGrazer(resident) || herbivore(resident) || isBeakedGrazer(resident),
+          plantFeed,
         );
         serve(stock);
         portions.set(p, serve);
@@ -1712,7 +1713,7 @@ export async function view(
     if (shellLength) blob.scaling.set(shellLength*.22,1,shellLength*.49);
     if (bird) blob.scaling.set(0.2, 1, 0.29);
     if (instance && !swimmer && !horse && !bird) {
-      const plant = binding?.family==="primate" || binding?.family==="sauropod" || binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
+      const plant = binding?.species==="佛羅里達紅腹龜" || binding?.family==="primate" || binding?.family==="sauropod" || binding?.family==="elephant" || fox==="洞熊" || fox==="亞洲黑熊" || !!crownLength || !!fossilAsset(asset)?.grazer;
       const food = mouthful(
         scene,
         root,

@@ -173,7 +173,7 @@
       "diamondback-mid.glb": "8b86e009882407eb9bf998ee6fcbdf12a1e6bd4ad746cdc6705050cd3462887a",
       "diamondback.glb": "525097ef1365993f57b32c25c13b24b7a7cdd3fb990251af5ed41c7d3aa17cb3"
     },
-    "source": "7effb2d6f221af00bd583cfb3f65a4e8acf4c37505c3202b6d4f4890f5605a05"
+    "source": "ff5431b1a48d91a1b8ac2a97af07e96a246b8fcbf6b12ff4b377c297d67e11d9"
   },
   "dorygnathus": {
     "outputs": {
@@ -399,6 +399,14 @@
     },
     "source": "7f154593d1b72c27bf06efad0fe946654909c726cb0ce12a6697ed386a7f20aa"
   },
+  "mapturtle": {
+    "outputs": {
+      "mapturtle-far.glb": "46b13b3b28c9dfb5b549de90bdaf2aa315b49b9bb42616247b8af39381a084a5",
+      "mapturtle-mid.glb": "3ceec765ce818a286b9ae2379068139eb1804452bdbf3e8b562459be58d867f2",
+      "mapturtle.glb": "fcf2d1d1396d2f3ff8a423a6928c142872a648559704a80e88b24a18e84f2589"
+    },
+    "source": "4858ee41f6dc0e3b87d6ec009ac09fa6923a8947474eef47bd3b1cb7a958fe27"
+  },
   "microcleidus": {
     "outputs": {
       "microcleidus-far.glb": "1af0628f237349da391ca4a2ccb580f657a9634c4ab56d51f764960b3efb7f12",
@@ -453,7 +461,7 @@
       "painted-mid.glb": "648392fb22ef3bd10a8ed689045fd51f9534de66f12222ec09fbd48b3b5b26d1",
       "painted.glb": "2822cae5b022fb80ca8704ee446f70080ad69eb19d05e82d67d1896d2a1b1ad3"
     },
-    "source": "abf2e33aa9521a95fff2ea8a407567dccae281120c3032d5f2f62d14a1b81426"
+    "source": "15a483439b0fc213427e60493250baf4327d066e64fafa75aa85b8263b49232b"
   },
   "parasaurolophus": {
     "outputs": {
@@ -534,6 +542,14 @@
       "red-fox.glb": "27569b10a2c17a02df6967ca9e1b2c5dd4535ec304819c758e3a60d2b5f6fffd"
     },
     "source": "31d02f2bee604ab9bfd8b7ec5bb0fb928a1ce367bd15e127026e87eae16c4e6b"
+  },
+  "redbelly": {
+    "outputs": {
+      "redbelly-far.glb": "992e0be3970b2b1b6c3c02dee743cc83084e4e6d36037c551204ceafe335b155",
+      "redbelly-mid.glb": "20b1642ebb5928fff3e9b3e1046d885c23de9dd35e9e1070e3f1e94ee19a3d71",
+      "redbelly.glb": "000f66b40f74d1c27f0e42c6b0f22c6a693cafe35c9030c9c92286bab9837e54"
+    },
+    "source": "5f4f180c4a56033406ae320bad93cadab63d962cf4bb8abe2f9eadc445f71243"
   },
   "rhamphorhynchus": {
     "outputs": {
@@ -621,7 +637,7 @@
       "slider-mid.glb": "ba6023cd4ab8700d37749325bbb008244c8e1938a607444b1026cf86eb8b48c7",
       "slider.glb": "4b593b64bfc0d99ea790374dafff70e6618fcc77188933892439372c0f873936"
     },
-    "source": "977090ecd50f6ecbfac145d86d3d02a8998a90360885a210afec6ae7c42e6f56"
+    "source": "0347da0480f1e272275f34f269b1f55a990d0252e01ded7a4501f892df56b175"
   },
   "smallspotted": {
     "outputs": {

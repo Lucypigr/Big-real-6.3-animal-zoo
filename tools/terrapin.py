@@ -104,6 +104,12 @@ for s,_ in sideNames:
         y=.283*sqrt(1-.92*x*x)
         angle=math.atan2(y,x)*(1-v)+v*pi*(k+u)*.25
         r=(1-v)*math.hypot(x,y)+v*.864
+        if asset=="redbelly":
+            bar=exp(-((u-.38-.1*sin(5*v+k))/.139)**2)*smooth(v/.45)
+            return dome(r,s*angle),mix(pelage,accent,.85*bar)
+        if asset=="mapturtle":
+            line=sin(18*u+3*sin(v*6+k)+1.4*cos(11*v))
+            return dome(r,s*angle),mix(pelage,accent,.59*exp(-(line/.36)**2))
         return dome(r,s*angle),mix(pelage,accent,.115*max(0,cos(11*u+6*v)))
     for k in range(4):
         patch(detail(21,13,7),detail(17,10,6),lambda u,v:costal(u,v,k),s<0)
@@ -111,7 +117,7 @@ for s,_ in sideNames:
         def rim(u,v):
             a=pi*(k+u)/12
             point=dome(.861+.139*sin(v*1.57),s*a)
-            point.x*=1+(.016 if asset=="slider" else .004)*v*sin(u*pi)*max(0,-cos(a))
+            point.x*=1+(.041 if asset=="mapturtle" else .016 if asset=="slider" else .004)*v*sin(u*pi)*max(0,-cos(a))
             c=mix(pelage,accent,.78*exp(-((u-.44)/.19)**2)*v+.19*v)
             return point,c
         patch(detail(11,7,4),detail(8,5,3),rim,s<0)
@@ -124,7 +130,7 @@ for i in range(m+1):
         t=2*pi*j/n
         pt=dome(r,t)
         pt.z=.12+(.057 if i<m/2 else H*.978)*(-cos(a))
-        c=mix((.774,.467,.123),pelage,smooth((pt.z-.095)/.052))
+        c=mix((.795,.122,.058) if asset=="redbelly" else (.774,.467,.123),pelage,smooth((pt.z-.095)/.052))
         vert(pt,shade(c,1-.45*max(0,cos(29*pt.x))**8),"body",(.51+.48*j/n,.05+.926*i/m))
 grid(start,m+1,n+1)
 # Three-section retractile neck, orbits, horny beak and lower jaw.
@@ -145,6 +151,10 @@ for j in range(m+1):
         a=2*pi*i/n
         stripe=.9*sin(13*a+16*x)+.32*cos(6*a+18*x)
         c=mix(skin,(.825,.645,.172),smooth((stripe-.227)/.39))
+        if asset=="mapturtle":
+            c=mix(c,accent,exp(-((x-.421)/.023)**4-((cos(a)+.446)/.214)**4))
+        if asset=="redbelly":
+            c=mix(c,(.811,.656,.168),exp(-((x-.488)/.029)**2-((cos(a)+.936)/.105)**2))
         if asset=="slider":c=mix(c,(.845,.041,.013),exp(-((x-.412)/.039)**4-((cos(a)+.416)/.259)**4))
         if diamond:
             spot=sin(133*x+4*cos(4*a))*cos(13*a+19*x)

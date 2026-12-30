@@ -48,6 +48,14 @@ const plates: Record<string, [string, string, string?]> = {
     "錦龜背甲低而平滑，深色甲緣可見紅黃斑紋。牠們常在淺水間覓食。",
     adw + "Chrysemys_picta/",
   ],
+  mapturtle: [
+    "北美地圖龜背甲細線像地圖上的等高線，眼後有黃斑。成體雌龜比雄龜大，善於咬碎螺貝。",
+    adw + "Graptemys_geographica/",
+  ],
+  redbelly: [
+    "佛羅里達紅腹龜常在水草豐富的淡水中活動。可留意背甲兩側的紅色斑帶與橙紅色腹甲。",
+    adw + "Pseudemys_nelsoni/",
+  ],
   diamondback: [
     "鑽紋龜棲息北美沿海潮沼。甲背較高，具有結節狀脊稜，淺色皮膚上常見黑斑。",
     adw + "Malaclemys_terrapin/",

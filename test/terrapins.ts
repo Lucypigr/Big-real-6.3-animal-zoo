@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { biteStance } from "../src/feeding.ts";
 import { traySlot } from "../src/provisions.ts";
 import { test } from "node:test";
@@ -112,4 +113,22 @@ test("短頸澤龜在食臺內轉向，20個魚位都能保留前後掌支撐", 
               );
             }
         }
+});
+
+test("澤龜三階模型體長符合登錄，各物種相對體高及足展不重複", () => {
+  for (const suffix of ["", "-mid", "-far"]) {
+    const shapes = new Map<string, number[]>();
+    for (const name of terrapins) {
+      const { asset, length } = catalog[name];
+      const file = "public/" + asset + suffix + ".glb";
+      const data = readFileSync(file);
+      const g = JSON.parse(data.toString("utf8", 20, 20 + data.readUInt32LE(12)));
+      const pos = g.accessors[g.meshes[0].primitives[0].attributes.POSITION];
+      const [body, height, width] = pos.max.map((n: number, i: number) => (n - pos.min[i]) / length);
+      assert.ok(Math.abs(body - 1) < .01, file);
+      for (const [other, [h, w]] of shapes)
+        assert.ok(Math.hypot(height - h, width - w) > .003, file + " 和 " + other);
+      shapes.set(name, [height, width]);
+    }
+  }
 });

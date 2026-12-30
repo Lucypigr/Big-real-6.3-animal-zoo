@@ -27,6 +27,24 @@
       "stride": 0.098,
       "cost": 325,
       "domain": "兩棲"
+    },
+    "北美地圖龜": {
+      "asset": "mapturtle",
+      "latin": "Graptemys geographica",
+      "length": 0.376,
+      "speed": 0.269,
+      "stride": 0.078,
+      "cost": 320,
+      "domain": "兩棲"
+    },
+    "佛羅里達紅腹龜": {
+      "asset": "redbelly",
+      "latin": "Pseudemys nelsoni",
+      "length": 0.552,
+      "speed": 0.235,
+      "stride": 0.116,
+      "cost": 344,
+      "domain": "兩棲"
     }
   }
 }

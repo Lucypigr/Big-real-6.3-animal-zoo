@@ -32,6 +32,7 @@ try {
     lab.v.quality(1);
   });
   for (const name of terrapins) {
+    if (process.env.SPECIES && !process.env.SPECIES.split(",").includes(name)) continue;
     const { asset, length } = terrapinModels[name];
     await tap("存檔");
     await tap(name + "園");
