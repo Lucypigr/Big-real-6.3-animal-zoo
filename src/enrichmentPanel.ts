@@ -1,4 +1,5 @@
 import {
+  baskIssue,
   install,
   playAction,
   priceOf,
@@ -58,7 +59,7 @@ export function enrichmentPanel(
       btn(op + " $" + priceOf(op), () => place(op));
     const help = document.createElement("p");
     help.textContent =
-      "嗅聞盤與滾筒放在草地，浮環放在池塘。請避開食臺、飲水岸和狹窄通道。每使用一次消耗一點耐久，歸零後需維護。";
+      "嗅聞盤與滾筒放在草地，浮環放在池塘。鱷類與淡水龜在緊鄰同高池塘的草地石灘曬背，需晴朗白晝 12–32°C。每使用一次消耗一點耐久，歸零後需維護。";
     panel.append(help);
     btn("返回照護", back);
     for (const [key, s] of Object.entries(w.enrichment ?? {})) {
@@ -73,7 +74,7 @@ export function enrichmentPanel(
         (user
           ? user.species + " " + user.id + " " + user.action
           : remaining(s)
-            ? "可用"
+            ? (s.kind === "曬背石灘" && baskIssue(w,p)) || "可用"
             : "停用待修") +
         "\n耐久 " +
         remaining(s) +

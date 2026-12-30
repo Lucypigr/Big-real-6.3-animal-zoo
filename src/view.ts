@@ -42,7 +42,7 @@ import {treetopDisplay} from "./treetopView.ts";
 import {underBridge,deckX} from "./treetop.ts";
 import {canopyDisplay} from "./canopyView.ts";
 import { enrichmentView } from "./enrichmentView.ts";
-import { playAction } from "./enrichment.ts";
+import { playAction, playTime } from "./enrichment.ts";
 
 import { wasteView } from "./cleaningView.ts";
 import { workTime } from "./personnel.ts";
@@ -1380,7 +1380,7 @@ export async function view(
       patches: litter,
       cells,
       ...cover
-    } = meadow(world().land, zones, shapeCoast.shift);
+    } = meadow(world().land, zones, shapeCoast.shift, world().enrichment);
     if (ends.length) {
       const mesh = new Mesh("meadow", scene);
       Object.assign(new VertexData(), cover, {
@@ -2527,7 +2527,8 @@ export async function view(
         }
       }
       const aquatic = animal && catalog[a.species].domain === "水生";
-      const playing = animal && playAction(w.enrichment?.[a.p], a);
+      const basking = animal && a.action === "岸邊曬背" && a.timer > 0;
+      const playing = animal && !basking && playAction(w.enrichment?.[a.p], a);
       const resume = animal && !previous ? pendingMotion.get(a.id) : undefined;
       const steer = previous?.steer ?? steering(resume?.turn);
       const prevTime = primate ? steer.snapshot()?.last : undefined;
@@ -2944,8 +2945,9 @@ export async function view(
           visual.fit ??= proportions(instance!.skeletons[0], a.species);
         }
         const remaining = a.timer - fraction;
-        const rest =
-          a.action === "休息" && !stepping
+        const rest = basking && !stepping
+          ? .48 * ease((playTime - remaining) / 9) * ease(remaining / 9)
+          : a.action === "休息" && !stepping
             ? ease((restTicks - remaining) / 12) * ease(remaining / 12)
             : 0;
         const breath = Math.sin(((restTicks - remaining) * Math.PI) / 14);
@@ -3138,6 +3140,10 @@ export async function view(
             root.position.y+=.096*(board(a.p)*ease(1-progress*4)+board(to)*ease((progress-.75)*4));
           }
         }
+        if (w.enrichment) {
+          const slab = (p: number) => w.enrichment?.[p]?.kind === "曬背石灘" ? .054 : 0;
+          root.position.y += slab(a.p)*ease(1-progress*2) + slab(to)*ease(2*progress-1);
+        }
         root.position.y -= drop;
         if (!aquatic) visual.blob.position.y = 0.018 + drop;
         // The sixth window is reserved for climbing or galloping by family.
@@ -3182,7 +3188,7 @@ export async function view(
                 : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) %
                   1;
         const sample =
-          rest > 0
+          rest > 0 && !basking
             ? aquatic
               ? ((restTicks - remaining) / 49) % 1
               : 0.5

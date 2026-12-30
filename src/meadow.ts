@@ -46,12 +46,13 @@ export function meadow(
   land: World["land"],
   zones: Map<number, Species>,
   shift: ReturnType<typeof coast>["shift"],
+  sites?: World["enrichment"],
 ) {
   // Size buffers once per rebuild. Empty parcels only need sparse tufts.
   const blades = land.reduce(
     (n, c, p) =>
       n +
-      (c.type !== "草地" && c.type !== "林木" ? 0 : zones.has(p) ? 144 : 30),
+      (sites?.[p]?.kind === "曬背石灘" || (c.type !== "草地" && c.type !== "林木") ? 0 : zones.has(p) ? 144 : 30),
     0,
   );
   const positions = new Float32Array(blades * 15),
@@ -74,6 +75,7 @@ export function meadow(
   ];
   const patches: Patch[] = [];
   land.forEach(({ type, h }, p) => {
+    if (sites?.[p]?.kind === "曬背石灘") return;
     if (type !== "草地" && type !== "林木") return;
     let seed = Math.imul(p + 11, 1597334677);
     const rnd = () =>

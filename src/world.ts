@@ -50,7 +50,7 @@ import { isStegosaur } from "./stegosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
 import { inUse as repairInUse, removeStation, personnelTick, usedFacility, closedForRepair, type Personnel } from "./personnel.ts";
 import {canopyCell, advanceClimb, seekFrame, type Climb} from "./climb.ts";
-import { choosePlay, finishPlay } from "./enrichment.ts";
+import { baskIssue, choosePlay, finishPlay } from "./enrichment.ts";
 import {
   shares,
   react,
@@ -1299,6 +1299,10 @@ export function tick(w: World) {
     if (a.climb) {advanceClimb(w,a,occupied); continue;}
     if (w.watch?.incident && rescueTick(w, a)) continue;
     if (w.vet && vetHolds(w, a)) continue;
+    if (a.timer && a.action === "岸邊曬背" && baskIssue(w,a.p)) {
+      a.timer = 0;
+      a.action = "巡遊";
+    }
     if (a.timer > 0) {
       // Legacy saves can already be at 100. Distribute only the missing
       // stamina over the remaining ticks, including after a reload.

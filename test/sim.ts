@@ -4645,7 +4645,10 @@ test("異齒龍離開時沿自己的預約路徑轉身，不會因錯認阻擋�
         b.species = species;
         delete b.rearedSince;
       }
-      if (["基龍", "櫛椎龍", "切齒龍"].includes(species)) {
+      // Two adult half-lengths must exceed the 1.05-cell clearance
+      // in this nose-to-tail queue. The short 楔齒龍 clears without turning.
+      const longTail = crocodilian(species) || fossilNames.some(n => n === species);
+      if (longTail && catalog[species].length > 2.1) {
         assert.ok(
           angle() < 0 && Math.abs(angle()) <= Math.abs(initial),
           species,
@@ -5576,6 +5579,7 @@ test("二疊紀兩期用實際收入擴建，重載後保留展區、觀景、�
   assert.deepEqual(roundTrip(w), w);
 });
 
+import { crocodilian } from "../src/fauna.ts";
 import { fossilNames } from "../src/permian.ts";
 import { levelShore } from "../src/care.ts";
 test("二疊紀衍生物種在陡岸舊園仍能飲水，整平後繞至同高水岸，途中重載不改變目標", () => {

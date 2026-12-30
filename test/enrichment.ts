@@ -1,10 +1,21 @@
+import { meadow } from "../src/meadow.ts";
+import { coast } from "../src/coast.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { edit, fresh, tick, type World, type Species } from "../src/world.ts";
+import {
+  demo,
+  edit,
+  fresh,
+  tick,
+  type World,
+  type Species,
+} from "../src/world.ts";
 import { decode } from "../src/archive.ts";
 import { assess } from "../src/welfare.ts";
 import { openLedger } from "../src/finance.ts";
 import {
+  baskIssue,
+  choosePlay,
   install,
   playAction,
   remaining,
@@ -161,4 +172,90 @@ test("one place per device, two animals take turns and rotate toy types", () => 
     1,
   );
   assert.deepEqual(load(w), w);
+});
+
+for (const species of [
+  "灣鱷",
+  "密西西比短吻鱷",
+  "澳洲淡水鱷",
+  "古巴鱷",
+  "馬來長吻鱷",
+  "巴西龜",
+  "錦龜",
+  "鑽紋龜",
+  "北美地圖龜",
+  "佛羅里達紅腹龜",
+] as const) {
+  test(species + " 自行上岸、讀檔與雨中暫停", () => {
+    const w = demo(species);
+    assert.equal(install(w, 111, "曬背石灘"), "");
+    const index = () =>
+      w.animals.findIndex((a) => a.action === "岸邊曬背" && a.timer === 16);
+    until(w, () => index() >= 0);
+    const i = index();
+    const dry = load(w),
+      wet = load(w);
+    wet.rainUntil = wet.time + 25;
+    const a = dry.animals[i],
+      energy = a.energy;
+    for (let t = 0; t < 16; t++) {
+      tick(dry);
+      tick(wet);
+    }
+    assert.equal(dry.enrichment![111].uses, 1);
+    assert.equal(a.play?.kind, "曬背石灘");
+    assert.ok(a.energy > energy);
+    assert.equal(load(dry).enrichment![111].uses, 1);
+    assert.notEqual(wet.animals[i].action, "岸邊曬背");
+    assert.equal(wet.enrichment![111].uses, 0);
+    assert.equal(wet.animals[i].play, undefined);
+    until(wet, () => wet.enrichment![111].uses === 1);
+  });
+}
+test("石灘需要同高水岸，缺水、夜間、嚴寒與其他動物不啟用", () => {
+  const w = fresh(),
+    cash = w.cash;
+  assert.ok(install(w, 111, "曬背石灘"));
+  assert.equal(w.cash, cash);
+  assert.equal(edit(w, 112, "池塘"), "");
+  assert.equal(install(w, 111, "曬背石灘"), "");
+  assert.equal(edit(w, 110, "異齒龍"), "");
+  assert.equal(
+    choosePlay(w, w.animals[0], new Map(), () => true, false),
+    false,
+  );
+  w.climate = { region: 0, seed: 1, version: 1 };
+  w.time = 400;
+  assert.match(baskIssue(w, 111), /白晝/);
+  w.time = 0;
+  w.climate.region = 5;
+  assert.ok(baskIssue(w, 111));
+  delete w.climate;
+  assert.equal(baskIssue(w, 111), "");
+  assert.equal(edit(w, 112, "拆除"), "");
+  assert.match(baskIssue(w, 111), /池塘/);
+  assert.equal(edit(w, 112, "池塘"), "");
+  assert.equal(baskIssue(w, 111), "");
+});
+
+test("拆除石灘後草叢復原，鄰格不變", () => {
+  const w = demo("巴西龜");
+  const grass = () =>
+    meadow(
+      w.land,
+      new Map([[111, "巴西龜"]]),
+      coast(w.land).shift,
+      w.enrichment,
+    );
+  const before = grass();
+  assert.ok(before.cells.includes(111));
+  assert.equal(install(w, 111, "曬背石灘"), "");
+  const built = grass();
+  assert.deepEqual(
+    built.cells,
+    before.cells.filter((p) => p !== 111),
+  );
+  assert.equal(built.ends.at(-1), built.indices.length);
+  assert.equal(install(w, 111, "拆卸"), "");
+  assert.deepEqual(grass(), before);
 });

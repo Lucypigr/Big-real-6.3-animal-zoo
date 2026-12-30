@@ -1,6 +1,10 @@
 import {underBridge} from "./treetop.ts";
 import { inUse as repairInUse } from "./personnel.ts";
-import { route, type Tile, type World } from "./world.ts";
+import { skyAt } from "./climate.ts";
+import { extreme, submerged } from "./hazards.ts";
+import { crocodilian } from "./fauna.ts";
+import { isTerrapin } from "./terrapins.ts";
+import { near, route, type Tile, type World } from "./world.ts";
 import { inUse } from "./flight.ts";
 import { safetyLock } from "./safety.ts";
 import { allocate } from "./finance.ts";
@@ -9,6 +13,7 @@ import { construction, logEvent } from "./journal.ts";
 export const toys = {
   香草嗅聞盤: { cost: 75, terrain: "草地", action: "嗅聞探索", capacity: 12 },
   滾筒益智盒: { cost: 110, terrain: "草地", action: "撥動滾筒", capacity: 18 },
+  曬背石灘: { cost: 95, terrain: "草地", action: "岸邊曬背", capacity: 16 },
   浮環: { cost: 90, terrain: "池塘", action: "探索浮環", capacity: 15 },
 } as const;
 export type Toy = keyof typeof toys;
@@ -21,6 +26,23 @@ export const remaining = (s: PlaySite) =>
   toys[s.kind].capacity - s.uses + s.serviced;
 export const priceOf = (op: Work) =>
   op === "維護" ? 25 : op === "拆卸" ? 10 : toys[op].cost;
+const basks = (a: Animal) => crocodilian(a.species) || isTerrapin(a.species);
+function bankIssue(w: World, p: number) {
+  if (w.land[p].bush) return "請先移除灌木";
+  return near(p).some(q => w.land[q].type === "池塘" && w.land[q].h === w.land[p].h)
+    ? "" : "需緊鄰同高池塘（上下左右）";
+}
+export function baskIssue(w: World, p: number) {
+  const issue = bankIssue(w,p);
+  if (issue) return issue;
+  if (extreme(w) || submerged(w,p)) return "災害暫停";
+  if ((w.rainUntil ?? 0) > w.time) return "雨中暫停";
+  if (!w.climate) return "";
+  const sky = skyAt(w.climate, w.time);
+  if (sky.light !== "白晝" || sky.weather !== "晴朗") return "等待晴朗白晝";
+  if (sky.temp < 12 || sky.temp > 32) return "等待 12–32°C";
+  return "";
+}
 export function install(w: World, p: number, op: Work) {
   if (!Number.isInteger(p) || !w.land[p]) return "請選園內草地或池塘";
   if(w.treetop&&underBridge(w,p))return "請避開樹冠棧道";
@@ -31,6 +53,7 @@ export function install(w: World, p: number, op: Work) {
     if (op === "維護" && site.uses === site.serviced) return "設施狀況良好";
   } else {
     if (!Object.hasOwn(toys, op)) return "無此設施";
+    if (op === "曬背石灘" && bankIssue(w,p)) return bankIssue(w,p);
     if (site) return "請先拆卸原設施";
     if (w.land[p].type !== toys[op].terrain) return "請選" + toys[op].terrain;
   }
@@ -90,6 +113,7 @@ export function choosePlay(
     const p = Number(key);
     if (
       !remaining(s) ||
+      (s.kind === "曬背石灘" && (!basks(a) || baskIssue(w,p))) ||
       !allowed(w.land[p].type, p) ||
       (p !== a.p && occupied.has(p))
     )
@@ -119,6 +143,7 @@ export function choosePlay(
 export function finishPlay(w: World, a: Animal) {
   const s = w.enrichment?.[a.p];
   if (!s || !playAction(s, a) || a.timer !== 1 || !remaining(s)) return;
+  if (s.kind === "曬背石灘" && (!basks(a) || baskIssue(w,a.p))) return;
   const repeats =
     a.play?.kind === s.kind && w.time - a.play.at < 900
       ? Math.min(3, a.play.repeats + 1)
@@ -164,6 +189,7 @@ export function validEnrichment(w: World) {
     if (
       m !== undefined &&
       (!m ||
+        (m.kind === "曬背石灘" && !basks(a)) ||
         !int(m.at) ||
         m.at < playTime ||
         m.at > w.time ||
@@ -179,6 +205,7 @@ export function validEnrichment(w: World) {
       if (
         !s ||
         !remaining(s) ||
+        (s.kind === "曬背石灘" && !basks(a)) ||
         busy.has(a.p) ||
         !playAction(s, a) ||
         a.timer > playTime ||

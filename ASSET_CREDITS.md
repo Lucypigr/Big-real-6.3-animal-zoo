@@ -764,3 +764,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 - public/cuban.glb、cuban-mid.glb、cuban-far.glb。古巴鱷圖鑑生態資料參考 [Animal Diversity Web · Crocodylus rhombifer](https://animaldiversity.org/accounts/Crocodylus_rhombifer/)。
 - public/tomistoma.glb、tomistoma-mid.glb、tomistoma-far.glb。馬來長吻鱷資料參考 [Animal Diversity Web · Tomistoma schlegelii](https://animaldiversity.org/accounts/Tomistoma_schlegelii/)。
 - 以上造型與動作由本專案既有鱷類工廠及材質流程生成，沿用原有授權，未匯入外站模型、影像或原文。docs/marsh-02136.jpg、docs/shops-02136.jpg 為本遊戲分幀。
+
+0.2.137 · 曬背石灘由本專案 src/baskingStone.ts 原創生成，分層岩面、周邊碎石、頂點色與 PBR 材質，共用實例，無外部模型、貼圖或新增費用。docs/bask-02137.jpg 為本作遊戲實景，沿用既有動物與地景授權。

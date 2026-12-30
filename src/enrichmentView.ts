@@ -1,3 +1,4 @@
+import { baskingStone } from "./baskingStone.ts";
 import {
   type Scene,
   MeshBuilder,
@@ -24,6 +25,13 @@ export function enrichmentView(
   const { box, round, batch } = transitMesh(scene, dynamic);
   const models = new Map<Toy, Mesh>();
   function make(kind: Toy) {
+    if (kind === "曬背石灘") {
+      const stone = baskingStone(scene, dynamic);
+      stone.isVisible = false;
+      stone.receiveShadows = true;
+      models.set(kind, stone);
+      return stone;
+    }
     if (kind === "浮環") {
       for (let i = 0; i < 16; i++) {
         const a = (i * Math.PI) / 8;
@@ -136,7 +144,7 @@ export function enrichmentView(
         m.isVisible = true;
         m.isPickable = false;
         active.set(p, m);
-        if (s.kind !== "浮環") {
+        if (s.kind !== "浮環" && s.kind !== "曬背石灘") {
           const shadow = MeshBuilder.CreateGround(
             "toy shadow",
             { width: 1.42, height: 1.1 },
@@ -156,6 +164,11 @@ export function enrichmentView(
       if (playAction(source[a.p], a))
         users.set(a.p, (playTime - a.timer + fraction) / playTime);
     for (const [p, m] of active) {
+      if (source[p].kind === "曬背石灘") {
+        m.position.copyFrom(position(p));
+        m.rotation.y = p * 2.4;
+        continue;
+      }
       const site = source[p],
         floating = site.kind === "浮環",
         roller = site.kind === "滾筒益智盒";
