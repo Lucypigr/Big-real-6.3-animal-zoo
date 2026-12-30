@@ -93,7 +93,43 @@ try {
     await tap("排班 · 清潔員");
   };
   await staff();
-  if (process.env.MORALE) {
+  if (process.env.CLEAN_RESERVE) {
+    await tap("晚班");
+    await tap("增聘替班員 $90");
+    const e = w => w.shifts.清潔員;
+    const cart = w => w.cleaning.staff;
+    const loading = await advance(w => e(w).reserve.active && cart(w).loose && cart(w).t);
+    assert.equal(e(loading).worked, 0);
+    await tap("暫停替班");
+    const returning = await advance(w => e(w).closing && cart(w).loose);
+    assert.equal(e(returning).reserve.completed, 0);
+    await shot("return");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(), returning);
+    await p.setViewportSize({ width: 844, height: 390 });
+    await tap("營運");
+    await staff();
+    const primary = await advance(w => e(w).worked > 0);
+    assert.equal(e(primary).reserve.completed, 1);
+    assert.equal(primary.cleaning.disposed, cart(returning).loose);
+    await shot("handover");
+    await tap("恢復替班");
+    const done = await advance(w => e(w).reserve.completed === 2);
+    assert.equal(done.cleaning.trips, 4);
+    assert.equal(cart(done).p, 7);
+    await tap("營運");
+    await tap("環境清潔");
+    const ledger = await p.locator("section").innerText();
+    assert.match(ledger, /替班交接/);
+    assert.match(ledger, /聘薪 \$266/);
+    await shot("ledger");
+    assert.deepEqual(errors, []);
+    console.log("PASS", returning.time, primary.time, done.time, e(done));
+  } else if (process.env.MORALE) {
     await tap("全天");
     await tap("班表規則");
     await tap("收合規則");

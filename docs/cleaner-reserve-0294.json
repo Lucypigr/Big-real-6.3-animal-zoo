@@ -1,0 +1,2702 @@
+[
+  {
+    "species": "黑鳶",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "白腹海鵰",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "哈斯特鷹",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "虹鱒",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "北極紅點鮭",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "北極茴魚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "河鱸",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "黃鱸",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "玻璃梭鱸",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "錦鯉",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "赤狐",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 771,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 469,
+      "created": 29,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "北極狐",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 713,
+      "created": 25,
+      "delivered": 18,
+      "trips": 3,
+      "processing": 90,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 352,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "普氏野馬",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 8,
+      "exposed": 481,
+      "created": 23,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 5,
+      "exposed": 379,
+      "created": 23,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "平原斑馬",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 9,
+      "exposed": 625,
+      "created": 25,
+      "delivered": 19,
+      "trips": 3,
+      "processing": 95,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 360,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "格氏斑馬",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 654,
+      "created": 25,
+      "delivered": 18,
+      "trips": 3,
+      "processing": 90,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 368,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "山斑馬",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "楔齒龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 729,
+      "created": 27,
+      "delivered": 19,
+      "trips": 3,
+      "processing": 95,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 411,
+      "created": 27,
+      "delivered": 23,
+      "trips": 5,
+      "processing": 115,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "切齒龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 713,
+      "created": 25,
+      "delivered": 18,
+      "trips": 3,
+      "processing": 90,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 352,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "櫛椎龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 9,
+      "exposed": 625,
+      "created": 25,
+      "delivered": 19,
+      "trips": 3,
+      "processing": 95,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 360,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "基龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 771,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 504,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "異齒龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "灣鱷",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 683,
+      "created": 25,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 5,
+      "exposed": 486,
+      "created": 25,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "小斑貓鯊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "條紋貓鯊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "豹紋貓鯊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "梅花鹿",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 29,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 519,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "印度花鹿",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 771,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 469,
+      "created": 29,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "白尾鹿",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 771,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 469,
+      "created": 29,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "普通魚龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "狹翼魚龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 29,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "混魚龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "細吻魚龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "豪夫魚龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "喙嘴翼龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "矛頜翼龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "巴西龜",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 8,
+      "exposed": 691,
+      "created": 26,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 5,
+      "exposed": 386,
+      "created": 26,
+      "delivered": 23,
+      "trips": 5,
+      "processing": 115,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "錦龜",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 700,
+      "created": 26,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 5,
+      "exposed": 378,
+      "created": 26,
+      "delivered": 22,
+      "trips": 5,
+      "processing": 110,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "鑽紋龜",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 217,
+      "created": 14,
+      "delivered": 11,
+      "trips": 3,
+      "processing": 55,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 4,
+      "exposed": 173,
+      "created": 14,
+      "delivered": 11,
+      "trips": 3,
+      "processing": 55,
+      "payroll": 302,
+      "regular": 60,
+      "extra": 72,
+      "covered": 1,
+      "reload": 283
+    }
+  },
+  {
+    "species": "祖尼角龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 502,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "原角龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 501,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "纖角龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 750,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 499,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "迅猛龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 501,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "恐爪龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 750,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 500,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "振元龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 750,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 501,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "蛇頸龍",
+    "at": 78,
+    "primary": {
+      "first": 421,
+      "peak": 11,
+      "exposed": 835,
+      "created": 32,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 291,
+      "peak": 6,
+      "exposed": 379,
+      "created": 20,
+      "delivered": 20,
+      "trips": 4,
+      "processing": 100,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 205
+    }
+  },
+  {
+    "species": "海洋龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "絲萊龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "小鎖龍",
+    "at": 52,
+    "primary": {
+      "first": 447,
+      "peak": 11,
+      "exposed": 818,
+      "created": 31,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 317,
+      "peak": 7,
+      "exposed": 541,
+      "created": 30,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 231
+    }
+  },
+  {
+    "species": "始蛇頸龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "硬椎龍",
+    "at": 52,
+    "primary": {
+      "first": 447,
+      "peak": 11,
+      "exposed": 818,
+      "created": 31,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 317,
+      "peak": 7,
+      "exposed": 541,
+      "created": 30,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 231
+    }
+  },
+  {
+    "species": "龍骨齒龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "磷酸鹽龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "港灣鼠海豚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "黑白海豚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "赫氏矮海豚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "釘狀龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 502,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "華陽龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 499,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "重慶龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 499,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "棘背鰩",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "波紋鰩",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "斑點鰩",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "金斑鰩",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "藍眼斑鰩",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 30,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 524,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "虎",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 8,
+      "exposed": 462,
+      "created": 22,
+      "delivered": 17,
+      "trips": 3,
+      "processing": 85,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 347,
+      "created": 22,
+      "delivered": 19,
+      "trips": 4,
+      "processing": 95,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "花豹",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 8,
+      "exposed": 504,
+      "created": 24,
+      "delivered": 19,
+      "trips": 3,
+      "processing": 95,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 5,
+      "exposed": 369,
+      "created": 24,
+      "delivered": 21,
+      "trips": 5,
+      "processing": 105,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "美洲獅",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 8,
+      "exposed": 462,
+      "created": 22,
+      "delivered": 17,
+      "trips": 3,
+      "processing": 85,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 347,
+      "created": 22,
+      "delivered": 19,
+      "trips": 4,
+      "processing": 95,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "獵豹",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 713,
+      "created": 27,
+      "delivered": 18,
+      "trips": 3,
+      "processing": 90,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 433,
+      "created": 27,
+      "delivered": 24,
+      "trips": 5,
+      "processing": 120,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "雪豹",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 393,
+      "created": 21,
+      "delivered": 16,
+      "trips": 3,
+      "processing": 80,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 296,
+      "created": 21,
+      "delivered": 13,
+      "trips": 3,
+      "processing": 65,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "南非劍羚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 776,
+      "created": 29,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 519,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "彎角劍羚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 752,
+      "created": 28,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 519,
+      "created": 28,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "旋角羚",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 10,
+      "exposed": 761,
+      "created": 28,
+      "delivered": 21,
+      "trips": 3,
+      "processing": 105,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 502,
+      "created": 28,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "甲龍",
+    "at": 26,
+    "primary": {
+      "first": 473,
+      "peak": 12,
+      "exposed": 778,
+      "created": 30,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 343,
+      "peak": 6,
+      "exposed": 528,
+      "created": 30,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 257
+    }
+  },
+  {
+    "species": "包頭龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 501,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "祖魯龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 501,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "棕熊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 445,
+      "created": 22,
+      "delivered": 16,
+      "trips": 3,
+      "processing": 80,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 294,
+      "created": 22,
+      "delivered": 19,
+      "trips": 4,
+      "processing": 95,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "亞洲黑熊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 752,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 503,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "洞熊",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 11,
+      "exposed": 771,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 469,
+      "created": 29,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "副櫛龍",
+    "at": 78,
+    "primary": {
+      "first": 421,
+      "peak": 12,
+      "exposed": 822,
+      "created": 31,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 291,
+      "peak": 6,
+      "exposed": 574,
+      "created": 31,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 205
+    }
+  },
+  {
+    "species": "冠龍",
+    "at": 26,
+    "primary": {
+      "first": 473,
+      "peak": 12,
+      "exposed": 778,
+      "created": 30,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 164,
+      "regular": 84,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 343,
+      "peak": 6,
+      "exposed": 486,
+      "created": 29,
+      "delivered": 25,
+      "trips": 5,
+      "processing": 125,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 257
+    }
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "at": 177,
+    "primary": {
+      "first": 322,
+      "peak": 12,
+      "exposed": 886,
+      "created": 33,
+      "delivered": 27,
+      "trips": 4,
+      "processing": 135,
+      "payroll": 176,
+      "regular": 96,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 242,
+      "peak": 7,
+      "exposed": 594,
+      "created": 33,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 36,
+      "extra": 96,
+      "covered": 3,
+      "reload": 156
+    }
+  },
+  {
+    "species": "臺灣獼猴",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 6,
+      "exposed": 406,
+      "created": 18,
+      "delivered": 12,
+      "trips": 2,
+      "processing": 60,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 290,
+      "created": 18,
+      "delivered": 10,
+      "trips": 3,
+      "processing": 50,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "日本獼猴",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 7,
+      "exposed": 355,
+      "created": 18,
+      "delivered": 13,
+      "trips": 2,
+      "processing": 65,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 7,
+      "exposed": 314,
+      "created": 18,
+      "delivered": 10,
+      "trips": 3,
+      "processing": 50,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "獅尾獼猴",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 6,
+      "exposed": 406,
+      "created": 18,
+      "delivered": 12,
+      "trips": 2,
+      "processing": 60,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 290,
+      "created": 18,
+      "delivered": 10,
+      "trips": 3,
+      "processing": 50,
+      "payroll": 302,
+      "regular": 48,
+      "extra": 84,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "歐羅巴龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 749,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 497,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "馬扎爾龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 749,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 496,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "阿馬加龍",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 751,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 499,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "非洲草原象",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 749,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 496,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "亞洲象",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 749,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 497,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  },
+  {
+    "species": "長毛象",
+    "at": 0,
+    "primary": {
+      "first": 499,
+      "peak": 12,
+      "exposed": 749,
+      "created": 29,
+      "delivered": 20,
+      "trips": 3,
+      "processing": 100,
+      "payroll": 152,
+      "regular": 72,
+      "extra": 0
+    },
+    "reserve": {
+      "first": 369,
+      "peak": 6,
+      "exposed": 495,
+      "created": 29,
+      "delivered": 26,
+      "trips": 5,
+      "processing": 130,
+      "payroll": 302,
+      "regular": 72,
+      "extra": 60,
+      "covered": 2,
+      "reload": 283
+    }
+  }
+]

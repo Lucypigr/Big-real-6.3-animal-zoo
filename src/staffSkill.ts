@@ -19,6 +19,10 @@ const levels = ["初訓", "進階"];
 const unload = [10, 7, 5],
   sweep = [18, 14, 10],
   rescue = [40, 30, 20];
+// The cleaner payroll meter belongs to the primary. Both shifts use
+// the same cart and training, so either can account for a completed sweep.
+export const cleaningHours = (w: World) =>
+  (w.cleaning?.staff?.hours ?? 0) + (w.shifts?.清潔員?.reserve?.worked ?? 0);
 export const sweepTicks = (w: World) => sweep[w.skills?.清潔員?.rank ?? 0];
 export const unloadTicks = (w: World) => unload[w.skills?.補給員?.rank ?? 0];
 export const rescueTicks = (w: World) => rescue[w.skills?.保全?.rank ?? 0];
@@ -155,7 +159,7 @@ export function validSkills(w: World) {
         (second - first) * sweep[1] +
         (c.trips - second) * sweep[2];
       if (
-        k.hours <
+        cleaningHours(w) <
         elapsed + past + k.work + ((c.extraStops ?? 0) + Number(!!(k.loose || k.sorted))) * sweepTicks(w)
       )
         return false;

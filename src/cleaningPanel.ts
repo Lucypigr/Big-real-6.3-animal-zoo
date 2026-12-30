@@ -11,7 +11,7 @@ import {
   price,
   recruitCleaner,
   removeBin,
-  salary,
+  cleaningPayroll,
   status,
 } from "./cleaning.ts";
 import { label } from "./personnel.ts";
@@ -70,7 +70,7 @@ export function cleaningPanel(
           ? (k?.duty ? "清運課程" : "停班暫停課程") + " · 剩 " + w.skills.清潔員.remaining/10 + " 秒"
           : status(state)) + (k ? " · 清掃 " + sweepTicks(w)/10 + " 秒" : "") +
           " · 聘薪 $" +
-          salary(state) +
+          cleaningPayroll(w) +
           " · 處理 $" +
           price(state),
         k && k.job !== null ? "作業站 · " + label(w,k.job) : "",

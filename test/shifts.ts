@@ -23,7 +23,8 @@ import {
   roles,
   validShifts,
 } from "../src/shifts.ts";
-import { enableCleaning, recruitCleaner } from "../src/cleaning.ts";
+import { trainStaff } from "../src/staffSkill.ts";
+import { cleaningPayroll, combineStops, enableCleaning, recruitCleaner } from "../src/cleaning.ts";
 import { startWatch, alarm } from "../src/safety.ts";
 import { recruit, request } from "../src/vet.ts";
 import { establish } from "../src/institute.ts";
@@ -400,4 +401,92 @@ test("替班招募資金不足不變更狀態，拒收偽造工時、件數及�
     Object.assign(bad.shifts!.補給員!.reserve!,patch);
     assert.throws(()=>reload(bad));
   }
+});
+
+test("清潔替班載貨中停派，入口交運後交班，存讀不重複處理或發薪", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  setShift(w, "清潔員", "晚班");
+  assert.equal(toggleReserve(w, "清潔員"), "");
+  const e = w.shifts!.清潔員!, b = e.reserve!, s = w.cleaning!, k = s.staff!;
+  until(w, () => k.loose > 0 && k.t > 0);
+  const amount = k.loose;
+  assert.ok(b.active && !e.worked);
+  assert.equal(toggleReserve(w, "清潔員"), "");
+  run(w, 1);
+  assert.ok(e.closing && b.active);
+  const copy = reload(w);
+  until(w, () => s.trips === 1);
+  assert.equal(b.completed, 1);
+  assert.equal(s.disposed, amount);
+  assert.equal(k.p, gate);
+  assert.equal(k.hours, 0);
+  assert.equal(k.loose, 0);
+  assert.equal(cleaningPayroll(w), 170 + reservePay(w,"清潔員"));
+  run(w, 1);
+  assert.ok(!b.active && k.hours === 1);
+  run(copy, w.time-copy.time);
+  assert.deepEqual(copy, w);
+  toggleReserve(w, "清潔員");
+  until(w, () => b.completed === 2);
+  assert.equal(s.trips, 4);
+  assert.equal(k.hours, e.worked);
+  assert.equal(k.hours+b.worked,w.time);
+  assert.equal(w.finance!.totals.wages,cleaningPayroll(w)+paidSince(w,"補給員")+Math.floor(w.time/100)*20);
+  const bad = reload(w);
+  bad.shifts!.清潔員!.reserve!.completed = s.trips + 1;
+  assert.throws(() => reload(bad));
+});
+
+test("正班未滿薪期保留，替班受訓及清運可重載，停班不派工", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  run(w, 37);
+  setShift(w, "清潔員", "晚班");
+  const old = reload(w);
+  assert.deepEqual(old,w);
+  assert.ok(!old.shifts!.清潔員!.reserve);
+  toggleReserve(w, "清潔員");
+  combineStops(w,true);
+  run(w, 1);
+  assert.equal(trainStaff(w, "清潔員"), "");
+  run(w, 80);
+  assert.equal(w.cleaning!.staff!.hours,37);
+  assert.equal(w.skills!.清潔員!.rank,1);
+  assert.deepEqual(reload(w),w);
+  until(w,()=>w.cleaning!.trips>0);
+  assert.equal(w.shifts!.清潔員!.reserve!.completed,1);
+  assert.deepEqual(reload(w),w);
+  setShift(w,"清潔員","停班");
+  const before=cleaningPayroll(w);
+  run(w,200);
+  assert.equal(cleaningPayroll(w),before);
+  assert.equal(w.cleaning!.trips,1);
+  setShift(w,"清潔員","全天");
+  run(w,63);
+  assert.equal(paidSince(w,"清潔員"),12);
+  const projection=forecast(w)[0];
+  const copy=reload(w);
+  run(copy,600);
+  assert.equal(projection.net,copy.cash-w.cash);
+  assert.deepEqual(reload(copy),copy);
+});
+
+test("清潔替班招募差一元不入帳，補足後暫停及恢復不重收招募費", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  setShift(w,"清潔員","晚班");
+  w.cash = 89;
+  const before = structuredClone(w);
+  assert.equal(toggleReserve(w,"清潔員"),"招募資金不足");
+  assert.deepEqual(w,before);
+  w.cash++;
+  assert.equal(toggleReserve(w,"清潔員"),"");
+  assert.equal(w.cash,0);
+  for (let i=0;i<2;i++) assert.equal(toggleReserve(w,"清潔員"),"");
+  assert.equal(w.finance!.totals.wages,170);
+  assert.equal(w.cash,0);
 });

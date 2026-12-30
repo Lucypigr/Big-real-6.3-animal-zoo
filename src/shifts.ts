@@ -190,8 +190,10 @@ export function paidSince(w: World, r: Role) {
     : 0;
 }
 export const standbyFee = 90;
+export const supportsReserve = (r: Role) =>
+  r === "補給員" || r === "獸醫" || r === "清潔員";
 export function toggleReserve(w: World, r: Role) {
-  if (r !== "補給員" && r !== "獸醫") return "此職務沒有替班員";
+  if (!supportsReserve(r)) return "此職務沒有替班員";
   const e = w.shifts?.[r];
   if (!e || !hired(w, r)) return "請先聘任並排班";
   if (e.reserve) {
@@ -283,6 +285,7 @@ export function shiftStatus(w: World, r: Role) {
   const e = w.shifts?.[r];
   if (!e) return "沿用原班";
   if (r === "保全" && w.watch?.incident) return "警報召回";
+  if (r === "清潔員" && e.closing && !finishing(w,r)) return e.reserve?.active ? "替班交接" : "正班交接";
   if (e.reserve?.active) return e.closing ? "替班返程" : "替班值勤";
   if (e.closing) return "收班返程";
   if (e.rest) return "排休 " + Math.ceil(e.rest / 10) + " 秒";
@@ -349,13 +352,14 @@ export function validShifts(w: World) {
       return false;
     const b = e.reserve;
     if (b !== undefined) {
-      if (!b || Array.isArray(b) || (r !== "補給員" && r !== "獸醫") ||
+      if (!b || Array.isArray(b) || !supportsReserve(r) ||
           typeof b.enabled !== "boolean" || typeof b.active !== "boolean" ||
           ![b.since,b.worked,b.completed,b.fatigue,b.rest].every(n=>Number.isSafeInteger(n)&&n>=0) ||
           b.since < e.since || b.since + b.worked > w.time || b.worked > e.off ||
           b.fatigue > Math.min(300,b.worked) || b.rest > 60 ||
           (b.active && (!b.worked || !e.on)) ||
-          b.completed * (r === "補給員" ? 5 : 20) > b.worked ||
+          b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : 20) > b.worked ||
+          (r === "清潔員" && b.completed > (w.cleaning?.trips ?? 0)) ||
           (r === "獸醫" && b.completed > (w.vet?.checks ?? 0))) return false;
       wages += standbyFee;
     }

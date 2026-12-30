@@ -1,5 +1,5 @@
-import { practice, studying, sweepTicks } from "./staffSkill.ts";
-import { closing, onShift } from "./shifts.ts";
+import { cleaningHours, practice, studying, sweepTicks } from "./staffSkill.ts";
+import { closing, onShift, creditReserve, reservePay, standbyFee } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
@@ -77,7 +77,7 @@ export function enableCleaning(w: World) {
 }
 export function recruitCleaner(w: World) {
   const s = w.cleaning;
-  if (!s || s.staff) return "請先啟用清潔計畫，每園限一名清潔員";
+  if (!s || s.staff) return "請先啟用清潔計畫，每園限一名正班，替班請至員工班表";
   if (w.cash < 80) return "聘請需要 $80";
   pay(w, 80, "wages");
   s.staff = {
@@ -206,6 +206,11 @@ export function status(s: Cleaning) {
 export const price = (s: Cleaning) => s.disposed * 5 + s.recycled * 2;
 export const salary = (s: Cleaning) =>
   s.staff ? 80 + Math.floor(s.staff.hours / 100) * 12 : 0;
+export function cleaningPayroll(w: World) {
+  if (!w.cleaning?.staff) return 0;
+  return salary(w.cleaning) + (w.shifts?.清潔員?.reserve
+    ? standbyFee + reservePay(w, "清潔員") : 0);
+}
 export function cleaningTick(w: World) {
   const s = w.cleaning!,
     k = s.staff!;
@@ -214,7 +219,10 @@ export function cleaningTick(w: World) {
   if (!onShift(w,"清潔員")) { if(k.rest)k.rest--; return; }
   if (!k.duty && k.p === gate && !k.path.length && !k.loose && !k.sorted)
     return;
-  if (++k.hours % 100 === 0) pay(w, 12, "wages");
+  // rotate() already debits reserve wages and preserves partial pay periods.
+  if (!w.shifts?.清潔員?.reserve?.active) {
+    if (++k.hours % 100 === 0) pay(w, 12, "wages");
+  }
   if (k.rest) {
     k.rest--;
     return;
@@ -250,6 +258,7 @@ export function cleaningTick(w: World) {
     s.recycled += k.sorted;
     pay(w, k.loose * 5 + k.sorted * 2, "maintenance");
     k.loose = k.sorted = 0;
+    creditReserve(w, "清潔員");
     practice(w, "清潔員");
     if (++s.trips % 3 === 0) k.rest = 40;
     return;
@@ -340,8 +349,8 @@ export function validCleaning(w: World) {
     k.id !== -8 ||
     !access(k.p) ||
     ![k.hours, k.loose, k.sorted, k.work, k.rest].every(nat) ||
-    k.hours + s.since > w.time ||
-    ledger.wages < salary(s) ||
+    cleaningHours(w) + s.since > w.time ||
+    ledger.wages < cleaningPayroll(w) ||
     typeof k.duty !== "boolean" ||
     !Array.isArray(k.path) ||
     k.path.length >= w.land.length ||
@@ -364,7 +373,7 @@ export function validCleaning(w: World) {
     pickups > s.disposed + s.recycled + load ||
     total + load !== s.created ||
     load > haul ||
-    pickups * sweepTicks(w) + k.work > k.hours
+    pickups * sweepTicks(w) + k.work > cleaningHours(w)
   )
     return false;
   if (k.job !== null)
