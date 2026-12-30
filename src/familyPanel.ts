@@ -7,6 +7,7 @@ import { pedigree } from "./lifetime.ts";
 import { stature, statureRange, profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
+import { isPrimate } from "./primates.ts";
 import { isDenMammal } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { signals } from "./nuptial.ts";
@@ -239,6 +240,10 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
+  const ageCue = isPrimate(a.species) ? "頰毛與眉冠轉銀"
+    : a.species === "亞洲象" ? "耳緣與長鼻浮現淡粉斑"
+    : a.species === "非洲草原象" ? "耳緣與長鼻轉淺灰"
+    : a.species === "長毛象" ? "頭頂長毛泛霜（推想）" : "";
   function update() {
     if (count !== w.animals.length) return refresh();
     p.textContent =
@@ -261,7 +266,8 @@ export function familyPanel(
       label +
       " · 子代 " +
       children.length +
-      " 隻";
+      " 隻" +
+      (ageCue && w.time >= seniorAt(subject) ? "\n老年外觀（遊戲設定）· " + ageCue : "");
     if (last) {
       const visit = recentFamily(subject, w.animals);
       last.hidden = !visit;

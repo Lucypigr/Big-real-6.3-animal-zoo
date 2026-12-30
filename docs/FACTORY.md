@@ -681,3 +681,7 @@ python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更�
 ## 0.2.104 · 2026-12-30 · 第二批尾推滄龍類
 
 [製程與實景](mosasaur-02104.md)。使用 --species halisaurus --species ectenosaurus 只生成六檔，沿用既有 27 骨、ScullingAction 與材質製程，未改母版。src/mosasaurs.json、tools/mosasaurs.json 與 src/mosasaurs.ts 分別保留執行資料、解剖及材質來源、生命週期及照護。src/fauna.ts 和 tools/contract.mjs 沿用家族登錄。test/mosasaurs.ts 新增跨物種的形態參數去重及頭部定位檢查。tools/reef.mjs 可使用逗號分隔 FISH 批次，拒絕空值項、重複和不在所選家族的名稱。Blender 回讀和遊戲實景仍須獨立驗證。
+
+### 0.2.107 · 高齡材質回歸
+
+近中遠 LOD 共用綁定姿勢的區域遮罩。讀 Geometry 的 position 緩衝，這兩族的前方向是 +X、高度 +Y，側向為 Z 軸，與套用根節點變換後的方向不同。獼猴還原至雕塑座標時乘 4，象使用原尺度。中性 UV 不參與染色。新增家族時核對 tools/silver-check.mjs 的局部範圍、個體隔離與快取釋放，另跑 tools/coat-budget.mjs 檢查基底和幼體。見 [六種近鏡](elder-02107.md)。

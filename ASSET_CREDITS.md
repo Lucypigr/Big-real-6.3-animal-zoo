@@ -678,3 +678,7 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 - 長吻伸展龍 [Ectenosaurus clidastoides](https://en.wikipedia.org/wiki/Ectenosaurus)，public/ectenosaurus.glb、ectenosaurus-mid.glb、ectenosaurus-far.glb。獨立的長吻、胸槳、尾葉及條紋。皮膚研究延伸閱讀 [Lindgren 等，2011](https://doi.org/10.1371/journal.pone.0027343)。
 
 docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜湊見 docs/assets.json、docs/build-inputs.json。
+
+## 0.2.107 · 獼猴與象的高齡外觀
+
+臺灣獼猴、日本獼猴、獅尾獼猴、非洲草原象、亞洲象、長毛象各自沿用已登錄的原創三階模型與 PBR 材質。新增的局部頂點色遮罩為本專案原創（src/markings.ts），不含外部圖像、模型或新依賴。近鏡與家譜截圖為本遊戲 Chromium 渲染。長毛象毛色變化屬美術推想，所有物種的老年表現僅作遊戲提示。

@@ -1,3 +1,12 @@
+import { neutralUV, neutralSample } from "../src/atlas.ts";
+import { isGrazer } from "../src/equids.ts";
+import { isDenMammal } from "../src/foxes.ts";
+import { isTerrapin } from "../src/terrapins.ts";
+import { isBeakedGrazer } from "../src/ceratopsians.ts";
+import { isDromaeosaur } from "../src/dromaeosaurs.ts";
+import { isBenthos } from "../src/catsharks.ts";
+import { isAirBreather } from "../src/ichthyosaurs.ts";
+import { isPercid, isSalmonid } from "../src/school.ts";
 import {
   NullEngine,
   Scene,
@@ -34,6 +43,10 @@ for (const [s, { asset }] of Object.entries(catalog))
     const pos = src.getVerticesData("position"),
       colors = src.getVerticesData("color", true, true);
     const idx = src.getIndices();
+    const uv = src.getVerticesData("uv");
+    const swatch = isGrazer(s) || isDenMammal(s) ? neutralUV.equid :
+      catalog[s].domain === "飛行" || isTerrapin(s) || isBeakedGrazer(s) || isDromaeosaur(s) ? neutralUV.plumage :
+      s === "錦鯉" || isSalmonid(s) || isPercid(s) || isBenthos(s) || isAirBreather(s) ? neutralUV.fish : null;
     let maxError = 0;
     const bytes = [];
     const instances = [];
@@ -70,9 +83,11 @@ for (const [s, { asset }] of Object.entries(catalog))
           const j = i * channels;
           const p = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]];
           const rgb = [colors[j], colors[j + 1], colors[j + 2]];
-          let young = age ? mark(s, ...p, ...rgb) : rgb;
+          const u = uv?.[2*i] ?? 0, v = uv?.[2*i+1] ?? 0;
+          const bare = swatch && neutralSample(swatch,u,v);
+          const young = age && !bare ? mark(s, ...p, ...rgb, u, v) : rgb;
           const w = age === 0.35 ? 0.44 : 1;
-          const ref = tint(
+          const ref = bare ? rgb : tint(
             s,
             pattern,
             ...p,
@@ -84,7 +99,7 @@ for (const [s, { asset }] of Object.entries(catalog))
           for (let k = 0; k < 3; k++)
             maxError = Math.max(
               maxError,
-              Math.abs(out[dest + k] - Math.min(1, ref[k])),
+              Math.abs(out[dest + k] - Math.min(1, Math.max(0,ref[k]))),
             );
         }
         assert.ok(maxError <= 0.5 / 65535 + 1e-7, file + " " + maxError);

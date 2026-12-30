@@ -1,0 +1,1934 @@
+[
+  {
+    "file": "kite.glb",
+    "vertices": 25186,
+    "indices": 115332,
+    "variantBytes": 432152,
+    "maxError": 0.000007636042041708757
+  },
+  {
+    "file": "kite-mid.glb",
+    "vertices": 7243,
+    "indices": 30360,
+    "variantBytes": 118664,
+    "maxError": 0.000007634520223204211
+  },
+  {
+    "file": "kite-far.glb",
+    "vertices": 1984,
+    "indices": 7602,
+    "variantBytes": 31076,
+    "maxError": 0.000007632193184753389
+  },
+  {
+    "file": "sea-eagle.glb",
+    "vertices": 25186,
+    "indices": 115332,
+    "variantBytes": 432152,
+    "maxError": 0.000007652144047520792
+  },
+  {
+    "file": "sea-eagle-mid.glb",
+    "vertices": 7243,
+    "indices": 30360,
+    "variantBytes": 118664,
+    "maxError": 0.000007642534530782896
+  },
+  {
+    "file": "sea-eagle-far.glb",
+    "vertices": 1984,
+    "indices": 7602,
+    "variantBytes": 31076,
+    "maxError": 0.00000762939453125
+  },
+  {
+    "file": "haast.glb",
+    "vertices": 25186,
+    "indices": 115332,
+    "variantBytes": 432152,
+    "maxError": 0.000007642867544621623
+  },
+  {
+    "file": "haast-mid.glb",
+    "vertices": 7243,
+    "indices": 30360,
+    "variantBytes": 118664,
+    "maxError": 0.000007633774827181528
+  },
+  {
+    "file": "haast-far.glb",
+    "vertices": 1984,
+    "indices": 7602,
+    "variantBytes": 31076,
+    "maxError": 0.00000762951345424992
+  },
+  {
+    "file": "rainbow.glb",
+    "vertices": 14451,
+    "indices": 80952,
+    "variantBytes": 277512,
+    "maxError": 0.000007656812667788948
+  },
+  {
+    "file": "rainbow-mid.glb",
+    "vertices": 3705,
+    "indices": 19254,
+    "variantBytes": 68148,
+    "maxError": 0.00000764639278538759
+  },
+  {
+    "file": "rainbow-far.glb",
+    "vertices": 1045,
+    "indices": 4914,
+    "variantBytes": 18188,
+    "maxError": 0.00000762939453125
+  },
+  {
+    "file": "char.glb",
+    "vertices": 14451,
+    "indices": 80952,
+    "variantBytes": 277512,
+    "maxError": 0.000007657086058765472
+  },
+  {
+    "file": "char-mid.glb",
+    "vertices": 3705,
+    "indices": 19254,
+    "variantBytes": 68148,
+    "maxError": 0.000007648498597911946
+  },
+  {
+    "file": "char-far.glb",
+    "vertices": 1045,
+    "indices": 4914,
+    "variantBytes": 18188,
+    "maxError": 0.0000076316090350248
+  },
+  {
+    "file": "grayling.glb",
+    "vertices": 16050,
+    "indices": 90312,
+    "variantBytes": 309024,
+    "maxError": 0.000007653889981584783
+  },
+  {
+    "file": "grayling-mid.glb",
+    "vertices": 3976,
+    "indices": 20742,
+    "variantBytes": 73292,
+    "maxError": 0.000007652178463102288
+  },
+  {
+    "file": "grayling-far.glb",
+    "vertices": 1104,
+    "indices": 5202,
+    "variantBytes": 19236,
+    "maxError": 0.00000762939453125
+  },
+  {
+    "file": "perch.glb",
+    "vertices": 15154,
+    "indices": 84744,
+    "variantBytes": 290720,
+    "maxError": 0.000007653183864531066
+  },
+  {
+    "file": "perch-mid.glb",
+    "vertices": 3769,
+    "indices": 19536,
+    "variantBytes": 69224,
+    "maxError": 0.00000764789230378593
+  },
+  {
+    "file": "perch-far.glb",
+    "vertices": 1049,
+    "indices": 4896,
+    "variantBytes": 18184,
+    "maxError": 0.000007626421617834556
+  },
+  {
+    "file": "yellowperch.glb",
+    "vertices": 14959,
+    "indices": 83664,
+    "variantBytes": 287000,
+    "maxError": 0.000007652044296202476
+  },
+  {
+    "file": "yellowperch-mid.glb",
+    "vertices": 3769,
+    "indices": 19536,
+    "variantBytes": 69224,
+    "maxError": 0.00000764542844078342
+  },
+  {
+    "file": "yellowperch-far.glb",
+    "vertices": 1049,
+    "indices": 4896,
+    "variantBytes": 18184,
+    "maxError": 0.000007646560668983504
+  },
+  {
+    "file": "walleye.glb",
+    "vertices": 15479,
+    "indices": 86544,
+    "variantBytes": 296920,
+    "maxError": 0.000007658459015513763
+  },
+  {
+    "file": "walleye-mid.glb",
+    "vertices": 3769,
+    "indices": 19536,
+    "variantBytes": 69224,
+    "maxError": 0.000007655308109755232
+  },
+  {
+    "file": "walleye-far.glb",
+    "vertices": 1049,
+    "indices": 4896,
+    "variantBytes": 18184,
+    "maxError": 0.00000764131546016067
+  },
+  {
+    "file": "koi.glb",
+    "vertices": 13658,
+    "indices": 76272,
+    "variantBytes": 261808,
+    "maxError": 0.000007656886970019983
+  },
+  {
+    "file": "koi-mid.glb",
+    "vertices": 3615,
+    "indices": 18456,
+    "variantBytes": 65832,
+    "maxError": 0.000007657823156148602
+  },
+  {
+    "file": "koi-far.glb",
+    "vertices": 1057,
+    "indices": 4848,
+    "variantBytes": 18152,
+    "maxError": 0.00000762939453125
+  },
+  {
+    "file": "red-fox.glb",
+    "vertices": 22319,
+    "indices": 106461,
+    "variantBytes": 391474,
+    "maxError": 0.000007652473449581976
+  },
+  {
+    "file": "red-fox-mid.glb",
+    "vertices": 9239,
+    "indices": 46131,
+    "variantBytes": 166174,
+    "maxError": 0.000007658549728395414
+  },
+  {
+    "file": "red-fox-far.glb",
+    "vertices": 3182,
+    "indices": 18192,
+    "variantBytes": 61840,
+    "maxError": 0.000007651519775442317
+  },
+  {
+    "file": "arctic-fox.glb",
+    "vertices": 22238,
+    "indices": 106380,
+    "variantBytes": 390664,
+    "maxError": 0.000007655382156412927
+  },
+  {
+    "file": "arctic-fox-mid.glb",
+    "vertices": 9197,
+    "indices": 46089,
+    "variantBytes": 165754,
+    "maxError": 0.000007657694816587401
+  },
+  {
+    "file": "arctic-fox-far.glb",
+    "vertices": 3182,
+    "indices": 18192,
+    "variantBytes": 61840,
+    "maxError": 0.00000764605998981871
+  },
+  {
+    "file": "takhi.glb",
+    "vertices": 25828,
+    "indices": 146856,
+    "variantBytes": 500336,
+    "maxError": 0.000007656012793622047
+  },
+  {
+    "file": "takhi-mid.glb",
+    "vertices": 10768,
+    "indices": 61068,
+    "variantBytes": 208280,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "takhi-far.glb",
+    "vertices": 4510,
+    "indices": 25308,
+    "variantBytes": 86696,
+    "maxError": 0.000007655067620682132
+  },
+  {
+    "file": "plains.glb",
+    "vertices": 25828,
+    "indices": 146856,
+    "variantBytes": 500336,
+    "maxError": 0.000007656431198155289
+  },
+  {
+    "file": "plains-mid.glb",
+    "vertices": 10768,
+    "indices": 61068,
+    "variantBytes": 208280,
+    "maxError": 0.000007656167225644772
+  },
+  {
+    "file": "plains-far.glb",
+    "vertices": 4510,
+    "indices": 25308,
+    "variantBytes": 86696,
+    "maxError": 0.00000765621662146554
+  },
+  {
+    "file": "grevy.glb",
+    "vertices": 25828,
+    "indices": 146856,
+    "variantBytes": 500336,
+    "maxError": 0.000007656930889332614
+  },
+  {
+    "file": "grevy-mid.glb",
+    "vertices": 10768,
+    "indices": 61068,
+    "variantBytes": 208280,
+    "maxError": 0.000007654380798305382
+  },
+  {
+    "file": "grevy-far.glb",
+    "vertices": 4510,
+    "indices": 25308,
+    "variantBytes": 86696,
+    "maxError": 0.00000765621662146554
+  },
+  {
+    "file": "mountain.glb",
+    "vertices": 25828,
+    "indices": 146856,
+    "variantBytes": 500336,
+    "maxError": 0.000007656431198155289
+  },
+  {
+    "file": "mountain-mid.glb",
+    "vertices": 10768,
+    "indices": 61068,
+    "variantBytes": 208280,
+    "maxError": 0.000007654428482051223
+  },
+  {
+    "file": "mountain-far.glb",
+    "vertices": 4510,
+    "indices": 25308,
+    "variantBytes": 86696,
+    "maxError": 0.00000765621662146554
+  },
+  {
+    "file": "sphenacodon.glb",
+    "vertices": 29647,
+    "indices": 137904,
+    "variantBytes": 512984,
+    "maxError": 0.00000764906406403032
+  },
+  {
+    "file": "sphenacodon-mid.glb",
+    "vertices": 9013,
+    "indices": 37470,
+    "variantBytes": 147044,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "sphenacodon-far.glb",
+    "vertices": 2984,
+    "indices": 16842,
+    "variantBytes": 57556,
+    "maxError": 0.000007635354995760846
+  },
+  {
+    "file": "secodontosaurus.glb",
+    "vertices": 28964,
+    "indices": 138408,
+    "variantBytes": 508528,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "secodontosaurus-mid.glb",
+    "vertices": 8947,
+    "indices": 37758,
+    "variantBytes": 147092,
+    "maxError": 0.00000765621662146554
+  },
+  {
+    "file": "secodontosaurus-far.glb",
+    "vertices": 2984,
+    "indices": 16842,
+    "variantBytes": 57556,
+    "maxError": 0.000007639092460542951
+  },
+  {
+    "file": "ctenospondylus.glb",
+    "vertices": 28708,
+    "indices": 137904,
+    "variantBytes": 505472,
+    "maxError": 0.00000765644974509705
+  },
+  {
+    "file": "ctenospondylus-mid.glb",
+    "vertices": 9191,
+    "indices": 37470,
+    "variantBytes": 148468,
+    "maxError": 0.000007647275924727026
+  },
+  {
+    "file": "ctenospondylus-far.glb",
+    "vertices": 2984,
+    "indices": 16842,
+    "variantBytes": 57556,
+    "maxError": 0.00000764083319559905
+  },
+  {
+    "file": "edaphosaurus.glb",
+    "vertices": 32058,
+    "indices": 150408,
+    "variantBytes": 557280,
+    "maxError": 0.000007656069639261354
+  },
+  {
+    "file": "edaphosaurus-mid.glb",
+    "vertices": 12055,
+    "indices": 46374,
+    "variantBytes": 189188,
+    "maxError": 0.000007649660110464751
+  },
+  {
+    "file": "edaphosaurus-far.glb",
+    "vertices": 4244,
+    "indices": 23970,
+    "variantBytes": 81892,
+    "maxError": 0.000007653236389071338
+  },
+  {
+    "file": "sail.glb",
+    "vertices": 28477,
+    "indices": 137904,
+    "variantBytes": 503624,
+    "maxError": 0.00000765472650532395
+  },
+  {
+    "file": "sail-mid.glb",
+    "vertices": 9271,
+    "indices": 37470,
+    "variantBytes": 149108,
+    "maxError": 0.000007641490520737815
+  },
+  {
+    "file": "sail-far.glb",
+    "vertices": 2984,
+    "indices": 16842,
+    "variantBytes": 57556,
+    "maxError": 0.000007644364641401502
+  },
+  {
+    "file": "river.glb",
+    "vertices": 30083,
+    "indices": 120978,
+    "variantBytes": 482620,
+    "maxError": 0.000007652044296202476
+  },
+  {
+    "file": "river-mid.glb",
+    "vertices": 12587,
+    "indices": 38298,
+    "variantBytes": 177292,
+    "maxError": 0.000007636352247542
+  },
+  {
+    "file": "river-far.glb",
+    "vertices": 2934,
+    "indices": 15696,
+    "variantBytes": 54864,
+    "maxError": 0.000007654887174357583
+  },
+  {
+    "file": "smallspotted.glb",
+    "vertices": 20629,
+    "indices": 117768,
+    "variantBytes": 400568,
+    "maxError": 0.000007656084823559617
+  },
+  {
+    "file": "smallspotted-mid.glb",
+    "vertices": 6904,
+    "indices": 37479,
+    "variantBytes": 130190,
+    "maxError": 0.00000765894132725986
+  },
+  {
+    "file": "smallspotted-far.glb",
+    "vertices": 2548,
+    "indices": 12690,
+    "variantBytes": 45764,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "pyjama.glb",
+    "vertices": 20837,
+    "indices": 118776,
+    "variantBytes": 404248,
+    "maxError": 0.000007656885049667217
+  },
+  {
+    "file": "pyjama-mid.glb",
+    "vertices": 7060,
+    "indices": 38199,
+    "variantBytes": 132878,
+    "maxError": 0.000007653760856762837
+  },
+  {
+    "file": "pyjama-far.glb",
+    "vertices": 2678,
+    "indices": 13266,
+    "variantBytes": 47956,
+    "maxError": 0.00000765340015562721
+  },
+  {
+    "file": "leopardcat.glb",
+    "vertices": 20837,
+    "indices": 118776,
+    "variantBytes": 404248,
+    "maxError": 0.000007657678324335393
+  },
+  {
+    "file": "leopardcat-mid.glb",
+    "vertices": 7060,
+    "indices": 38199,
+    "variantBytes": 132878,
+    "maxError": 0.000007656461769922629
+  },
+  {
+    "file": "leopardcat-far.glb",
+    "vertices": 2678,
+    "indices": 13266,
+    "variantBytes": 47956,
+    "maxError": 0.000007657812418293553
+  },
+  {
+    "file": "sika.glb",
+    "vertices": 16498,
+    "indices": 96780,
+    "variantBytes": 325544,
+    "maxError": 0.000007656669616662448
+  },
+  {
+    "file": "sika-mid.glb",
+    "vertices": 7384,
+    "indices": 42912,
+    "variantBytes": 144896,
+    "maxError": 0.000007655620574920086
+  },
+  {
+    "file": "sika-far.glb",
+    "vertices": 3370,
+    "indices": 19260,
+    "variantBytes": 65480,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "chital.glb",
+    "vertices": 16498,
+    "indices": 96876,
+    "variantBytes": 325736,
+    "maxError": 0.000007658386230513514
+  },
+  {
+    "file": "chital-mid.glb",
+    "vertices": 7384,
+    "indices": 42984,
+    "variantBytes": 145040,
+    "maxError": 0.000007656669616662448
+  },
+  {
+    "file": "chital-far.glb",
+    "vertices": 3370,
+    "indices": 19314,
+    "variantBytes": 65588,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "whitetail.glb",
+    "vertices": 16610,
+    "indices": 97356,
+    "variantBytes": 327592,
+    "maxError": 0.00000765795707691197
+  },
+  {
+    "file": "whitetail-mid.glb",
+    "vertices": 7464,
+    "indices": 43320,
+    "variantBytes": 146352,
+    "maxError": 0.000007655620574920086
+  },
+  {
+    "file": "whitetail-far.glb",
+    "vertices": 3426,
+    "indices": 19542,
+    "variantBytes": 66492,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "ichthyosaurus.glb",
+    "vertices": 20655,
+    "indices": 115188,
+    "variantBytes": 395616,
+    "maxError": 0.000007655931980599107
+  },
+  {
+    "file": "ichthyosaurus-mid.glb",
+    "vertices": 7900,
+    "indices": 42009,
+    "variantBytes": 147218,
+    "maxError": 0.000007652873758701162
+  },
+  {
+    "file": "ichthyosaurus-far.glb",
+    "vertices": 2876,
+    "indices": 14982,
+    "variantBytes": 52972,
+    "maxError": 0.000007649898529082932
+  },
+  {
+    "file": "stenopterygius.glb",
+    "vertices": 20655,
+    "indices": 115188,
+    "variantBytes": 395616,
+    "maxError": 0.000007654391489642087
+  },
+  {
+    "file": "stenopterygius-mid.glb",
+    "vertices": 7900,
+    "indices": 42009,
+    "variantBytes": 147218,
+    "maxError": 0.000007653724328537947
+  },
+  {
+    "file": "stenopterygius-far.glb",
+    "vertices": 2876,
+    "indices": 14982,
+    "variantBytes": 52972,
+    "maxError": 0.000007658481597894173
+  },
+  {
+    "file": "mixosaurus.glb",
+    "vertices": 20655,
+    "indices": 115188,
+    "variantBytes": 395616,
+    "maxError": 0.000007657739204081082
+  },
+  {
+    "file": "mixosaurus-mid.glb",
+    "vertices": 7900,
+    "indices": 42009,
+    "variantBytes": 147218,
+    "maxError": 0.000007657739204081082
+  },
+  {
+    "file": "mixosaurus-far.glb",
+    "vertices": 2876,
+    "indices": 14982,
+    "variantBytes": 52972,
+    "maxError": 0.000007655691488417382
+  },
+  {
+    "file": "leptonectes.glb",
+    "vertices": 20655,
+    "indices": 115188,
+    "variantBytes": 395616,
+    "maxError": 0.000007657368931490716
+  },
+  {
+    "file": "leptonectes-mid.glb",
+    "vertices": 7900,
+    "indices": 42009,
+    "variantBytes": 147218,
+    "maxError": 0.000007656423426705139
+  },
+  {
+    "file": "leptonectes-far.glb",
+    "vertices": 2876,
+    "indices": 14982,
+    "variantBytes": 52972,
+    "maxError": 0.000007652201097108069
+  },
+  {
+    "file": "hauffiopteryx.glb",
+    "vertices": 20655,
+    "indices": 115188,
+    "variantBytes": 395616,
+    "maxError": 0.000007656555958246436
+  },
+  {
+    "file": "hauffiopteryx-mid.glb",
+    "vertices": 7900,
+    "indices": 42009,
+    "variantBytes": 147218,
+    "maxError": 0.000007654586526406604
+  },
+  {
+    "file": "hauffiopteryx-far.glb",
+    "vertices": 2876,
+    "indices": 14982,
+    "variantBytes": 52972,
+    "maxError": 0.000007652203370844823
+  },
+  {
+    "file": "rhamphorhynchus.glb",
+    "vertices": 23306,
+    "indices": 118140,
+    "variantBytes": 422728,
+    "maxError": 0.000007652744041686255
+  },
+  {
+    "file": "rhamphorhynchus-mid.glb",
+    "vertices": 10209,
+    "indices": 51552,
+    "variantBytes": 184776,
+    "maxError": 0.000007649734271031328
+  },
+  {
+    "file": "rhamphorhynchus-far.glb",
+    "vertices": 4419,
+    "indices": 21396,
+    "variantBytes": 78144,
+    "maxError": 0.000007653534412344065
+  },
+  {
+    "file": "dorygnathus.glb",
+    "vertices": 23630,
+    "indices": 119724,
+    "variantBytes": 428488,
+    "maxError": 0.000007656371593500744
+  },
+  {
+    "file": "dorygnathus-mid.glb",
+    "vertices": 10461,
+    "indices": 52704,
+    "variantBytes": 189096,
+    "maxError": 0.000007654752319563585
+  },
+  {
+    "file": "dorygnathus-far.glb",
+    "vertices": 4599,
+    "indices": 22116,
+    "variantBytes": 81024,
+    "maxError": 0.000007634222507491017
+  },
+  {
+    "file": "eudimorphodon.glb",
+    "vertices": 26009,
+    "indices": 129708,
+    "variantBytes": 467488,
+    "maxError": 0.000007656119320298416
+  },
+  {
+    "file": "eudimorphodon-mid.glb",
+    "vertices": 12625,
+    "indices": 61392,
+    "variantBytes": 223784,
+    "maxError": 0.000007654488086705769
+  },
+  {
+    "file": "eudimorphodon-far.glb",
+    "vertices": 6499,
+    "indices": 29220,
+    "variantBytes": 110432,
+    "maxError": 0.000007642519474049259
+  },
+  {
+    "file": "slider.glb",
+    "vertices": 18396,
+    "indices": 98376,
+    "variantBytes": 343920,
+    "maxError": 0.000007652874950747623
+  },
+  {
+    "file": "slider-mid.glb",
+    "vertices": 8284,
+    "indices": 41244,
+    "variantBytes": 148760,
+    "maxError": 0.000007643018777203636
+  },
+  {
+    "file": "slider-far.glb",
+    "vertices": 3985,
+    "indices": 17790,
+    "variantBytes": 67460,
+    "maxError": 0.000007649801984865867
+  },
+  {
+    "file": "painted.glb",
+    "vertices": 18396,
+    "indices": 98376,
+    "variantBytes": 343920,
+    "maxError": 0.0000076553446552996
+  },
+  {
+    "file": "painted-mid.glb",
+    "vertices": 8284,
+    "indices": 41244,
+    "variantBytes": 148760,
+    "maxError": 0.000007637616049605
+  },
+  {
+    "file": "painted-far.glb",
+    "vertices": 3985,
+    "indices": 17790,
+    "variantBytes": 67460,
+    "maxError": 0.00000764182314733075
+  },
+  {
+    "file": "diamondback.glb",
+    "vertices": 18396,
+    "indices": 98376,
+    "variantBytes": 343920,
+    "maxError": 0.00000765534521507405
+  },
+  {
+    "file": "diamondback-mid.glb",
+    "vertices": 8284,
+    "indices": 41244,
+    "variantBytes": 148760,
+    "maxError": 0.00000764883160586649
+  },
+  {
+    "file": "diamondback-far.glb",
+    "vertices": 3985,
+    "indices": 17790,
+    "variantBytes": 67460,
+    "maxError": 0.000007645017051971514
+  },
+  {
+    "file": "zuniceratops.glb",
+    "vertices": 17659,
+    "indices": 96432,
+    "variantBytes": 334136,
+    "maxError": 0.00000765345992204125
+  },
+  {
+    "file": "zuniceratops-mid.glb",
+    "vertices": 8304,
+    "indices": 42930,
+    "variantBytes": 152292,
+    "maxError": 0.000007641807114877608
+  },
+  {
+    "file": "zuniceratops-far.glb",
+    "vertices": 4187,
+    "indices": 20112,
+    "variantBytes": 73720,
+    "maxError": 0.000007641041278816374
+  },
+  {
+    "file": "protoceratops.glb",
+    "vertices": 17167,
+    "indices": 93630,
+    "variantBytes": 324596,
+    "maxError": 0.000007649817002075565
+  },
+  {
+    "file": "protoceratops-mid.glb",
+    "vertices": 7953,
+    "indices": 40974,
+    "variantBytes": 145572,
+    "maxError": 0.00000765323638918236
+  },
+  {
+    "file": "protoceratops-far.glb",
+    "vertices": 3954,
+    "indices": 18864,
+    "variantBytes": 69360,
+    "maxError": 0.000007654619216923564
+  },
+  {
+    "file": "leptoceratops.glb",
+    "vertices": 17113,
+    "indices": 93336,
+    "variantBytes": 323576,
+    "maxError": 0.000007641049272699707
+  },
+  {
+    "file": "leptoceratops-mid.glb",
+    "vertices": 7914,
+    "indices": 40770,
+    "variantBytes": 144852,
+    "maxError": 0.00000764256217200554
+  },
+  {
+    "file": "leptoceratops-far.glb",
+    "vertices": 3927,
+    "indices": 18732,
+    "variantBytes": 68880,
+    "maxError": 0.000007642197636492654
+  },
+  {
+    "file": "velociraptor.glb",
+    "vertices": 21900,
+    "indices": 110340,
+    "variantBytes": 395880,
+    "maxError": 0.00000765158847748637
+  },
+  {
+    "file": "velociraptor-mid.glb",
+    "vertices": 11154,
+    "indices": 52248,
+    "variantBytes": 193728,
+    "maxError": 0.00000764673655029302
+  },
+  {
+    "file": "velociraptor-far.glb",
+    "vertices": 5366,
+    "indices": 23202,
+    "variantBytes": 89332,
+    "maxError": 0.000007633637496062828
+  },
+  {
+    "file": "deinonychus.glb",
+    "vertices": 21900,
+    "indices": 110340,
+    "variantBytes": 395880,
+    "maxError": 0.00000765267405888892
+  },
+  {
+    "file": "deinonychus-mid.glb",
+    "vertices": 11154,
+    "indices": 52248,
+    "variantBytes": 193728,
+    "maxError": 0.000007646816038375803
+  },
+  {
+    "file": "deinonychus-far.glb",
+    "vertices": 5366,
+    "indices": 23202,
+    "variantBytes": 89332,
+    "maxError": 0.000007636573048086515
+  },
+  {
+    "file": "zhenyuanlong.glb",
+    "vertices": 21900,
+    "indices": 110340,
+    "variantBytes": 395880,
+    "maxError": 0.000007645201682948688
+  },
+  {
+    "file": "zhenyuanlong-mid.glb",
+    "vertices": 11154,
+    "indices": 52248,
+    "variantBytes": 193728,
+    "maxError": 0.0000076456791262558
+  },
+  {
+    "file": "zhenyuanlong-far.glb",
+    "vertices": 5366,
+    "indices": 23202,
+    "variantBytes": 89332,
+    "maxError": 0.000007637676100791246
+  },
+  {
+    "file": "plesiosaurus.glb",
+    "vertices": 19952,
+    "indices": 112284,
+    "variantBytes": 384184,
+    "maxError": 0.000007651009275244647
+  },
+  {
+    "file": "plesiosaurus-mid.glb",
+    "vertices": 8191,
+    "indices": 44352,
+    "variantBytes": 154232,
+    "maxError": 0.000007651628722182835
+  },
+  {
+    "file": "plesiosaurus-far.glb",
+    "vertices": 3392,
+    "indices": 18036,
+    "variantBytes": 63208,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "thalassiodracon.glb",
+    "vertices": 19893,
+    "indices": 111936,
+    "variantBytes": 383016,
+    "maxError": 0.00000765366167154724
+  },
+  {
+    "file": "thalassiodracon-mid.glb",
+    "vertices": 8191,
+    "indices": 44352,
+    "variantBytes": 154232,
+    "maxError": 0.00000765507634192808
+  },
+  {
+    "file": "thalassiodracon-far.glb",
+    "vertices": 3369,
+    "indices": 17904,
+    "variantBytes": 62760,
+    "maxError": 0.000007654852628991016
+  },
+  {
+    "file": "seeleyosaurus.glb",
+    "vertices": 19952,
+    "indices": 112284,
+    "variantBytes": 384184,
+    "maxError": 0.000007654128228007373
+  },
+  {
+    "file": "seeleyosaurus-mid.glb",
+    "vertices": 8191,
+    "indices": 44352,
+    "variantBytes": 154232,
+    "maxError": 0.000007656610336970182
+  },
+  {
+    "file": "seeleyosaurus-far.glb",
+    "vertices": 3392,
+    "indices": 18036,
+    "variantBytes": 63208,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "microcleidus.glb",
+    "vertices": 19952,
+    "indices": 112284,
+    "variantBytes": 384184,
+    "maxError": 0.000007655846446352754
+  },
+  {
+    "file": "microcleidus-mid.glb",
+    "vertices": 8191,
+    "indices": 44352,
+    "variantBytes": 154232,
+    "maxError": 0.000007648910679058929
+  },
+  {
+    "file": "microcleidus-far.glb",
+    "vertices": 3392,
+    "indices": 18036,
+    "variantBytes": 63208,
+    "maxError": 0.000007651923443097175
+  },
+  {
+    "file": "eoplesiosaurus.glb",
+    "vertices": 19952,
+    "indices": 112284,
+    "variantBytes": 384184,
+    "maxError": 0.00000765649570744209
+  },
+  {
+    "file": "eoplesiosaurus-mid.glb",
+    "vertices": 8191,
+    "indices": 44352,
+    "variantBytes": 154232,
+    "maxError": 0.000007655402486372864
+  },
+  {
+    "file": "eoplesiosaurus-far.glb",
+    "vertices": 3392,
+    "indices": 18036,
+    "variantBytes": 63208,
+    "maxError": 0.000007651780273842945
+  },
+  {
+    "file": "clidastes.glb",
+    "vertices": 22570,
+    "indices": 125700,
+    "variantBytes": 431960,
+    "maxError": 0.000007652700160454273
+  },
+  {
+    "file": "clidastes-mid.glb",
+    "vertices": 8939,
+    "indices": 48336,
+    "variantBytes": 168184,
+    "maxError": 0.000007658297065060715
+  },
+  {
+    "file": "clidastes-far.glb",
+    "vertices": 3568,
+    "indices": 18924,
+    "variantBytes": 66392,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "carinodens.glb",
+    "vertices": 22138,
+    "indices": 124164,
+    "variantBytes": 425432,
+    "maxError": 0.000007658222402340265
+  },
+  {
+    "file": "carinodens-mid.glb",
+    "vertices": 8939,
+    "indices": 48336,
+    "variantBytes": 168184,
+    "maxError": 0.000007653098054394292
+  },
+  {
+    "file": "carinodens-far.glb",
+    "vertices": 3568,
+    "indices": 18924,
+    "variantBytes": 66392,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "phosphorosaurus.glb",
+    "vertices": 22354,
+    "indices": 124932,
+    "variantBytes": 428696,
+    "maxError": 0.00000765827657944751
+  },
+  {
+    "file": "phosphorosaurus-mid.glb",
+    "vertices": 8939,
+    "indices": 48336,
+    "variantBytes": 168184,
+    "maxError": 0.000007657636260982592
+  },
+  {
+    "file": "phosphorosaurus-far.glb",
+    "vertices": 3568,
+    "indices": 18924,
+    "variantBytes": 66392,
+    "maxError": 0.000007651499112415472
+  },
+  {
+    "file": "halisaurus.glb",
+    "vertices": 22678,
+    "indices": 126084,
+    "variantBytes": 433592,
+    "maxError": 0.000007657544173533815
+  },
+  {
+    "file": "halisaurus-mid.glb",
+    "vertices": 8939,
+    "indices": 48336,
+    "variantBytes": 168184,
+    "maxError": 0.000007657913970948727
+  },
+  {
+    "file": "halisaurus-far.glb",
+    "vertices": 3568,
+    "indices": 18924,
+    "variantBytes": 66392,
+    "maxError": 0.000007654190063544064
+  },
+  {
+    "file": "ectenosaurus.glb",
+    "vertices": 22462,
+    "indices": 125316,
+    "variantBytes": 430328,
+    "maxError": 0.000007656959103541361
+  },
+  {
+    "file": "ectenosaurus-mid.glb",
+    "vertices": 8939,
+    "indices": 48336,
+    "variantBytes": 168184,
+    "maxError": 0.000007654803331869076
+  },
+  {
+    "file": "ectenosaurus-far.glb",
+    "vertices": 3568,
+    "indices": 18924,
+    "variantBytes": 66392,
+    "maxError": 0.000007657880044198428
+  },
+  {
+    "file": "phocoena.glb",
+    "vertices": 23031,
+    "indices": 133290,
+    "variantBytes": 450828,
+    "maxError": 0.000007656823635016075
+  },
+  {
+    "file": "phocoena-mid.glb",
+    "vertices": 8262,
+    "indices": 46251,
+    "variantBytes": 158598,
+    "maxError": 0.00000765262222301999
+  },
+  {
+    "file": "phocoena-far.glb",
+    "vertices": 3375,
+    "indices": 17946,
+    "variantBytes": 62892,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "commerson.glb",
+    "vertices": 23031,
+    "indices": 133290,
+    "variantBytes": 450828,
+    "maxError": 0.00000765262222301999
+  },
+  {
+    "file": "commerson-mid.glb",
+    "vertices": 8262,
+    "indices": 46251,
+    "variantBytes": 158598,
+    "maxError": 0.000007653236389071338
+  },
+  {
+    "file": "commerson-far.glb",
+    "vertices": 3375,
+    "indices": 17946,
+    "variantBytes": 62892,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "hector.glb",
+    "vertices": 23031,
+    "indices": 133290,
+    "variantBytes": 450828,
+    "maxError": 0.000007654926700517706
+  },
+  {
+    "file": "hector-mid.glb",
+    "vertices": 8262,
+    "indices": 46251,
+    "variantBytes": 158598,
+    "maxError": 0.000007654045982352642
+  },
+  {
+    "file": "hector-far.glb",
+    "vertices": 3375,
+    "indices": 17946,
+    "variantBytes": 62892,
+    "maxError": 0.000007647037506108845
+  },
+  {
+    "file": "kentrosaurus.glb",
+    "vertices": 31180,
+    "indices": 170892,
+    "variantBytes": 591224,
+    "maxError": 0.00000765120643442252
+  },
+  {
+    "file": "kentrosaurus-mid.glb",
+    "vertices": 12765,
+    "indices": 65544,
+    "variantBytes": 233208,
+    "maxError": 0.000007658194293269638
+  },
+  {
+    "file": "kentrosaurus-far.glb",
+    "vertices": 6011,
+    "indices": 28140,
+    "variantBytes": 104368,
+    "maxError": 0.00000764731168745314
+  },
+  {
+    "file": "huayangosaurus.glb",
+    "vertices": 32268,
+    "indices": 176988,
+    "variantBytes": 612120,
+    "maxError": 0.000007656336182382262
+  },
+  {
+    "file": "huayangosaurus-mid.glb",
+    "vertices": 13205,
+    "indices": 67896,
+    "variantBytes": 241432,
+    "maxError": 0.000007647465180671276
+  },
+  {
+    "file": "huayangosaurus-far.glb",
+    "vertices": 6179,
+    "indices": 28956,
+    "variantBytes": 107344,
+    "maxError": 0.000007638326025183328
+  },
+  {
+    "file": "chungkingosaurus.glb",
+    "vertices": 31762,
+    "indices": 174048,
+    "variantBytes": 602192,
+    "maxError": 0.000007652098775845495
+  },
+  {
+    "file": "chungkingosaurus-mid.glb",
+    "vertices": 12947,
+    "indices": 66456,
+    "variantBytes": 236488,
+    "maxError": 0.000007654757316122307
+  },
+  {
+    "file": "chungkingosaurus-far.glb",
+    "vertices": 6043,
+    "indices": 28260,
+    "variantBytes": 104864,
+    "maxError": 0.000007637756626710512
+  },
+  {
+    "file": "clavata.glb",
+    "vertices": 38715,
+    "indices": 217524,
+    "variantBytes": 744768,
+    "maxError": 0.000007652587890594198
+  },
+  {
+    "file": "clavata-mid.glb",
+    "vertices": 14306,
+    "indices": 76236,
+    "variantBytes": 266920,
+    "maxError": 0.000007654961630576551
+  },
+  {
+    "file": "clavata-far.glb",
+    "vertices": 5248,
+    "indices": 25245,
+    "variantBytes": 92474,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "undulata.glb",
+    "vertices": 36375,
+    "indices": 208944,
+    "variantBytes": 708888,
+    "maxError": 0.000007656714647641394
+  },
+  {
+    "file": "undulata-mid.glb",
+    "vertices": 12746,
+    "indices": 70776,
+    "variantBytes": 243520,
+    "maxError": 0.000007656402587818967
+  },
+  {
+    "file": "undulata-far.glb",
+    "vertices": 4273,
+    "indices": 22125,
+    "variantBytes": 78434,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "montagui.glb",
+    "vertices": 36231,
+    "indices": 208416,
+    "variantBytes": 706680,
+    "maxError": 0.000007655763626046586
+  },
+  {
+    "file": "montagui-mid.glb",
+    "vertices": 12650,
+    "indices": 70440,
+    "variantBytes": 242080,
+    "maxError": 0.000007655024528596677
+  },
+  {
+    "file": "montagui-far.glb",
+    "vertices": 4213,
+    "indices": 21933,
+    "variantBytes": 77570,
+    "maxError": 0.000007651329040569976
+  },
+  {
+    "file": "brachyura.glb",
+    "vertices": 36663,
+    "indices": 210000,
+    "variantBytes": 713304,
+    "maxError": 0.000007658647762753823
+  },
+  {
+    "file": "brachyura-mid.glb",
+    "vertices": 12938,
+    "indices": 71448,
+    "variantBytes": 246400,
+    "maxError": 0.000007656360565988507
+  },
+  {
+    "file": "brachyura-far.glb",
+    "vertices": 4393,
+    "indices": 22509,
+    "variantBytes": 80162,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "miraletus.glb",
+    "vertices": 36519,
+    "indices": 209472,
+    "variantBytes": 711096,
+    "maxError": 0.000007656539754319347
+  },
+  {
+    "file": "miraletus-mid.glb",
+    "vertices": 12842,
+    "indices": 71112,
+    "variantBytes": 244960,
+    "maxError": 0.0000076533071465823
+  },
+  {
+    "file": "miraletus-far.glb",
+    "vertices": 4333,
+    "indices": 22317,
+    "variantBytes": 79298,
+    "maxError": 0.000007648468017595889
+  },
+  {
+    "file": "tiger.glb",
+    "vertices": 36836,
+    "indices": 191532,
+    "variantBytes": 677752,
+    "maxError": 0.000007656906890862736
+  },
+  {
+    "file": "tiger-mid.glb",
+    "vertices": 15058,
+    "indices": 78702,
+    "variantBytes": 277868,
+    "maxError": 0.000007652950286818339
+  },
+  {
+    "file": "tiger-far.glb",
+    "vertices": 4738,
+    "indices": 27480,
+    "variantBytes": 92864,
+    "maxError": 0.00000765099957666937
+  },
+  {
+    "file": "leopard.glb",
+    "vertices": 37439,
+    "indices": 192135,
+    "variantBytes": 683782,
+    "maxError": 0.00000765297412874677
+  },
+  {
+    "file": "leopard-mid.glb",
+    "vertices": 15067,
+    "indices": 78711,
+    "variantBytes": 277958,
+    "maxError": 0.000007653819441788556
+  },
+  {
+    "file": "leopard-far.glb",
+    "vertices": 4738,
+    "indices": 27480,
+    "variantBytes": 92864,
+    "maxError": 0.00000764605998981871
+  },
+  {
+    "file": "cougar.glb",
+    "vertices": 37109,
+    "indices": 191805,
+    "variantBytes": 680482,
+    "maxError": 0.000007655382156412927
+  },
+  {
+    "file": "cougar-mid.glb",
+    "vertices": 15175,
+    "indices": 78819,
+    "variantBytes": 279038,
+    "maxError": 0.000007648594570142109
+  },
+  {
+    "file": "cougar-far.glb",
+    "vertices": 4738,
+    "indices": 27480,
+    "variantBytes": 92864,
+    "maxError": 0.000007638126611697604
+  },
+  {
+    "file": "cheetah.glb",
+    "vertices": 37709,
+    "indices": 192405,
+    "variantBytes": 686482,
+    "maxError": 0.000007655143737794745
+  },
+  {
+    "file": "cheetah-mid.glb",
+    "vertices": 15322,
+    "indices": 78966,
+    "variantBytes": 280508,
+    "maxError": 0.00000765297412874677
+  },
+  {
+    "file": "cheetah-far.glb",
+    "vertices": 4738,
+    "indices": 27480,
+    "variantBytes": 92864,
+    "maxError": 0.00000764932632446591
+  },
+  {
+    "file": "snow-leopard.glb",
+    "vertices": 36956,
+    "indices": 191652,
+    "variantBytes": 678952,
+    "maxError": 0.000007658192729853575
+  },
+  {
+    "file": "snow-leopard-mid.glb",
+    "vertices": 15109,
+    "indices": 78753,
+    "variantBytes": 278378,
+    "maxError": 0.000007654082775143678
+  },
+  {
+    "file": "snow-leopard-far.glb",
+    "vertices": 4738,
+    "indices": 27480,
+    "variantBytes": 92864,
+    "maxError": 0.000007650609016418564
+  },
+  {
+    "file": "gemsbok.glb",
+    "vertices": 19422,
+    "indices": 114504,
+    "variantBytes": 384384,
+    "maxError": 0.000007656216621354517
+  },
+  {
+    "file": "gemsbok-mid.glb",
+    "vertices": 8656,
+    "indices": 50652,
+    "variantBytes": 170552,
+    "maxError": 0.000007654428482051223
+  },
+  {
+    "file": "gemsbok-far.glb",
+    "vertices": 3928,
+    "indices": 22662,
+    "variantBytes": 76748,
+    "maxError": 0.000007654731154382866
+  },
+  {
+    "file": "scimitar.glb",
+    "vertices": 19422,
+    "indices": 114504,
+    "variantBytes": 384384,
+    "maxError": 0.000007656749725359902
+  },
+  {
+    "file": "scimitar-mid.glb",
+    "vertices": 8656,
+    "indices": 50652,
+    "variantBytes": 170552,
+    "maxError": 0.000007658600807203264
+  },
+  {
+    "file": "scimitar-far.glb",
+    "vertices": 3928,
+    "indices": 22662,
+    "variantBytes": 76748,
+    "maxError": 0.000007654428482051223
+  },
+  {
+    "file": "addax.glb",
+    "vertices": 19422,
+    "indices": 114504,
+    "variantBytes": 384384,
+    "maxError": 0.000007658600807203264
+  },
+  {
+    "file": "addax-mid.glb",
+    "vertices": 8656,
+    "indices": 50652,
+    "variantBytes": 170552,
+    "maxError": 0.00000765595666885055
+  },
+  {
+    "file": "addax-far.glb",
+    "vertices": 3928,
+    "indices": 22662,
+    "variantBytes": 76748,
+    "maxError": 0.000007657408714334402
+  },
+  {
+    "file": "ankylosaurus.glb",
+    "vertices": 32978,
+    "indices": 180696,
+    "variantBytes": 625216,
+    "maxError": 0.00000764486789706087
+  },
+  {
+    "file": "ankylosaurus-mid.glb",
+    "vertices": 14607,
+    "indices": 75048,
+    "variantBytes": 266952,
+    "maxError": 0.000007652384042766691
+  },
+  {
+    "file": "ankylosaurus-far.glb",
+    "vertices": 7995,
+    "indices": 38004,
+    "variantBytes": 139968,
+    "maxError": 0.000007639884948729136
+  },
+  {
+    "file": "euoplocephalus.glb",
+    "vertices": 33888,
+    "indices": 185616,
+    "variantBytes": 642336,
+    "maxError": 0.000007645862255878377
+  },
+  {
+    "file": "euoplocephalus-mid.glb",
+    "vertices": 15057,
+    "indices": 77328,
+    "variantBytes": 275112,
+    "maxError": 0.000007643103599574985
+  },
+  {
+    "file": "euoplocephalus-far.glb",
+    "vertices": 8275,
+    "indices": 39324,
+    "variantBytes": 144848,
+    "maxError": 0.000007647251696552004
+  },
+  {
+    "file": "zuul.glb",
+    "vertices": 32068,
+    "indices": 175776,
+    "variantBytes": 608096,
+    "maxError": 0.000007652384042766691
+  },
+  {
+    "file": "zuul-mid.glb",
+    "vertices": 14157,
+    "indices": 72768,
+    "variantBytes": 258792,
+    "maxError": 0.000007648606972332495
+  },
+  {
+    "file": "zuul-far.glb",
+    "vertices": 7715,
+    "indices": 36684,
+    "variantBytes": 135088,
+    "maxError": 0.00000764353836246734
+  },
+  {
+    "file": "brown-bear.glb",
+    "vertices": 33827,
+    "indices": 154755,
+    "variantBytes": 580126,
+    "maxError": 0.000007632213039385216
+  },
+  {
+    "file": "brown-bear-mid.glb",
+    "vertices": 12680,
+    "indices": 61938,
+    "variantBytes": 225316,
+    "maxError": 0.00000763052482603832
+  },
+  {
+    "file": "brown-bear-far.glb",
+    "vertices": 4759,
+    "indices": 27558,
+    "variantBytes": 93188,
+    "maxError": 0.00000763157606126219
+  },
+  {
+    "file": "moon-bear.glb",
+    "vertices": 34319,
+    "indices": 155247,
+    "variantBytes": 585046,
+    "maxError": 0.000007649898529082932
+  },
+  {
+    "file": "moon-bear-mid.glb",
+    "vertices": 12713,
+    "indices": 61971,
+    "variantBytes": 225646,
+    "maxError": 0.0000076322734356149
+  },
+  {
+    "file": "moon-bear-far.glb",
+    "vertices": 4759,
+    "indices": 27558,
+    "variantBytes": 93188,
+    "maxError": 0.000007629721343516485
+  },
+  {
+    "file": "cave-bear.glb",
+    "vertices": 32729,
+    "indices": 153657,
+    "variantBytes": 569146,
+    "maxError": 0.000007632213039385216
+  },
+  {
+    "file": "cave-bear-mid.glb",
+    "vertices": 12404,
+    "indices": 61662,
+    "variantBytes": 222556,
+    "maxError": 0.00000763347148896587
+  },
+  {
+    "file": "cave-bear-far.glb",
+    "vertices": 4759,
+    "indices": 27558,
+    "variantBytes": 93188,
+    "maxError": 0.000007634544372581153
+  },
+  {
+    "file": "parasaurolophus.glb",
+    "vertices": 26556,
+    "indices": 150144,
+    "variantBytes": 512736,
+    "maxError": 0.000007656235137432077
+  },
+  {
+    "file": "parasaurolophus-mid.glb",
+    "vertices": 9043,
+    "indices": 48249,
+    "variantBytes": 168842,
+    "maxError": 0.000007643735408791041
+  },
+  {
+    "file": "parasaurolophus-far.glb",
+    "vertices": 3731,
+    "indices": 18204,
+    "variantBytes": 66256,
+    "maxError": 0.000007642068982127714
+  },
+  {
+    "file": "corythosaurus.glb",
+    "vertices": 26556,
+    "indices": 150144,
+    "variantBytes": 512736,
+    "maxError": 0.000007653188910161646
+  },
+  {
+    "file": "corythosaurus-mid.glb",
+    "vertices": 9043,
+    "indices": 48249,
+    "variantBytes": 168842,
+    "maxError": 0.000007650073246656675
+  },
+  {
+    "file": "corythosaurus-far.glb",
+    "vertices": 3731,
+    "indices": 18204,
+    "variantBytes": 66256,
+    "maxError": 0.00000763773918149857
+  },
+  {
+    "file": "edmontosaurus.glb",
+    "vertices": 26556,
+    "indices": 150144,
+    "variantBytes": 512736,
+    "maxError": 0.000007647037667202206
+  },
+  {
+    "file": "edmontosaurus-mid.glb",
+    "vertices": 9043,
+    "indices": 48249,
+    "variantBytes": 168842,
+    "maxError": 0.000007648764614232029
+  },
+  {
+    "file": "edmontosaurus-far.glb",
+    "vertices": 3731,
+    "indices": 18204,
+    "variantBytes": 66256,
+    "maxError": 0.000007642018794995487
+  },
+  {
+    "file": "formosan-macaque.glb",
+    "vertices": 39757,
+    "indices": 153825,
+    "variantBytes": 625706,
+    "maxError": 0.000007647322979753568
+  },
+  {
+    "file": "formosan-macaque-mid.glb",
+    "vertices": 13586,
+    "indices": 59292,
+    "variantBytes": 227272,
+    "maxError": 0.000007642102241522952
+  },
+  {
+    "file": "formosan-macaque-far.glb",
+    "vertices": 4380,
+    "indices": 24906,
+    "variantBytes": 84852,
+    "maxError": 0.000007634609937662296
+  },
+  {
+    "file": "japanese-macaque.glb",
+    "vertices": 39706,
+    "indices": 153774,
+    "variantBytes": 625196,
+    "maxError": 0.000007642209529867827
+  },
+  {
+    "file": "japanese-macaque-mid.glb",
+    "vertices": 13474,
+    "indices": 59175,
+    "variantBytes": 226142,
+    "maxError": 0.000007649898529082932
+  },
+  {
+    "file": "japanese-macaque-far.glb",
+    "vertices": 4380,
+    "indices": 24906,
+    "variantBytes": 84852,
+    "maxError": 0.000007635056972515875
+  },
+  {
+    "file": "lion-tailed-macaque.glb",
+    "vertices": 40042,
+    "indices": 154110,
+    "variantBytes": 628556,
+    "maxError": 0.000007647871971161457
+  },
+  {
+    "file": "lion-tailed-macaque-mid.glb",
+    "vertices": 13510,
+    "indices": 59211,
+    "variantBytes": 226502,
+    "maxError": 0.000007644338184786825
+  },
+  {
+    "file": "lion-tailed-macaque-far.glb",
+    "vertices": 4380,
+    "indices": 24906,
+    "variantBytes": 84852,
+    "maxError": 0.000007642507553085043
+  },
+  {
+    "file": "europasaurus.glb",
+    "vertices": 32976,
+    "indices": 197064,
+    "variantBytes": 657936,
+    "maxError": 0.000007643699646009416
+  },
+  {
+    "file": "europasaurus-mid.glb",
+    "vertices": 14168,
+    "indices": 84324,
+    "variantBytes": 281992,
+    "maxError": 0.000007643699646009416
+  },
+  {
+    "file": "europasaurus-far.glb",
+    "vertices": 6350,
+    "indices": 37488,
+    "variantBytes": 125776,
+    "maxError": 0.000007642507553085043
+  },
+  {
+    "file": "magyarosaurus.glb",
+    "vertices": 32776,
+    "indices": 195888,
+    "variantBytes": 653984,
+    "maxError": 0.000007643862247441735
+  },
+  {
+    "file": "magyarosaurus-mid.glb",
+    "vertices": 14070,
+    "indices": 83760,
+    "variantBytes": 280080,
+    "maxError": 0.000007652312278838558
+  },
+  {
+    "file": "magyarosaurus-far.glb",
+    "vertices": 6300,
+    "indices": 37212,
+    "variantBytes": 124824,
+    "maxError": 0.000007646679878292595
+  },
+  {
+    "file": "amargasaurus.glb",
+    "vertices": 36720,
+    "indices": 219240,
+    "variantBytes": 732240,
+    "maxError": 0.000007650256156899182
+  },
+  {
+    "file": "amargasaurus-mid.glb",
+    "vertices": 16088,
+    "indices": 95556,
+    "variantBytes": 319816,
+    "maxError": 0.000007648766040868615
+  },
+  {
+    "file": "amargasaurus-far.glb",
+    "vertices": 7358,
+    "indices": 43248,
+    "variantBytes": 145360,
+    "maxError": 0.000007648766040868615
+  },
+  {
+    "file": "savanna-elephant.glb",
+    "vertices": 36349,
+    "indices": 207951,
+    "variantBytes": 706694,
+    "maxError": 0.000007636627554902242
+  },
+  {
+    "file": "savanna-elephant-mid.glb",
+    "vertices": 15723,
+    "indices": 90897,
+    "variantBytes": 307578,
+    "maxError": 0.000007636627554902242
+  },
+  {
+    "file": "savanna-elephant-far.glb",
+    "vertices": 6386,
+    "indices": 37740,
+    "variantBytes": 126568,
+    "maxError": 0.000007636249065412493
+  },
+  {
+    "file": "asian-elephant.glb",
+    "vertices": 38002,
+    "indices": 217728,
+    "variantBytes": 739472,
+    "maxError": 0.00000764131546021618
+  },
+  {
+    "file": "asian-elephant-mid.glb",
+    "vertices": 16713,
+    "indices": 96531,
+    "variantBytes": 326766,
+    "maxError": 0.000007635056972515875
+  },
+  {
+    "file": "asian-elephant-far.glb",
+    "vertices": 6818,
+    "indices": 40296,
+    "variantBytes": 135136,
+    "maxError": 0.000007636249065412493
+  },
+  {
+    "file": "woolly-mammoth.glb",
+    "vertices": 56167,
+    "indices": 235893,
+    "variantBytes": 921122,
+    "maxError": 0.000007638931274422944
+  },
+  {
+    "file": "woolly-mammoth-mid.glb",
+    "vertices": 20931,
+    "indices": 100749,
+    "variantBytes": 368946,
+    "maxError": 0.000007636398076993345
+  },
+  {
+    "file": "woolly-mammoth-far.glb",
+    "vertices": 6818,
+    "indices": 40296,
+    "variantBytes": 135136,
+    "maxError": 0.000007633566856402041
+  }
+]

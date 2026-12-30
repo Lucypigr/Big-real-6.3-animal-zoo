@@ -1,3 +1,5 @@
+import { isPrimate } from "./primates.ts";
+import { isElephant } from "./elephants.ts";
 import { isDromaeosaur, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isBeakedGrazer, grazerModels } from "./ceratopsians.ts";
 import { isTerrapin, terrapinModels } from "./terrapins.ts";
@@ -296,7 +298,50 @@ function frostFace(species: Species, x: number, y: number, z: number, rgb: numbe
   rgb[1] += (target*.97-rgb[1])*f;
   rgb[2] += (target*.9-rgb[2])*f;
 }
+// Vertex buffers face +X before the root transform. Macaques are exported at 1/4 sculpt scale.
+// Art-directed age cues in bind space follow the existing skin weights.
+function elderFace(species: Species, x: number, y: number, z: number, rgb: number[]) {
+  const side = Math.abs(x);
+  if (isPrimate(species)) {
+    const u = 4 * side, h = 4 * y, front = 4 * z;
+    if (front < .72 || front > 1.18 || h < .96 || h > 1.64) return;
+    const cheek = blend(.11,.21,u)*blend(1.38,1.21,h)*blend(.96,1.12,h);
+    const brow = blend(1.34,1.48,h)*blend(1.64,1.51,h);
+    const ear = blend(.235,.272,u)*blend(1.15,1.26,h)*blend(1.1,.99,front);
+    const ruff = blend(.72,.91,front)*blend(1.18,1.104,front)*(1-ear);
+    const grain = .75 + .16*Math.sin(97*u+59*h) + .09*Math.cos(135*h-44*front);
+    const amount = ruff * Math.max(cheek,brow*.82) * grain;
+    const light = species==="獅尾獼猴" ? .79 : species==="日本獼猴" ? .71 : .63;
+    rgb[0]+=(light-rgb[0])*amount;
+    rgb[1]+=(light*.96-rgb[1])*amount;
+    rgb[2]+=(light*.88-rgb[2])*amount;
+    return;
+  }
+  if (z < .76 || y < .55 || y > 3.6) return;
+  const ear = blend(.54,.79,side)*blend(.76,1.35,z)*blend(2.05,1.81,z)*blend(1.44,2.2,y);
+  const trunk = blend(2.39,2.68,z)*blend(.42,.22,side)*blend(.55,1.05,y);
+  const crown = blend(2.52,2.97,y)*blend(1.32,1.89,z);
+  const grain = Math.sin(38*x-14*z)+Math.cos(51*y)+.42*Math.sin(22*z+11*x);
+  if (species==="亞洲象") {
+    // Extend the factory's warm mottling along the trunk and ear margins.
+    const f = Math.max(ear,trunk,crown*.48)*(.14+.61*blend(-.47,1.21,grain));
+    rgb[0]+=(.574-rgb[0])*f;
+    rgb[1]+=(.315-rgb[1])*f;
+    rgb[2]+=(.225-rgb[2])*f;
+  } else if (species==="長毛象") {
+    const f = Math.max(crown,ear*.34,trunk*.19)*(.47+.084*grain);
+    rgb[0]+=(.52-rgb[0])*f;
+    rgb[1]+=(.386-rgb[1])*f;
+    rgb[2]+=(.278-rgb[2])*f;
+  } else {
+    const f = Math.max(ear,crown*.6,trunk*.52)*(.31+.09*grain);
+    rgb[0]+=(.429-rgb[0])*f;
+    rgb[1]+=(.398-rgb[1])*f;
+    rgb[2]+=(.361-rgb[2])*f;
+  }
+}
 function silver(species:Species, x:number,y:number,z:number,rgb:number[]){
+  if(isPrimate(species)||isElephant(species))return elderFace(species,z,y,x,rgb);
   if(!isDenMammal(species))return frostFace(species,x,y,z,rgb);
   const front=x/burrows[species].lip;
   if(front<.57 || y<.95 || y>1.55)return;
@@ -331,7 +376,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   return (remaining: number, display: Display = 0, senior=false, seasonBand=0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
-    const grey = senior && !band && (isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species));
+    const grey = senior && !band && (isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;

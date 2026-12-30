@@ -11,6 +11,8 @@ import { coat } from "../src/markings.ts";
 import { catalog } from "../src/world.ts";
 import { equids, cervids } from "../src/equids.ts";
 import { bovidModels } from "../src/bovids.ts";
+import { primates,isPrimate } from "../src/primates.ts";
+import { elephants,isElephant } from "../src/elephants.ts";
 import { burrows } from "../src/foxes.ts";
 import { neutralSample, neutralUV } from "../src/atlas.ts";
 Logger.LogLevels = Logger.ErrorLogLevel;
@@ -20,7 +22,7 @@ const engine = new NullEngine(),
 for (const [s, { lip }] of Object.entries({
   ...burrows,
   ...Object.fromEntries(
-    [...equids, ...cervids, ...Object.keys(bovidModels)].map((s) => [s, {}]),
+    [...primates,...elephants,...equids, ...cervids, ...Object.keys(bovidModels)].map((s) => [s, {}]),
   ),
 }))
   for (const lod of ["", "-mid", "-far"]) {
@@ -64,7 +66,14 @@ for (const [s, { lip }] of Object.entries({
         assert(!diff(3));
         if (![0, 1, 2].some(diff)) continue;
         assert(!neutralSample(neutralUV.equid, uv[i * 2], uv[i * 2 + 1]));
-        assert(
+        if (isPrimate(s)) {
+          const h = pos[i*3+1]*4, front = pos[i*3]*4;
+          assert(h >= .96 && h <= 1.64 && front >= .72 && front <= 1.18);
+        } else if (isElephant(s)) {
+          const side = Math.abs(pos[i*3+2]), h=pos[i*3+1], front=pos[i*3];
+          assert(front >= .76 && h >= .55 &&
+            (side > .54 || h > 2.52 || (front > 2.39 && side < .42)));
+        } else assert(
           lip === undefined
             ? pos[i * 3] >= 0.94 &&
                 pos[i * 3 + 1] >= 1.05 &&
