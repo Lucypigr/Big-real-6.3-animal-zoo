@@ -60,57 +60,86 @@ try {
     await tap("營運");
     await tap("獸醫巡診");
   };
-  const now = seniorAt((await state()).animals[0]);
-  await p.evaluate((t) => {
-    lab.world().time = t;
-    lab.world().animals[1].adultSince = t;
-  }, now);
-  await vet();
-  await tap("聘請獸醫 $120");
-  await tap("改為僅預約");
-  await tap("定期巡檢");
-
-  await tap("工作區高齡照護");
-  const before = await state();
-  assert.equal(before.vet.rounds[1].comfortSince, now);
-  assert.equal(before.vet.rounds[2], undefined);
-  if (process.env.RELIEF) {
-    await tap("返回值班");
-    await tap("工作區 · 全園");
-    await tap("工作區 · 西區");
+  if (process.env.CIRCUIT) {
+    await vet();
+    await tap("聘請獸醫 $120");
+    await tap("改為僅預約");
     await tap("定期巡檢");
-    assert.match(await text(), /超出工作區/);
-    await tap("開啟跨區支援");
-    assert.match(await text(), /10 秒後跨區/);
-    await shot("relief");
+    await tap("開啟連續巡檢");
+    await tap("登記工作區 · 每 3 日");
+    await shot("plan");
+    await tap("追蹤獸醫");
+    const mid = await advance((w) => w.vet.checks === 1);
+    assert.equal(mid.vet.status, "連續巡檢");
+    assert.equal(mid.vet.target, 2);
+    await shot("field");
+    for (const name of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
+      await tap(name);
+    assert.deepEqual(await state(), mid);
+    const final = await advance((w) => w.vet.checks === 2);
+    assert.deepEqual(
+      final.vet.history.map((r) => r.id),
+      [1, 2],
+    );
+    await vet();
+    await tap("定期巡檢");
+    await shot("done");
+    await tap("關閉連續巡檢");
+    assert.equal((await state()).vet.circuit, undefined);
+    console.log("PASS", mid.time, final.time);
+  } else {
+    const now = seniorAt((await state()).animals[0]);
+    await p.evaluate((t) => {
+      lab.world().time = t;
+      lab.world().animals[1].adultSince = t;
+    }, now);
+    await vet();
+    await tap("聘請獸醫 $120");
+    await tap("改為僅預約");
+    await tap("定期巡檢");
+
+    await tap("工作區高齡照護");
+    const before = await state();
+    assert.equal(before.vet.rounds[1].comfortSince, now);
+    assert.equal(before.vet.rounds[2], undefined);
+    if (process.env.RELIEF) {
+      await tap("返回值班");
+      await tap("工作區 · 全園");
+      await tap("工作區 · 西區");
+      await tap("定期巡檢");
+      assert.match(await text(), /超出工作區/);
+      await tap("開啟跨區支援");
+      assert.match(await text(), /10 秒後跨區/);
+      await shot("relief");
+    }
+    await shot("book");
+    await tap("追蹤獸醫");
+    const mid = await advance((w) => w.vet.progress === 15);
+    for (const action of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
+      await tap(action);
+    assert.deepEqual(await state(), mid);
+    const after = await advance((w) => w.vet.rounds[1].checks === 1);
+    if (process.env.RELIEF) {
+      assert.equal(after.vet.zone, "東區");
+      assert.equal(after.vet.relief, true);
+      assert.ok(mid.vet.started >= now + 100);
+    }
+    assert.equal(after.vet.rounds[1].due, after.time + 600);
+    await vet();
+    await tap("定期巡檢");
+    if (process.env.RELIEF) await tap("關閉跨區支援");
+    await tap("調整 #1");
+    assert.match(await text(), /額外耗能 5%/);
+    await shot("active");
+    await tap("改回一般日巡");
+    assert.equal((await state()).vet.rounds[1].comfortSince, undefined);
+    await tap("安排高齡照護");
+    assert.match(await text(), /高齡照護待診/);
+    await tap("停止定期巡檢");
+    assert.equal((await state()).vet.rounds, undefined);
+    console.log("PASS", after.time);
   }
-  await shot("book");
-  await tap("追蹤獸醫");
-  const mid = await advance((w) => w.vet.progress === 15);
-  for (const action of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
-    await tap(action);
-  assert.deepEqual(await state(), mid);
-  const after = await advance((w) => w.vet.rounds[1].checks === 1);
-  if (process.env.RELIEF) {
-    assert.equal(after.vet.zone, "東區");
-    assert.equal(after.vet.relief, true);
-    assert.ok(mid.vet.started >= now + 100);
-  }
-  assert.equal(after.vet.rounds[1].due, after.time + 600);
-  await vet();
-  await tap("定期巡檢");
-  if (process.env.RELIEF) await tap("關閉跨區支援");
-  await tap("調整 #1");
-  assert.match(await text(), /額外耗能 5%/);
-  await shot("active");
-  await tap("改回一般日巡");
-  assert.equal((await state()).vet.rounds[1].comfortSince, undefined);
-  await tap("安排高齡照護");
-  assert.match(await text(), /高齡照護待診/);
-  await tap("停止定期巡檢");
-  assert.equal((await state()).vet.rounds, undefined);
   assert.deepEqual(errors, []);
-  console.log("PASS", after.time);
 } finally {
   await b.close();
 }

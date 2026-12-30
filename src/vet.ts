@@ -1,6 +1,6 @@
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
-import { onShift, shiftStatus } from "./shifts.ts";
+import { closing, onShift, shiftStatus } from "./shifts.ts";
 import {
   protectedContact,
   wardTick,
@@ -64,6 +64,7 @@ type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
   rounds?: Rounds;
   relief?: true;
+  circuit?: true;
   clinic?: Clinic;
   scheduled?: true;
   ward?: Ward;
@@ -318,6 +319,25 @@ function finish(w: World, v: Vet, a: Animal) {
   v.energy = Math.max(0, v.energy - 25);
   reset(v, "診察完成 · " + outcome);
 }
+export function toggleCircuit(v: Vet) {
+  if (v.circuit) delete v.circuit;
+  else v.circuit = true;
+}
+// Continue only at the end of a successful visit. Keep the normal priority
+// queue, cost and staff constraints, and never interrupt an automatic refill.
+function continueRounds(w: World, v: Vet, occupied: Map<number, number>) {
+  if (!v.circuit || !v.duty || !onShift(w,"獸醫") || closing(w,"獸醫") ||
+      v.energy < 25 || v.wear >= 4 || w.watch?.incident ||
+      (v.clinic?.auto && v.stock <= 1)) return;
+  const next = pick(w,v,v.staff.p);
+  if (!next?.scheduled) return;
+  const a = w.animals.find(b=>b.id===next.id)!;
+  if (!approach(w,v.staff.p,a.p,occupied)) return;
+  v.target = next.id;
+  v.scheduled = true;
+  v.started = w.time;
+  v.status = "連續巡檢";
+}
 export function vetHolds(w: World, a: Animal) {
   const v = w.vet;
   return v?.target === a.id && v.progress > 0;
@@ -399,6 +419,7 @@ export function vetTick(w: World, occupied: Map<number, number>) {
       if (w.time % 10 === 0 && (!v.duty || v.energy < 100))
         v.energy = Math.min(100, v.energy + 5);
       if (!onShift(w,"獸醫")) { v.status=shiftStatus(w,"獸醫"); return; }
+      v.status = "入口待命";
       if (
         w.time % 10 ||
         !v.duty ||
@@ -429,14 +450,20 @@ export function vetTick(w: World, occupied: Map<number, number>) {
       v.progress++;
       s.work = Math.floor(v.progress / (v.trained ? 2 : 4));
       v.status = "現場診察";
-      if (v.progress >= (v.trained ? 20 : 40)) finish(w, v, a);
+      if (v.progress >= (v.trained ? 20 : 40)) {
+        finish(w, v, a);
+        if (v.history.at(-1)?.outcome !== "缺藥") continueRounds(w,v,occupied);
+      }
       return;
     }
     s.job = null;
     s.work = 0;
     v.progress = 0;
+    // A moving animal already reserves its destination. Meet it there
+    // instead of running after the tile it is leaving. Never hold it mid-step.
+    const arriving = v.circuit && a?.t && !a.passage ? a.path[0] : undefined;
     let path = a
-      ? approach(w, s.p, a.p, occupied)
+      ? (arriving !== undefined ? approach(w,s.p,arriving,occupied) : null) ?? approach(w, s.p, a.p, occupied)
       : route(
           w,
           s.p,
@@ -479,6 +506,7 @@ export function validVet(w: World) {
     v.version !== 1 ||
     ![v.duty, v.auto, v.trained].every((b) => typeof b === "boolean") ||
     !zones.includes(v.zone) ||
+    (v.circuit !== undefined && v.circuit !== true) ||
     (v.relief !== undefined && v.relief !== true) ||
     ![
       v.energy,

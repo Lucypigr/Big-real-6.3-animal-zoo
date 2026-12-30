@@ -1,3 +1,4 @@
+import {blocked as clinicBlock} from "./clinic.ts";
 import {seniorAt} from "./growth.ts";
 import { scheduleChecks,seniorRounds,comfortRemaining } from "./rounds.ts";
 import { shiftStatus } from "./shifts.ts";
@@ -12,7 +13,7 @@ import { active } from "./expedition.ts";
 import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
 import {
-  zones, toggleRelief,
+  zones, toggleRelief, toggleCircuit,
   stopChecks, checkStatus, inZone,
   recruit,
   request,
@@ -133,6 +134,13 @@ export function vetPanel(
       rows.push("定期巡檢 · "+roster.length+" 隻 · "+v.zone,
         "新登記即排首診，之後從完成日起算。危急優先，接著單次預約、到期巡檢。僅預約模式仍執行。每 4 診需保養。",
         "器材餘 "+(4-v.wear)+" 次 · 藥料 "+v.stock+" 份 · "+v.status);
+      const tune = v.wear === 4;
+      const station = v.clinic;
+      if (station && !station.trip && (tune ? station.bench?.auto : station.auto && v.stock <= 1)) {
+        const reason = clinicBlock(w, tune);
+        if (reason) rows.push((tune ? "自動整備" : "自動補藥")+"暫停 · "+reason);
+      }
+      if(v.circuit)rows.push("連續巡檢 · 完診後就近接續到期任務，體力不足或需補給時返站。");
       const outside=roster.filter(b=>!inZone(b,v.zone)&&v.rounds![b.id].due<=w.time&&v.target!==b.id);
       rows.push("區外到期 "+outside.length+" 隻 · "+(v.relief?"逾期 10 秒可跨區派診，原工作區不變。":"跨區支援關閉。開啟後可接手逾期 10 秒的區外巡檢。"));
       rows.push("工作區高齡 "+elders.length+" 隻 · 高齡照護會改為每日巡檢。完成後一園日額外行動耗能由 15% 降至 5%。");
@@ -257,7 +265,7 @@ export function vetPanel(
       !!v,
       page,
       v?.duty,
-      v?.zone, v?.relief,
+      v?.zone, v?.relief, v?.circuit,
       v?.auto,
       v?.trained,
       v?.orders.includes(selected),
@@ -293,6 +301,10 @@ export function vetPanel(
         set(page, "現有出診結束後按新工作區派工");
       });
     } else if (page === "定期") {
+      action(v.circuit?"關閉連續巡檢":"開啟連續巡檢",()=>{
+        toggleCircuit(v);
+        set(page,v.circuit?"移動途中會預先前往個體下一格旁等候。":"完成目前診察後返回入口。");
+      });
       action(v.relief?"關閉跨區支援":"開啟跨區支援",()=>{
         toggleRelief(v);
         set(page,"既有出診繼續，後續派工依新設定。");

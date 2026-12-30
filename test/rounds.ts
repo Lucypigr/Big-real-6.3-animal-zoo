@@ -16,6 +16,7 @@ import { scheduleChecks } from "../src/rounds.ts";
 import {
   recruit,
   toggleRelief,
+  toggleCircuit,
   provision,
   shift,
   checkStatus,
@@ -369,4 +370,53 @@ test("東西區同時候診，危急優先，同等健康先處理區內單次�
     assert.deepEqual(v.orders, []);
     assert.deepEqual(load(w), w);
   }
+});
+
+import { setShift } from "../src/shifts.ts";
+test("連續巡檢在鄰格完成後接續，轉診存檔不重複計費，停巡可返站", () => {
+  const w = demo();
+  recruit(w);
+  const v = w.vet!;
+  toggleCircuit(v);
+  v.auto = false;
+  scheduleChecks(w, [1, 2], 3);
+  until(w, () => v.checks === 1);
+  assert.notEqual(v.staff.p, gate);
+  assert.equal(v.target, 2);
+  assert.equal(v.scheduled, true);
+  assert.equal(v.progress, 0);
+  assert.equal(v.energy, 75);
+  const saved = load(w);
+  const cancel = load(w);
+  stopChecks(cancel, 2);
+  until(cancel, () => cancel.vet!.staff.p === gate);
+  assert.equal(cancel.vet!.checks, 1);
+  for (const park of [w, saved]) {
+    until(park, () => park.vet!.checks === 2);
+    assert.deepEqual(
+      park.vet!.history.map((r) => r.id),
+      [1, 2],
+    );
+    assert.equal(park.vet!.wear, 2);
+    assert.equal(park.vet!.energy, 50);
+  }
+  assert.deepEqual(saved, w);
+  const bad = load(w);
+  Object.assign(bad.vet!, { circuit: 1 });
+  assert.throws(() => load(bad));
+});
+test("連續巡檢不在早班收班返程時再接單", () => {
+  const w = demo();
+  w.time = 200;
+  recruit(w);
+  const v = w.vet!;
+  toggleCircuit(v);
+  v.auto = false;
+  assert.equal(setShift(w, "獸醫", "早班"), "");
+  scheduleChecks(w, [1, 2], 3);
+  until(w, () => v.checks === 1);
+  assert.equal(w.shifts!.獸醫!.closing, true);
+  assert.equal(v.target, undefined);
+  assert.equal(v.status.startsWith("診察完成"), true);
+  assert.deepEqual(load(w), w);
 });
