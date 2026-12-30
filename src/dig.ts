@@ -1,3 +1,5 @@
+import { allocate } from "./finance.ts";
+import { trialFee, trialTicks, sectionFor } from "./strata.ts";
 import { catalog, type Species } from "./fauna.ts";
 import { gate, type World } from "./world.ts";
 import { supplied } from "./utilities.ts";
@@ -42,7 +44,8 @@ export const sites = [
 export type Dig = {
   site: number;
   half: number;
-  decision?: "裝備" | "繞行";
+  decision?: "裝備" | "繞行" | "試掘";
+  row?: number;
   wait: number;
 };
 export type DigRecord = {
@@ -50,7 +53,8 @@ export type DigRecord = {
   attempt: number;
   species: Species;
   at: number;
-  decision: "裝備" | "繞行";
+  decision: "裝備" | "繞行" | "試掘";
+  row?: number;
   found: boolean;
 };
 export const isSite = (i: number) =>
@@ -68,6 +72,33 @@ export function pending(w: World) {
     c?.due !== undefined &&
     c.due - w.time <= d.half
   );
+}
+export function successLimit(
+  n: Species,
+  seed: number,
+  attempt: number,
+  d: Pick<Dig, "site" | "decision" | "row">,
+) {
+  const base = odds(n, d.site, d.decision === "裝備");
+  if (d.decision !== "試掘") return base;
+  return base + (sectionFor(seed, attempt, d.site).answer === d.row ? 12 : -5);
+}
+const validRow = (row: number | undefined) =>
+  row !== undefined && Number.isInteger(row) && row >= 0 && row < 3;
+export function trialDig(w: World, row: number) {
+  const s = w.institute,
+    d = s?.current?.dig;
+  if (!s || !d || !pending(w)) return "目前沒有待處理的現場事件";
+  if (!validRow(row)) return "請選擇剖面上的岩層";
+  if (!supplied(w, gate)) return "請先恢復研究站供電與供水";
+  if (w.cash < trialFee) return "試掘經費不足，可改用裝備或繞行";
+  w.cash -= trialFee;
+  w.spent += trialFee;
+  allocate(w, "research", trialFee);
+  d.decision = "試掘";
+  d.row = row;
+  d.wait = trialTicks;
+  return "";
 }
 export function respondDig(w: World, choice: "裝備" | "繞行") {
   const s = w.institute,
@@ -108,11 +139,13 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
       ![60, 45, 30, 23].includes(d.half) ||
       !Number.isSafeInteger(d.wait) ||
       d.wait < 0 ||
-      d.wait > 40 ||
-      (d.wait !== 0 && d.decision !== "繞行") ||
+      d.wait >
+        (d.decision === "試掘" ? trialTicks : d.decision === "繞行" ? 40 : 0) ||
+      (d.decision === "試掘" ? !validRow(d.row) : d.row !== undefined) ||
       (d.decision !== undefined &&
         d.decision !== "裝備" &&
-        d.decision !== "繞行")
+        d.decision !== "繞行" &&
+        d.decision !== "試掘")
     )
       return false;
     const left = a.due - w.time;
@@ -142,7 +175,10 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
       typeof r.species !== "string" ||
       !Object.hasOwn(catalog, r.species) ||
       !extinct(r.species) ||
-      (r.decision !== "裝備" && r.decision !== "繞行") ||
+      (r.decision === "試掘" ? !validRow(r.row) : r.row !== undefined) ||
+      (r.decision !== "裝備" &&
+        r.decision !== "繞行" &&
+        r.decision !== "試掘") ||
       typeof r.found !== "boolean"
     )
       return false;

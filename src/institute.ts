@@ -1,6 +1,6 @@
 import { escortTick, validEscort, type Escort } from "./transfer.ts";
 import { rangeTick, rangeReport } from "./range.ts";
-import {holdDig,validDig,odds,isSite,type Dig,type DigRecord} from "./dig.ts";
+import {holdDig,validDig,successLimit,isSite,type Dig,type DigRecord} from "./dig.ts";
 import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
 import { fastTrack } from "./trends.ts";
 import {
@@ -225,7 +225,7 @@ export function explore(w:World,n:Species,site:number){
   return "";
 }
 // Keep field outcomes independent of visitor traffic and camera sampling.
-function roll(c: Case, seed: number) {
+function roll(c: Pick<Case,"species"|"attempt"|"phase">, seed: number) {
   let x = c.attempt ^ seed;
   for (const ch of c.species + c.phase)
     x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
@@ -277,10 +277,10 @@ export function fieldTick(w: World) {
   const t = c.phase as Task,
     outcome = roll(c, w.institute!.seed);
   if(local)finishHatch(w);
-  const limit=c.dig?odds(c.species,c.dig.site,c.dig.decision==="裝備"):local?85:chance(t,c.careful);
+  const limit=c.dig?successLimit(c.species,w.institute!.seed,c.attempt,c.dig):local?85:chance(t,c.careful);
   if(c.dig){
     const log=w.institute!.digs??=[];
-    log.push({species:c.species,site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,found:outcome<limit});
+    log.push({species:c.species,site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,...(c.dig.row===undefined?{}:{row:c.dig.row}),found:outcome<limit});
     if(log.length>6)log.shift();
     delete c.dig;
   }
@@ -388,6 +388,11 @@ export function validInstitute(w: World) {
     total += w.district.workOut - w.district.workIn;
   }
   if (!validDig(w,extinct)) return false;
+  for (const r of s.digs ?? []) {
+    if (r.decision !== "試掘") continue;
+    const outcome = roll({ species:r.species, attempt:r.attempt, phase:"發掘" },s.seed);
+    if (r.found !== (outcome < successLimit(r.species,s.seed,r.attempt,r))) return false;
+  }
   if (!validEscort(w)) return false;
   if (!validMonitor(w) || !validCourse(w)) return false;
   credit += s.monitor?.completed ?? 0;

@@ -1,4 +1,14 @@
-import { sites, odds, eventFor, pending, respondDig } from "./dig.ts";
+import { stamp } from "./strataView.ts";
+import { sectionFor, reading, trialFee, trialTicks } from "./strata.ts";
+import {
+  sites,
+  odds,
+  eventFor,
+  pending,
+  respondDig,
+  trialDig,
+  successLimit,
+} from "./dig.ts";
 import {
   explore,
   commissionCost,
@@ -97,7 +107,7 @@ export function digPanel(
         odds(n, site, false) +
         "–" +
         odds(n, site, true) +
-        "%。",
+        "%。另可依現場線索選層試掘。",
     );
     action(
       "派隊 $" + commissionCost(w, "發掘"),
@@ -115,11 +125,46 @@ export function digPanel(
     action(detour + " · 加 4 秒 · " + odds(n, site, false) + "%", () =>
       run(() => respondDig(w, "繞行"), "已採用備案"),
     );
+    const survey = sectionFor(s.seed, c!.attempt, site);
+    const base = odds(n, site, false);
+    text("另案 · 岩層試掘", "h3");
+    text(survey.clue);
+    text(
+      "選一層送驗，花費 $" +
+        trialFee +
+        "、加 " +
+        trialTicks / 10 +
+        " 秒，不加耗材。線索吻合 " +
+        (base + 12) +
+        "%，未吻合 " +
+        (base - 5) +
+        "%。",
+      "small",
+    );
+    let row = -1;
+    const buttons = survey.layers.map((name, i) => {
+      const button = action(["上層", "中層", "下層"][i] + " · " + name, () => {
+        row = i;
+        buttons.forEach((b, j) =>
+          b.setAttribute("aria-pressed", String(i === j)),
+        );
+        send.disabled = false;
+        send.textContent = "試掘" + name + " $" + trialFee;
+      });
+      button.setAttribute("aria-pressed", "false");
+      stamp(button, site, survey.order[i]);
+      return button;
+    });
+    const send = action("選層後確認試掘", () =>
+      run(() => trialDig(w, row), "已送出試掘指示"),
+    );
+    send.disabled = true;
   } else {
+    if (d.decision === "試掘") text(reading(s.seed, c!.attempt, site, d.row!));
     text(
       d.decision
         ? "現場回報已收到 · 成功率 " +
-            odds(n, site, d.decision === "裝備") +
+            successLimit(n, s.seed, c!.attempt, d) +
             "%"
         : "調查隊正在前往" + here.name + "，抵達後請決定如何應對。",
     );

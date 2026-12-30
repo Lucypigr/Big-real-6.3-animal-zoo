@@ -638,3 +638,6 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 ### 0.2.58 · 象耳散熱
 沿用 tools/elephant.py 生成的原創象類三種、九份模型，src/earMotion.ts 重新取樣既有耳根與耳緣骨架動作。無新增外部素材或授權費。長毛象行為為推測重建。
+
+### 0.2.60 · 化石調查岩層
+三地九款岩層圖紋為專案原創 SVG，見 src/strataView.ts，配合 src/strata.ts 的虛構調查紀錄使用。無外部素材或新增費用。

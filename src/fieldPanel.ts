@@ -1,3 +1,4 @@
+import {reading,sectionFor} from "./strata.ts";
 import {vehicle,handover} from "./escortVehicle.ts";
 import { recallEscort, escortStatus } from "./transfer.ts";
 import { ageDays, enrollRange, intervene, rangeReport, responses } from "./range.ts";
@@ -116,7 +117,9 @@ export function fieldPanel(
     for(const r of [...(s.digs??[])].reverse()){
       const incident=eventFor(s.seed,r.attempt,r.site);
       add("small",sites[r.site].name+" · 第 "+r.attempt+" 次委託 · "+(r.found?"入藏":"線索中斷"));
-      add("p",incident[0]+" → "+incident[r.decision==="裝備"?1:2]);
+      if(r.decision==="試掘")
+        add("p",sectionFor(s.seed,r.attempt,r.site).clue+" → "+reading(s.seed,r.attempt,r.site,r.row!));
+      else add("p",incident[0]+" → "+incident[r.decision==="裝備"?1:2]);
       action("查閱"+r.species,()=>{state.records=false;select(r.species)});
     }
     const count=s.digs?.at(-1)?.attempt;

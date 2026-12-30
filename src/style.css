@@ -768,7 +768,7 @@ section:has(#companions) small {display:block;margin:9px 3px;line-height:1.5;}
 
 .digChart {position:relative; isolation:isolate; border-radius:12px; overflow:hidden; margin:8px 2px; background:#548989}
 .digChart svg {display:block;width:100%;height:auto}
-section .digChart button {position:absolute; margin:0; transform:translate(-50%,-50%); min-height:44px;padding:5px 8px; color:#24473c; background:#fff8dc; border:2px solid #f5da9b;box-shadow:0 2px 4px #21332966}
+section .digChart button {position:absolute;white-space:nowrap;width:max-content; margin:0; transform:translate(-50%,-50%); min-height:44px;padding:5px 8px; color:#24473c; background:#fff8dc; border:2px solid #f5da9b;box-shadow:0 2px 4px #21332966}
 section .digChart button:nth-of-type(1){left:21%;top:42%}
 section .digChart button:nth-of-type(2){left:73%;top:25%}
 section .digChart button:nth-of-type(3){left:77%;top:76%}
@@ -793,3 +793,11 @@ section .digChart button.on {background:#75391f;color:white;opacity:1;border-col
   background: #a33421;
   color: white;
 }
+
+section button.bedSample {
+  display:flex; align-items:center; gap:12px; width:100%; margin:4px 0;
+  min-height:48px; padding:5px 9px; text-align:left;
+  background:#fff6df; color:#463220; border:1px solid #b6a27e;
+}
+.bedSample svg { display:block; max-width:27vw; }
+section button.bedSample[aria-pressed=true] { background:#734122; color:#fff9e8; }
