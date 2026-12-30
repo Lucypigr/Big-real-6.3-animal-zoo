@@ -32,6 +32,10 @@ for (const { species, family } of rigContracts.values()) {
     const initial = row.domain === "水生" ? 3 : 2;
     assert.equal(w.animals.length, initial);
     assert.equal(borrow(w, 3600), "");
+    if (species === "細吻魚龍") {
+      row.expanded = [155, 156, 157, 158];
+      for (const p of row.expanded) assert.equal(edit(w, p, "池塘"), "");
+    }
     if (species === "異齒龍") {
       assert.equal(edit(w, 95, "食臺"), "");
       row.tray = 95;

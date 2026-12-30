@@ -30,6 +30,26 @@
       "stride": 0.887,
       "domain": "水生",
       "extinct": true
+    },
+    "細吻魚龍": {
+      "asset": "leptonectes",
+      "latin": "Leptonectes tenuirostris",
+      "length": 2.32,
+      "cost": 675,
+      "speed": 0.416,
+      "stride": 1.918,
+      "domain": "水生",
+      "extinct": true
+    },
+    "豪夫魚龍": {
+      "asset": "hauffiopteryx",
+      "latin": "Hauffiopteryx typicus",
+      "length": 1.64,
+      "cost": 595,
+      "speed": 0.382,
+      "stride": 1.308,
+      "domain": "水生",
+      "extinct": true
     }
   }
 }

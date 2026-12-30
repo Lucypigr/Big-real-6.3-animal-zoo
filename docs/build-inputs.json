@@ -255,6 +255,14 @@
     },
     "source": "635ed3c89165c6bd454ae8b87976039c8a2aa7eb495ec94f3211692a2f0f400f"
   },
+  "hauffiopteryx": {
+    "outputs": {
+      "hauffiopteryx-far.glb": "04c409a3c0167c18a7239734aa01261f8d1f97d6058b03b696d8137fa5336418",
+      "hauffiopteryx-mid.glb": "2dc714f3e5d7cfaa0880d761d16f10c837926a3401e084a0af926fcfb6c7fb9f",
+      "hauffiopteryx.glb": "e51268f5151023bbdae27e5308f1638c74653eedfc7d24d3e3c49ccba1757358"
+    },
+    "source": "e2b2bf7480ad1fe0fe94ee7843d4aba042b55d2bc94faf5715ef7df2019e7775"
+  },
   "hector": {
     "outputs": {
       "hector-far.glb": "b334f0d10c1ea1a0b8588ce1481040083394c38096f589bedc9c979be66abb17",
@@ -334,6 +342,14 @@
       "leptoceratops.glb": "10e28f3f197a972c6f7e1f075685ec76a1d92dc9c109ec8d89cdccebef22f099"
     },
     "source": "b3aac1488e967c08630c1d169fd9cc321a291c2a992a35e964dcafd38a25fd02"
+  },
+  "leptonectes": {
+    "outputs": {
+      "leptonectes-far.glb": "8a96f29e632ce892f10a62085f6a704568cff9e7ec2a764146a2d80d4ffb2892",
+      "leptonectes-mid.glb": "c8f8b2f7b6ec1def38753f9973359cc64bc7e761257752fb6a251a0ddb4ead25",
+      "leptonectes.glb": "e3805c68019da4e760e3f280fe2a1ac42f975136c21d22e821adb3ba3285a0fe"
+    },
+    "source": "481120db9dc3365541840d1f7bfe8b5adac6e6fbb4b99fbfe91ea4afc94a7e53"
   },
   "lion-tailed-macaque": {
     "outputs": {

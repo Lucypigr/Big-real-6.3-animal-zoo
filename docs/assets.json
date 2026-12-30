@@ -4344,6 +4344,186 @@
     ]
   },
   {
+    "file": "leptonectes.glb",
+    "sha256": "e3805c68019da4e760e3f280fe2a1ac42f975136c21d22e821adb3ba3285a0fe",
+    "size": 2878740,
+    "triangles": 38396,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "leptonectes-mid.glb",
+    "sha256": "c8f8b2f7b6ec1def38753f9973359cc64bc7e761257752fb6a251a0ddb4ead25",
+    "size": 749864,
+    "triangles": 14003,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "leptonectes-far.glb",
+    "sha256": "8a96f29e632ce892f10a62085f6a704568cff9e7ec2a764146a2d80d4ffb2892",
+    "size": 310508,
+    "triangles": 4994,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "hauffiopteryx.glb",
+    "sha256": "e51268f5151023bbdae27e5308f1638c74653eedfc7d24d3e3c49ccba1757358",
+    "size": 2808204,
+    "triangles": 38396,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "hauffiopteryx-mid.glb",
+    "sha256": "2dc714f3e5d7cfaa0880d761d16f10c837926a3401e084a0af926fcfb6c7fb9f",
+    "size": 745492,
+    "triangles": 14003,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
+    "file": "hauffiopteryx-far.glb",
+    "sha256": "04c409a3c0167c18a7239734aa01261f8d1f97d6058b03b696d8137fa5336418",
+    "size": 310456,
+    "triangles": 4994,
+    "bones": [
+      "thorax",
+      "waist",
+      "lumbar",
+      "peduncle",
+      "caudal",
+      "fan",
+      "epicaudal",
+      "hypocaudal",
+      "pelvic-1",
+      "pelvic-1_tip",
+      "pelvic1",
+      "pelvic1_tip",
+      "dorsal",
+      "head",
+      "dentary",
+      "pectoral-1",
+      "pectoral-1_tip",
+      "pectoral1",
+      "pectoral1_tip"
+    ],
+    "clips": [
+      "PelagicAction"
+    ]
+  },
+  {
     "file": "rhamphorhynchus.glb",
     "sha256": "e8b5600028728083a24bdca26e60dcacb2539c0bcaedb226700f86df994d163a",
     "size": 2840680,

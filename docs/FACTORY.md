@@ -655,3 +655,7 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 沿用 43 骨母版。src/skates.json 管物種鍵和游速，tools/skates.json 管幾何、背棘、振幅與種子，tools/skates.py 管背面圖案。src/skates.ts 和 src/fieldGuide.ts 分別接入繁育照護和辨識。執行 node test/skates.ts 檢查鍵值、學名、相對鰭盤比例與玩家流程。比例檢查可抓出只縮放、改色或誤用同一份參數，實際形態仍需回看。
 
 共用表皮演算法變更用 sh tools/export.sh --family skate --resume。這次五種回匯，三種既有成品逐位相同，只新增六檔。再次執行 sh tools/export.sh --family skate --plan 為空。單種資料調整可用 sh tools/export.sh --species brachyura --plan 確認範圍，再改用 --resume。建置後啟動 vite preview，用 URL 指向該站，執行 FISH=金斑鰩,藍眼斑鰩 node tools/skate.mjs。
+
+### 0.2.68 · 魚龍擴至五種
+
+用 src/ichthyosaurs.json 的 asset 串接 tools/ichthyosaurs.json 形態參數，src/ichthyosaurs.ts 登錄換氣、眼鼻位置、成長與福利，src/fieldGuide.ts 登錄圖鑑。用 python3 tools/factory.py --species leptonectes --species hauffiopteryx 產出六檔，重跑 --plan 核對快取。node test/ichthyosaurs.ts 逐組比對五項形態比例、推進參數與眼鼻定位，避免只改尺寸或顏色。[實景與繁育驗證](ichthyosaurs-0268.md)。

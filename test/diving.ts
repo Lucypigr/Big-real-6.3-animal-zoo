@@ -1,7 +1,7 @@
 import { isCetacean } from "../src/cetaceans.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo, edit, tick, fresh, N, type World } from "../src/world.ts";
+import { demo, edit, tick, fresh, N, toolCost, type World } from "../src/world.ts";
 import { offspring } from "../src/traits.ts";
 import {
   pelagic,
@@ -65,6 +65,15 @@ export function verifyDivingSpecies(name: AirBreather) {
   });
   test(name + "：妊娠、取消、跨存檔生產、親子與經營收入", () => {
     let w = demo(name, false, true);
+    if (name === "細吻魚龍") {
+      const before = structuredClone(w);
+      assert.match(begin(w, 1, 2), /擴充 4 格/);
+      assert.deepEqual(w, before);
+      while (w.cash < 4 * toolCost("池塘") && w.time < 1200) tick(w);
+      assert.ok(w.tickets > 0);
+      for (const cell of [155, 156, 157, 158])
+        assert.equal(edit(w, cell, "池塘"), "");
+    }
     assert.equal(begin(w, 1, 2), "");
     assert.ok(cancel(w, 1));
     assert.equal(begin(w, 2, 1), "");

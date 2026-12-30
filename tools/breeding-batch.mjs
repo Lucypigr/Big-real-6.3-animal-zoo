@@ -2,7 +2,7 @@ import { evidence } from "./evidence.mjs";
 import { isBenthos } from "../src/catsharks.ts";
 import { isSkate } from "../src/skates.ts";
 // Replays the normal paired nursery flow, including paid pond extensions.
-import { demo, tick, edit } from "../src/world.ts";
+import { demo, tick, edit, toolCost } from "../src/world.ts";
 import { rigContracts } from "../src/fauna.ts";
 import { begin, condition, sex } from "../src/family.ts";
 import { midpoint, offspring } from "../src/traits.ts";
@@ -29,10 +29,11 @@ for (const { species, family } of rigContracts.values()) {
       assert.equal(begin(w, 1, 2), reason);
       const pond =
         ["ichthyosaur","plesiosaur","mosasaur","cetacean"].includes(family)
-          ? [84]
+          ? (species === "細吻魚龍" ? [129, 155, 156, 157, 158] : [84])
           : isBenthos(species)
             ? [141, 142, 143, 95, 110, 125, 140]
             : [99, 100, 115, 126, 127, 128, 129];
+      while (w.cash < pond.length * toolCost("池塘") && w.time < 1200) tick(w);
       for (const p of pond) {
         assert.equal(edit(w, p, "池塘"), "");
         r.expanded.push(p);

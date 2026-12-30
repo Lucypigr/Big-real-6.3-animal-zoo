@@ -128,6 +128,14 @@ const plates: Record<string, [string, string, string?]> = {
     "狹翼魚龍的頭骨相對較小，前肢較狹長。帶有胚胎的化石為胎生提供了證據。",
     wiki + "Stenopterygius",
   ],
+  leptonectes: [
+    "細吻魚龍的長吻與大眼眶非常醒目。觀察牠側身轉彎時，吻端和胸鰭掃過的範圍。",
+    wiki + "Leptonectes",
+  ],
+  hauffiopteryx: [
+    "豪夫魚龍生活於早侏羅世。復原時以骨骼推估身體輪廓，皮膚的細斑和配色屬藝術想像。",
+    wiki + "Hauffiopteryx",
+  ],
   mixosaurus: [
     "三疊紀的混魚龍有較長的尾段與低矮的尾鰭，外形與後來的侏羅紀魚龍不同。",
     wiki + "Mixosaurus",

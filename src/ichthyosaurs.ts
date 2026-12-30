@@ -78,6 +78,48 @@ const torpedo: Record<Ichthyosaur, MarineLife> = {
     eye: 0.186,
     naris: 0.135,
   },
+  細吻魚龍: {
+    body: [0.132, 0.168, 0.061],
+    care: [
+      "海生肉食 · 小魚、頭足類",
+      "細長吻部需迴轉空間。保留連續長水道與開闊水面，食臺靠同高岸線。",
+    ],
+    nursery: {
+      minutes: 26, size: 0.412, head: 0.156, tail: -0.097,
+      appetite: 0.184, fin: 0.079,
+    },
+    coats: ["靛青背帶", "砂褐背帶", "深藍背帶"],
+    bank: ["#356f89", "#a69269", 0.31, 0.67],
+    soil: ["116,175,193", "183,168,125"],
+    grass: [121, 145, 102, 0.23, 0.38],
+    space: { area: 6, line: 5, pool: 0, social: false },
+    gestation: 51,
+    dive: 215,
+    depth: 0.626,
+    eye: 0.264,
+    naris: 0.192,
+  },
+  豪夫魚龍: {
+    body: [0.169, 0.221, 0.079],
+    care: [
+      "海生肉食 · 小魚、軟體動物",
+      "體軀較深，需定期浮升換氣。維持水面連通，讓幼體也能接近岸邊食臺。",
+    ],
+    nursery: {
+      minutes: 21, size: 0.408, head: 0.165, tail: -0.071,
+      appetite: 0.158, fin: 0.087,
+    },
+    coats: ["石灰淡斑", "暖灰淡斑", "銀灰淡斑"],
+    bank: ["#65888b", "#ac9162", 0.33, 0.66],
+    soil: ["142,176,181", "183,164,129"],
+    grass: [137, 151, 104, 0.24, 0.29],
+    space: { area: 5, line: 4, pool: 0, social: false },
+    gestation: 42,
+    dive: 172,
+    depth: 0.552,
+    eye: 0.198,
+    naris: 0.144,
+  },
   混魚龍: {
     body: [0.139, 0.183, 0.067],
     care: [

@@ -647,3 +647,10 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 - [金斑鰩 Raja brachyura](https://en.wikipedia.org/wiki/Blonde_ray) · 較寬長鰭盤、邊緣深斑與淺色斑塊。園區與追蹤鏡頭使用 public/brachyura.glb、public/brachyura-mid.glb、public/brachyura-far.glb。
 - [藍眼斑鰩 Raja miraletus](https://en.wikipedia.org/wiki/Brown_ray) · 較薄鰭盤、雙側藍色眼斑與金邊。園區與追蹤鏡頭使用 public/miraletus.glb、public/miraletus-mid.glb、public/miraletus-far.glb。
+
+### 2026-12-30 · 0.2.68 · 魚龍
+
+本專案原創，沿用專案資產授權。幾何、表皮、蒙皮、骨架與動作來自 tools/ichthyosaur.py、tools/ichthyosaurs.py、tools/pelagic.py、tools/ichthyosaurs.json 及 src/ichthyosaurs.json。以 Blender 4.3.2、Python、NumPy、SciPy、Pillow 生成，無外部美術或新增費用。以下為圖鑑延伸閱讀。中文為遊戲名稱，體型、軟組織和體色為推測復原。
+
+- [細吻魚龍 Leptonectes tenuirostris](https://en.wikipedia.org/wiki/Leptonectes) · 長吻、窄胸鰭、較淺尾葉。園區與追蹤使用 public/leptonectes.glb、public/leptonectes-mid.glb、public/leptonectes-far.glb。
+- [豪夫魚龍 Hauffiopteryx typicus](https://en.wikipedia.org/wiki/Hauffiopteryx) · 深腹、較大的眼眶、寬前肢。園區與追蹤使用 public/hauffiopteryx.glb、public/hauffiopteryx-mid.glb、public/hauffiopteryx-far.glb。
