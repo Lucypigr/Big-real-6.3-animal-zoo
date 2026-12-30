@@ -31,7 +31,16 @@ export function teaLoad(w: World, p: number) {
   };
 }
 
-export function teaRoute(w: World, from: number, retry = false, buyer?: Buyer) {
+// Only the forecast supplies these sets. A refusal requires an otherwise
+// viable counter, not merely an expensive shop somewhere on the map.
+export type TeaAudit = Map<number, Set<number>>;
+export function teaRoute(
+  w: World,
+  from: number,
+  retry = false,
+  buyer?: Buyer,
+  audit?: TeaAudit,
+) {
   const { ticks, limit } = serviceRules.茶屋;
   let best: number[] | null = null,
     score = Infinity;
@@ -45,7 +54,9 @@ export function teaRoute(w: World, from: number, retry = false, buyer?: Buyer) {
     )
       continue;
     const price = teaPrice(c);
-    if (buyer && c.teaPrice !== undefined && price > teaLimit(buyer)) continue;
+    const refused =
+      buyer && c.teaPrice !== undefined && price > teaLimit(buyer);
+    if (refused && !audit) continue;
     const path = route(w, from, false, (d) => d === p);
     if (!path?.length) continue;
     const { arrivals, queued, backlog } = teaLoad(w, p);
@@ -62,6 +73,10 @@ export function teaRoute(w: World, from: number, retry = false, buyer?: Buyer) {
     const wait = Math.max(0, ready - eta);
     if (Math.ceil(wait / ticks) >= limit) continue;
     if (retry && ahead >= c.stock) continue;
+    if (refused) {
+      audit?.get(p)?.add(buyer.id);
+      continue;
+    }
     const risk = ahead >= c.stock ? limit * ticks : 0;
     const cost = eta + wait + risk + (price - serviceRules.茶屋.fee) * 5;
     if (cost < score || (cost === score && path.length < best!.length)) {

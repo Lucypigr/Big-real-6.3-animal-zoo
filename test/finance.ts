@@ -395,3 +395,64 @@ test("拆掉折扣店後全園保留歷史杯數與金額，同址重建恢復�
   assert.equal(teaRevenue(again.land[6]), 0);
   assert.deepEqual(load(again), again);
 });
+
+import { projectTea } from "../src/teaStudy.ts";
+test("茶價試算與真實一天的分店分流、庫存、收入和期末現金逐筆一致", () => {
+  const w = demo();
+  assert.equal(edit(w, 6, "茶屋"), "");
+  const before = structuredClone(w);
+  for (const price of [8, 12, 16] as const) {
+    const row = projectTea(w, 50, price);
+    assert.deepEqual(w, before);
+    const real = load(w);
+    assert.equal(setTeaPrice(real, 50, price), "");
+    run(real, dayTicks);
+    assert.equal(row.end, real.cash);
+    assert.equal(row.revenue, real.sales - w.sales);
+    for (const d of row.details) {
+      const c = real.land[d.p];
+      assert.equal(d.cups, c.cups ?? 0);
+      assert.equal(d.revenue, teaRevenue(c));
+      assert.equal(d.stock, c.stock);
+    }
+    if (price === 16) {
+      assert.ok(row.details[1].refused > 0);
+      assert.ok(row.details[0].cups > 0);
+    } else assert.equal(row.details[1].refused, 0);
+    assert.deepEqual(load(real), real);
+  }
+});
+test("茶價試算不把斷貨或休園當價格拒絕，不可套用到入口", () => {
+  const w = demo();
+  w.staff = false;
+  w.keeper = null;
+  w.land[50].stock = 0;
+  const empty = projectTea(w, 50, 16);
+  assert.equal(empty.details[0].empty, dayTicks);
+  assert.equal(empty.details[0].refused, 0);
+  assert.equal(empty.cups, 0);
+  w.land[50].stock = 10;
+  w.open = false;
+  const closed = projectTea(w, 50, 16);
+  assert.equal(closed.details[0].refused, 0);
+  assert.equal(closed.revenue, 0);
+  assert.throws(() => projectTea(w, 7, 12));
+});
+test("漲價試算保留在途折扣，不重算開店前的歷史收入", () => {
+  const w = demo();
+  setTeaPrice(w, 50, 8);
+  while (
+    (!w.sales || !w.guests.some((g) => g.phase === 1 && g.goal === 50)) &&
+    w.time < 500
+  )
+    tick(w);
+  assert.ok(
+    w.sales > 0 && w.guests.some((g) => g.phase === 1 && g.goal === 50),
+  );
+  const row = projectTea(w, 50, 16);
+  const real = load(w);
+  setTeaPrice(real, 50, 16);
+  run(real, dayTicks);
+  assert.equal(row.revenue, real.sales - w.sales);
+  assert.ok(row.revenue < 16 * row.cups);
+});

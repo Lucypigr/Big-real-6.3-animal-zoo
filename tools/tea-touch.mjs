@@ -29,7 +29,47 @@ try {
     await tap("營運");
     await tap("茶屋調度");
   }
-  if (process.env.PRICE) {
+  if (process.env.STUDY) {
+    await tap("示範園");
+    await report();
+    await tap("入口左側建茶屋 $280");
+    const original=await state();
+    const study=()=>tap("茶屋 2 試算茶價");
+    await study();
+    await tap("返回茶屋調度");
+    assert.deepEqual(await state(),original);
+    await study();
+    const plan=p.locator('[data-tea-plan="16"]');
+    await plan.waitFor();
+    assert.equal(await p.locator("[data-tea-plan]").count(),3);
+    assert.deepEqual(await state(),original);
+    console.log(await plan.innerText());
+    await shot("compare");
+    await plan.tap();
+    const results=await p.locator("[data-tea-result]").allInnerTexts();
+    console.log(results);
+    assert.equal(results.length,2);
+    assert.match(results[0],/4 杯（\+4）/);
+    assert.match(results[1],/8 杯（-5）/);
+    await shot("detail");
+    await tap("比較其他茶價");
+    await p.setViewportSize({width:844,height:390});
+    await plan.tap();
+    await tap("套用每杯 $16");
+    const changed=await state();
+    const expected=structuredClone(original);
+    expected.land[50].teaPrice=16;
+    assert.deepEqual(changed,expected);
+    await shot("applied");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(),changed);
+    assert.deepEqual(errors,[]);
+    console.log("PASS");
+  } else if (process.env.PRICE) {
     await tap("示範園");
     await report();
     const shop = p.locator('[data-shop="50"]');

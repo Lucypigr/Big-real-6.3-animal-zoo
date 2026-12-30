@@ -1,3 +1,4 @@
+import { teaStudyPanel } from "./teaStudyPanel.ts";
 import { siteStudyPanel } from "./siteStudyPanel.ts";
 import {isBenthos} from "./catsharks.ts";
 import {branchRunPanel} from "./branchRunPanel.ts";
@@ -521,6 +522,7 @@ function read(slot: string) {
   }
 }
 let rearingPair: [number,number] | undefined;
+let teaSite = -1;
 let shopRole:"售貨員"|"房務員"="售貨員";
 let closeForecast: (() => void) | undefined;
 let refreshCare: (() => void) | undefined;
@@ -2240,6 +2242,14 @@ function render() {
         note("森谷禮舖 · " + (front ? "門面" : "櫃檯"));
       },
     );
+  } else if (tab === "茶價試算" && paused) {
+    const back = () => { tab = "茶屋調度"; render(); };
+    closeForecast = teaStudyPanel(w, teaSite, p, action, back, price => {
+      if (!paused || tab !== "茶價試算") return;
+      const error = setTeaPrice(w,teaSite,price);
+      back();
+      note(error || "已調整本店單價 · 每杯 $" + price);
+    });
   } else if (tab === "茶屋調度") {
     p.id = "teaReport";
     const sites = w.land.flatMap((c, i) => (c.type === "茶屋" ? [i] : []));
@@ -2253,6 +2263,12 @@ function render() {
       });
       card.className = "deck";
       card.dataset.shop = String(i);
+      action("試算茶價", () => {
+        if (!paused) $("#pause").click();
+        teaSite = i;
+        tab = "茶價試算";
+        render();
+      }).setAttribute("aria-label", "茶屋 " + (index + 1) + " 試算茶價");
       for (const price of teaPrices) {
         const button = action("$" + price + "／杯", () => {
           const error = setTeaPrice(w, i, price);
@@ -3345,6 +3361,7 @@ async function start() {
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
     if(tab==="引進試算"||tab==="取食比較"){tab="";render();note("已取消引進試算，沒有扣款");}
+    else if(tab==="茶價試算"){tab="";render();note("已取消茶價試算，未調價");}
     else if(tab==="門店試算"){tab="";render();note("已取消門店試算，未扣款");}
     else if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
     else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}

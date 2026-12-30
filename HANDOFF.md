@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.145
+# Goal 2 · 霧溪谷 0.2.146
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.140，後續候選另見末尾。
 
@@ -1089,3 +1089,6 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 ### 2026-12-30 · 0.2.145 · goal2 · 基準 efacb32
 
 [茶屋調度分店定價](docs/tea-02145.md) 在營運選單。src/tea.ts、world.ts、cleaning.ts、archive.ts 與 main.ts 串接選店、在途保價、消費、清潔與讀檔。建置、52+15 項回歸、22 份舊檔、歷史重播、橫直向觸控通過。下一步補跨店經營比較與需求分析。正式站保留 0.2.140，main、原企劃與存檔鍵不變。
+
+### 2026-12-30 · 0.2.146 · goal2 · 基準 28c3ae1
+營運 → 茶屋調度 → 試算茶價。teaStudy.ts 與 forecast.worker.js 以相同園況比較 600 tick，按店列成交、價格超限人數、缺貨、排隊與全園現金。建置、60 項回歸及八景園兩檔六案對照通過。STUDY=1 node tools/tea-touch.mjs 在 Chromium 390×844 與 844×390 模擬取消、套用及存讀，F4 調至 $16，G1 多售 4 杯，全園茶收 $176。未驗 iPhone。正式站仍 0.2.140。優先接續格線、植被、獨立交接教學。

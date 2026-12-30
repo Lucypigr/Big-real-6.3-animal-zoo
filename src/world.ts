@@ -138,7 +138,7 @@ import {
   subject,
   type Observation,
 } from "./observation.ts";
-import { teaLoad, teaRoute, teaCharge, countTea, type TeaPrice, type TeaMix } from "./tea.ts";
+import { teaLoad, teaRoute, teaCharge, countTea, type TeaPrice, type TeaMix, type TeaAudit } from "./tea.ts";
 import { provisionTrip, waitForLane } from "./forage.ts";
 import {
   energyCost,
@@ -1175,7 +1175,7 @@ export function upkeep(w: World) {
     (w.staff && !w.shifts?.補給員 ? 20 : 0)
   );
 }
-export function tick(w: World) {
+export function tick(w: World, teaAudit?: TeaAudit) {
   if (w.trends) rollTrends(w);
   if (w.finance) rollLedger(w);
   w.time++;
@@ -2306,7 +2306,7 @@ export function tick(w: World) {
       if (c.queue[0] === g.id) c.service = 0;
       c.queue = c.queue.filter((id) => id !== g.id);
       g.wait = 0;
-      const alt = teaRoute(w, g.p, true, g);
+      const alt = teaRoute(w, g.p, true, g, teaAudit);
       if (alt) {
         g.redirected = true;
         g.goal = alt.at(-1)!;
@@ -2332,7 +2332,7 @@ export function tick(w: World) {
       !c.queue.includes(g.id) &&
       (c.queue.length >= rules.limit || c.stock <= c.queue.length)
     ) {
-      const alt = teaRoute(w, g.p, true, g);
+      const alt = teaRoute(w, g.p, true, g, teaAudit);
       if (alt) {
         g.path = alt;
         g.goal = alt[alt.length - 1];
@@ -2402,7 +2402,7 @@ export function tick(w: World) {
     }
     if (!path) {
       g.phase++;
-      if (g.phase === 1) path = teaRoute(w,g.p,false,g);
+      if (g.phase === 1) path = teaRoute(w, g.p, false, g, teaAudit);
       if (!path && w.retail) {
         path = shopRoute(w, g) ?? null;
         if (path) g.phase = 1;

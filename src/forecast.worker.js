@@ -1,3 +1,5 @@
+import { projectTea } from "./teaStudy.ts";
+import { teaPrices } from "./tea.ts";
 import { studySpecies } from "./speciesStudy.ts";
 import { studySites } from "./siteStudy.ts";
 import {compareIntake} from "./intakeStudy.ts";
@@ -8,6 +10,11 @@ import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if (data.kind === "tea") {
+    for (const price of teaPrices)
+      self.postMessage(projectTea(data.world, data.site, price));
+    return;
+  }
   if (data.kind === "species") {
     studySpecies(data.world,data.species,data.site,data.party,(row,total)=>self.postMessage({row,total}));
     return;
