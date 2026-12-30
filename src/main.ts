@@ -115,7 +115,7 @@ import { forecastPanel } from "./forecastPanel.ts";
 import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
-import { teaReport } from "./tea.ts";
+import { teaReport, teaPrice, teaPrices, setTeaPrice, teaRevenue, totalCups } from "./tea.ts";
 import { trayDraft, waterDraft } from "./rearing.ts";
 import { rearingPanel } from "./rearingPanel.ts";
 import { familyPanel } from "./familyPanel.ts";
@@ -2253,6 +2253,16 @@ function render() {
       });
       card.className = "deck";
       card.dataset.shop = String(i);
+      for (const price of teaPrices) {
+        const button = action("$" + price + "／杯", () => {
+          const error = setTeaPrice(w, i, price);
+          if (error) return note(error);
+          updateTea();
+        });
+        button.dataset.teaSite = String(i);
+        button.dataset.price = String(price);
+        button.setAttribute("aria-label", "茶屋 " + (index + 1) + " 每杯 $" + price);
+      }
       const replenish = action("補料 $" + toolCost("補料"), () => {
         const error = edit(w, i, "補料");
         if (error) return note(error);
@@ -2908,13 +2918,12 @@ function updateTea() {
   const cards = section.querySelectorAll<HTMLButtonElement>("[data-shop]");
   const rules = serviceRules.茶屋;
   const info =
-    "茶飲 $" +
-    rules.fee +
-    "／杯 · 全園累計 $" +
+    "茶飲共 " + totalCups(w) +
+    " 杯 · 全園累計 $" +
     w.sales +
     "\n" +
     (cards.length
-      ? "點店名查看現場。各店杯數從 0.1.47 起算，等候時間不含在途遊客及補貨。"
+      ? "點店名查看現場。遊客會比較單價和等候時間，部分遊客最多付 $12。漲價時在途與排隊者保留原店低價。"
       : "請在入口旁或連通步道的空地建茶屋。");
   if ($("#teaReport").textContent !== info) $("#teaReport").textContent = info;
   cards.forEach((b, j) => {
@@ -2930,7 +2939,7 @@ function updateTea() {
       supplyStatus +
       "　已售 " +
       (c.cups ?? 0) +
-      " 杯\n在途 " +
+      " 杯 · $" + teaPrice(c) + "／杯\n實收 $" + teaRevenue(c) + " · 在途 " +
       q.arrivals.length +
       "　排隊含服務 " +
       q.queued +
@@ -2945,6 +2954,13 @@ function updateTea() {
           ? "現有隊伍約 " + (q.backlog / 10).toFixed(1) + " 秒服務完"
           : "目前無人排隊");
     if (b.textContent !== label) b.textContent = label;
+    for (const button of section.querySelectorAll<HTMLButtonElement>('[data-tea-site="' + i + '"]')) {
+      const selected = Number(button.dataset.price) === teaPrice(c);
+      if (button.classList.contains("on") !== selected || !button.hasAttribute("aria-pressed")) {
+        button.classList.toggle("on", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      }
+    }
     const manual = section.querySelector<HTMLButtonElement>(
       '[data-restock="' + i + '"]',
     )!;

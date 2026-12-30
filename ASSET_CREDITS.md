@@ -786,3 +786,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 0.2.143 · docs/reels-02143.jpg 來自本專案 Chromium 覓食至進食的 32 幀拼版，沿用現有模型與動畫。未引進外部素材。
 
 0.2.144 · docs/shore-02144.jpg 與 shore-others-02144.jpg 由專案 0.2.143、0.2.144 Chromium 實景拼版，無外部新增資產。
+
+0.2.145 · docs/tea-02145.jpg 為本專案 Chromium 茶屋調度橫直向實景拼版，未引入外部素材。

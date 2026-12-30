@@ -1,3 +1,4 @@
+import { totalCups } from "./tea.ts";
 import { cleaningHours, practice, studying, sweepTicks } from "./staffSkill.ts";
 import { closing, onShift, creditFieldTask, reservePay, standbyFee } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
@@ -7,7 +8,6 @@ import {
   links,
   move,
   keeperSpeed,
-  serviceRules,
   type World,
 } from "./world.ts";
 import { allocate, openLedger } from "./finance.ts";
@@ -47,7 +47,7 @@ export const capacity = 6,
   haul = 8;
 type Charge = "wages" | "maintenance" | "construction";
 const sales = (w: World) =>
-  Math.floor(w.sales / serviceRules.茶屋.fee) +
+  Math.floor(totalCups(w)) +
   (w.retail?.cards ?? 0) +
   (w.retail?.carvings ?? 0)+(w.amenities?.served??0);
 const shop = (w: World, p: number) =>

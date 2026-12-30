@@ -1,3 +1,4 @@
+import { validTea } from "./tea.ts";
 import { validPantry } from "./pantry.ts";
 import {validMeal} from "./nutrition.ts";
 import { nursingPair } from "./nursing.ts";
@@ -353,10 +354,11 @@ function parse(
         int(g.phase) &&
         g.phase <= 2 &&
         int(g.wait) &&
+        (g.teaOffer===undefined || (!!g.teaOffer && cell(g.teaOffer.p) && [8,12].includes(g.teaOffer.cap))) &&
         int(g.budget),
     );
   const queued = new Set<number>();
-  let recordedSales = 0;
+
   const heldFor = new Set<number>();
   w.land.forEach((c, p) => {
     if (c.share !== undefined) {
@@ -417,7 +419,7 @@ function parse(
         Array.isArray(c.queue) &&
         c.queue.length <= 6,
     );
-    recordedSales += (c.cups ?? 0) * serviceRules.茶屋.fee;
+
     for (const id of c.queue) {
       requireValue(
         !queued.has(id) &&
@@ -426,7 +428,7 @@ function parse(
       queued.add(id);
     }
   });
-  requireValue(recordedSales <= w.sales);
+  requireValue(validTea(w));
   const k = w.keeper;
   if (k !== null) {
     const station = (p: number | null) =>

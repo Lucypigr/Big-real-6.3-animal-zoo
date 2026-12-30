@@ -293,3 +293,105 @@ test("班次比較不重算既有班表，驗證早班食臺缺料與最低健�
   assert.deepEqual(rotationOptions(park,current,[]),[]);
   assert.equal(prepare(park,shifts[1]),undefined);
 });
+
+import { setTeaPrice, teaRoute, teaRevenue, totalCups } from "../src/tea.ts";
+test("三種單價：實際消費、杯數、垃圾、日帳與分店收入守恆", () => {
+  const demand = [];
+  for (const price of [8, 12, 16] as const) {
+    const w = demo(),
+      p = w.land.findIndex((c) => c.type === "茶屋");
+    assert.equal(enableCleaning(w), "");
+    assert.equal(setTeaPrice(w, p, price), "");
+    run(w, 700);
+    const cups = w.land[p].cups!;
+    demand.push(cups);
+    assert.ok(cups > 0);
+    assert.equal(totalCups(w), cups);
+    assert.equal(w.sales, price * cups);
+    assert.equal(teaRevenue(w.land[p]), w.sales);
+    assert.equal(w.cleaning!.created, cups);
+    const daily = [statement(w, false, 1)!, statement(w)!];
+    assert.equal(
+      daily.reduce((n, r) => n + r.delta("sales"), 0),
+      w.sales,
+    );
+    assert.equal(
+      daily.flatMap((r) => r.sites).reduce((n, r) => n + r.sales, 0),
+      w.sales,
+    );
+    assert.deepEqual(load(w), w);
+    if (price === 12) assert.equal(w.teaMix, undefined);
+  }
+  assert.ok(demand[2] < demand[1]);
+});
+test("低價在途客保價、排隊讀檔與再調價，僅完成服務時扣款一次", () => {
+  const w = demo(),
+    p = w.land.findIndex((c) => c.type === "茶屋");
+  setTeaPrice(w, p, 8);
+  while (!w.guests.some((g) => g.phase === 1 && g.goal === p) && w.time < 500)
+    tick(w);
+  const buyer = w.guests.find((g) => g.phase === 1 && g.goal === p)!;
+  assert.ok(buyer.path.length);
+  const cash = w.cash,
+    budget = buyer.budget,
+    stock = w.land[p].stock;
+  setTeaPrice(w, p, 12);
+  setTeaPrice(w, p, 16);
+  assert.equal(w.cash, cash);
+  assert.equal(buyer.teaOffer!.cap, 8);
+  const other = load(w);
+  while (!w.sales && w.time < 650) {
+    tick(w);
+    tick(other);
+  }
+  assert.equal(w.sales, 8);
+  assert.equal(buyer.budget, budget - 8);
+  assert.equal(w.land[p].stock, stock - 1);
+  assert.deepEqual(w, other);
+  assert.deepEqual(load(w), w);
+  const bad = structuredClone(w);
+  bad.land[p].teaMix!.low++;
+  assert.throws(() => load(bad));
+  w.teaMix!.high++;
+  assert.throws(() => load(w));
+});
+test("雙店分流比較實際單價、缺貨與購買上限，無效選擇不寫入", () => {
+  const w = fresh();
+  for (const p of [6, 8]) assert.equal(edit(w, p, "茶屋"), "");
+  const before = structuredClone(w);
+  assert.ok(setTeaPrice(w, 7, 8));
+  assert.ok(setTeaPrice(w, 6, 9 as 8));
+  assert.deepEqual(w, before);
+  assert.deepEqual(teaRoute(w, 7), [6]);
+  setTeaPrice(w, 8, 8);
+  assert.deepEqual(teaRoute(w, 7), [8]);
+  w.land[8].stock = 0;
+  assert.deepEqual(teaRoute(w, 7), [6]);
+  setTeaPrice(w, 6, 16);
+  const g = { id: 1, budget: 15 } as World["guests"][number];
+  assert.equal(teaRoute(w, 7, false, g), null);
+  g.budget = 16;
+  assert.deepEqual(teaRoute(w, 7, false, g), [6]);
+  g.id = 3;
+  assert.equal(teaRoute(w, 7, false, g), null);
+});
+test("拆掉折扣店後全園保留歷史杯數與金額，同址重建恢復原價", () => {
+  const w = demo();
+  assert.equal(edit(w, 6, "茶屋"), "");
+  setTeaPrice(w, 6, 8);
+  setTeaPrice(w, 50, 16);
+  run(w, 550);
+  w.open = false;
+  run(w, 550);
+  const cups = totalCups(w),
+    sales = w.sales;
+  assert.ok(w.land[6].cups! > 0);
+  assert.equal(edit(w, 6, "拆除"), "");
+  const again = load(w);
+  assert.equal(totalCups(again), cups);
+  assert.equal(again.sales, sales);
+  assert.equal(edit(again, 6, "茶屋"), "");
+  assert.equal(again.land[6].teaPrice, undefined);
+  assert.equal(teaRevenue(again.land[6]), 0);
+  assert.deepEqual(load(again), again);
+});

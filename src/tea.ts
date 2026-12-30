@@ -31,18 +31,21 @@ export function teaLoad(w: World, p: number) {
   };
 }
 
-export function teaRoute(w: World, from: number, retry = false) {
+export function teaRoute(w: World, from: number, retry = false, buyer?: Buyer) {
   const { ticks, limit } = serviceRules.茶屋;
   let best: number[] | null = null,
     score = Infinity;
   for (const [p, c] of w.land.entries()) {
     if (
-      c.type !== "茶屋" || closedForRepair(w, p) ||
+      c.type !== "茶屋" ||
+      closedForRepair(w, p) ||
       !c.stock ||
       c.queue.length >= limit ||
       !supplied(w, p)
     )
       continue;
+    const price = teaPrice(c);
+    if (buyer && c.teaPrice !== undefined && price > teaLimit(buyer)) continue;
     const path = route(w, from, false, (d) => d === p);
     if (!path?.length) continue;
     const { arrivals, queued, backlog } = teaLoad(w, p);
@@ -60,7 +63,7 @@ export function teaRoute(w: World, from: number, retry = false) {
     if (Math.ceil(wait / ticks) >= limit) continue;
     if (retry && ahead >= c.stock) continue;
     const risk = ahead >= c.stock ? limit * ticks : 0;
-    const cost = eta + wait + risk;
+    const cost = eta + wait + risk + (price - serviceRules.茶屋.fee) * 5;
     if (cost < score || (cost === score && path.length < best!.length)) {
       best = path;
       score = cost;
@@ -75,14 +78,101 @@ export function teaReport(w: World, p: number) {
   const connected = !!route(w, gate, false, (d) => d === p);
   const status = !connected
     ? "道路未通"
-    : closedForRepair(w, p) ? "故障 · 請至員工管理" : !supplied(w, p)
-      ? "水電中斷"
-      : !c.stock
-        ? "缺貨"
-        : load.queued >= serviceRules.茶屋.limit
-          ? "客滿"
-          : load.spare <= 0
-            ? "庫存吃緊"
-            : "可供應";
+    : closedForRepair(w, p)
+      ? "故障 · 請至員工管理"
+      : !supplied(w, p)
+        ? "水電中斷"
+        : !c.stock
+          ? "缺貨"
+          : load.queued >= serviceRules.茶屋.limit
+            ? "客滿"
+            : load.spare <= 0
+              ? "庫存吃緊"
+              : "可供應";
   return { ...load, connected, status };
+}
+
+export const teaPrices = [8, 12, 16] as const;
+export type TeaPrice = (typeof teaPrices)[number];
+export type TeaMix = { low: number; high: number };
+type TeaSite = World["land"][number];
+type Buyer = World["guests"][number];
+export const teaPrice = (c: TeaSite) => c.teaPrice ?? serviceRules.茶屋.fee;
+export function setTeaPrice(w: World, p: number, price: TeaPrice) {
+  const c = w.land[p];
+  if (c?.type !== "茶屋" || !teaPrices.includes(price))
+    return "請選擇茶屋及指定價格";
+  const before = teaPrice(c);
+  if (before === price) return "";
+  // Honour the lowest posted price while walking to this counter or in its FIFO.
+  if (price > before) {
+    for (const g of w.guests)
+      if (g.phase === 1 && g.goal === p)
+        g.teaOffer = {
+          p,
+          cap: Math.min(before, g.teaOffer?.p === p ? g.teaOffer.cap : before),
+        };
+  }
+  if (price === serviceRules.茶屋.fee) delete c.teaPrice;
+  else c.teaPrice = price;
+  return "";
+}
+export function teaCharge(c: TeaSite, g: Buyer) {
+  return Math.min(
+    teaPrice(c),
+    g.teaOffer?.p === g.p ? g.teaOffer.cap : Infinity,
+  );
+}
+// The standard tier retains old routes. Premium demand uses a stable spending
+// preference per visitor without consuming any of the animal simulation RNG.
+export function teaLimit(g: Buyer) {
+  return Math.min(g.budget, g.id % 3 === 0 ? 12 : 16);
+}
+export function countTea(w: World, c: TeaSite, price: number) {
+  c.cups = (c.cups ?? 0) + 1;
+  if (price === serviceRules.茶屋.fee) return;
+  for (const row of [w, c]) {
+    const mix = (row.teaMix ??= { low: 0, high: 0 });
+    if (price === 8) mix.low++;
+    else mix.high++;
+  }
+}
+export function teaRevenue(c: TeaSite) {
+  return (
+    (c.cups ?? 0) * serviceRules.茶屋.fee +
+    4 * ((c.teaMix?.high ?? 0) - (c.teaMix?.low ?? 0))
+  );
+}
+export function totalCups(w: World) {
+  return (
+    (w.sales + 4 * ((w.teaMix?.low ?? 0) - (w.teaMix?.high ?? 0))) /
+    serviceRules.茶屋.fee
+  );
+}
+export function validTea(w: World) {
+  const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  const valid = (m: TeaMix | undefined) =>
+    m === undefined || (!!m && nat(m.low) && nat(m.high));
+  if (!valid(w.teaMix)) return false;
+  let low = w.teaMix?.low ?? 0,
+    high = w.teaMix?.high ?? 0;
+  let regular = totalCups(w) - low - high;
+  if (!nat(regular)) return false;
+  for (const c of w.land) {
+    if (
+      c.teaPrice !== undefined &&
+      (c.type !== "茶屋" || !teaPrices.includes(c.teaPrice))
+    )
+      return false;
+    if (!valid(c.teaMix) || (c.teaMix && c.type !== "茶屋")) return false;
+    const l = c.teaMix?.low ?? 0,
+      h = c.teaMix?.high ?? 0;
+    const normal = (c.cups ?? 0) - l - h;
+    if (normal < 0) return false;
+    low -= l;
+    high -= h;
+    regular -= normal;
+  }
+  // Demolished shops still contribute to historical sales and waste.
+  return low >= 0 && high >= 0 && regular >= 0;
 }

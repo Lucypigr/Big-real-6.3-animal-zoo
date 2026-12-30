@@ -138,7 +138,7 @@ import {
   subject,
   type Observation,
 } from "./observation.ts";
-import { teaLoad, teaRoute } from "./tea.ts";
+import { teaLoad, teaRoute, teaCharge, countTea, type TeaPrice, type TeaMix } from "./tea.ts";
 import { provisionTrip, waitForLane } from "./forage.ts";
 import {
   energyCost,
@@ -250,6 +250,7 @@ type Guest = Mobile & {
   seen?: Species;
   phase: number;
   goal: number;
+  teaOffer?: {p:number;cap:number};
   budget: number;
   wait: number;
 };
@@ -273,6 +274,8 @@ type Cell = {
   sightings?: number;
   lastView?: Observation;
   lastPair?: Observation;
+  teaPrice?:TeaPrice;
+  teaMix?:TeaMix;
   cups?: number;
 };
 export const fares = [25, 35, 45, 55] as const;
@@ -318,6 +321,7 @@ function initialWorld() {
   };
 }
 export type World = ReturnType<typeof initialWorld> & {
+  teaMix?:TeaMix;
   shelters?:Shelters;
   depot?: Depot;
   boat?:Boat;
@@ -614,6 +618,8 @@ export function edit(
       delete c.lastView;
       delete c.lastPair;
       delete c.cups;
+      delete c.teaPrice;
+      delete c.teaMix;
       delete c.rested;
       delete c.amenityUses;
       delete c.priorClinicUses;
@@ -2254,6 +2260,7 @@ export function tick(w: World) {
   const afloat=w.boat?.line?boatTick(w,passengers,aerial):undefined;
   const skyRiders=w.balloon?.line?balloonTick(w,passengers,aerial):undefined;
   for (const g of w.guests) {
+    if (g.teaOffer && (g.goal !== g.teaOffer.p || g.phase !== 1)) delete g.teaOffer;
     if (g.outing) needs(w, g);
     if (
       afloat?.has(g.id) ||
@@ -2299,7 +2306,7 @@ export function tick(w: World) {
       if (c.queue[0] === g.id) c.service = 0;
       c.queue = c.queue.filter((id) => id !== g.id);
       g.wait = 0;
-      const alt = teaRoute(w, g.p, true);
+      const alt = teaRoute(w, g.p, true, g);
       if (alt) {
         g.redirected = true;
         g.goal = alt.at(-1)!;
@@ -2325,7 +2332,7 @@ export function tick(w: World) {
       !c.queue.includes(g.id) &&
       (c.queue.length >= rules.limit || c.stock <= c.queue.length)
     ) {
-      const alt = teaRoute(w, g.p, true);
+      const alt = teaRoute(w, g.p, true, g);
       if (alt) {
         g.path = alt;
         g.goal = alt[alt.length - 1];
@@ -2364,21 +2371,22 @@ export function tick(w: World) {
           if (g.firstDeck === undefined) g.seen = watched.species;
         }
       }
+      const fee = c.type === "茶屋" ? teaCharge(c, g) : rules.fee;
       if (
         g.phase === 1 &&
         rules.requiresStock &&
         c.stock &&
-        g.budget >= rules.fee
+        g.budget >= fee
       ) {
         if (g.visit) g.visit.tea = true;
         refreshment(g);
-        g.budget -= rules.fee;
+        g.budget -= fee;
         c.stock--;
-        w.cash += rules.fee;
-        w.sales += rules.fee;
+        w.cash += fee;
+        w.sales += fee;
         if (w.cleaning) discard(w,g.p);
-        recordTea(w, g.p, rules.fee);
-        c.cups = (c.cups ?? 0) + 1;
+        recordTea(w, g.p, fee);
+        countTea(w,c,fee);
         if (w.personnel) usedFacility(w, g.p);
       }
     }
@@ -2394,7 +2402,7 @@ export function tick(w: World) {
     }
     if (!path) {
       g.phase++;
-      if (g.phase === 1) path = target(g.p, 1);
+      if (g.phase === 1) path = teaRoute(w,g.p,false,g);
       if (!path && w.retail) {
         path = shopRoute(w, g) ?? null;
         if (path) g.phase = 1;

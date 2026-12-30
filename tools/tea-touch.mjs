@@ -1,3 +1,4 @@
+import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
@@ -24,12 +25,49 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 2);
   await tap("暫停");
   await tap("存檔");
-  await tap("八景園");
-  const before = await state();
   async function report() {
     await tap("營運");
     await tap("茶屋調度");
   }
+  if (process.env.PRICE) {
+    await tap("示範園");
+    await report();
+    const shop = p.locator('[data-shop="50"]');
+    const fee = (n) => tap("茶屋 1 每杯 $" + n);
+    const advance = async (done) => {
+      const w = await state();
+      while (!done(w) && w.time < 750) tick(w);
+      assert.ok(done(w));
+      await p.evaluate(w=>Object.assign(lab.world(),w),w);
+      return w;
+    };
+    await fee(8);
+    assert.equal((await state()).land[50].teaPrice,8);
+    await advance(w=>w.guests.some(g=>g.goal===50 && g.phase===1));
+    await fee(16);
+    const offer = await state();
+    assert.ok(offer.guests.some(g=>g.teaOffer?.cap===8));
+    await shot("offer");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(),offer);
+    await report();
+    await advance(w=>w.sales>0);
+    assert.equal((await state()).sales,8);
+    const sold = await advance(w=>w.teaMix?.high>=2);
+    await p.setViewportSize({width:844,height:390});
+    await fee(12);
+    assert.ok((await shop.innerText()).includes("實收 $"+sold.sales));
+    assert.equal((await state()).land[50].teaPrice,undefined);
+    await shot("sales");
+    assert.deepEqual(errors,[]);
+    console.log("PASS",sold.sales,sold.teaMix);
+  } else {
+  await tap("八景園");
+  const before = await state();
   await report();
   await shot("before");
   await tap("入口右側建茶屋 $280");
@@ -108,6 +146,7 @@ try {
     after.land[8].cups,
     restocked.cash,
   );
+  }
 } finally {
   await b.close();
 }
