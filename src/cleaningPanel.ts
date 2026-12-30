@@ -40,7 +40,7 @@ export function cleaningPanel(
     const s = w.cleaning;
     if (!s) {
       p.textContent =
-        "環境清潔\n啟用後，每杯茶飲、每件禮品、每次公廁或飲水服務各產生一件垃圾。未設分類桶或桶滿時會落地。路過有 3 件以上散落垃圾的旅客，離園評價少一星。\n每園啟用一次，僅計算之後的消費。";
+        "環境清潔\n啟用後，每杯茶飲、每件禮品、每份鮮果、每次公廁或飲水服務各產生一件垃圾。未設分類桶或桶滿時會落地。路過有 3 件以上散落垃圾的旅客，離園評價少一星。\n每園啟用一次，僅計算之後的消費。";
       action("啟用清潔計畫", () => update(enableCleaning(w)), true);
       action("返回營運", back);
       return;

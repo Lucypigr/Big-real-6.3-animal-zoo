@@ -8,6 +8,16 @@ export function bindTouch(
   tap: (x: number, y: number) => void,
   following: () => boolean,
 ) {
+  // A map tap can open a panel under the released finger. Suppress the
+  // browser's subsequent synthetic click on that newly exposed control.
+  // Pointer events already handle map taps, drags and multi-touch gestures.
+  canvas.addEventListener(
+    "touchend",
+    (e) => {
+      if (e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
   const contacts = new Map<number, PointerEvent>();
   let start: PointerEvent | undefined;
   const reset = () => {

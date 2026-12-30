@@ -1660,7 +1660,7 @@ function render() {
       render();
     });
     action("林間旅宿",()=>{tab="林間旅宿";render()});
-    action("公共衛生站",()=>{tab="公共衛生站";render()});
+    action("餐飲與衛生站",()=>{tab="餐飲與衛生站";render()});
     action("團體與驛站", () => {
       tab = "團客";
       render();
@@ -1987,10 +1987,10 @@ function render() {
       tab = "營運";
       render();
     });
-  } else if(tab==="公共衛生站"){
+  } else if(tab==="餐飲與衛生站"){
     refreshCare=amenityPanel(w,p,action,()=>{tab="營運";render()},
       ()=>{edits.clear();v.rebuild()},
-      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="公共衛生站";render()},
+      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="餐飲與衛生站";render()},
       n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note(w.amenities!.sites[n].kind+" · 服務現場")},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)});
   } else if (tab === "林間旅宿") {

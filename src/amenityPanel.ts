@@ -59,6 +59,7 @@ export function amenityPanel(
             " · 每人 " +
             services[s.kind].ticks / 10 +
             " 秒",
+          s.kind === "鮮果攤" ? "離園前飢餓達 48 才選購。取餐後飢餓歸零，耗一份庫存。" : "",
           "在途 " +
             (booked - c.queue.length) +
             " · 輪候 " +
@@ -80,7 +81,7 @@ export function amenityPanel(
               " 件 · 桶內 " +
               (waste?.sorted ?? 0) +
               " 件 · 散落四件停用"
-            : "啟用清潔計畫後，園內消費與衛生服務會產生垃圾。",
+            : "啟用清潔計畫後，園內消費與公共服務會產生垃圾。",
           booked ? "有人預訂時不能調價或改容量，暫停可改道。" : "",
         ]
           .filter(Boolean)
@@ -124,7 +125,7 @@ export function amenityPanel(
           edit();
           show("已還原驛站，保留庫存");
         });
-      action("返回衛生站", () => {
+      action("返回餐飲與衛生站", () => {
         selected = undefined;
         show();
       });
@@ -132,8 +133,8 @@ export function amenityPanel(
       refresh = () => {
         const text = [
           msg,
-          "公共衛生站 · 分組入園" + (w.parties ? "已開放" : "未開放"),
-          "口渴或如廁需求達 48 的分組遊客會找站。可在空地新建，或改裝一般驛站。訪客依距離、輪候與價格選擇，每次耗一份補給。",
+          "餐飲與衛生站 · 分組入園" + (w.parties ? "已開放" : "未開放"),
+          "飢餓、口渴或如廁需求達 48 的分組遊客會找站。可在空地新建，或改裝一般驛站。訪客依距離、輪候與價格選擇，每次耗一份補給。",
           "已服務 " +
             (w.amenities?.served ?? 0) +
             " 人 · 收入 $" +

@@ -93,7 +93,7 @@ export function recruitCleaner(w: World) {
 }
 export function installBin(w: World, p: number) {
   const s = w.cleaning;
-  if (!s || !shop(w, p)) return "請先啟用並選擇茶屋、禮品店或公共衛生站";
+  if (!s || !shop(w, p)) return "請先啟用並選擇茶屋、禮品店或餐飲與衛生站";
   if (s.sites[p]?.bin) return "已有分類桶";
   if (w.cash < 32) return "設置需要 $32";
   pay(w, 32, "construction");

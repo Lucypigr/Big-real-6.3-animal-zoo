@@ -547,7 +547,7 @@ export function edit(
     )
       return "使用中，請稍後操作";
     if (w.vet?.clinic?.site===p) return "請先於園區診療站還原驛站";
-    if (w.amenities?.sites[p]) return "請先於公共衛生站還原驛站";
+    if (w.amenities?.sites[p]) return "請先於餐飲與衛生站還原驛站";
     if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
     if (w.drainage?.inlets[p]) return "請先到雨水排水移除截水溝";
     if (w.drainage?.depth[p]) return "步道積水，請先排水或等待乾燥";

@@ -151,7 +151,7 @@ export function trace(
     for (let col = 0; col < width; col++) {
       const { type, h, house, wood, surface, bush } = w.land[left + col + (front + row) * N];
       if(w.vet?.clinic?.site===left+col+(front+row)*N)throw Error("請將診療站排除在藍圖外，或先還原為一般驛站");
-      if(w.amenities?.sites[left+col+(front+row)*N])throw Error("請將公共衛生站排除在藍圖外，或先還原為一般驛站");
+      if(w.amenities?.sites[left+col+(front+row)*N])throw Error("請將餐飲與衛生站排除在藍圖外，或先還原為一般驛站");
       if(type==="繫留坪")throw Error("請將繫留坪排除於藍圖範圍，至營運另行選址");
       if (type === "棧橋") throw Error("棧橋依地形施工，請將橋面排除於藍圖範圍");
       if (type === "入口" || (type === "草地" && !h && !surface && !bush)) continue;

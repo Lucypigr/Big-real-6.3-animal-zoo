@@ -1,0 +1,68 @@
+[
+  {
+    "fee": 0,
+    "limit": 2,
+    "peak": 2,
+    "served": 28,
+    "income": 0,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 706
+  },
+  {
+    "fee": 0,
+    "limit": 4,
+    "peak": 2,
+    "served": 28,
+    "income": 0,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 706
+  },
+  {
+    "fee": 2,
+    "limit": 2,
+    "peak": 2,
+    "served": 28,
+    "income": 56,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 762
+  },
+  {
+    "fee": 2,
+    "limit": 4,
+    "peak": 2,
+    "served": 28,
+    "income": 56,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 762
+  },
+  {
+    "fee": 4,
+    "limit": 2,
+    "peak": 2,
+    "served": 28,
+    "income": 112,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 818
+  },
+  {
+    "fee": 4,
+    "limit": 4,
+    "peak": 2,
+    "served": 28,
+    "income": 112,
+    "lost": 1,
+    "deliveries": 105,
+    "stock": 12,
+    "cash": 818
+  }
+]

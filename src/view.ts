@@ -923,7 +923,8 @@ export async function view(
         facilities.set(p,[]);part.metadata=p;
         sign(part,amenity.kind);
         bins.set(p,wasteView(part,p,piece,!!cache));
-        tills.set(p,amenityDisplay(amenity.kind,p,box,!!cache));
+        tills.set(p,amenityDisplay(amenity.kind,p,box,!!cache,
+          (color,pos,size)=>piece(part,color,pos,size,"round")));
         beams.push([base.x,2.96,base.z,2.97,.22,2.97]);
         return;
       }

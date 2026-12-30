@@ -67,46 +67,106 @@ try {
   };
   const menu = async () => {
     await tap("營運");
-    await tap("公共衛生站");
+    await tap("餐飲與衛生站");
   };
   await menu();
   await tap("開放分組入園");
-  await tap("選址建公廁");
-  await point(21);
-  await tap("確認公廁 $320");
-  await tap("選址建飲水站");
-  await point(36);
-  await tap("確認飲水站 $280");
-  await tap("飲水站 G3");
-  await tap("每次 $4");
-  await tap("預訂 2 人");
-  await tap("啟用清潔計畫");
-  await tap("聘清潔員 $80");
-  await shot("panel");
-  await tap("查看現場");
-  const before = await advance((w) => w.land[36].service > 6);
-  await shot("drink");
-  await tap("存檔");
-  await tap("存入甲");
-  await tap("空地新園");
-  await tap("存檔");
-  await tap("載入甲");
-  assert.deepEqual(await state(), before);
-  await menu();
-  await tap("公廁 G2");
-  await tap("查看現場");
-  const served = await advance(
-    (w) => w.land[21].service > 6 && w.amenities.income > 0,
-  );
-  await shot("wc");
-  const after = await advance(
-    (w) => w.amenities.sites[21].served > 0 && w.cleaning.trips > 0,
-  );
-  assert.equal(after.amenities.income, after.amenities.sites[36].served * 4);
-  assert.equal(after.amenities.sites[36].limit, 2);
-  assert.ok(after.time > served.time);
-  assert.deepEqual(errors, []);
-  console.log("PASS 公廁飲水站選址、價格、容量、實景、服務中重載、消費及清運");
+  if (process.env.FRUIT) {
+    await tap("選址建鮮果攤");
+    // G3 is underneath the re-opened build button on a landscape phone.
+    await p.evaluate(() => {
+      window.strayClicks = [];
+      document.querySelector("section").addEventListener("click", (e) => {
+        window.strayClicks.push(e.target.textContent);
+      });
+    });
+    await point(36);
+    await p.waitForFunction(
+      () => !document.querySelector("section").hidden,
+      undefined,
+      { timeout: 8000 },
+    );
+    await shot("quote");
+    assert.deepEqual(await p.evaluate(() => window.strayClicks), []);
+    assert.equal((await state()).amenities, undefined);
+    await tap("確認鮮果攤 $360");
+    await tap("鮮果攤 G3");
+    await tap("預訂 2 人");
+    await tap("啟用清潔計畫");
+    await tap("聘清潔員 $80");
+    await shot("counter");
+    await tap("查看現場");
+    const before = await advance((w) => w.land[36].service === 19);
+    const id = before.land[36].queue[0];
+    const buyer = (w) => w.guests.find((g) => g.id === id);
+    assert.ok(buyer(before).outing.hunger >= 48);
+    await shot("fruit");
+    for (const label of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
+      await tap(label);
+    assert.deepEqual(await state(), before);
+    const after = await advance((w) => w.amenities.served === 1);
+    assert.equal(after.time, before.time + 1);
+    assert.equal(buyer(after).budget, buyer(before).budget - 4);
+    assert.equal(buyer(after).outing.hunger, 0);
+    assert.equal(after.land[36].stock, before.land[36].stock - 1);
+    assert.equal(after.finance.register.amenities[36], 4);
+    const later = await advance(
+      (w) => w.amenities.served >= 3 && w.cleaning.trips > 0,
+    );
+    await p.setViewportSize({ width: 390, height: 844 });
+    await menu();
+    await tap("鮮果攤 G3");
+    await shot("sales");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS",
+      id,
+      before.time,
+      buyer(before).outing.hunger,
+      later.time,
+      later.amenities.sites[36],
+      later.cleaning.trips,
+    );
+  } else {
+    await tap("選址建公廁");
+    await point(21);
+    await tap("確認公廁 $320");
+    await tap("選址建飲水站");
+    await point(36);
+    await tap("確認飲水站 $280");
+    await tap("飲水站 G3");
+    await tap("每次 $4");
+    await tap("預訂 2 人");
+    await tap("啟用清潔計畫");
+    await tap("聘清潔員 $80");
+    await shot("panel");
+    await tap("查看現場");
+    const before = await advance((w) => w.land[36].service > 6);
+    await shot("drink");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(), before);
+    await menu();
+    await tap("公廁 G2");
+    await tap("查看現場");
+    const served = await advance(
+      (w) => w.land[21].service > 6 && w.amenities.income > 0,
+    );
+    await shot("wc");
+    const after = await advance(
+      (w) => w.amenities.sites[21].served > 0 && w.cleaning.trips > 0,
+    );
+    assert.equal(after.amenities.income, after.amenities.sites[36].served * 4);
+    assert.equal(after.amenities.sites[36].limit, 2);
+    assert.ok(after.time > served.time);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS 公廁飲水站選址、價格、容量、實景、服務中重載、消費及清運",
+    );
+  }
 } finally {
   await b.close();
 }

@@ -16,6 +16,7 @@ import { prices } from "./gift.ts";
 export const services = {
   公廁: { cost: 80, ticks: 24, need: "bladder" },
   飲水站: { cost: 40, ticks: 13, need: "thirst" },
+  鮮果攤: { cost: 120, ticks: 20, need: "hunger" },
 } as const;
 export type Use = keyof typeof services;
 type Guest = World["guests"][number];
@@ -91,7 +92,7 @@ export function amenityPlan(w: World, p: number, kind: Use) {
   a.installed += cost;
   a.sites[p] = {
     kind,
-    fee: kind === "公廁" ? 0 : 2,
+    fee: kind === "公廁" ? 0 : kind === "鮮果攤" ? 4 : 2,
     limit: 4,
     open: true,
     income: 0,

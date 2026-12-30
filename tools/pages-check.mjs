@@ -69,7 +69,7 @@ try {
     assert.deepEqual(await page.evaluate(() => lab.world()), expected);
     if (id === "entrance") {
       await tap("營運");
-      await tap("公共衛生站");
+      await tap("餐飲與衛生站");
       await tap("入口雙站方案");
       await tap("巡迴雙站 $780");
       const next = await page.evaluate(() => lab.world());

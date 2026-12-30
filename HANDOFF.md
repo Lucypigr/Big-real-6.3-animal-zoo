@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.78
+# Goal 2 · 霧溪谷 0.2.79
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -792,3 +792,7 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 ### 2026-12-30 · 0.2.78 · goal2 · 基準 f954a46
 
 營運 → 繁育與家譜 → 生命紀念簿 → 急診試算。src/triage、forecast.worker 接入獸醫排程，world 與 vet 改善病危水生會診。90 園每園兩隻病危，及時治療 144 → 169。餘 11 隻從原快照另驗手動治療，其中三隻先以既有貸款補足。15 項生命測試、18 個回歸檔、建置、靜態核對、觸控與存讀見 docs/triage-0278.md。巴西龜及部分鰩類仍需手動介入。90 種候選、正式 0，保留 GDD、main 與 Pages。待驗完整回歸及 iPhone，下一輪交錯推進其他園區系統。
+
+### 2026-12-30 · 0.2.79 · goal2 · 基準 5c6b3f6
+
+營運 → 餐飲與衛生站（原公共衛生站）→ 開放分組入園 → 選址建鮮果攤。src/amenities、amenityPanel、amenityView、finishes 與 view 串接飢餓、取餐、分店帳務、清潔補給與現場。src/touch.ts 修正地圖選址後誤點新按鈕。8 項設施測試、16 個相關回歸檔、六組定價與容量試驗、建置、靜態驗證、橫直向觸控和手勢回歸見 docs/fruit-0279.md。攤位沿用公共服務人員，獨立售貨員待做。90 種候選、正式 0，原 GDD、main 和 Pages 保留。完整發布回歸和 iPhone 實機待驗。

@@ -661,3 +661,7 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 - [小鎖龍 Microcleidus homalospondylus](https://en.wikipedia.org/wiki/Microcleidus) · 長頸、小頭、細長前鰭。遊戲使用 public/microcleidus.glb、public/microcleidus-mid.glb、public/microcleidus-far.glb。
 - [始蛇頸龍 Eoplesiosaurus antiquior](https://en.wikipedia.org/wiki/Eoplesiosaurus) · 頭骨未保存，依近親推測。遊戲使用 public/eoplesiosaurus.glb、public/eoplesiosaurus-mid.glb、public/eoplesiosaurus-far.glb。
+
+### 0.2.79 · 山林鮮果攤
+
+本專案原創，沿用專案資產授權。src/amenityView.ts 使用既有 Babylon.js 場景零件、木材與配色製作弧形條紋遮棚、櫃台、木箱、鮮果、吊燈和取餐指示燈。src/finishes.ts 沿用園區招牌畫布。由 src/view.ts 在鮮果攤地格載入，沒有外部模型、貼圖或新增費用。
