@@ -5,6 +5,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const capture = !process.env.MEASURE;
 const out = process.env.OUT;
+const flyers = Object.entries(catalog).filter(([, c]) => c.domain === "飛行");
+const selected = process.env.ONLY?.split(",");
+for (const asset of selected ?? [])
+  assert.ok(flyers.some(([, c]) => c.asset === asset), "未知飛行模型 " + asset);
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -29,8 +33,8 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const [s, c] of Object.entries(catalog)) {
-    if (c.domain !== "飛行") continue;
+  for (const [s, c] of flyers) {
+    if (selected && !selected.includes(c.asset)) continue;
     for (const young of [false, true]) {
       const w = demo(s, young),
         a = w.animals[0];

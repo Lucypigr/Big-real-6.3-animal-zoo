@@ -1,0 +1,180 @@
+{
+  "talon-base111": {
+    "rhamphorhynchus": {
+      "bottom17": 0.0734,
+      "dist17": 0.0164,
+      "lift": 0.1537,
+      "minBottom": 0.0734
+    },
+    "rhamphorhynchus-young": {
+      "bottom17": 0.0773,
+      "dist17": 0.0049,
+      "lift": 0.0893,
+      "minBottom": 0.0773
+    },
+    "dorygnathus": {
+      "bottom17": 0.0738,
+      "dist17": 0.0135,
+      "lift": 0.1417,
+      "minBottom": 0.0738
+    },
+    "dorygnathus-young": {
+      "bottom17": 0.0755,
+      "dist17": 0.0048,
+      "lift": 0.0838,
+      "minBottom": 0.0755
+    },
+    "eudimorphodon": {
+      "bottom17": 0.0742,
+      "dist17": 0.0153,
+      "lift": 0.0994,
+      "minBottom": 0.0742
+    },
+    "eudimorphodon-young": {
+      "bottom17": 0.072,
+      "dist17": 0.0046,
+      "lift": 0.062,
+      "minBottom": 0.072
+    },
+    "scaphognathus": {
+      "bottom17": 0.0741,
+      "dist17": 0.0144,
+      "lift": 0.1103,
+      "minBottom": 0.0741
+    },
+    "scaphognathus-young": {
+      "bottom17": 0.0722,
+      "dist17": 0.0058,
+      "lift": 0.0678,
+      "minBottom": 0.0722
+    },
+    "campylognathoides": {
+      "bottom17": 0.0737,
+      "dist17": 0.0157,
+      "lift": 0.1709,
+      "minBottom": 0.0737
+    },
+    "campylognathoides-young": {
+      "bottom17": 0.0764,
+      "dist17": 0.0069,
+      "lift": 0.0992,
+      "minBottom": 0.0764
+    }
+  },
+  "talon-fixed111": {
+    "kite": {
+      "bottom17": 0.0894,
+      "dist17": 0.0017,
+      "lift": 0.2192,
+      "minBottom": 0.0842
+    },
+    "kite-young": {
+      "bottom17": 0.0874,
+      "dist17": 0.0021,
+      "lift": 0.167,
+      "minBottom": 0.0842
+    },
+    "sea-eagle": {
+      "bottom17": 0.0897,
+      "dist17": 0.0081,
+      "lift": 0.2924,
+      "minBottom": 0.0842
+    },
+    "sea-eagle-young": {
+      "bottom17": 0.0875,
+      "dist17": 0.008,
+      "lift": 0.2338,
+      "minBottom": 0.0842
+    },
+    "haast": {
+      "bottom17": 0.0919,
+      "dist17": 0.0161,
+      "lift": 0.3576,
+      "minBottom": 0.0842
+    },
+    "haast-young": {
+      "bottom17": 0.0878,
+      "dist17": 0.0078,
+      "lift": 0.2626,
+      "minBottom": 0.0842
+    },
+    "rhamphorhynchus": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1545,
+      "minBottom": 0.0842
+    },
+    "rhamphorhynchus-young": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "dorygnathus": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1429,
+      "minBottom": 0.0842
+    },
+    "dorygnathus-young": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "eudimorphodon": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "eudimorphodon-young": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "scaphognathus": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "scaphognathus-young": {
+      "bottom17": 0.0858,
+      "dist17": 0.0119,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    },
+    "campylognathoides": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.172,
+      "minBottom": 0.0842
+    },
+    "campylognathoides-young": {
+      "bottom17": 0.0858,
+      "dist17": 0.0124,
+      "lift": 0.1394,
+      "minBottom": 0.0842
+    }
+  },
+  "immersion": {
+    "scaphognathus": [
+      0.007,
+      0.007
+    ],
+    "scaphognathus-young": [
+      0.0062,
+      0.0062
+    ],
+    "campylognathoides": [
+      0.0125,
+      0.0125
+    ],
+    "campylognathoides-young": [
+      0.0089,
+      0.0089
+    ]
+  }
+}

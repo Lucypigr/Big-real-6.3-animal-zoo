@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.110
+# Goal 2 · 霧溪谷 0.2.111
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -928,3 +928,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.110 · goal2 · 基準 26dcb17
 
 存檔 → 掘頜龍園或曲頜形翼龍園 → 追蹤。src/pterosaurs、fieldGuide、world 與 tools/pterosaurs 擴增兩種、六個 GLB，南側分流改善掘頜龍育幼。五種翼龍 22 例、相依共 11 檔、全物種篩選測試、276 條發掘路線、建置及本機 Pages 子路徑存讀通過。詳 docs/cliff-02110.md。下輪檢查飲水和進食時的接觸。94 候選（現代 48、史前 46），29 母版、26 組跨物種，0 正式。未測 iPhone，未發布。
+
+### 2026-12-30 · 0.2.111 · goal2 · 基準 55ed6f3
+
+存檔 → 掘頜龍園 → 追蹤。src/peck、view 改良五種翼龍抬頸及全部飛行動物叼魚的離板動作。新增 tools/wing-meal.mjs 和取食補料回歸。72 組幾何、16 組實景取食、六檔相關測試、sim 篩選、建置及靜態檢查通過。詳 docs/wing-meal-02111.md。無新素材，94 候選，0 正式。坡岸與連續咬合留待批次驗收。後續推進園區分倉及配送。未驗 iPhone，未部署。

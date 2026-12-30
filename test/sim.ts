@@ -2438,7 +2438,7 @@ test("休息時五種有眼瞼的動物閉眼，魚保持睜眼，眨眼跟隨�
   }
 });
 
-import { stance } from "../src/peck.ts";
+import { stance, peckReach } from "../src/peck.ts";
 import { traySlot } from "../src/provisions.ts";
 test("猛禽沿四個方向接近二十個盤位，成幼體都能在臺面內對準口糧", () => {
   for (const c of Object.values(catalog)) {
@@ -2464,8 +2464,28 @@ test("猛禽沿四個方向接近二十個盤位，成幼體都能在臺面內�
         }
   }
 });
-test("三種猛禽在取食中補料、讀檔後保留原份數與原盤位，不會重複扣料", () => {
-  for (const s of ["黑鳶", "白腹海鵰", "哈斯特鷹"] as const) {
+const flyers = (Object.keys(catalog) as (keyof typeof catalog)[])
+  .filter(s => catalog[s].domain === "飛行");
+test("翼龍與猛禽依實際頭身比對準四方向二十盤位，足部留在臺內", () => {
+  for (const s of flyers)
+    for (const young of [0, .5, 1])
+      for (let side = 0; side < 4; side++)
+        for (let i = 0; i < 20; i++) {
+          const size = 1 - (1 - nursery[s].size) * young;
+          const approach = catalog[s].length * .42 * size * (1 + .08 * young);
+          const reach = peckReach(s, size, young);
+          const yaw = side * Math.PI / 2;
+          const { dx, dz, turn } = stance(i, yaw, approach, reach);
+          const x = approach * Math.cos(yaw) + dx;
+          const z = -approach * Math.sin(yaw) + dz;
+          const slot = traySlot(i);
+          assert.ok(Math.abs(x) < .54 && Math.abs(z) < .31, s + " " + i);
+          assert.ok(Math.hypot(x - reach * Math.cos(yaw+turn) - slot.x,
+            z + reach * Math.sin(yaw+turn) - slot.z) < 1e-6);
+        }
+});
+test("猛禽與翼龍在取食中補料、讀檔後保留原份數與原盤位，不會重複扣料", () => {
+  for (const s of flyers) {
     const w = demo(s),
       a = w.animals[0];
     while (w.time < 500 && a.action !== "進食") tick(w);

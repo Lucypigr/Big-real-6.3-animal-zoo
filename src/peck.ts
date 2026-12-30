@@ -1,4 +1,4 @@
-import { isPterosaur } from "./pterosaurs.ts";
+import { cliff, isPterosaur } from "./pterosaurs.ts";
 import { Vector3 as V, type Mesh, type Skeleton } from "@babylonjs/core";
 import { aimHead } from "./feeding.ts";
 import { angleDelta, ease } from "./motion.ts";
@@ -34,6 +34,21 @@ export function stance(
   }
   return result;
 }
+// Project the upper jaw's arc around spine_2 onto the board. Landmarks
+// match the bind pose in tools/pterosaur.py, including the scaled juvenile head.
+export function peckReach(species: Species, size: number, young: number) {
+  const c = catalog[species];
+  if (!("span" in c)) throw Error("需要飛行骨架");
+  const scale = c.span / 3.5 * size;
+  if (!isPterosaur(species)) return scale * (.578 - .045 * young);
+  const head = cliff[species].nursery.head * young;
+  const tip = .846 + .152 * c.bill * .89;
+  const x = tip - .392 + head * (tip - .709);
+  const y = .461 - .396 + head * (.461 - .562);
+  const drop = .396 - .019 / scale;
+  return scale * (.392 + Math.sqrt(Math.max(0, x*x + y*y - drop*drop)));
+}
+
 function beak(rig: Skeleton, species: Species) {
   const c = catalog[species];
   if (!("span" in c)) throw Error("需要猛禽骨架");
@@ -117,6 +132,9 @@ export function sipRig(rig: Skeleton, species: Species) {
 
 export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
   const { unit, hook, throat, point } = beak(rig, species);
+  const neck = isPterosaur(species)
+    ? rig.bones.find(b => b.name === "spine_2")!.getTransformNode()!
+    : null;
   return (phase: number, slot: number, tray: V, yaw: number, size: number) => {
     fish.setEnabled(phase >= 0 && phase < 0.88);
     if (!fish.isEnabled()) return;
@@ -125,7 +143,20 @@ export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
     const swallow = ease((phase - 0.71) / 0.17);
     const start = traySlot(slot);
     fish.position.set(tray.x + start.x, tray.y + 0.105, tray.z + start.z);
-    if (contact) {
+    if (neck && phase > .38 && phase < .87) {
+      // Lift through the neck without rotating the planted wrists. Hold the
+      // catch clear of the boards before turning it towards the throat.
+      const center = neck.computeWorldMatrix(true).getTranslation();
+      const delta = point(hook).subtract(center);
+      const forward = -delta.x * Math.cos(yaw) + delta.z * Math.sin(yaw);
+      const radius = Math.hypot(forward, delta.y);
+      const lift = ease((phase - .5) / .185);
+      const goal = tray.y + .119 + .136 * lift;
+      const target = Math.max(goal, center.y + delta.y * lift + (goal - center.y) * (1 - lift));
+      const angle = Math.asin(Math.max(-1, Math.min(1, (target - center.y) / radius)));
+      const weight = ease((phase - .38) / .09) * ease((.87 - phase) / .16);
+      aimHead(rig, yaw, weight * (angle - Math.atan2(delta.y, forward)), 0, "spine_2");
+    } else if (!neck && contact) {
       const excess = point(hook).y - tray.y - 0.117;
       aimHead(
         rig,
@@ -143,7 +174,8 @@ export function peckRig(rig: Skeleton, species: Species, fish: Mesh) {
     }
     const angle = start.yaw;
     fish.rotation.y = angle + angleDelta(angle, yaw + Math.PI / 2) * pickup;
-    fish.rotation.z = 0.33 * Math.sin(Math.PI * pickup) + swallow * 0.54;
+    const clearance = ease((fish.position.y - tray.y - .105) / .05);
+    fish.rotation.z = .33 * Math.sin(Math.PI * pickup) * clearance + swallow * .54;
     fish.scaling
       .set(start.length, 1, start.depth)
       .scaleInPlace(1 - 0.92 * swallow);

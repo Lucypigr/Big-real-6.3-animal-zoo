@@ -44,7 +44,7 @@ try {
     for (const progress of [0, 0.23, 0.39, 0.6, 0.79, 1]) {
       const hit = () =>
         progress === 0
-          ? a.action === "飲水"
+          ? a.action === "飲水" && a.timer === 16
           : progress === 1
             ? a.action === "進食" && a.timer === 18
             : a.passage && flightProgress(a, a.t) >= progress;

@@ -689,3 +689,7 @@ python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更�
 ### 0.2.110 · 長尾翼龍 3 → 5
 
 沿用 49 骨母版。src/pterosaurs.json 控制遊戲尺度和移動，tools/pterosaurs.json 控制翼弦、尾長、齒列、色帶及振翅。src/pterosaurs.ts 登錄育幼資料，src/fieldGuide.ts 補充推想範圍。先用 python3 tools/factory.py --plan 核對，再以 --species scaphognathus --species campylognathoides 指定兩種，只有六個 GLB 變更。node test/pterosaurs.ts 比對各階長度、翼展與相對翼展的吻尾及翼膜骨長，防止誤用同模型或遠景比例跳變。實景工具可傳 SPECIES=掘頜龍,曲頜形翼龍 篩選。見[實測](cliff-02110.md)。
+
+### 0.2.111 · 飛行動物的食臺接觸
+
+先跑 node tools/wing-meal.mjs。讀取實際三階骨架和動畫，分成體、半成長與幼體檢查餌魚網格最低點和抬升，不需要啟動瀏覽器。再把 URL 指到建置預覽、OUT 設為輸出目錄，執行 node tools/talon.mjs（叼魚）或 node tools/raptor-sip.mjs（飲水）。可用 ONLY=scaphognathus,campylognathoides 指定局部回歸，共用變更不設 ONLY。tools/pterosaur.mjs 的第一張改取飲水第 14 步。見[實測](wing-meal-02111.md)。

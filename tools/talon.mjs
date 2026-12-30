@@ -3,7 +3,15 @@ import { demo, catalog, tick } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const out = process.env.OUT;
+const flyers = Object.entries(catalog).filter(([, c]) => c.domain === "飛行");
+const selected = process.env.ONLY?.split(",");
+for (const asset of selected ?? [])
+  assert.ok(
+    flyers.some(([, c]) => c.asset === asset),
+    "未知飛行模型 " + asset,
+  );
 fs.mkdirSync(out, { recursive: true });
+const failures = [];
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -26,8 +34,8 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const [s, c] of Object.entries(catalog)) {
-    if (c.domain !== "飛行") continue;
+  for (const [s, c] of flyers) {
+    if (selected && !selected.includes(c.asset)) continue;
     for (const young of [false, true]) {
       const w = demo(s, young),
         a = w.animals[0];
@@ -116,6 +124,19 @@ try {
               extent,
               dist,
               feet,
+              bottom:
+                food &&
+                (() => {
+                  const pts = food.getVerticesData("position");
+                  const matrix = food.computeWorldMatrix(true);
+                  let low = Infinity;
+                  for (let i = 0; i < pts.length; i += 3)
+                    low = Math.min(
+                      low,
+                      V.TransformCoordinates(V.FromArray(pts, i), matrix).y,
+                    );
+                  return low - tray.y;
+                })(),
               food: food?.position.subtract(tray).asArray(),
               shot: v.engine
                 .getRenderingCanvas()
@@ -140,19 +161,27 @@ try {
           ),
         );
       });
-      if (!process.env.BASELINE) {
-        const at = (t) => rows[times.indexOf(t)];
-        assert.ok(!at(31).food && !at(35).food);
-        assert.deepEqual(at(0).food, at(15).food);
-        assert.ok(at(17).dist < 0.022);
-        assert.ok(at(20).dist < 0.012 && at(24).dist < 0.012);
-        assert.ok(at(24).food[1] > at(17).food[1] + 0.12);
-        assert.ok(rows.every((r) => r.extent < 0.935));
-        assert.ok(rows.every((r) => r.feet > 0.083 && r.feet < 0.12));
-      }
+      if (!process.env.BASELINE)
+        try {
+          const at = (t) => rows[times.indexOf(t)];
+          assert.ok(!at(31).food && !at(35).food);
+          assert.deepEqual(at(0).food, at(15).food);
+          assert.ok(
+            rows.every((r) => !r.food || r.bottom >= 0.0839),
+            "餌魚穿入木板",
+          );
+          assert.ok(at(17).dist < 0.022);
+          assert.ok(at(20).dist < 0.012 && at(24).dist < 0.012);
+          assert.ok(at(24).food[1] > at(17).food[1] + 0.12);
+          assert.ok(rows.every((r) => r.extent < 0.935));
+          assert.ok(rows.every((r) => r.feet > 0.083 && r.feet < 0.12));
+        } catch (e) {
+          failures.push(name + " " + e.message);
+        }
     }
   }
   assert.deepEqual(errors, []);
+  assert.deepEqual(failures, []);
 } finally {
   await b.close();
 }

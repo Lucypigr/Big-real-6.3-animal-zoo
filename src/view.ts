@@ -93,7 +93,7 @@ import {
   familyGaze,
   peerGaze,
 } from "./attention.ts";
-import { peckRig, stance, sipRig, shoreStance } from "./peck.ts";
+import { peckReach, peckRig, stance, sipRig, shoreStance } from "./peck.ts";
 import { closure, settleBird, eyelids } from "./repose.ts";
 import { deckScope } from "./deckScope.ts";
 import { tread } from "./tread.ts";
@@ -2720,8 +2720,7 @@ export async function view(
             a.mealPortion ?? w.land[a.p].stock,
             yaw,
             reachTray,
-            (c.span / 3.5) * size * (isPterosaur(a.species)
-              ? .738 + .135 * c.bill : 0.578 - 0.045 * young),
+            peckReach(a.species, size, young),
           );
           current.x += weight * offset.dx;
           current.z += weight * offset.dz;
