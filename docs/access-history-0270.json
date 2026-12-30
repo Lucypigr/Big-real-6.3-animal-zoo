@@ -1,0 +1,233 @@
+[
+  {
+    "species": "虹鱒",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "北極紅點鮭",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "北極茴魚",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "河鱸",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "黃鱸",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "玻璃梭鱸",
+    "warnings": [
+      {
+        "tile": "J9",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "swap": [
+      "K8",
+      "K6"
+    ],
+    "gates": [],
+    "cost": 90,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "species": "小斑貓鯊",
+    "warnings": []
+  },
+  {
+    "species": "條紋貓鯊",
+    "warnings": []
+  },
+  {
+    "species": "豹紋貓鯊",
+    "warnings": []
+  },
+  {
+    "species": "普通魚龍",
+    "warnings": []
+  },
+  {
+    "species": "狹翼魚龍",
+    "warnings": []
+  },
+  {
+    "species": "細吻魚龍",
+    "warnings": [
+      {
+        "tile": "F11",
+        "lost": [
+          "J8"
+        ]
+      }
+    ],
+    "gates": [
+      "J5"
+    ],
+    "cost": 45,
+    "deliveries": [
+      {
+        "site": "J8",
+        "stock": 19
+      }
+    ]
+  },
+  {
+    "species": "豪夫魚龍",
+    "warnings": []
+  },
+  {
+    "species": "蛇頸龍",
+    "warnings": []
+  },
+  {
+    "species": "絲萊龍",
+    "warnings": []
+  },
+  {
+    "species": "硬椎龍",
+    "warnings": []
+  },
+  {
+    "species": "磷酸鹽龍",
+    "warnings": []
+  },
+  {
+    "species": "港灣鼠海豚",
+    "warnings": []
+  },
+  {
+    "species": "黑白海豚",
+    "warnings": []
+  },
+  {
+    "species": "赫氏矮海豚",
+    "warnings": []
+  },
+  {
+    "species": "棘背鰩",
+    "warnings": []
+  },
+  {
+    "species": "波紋鰩",
+    "warnings": []
+  },
+  {
+    "species": "斑點鰩",
+    "warnings": []
+  },
+  {
+    "species": "金斑鰩",
+    "warnings": []
+  },
+  {
+    "species": "藍眼斑鰩",
+    "warnings": []
+  }
+]

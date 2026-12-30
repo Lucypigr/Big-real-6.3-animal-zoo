@@ -1,22 +1,47 @@
+import { shoreRepair } from "./shoreRepair.ts";
+import { location } from "./plots.ts";
 import {
   deliveryPath,
   gate,
   links,
+  near,
   route,
   keeperWay,
   receivingEdges,
   supplySites,
   edit,
   toolCost,
+  type Tool,
   type World,
 } from "./world.ts";
-import { coord } from "./survey.ts";
 
 export const blockedSites = (w: World) =>
   supplySites(w).filter((p) => !deliveryPath(w, gate, p));
-export function gatePlan(source: World) {
+// A single edit cannot sever a route that avoids its cell. Only simulate
+// the transaction when a previously served station has no bypass.
+export function supplyRisk(w: World, tile: number, tool: Tool) {
+  if (!keeperWay(w, w.land[tile].type)) return;
+  const blocked = new Map([[tile, 1]]);
+  const atRisk = supplySites(w).filter(
+    (p) =>
+      p !== tile &&
+      !deliveryPath(w, gate, p, blocked) &&
+      deliveryPath(w, gate, p),
+  );
+  if (!atRisk.length) return;
+  const draft = structuredClone(w);
+  if (edit(draft, tile, tool)) return;
+  const lost = atRisk.filter((p) => !deliveryPath(draft, gate, p));
+  if (!lost.length) return;
+  // Do not charge for unrelated outages or undo the proposed construction.
+  const repair = gatePlan(draft, new Set(lost), tile);
+  return { draft, lost, repair, cost: w.cash - draft.cash };
+}
+
+export function gatePlan(source: World, only?: Set<number>, exclude?: number) {
   const draft = structuredClone(source);
-  let blocked = blockedSites(draft);
+  const pending = () => blockedSites(draft).filter((p) => !only || only.has(p));
+  let blocked = pending();
   const initial = blocked.slice();
   const changes: { tile: number; stations: number[] }[] = [];
   const unit = toolCost("工作門");
@@ -30,7 +55,7 @@ export function gatePlan(source: World) {
     }
     const candidates = [];
     for (const [tile, c] of draft.land.entries()) {
-      if (c.type !== "圍欄") continue;
+      if (tile === exclude || c.type !== "圍欄") continue;
       c.type = "工作門";
       let distance = 0;
       const stations = blocked.filter((p) => {
@@ -55,7 +80,7 @@ export function gatePlan(source: World) {
         continue;
       }
       changes.push({ tile, stations });
-      blocked = blockedSites(draft);
+      blocked = pending();
       installed = true;
       reason = "";
       break;
@@ -136,36 +161,65 @@ export function accessPanel(
   const before = JSON.stringify(w);
   const plan = gatePlan(w);
   p.id = "accessPlan";
-  const label = (i: number) => w.land[i].type + " " + coord(i);
+  const label = (i: number) => w.land[i].type + " " + location(i);
+  const flooded = plan.blocked.filter(
+    (site) =>
+      w.land[site].type === "食臺" &&
+      near(site).every((n) => w.land[n].type === "池塘"),
+  );
+  const unresolved = plan.blocked.filter((site) => !flooded.includes(site));
   p.textContent =
     "補給通道檢查 · 已暫停\n" +
     (plan.initial.length
       ? "中斷 " +
         plan.initial.length +
-        " 站 · 可接通 " +
+        " 站 · 加門可接通 " +
         (plan.initial.length - plan.blocked.length) +
         " 站\n" +
         plan.changes
           .map(
             (c) =>
-              "門 " + coord(c.tile) + " → " + c.stations.map(label).join("、"),
+              "門 " +
+              location(c.tile) +
+              " → " +
+              c.stations.map(label).join("、"),
           )
           .join("\n") +
-        (plan.blocked.length
-          ? "\n仍中斷 " +
-            plan.blocked.map(label).join("、") +
-            "\n" +
-            plan.reason
+        (unresolved.length
+          ? "\n仍中斷 " + unresolved.map(label).join("、") + "\n" + plan.reason
           : "")
       : "目前沒有中斷的站點。") +
     "\n" +
     (w.staff ? "通路不保證即時送達。" : "請至營運聘請補給員。") +
-    "只把圍欄改為工作門，遊客不能進入。";
+    (plan.changes.length ? "加門只改圍欄，遊客不能進入。" : "");
   if (plan.changes.length)
     action("加裝 " + plan.changes.length + " 扇門 $" + plan.cost, () => {
       if (JSON.stringify(w) !== before) return back();
       commit(plan.draft);
     });
+  for (const site of flooded) {
+    const swap = shoreRepair(w, site);
+    if (!swap) {
+      p.textContent +=
+        "\n" +
+        location(site) +
+        " 食臺四面環水。岸路修復需 $" +
+        (toolCost("池塘") + toolCost("拆除")) +
+        " 和同高空地，請等動物離開岸邊再試。";
+      continue;
+    }
+    p.textContent +=
+      "\n" +
+      location(site) +
+      " 食臺四面環水。可先在 " +
+      location(swap.water) +
+      " 補一格池塘，再將 " +
+      location(swap.shore) +
+      " 還原草地，保留水域格數。";
+    action("修復 " + location(site) + " 岸路 $" + swap.cost, () =>
+      JSON.stringify(w) === before ? commit(swap.next) : back(),
+    );
+  }
   if (w.keeper?.cart && !plan.initial.length) {
     const alt = detourPlan(w);
     if (alt.changes.length) {
@@ -174,7 +228,7 @@ export function accessPanel(
         alt.changes
           .map(
             ({ tile, stations }) =>
-              "門 " + coord(tile) + " → " + label(stations[0]),
+              "門 " + location(tile) + " → " + label(stations[0]),
           )
           .join("\n");
       action("加開卸貨通道 $" + alt.cost, () =>

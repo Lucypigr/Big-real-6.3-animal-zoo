@@ -25,7 +25,7 @@ import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { memorialPanel } from "./memorial.ts";
-import { accessPanel } from "./accessPlan.ts";
+import { accessPanel, supplyRisk } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
 import { settlement, supportIncome } from "./funding.ts";
 import { coursePanel } from "./coursePanel.ts";
@@ -344,6 +344,22 @@ function pick(p: number) {
     return;
   }
   if (tool) {
+    if (!lessonSpot?.tool && isEdit(tool)) {
+      const selected = tool;
+      let risk = supplyRisk(w, p, selected);
+      if (risk && !paused) {
+        $("#pause").click();
+        // Pausing can advance the world by a final tick.
+        risk = supplyRisk(w, p, selected);
+      }
+      if (risk) {
+        pendingRisk = { tile: p, selected, risk, source: JSON.stringify(w) };
+        tool = null;
+        tab = "施工補給";
+        render();
+        return;
+      }
+    }
     const before = paused && isEdit(tool) ? JSON.stringify(w) : undefined;
     const error = lessonSpot?.tool ? edit(w,p,tool) : edit(w, p, tool, juvenile, preference);
     if (error) return note(error);
@@ -589,9 +605,16 @@ function fieldLesson(){
   note(target.tool?"只在點選標記格後扣款":"已定位 · 可調整視角查看");
 }
 const searchState={query:"",filter:""};
+let pendingRisk: {
+  tile: number;
+  selected: Tool;
+  risk: NonNullable<ReturnType<typeof supplyRisk>>;
+  source: string;
+} | undefined;
 let shoreSide = 0;
 let shoreMark: ReturnType<typeof mark> | undefined;
 function render() {
+  if (tab !== "施工補給") pendingRisk = undefined;
   shoreMark?.dispose(false,true);
   shoreMark = undefined;
   if(tab!=="存檔"&&tab!=="照護")searchState.query=searchState.filter="";
@@ -656,7 +679,29 @@ function render() {
       ...(Object.keys(catalog).reverse() as Tool[]),
     ],
   };
-  if (choices[tab]) {
+  if (tab === "施工補給" && pendingRisk) {
+    const { tile, selected, risk, source } = pendingRisk;
+    note("施工預覽 · 尚未扣款");
+    const { lost, repair, cost } = risk;
+    const doors = repair.changes.map(c => c.tile);
+    const combined = !repair.blocked.length && doors.length > 0;
+    const cells = [tile, ...lost, ...(combined ? doors : [])];
+    shoreMark = mark(v, cells, { changed: [tile], errors: new Map(lost.map(n => [n, "中斷"])) });
+    p.textContent = "補給將中斷 · 已暫停\n黃框 " + plotName(tile) + " " + selected +
+      " $" + cost + "\n紅框 " + lost.map(n => w.land[n].type + " " + plotName(n)).join("、") +
+      " 將無法送貨。" + (combined
+        ? "\n可將 " + doors.map(plotName).join("、") + " 的圍欄改為工作門，另付 $" + repair.cost + "，維持配送。"
+        : "\n" + repair.reason + "。可先另闢補給通道。");
+    const commit = (next: World, intact: boolean) => {
+      if (tab !== "施工補給" || !paused || source !== JSON.stringify(w)) return;
+      edits.record(w, source, next);
+      applyLayout(next, intact ? "施工完成，補給通路已保留" : "補給中斷 · 營運 → 補給通道檢查");
+      audio.build();
+    };
+    action("取消施工", () => { tab = ""; render(); note("已取消，沒有扣款"); });
+    if (combined) action("施工並加門 $" + (cost + repair.cost), () => commit(repair.draft, true));
+    action("接受斷路，僅施工 $" + cost, () => commit(risk.draft, false));
+  } else if (choices[tab]) {
     p.textContent =
       tab === "建造"
         ? "從入口鋪步道，連接觀景臺、茶屋。臺旁三格內需有動物。路線施工可鋪員工道、跨水棧橋。"
@@ -1467,7 +1512,7 @@ function render() {
     accessPanel(w,p,action,(next)=>{
       if(!paused||tab!=="補給通道檢查")return;
       edits.record(w,JSON.stringify(w),next);
-      applyLayout(next,"工作門完工 · 暫停時可從建造撤銷");
+      applyLayout(next,"補給通路施工完成 · 暫停時可從建造撤銷");
       audio.build();
     },(tile)=>{
       focusIndex=-1;
@@ -2996,7 +3041,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");
