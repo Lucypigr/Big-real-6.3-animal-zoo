@@ -1,3 +1,4 @@
+import {hasScutes,scuteCue} from "./scuteAge.ts";
 import { pondFish, freshwaterAge } from "./freshwaterAge.ts";
 import { isBenthos } from "./catsharks.ts";
 import { marineAge, reefAge } from "./marineAge.ts";
@@ -253,7 +254,8 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = pondFish(a.species) ? freshwaterAge(a.species).cue
+  const ageCue = hasScutes(a.species) ? scuteCue(a.species)
+    : pondFish(a.species) ? freshwaterAge(a.species).cue
     : isBenthos(a.species) ? reefAge(a.species).cue
     : isAirBreather(a.species) ? marineAge(a.species).cue
     : isCeratopsian(a.species) ? "頸盾外緣浮現淺色斑帶（推想）"

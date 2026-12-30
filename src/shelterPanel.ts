@@ -6,6 +6,7 @@ import {
   escapePath,
   price,
   radiusOptions,
+  relocateShelter,
   setRadius,
   sheltered,
   status,
@@ -67,6 +68,15 @@ export function shelterPanel(
           s.radius === radius,
         ),
       );
+      if (s.lot === undefined)
+        controls.push(
+          action("移至路旁空地", () => {
+            pick("點 " + location(n) + " 旁一格同高空地", (q) => {
+              if (confirm("保留原步道，將避難處免費移至 " + location(q) + "？"))
+                run(relocateShelter(w, n, q), true);
+            });
+          }),
+        );
       controls.push(
         action("拆除避難處 $10", () => {
           if (!confirm("移除避難處並保留原有步道？")) return;
@@ -88,6 +98,7 @@ export function shelterPanel(
           msg,
           "避難處 " +
             location(n) +
+            (s.lot === undefined ? "" : " → " + location(s.lot)) +
             " · " +
             (status(w, n) || "可用") +
             " · 到達 " +
@@ -120,7 +131,24 @@ export function shelterPanel(
         err ||
         "步道 " +
           location(n) +
-          " · 4 個避難席，預設步行半徑 5 格。搭設頂棚後保留原步道。";
+          " · 4 個避難席，預設步行半徑 5 格。可另選同高空地，或直接在步道上搭棚。";
+      if (!err)
+        action("另選路旁用地 $" + price, () => {
+          pick("點 " + location(n) + " 旁一格同高空地", (q) => {
+            if (
+              confirm(
+                "入口 " +
+                  location(n) +
+                  "，在 " +
+                  location(q) +
+                  " 搭設獨立避難處 $" +
+                  price +
+                  "？",
+              )
+            )
+              run(buildShelter(w, n, 5, q), true);
+          });
+        });
       if (!err)
         action(
           "搭設 " + location(n) + " $" + price,

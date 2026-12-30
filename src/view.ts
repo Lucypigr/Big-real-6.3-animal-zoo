@@ -27,6 +27,7 @@ import {isPrimate} from "./primates.ts";
 import {depotView} from "./depotView.ts";
 import {canopy,sway} from "./phenology.ts";
 import {amenityDisplay}from "./amenityView.ts";
+import {sheltered} from "./shelter.ts";
 import {shelterDisplay} from "./shelterView.ts";
 import {boatView} from "./boatView.ts";
 import {balloonView} from "./balloonView.ts";
@@ -936,6 +937,16 @@ export async function view(
       if(lot.wingOf!==undefined){
         const q=lot.wingOf;
         part.rotation.y=Math.atan2(x(p)-x(q),z(p)-z(q));
+        if(world().shelters?.sites[q]?.lot===p){
+          facilities.set(p,[]);part.metadata=p;
+          box("8a8068",0,.024,0,2.9,.048,2.99);
+          for(let j=-5;j<=5;j++)box(j%2?"ad946f":"c1a87c",0,.06,j*.264,2.85,.04,.249);
+          box("ffd679",0,.09,-1.22,2.3,.015,.12);
+          sign(part,"避難處");
+          tills.set(p,shelterDisplay(q,box,!!cache));
+          beams.push([base.x,3.12,base.z,2.95,.22,2.95]);
+          return;
+        }
         if(world().boat?.line?.pavilion===p){
           // Open gangway facing the road, two rows under a slatted sail roof.
           box("6b5848",0,.025,0,2.96,.05,2.98);
@@ -981,7 +992,7 @@ export async function view(
         return;
       }
       if (type === "員工道") staffMark(world(),p,box);
-      if(world().shelters?.sites[p]){
+      if(world().shelters?.sites[p]&&world().shelters!.sites[p].lot===undefined){
         facilities.set(p,[]);part.metadata=p;
         sign(part,"避難處");
         tills.set(p,shelterDisplay(p,box,!!cache));
@@ -2129,6 +2140,13 @@ export async function view(
       amenityTarget=tile;
       cam.target.y+=1.4;cam.radius=engine!.getAspectRatio(cam)<.8?10:6.8;
       cam.beta=1.28;cam.alpha=-1.82;
+      const lot=world().shelters?.sites[tile]?.lot;
+      if(lot!==undefined){
+        amenityTarget=lot;
+        cam.target.copyFrom(position(lot));cam.target.y+=1.38;
+        cam.alpha=Math.atan2(z(tile)-z(lot),x(tile)-x(lot))-.15;
+        cam.beta=1.39;
+      }
       if(world().amenities?.sites[tile]?.kind==="鮮果攤"){cam.beta=1.53;cam.alpha=-1.47;}
     } else if (world().inns?.sites[tile]) {
       cam.target.y += 2.49;
@@ -4043,11 +4061,13 @@ export async function view(
           visual.pose!(0, false, false, 0, 0, false, true);
           visual.blob.setEnabled(false);
         }
-        if(a.refuge===a.p&&!a.t){
+        if(a.refuge===a.p&&sheltered(w,a)){
           const i=w.guests.filter(g=>g.refuge===a.p).findIndex(g=>g.id===a.id),side=i%2?1:-1;
-          const base=position(a.p);
-          root.position.set(base.x+side*1.057,base.y+.586-.866*root.scaling.y,base.z+(i<2?-.419:.419));
-          root.rotation.y=-side*Math.PI/2;
+          const lot=w.shelters?.sites[a.p]?.lot,base=position(lot??a.p);
+          const angle=lot===undefined?0:Math.atan2(x(lot)-x(a.p),z(lot)-z(a.p));
+          const dx=side*1.057,dz=i<2?-.419:.419;
+          root.position.set(base.x+dx*Math.cos(angle)+dz*Math.sin(angle),base.y+.586-.866*root.scaling.y,base.z+dz*Math.cos(angle)-dx*Math.sin(angle));
+          root.rotation.y=angle-side*Math.PI/2;
           visual.pose!(0,false,false,0,0,false,true);
           visual.blob.setEnabled(false);
         }
@@ -4112,7 +4132,7 @@ export async function view(
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
-    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||(w.vet?.clinic?.site!==amenityTarget&&!w.amenities?.sites[amenityTarget]&&!w.shelters?.sites[amenityTarget]&&!w.canopy?.sites[amenityTarget])))amenityTarget=undefined;
+    if (amenityTarget!==undefined && (cam.radius>13||V.DistanceSquared(position(amenityTarget),cam.target)>4||(w.vet?.clinic?.site!==amenityTarget&&!w.amenities?.sites[amenityTarget]&&!w.shelters?.sites[amenityTarget]&&w.shelters?.sites[w.land[amenityTarget]?.wingOf??-1]?.lot!==amenityTarget&&!w.canopy?.sites[amenityTarget])))amenityTarget=undefined;
     if (raining)
       drops.position.set(
         cam.target.x,
@@ -4260,7 +4280,7 @@ export async function view(
       const root = actors.get(g.id)!.root;
       root.setEnabled(
         !(w.amenities?.sites[g.p]?.kind==="公廁" && w.land[g.p].queue[0]===g.id && w.land[g.p].service>3) &&
-        (g.p===amenityTarget || w.boat?.line?.riders.includes(g.id) || w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9)),
+        (g.p===amenityTarget || (amenityTarget!==undefined&&w.shelters?.sites[g.p]?.lot===amenityTarget) || w.boat?.line?.riders.includes(g.id) || w.balloon?.line?.riders.includes(g.id) || line?.onboard.includes(g.id) || w.cable?.line?.riders.some(r=>r.includes(g.id)) || !obstructs(root.position, 0.78, 1.9)),
       );
     }
     // Cut away foreground trunks only in tracking view. Habitat and game

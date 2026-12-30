@@ -1,3 +1,4 @@
+import {hasScutes,elderScutes} from "./scuteAge.ts";
 import { pondFish, freshwaterAge } from "./freshwaterAge.ts";
 import { marineAge, reefAge } from "./marineAge.ts";
 import {elderCrown,hasCrown} from "./elderCrown.ts";
@@ -274,7 +275,7 @@ export function mark(
 // The asset container owns the rig for the lifetime of this scene. Borrow
 // immutable vertex streams with separate descriptors. Babylon rebinds morph
 // targets when applying the geometry, and owns each GPU index buffer.
-function paintedSurface(base: Geometry, key: number, rgba: Uint16Array) {
+function paintedSurface(base: Geometry, key: number, rgba: Uint16Array | Float32Array) {
   const geometry = new Geometry(base.id + "-coat-" + key, base.getScene());
   const engine = base.getEngine();
   geometry.setIndices(base.getIndices()!);
@@ -302,8 +303,8 @@ function paintedSurface(base: Geometry, key: number, rgba: Uint16Array) {
     new VertexBuffer(engine, rgba, "color", {
       size: 4,
       stride: 4,
-      type: VertexBuffer.UNSIGNED_SHORT,
-      normalized: true,
+      type: rgba instanceof Uint16Array ? VertexBuffer.UNSIGNED_SHORT : VertexBuffer.FLOAT,
+      normalized: rgba instanceof Uint16Array,
     }),
   );
   return geometry;
@@ -438,7 +439,8 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     const crown = senior && !band && hasCrown(species);
     const marine = senior && !band && (isAirBreather(species) || isBenthos(species));
     const fresh = senior && !band && pondFish(species);
-    const grey = senior && !band && (fresh || marine || crown || isPterosaur(species) || species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
+    const scutes = senior && !band && hasScutes(species);
+    const grey = senior && !band && (scutes || fresh || marine || crown || isPterosaur(species) || species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;
@@ -453,7 +455,10 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       if (channels !== 3 && channels !== 4)
         throw Error("育成模型頂點色格式錯誤");
       // Always RGBA for WebGPU format alignment, even for the RGB far LOD.
-      const rgba = new Uint16Array((pos.length / 3) * 4);
+      // Some source meshes have highlights above 1 (notably the far alligator eye).
+      // Preserve the untouched adult channels when adding dorsal markings.
+      const wide = scutes && !variant && color.some(value => value > 1 || value < 0);
+      const rgba = wide ? new Float32Array((pos.length / 3)*4) : new Uint16Array((pos.length / 3) * 4);
       for (let i = 0, j = 0; i < pos.length; i += 3, j += channels) {
         const u = uv?.[(i / 3) * 2] ?? 0,
           v = uv?.[(i / 3) * 2 + 1] ?? 0;
@@ -498,6 +503,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
         }
         if (grey && !bare) {
           if (sea) sea.apply(u,v,rgb);
+          else if (scutes) elderScutes(species,pos[i],pos[i+1],pos[i+2],u,v,rgb);
           else if (crown) elderCrown(species,pos[i],pos[i+1],pos[i+2],u,v,rgb);
           else if (isPterosaur(species)) {
             if (u < .5) nape(species,pos[i],pos[i+1],pos[i+2],rgb);
@@ -506,6 +512,11 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
         if (role && isSalmonid(species))
           spawning(species, pos[i], pos[i + 1], rgb, role);
         const dest = (i / 3) * 4;
+        if(wide){
+          for(let k=0;k<3;k++)rgba[dest+k]=rgb[k];
+          rgba[dest+3]=channels===4 ? color[j+3] : 1;
+          continue;
+        }
         for (let k = 0; k < 3; k++)
           rgba[dest + k] = Math.round(65535 * Math.min(1, Math.max(0, rgb[k])));
         rgba[dest + 3] =

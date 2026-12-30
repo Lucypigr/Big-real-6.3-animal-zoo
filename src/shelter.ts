@@ -1,11 +1,21 @@
-import { gate, publicWay, route, type World } from "./world.ts";
+import { waitingLotError } from "./waitingLot.ts";
+import {
+  breaksIsolation,
+  invalidate,
+  near,
+  gate,
+  publicWay,
+  route,
+  type World,
+} from "./world.ts";
 import { submerged } from "./hazards.ts";
 import { openLedger, allocate } from "./finance.ts";
 
 export const capacity = 4,
   radiusOptions = [2, 5, 10],
   price = 140;
-type Site = { radius: number; open: boolean };
+export const entryTicks = 15;
+type Site = { radius: number; open: boolean; lot?: number };
 export type Shelters = {
   version: 1;
   sites: Record<number, Site>;
@@ -30,7 +40,7 @@ export function available(w: World, p: number) {
     return "請避開交通站台與接駁車道";
   return "";
 }
-export function buildShelter(w: World, p: number, radius = 5) {
+export function buildShelter(w: World, p: number, radius = 5, lot?: number) {
   if (!w.watch || w.watch.incident) return "請先聘請保全並等警報解除";
   if (w.shelters?.sites[p] || !radiusOptions.includes(radius))
     return "已有避難處或範圍無效";
@@ -38,6 +48,10 @@ export function buildShelter(w: World, p: number, radius = 5) {
   if (msg) return msg;
   if (submerged(w, p)) return "請先排除積水";
   if (w.cash < price) return "建造資金不足";
+  if (lot !== undefined) {
+    const error = waitingLotError(w, p, lot);
+    if (error) return error;
+  }
   openLedger(w);
   const h = (w.shelters ??= {
     version: 1,
@@ -47,16 +61,40 @@ export function buildShelter(w: World, p: number, radius = 5) {
     diverted: 0,
   });
   h.sites[p] = { radius, open: true };
+  if (lot !== undefined) reserveLot(w, p, lot);
   h.builds++;
   w.cash -= price;
   w.spent += price;
   allocate(w, "construction", price);
   return "";
 }
+function reserveLot(w: World, p: number, q: number) {
+  w.shelters!.sites[p].lot = q;
+  w.land[q].wingOf = p;
+  invalidate(w, q);
+}
+export function relocateShelter(w: World, p: number, q: number) {
+  const site = w.shelters?.sites[p];
+  if (!site || w.watch?.incident) return "請先結案";
+  if (site.lot !== undefined) return "已有獨立避難用地";
+  if (submerged(w, p)) return "請先排除積水";
+  const error = waitingLotError(w, p, q);
+  if (error) return error;
+  reserveLot(w, p, q);
+  return "";
+}
 export function dismissShelter(w: World, p: number) {
   const h = w.shelters;
   if (!h?.sites[p] || w.watch?.incident) return "請先結案";
   if (w.cash < 10) return "拆除費不足";
+  const q = h.sites[p].lot;
+  if (q !== undefined) {
+    const probe = structuredClone(w);
+    delete probe.land[q].wingOf;
+    if (breaksIsolation(probe)) return "請先用圍欄隔開不同物種";
+    delete w.land[q].wingOf;
+    invalidate(w, q);
+  }
   w.cash -= 10;
   w.spent += 10;
   allocate(w, "construction", 10);
@@ -84,10 +122,27 @@ export function status(w: World, p: number) {
   if (submerged(w, p)) return "積水封鎖";
   return "";
 }
+// Keep the public route at the road. Only reserved guests cross the threshold.
+// A closure or a new assignment reverses the same crossing before public travel.
+export function threshold(w: World, g: Guest) {
+  if (!w.shelters || g.t) return false;
+  const lot = w.shelters.sites[g.p]?.lot;
+  if (lot === undefined) return false;
+  if (g.refuge === g.p && !g.path.length) {
+    g.entryStep = Math.min(entryTicks, (g.entryStep ?? 0) + 1);
+    return true;
+  }
+  if (g.entryStep) {
+    if (--g.entryStep === 0) delete g.entryStep;
+    return true;
+  }
+  return false;
+}
 export function sheltered(w: World, g: Guest) {
   return (
     g.refuge !== undefined &&
     g.p === g.refuge &&
+    (w.shelters?.sites[g.p]?.lot === undefined || g.entryStep === entryTicks) &&
     !g.t &&
     !g.path.length &&
     !w.boat?.line?.riders.includes(g.id) &&
@@ -181,7 +236,10 @@ export function releaseShelters(w: World) {
 export function validShelters(w: World) {
   const h = w.shelters,
     e = w.watch?.incident;
-  if (h === undefined) return w.guests.every((g) => g.refuge === undefined);
+  if (h === undefined)
+    return w.guests.every(
+      (g) => g.refuge === undefined && g.entryStep === undefined,
+    );
   if (
     !h ||
     h.version !== 1 ||
@@ -211,6 +269,10 @@ export function validShelters(w: World) {
       String(p) !== k ||
       available(w, p) ||
       !s ||
+      (s.lot !== undefined &&
+        (!near(p, w).includes(s.lot) ||
+          w.land[s.lot].wingOf !== p ||
+          w.land[s.lot].h !== w.land[p].h)) ||
       !radiusOptions.includes(s.radius) ||
       typeof s.open !== "boolean" ||
       w.guests.filter((g) => g.refuge === p).length > capacity
@@ -219,6 +281,18 @@ export function validShelters(w: World) {
   }
   for (const g of w.guests) {
     const p = g.refuge;
+    if (
+      g.entryStep !== undefined &&
+      (!Number.isSafeInteger(g.entryStep) ||
+        g.entryStep < 1 ||
+        g.entryStep > entryTicks ||
+        !e ||
+        g.t ||
+        g.phase !== 2 ||
+        h.sites[g.p]?.lot === undefined ||
+        (p !== g.p && e.stage !== "清場" && e.stage !== "返回"))
+    )
+      return false;
     if (p === undefined) continue;
     if (
       !e ||

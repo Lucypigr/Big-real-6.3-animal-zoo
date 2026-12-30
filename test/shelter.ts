@@ -195,3 +195,91 @@ test("水岸園區團客遇雙重警報，實際降雨造成避難轉送，重�
   assert.equal(w.guests.length, 0);
   assert.equal(statement(w).closing, w.cash);
 });
+
+import { entryTicks, relocateShelter } from "../src/shelter.ts";
+function roadsideShelters() {
+  const w = demo();
+  startWatch(w);
+  assert.equal(buildShelter(w, 37, 10, 38), "");
+  assert.equal(buildShelter(w, 51, 10, 36), "");
+  step(w, 400);
+  assert.equal(alarm(w), "");
+  return w;
+}
+test("獨立避難處兩區收容、進出門檻中途存讀與結案釋地", () => {
+  const w = roadsideShelters(),
+    visitors = w.guests.length;
+  assert.ok(visitors > 8);
+  let entering = false,
+    returning = false,
+    full = false;
+  for (let i = 0; i < 700 && w.watch!.incident; i++) {
+    tick(w);
+    const e = w.watch!.incident;
+    const crossing = w.guests.find(
+      (g) => g.entryStep && g.entryStep < entryTicks,
+    );
+    if (crossing) {
+      assert.equal(sheltered(w, crossing), false);
+      if (e?.stage === "返回") returning = true;
+      else {
+        assert.equal(e?.stage, "清場");
+        entering = true;
+      }
+      if (crossing.entryStep === 5) {
+        const copy = load(w);
+        const next = structuredClone(w);
+        tick(copy);
+        tick(next);
+        assert.deepEqual(copy, next);
+      }
+    }
+    if (e?.stage === "隔離") {
+      assert.equal(w.guests.length, 8);
+      assert.ok(
+        w.guests.every((g) => g.entryStep === entryTicks && sheltered(w, g)),
+      );
+      full = true;
+    }
+    if (i % 20 === 0) load(w);
+  }
+  assert.ok(entering && returning && full);
+  assert.equal(w.watch!.report!.count, visitors);
+  assert.equal(w.shelters!.sheltered, 8);
+  assert.equal(w.guests.length, 0);
+  assert.equal(dismissShelter(w, 37), "");
+  assert.equal(load(w).land[38].wingOf, undefined);
+});
+test("舊棚遷移、入所中途改道、施工保護及損壞進度拒讀", () => {
+  const base = demo();
+  startWatch(base);
+  buildShelter(base, 37);
+  const w = load(base),
+    cash = w.cash;
+  assert.ok(relocateShelter(w, 37, 52));
+  assert.equal(relocateShelter(w, 37, 38), "");
+  assert.equal(w.cash, cash);
+  assert.ok(edit(w, 38, "步道"));
+  assert.ok(buildShelter(w, 51, 5, 38));
+  const bad = load(w);
+  delete bad.land[38].wingOf;
+  assert.throws(() => load(bad));
+  step(w, 400);
+  alarm(w);
+  for (let i = 0; i < 180 && !w.guests.some((g) => g.entryStep === 6); i++)
+    tick(w);
+  const mid = w.guests.find((g) => g.entryStep === 6)!;
+  assert.ok(mid);
+  const corrupt = load(w);
+  corrupt.guests.find((g) => g.id === mid.id)!.entryStep = 20;
+  assert.throws(() => load(corrupt));
+  assert.equal(toggleShelter(w, 37), "");
+  assert.equal(mid.goal, gate);
+  const copy = load(w);
+  step(copy, 6);
+  const g = copy.guests.find((g) => g.id === mid.id)!;
+  assert.equal(g.p, 37);
+  assert.equal(g.entryStep, undefined);
+  step(copy, 700);
+  assert.equal(copy.watch!.incident, undefined);
+});

@@ -21,7 +21,7 @@ import {herdStudyTick} from "./herdStudy.ts";
 import {herds,regroup,eligible} from "./herd.ts";
 import { fixedCosts } from "./register.ts";
 import { roomTick, type Inns } from "./inn.ts";
-import type {Shelters} from "./shelter.ts";
+import {threshold,type Shelters} from "./shelter.ts";
 import {boatTick,type Boat} from "./boat.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
 import { creditFieldTask, clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
@@ -240,6 +240,7 @@ type Animal = Mobile & {
 };
 type Guest = Mobile & {
   refuge?:number;
+  entryStep?:number;
   boatPass?:true;
   skyPass?:true;
   outing?: Outing;
@@ -492,6 +493,7 @@ export function edit(
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
   if(w.boat?.line?.pavilion===p)return "請先至觀光船拆除候船廊";
+  if(c.wingOf!==undefined&&w.shelters?.sites[c.wingOf]?.lot===p)return "請先至分區避難拆除避難處";
   if(c.wingOf!==undefined)return w.land[c.wingOf].type==="步道"?"請先至遊園接駁拆除候車亭":"這是建築後場，請選正門拆除";
   if(tool==="拆除"&&near(p,w).some(q=>w.land[q].front===p))return "請保留建築入口步道";
   if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";
@@ -2291,6 +2293,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       if (storm?.kind==="風暴" && storm.start<=w.time && !storm.protected) storm.exposed++;
       g.visit.discomfort = true;
     }
+    if (w.shelters && threshold(w,g))continue;
     if (move(g, flooded ? guestSpeed * 0.55 : guestSpeed)) continue;
     if (g.p !== g.goal) {
       g.path = route(w, g.p, false, (d) => d === g.goal) ?? [];

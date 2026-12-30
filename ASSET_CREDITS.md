@@ -817,3 +817,5 @@ src/fieldStation.ts 和 src/view.ts 的研究站、檢疫室、木構後場與�
 0.2.157 · 接駁候車亭由本專案在 src/view.ts 原創建模，木座、雙坡頂、護欄、鋪面和警戒線沿用引擎材質。docs/field-02157 為本專案遊戲實景。無新增外部素材與授權費。
 
 0.2.158 · 候船廊木地板、護欄與帆布頂由 src/view.ts 原創建模。src/freshwaterAge.ts 為原創年齡辨識設計，套用既有 koi.py 製作的九種淡水魚 GLB。docs/field-02158 使用本專案畫面。未新增第三方資產或付費服務。
+
+0.2.159 · 避難處沿用專案原創 src/shelterView.ts 棚架、座椅及燈號，新增 src/view.ts 路旁基座和入口標線。src/scuteAge.ts 使用既有 terrapin.py 與 river.py 製作的模型，原創年齡視覺設計，無新增外部素材或費用。docs/field-02159 為本專案實景。

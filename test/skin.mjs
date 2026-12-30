@@ -962,7 +962,7 @@ test("十種底棲魚三階高齡斑紋保留腹面與非著色區，成年與�
     return isSkate(name) ? s<.09||s>.52||side<.07 : s<.22||s>.69||side>.24;
   }));
 
-async function seniorSkin(models,protectedRegion){
+async function seniorSkin(models,protectedRegion,scutes=false){
   const engine=new NullEngine(), scene=new Scene(engine);
   try {
     for(const [name,{asset}] of Object.entries(models))for(const suffix of ["","-mid","-far"]){
@@ -971,23 +971,23 @@ async function seniorSkin(models,protectedRegion){
       for(const variant of [0,1,2]){
         const copy=rig.instantiateModelsToScene();
         const mesh=copy.rootNodes[0].getChildMeshes().find(m=>m.skeleton);
-        const uv=mesh.getVerticesData("uv");
+        const uv=mesh.getVerticesData("uv"),pos=mesh.getVerticesData("position"),vertices=pos.length/3;
+        if(!scutes||isTerrapin(name))assert.equal(uv.length,2*vertices);
         const paint=coat(mesh,name,variant);
         paint(.8);
         const juvenile=mesh.getVerticesData("color");
         paint(0);
-        const adult=mesh.getVerticesData("color"), stride=2*adult.length/uv.length;
+        const adult=mesh.getVerticesData("color"), stride=adult.length/vertices;
         paint(0,0,true);
         const old=mesh.getVerticesData("color");
         let changed=0,anatomy=0;
-        const pos=mesh.getVerticesData("position");
-        for(let i=0;i<uv.length/2;i++){
-          const u=uv[2*i],v=uv[2*i+1];
-          const bare=neutralSample(neutralUV.fish,u,v);
+        for(let i=0;i<vertices;i++){
+          const u=uv?.[2*i],v=uv?.[2*i+1];
+          const bare=scutes?(isTerrapin(name)?neutralSample(neutralUV.plumage,u,v):pos[i*3]>.88):neutralSample(neutralUV.fish,u,v);
           if(bare)anatomy++;
           let delta=0;
           for(let c=0;c<3;c++)delta=Math.max(delta,Math.abs(old[i*4+c]-adult[i*stride+c]));
-          if(bare||protectedRegion(name,u,v,pos[i*3+1]))assert.ok(delta<.00002,key+" protected");
+          if(bare||protectedRegion(name,u,v,pos[i*3+1],pos[i*3],pos[i*3+2]))assert.ok(delta<.00002,key+" protected");
           if(delta>.025)changed++;
         }
         assert.ok(anatomy && changed>20,key+" changed="+changed+" neutral="+anatomy);
@@ -1005,3 +1005,10 @@ async function seniorSkin(models,protectedRegion){
 import {freshwaterModels} from "../src/freshwaterAge.ts";
 test("九種淡水魚三階老年鱗紋不覆蓋腹側、鰭、眼與口部，還原幼年和成年",()=>
   seniorSkin(freshwaterModels,(_name,u,v,y)=>u<.16||u>.7||v<.515||v>.985||y<-.005));
+
+import {scuteModels} from "../src/scuteAge.ts";
+import {isTerrapin} from "../src/terrapins.ts";
+test("五種淡水龜與五種鱷類三階老年背甲保留頭足、腹部與幼年色",()=>
+ seniorSkin(scuteModels,(name,u,v,y,x,z)=>isTerrapin(name)
+   ? u<.02||u>.486||v<.007||v>.948
+   : x<-.92||x>.68||y<.43||Math.abs(z)>.25,true));

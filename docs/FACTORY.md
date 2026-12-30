@@ -752,3 +752,7 @@ src/fauna.ts 的 masters 末欄須登錄原始 [首幀, 尾幀, 幀率]，相同
 
 ## 0.2.155 · 海生動物老年斑紋
 鯨豚、魚龍、蛇頸龍及滄龍類共用軀幹 UV。U 由吻端沿身軀延伸，V 自腹側繞背再回腹面。三階皆保留 (0.985, 0.5) 的中性色樣。新增物種若不符合此契約，必須另外定義遮罩。海生體色由 src/marineAge.ts 決定分布，src/markings.ts 於切換年齡、配色或 LOD 時使用既有快取。執行 node test/skin.mjs 與 tools/elder-look.mjs --marine 核對。詳見[同鏡頭對照](pair-02155.md)。
+
+## 0.2.159 · 盾片與骨板
+
+src/scuteAge.ts 區分淡水龜每片盾片的局部 UV 和鱷類統一四公尺綁定座標。換色不修改源 GLB。變更源模型後執行 node test/skin.mjs，檢查高齡色和基準表型之間的保護區通道，特別注意高於 1 的高光；以本機預覽 URL 和獨立 OUT 執行 node tools/elder-look.mjs --scutes --swim 做對位分格。

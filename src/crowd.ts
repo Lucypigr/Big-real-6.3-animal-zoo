@@ -1,3 +1,4 @@
+import {entryTicks} from "./shelter.ts";
 import { shiftTile as moveBy } from "./board.ts";
 import { N, near, x, z, publicWay, type World } from "./world.ts";
 import { center, pitch } from "./terrain.ts";
@@ -23,6 +24,13 @@ export function teaSide(w: World, p: number) {
 }
 // Keep pedestrian bins centred on the queue as it moves off the road.
 function bayAnchor(w:World,g:Guest){
+  if(g.entryStep){
+    const q=w.shelters?.sites[g.p]?.lot;
+    if(q!==undefined){
+      const slot=w.guests.filter(a=>a.refuge===g.p).findIndex(a=>a.id===g.id);
+      return {dx:x(q)-x(g.p),dz:z(q)-z(g.p),d:pitch*g.entryStep/entryTicks,slot:slot<0?1.5:slot};
+    }
+  }
   const boat=w.boat?.line;
   if(boat?.pavilion!==undefined && boat.stop===g.p){
     const slot=boat.queue.findIndex(r=>r.id===g.id);
@@ -126,7 +134,7 @@ function aim(w: World, g: Guest) {
       u=front*dx+side*dz;v=front*dz-side*dx;
     }
   }
-  const bay=cell.rear===undefined&&ferry?.stop!==p?undefined:bayAnchor(w,g);
+  const bay=!g.entryStep&&cell.rear===undefined&&ferry?.stop!==p?undefined:bayAnchor(w,g);
   if(bay){
     const i=bay.slot;
     ax+=bay.dx*bay.d;

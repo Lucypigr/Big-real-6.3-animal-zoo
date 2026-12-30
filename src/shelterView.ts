@@ -1,6 +1,6 @@
 import type { Mesh } from "@babylonjs/core";
 import type { World } from "./world.ts";
-import { status } from "./shelter.ts";
+import { status,sheltered } from "./shelter.ts";
 type Box = (
   c: string,
   x: number,
@@ -78,7 +78,7 @@ export function shelterDisplay(p: number, box: Box, dynamic: boolean) {
   if (dynamic) closed.renderingGroupId = 1;
   return (w: World, visible: boolean) => {
     const count = w.guests.filter(
-      (g) => g.refuge === p && g.p === p && !g.t,
+      (g) => g.refuge === p && sheltered(w,g),
     ).length;
     closed.isVisible = visible && !!status(w, p);
     for (const [i, m] of lights.entries())
