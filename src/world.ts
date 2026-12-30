@@ -1117,7 +1117,7 @@ export function tick(w: World) {
   if (w.drainage) drainTick(w);
   const danger = extreme(w);
   fieldTick(w);
-  if (w.research?.current) studyTick(w);
+  if (w.research?.current || w.research?.queue) studyTick(w);
   if (w.watch) watchTick(w, w.shifts ? clock : undefined);
   else if (w.shifts) clock(w);
   if (w.depot) depotTick(w);

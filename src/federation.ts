@@ -9,7 +9,7 @@ import {
   type Grant,
   type Pledge,
 } from "./alliance.ts";
-import { extinct } from "./institute.ts";
+import { extinct, removeWaiting } from "./institute.ts";
 
 export type District = {
   departures?: import("./passport.ts").Departure[];
@@ -118,6 +118,7 @@ export function remit(
   const effort = extinct(c.species) ? 3 : 1;
   w.district.workOut += effort;
   to.district.workIn += effort;
+  if (b.waiting?.includes(c.species)) removeWaiting(b, c.species);
   b.current = {
     species: c.species,
     phase: "待檢疫",

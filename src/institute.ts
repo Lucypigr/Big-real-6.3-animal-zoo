@@ -61,6 +61,7 @@ export type Institute = {
   points: number;
   cases: Note[];
   current?: Case;
+  waiting?: Species[];
   exhibition?: Species;
   last?: string;
 };
@@ -196,6 +197,7 @@ export function commission(w: World, n: Species, t: Task, careful = false, local
   allocate(w, "research", cost);
   s.materials--;
   s.points -= Number(careful);
+  if (s.waiting?.includes(n)) removeWaiting(s,n);
   if (w.trends && premium(w,t)) fastTrack(w, duration(w,n,t,true) - duration(w,n,t));
   s.current = {
     species: n,
@@ -227,9 +229,36 @@ function roll(c: Case, seed: number) {
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
   return ((x ^ (x >>> 16)) >>> 0) % 100;
 }
+// Only the initial survey or rescue is pre-authorised. The player still
+// decides on retries, clinical treatment and the animal's final placement.
+export function waitCase(w: World, species: Species) {
+  const s = w.institute;
+  if (!s || !valid(species)) return "請先設站並選擇物種";
+  if (s.current?.species === species || s.waiting?.includes(species)) return "此物種已受理";
+  if ((s.waiting?.length ?? 0) >= 5) return "已排滿五件，請先移除候補";
+  (s.waiting ??= []).push(species);
+  return "";
+}
+export function removeWaiting(s: Institute, species: Species) {
+  if (!s.waiting?.includes(species)) return "未列入候補";
+  s.waiting.splice(s.waiting.indexOf(species), 1);
+  if (!s.waiting.length) delete s.waiting;
+  return "";
+}
+export function caseHold(w: World) {
+  const s = w.institute, n = s?.waiting?.[0];
+  if (!n || !s) return "";
+  if (s.current) return "等待結案";
+  if (!supplied(w,gate)) return "等待水電";
+  if (!s.materials) return "等待補貨";
+  if (w.cash < commissionCost(w, extinct(n) ? "發掘" : "救援")) return "等待經費";
+  return "即將派案";
+}
 export function fieldTick(w: World) {
   if (w.institute?.monitor?.live) fieldSurvey(w);
   const c = w.institute?.current;
+  const waiting = w.institute?.waiting?.[0];
+  if (!c && waiting) commission(w,waiting,extinct(waiting) ? "發掘" : "救援");
   const local=w.vet?.clinic?.hatch?.staff?.job!=null;
   const working=specialistTick(w);
   if (!c || c.due === undefined) return;
@@ -327,6 +356,9 @@ export function validInstitute(w: World) {
     (typeof s.last !== "string" || s.last.length > 80)
   )
     return false;
+  if (s.waiting !== undefined && (!Array.isArray(s.waiting) || !s.waiting.length ||
+      s.waiting.length > 5 || new Set(s.waiting).size !== s.waiting.length ||
+      s.waiting.some(n => !valid(n) || n === s.current?.species))) return false;
   if (s.exhibition !== undefined && !valid(s.exhibition)) return false;
   let lessons = 0,
     credit = 0,

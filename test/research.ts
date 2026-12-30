@@ -241,3 +241,98 @@ test("分析室與物種委託並行，共用同一庫存，保留立案依據�
   other.research!.completed[0].sample = w.views + 1;
   assert.throws(() => load(other));
 });
+
+import { enqueueStudy, editStudyQueue, nextStudy } from "../src/research.ts";
+test("候補不預扣，跳過缺前置的專案，停派可跨存讀，後續自動接案", () => {
+  const w = park();
+  train(w,"技術研究員");
+  startWatch(w);
+  const expenses = w.research!.expenses;
+  assert.equal(enqueueStudy(w,"安全"),"");
+  assert.equal(enqueueStudy(w,"設施"),"");
+  assert.ok(enqueueStudy(w,"設施"));
+  assert.equal(w.research!.expenses, expenses);
+  assert.equal(w.institute!.materials,5);
+  w.research!.holdQueue=true;
+  run(w,600);
+  const v=load(w), r=v.research!;
+  assert.equal(nextStudy(v),undefined);
+  delete r.holdQueue;
+  assert.equal(nextStudy(v),"設施");
+  tick(v);
+  assert.equal(r.current?.topic,"設施");
+  assert.equal(r.expenses,expenses+100);
+  assert.equal(r.current?.progress,0);
+  assert.deepEqual(r.queue,["安全"]);
+  assert.deepEqual(load(v),v);
+  run(v,160);
+  assert.ok(discovered(v,"設施"));
+  tick(v);
+  assert.equal(r.current?.topic,"安全");
+  assert.equal(r.queue,undefined);
+  run(v,180);
+  assert.ok(discovered(v,"安全"));
+  assert.equal(r.expenses,expenses+215);
+  assert.equal(v.institute!.materials,1);
+  assert.deepEqual(load(v),v);
+});
+test("重排、手動插單、取消候補與存檔防重",()=>{
+  const w=park(),r=w.research!;
+  train(w,"自然教育員");
+  train(w,"技術研究員");
+  run(w,600);
+  enqueueStudy(w,"設施");
+  enqueueStudy(w,"生態");
+  assert.equal(editStudyQueue(w,"生態",true),"");
+  assert.equal(nextStudy(w),"生態");
+  r.holdQueue=true;
+  assert.equal(launch(w,"生態"),"");
+  assert.deepEqual(r.queue,["設施"]);
+  assert.ok(enqueueStudy(w,"生態"));
+  assert.equal(editStudyQueue(w,"設施"),"");
+  assert.equal(r.holdQueue,undefined);
+  assert.equal(r.queue,undefined);
+  assert.ok(editStudyQueue(w,"設施"));
+  for(const queue of [["設施","設施"],["未知"],["生態"],[],null]){
+    assert.throws(()=>load({...w,research:{...r,queue} as typeof r}));
+  }
+  run(w,120);
+  assert.ok(enqueueStudy(w,"生態"));
+  assert.deepEqual(load(w),w);
+});
+test("耗材用盡不派案，補貨後自動啟動且只收一次",()=>{
+  const w=park(),r=w.research!;
+  train(w,"自然教育員");
+  run(w,600);
+  w.institute!.materials=0;
+  enqueueStudy(w,"生態");
+  const cost=r.expenses;
+  run(w,50);
+  assert.equal(r.expenses,cost);
+  assert.equal(supplies(w),"");
+  run(w,5);
+  assert.equal(r.expenses,cost+85);
+  assert.equal(w.institute!.materials,4);
+  assert.equal(r.current?.progress,4);
+  assert.deepEqual(load(w),w);
+});
+
+import { waitCase } from "../src/institute.ts";
+test("兩邊同時待派只剩一份耗材，先救援，補貨後研究再接案",()=>{
+  const w=park();
+  train(w,"自然教育員");
+  run(w,600);
+  w.institute!.materials=1;
+  waitCase(w,"赤狐");
+  enqueueStudy(w,"生態");
+  tick(w);
+  assert.equal(w.institute!.materials,0);
+  assert.equal(w.institute!.current!.phase,"救援");
+  assert.deepEqual(w.research!.queue,["生態"]);
+  assert.equal(w.research!.current,undefined);
+  assert.equal(supplies(w),"");
+  tick(w);
+  assert.equal(w.institute!.materials,4);
+  assert.equal(w.research!.current?.topic,"生態");
+  assert.deepEqual(load(w),w);
+});

@@ -63,6 +63,46 @@ try {
   await shot("tree");
   await tap("生態 · 棲域解說");
   await tap("培訓自然教育員 $65");
+  if (process.env.QUEUE) {
+    await tap("候補 · 立案扣 $85");
+    await tap("研究總覽");
+    await tap("設施 · 預防保養");
+    await tap("培訓技術研究員 $65");
+    await tap("候補 · 立案扣 $100");
+    await tap("優先處理");
+    await tap("研究總覽");
+    await tap("安全 · 門閂預警");
+    await tap("候補 · 立案扣 $115");
+    await tap("取消候補");
+    await tap("研究總覽");
+    await tap("暫停派案");
+    await shot("paused");
+    await advance(600);
+    const pending = await state();
+    assert.deepEqual(pending.research.queue, ["設施","生態"]);
+    assert.equal(pending.research.current,undefined);
+    assert.equal(pending.institute.materials,5);
+    for(const label of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(label);
+    assert.deepEqual(await state(),pending);
+    for(const label of ["營運","圖鑑與研究","園區研究樹","恢復派案"]) await tap(label);
+    await advance(162);
+    const mid = await state();
+    assert.equal(mid.research.current.topic,"生態");
+    assert.equal(mid.research.completed[0].topic,"設施");
+    assert.equal(mid.institute.materials,2);
+    await p.waitForFunction(()=>document.querySelector("#fieldStation")?.textContent.includes("1 / 6"));
+    await shot("next");
+    await advance(120);
+    const end=await state();
+    assert.deepEqual(end.research.completed.map(c=>c.topic),["設施","生態"]);
+    assert.equal(end.research.expenses-pending.research.expenses,185);
+    assert.equal(end.institute.materials,1);
+    await p.waitForFunction(()=>document.querySelector("#fieldStation")?.textContent.includes("2 / 6"));
+    await p.setViewportSize({width:844,height:390});
+    await shot("done");
+    assert.deepEqual(errors,[]);
+    console.log("PASS",end.time,end.research);
+  } else {
   const before = await state();
   await tap("啟動研究 $85");
   assert.deepEqual(await state(), before);
@@ -104,6 +144,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log("PASS", done.research.completed, done.institute.cases);
+  }
 } finally {
   await b.close();
 }

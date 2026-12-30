@@ -115,3 +115,21 @@ test("0.2.0 帳本補零且保留期初和營運紀錄", () => {
   );
   assert.deepEqual(reload(old).finance, f);
 });
+
+import {waitCase} from "../src/institute.ts";
+test("轉運到其他園區只消除同物種候補，下一案等檢疫與交接完成",()=>{
+  const w=group(), p=w.peers![0];
+  establish(w);
+  establish(p);
+  assert.equal(waitCase(p,"赤狐"),"");
+  assert.equal(waitCase(p,"基龍"),"");
+  while(nextTask(w,"赤狐")) step(w);
+  assert.equal(remit(w,p,"轉運"),"");
+  const r=visit(reload(w),1)!;
+  assert.deepEqual(r.institute!.waiting,["基龍"]);
+  assert.equal(r.institute!.materials,5);
+  while(nextTask(r,"赤狐")) step(r);
+  assert.equal(reserve(r,"放歸"),"");
+  tick(r);
+  assert.equal(reload(r).institute!.current!.species,"基龍");
+});

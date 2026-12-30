@@ -102,6 +102,8 @@ export type Research = {
   installed: number;
   completed: Done[];
   current?: Study;
+  queue?: Discipline[];
+  holdQueue?: true;
   cancelled: number;
   expenses: number;
 };
@@ -211,6 +213,32 @@ export function ready(w: World, topic: Discipline, source?: number) {
   if (w.cash < d.fund) return "資金不足";
   return "";
 }
+// A reservation spends nothing. Recheck evidence, staff and shared supplies
+// at dispatch so a blocked high priority topic cannot stall independent work.
+export function enqueueStudy(w: World, topic: Discipline) {
+  const r = w.research;
+  if (!r || !disciplines.includes(topic)) return "請先設置分析室並選擇研究";
+  if (discovered(w, topic) || r.current?.topic === topic || r.queue?.includes(topic))
+    return "此項研究已受理";
+  (r.queue ??= []).push(topic);
+  return "";
+}
+export function editStudyQueue(w: World, topic: Discipline, first = false) {
+  const r = w.research, q = r?.queue;
+  if (!r || !q || !q.includes(topic)) return "此項研究不在候補中";
+  q.splice(q.indexOf(topic), 1);
+  if (first) q.unshift(topic);
+  if (!q.length) {
+    delete r.queue;
+    delete r.holdQueue;
+  }
+  return "";
+}
+export function nextStudy(w: World) {
+  const r = w.research;
+  if (!r?.queue || r.current || r.holdQueue) return;
+  return r.queue.find(topic => !ready(w, topic));
+}
 export function launch(w: World, topic: Discipline, source?: number) {
   if (!disciplines.includes(topic)) return "找不到研究項目";
   const issue = ready(w, topic, source);
@@ -218,6 +246,7 @@ export function launch(w: World, topic: Discipline, source?: number) {
   const r = w.research!,
     s = w.institute!,
     d = researchTree[topic];
+  if (r.queue?.includes(topic)) editStudyQueue(w, topic);
   spend(w, d.fund);
   s.points -= d.points;
   s.materials--;
@@ -256,7 +285,12 @@ export function delay(w: World) {
 export function studyTick(w: World) {
   const r = w.research!,
     c = r.current;
-  if (!c || delay(w)) return;
+  if (!c) {
+    const topic = nextStudy(w);
+    if (topic) launch(w, topic);
+    return;
+  }
+  if (delay(w)) return;
   // The second half reserves a fresh pack only when review can actually start.
   if (!c.second && c.progress === c.duration / 2) {
     w.institute!.materials--;
@@ -295,6 +329,13 @@ export function validResearch(w: World) {
     r.completed.length > disciplines.length
   )
     return false;
+  if (r.queue !== undefined && (
+    !Array.isArray(r.queue) || !r.queue.length || r.queue.length > disciplines.length ||
+    new Set(r.queue).size !== r.queue.length ||
+    r.queue.some(t => !disciplines.includes(t) || t === r.current?.topic ||
+      r.completed.some(d => d?.topic === t))
+  )) return false;
+  if (r.holdQueue !== undefined && (r.holdQueue !== true || !r.queue)) return false;
   const seen = new Set<Discipline>();
   let last = r.installed,
     minimum = equipment + training * r.roles.length;

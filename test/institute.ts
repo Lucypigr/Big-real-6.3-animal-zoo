@@ -405,3 +405,46 @@ test("停班跨日不耗補給，可改派入口，拒絕未知班次",()=>{
   Object.assign(h,{shift:"假班"});
   assert.throws(()=>copy(w));
 });
+
+import { waitCase, removeWaiting, caseHold } from "../src/institute.ts";
+test("候補等到交接才派案，缺耗材等待補貨，復育首段後停下",()=>{
+  const w=fresh();
+  establish(w);
+  run(w,"赤狐");
+  const s=w.institute!;
+  assert.equal(waitCase(w,"基龍"),"");
+  assert.equal(waitCase(w,"錦鯉"),"");
+  assert.ok(waitCase(w,"赤狐"));
+  assert.ok(waitCase(w,"基龍"));
+  assert.equal(removeWaiting(s,"錦鯉"),"");
+  assert.ok(removeWaiting(s,"錦鯉"));
+  run(w,"赤狐");
+  if(s.current!.phase==="待治療") run(w,"赤狐");
+  assert.equal(caseHold(w),"等待結案");
+  assert.equal(reserve(w,"放歸"),"");
+  s.materials=0;
+  steps(w,30);
+  assert.equal(caseHold(w),"等待補貨");
+  const v=copy(w);
+  assert.equal(supplies(v),"");
+  const fee=v.spent;
+  tick(v);
+  assert.equal(v.spent-fee,80);
+  assert.equal(v.institute!.current!.species,"基龍");
+  assert.equal(v.institute!.waiting,undefined);
+  steps(v,200);
+  assert.equal(v.institute!.materials,4);
+  assert.ok(["線索中斷","化石入藏"].includes(v.institute!.current!.phase));
+  assert.deepEqual(copy(v),v);
+});
+test("物種候補拒絕超額與非法存檔，手動派案取消同名預約",()=>{
+  const w=fresh();
+  establish(w);
+  for(const n of ["赤狐","錦鯉","基龍","灣鱷","異齒龍"] as const) assert.equal(waitCase(w,n),"");
+  assert.ok(waitCase(w,"普通魚龍"));
+  assert.equal(commission(w,"錦鯉","救援"),"");
+  assert.deepEqual(w.institute!.waiting,["赤狐","基龍","灣鱷","異齒龍"]);
+  assert.deepEqual(copy(w),w);
+  for(const waiting of [["赤狐","赤狐"],["錦鯉"],["未知"],[],null])
+    assert.throws(()=>copy({...w,institute:{...w.institute!,waiting} as typeof w.institute}));
+});

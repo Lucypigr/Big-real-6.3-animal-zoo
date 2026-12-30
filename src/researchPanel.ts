@@ -3,6 +3,9 @@ import { gate, type World } from "./world.ts";
 import { supplied } from "./utilities.ts";
 import {
   cancelStudy,
+  enqueueStudy,
+  editStudyQueue,
+  nextStudy,
   delay,
   disciplines,
   discovered,
@@ -35,7 +38,13 @@ const countText = (topic: Discipline, n: number) =>
   })[topic];
 export function researchStatus(w: World) {
   const c = w.research?.current;
-  if (!c) return "";
+  if (!c) {
+    const q = w.research?.queue;
+    if (!q) return "";
+    const next = nextStudy(w);
+    return "\n研究候補 " + q.length + " · " + (w.research?.holdQueue ? "暫停派案" :
+      next ? "即將啟動" + next : q[0] + " · " + ready(w,q[0]));
+  }
   return (
     "\n" +
     researchTree[c.topic].title +
@@ -88,6 +97,13 @@ export function researchPanel(
           ((c.duration - c.progress) / 10).toFixed(1) +
           " 秒",
       );
+    if (r?.queue) {
+      lines.push((r.holdQueue ? "暫停派案" : "自動派案") + " · " + r.queue.join(" → "));
+      if (!c && !selected && !r.holdQueue) {
+        const next = nextStudy(w);
+        lines.push(next ? "下一項 · " + next : "等待條件 · " + r.queue[0] + " · " + ready(w,r.queue[0]));
+      }
+    }
     if (!supplied(w, gate)) lines.push("水電中斷 · 先檢修管網");
     if (message) lines.push(message);
     if (!r) {
@@ -148,6 +164,7 @@ export function researchPanel(
             studyTime(w, selected) / 10 +
             " 秒 · 耗材 1 + 1" +
             (d.points ? " · " + d.points + " 保育點" : ""),
+          "候補不預扣，條件齊備時自動立案並扣款。複核需另 1 份耗材。",
           ...(ready(w, selected) === proof.source
             ? []
             : [ready(w, selected) || "研究條件已備妥"]),
@@ -159,6 +176,7 @@ export function researchPanel(
         "設施 → 安全、環保",
         "已取得專長 · " + (r.roles.join("、") || "尚無"),
         "先選研究主題，再培訓專員。勾選代表研究已應用。",
+        "分析室空閒時依序啟動首個符合條件的候補。暫停派案不會中斷現有專案。",
       );
     }
     const content = lines.join("\n");
@@ -173,6 +191,8 @@ export function researchPanel(
       r?.roles.length,
       s.materials <= 10,
       r?.completed.length,
+      r?.queue?.join("/"),
+      r?.holdQueue,
     ].join();
     if (mode === key) return;
     key = mode;
@@ -185,6 +205,11 @@ export function researchPanel(
         true,
       );
     else if (!selected) {
+      if (r.queue) action(r.holdQueue ? "恢復派案" : "暫停派案", () => {
+        if (r.holdQueue) delete r.holdQueue;
+        else if (r.queue) r.holdQueue = true;
+        show();
+      });
       for (const topic of disciplines)
         action(
           (discovered(w, topic) ? "✓ " : "") +
@@ -229,6 +254,13 @@ export function researchPanel(
             true,
           );
         else action("查看進度", () => show(c.topic));
+        if (r.queue?.includes(selected)) {
+          if (r.queue[0] !== selected)
+            action("優先處理", () => show(selected, editStudyQueue(w, selected, true)));
+          action("取消候補", () => show(selected, editStudyQueue(w, selected) || "已移除，未扣款"));
+        } else {
+          action("候補 · 立案扣 $" + d.fund, () => show(selected, enqueueStudy(w, selected)));
+        }
         for (const t of d.needs)
           if (!discovered(w, t)) action("前往" + t, () => show(t));
       }

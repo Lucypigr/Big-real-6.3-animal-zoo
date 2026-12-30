@@ -21,6 +21,7 @@ import {
   exhibit,
   reserve,
   archiveCase,
+  waitCase, removeWaiting, caseHold,
   canRelease,
   foundation,
   shipment,
@@ -92,6 +93,7 @@ export function fieldPanel(
         : "霧溪谷   /   自然研究所") +
       (s && !supplied(w, gate) ? "\n水電中斷 · 研究與解說暫停" : "") +
       researchStatus(w) +
+      (s?.waiting ? "\n物種候補 " + s.waiting.length + " · " + s.waiting[0] + " · " + caseHold(w) : "") +
       (hatchStatus(w)?"\n"+hatchStatus(w):"") +
       (status ? "\n" + status : "") +
       (state.message ? "\n" + state.message : "")
@@ -316,6 +318,11 @@ export function fieldPanel(
         ? "研究站可同時受理一件物種委託及一件分析室專案，費用含專員工資。園區暫停時工作也會暫停。"
         : "點選物種查閱習性、定位個體。入口設站後可受理救援與虛構復育，並為觀景臺選定解說物種。",
     );
+    if (s?.waiting) {
+      add("small", "依序派案，尚未派出的物種可免費取消。");
+      for (const name of s.waiting)
+        action("取消候補 · " + name, () => run(() => removeWaiting(s, name), "已取消候補"));
+    }
     for (const k of ["全錄", "園內", "現代", "史前"] as const)
       action(
         k,
@@ -358,6 +365,14 @@ export function fieldPanel(
     const latin = document.createElement("i");
     latin.textContent = page.latin;
     title.append(latin);
+    if (s && s.waiting?.includes(n))
+      action("取消物種候補", () => run(() => removeWaiting(s,n), "已取消候補"));
+    else if (s && c && c.species !== n) {
+      const first = extinct(n) ? "發掘" : "救援";
+      add("small","最多候補五件。結案後依序自動啟動首段，派案才扣耗材 1 份及當時費用，若有增援另加 $15。檢疫、重試與安置由你決定。");
+      action("候補" + first + " · 基本 $" + projects[first].cost,
+        () => run(() => waitCase(w,n), "已加入候補，返回圖鑑可取消"));
+    }
     if (s && (!c || c.species === n)) {
       const t = nextTask(w, n);
       if (t) {
@@ -467,7 +482,7 @@ export function fieldPanel(
   const phase = c?.phase,
     studied = w.research?.completed.length;
   return () => {
-    if (c?.phase !== phase || studied !== w.research?.completed.length) {
+    if (s?.current !== c || c?.phase !== phase || studied !== w.research?.completed.length) {
       state.message = "";
       refresh();
       return;
