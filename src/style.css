@@ -604,6 +604,10 @@ section:has(#operations) > button {
   }
 }
 
+@media (max-height: 460px) {
+  aside:has(#fish-rim:not([hidden])),aside:has(#regroup:not([hidden])) { grid-template-columns: 1fr 1fr; }
+}
+#fish-rim.on { color:#fff6cf; background:#205346; }
 .fish-tag {
   position: fixed;
   top: 0;
@@ -622,10 +626,14 @@ section:has(#operations) > button {
 .fish-tag::after {
   content: "";
   position: absolute;
-  top: 34px;
-  left: 21px;
-  height: 10px;
-  border-left: 2px solid #ffefbb;
+  pointer-events: none;
+  top: 21px;
+  left: 22px;
+  width: var(--leader);
+  height: 1.5px;
+  background: #ffefbb;
+  transform-origin: 0 50%;
+  transform: rotate(var(--bearing)) translateX(12px);
   filter: drop-shadow(0 1px 2px #143932);
 }
 

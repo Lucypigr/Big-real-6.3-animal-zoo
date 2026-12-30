@@ -122,7 +122,7 @@ import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
-import { banks, inlet, projectBank } from "./bank.ts";
+import { banks, inlet, projectBank, schoolBed, bankOptics } from "./bank.ts";
 import { forestShade, shadeUV, understory } from "./understory.ts";
 import {
   angleDelta,
@@ -376,6 +376,9 @@ export async function view(
   water.backFaceCulling = false;
   const bed = mat("507c79");
   bed.diffuseTexture = gravel(scene);
+  const bedTone=bed.diffuseColor.clone();
+  const clearBed=C.FromInts(...schoolBed);
+  let tintBank: ((on:boolean)=>void)|undefined;
   const soil = mat("e9d5b5");
   soil.diffuseTexture = bed.diffuseTexture;
   soil.specularColor = C.Black();
@@ -812,6 +815,8 @@ export async function view(
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
+  let highlightFish=true;
+  const rimColor=new C(1,.91,.61);
   let raining = false,
     dusk = false;
   const projectSun = sunprint(
@@ -826,6 +831,7 @@ export async function view(
   function rebuild() {
     gap = openBreach(world());
     if (school.length) focus(follow);
+    tintBank=undefined;
     doors.clear();
     localTrees.clear();
     facilities.clear();
@@ -1325,9 +1331,17 @@ export async function view(
       const normals: number[] = [];
       VertexData.ComputeNormals(bank.positions, bank.indices, normals);
       const gravelMesh = new Mesh("gravel bank", scene);
-      Object.assign(new VertexData(), projectBank(bank, normals)).applyToMesh(
-        gravelMesh,
-      );
+      const {depth,...gravelData}=projectBank(bank,normals);
+      Object.assign(new VertexData(),gravelData).applyToMesh(gravelMesh);
+      const original=gravelData.colors;
+      let bright: Float32Array|undefined;
+      let active=false;
+      tintBank=(on)=>{
+        if(active===on)return;
+        active=on;
+        if(on)bright??=bankOptics(original,depth);
+        gravelMesh.setVerticesData("color",on?bright!:original);
+      };
       gravelMesh.parent = details;
       gravelMesh.isPickable = false;
       gravelMesh.receiveShadows = true;
@@ -1716,6 +1730,7 @@ export async function view(
       asset,
       blob,
       bodyShadow,
+      fishMesh: swimmer ? root.getChildMeshes().find(m=>m.skeleton) as Mesh : undefined,
       draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
@@ -1844,7 +1859,13 @@ export async function view(
       (a) => a.id === id && catalog[a.species].domain === "水生",
     );
     const amphibious = subject && catalog[subject.species].domain === "兩棲";
-    water.alpha = aquatic ? 0.26 : amphibious ? 0.39 : 0.64;
+    // Bright gravel separates small, dark dorsal markings from the pond
+    // floor. Restore normal water optics for portraits and the park view.
+    const shallowView=school.length>=3 && subject && catalog[subject.species].length<=1;
+    tintBank?.(!!shallowView);
+    if(shallowView)bed.diffuseColor.copyFrom(clearBed);
+    else bed.diffuseColor.copyFrom(bedTone);
+    water.alpha = shallowView ? .19 : aquatic ? 0.26 : amphibious ? 0.39 : 0.64;
     const bird = subject && catalog[subject.species].domain === "飛行";
     const framing = subject
       ? Math.sqrt(growth(subject, world().time).scale)
@@ -2821,6 +2842,20 @@ export async function view(
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         const now = w.time + fraction;
+        const body=visual.fishMesh;
+        if(body){
+          // A narrow selection rim follows the actual skinned mesh, not a
+          // second proxy. Fade it out as the real body fills the frame.
+          const metresPerPixel=2*dist*Math.tan(cam.fov/2)/innerHeight;
+          const span=catalog[a.species].length;
+          const pixels=span*size/metresPerPixel;
+          const selected=highlightFish && school.includes(a.id) && pixels<64;
+          if(selected){
+            body.outlineColor=rimColor;
+            body.outlineWidth=Math.min(span*.077,metresPerPixel*1.25/size)*Math.min(1,(64-pixels)/24);
+          }
+          if(!!body.renderOutline!==selected)body.renderOutline=selected;
+        }
         if (!visual.coat) {
           const mesh = root.getChildMeshes().find((m) => m.skeleton) as Mesh;
           visual.coat = coat(mesh, a.species, pattern(w, a));
@@ -4179,10 +4214,10 @@ export async function view(
         );
         return z >= 0 &&
           z <= 1 &&
-          x > 22 &&
-          x < width - 22 &&
-          y > 52 &&
-          y < height - 10
+          x > 0 &&
+          x < width &&
+          y > 0 &&
+          y < height
           ? [{ id, x, y }]
           : [];
       });
@@ -4200,6 +4235,8 @@ export async function view(
     focus,
     board,
     get following() { return follow; },
+    get highlightFish(){return highlightFish},
+    toggleFish(){highlightFish=!highlightFish;cache?.invalidate()},
     light,
     cam,
     position,

@@ -1,3 +1,4 @@
+import { fishTags } from "./fishTags.ts";
 import {pending as surveyPending,sites as digSites} from "./dig.ts";
 import {studyPanel} from "./supplyStudyPanel.ts";
 import {sluicePanel} from "./sluicePanel.ts";
@@ -590,6 +591,13 @@ function render() {
   refreshCare = undefined;
   section.classList.toggle("logbook", tab === "活動");
   const portrait = $("#portrait");
+  const rim=$("#fish-rim");
+  rim.hidden=!!tab||!!tool||!v.school.length;
+  rim.classList.toggle("on",v.highlightFish);
+  rim.setAttribute("aria-pressed",String(v.highlightFish));
+  const swimmer=w.animals[focusIndex];
+  $("#regroup").hidden=!!tab||!!tool||!!v.scope||!!v.companion||v.close||!swimmer||
+    v.following!==swimmer.id||shoal(w,swimmer).length<3;
   $("#track").textContent = v.scope ? "換臺" : "追蹤";
   portrait.hidden =
     (!v.scope && !w.animals[focusIndex]) || !!v.companion || !!tab;
@@ -2777,6 +2785,20 @@ async function start() {
     tool = null;
     render();
   });
+  bind("#fish-rim",()=>{
+    v.toggleFish();
+    render();
+    note(v.highlightFish?"小型魚體描邊已開啟":"已關閉描邊");
+  });
+  bind("#regroup", () => {
+    const a=w.animals[focusIndex];
+    if (!a || a.id!==v.following || shoal(w,a).length<3) {
+      render();
+      return note("同池需至少三尾同種動物");
+    }
+    v.focus(a.id,0,false,true);
+    render();
+  });
   bind("#portrait", () => {
     if (v.scope) {
       v.scope.select(w, true);
@@ -2929,15 +2951,20 @@ async function start() {
   let last = performance.now();
   clock.reset(last, v.initialFraction);
   const tags = new Map<number, HTMLButtonElement>();
+  const sides=new Map<number,number>();
+  const rails=["header","aside","footer","output"].map(s=>$(s));
   function updateSchool() {
     if (!tags.size && !v.school.length) return;
     const points = tab || tool ? [] : v.schoolPoints(innerWidth, innerHeight);
+    if(!points.length)sides.clear();
+    const labels=points.length?fishTags(points,innerWidth,innerHeight,
+      rails.map(el=>el.getBoundingClientRect()),sides):[];
     for (const [id, node] of tags)
-      if (!points.some((p) => p.id === id)) {
+      if (!labels.some((p) => p.id === id)) {
         node.remove();
         tags.delete(id);
       }
-    for (const { id, x, y } of points) {
+    for (const { id, x, y, angle, length } of labels) {
       let node = tags.get(id);
       if (!node) {
         node = document.createElement("button");
@@ -2956,7 +2983,9 @@ async function start() {
         tags.set(id, node);
       }
       node.style.transform =
-        "translate(" + Math.round(x - 22) + "px," + Math.round(y - 53) + "px)";
+        "translate(" + (x - 22) + "px," + (y - 22) + "px)";
+      node.style.setProperty("--leader",length+"px");
+      node.style.setProperty("--bearing",angle+"rad");
     }
   }
   const frames: number[] = [];

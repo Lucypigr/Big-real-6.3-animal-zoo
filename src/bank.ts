@@ -129,6 +129,7 @@ export function sediment(site: ReturnType<ReturnType<typeof inlet>>) {
 }
 
 export function banks(land: World["land"], natural = false) {
+  const depth: number[] = [];
   const positions: number[] = [],
     indices: number[] = [],
     uvs: number[] = [],
@@ -175,6 +176,7 @@ export function banks(land: World["land"], natural = false) {
         ? toeShift(a, b, Math.min(-height, d * 1.8))
         : [a, b];
       positions.push(sx, y + height, sz);
+      depth.push(fall);
       // Blend the deep edge into the floor using the bed/soil colour ratio.
       colors.push(
         value * (1.15 - 0.47 * moss) * (1 - fall) + (80 / 233) * fall,
@@ -230,6 +232,7 @@ export function banks(land: World["land"], natural = false) {
           const tone = (outer ? 0.68 : 0.93) + 0.17 * grain;
           row.push(positions.length / 3);
           positions.push(px, y + lift, pz);
+          depth.push(0);
           colors.push(tone * 1.03, tone, tone * (outer ? 0.53 : 0.74), 1);
           uvs.push(px / 15, pz / 15);
         }
@@ -248,12 +251,13 @@ export function banks(land: World["land"], natural = false) {
       }
     }
   });
-  return { positions, indices, uvs, colors };
+  return { positions, indices, uvs, colors, depth };
 }
 
 // UV islands per dominant face axis. Keep smooth shared normals at seams.
 // Do this after warping the bank, so even narrow curved inlets retain scale.
 export function projectBank(g: ReturnType<typeof banks>, normals: number[]) {
+  const depth: number[] = [];
   const positions: number[] = [],
     uvs: number[] = [],
     colors: number[] = [],
@@ -287,6 +291,7 @@ export function projectBank(g: ReturnType<typeof banks>, normals: number[]) {
           y = pos[j + 1],
           z = pos[j + 2];
         positions.push(x, y, z);
+        depth.push(g.depth[vertex]);
         colors.push(...g.colors.slice(vertex * 4, vertex * 4 + 4));
         smooth.push(normals[j], normals[j + 1], normals[j + 2]);
         uvs.push((plane === 0 ? z : x) / 15, (plane === 1 ? z : y) / 15);
@@ -294,7 +299,7 @@ export function projectBank(g: ReturnType<typeof banks>, normals: number[]) {
       indices.push(id);
     }
   }
-  return { positions, uvs, colors, indices, normals: smooth };
+  return { positions, uvs, colors, indices, normals: smooth, depth };
 }
 
 // Keep the pickable surface, ford and lip intact. Break up the straight
@@ -305,4 +310,18 @@ export function toeShift(a: number, b: number, depth: number) {
     a + t * (0.081 * Math.sin(b * 3.6 + a) + 0.05 * Math.cos(a * 6 - b * 2)),
     b + t * (0.092 * Math.cos(a * 4.1 - b) + 0.036 * Math.sin(a + b * 7)),
   ];
+}
+
+// Underwater vertex pigments use a ratio relative to the exposed gravel.
+// Only the submerged component changes when looking down on small fish.
+export const schoolBed = [104,166,158] as const;
+export function bankOptics(colors:number[],depth:number[]){
+  const tinted=new Float32Array(colors);
+  for(let i=0;i<depth.length;i++){
+    const wet=depth[i];
+    tinted[4*i]+=wet*(schoolBed[0]-80)/233;
+    tinted[4*i+1]+=wet*(schoolBed[1]-124)/213;
+    tinted[4*i+2]+=wet*(schoolBed[2]-121)/181;
+  }
+  return tinted;
 }

@@ -57,7 +57,15 @@ try {
     }
     const before = await page.evaluate(() => lab.world());
     await tap(name + " 1");
+    const bank = () =>
+      page.evaluate(() => {
+        const mesh = lab.v.scene.getMeshByName("gravel bank");
+        return mesh.getVerticesData("color").reduce((s, v) => s + v, 0);
+      });
+    const normal = await bank();
     await tap("魚群同框");
+    const focused = await bank();
+    if (process.env.OPTICS === "1") assert.ok(focused > normal);
     const check = async (suffix) => {
       await page.waitForFunction(
         () =>
@@ -78,6 +86,14 @@ try {
         }),
       );
       console.log(asset, suffix, points);
+      const projected = await page.evaluate(() =>
+        lab.v.schoolPoints(innerWidth, innerHeight),
+      );
+      fs.writeFileSync(
+        out + "/" + asset + suffix + ".json",
+        JSON.stringify(projected),
+      );
+      assert.equal(projected.length, 3);
       await page.screenshot({ path: out + "/" + asset + suffix + ".jpg" });
       assert.ok(points.every((p) => p[3]));
     };
@@ -89,6 +105,20 @@ try {
       );
     }
     await check("-wide");
+    if (process.env.RIM === "1") {
+      const rims = (count) =>
+        page.waitForFunction(
+          (n) => lab.v.scene.meshes.filter((m) => m.renderOutline).length === n,
+          count,
+        );
+      await rims(3);
+      await tap("描邊");
+      await rims(0);
+      await page.screenshot({ path: out + "/" + asset + "-bare.jpg" });
+      await tap("描邊");
+      await rims(3);
+      await page.screenshot({ path: out + "/" + asset + "-rim.jpg" });
+    }
     assert.deepEqual(await page.evaluate(() => lab.world()), before);
     await tap("繼續");
     await page.waitForFunction(() => lab.world().time >= 12);
@@ -102,6 +132,26 @@ try {
         document.querySelector("output").textContent.includes(name + " 2 ·"),
       name,
     );
+    await page.waitForFunction(
+      () => lab.v.scene.isReady() && lab.v.cam.radius < 3,
+    );
+    await page.screenshot({ path: out + "/" + asset + "-single.jpg" });
+    if (process.env.RIM === "1") {
+      assert.equal(
+        await page.evaluate(
+          () => lab.v.scene.meshes.filter((m) => m.renderOutline).length,
+        ),
+        0,
+      );
+      assert.equal(await page.getByRole("button", { name: "描邊" }).count(), 0);
+    }
+    if (process.env.RETURN === "1") {
+      assert.ok(Math.abs((await bank()) - normal) < 0.001);
+      await tap("同框");
+      await check("-back");
+      assert.ok(Math.abs((await bank()) - focused) < 0.001);
+      assert.equal(await page.evaluate(() => lab.v.following), 2);
+    }
     await tap("全園");
   }
   if (process.env.CHANNEL === "1") {

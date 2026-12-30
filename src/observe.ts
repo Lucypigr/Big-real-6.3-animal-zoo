@@ -114,8 +114,9 @@ export function pairCamera(species: Species, perched = false) {
         sa = Math.sin(cam.alpha),
         cb = Math.cos(cam.beta),
         sb = Math.sin(cam.beta);
-      const tanY = Math.tan(cam.fov / 2) * 0.66,
-        tanX = Math.tan(cam.fov / 2) * aspect * (aspect > 1 ? 0.76 : 0.64);
+      const smallSchool=fish && extra.length>0 && span<=1;
+      const tanY = Math.tan(cam.fov / 2) * (smallSchool?(aspect>1?.71:.78):.66),
+        tanX = Math.tan(cam.fov / 2) * aspect * (smallSchool ? (aspect > 1 ? .78 : .69) : (aspect > 1 ? 0.76 : 0.64));
       const r = span * 0.61;
       let required = 0;
       for (const body of bodies) {

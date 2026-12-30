@@ -614,3 +614,6 @@ docs/shoal-0243.jpg 和 docs/swim-0243.jpg 取自本專案 Chromium 測試，沿
 
 ### 0.2.44 · 地表混合
 src/surface.ts 為本專案原創程序紋理與混合遮罩，src/understory.ts 沿用原遮蔽圖及既有 Leafy Grass 掃描材質，權利及來源沿用前記。docs/surface-0244.jpg 為本版遊戲截圖。未引入外部素材或費用。
+
+### 0.2.45 · 水域同框
+沿用專案自製河鱸、黃鱸、礫石圖與既有 Babylon.js 9.40.0 輪廓渲染。docs/perch-0245.jpg、docs/fish-0245.jpg 為本專案兩版遊戲程式在 Chromium 模擬環境中的截圖拼合。無新增外部資產或費用。

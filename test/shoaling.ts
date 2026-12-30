@@ -73,3 +73,106 @@ test("兩端供餐仍會困住中間魚，選頭魚也能看到警告；加開�
   w.land[142].stock = 0;
   assert.match(feedingAlert(w, a), /#2/);
 });
+
+import { fishTags } from "../src/fishTags.ts";
+test("魚群標籤保留六個 44px 點擊區，避開相鄰魚體與操作列", () => {
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [320, 568],
+    [568, 320],
+  ]) {
+    const blocked = [
+      { left: 0, top: 0, right: width, bottom: 66 },
+      { left: width - 70, top: 73, right: width, bottom: height - 68 },
+      { left: 0, top: height - 66, right: width, bottom: height },
+    ];
+    const last = new Map<number, number>();
+    const points = Array.from({ length: 6 }, (_, j) => ({
+      id: j + 1,
+      x: width * 0.45 + j * 3,
+      y: height * 0.5 + j * 2,
+    }));
+    const labels = fishTags(points, width, height, blocked, last);
+    assert.equal(labels.length, 6);
+    for (const l of labels) {
+      assert.ok(
+        l.x >= 22 && l.x <= width - 22 && l.y >= 22 && l.y <= height - 22,
+      );
+      assert.ok(
+        blocked.every(
+          (b) =>
+            l.x + 22 <= b.left ||
+            l.x - 22 >= b.right ||
+            l.y + 22 <= b.top ||
+            l.y - 22 >= b.bottom,
+        ),
+      );
+      assert.ok(
+        labels.every(
+          (o) =>
+            o === l || Math.abs(o.x - l.x) >= 44 || Math.abs(o.y - l.y) >= 44,
+        ),
+      );
+      const p = points[l.id - 1];
+      assert.ok(
+        Math.hypot(
+          l.x + Math.cos(l.angle) * (l.length + 22) - p.x,
+          l.y + Math.sin(l.angle) * (l.length + 22) - p.y,
+        ) < 1,
+      );
+    }
+    assert.deepEqual(fishTags(points, width, height, blocked, last), labels);
+  }
+});
+test("魚群靠近上緣改用側向或下方標籤，無空間時不擋控制項", () => {
+  const pos = [{ id: 11, x: 21, y: 30 }];
+  const map = new Map<number, number>();
+  const [tag] = fishTags(
+    pos,
+    390,
+    844,
+    [{ left: 0, right: 390, top: 0, bottom: 60 }],
+    map,
+  );
+  assert.ok(tag.y >= 82);
+  assert.deepEqual(
+    fishTags(
+      pos,
+      390,
+      844,
+      [{ left: 0, right: 390, top: 0, bottom: 844 }],
+      map,
+    ),
+    [],
+  );
+  assert.equal(map.size, 0);
+});
+
+import { banks, projectBank, bankOptics, schoolBed } from "../src/bank.ts";
+test("同框池岸依深度銜接池底；露出水面的礫石不變，退出可還原", () => {
+  const w = demo("河鱸", true);
+  const raw = banks(w.land, true);
+  assert.equal(raw.depth.length * 3, raw.positions.length);
+  const { colors, depth } = projectBank(
+    raw,
+    raw.positions.map(() => 0),
+  );
+  const before = colors.slice();
+  const bright = bankOptics(colors, depth);
+  assert.equal(depth.length * 4, bright.length);
+  assert.ok(depth.some((d) => d === 0) && depth.some((d) => d > 0.95));
+  for (const [i, d] of depth.entries()) {
+    assert.ok(d >= 0 && d <= 1);
+    assert.equal(bright[4 * i + 3], 1);
+    for (let c = 0; c < 3; c++) {
+      const j = i * 4 + c;
+      if (d === 0) assert.ok(Math.abs(bright[j] - colors[j]) < 1e-6);
+      if (d === 1)
+        assert.ok(
+          Math.abs(bright[j] * [233, 213, 181][c] - schoolBed[c]) < 1e-4,
+        );
+    }
+  }
+  assert.deepEqual(colors, before);
+});
