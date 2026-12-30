@@ -1,0 +1,81 @@
+{
+  "version": "0.2.127",
+  "ticks": 9000,
+  "rows": [
+    {
+      "species": "港灣鼠海豚",
+      "extra": false,
+      "addedCost": 0,
+      "feed": [
+        4470,
+        6362
+      ],
+      "waiting": 4039,
+      "minHealth": 100,
+      "cash": 1145
+    },
+    {
+      "species": "港灣鼠海豚",
+      "extra": true,
+      "addedCost": 90,
+      "feed": [
+        1377,
+        1605,
+        2116,
+        6354
+      ],
+      "waiting": 3450,
+      "minHealth": 100,
+      "cash": 964
+    },
+    {
+      "species": "黑白海豚",
+      "extra": false,
+      "addedCost": 0,
+      "feed": [
+        2932,
+        4760,
+        5809
+      ],
+      "waiting": 3644,
+      "minHealth": 100,
+      "cash": 1119
+    },
+    {
+      "species": "黑白海豚",
+      "extra": true,
+      "addedCost": 90,
+      "feed": [
+        922,
+        1157,
+        5157,
+        5829
+      ],
+      "waiting": 3391,
+      "minHealth": 100,
+      "cash": 1155
+    },
+    {
+      "species": "赫氏矮海豚",
+      "extra": false,
+      "addedCost": 0,
+      "feed": [],
+      "waiting": 4092,
+      "minHealth": 100,
+      "cash": 921
+    },
+    {
+      "species": "赫氏矮海豚",
+      "extra": true,
+      "addedCost": 90,
+      "feed": [
+        1422,
+        5278,
+        6754
+      ],
+      "waiting": 3526,
+      "minHealth": 100,
+      "cash": 922
+    }
+  ]
+}

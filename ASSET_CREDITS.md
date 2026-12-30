@@ -725,3 +725,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 - docs/reef-02125.jpg、reef-mouth-02125.jpg、reef-park-02125.jpg 來自本次 Chromium 遊戲畫布分鏡。
 
 2026-12-30 · 0.2.126 · docs/guide-relief-02126.jpg、docs/vendor-relief-02126.jpg 為本專案示範園 Chromium SwiftShader 觸控測試擷取，沿用原資產與署名，僅作驗收紀錄，無新增外部素材。
+
+2026-12-30 · 0.2.127 · src/podCare.ts 原創齒鯨母幼姿勢運算，沿用既有三種齒鯨 GLB 與動畫。docs/pod-{journal,care}-02127.jpg 為本專案 Chromium 實景截圖及同一事件五幀並排，無外部新增資產。

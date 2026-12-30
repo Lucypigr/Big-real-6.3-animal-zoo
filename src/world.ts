@@ -1,8 +1,10 @@
+import { recognitionTicks } from "./encounters.ts";
+import { isCetacean } from "./cetaceans.ts";
 import {serveLocal} from "./mealRun.ts";
 import {appetiteFactor, serveMeal} from "./nutrition.ts";
 import {canReturn,courierTick} from "./courier.ts";
 import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
-import { nurse } from "./nursing.ts";
+import { holdTicks, nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
 import { escortExit } from "./transfer.ts";
@@ -1786,7 +1788,7 @@ export function tick(w: World) {
       isAirBreather(a.species) &&
       !a.path.length &&
       !a.contact &&
-      w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive
+      w.time - (a.lastAir ?? 0) + (isCetacean(a.species) && visits.has(a.id) ? recognitionTicks + holdTicks : 0) >= pelagic[a.species].dive
     ) {
       a.action = "浮升換氣";
       a.timer = surfaceTicks;

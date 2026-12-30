@@ -1,6 +1,8 @@
+import { isCetacean } from "../src/cetaceans.ts";
+import { pondPlan } from "../src/pondPlan.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { demo, tick, catalog } from "../src/world.ts";
+import { demo, tick, catalog, edit } from "../src/world.ts";
 import { begin } from "../src/family.ts";
 import { mammalCare, hasMeal } from "../src/nursing.ts";
 import { decode } from "../src/archive.ts";
@@ -10,7 +12,10 @@ const rows = [];
 const reload = (world) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
 for (const species of Object.keys(catalog).filter(mammalCare)) {
-  const w = demo(species);
+  const base = demo(species);
+  const w = isCetacean(species) ? pondPlan(base,1).next : base;
+  assert.ok(w,species);
+  if (isCetacean(species)) assert.equal(edit(w,124,"食臺"),"");
   w.nursing = true;
   assert.equal(begin(w, 1, 2), "");
   const dam = w.animals[0];

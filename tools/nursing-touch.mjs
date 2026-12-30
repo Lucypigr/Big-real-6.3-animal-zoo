@@ -50,7 +50,8 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length >= 3);
   await tap("暫停");
   await tap("存檔");
-  await tap("赤狐園");
+  const species = process.env.POD ? "黑白海豚" : "赤狐";
+  await tap(process.env.POD ? species+"池" : "赤狐園");
   const family = async () => {
     await tap("營運");
     await tap("繁育與家譜");
@@ -58,17 +59,21 @@ try {
   await family();
   await tap("啟用母乳照護");
   assert.ok((await state()).nursing);
-  await tap("赤狐 1 · 雌 · 成年");
+  await tap(species+" 1 · 雌 · 成年");
+  if (process.env.POD) {
+    await tap("試算擴池 1 格 · $80");
+    await tap("確認擴池 $80");
+  }
   await tap("與 雄 2 配對");
   const fed = await advance(
-    (w) => w.animals[2]?.journal?.at(-1)?.kind === "接受哺乳",
+    (w) => w.animals.find(a=>a.parents)?.journal?.at(-1)?.kind === "接受哺乳",
   );
   await tap("存檔");
   await tap("存入甲");
   await tap("載入甲");
   assert.deepEqual(await state(), fed);
   await family();
-  await tap(new RegExp("^赤狐 " + fed.animals[2].id + " ·"));
+  await tap(new RegExp("^"+species+" " + fed.animals.find(a=>a.parents).id + " ·"));
   const milk = p.getByRole("button", { name: /近期哺乳/ });
   assert.match(await milk.innerText(), /接受母獸 1 哺乳/);
   await milk.scrollIntoViewIfNeeded();
@@ -76,6 +81,12 @@ try {
   await milk.tap();
   await p.waitForFunction(() => lab.v.scene.isReady());
   await shot("pair");
+  if (process.env.POD) {
+    for (const dt of [5, 13, 21, 28]) {
+      await advance(w=>w.time >= fed.time+dt);
+      await shot("pair"+dt);
+    }
+  }
   assert.deepEqual(errors, []);
   console.log("PASS", fed.time);
 } finally {

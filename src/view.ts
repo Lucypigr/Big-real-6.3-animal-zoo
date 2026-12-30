@@ -1,3 +1,4 @@
+import { podCare } from "./podCare.ts";
 import {ventralBite,ventralPhase} from "./ventral.ts";
 import {courierSpeed} from "./courier.ts";
 import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
@@ -2661,6 +2662,13 @@ export async function view(
         arc?.travel ?? progress,
       );
 
+      const podPeer = animal && isCetacean(a.species) && a.contact ? partners.get(a.contact.peer) : undefined;
+      const podPose = animal && podPeer ? podCare(a,podPeer,w.time+fraction,yaw) : undefined;
+      if (podPose) {
+        current.x += podPose.dx;
+        current.z += podPose.dz;
+        yaw = podPose.yaw;
+      }
       const relativeFox=fox && animal && a.contact ? partners.get(a.contact.peer) : undefined;
       const nursingPose=animal && relativeFox ? foxCare(w,a,relativeFox,w.time+fraction,yaw) : undefined;
       if(nursingPose){
@@ -3077,7 +3085,7 @@ export async function view(
           root.position.y -=
             0.39 +
             (((bottom ?? marine)?.depth ?? 0.39) - 0.39) * (1 - reach) +
-            0.054 * Math.sin(wave) * (1 - reach) -
+            0.054 * Math.sin(wave) * (1 - reach) * (1 - (podPose?.weight ?? 0)) + (podPose?.depth ?? 0) -
             (0.286 + 0.07 * (1 - size)) * reach;
           if (marine && a.action === "浮升換氣") {
             const rise =
@@ -3100,11 +3108,11 @@ export async function view(
           }
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
-          root.rotation.x = 0.026 * Math.sin(wave * 1.4);
+          root.rotation.x = 0.026 * Math.sin(wave * 1.4) + (podPose?.roll ?? 0);
           rise = reach;
           if (!marine || a.action !== "浮升換氣")
             root.rotation.z =
-              (marine ? -0.114 : bottom ? -0.19 : -0.405) * reach;
+              (marine ? -0.114 : bottom ? -0.19 : -0.405) * reach + (podPose?.tilt ?? 0);
           visual.blob.rotation.set(-root.rotation.x, 0, -root.rotation.z);
         }
         const waterAt = (p: number) => (w.land[p].type === "池塘" ? 0.26 : 0);

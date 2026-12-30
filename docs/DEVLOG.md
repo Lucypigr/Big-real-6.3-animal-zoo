@@ -1035,3 +1035,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.126 · goal2 · 基準 7007605
 
 營運 → 員工班表新增導覽、果攤替班，沿用輪班、個人耐力課及入口交接。src/shifts.ts、docent.ts、vendor.ts、amenities.ts 與面板分開記錄出勤、薪資和本人服務。存檔結構沿用。見[操作、模擬與測試](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/service-relief-02126.md)。80 項局部測試、四組十輪早晚班、兩條觸控存讀、建置及靜態檢查通過。替班可提早服務，但示範園兩組期末現金都降低。未發布，未做完整回歸與 iPhone 實測。98 候選、29 母版、26 跨種家族、294 GLB，正式 0。續作跨家族幼體互動及其他職種交接，維持 GDD、main 與正式站。
+
+### 2026-12-30 · 0.2.127 · goal2 · 基準 9518e56
+
+黑白海豚池 → 營運 → 繁育與家譜 → 啟用母乳照護。src/family.ts、world.ts、nursing.ts 加入三種齒鯨母幼會合及換氣檢查，podCare.ts、view.ts 與家譜接續哺乳姿勢及追蹤。22 項局部測試、29 種哺乳批次、六組 9000 步、黑白海豚觸控存讀及建置通過。赫氏矮海豚單食臺未見哺乳，第二臺後 3 次。見[結果與重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pod-care-02127.md)。續驗另兩種實景、側視接觸，推進其餘家族與職務交接。仍為 98 候選、29 母版、26 跨種家族、正式 0。未做發布全測與 iPhone 實測，保留 main、GDD 和線上版。

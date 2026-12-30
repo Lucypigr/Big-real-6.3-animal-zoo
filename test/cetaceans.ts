@@ -66,3 +66,54 @@ for (const name of cetaceans) {
     assert.deepEqual(reload(w), w);
   });
 }
+
+import {demo} from "../src/world.ts";
+import {begin} from "../src/family.ts";
+import { pondPlan } from "../src/pondPlan.ts";
+import { holdTicks, mammalCare, nurse } from "../src/nursing.ts";
+import { podCare } from "../src/podCare.ts";
+
+for (const name of cetaceans)
+  test(name + " 母幼停游才轉移營養，換氣優先且重載可接續側身哺乳", () => {
+    assert.equal(mammalCare("普通魚龍"), false);
+    const w = pondPlan(demo(name), 1).next!;
+    assert.equal(edit(w, 124, "食臺"), "");
+    assert.equal(begin(w, 1, 2), "");
+    w.nursing = true;
+    const dam = w.animals[0];
+    while (w.time < 6000 && dam.journal?.at(-1)?.kind !== "哺乳給") tick(w);
+    const calf = w.animals.find((a) => a.parents)!;
+    assert.equal(calf.journal!.at(-1)!.kind, "接受哺乳");
+    const at = w.time;
+    for (const reason of ["換氣", "游動", "正常"]) {
+      const copy = structuredClone(w);
+      const mother = copy.animals[0],
+        child = copy.animals.find((a) => a.parents)!;
+      mother.journal!.pop();
+      child.journal!.pop();
+      child.hunger += 15;
+      mother.hunger -= 15;
+      if (reason === "換氣") mother.lastAir = at + holdTicks - pods[name].dive;
+      if (reason === "游動") child.t = 0.1;
+      nurse(copy, new Map(copy.animals.map((a) => [a.id, a])));
+      assert.equal(child.hunger, calf.hunger + (reason === "正常" ? 0 : 15));
+    }
+    const replay = reload(w);
+    for (let t = 0; t < holdTicks; t++) {
+      for (const [a, b] of [
+        [calf, dam],
+        [dam, calf],
+      ]) {
+        const pose = podCare(a, b, w.time, 0)!;
+        assert.ok(Math.hypot(pose.dx, pose.dz) < 1.5);
+        assert.equal(a.action, "社交");
+        assert.ok(w.time - a.lastAir! < pods[name].dive);
+        if (t === 14) assert.equal(pose.weight, 1);
+      }
+      tick(w);
+      tick(replay);
+    }
+    assert.equal(podCare(dam, calf, w.time, 0), undefined);
+    assert.deepEqual(replay, w);
+    assert.equal(calf.journal!.filter((e) => e.kind === "接受哺乳").length, 1);
+  });

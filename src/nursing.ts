@@ -1,3 +1,4 @@
+import { isCetacean, pods } from "./cetaceans.ts";
 
 import { isDenMammal, isFox } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
@@ -9,7 +10,9 @@ import type { World, Species } from "./world.ts";
 
 type Animal = World["animals"][number];
 export const mammalCare = (species: Species) =>
-  isDenMammal(species) || (isGrazer(species) && !isSauropod(species));
+  isCetacean(species) ||
+  isDenMammal(species) ||
+  (isGrazer(species) && !isSauropod(species));
 
 export function nursingPair(dam: Animal, child: Animal, at: number) {
   return (
@@ -68,7 +71,19 @@ export function nurse(w: World, index: Map<number, Animal>) {
       w.vet?.ward?.ids.some((id) => id === dam.id || id === child.id)
     )
       continue;
-    if (settled(w, dam, child)) {
+    if (isCetacean(child.species)) {
+      const limit = pods[child.species].dive;
+      if (
+        [dam, child].some(
+          (a) =>
+            a.t ||
+            a.path.length ||
+            w.time - (a.lastAir ?? 0) + holdTicks >= limit,
+        )
+      )
+        continue;
+    }
+    if (isCetacean(child.species) || settled(w, dam, child)) {
       for (const a of [dam, child]) {
         a.timer = Math.max(a.timer, holdTicks);
         a.action = "社交";

@@ -1,3 +1,4 @@
+import { isCetacean } from "./cetaceans.ts";
 import { room, validLimits } from "./population.ts";
 import {comfortRemaining} from "./rounds.ts";
 import { pedigree } from "./lifetime.ts";
@@ -77,6 +78,7 @@ export function energyCost(a: Animal, now = 0, park?:World) {
 export function tendsYoung(a: Animal) {
   return (
     a.species === "灣鱷" ||
+    isCetacean(a.species) ||
     isDenMammal(a.species) ||
     isGrazer(a.species) ||
     catalog[a.species].domain === "飛行"
