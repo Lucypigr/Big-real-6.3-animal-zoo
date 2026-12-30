@@ -703,3 +703,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ## 2026-12-30 · goal2 0.2.46 · 基準 b5d1066
 地景 → 區域筆刷 → 灌叢。src/shrubs、shrubMesh、view、brush、brushPanel、crowdNoise、plots、archive、draftPanel、world 支援三種林下植被、噪音預估與分層藍圖。21 項筆刷、34 檔回歸、84 園模擬、橫直向觸控模擬、建置與靜態檢查通過，見 docs/shrub-0246.md。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未發布。接續跨家族視覺驗收與員工排班。保留 main、原 GDD 和既有存檔。
+
+## 2026-12-30 · goal2 0.2.47 · 基準 43f8288
+營運 → 員工班表 → 職種 → 選班 → 啟用士氣制。src/shifts.ts、shiftsPanel.ts 登錄七職團隊士氣、獎金入帳、任務收尾、離勤復工與警報優先，未啟用者保持原規則。9 項班表測試、相關 24 檔回歸、橫直向觸控模擬、建置與靜態檢查通過，詳見 docs/morale-0247.md。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續跨家族幼體動作、逐人替班。保留 main、原 GDD 與既有存檔。

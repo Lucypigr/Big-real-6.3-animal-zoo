@@ -32,6 +32,7 @@ type Entry = {
   on: boolean;
   closing: boolean;
   base: number;
+  morale?: { start: number; points: number; recovering: boolean; awards: number; last: number };
 };
 export type Schedule = Partial<Record<Role, Entry>>;
 export function hired(w: World, r: Role) {
@@ -136,6 +137,30 @@ export function pauseShift(w: World, r: Role) {
   e.rest = 60;
   return "";
 }
+// Four points per displayed percent, so rest and overtime accumulate exactly.
+export function supportTeam(w: World, r: Role) {
+  const e = w.shifts?.[r];
+  if (!e || !hired(w, r)) return "請先聘任並排班";
+  if (e.morale) return "已啟用士氣";
+  e.morale = { start: w.time, points: 320, recovering: false, awards: 0, last: -1 };
+  return "";
+}
+export const bonusCost = 20;
+export function rewardTeam(w: World, r: Role) {
+  const m = w.shifts?.[r]?.morale;
+  if (!m || !hired(w, r)) return "請先聘任並啟用士氣";
+  if (m.last >= 0 && w.time - m.last < 600) return "每 60 秒限發一次";
+  if (m.points >= 400) return "士氣已滿";
+  if (w.cash < bonusCost) return "資金不足";
+  w.cash -= bonusCost;
+  w.spent += bonusCost;
+  allocate(w, "wages", bonusCost);
+  m.last = w.time;
+  m.awards++;
+  m.points = Math.min(400, m.points + 80);
+  if (m.points >= 240) m.recovering = false;
+  return "";
+}
 export const onShift = (w: World, r: Role) => w.shifts?.[r]?.on ?? true;
 export const closing = (w: World, r: Role) => w.shifts?.[r]?.closing ?? false;
 export function paidSince(w: World, r: Role) {
@@ -155,9 +180,19 @@ export function clock(w: World) {
       e.shift === "全天" ||
       e.shift === ((w.time - 1) % 600 < 300 ? "早班" : "晚班");
     const rescue = r === "保全" && !!w.watch?.incident;
-    const ready = rescue || (scheduled && !e.rest && enabled(w, r));
+    const m = e.morale;
+    const ready = rescue || (scheduled && !e.rest && !m?.recovering && enabled(w, r));
     e.closing = !ready && finishing(w, r);
     e.on = ready || e.closing;
+    if (m) {
+      if (e.on) {
+        if (e.closing || e.fatigue >= 240) m.points = Math.max(0, m.points - 2);
+        if (m.points < 160) m.recovering = true;
+      } else {
+        m.points = Math.min(400, m.points + (e.rest ? 1 : 2));
+        if (m.points >= 240) m.recovering = false;
+      }
+    }
     if (!e.on) {
       e.off++;
       e.fatigue = Math.max(0, e.fatigue - (e.rest ? 5 : 2));
@@ -184,6 +219,7 @@ export function shiftStatus(w: World, r: Role) {
   if (r === "保全" && w.watch?.incident) return "警報召回";
   if (e.closing) return "收班返程";
   if (e.rest) return "排休 " + Math.ceil(e.rest / 10) + " 秒";
+  if (e.morale?.recovering) return "士氣恢復中";
   if (!enabled(w, r)) return "未啟用勤務";
   if (e.since === w.time) return "待排班";
   return e.on ? "值勤" : "下班";
@@ -222,6 +258,19 @@ export function validShifts(w: World) {
       (r === "售貨員" && !w.retail?.hires)
     )
       return false;
+    const team = e.morale;
+    if (team !== undefined) {
+      if (!team || Array.isArray(team) ||
+          ![team.start, team.points, team.awards, team.last].every(Number.isSafeInteger) ||
+          team.start < e.since || team.start > w.time ||
+          team.points < 0 || team.points > 400 ||
+          typeof team.recovering !== "boolean" ||
+          (team.recovering ? team.points >= 240 : team.points < 160) ||
+          team.awards < 0 || team.last > w.time ||
+          (team.awards === 0 ? team.last !== -1 :
+            team.last < team.start + (team.awards - 1) * 600)) return false;
+      wages += team.awards * bonusCost;
+    }
     const counter = meter(w, r);
     if (
       counter === undefined

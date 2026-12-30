@@ -13,6 +13,7 @@ import {
 import { decode } from "../src/archive.ts";
 import {
   paidSince,
+  supportTeam, rewardTeam,
   pauseShift,
   setShift,
   roles,
@@ -201,4 +202,89 @@ test("七職同園跨日、警報、試算及不合法班表拒載", () => {
     Object.assign(bad.shifts!.補給員!, patch);
     assert.throws(() => reload(bad));
   }
+});
+test("連續全天出勤會先休息再恢復士氣，正常錯班可避免過勞", () => {
+  const w = demo();
+  w.open = false;
+  assert.ok(supportTeam(w,"補給員"));
+  setShift(w,"補給員","全天");
+  assert.equal(supportTeam(w,"補給員"),"");
+  const alternate = structuredClone(w);
+  setShift(alternate,"補給員","早班");
+  run(alternate,600);
+  assert.equal(alternate.shifts!.補給員!.morale!.points,400);
+  until(w,()=>!!w.shifts!.補給員!.morale!.recovering);
+  const e = w.shifts!.補給員!;
+  assert.ok(e.morale!.points < 160);
+  assert.ok(supportTeam(w,"補給員"));
+  until(w,()=>!e.on);
+  const hours = e.worked;
+  const copy = reload(w);
+  until(w,()=>e.on);
+  assert.equal(e.worked,hours+1);
+  assert.ok(e.morale!.points >= 240);
+  run(copy,w.time-copy.time);
+  assert.deepEqual(copy,w);
+});
+test("團隊獎金入帳、冷卻、存讀與錯誤回復", () => {
+  const w = demo();
+  setShift(w,"補給員","全天");
+  supportTeam(w,"補給員");
+  const cash = w.cash;
+  w.cash = 19;
+  assert.equal(rewardTeam(w,"補給員"),"資金不足");
+  w.cash = cash;
+  assert.equal(rewardTeam(w,"補給員"),"");
+  assert.equal(w.cash,cash-20);
+  assert.equal(w.finance!.totals.wages,20);
+  assert.equal(paidSince(w,"補給員"),0);
+  const copy = reload(w);
+  assert.ok(rewardTeam(copy,"補給員"));
+  assert.deepEqual(copy,w);
+  for(const patch of [{points:401},{awards:2},{recovering:true},{last:1},{start:-1}]){
+    const bad = structuredClone(w);
+    Object.assign(bad.shifts!.補給員!.morale!,patch);
+    assert.throws(()=>reload(bad));
+  }
+  run(copy,600);
+  assert.equal(rewardTeam(copy,"補給員"),"");
+  assert.equal(copy.finance!.totals.wages,paidSince(copy,"補給員")+40);
+  assert.deepEqual(reload(copy),copy);
+});
+
+test("七職同園士氣恢復期間保全優先處理警報，工資與獎金進入預測帳本", () => {
+  const w = demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  edit(w, 36, "禮品店");
+  toggleClerk(w, 36);
+  startWatch(w);
+  recruit(w);
+  establish(w);
+  recruitGuide(w);
+  planGuide(w, 52);
+  duty(w);
+  assert.equal(edit(w, 21, "驛站"), "");
+  assert.equal(upgradeInn(w, 21), "");
+  for (const r of roles) assert.equal(setShift(w, r, "全天"), "");
+
+  for (const r of roles) {
+    assert.equal(supportTeam(w,r),"");
+    assert.equal(rewardTeam(w,r),"");
+  }
+  for (let i=0;i<3600;i++) {
+    if (w.shifts!.保全!.morale!.recovering && !w.shifts!.保全!.on && alarm(w)==="") break;
+    run(w,1);
+  }
+  assert.ok(w.watch!.incident);
+  assert.equal(w.shifts!.保全!.on,false);
+  run(w,1);
+  assert.equal(w.shifts!.保全!.on,true);
+  until(w,()=>w.watch!.drills>0);
+  const copy = reload(w);
+  const sim = forecast(w)[0];
+  copy.open = true;
+  run(copy,600);
+  assert.equal(sim.net,copy.cash-w.cash);
+  assert.deepEqual(reload(copy),copy);
 });

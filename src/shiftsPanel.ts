@@ -7,6 +7,7 @@ import {
   paidSince,
   shiftStatus,
   pauseShift,
+  rewardTeam, supportTeam, bonusCost,
   type Role,
 } from "./shifts.ts";
 import { shifts } from "./personnel.ts";
@@ -25,7 +26,7 @@ export function shiftsPanel(
   clear: () => void,
 ) {
   const section = p.parentElement!;
-  let specialist = false;
+  let specialist = false, details = false;
   const h = w.vet?.clinic?.hatch;
   let role: Role | undefined,
     message = "";
@@ -52,6 +53,7 @@ export function shiftsPanel(
             r +
               " · " +
               (e ? e.shift + " · " + shiftStatus(w, r) : "原規則") +
+              (e?.morale ? " · 士氣 " + Math.floor(e.morale.points / 4) + "%" : "") +
               " · $" +
               rates[r] +
               "/10 秒",
@@ -75,23 +77,35 @@ export function shiftsPanel(
             " 秒 · 已發 $" +
             paidSince(w, role),
         );
-      text.push(
-        "每滿 10 秒 $" +
-          rates[role] +
-          "。早晚各 30 秒，滿 30 秒疲勞後自動休息 6 秒。下班及班表休息停薪。",
-        "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
-      );
-      if (role === "保全")
-        text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
-      if (role === "房務員") text.push("全店同班，已訂床者退房後才下班。薪資合計各值勤門店。");
-      if (role === "售貨員")
+      const m = e?.morale;
+      if (m) {
+        const wait = m.last < 0 ? 0 : Math.ceil((600 - w.time + m.last) / 10);
+        text.push("士氣 " + Math.floor(m.points / 4) + "% · 累計獎金 $" + m.awards * bonusCost +
+          (wait > 0 ? " · 再等 " + wait + " 秒可發" : " · 獎金提升 20%，每 60 秒一次"));
+      }
+      if (!details) {
+        if (!m && e) text.push("士氣制持續生效，低於 40% 休至 60%。");
+        if (!e) text.push("每滿 10 秒 $" + rates[role] + " · 早晚各 30 秒");
+      } else {
         text.push(
-          "全店同班，服務完正在前往或排隊的顧客後休店。出勤列班次秒數，薪資合計各開店櫃員。",
+          "每滿 10 秒 $" +
+            rates[role] +
+            "。早晚各 30 秒，滿 30 秒疲勞後自動休息 6 秒。下班及班表休息停薪。",
+          "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
         );
-      if (role === "導覽員")
-        text.push("本輪全線走完才休息。另需在現場導覽開始路線。");
-      if (role === "補給員")
-        text.push("停班仍可排補給，巡迴車送完目前一站返程。");
+        if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
+        if (role === "保全")
+          text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
+        if (role === "房務員") text.push("全店同班，已訂床者退房後才下班。薪資合計各值勤門店。");
+        if (role === "售貨員")
+          text.push(
+            "全店同班，服務完正在前往或排隊的顧客後休店。出勤列班次秒數，薪資合計各開店櫃員。",
+          );
+        if (role === "導覽員")
+          text.push("本輪全線走完才休息。另需在現場導覽開始路線。");
+        if (role === "補給員")
+          text.push("停班仍可排補給，巡迴車送完目前一站返程。");
+      }
     }
     const value = text.filter(Boolean).join("\n");
     if (p.textContent !== value) p.textContent = value;
@@ -129,7 +143,22 @@ export function shiftsPanel(
           clear();
           show();
         });
+      const entry = w.shifts?.[r];
+      if (entry) {
+        const active = !!entry.morale;
+        action(active ? "發團隊獎金 $" + bonusCost : "啟用士氣制", () => {
+          message = active ? rewardTeam(w, r) || "已發團隊獎金" : supportTeam(w, r) || "已啟用士氣制";
+          clear();
+          show();
+        });
+      }
+      action(details ? "收合規則" : "班表規則", () => {
+        details = !details;
+        message = "";
+        show();
+      }).setAttribute("aria-expanded", String(details));
       action("所有職種", () => {
+        details = false;
         role = undefined;
         message = "";
         show();
