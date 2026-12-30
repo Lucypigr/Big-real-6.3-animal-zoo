@@ -1,3 +1,5 @@
+import { expandPark } from "../src/expansion.ts";
+import { trace } from "../src/plots.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -12,6 +14,7 @@ import {
 import { decode } from "../src/archive.ts";
 import {
   clinicPlan,
+  pharmacyPlan, reservePack,
   removeClinic,
   serviceClinic,
   requestPack,
@@ -279,4 +282,79 @@ test("自動整備在四診後出發，關閉前不可拆除", () => {
   assert.equal(v.repairs, 1);
   assert.ok(removeClinic(w));
   assert.deepEqual(load(w), w);
+});
+test("備藥庫保留入口與地權，禁止帶貨拆庫、偽造庫存及重複建造", () => {
+  const old = setup();
+  assert.ok(pharmacyPlan(old, 22).error);
+  const w = load(pharmacyPlan(old, 20).world!);
+  assert.equal(w.cash, old.cash - 150);
+  assert.equal(w.land[20].wingOf, 21);
+  assert.ok(pharmacyPlan(w, 36).error);
+  assert.match(edit(w, 20, "步道"), /備藥庫/);
+  assert.ok(removeClinic(w));
+  assert.equal(reservePack(w), "");
+  assert.ok(pharmacyPlan(w).error);
+  const bad = structuredClone(w);
+  bad.vet!.clinic!.pharmacy!.reserve = 4;
+  assert.throws(() => load(bad));
+  delete bad.land[20].wingOf;
+  bad.vet!.clinic!.pharmacy!.reserve = 3;
+  assert.throws(() => load(bad));
+  assert.equal(reservePack(w, true), "");
+  const clean = load(pharmacyPlan(w).world!);
+  assert.equal(clean.land[20].wingOf, undefined);
+  assert.equal(clean.land[21].stock, 10);
+  assert.equal(removeClinic(clean), "");
+});
+test("備藥庫斷供時拆封一批，取消、讀檔、再出發不重複結帳", () => {
+  const w = pharmacyPlan(setup(), 20).world!;
+  hire(w,false);
+  w.open = false;
+  for(let i=0;i<3;i++) assert.equal(reservePack(w), "");
+  assert.ok(reservePack(w));
+  assert.equal(requestPack(w), "");
+  assert.ok(reservePack(w,true));
+  until(w,()=>w.vet!.clinic!.trip?.work===29);
+  const next=load(w);
+  recallPack(w);
+  assert.equal(w.vet!.clinic!.pharmacy!.reserve,9);
+  const cash=next.cash;
+  tick(next);
+  assert.equal(next.cash,cash-30);
+  assert.equal(next.land[21].stock,1);
+  assert.equal(next.vet!.stock,5);
+  assert.equal(load(next).vet!.clinic!.pharmacy!.reserve,6);
+});
+test("在途貨件保留十格，取回預留補給不得溢倉", () => {
+  const w=pharmacyPlan(setup(),20).world!;
+  assert.equal(reservePack(w),"");
+  assert.equal(supply(w,21),"");
+  assert.equal(reservePack(w,true),"");
+  until(w,()=>w.land[21].stock===20);
+  assert.equal(reservePack(w),"");
+  assert.equal(reservePack(w),"");
+  assert.equal(reservePack(w),"");
+  assert.equal(w.land[21].stock,11);
+  assert.ok(supply(w,21));
+  assert.equal(load(w).land[21].stock,11);
+});
+test("45×45 診療站入口與庫房分離，補給先到時保留封存量", () => {
+  const base = expandPark(expandPark(demo("赤狐")));
+  recruit(base);
+  const q = clinicPlan(base, 21);
+  assert.ok(q.world, q.error);
+  const w = load(pharmacyPlan(q.world,20).world!);
+  assert.equal(w.land[21].front,22);
+  assert.throws(()=>trace(w,20,20,"庫房","園長"), /備藥庫/);
+  w.vet!.auto=false;
+  w.open=false;
+  for(let i=0;i<3;i++) assert.equal(reservePack(w), "");
+  assert.equal(requestPack(w),"");
+  until(w,()=>w.vet!.stock===5);
+  assert.equal(w.land[21].stock,8);
+  assert.equal(w.vet!.clinic!.pharmacy!.reserve,9);
+  assert.equal(supply(w,21),"");
+  assert.match(reservePack(w,true),/配送空間/);
+  until(w,()=>w.land[21].stock===18);
+  assert.equal(load(w).vet!.clinic!.pharmacy!.reserve,9);
 });

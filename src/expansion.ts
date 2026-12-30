@@ -44,6 +44,7 @@ export function validLots(w: World) {
         c.rear === undefined &&
         (w.land[c.wingOf]?.rear === p ||
           w.shelters?.sites[c.wingOf]?.lot===p ||
+          (w.vet?.clinic?.pharmacy?.site===p && w.vet.clinic.site===c.wingOf) ||
           (w.boat?.line?.pavilion===p && w.boat.line.stop===c.wingOf))
       );
     if (c.front === undefined) {

@@ -937,6 +937,23 @@ export async function view(
       if(lot.wingOf!==undefined){
         const q=lot.wingOf;
         part.rotation.y=Math.atan2(x(p)-x(q),z(p)-z(q));
+        if(world().vet?.clinic?.pharmacy?.site===p){
+          // Insulated store with a recessed transfer door toward the clinic.
+          box("968976",0,.075,0,2.95,.15,2.95);
+          box("e0d6b8",0,1.05,.08,2.57,1.8,2.48);
+          box("294e49",0,1,-1.18,1.23,1.72,.1);
+          for(const i of [-1,1]){
+            box("77b0a8",i*.29,1.38,-1.24,.48,.58,.04);
+            box("dab57a",i*.1,.84,-1.26,.045,.21,.06);
+            box("326758",i*1.3,1.37,0,.05,.7,1.75);
+            for(let j=-3;j<=3;j++)box("cfb38b",i*1.35,1.38,j*.25,.075,.77,.05);
+            box("35514b",0,1.04,i*1.32,2.67,.12,.07);
+          }
+          box("4e8379",0,2,0,2.98,.17,2.98);
+          for(let j=-4;j<=4;j++)box("345f55",j*.324,2.1,0,.035,.048,2.93);
+          for(const [a,b] of [[1.1,.34],[.34,1.1]])box("fbf6d6",0,2.14,0,a,.04,b);
+          return;
+        }
         if(world().shelters?.sites[q]?.lot===p){
           facilities.set(p,[]);part.metadata=p;
           box("8a8068",0,.024,0,2.9,.048,2.99);

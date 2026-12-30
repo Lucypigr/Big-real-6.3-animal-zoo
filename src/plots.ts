@@ -158,6 +158,7 @@ export function trace(
       const pos=tileAt(left+col,front+row);
       const { type, h, house, wood, surface, bush,front:entrance,rear,wingOf } = w.land[pos];
       if(wingOf!==undefined&&w.shelters?.sites[wingOf]?.lot===pos)throw Error("請將避難用地排除於藍圖範圍");
+      if(w.vet?.clinic?.pharmacy?.site===pos)throw Error("請將備藥庫排除於藍圖範圍");
       if(w.boat?.line?.pavilion===pos)throw Error("請將候船廊排除於藍圖範圍");
       if((rear!==undefined&&type==="步道")||(wingOf!==undefined&&w.land[wingOf].type==="步道"))throw Error("候車亭依賴接駁線，請排除站位或先拆亭");
       const other=rear??wingOf;

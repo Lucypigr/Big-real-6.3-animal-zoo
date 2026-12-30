@@ -492,6 +492,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(w.vet?.clinic?.pharmacy?.site===p)return "請先至診療站拆除備藥庫";
   if(w.boat?.line?.pavilion===p)return "請先至觀光船拆除候船廊";
   if(c.wingOf!==undefined&&w.shelters?.sites[c.wingOf]?.lot===p)return "請先至分區避難拆除避難處";
   if(c.wingOf!==undefined)return w.land[c.wingOf].type==="步道"?"請先至遊園接駁拆除候車亭":"這是建築後場，請選正門拆除";

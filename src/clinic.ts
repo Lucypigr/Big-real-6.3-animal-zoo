@@ -1,4 +1,5 @@
-import type { World } from "./world.ts";
+import { waitingLotError } from "./waitingLot.ts";
+import { breaksIsolation, near, scheduled, type World } from "./world.ts";
 import { gate, links, route, keeperSpeed, serviceWay } from "./world.ts";
 import { stationPlot } from "./amenities.ts";
 import { allocate } from "./finance.ts";
@@ -7,6 +8,7 @@ import { invalidateGrid, supplied } from "./utilities.ts";
 import { closing, onShift } from "./shifts.ts";
 
 export type Clinic = {
+  pharmacy?: { site: number; reserve: number };
   hatch?: import('./hatch.ts').Hatch;
   site: number;
   auto: boolean;
@@ -73,9 +75,52 @@ export function fitBench(w: World) {
   invalidateGrid(w);
   return "";
 }
+export const pharmacyCost = 150;
+export function pharmacyPlan(w: World, q?: number) {
+  const c = w.vet?.clinic;
+  if (!c || c.trip || w.watch?.incident)
+    return { error: "請先完成站務並解除警報" } as const;
+  const next = structuredClone(w);
+  const clinic = next.vet!.clinic!;
+  if (q === undefined) {
+    if (!c.pharmacy || c.pharmacy.reserve)
+      return { error: "請先取回所有預留補給" } as const;
+    delete next.land[c.pharmacy.site].wingOf;
+    delete clinic.pharmacy;
+    if (breaksIsolation(next)) return { error: "請先用圍欄隔開不同物種" } as const;
+  } else {
+    if (c.pharmacy) return { error: "已有備藥庫" } as const;
+    if (w.cash < pharmacyCost) return { error: "備藥庫資金不足" } as const;
+    if (q === w.land[c.site].front) return { error: "請保留診療站入口" } as const;
+    const error = waitingLotError(w, c.site, q);
+    if (error) return { error } as const;
+    next.land[q].wingOf = c.site;
+    clinic.pharmacy = { site: q, reserve: 0 };
+    pay(next, pharmacyCost, "construction");
+  }
+  return { world: next } as const;
+}
+export function reservePack(w: World, withdraw = false) {
+  const c = w.vet?.clinic;
+  if (!c?.pharmacy || c.trip || w.watch?.incident) return "請先完成站務並解除警報";
+  const tile = w.land[c.site];
+  if (withdraw) {
+    if (!c.pharmacy.reserve) return "沒有預留補給";
+    if (tile.stock > 17 || (scheduled(w, c.site) && tile.stock > 7))
+      return "庫位不足，請保留配送空間";
+  } else {
+    if (c.pharmacy.reserve >= 9) return "備藥庫已滿";
+    if (tile.stock < 3) return "站內不足三份補給";
+  }
+  const delta = withdraw ? -3 : 3;
+  tile.stock -= delta;
+  c.pharmacy.reserve += delta;
+  return "";
+}
 export function removeClinic(w: World) {
   const v = w.vet,
     c = v?.clinic;
+  if (c?.pharmacy) return "請先拆除備藥庫";
   if (c?.hatch?.staff) return '請等復育專員返回入口';
   if (!v || !c || c.trip || c.auto || c.bench?.auto)
     return "請先取消站務並關閉自動補藥與整備";
@@ -109,7 +154,7 @@ export function blocked(w: World, tune = false) {
     if (w.land[c.site].stock < 1) return "補給不足";
     return w.cash < 15 ? "整備需要 $15" : "";
   }
-  if (w.land[c.site].stock < 3) return "補給不足";
+  if (w.land[c.site].stock < 3 && !c.pharmacy?.reserve) return "補給不足";
   if (w.cash < 30) return "領藥需要 $30";
   if (v.stock > 3) return "藥箱空間不足";
   return "";
@@ -188,7 +233,9 @@ export function clinicTick(w: World, occupied: Map<number, number>) {
     return "ready";
   }
   pay(w, 30, "vet");
-  w.land[c.site].stock -= 3;
+  // Only open a sealed batch on successful collection. Never bill on dispatch.
+  if (w.land[c.site].stock < 3 && c.pharmacy) c.pharmacy.reserve -= 3;
+  else w.land[c.site].stock -= 3;
   usedFacility(w, c.site);
   v.packs++;
   v.stock += 3;
@@ -232,6 +279,11 @@ export function validClinic(w: World) {
     w.guests.some((g) => g.goal === p)
   )
     return false;
+  const a = c.pharmacy;
+  if (a !== undefined && (!a || !nat(a.site) || !near(p,w).includes(a.site) ||
+      t.front === a.site || w.land[a.site]?.wingOf !== p || w.land[a.site].h !== t.h ||
+      !nat(a.reserve) || a.reserve > 9 || a.reserve % 3 ||
+      f.construction < convert + pharmacyCost)) return false;
   const b = c.bench;
   if (
     b !== undefined &&

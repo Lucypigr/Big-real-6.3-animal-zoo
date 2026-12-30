@@ -1,5 +1,6 @@
 import {fitHatch,hatchPrice,hatchStatus} from "./hatch.ts";
 import {
+  pharmacyPlan, pharmacyCost, reservePack,
   blocked,
   fitBench,
   clinicPlan,
@@ -9,7 +10,7 @@ import {
   serviceClinic,
 } from "./clinic.ts";
 import { deliveryPrice } from "./depot.ts";
-import { gate, x, z, supply, type World } from "./world.ts";
+import { near, gate, x, z, supply, type World } from "./world.ts";
 const coords = (p: number) => x(p) + 1 + "・" + (z(p) + 1);
 type Button = (
   label: string,
@@ -27,6 +28,7 @@ export function clinicPanel(
   clear: () => void,
 ) {
   const panel = p.parentElement!;
+  let choosing = false;
   let key = "",
     msg = "",
     quote: { p: number; cost: number } | undefined;
@@ -89,6 +91,8 @@ export function clinicPanel(
             : v.status),
         "從入口到站，領藥後可直接出診。每批 $30 加 3 份補給。自動模式餘藥 ≤1 時安排。",
       );
+      if (c.pharmacy) rows.push("備藥庫 " + coords(c.pharmacy.site) + " · 預留 " + c.pharmacy.reserve + "/9 份。站內不足三份時，獸醫領藥完成才拆一批。");
+      else if (choosing) rows.push("請選同高空地一格，庫門朝診療站。可預留三批補給，建成時為空庫。");
       if(c.hatch)rows.push("培育室 · 已完成 "+c.hatch.uses+" 次 · "+(hatchStatus(w)||"請從圖鑑與研究選擇史前物種"));
       else rows.push("加裝培育室需入口研究站，水 +1、電 +2。");
       if (c.bench)
@@ -148,6 +152,25 @@ export function clinicPanel(
       }
     } else {
       const site = c.site;
+      if (!c.trip) {
+        if (c.pharmacy) {
+          action("預留三份", () => run(reservePack(w)));
+          action("取回三份", () => run(reservePack(w, true)));
+          action("拆除備藥庫", () => {
+            if (!confirm("拆庫不退費，確定拆除？")) return;
+            const q = pharmacyPlan(w);
+            if (q.world) install(q.world);
+            else run(q.error);
+          });
+        } else if (choosing) {
+          for (const n of near(site,w)) action("庫址 " + coords(n), () => {
+            const q = pharmacyPlan(w,n);
+            if (!q.world) return run(q.error);
+            if (confirm("在 " + coords(n) + " 增建備藥庫 $" + pharmacyCost + "？")) install(q.world);
+          });
+          action("取消增建", () => { choosing=false; run(""); });
+        } else action("增建備藥庫 $" + pharmacyCost, () => { choosing=true; run(""); });
+      }
       if (c.trip)
         action(c.trip.tune ? "取消整備" : "取消領藥", () => {
           recallPack(w);
