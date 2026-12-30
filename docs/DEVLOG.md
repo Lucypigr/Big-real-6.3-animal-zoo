@@ -752,3 +752,8 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 - 工廠重建同族後既有成品未變。node test/skates.ts 16 項、86 種建園、繁育、遷園、護送、野外追蹤及 tools/estate.mjs 歷史園區對照通過。見 docs/skates-0261.md、docs/COVERAGE.md。建置與靜態產物驗證通過。
 - iPhone、長時幀率、腹口攝食接觸及幼體解剖待驗。後續交錯補足 GDD 經營及動物品質缺口。保留 GDD、main、gh-pages，未部署。
 - node --test --test-concurrency=3 test/*.ts test/skin.mjs 共 112 個測試檔通過，失敗和跳過均為 0。觸控模擬兩池八幀見 docs/skates-0261.jpg。
+
+### 2026-12-30 · 0.2.62 · goal2 · 基準 35ae41c
+
+- 營運 → 環境清潔聘員 → 員工管理 → 技能訓練。清潔員初訓後交運兩趟可進階，單站 18 → 14 → 10 tick。src/staffSkill.ts、cleaning.ts、兩面板及 view.ts 同步排班、實務、存讀與作業時間。
+- 清潔八項、相關 16 檔、八景園歷史對照、建置、靜態產物和 390 × 844 觸控模擬通過。見 docs/sweep-0262.md。尚待多區清運、其他職業擴充、真機及長測。86 種候選、0 正式。未更新 main 或 Pages。

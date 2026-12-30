@@ -1,3 +1,4 @@
+import { practice, studying, sweepTicks } from "./staffSkill.ts";
 import { onShift } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
@@ -39,8 +40,7 @@ export type Cleaning = {
   priority?: number;
 };
 export const capacity = 6,
-  haul = 8,
-  workTicks = 18;
+  haul = 8;
 type Charge = "wages" | "maintenance" | "construction";
 const sales = (w: World) =>
   Math.floor(w.sales / serviceRules.茶屋.fee) +
@@ -162,12 +162,13 @@ export function cleaningTick(w: World) {
     k.rest--;
     return;
   }
+  if (w.skills?.清潔員?.remaining && studying(w, "清潔員")) return;
   if (k.path.length) {
     move(k, keeperSpeed);
     return;
   }
   if (k.job !== null) {
-    if (++k.work < workTicks) return;
+    if (++k.work < sweepTicks(w)) return;
     const d = s.sites[k.job];
     k.loose = Math.min(haul, d.loose);
     k.sorted = Math.min(haul - k.loose, d.sorted);
@@ -184,6 +185,7 @@ export function cleaningTick(w: World) {
     s.recycled += k.sorted;
     pay(w, k.loose * 5 + k.sorted * 2, "maintenance");
     k.loose = k.sorted = 0;
+    practice(w, "清潔員");
     if (++s.trips % 3 === 0) k.rest = 40;
     return;
   }
@@ -284,7 +286,7 @@ export function validCleaning(w: World) {
     k.t >= 1 ||
     (!k.path.length && k.t) ||
     k.rest > 40 ||
-    k.work >= workTicks ||
+    k.work >= sweepTicks(w) ||
     (s.priority !== undefined && (!has(s.priority) || s.priority === k.job))
   )
     return false;
@@ -292,7 +294,7 @@ export function validCleaning(w: World) {
   if (
     total + load !== s.created ||
     load > haul ||
-    (s.trips + Number(load > 0)) * workTicks + k.work > k.hours
+    (s.trips + Number(load > 0)) * sweepTicks(w) + k.work > k.hours
   )
     return false;
   if (k.job !== null)

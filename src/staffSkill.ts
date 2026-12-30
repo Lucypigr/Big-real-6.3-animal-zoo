@@ -1,26 +1,41 @@
 import { allocate, openLedger } from "./finance.ts";
 import { gate, type World } from "./world.ts";
 
-export const roles = ["補給員", "保全"] as const;
+export const roles = ["補給員", "保全", "清潔員"] as const;
 type Role = (typeof roles)[number];
 type Lesson = {
   rank: 0 | 1 | 2;
   started: number;
   practice: number;
+  // Completed runs on enrolment, so upgrades never reprice earlier work.
+  tripsAtEntry?: number[];
   remaining: number;
 };
 export type Skills = Partial<Record<Role, Lesson>>;
 const fee = [80, 140],
   duration = [80, 120];
-const required = { 補給員: 3, 保全: 1 };
+const required = { 補給員: 3, 保全: 1, 清潔員: 2 };
 const levels = ["初訓", "進階"];
 const unload = [10, 7, 5],
+  sweep = [18, 14, 10],
   rescue = [40, 30, 20];
+export const sweepTicks = (w: World) => sweep[w.skills?.清潔員?.rank ?? 0];
 export const unloadTicks = (w: World) => unload[w.skills?.補給員?.rank ?? 0];
 export const rescueTicks = (w: World) => rescue[w.skills?.保全?.rank ?? 0];
 function available(w: World, r: Role) {
-  const k = r === "補給員" ? w.keeper : w.watch?.officer;
+  const k =
+    r === "補給員"
+      ? w.keeper
+      : r === "清潔員"
+        ? w.cleaning?.staff
+        : w.watch?.officer;
   if (!k || (r === "補給員" && !w.staff)) return "尚未到職";
+  if (r === "清潔員") {
+    const c = w.cleaning!.staff!;
+    if (c.loose || c.sorted) return "請先交運";
+    if (c.rest) return "休息中";
+    if (!c.duty || w.shifts?.清潔員?.on === false) return "等待出勤";
+  }
   if (r === "保全" && w.watch?.incident) return "救援優先";
   if (
     k.p !== gate ||
@@ -49,6 +64,7 @@ export function trainStaff(w: World, r: Role) {
     practice: 0,
     remaining: 0,
   });
+  if (r === "清潔員") (s.tripsAtEntry ??= []).push(w.cleaning!.trips);
   openLedger(w);
   w.cash -= fee[s.rank];
   w.spent += fee[s.rank];
@@ -57,7 +73,7 @@ export function trainStaff(w: World, r: Role) {
   if (r === "補給員") w.keeper!.status = "入口受訓";
   return "";
 }
-// Called only on a successful delivery or a guard's completed patrol/rescue.
+// Called only on a successful delivery a completed patrol/rescue or waste handed in at the gate.
 export function practice(w: World, r: Role) {
   const s = w.skills?.[r];
   if (s?.rank === 1 && !s.remaining && s.practice < required[r]) s.practice++;
@@ -102,8 +118,48 @@ export function validSkills(w: World) {
     )
       return false;
     const billed = s.rank + Number(!!s.remaining);
+    if (r === "清潔員") {
+      const c = w.cleaning,
+        k = c?.staff,
+        marks = s.tripsAtEntry;
+      if (
+        !c ||
+        !k ||
+        !Array.isArray(marks) ||
+        marks.length !== billed ||
+        !marks.every(
+          (n) => Number.isSafeInteger(n) && n >= 0 && n <= c.trips,
+        ) ||
+        s.started < c.since ||
+        (s.remaining &&
+          (k.p !== gate ||
+            k.job !== null ||
+            k.path?.length ||
+            k.rest ||
+            k.loose ||
+            k.sorted ||
+            marks.at(-1) !== c.trips)) ||
+        s.practice !== Math.min(required[r], c.trips - marks[0]) ||
+        (marks.length === 2 && marks[1] - marks[0] < required[r])
+      )
+        return false;
+    } else if (s.tripsAtEntry !== undefined) return false;
     const elapsed =
       duration.slice(0, billed).reduce((a, b) => a + b, 0) - s.remaining;
+    if (r === "清潔員") {
+      const c = w.cleaning!,
+        k = c.staff!,
+        [first, second = c.trips] = s.tripsAtEntry!;
+      const past =
+        first * sweep[0] +
+        (second - first) * sweep[1] +
+        (c.trips - second) * sweep[2];
+      if (
+        k.hours <
+        elapsed + past + k.work + (k.loose || k.sorted ? sweepTicks(w) : 0)
+      )
+        return false;
+    }
     if (s.started + elapsed + s.practice > w.time) return false;
     if (s.remaining && r === "補給員" && w.staff && available(w, r))
       return false;
@@ -131,7 +187,12 @@ export function lessonPanel(
     return () => {
       const s = w.skills?.[r],
         rank = s?.rank ?? 0;
-      const title = r === "補給員" ? "分揀卸貨" : "隔離與門閂檢修";
+      const title =
+        r === "補給員"
+          ? "分揀卸貨"
+          : r === "清潔員"
+            ? "分類清運"
+            : "隔離與門閂檢修";
       const cost =
         rank === 2
           ? "已結訓"
@@ -144,7 +205,7 @@ export function lessonPanel(
       const activity = s?.remaining
         ? (available(w, r) || "上課中") + " · 剩 " + s.remaining / 10 + " 秒"
         : cost;
-      const effect = r === "補給員" ? unload : rescue;
+      const effect = r === "補給員" ? unload : r === "清潔員" ? sweep : rescue;
       const note =
         rank === 1 ? " · 實務 " + s!.practice + "/" + required[r] : "";
       const text = r + "　" + title + "\n" + activity + note;

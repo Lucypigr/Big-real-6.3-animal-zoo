@@ -20,7 +20,7 @@ import {boatView} from "./boatView.ts";
 import {balloonView} from "./balloonView.ts";
 import {timberSpan,underDeck,deckRise} from "./bridgeView.ts";
 import { staffMark } from "./staffRoad.ts";
-import { unloadTicks } from "./staffSkill.ts";
+import { unloadTicks, sweepTicks } from "./staffSkill.ts";
 import {circuitView} from "./circuitView.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { innDisplay } from "./innView.ts";
@@ -35,7 +35,7 @@ import {underBridge,deckX} from "./treetop.ts";
 import {canopyDisplay} from "./canopyView.ts";
 import { enrichmentView } from "./enrichmentView.ts";
 import { playAction } from "./enrichment.ts";
-import { workTicks } from "./cleaning.ts";
+
 import { wasteView } from "./cleaningView.ts";
 import { workTime } from "./personnel.ts";
 import { isTerrapin } from "./terrapins.ts";
@@ -3714,7 +3714,7 @@ export async function view(
         const stationWork = visit?.trip?.work ?? 0;
         const vehicle=a.id===-17?equipment(w.institute!.escort!):undefined;
         const unload = vehicle ? (vehicle==="提箱"?.55:.12)*Math.sin(Math.PI*Math.min(1,a.work/handover[vehicle])) : a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
-          (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
+          (Math.PI * a.work) / (a.id === -8 ? sweepTicks(w) : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
           const rise=ease((progress-.42)/.16);

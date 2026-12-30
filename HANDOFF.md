@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.61
+# Goal 2 · 霧溪谷 0.2.62
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -709,3 +709,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 - 工廠重建同族後既有成品未變。node test/skates.ts 16 項、86 種建園、繁育、遷園、護送、野外追蹤及 tools/estate.mjs 歷史園區對照通過。見 docs/skates-0261.md、docs/COVERAGE.md。建置與靜態產物驗證通過。
 - iPhone、長時幀率、腹口攝食接觸及幼體解剖待驗。後續交錯補足 GDD 經營及動物品質缺口。保留 GDD、main、gh-pages，未部署。
 - node --test --test-concurrency=3 test/*.ts test/skin.mjs 共 112 個測試檔通過，失敗和跳過均為 0。觸控模擬兩池八幀見 docs/skates-0261.jpg。
+
+### 2026-12-30 · 0.2.62 · goal2 · 基準 35ae41c
+
+- 營運 → 環境清潔聘員 → 員工管理 → 技能訓練。清潔員初訓後交運兩趟可進階，單站 18 → 14 → 10 tick。src/staffSkill.ts、cleaning.ts、兩面板及 view.ts 同步排班、實務、存讀與作業時間。
+- 清潔八項、相關 16 檔、八景園歷史對照、建置、靜態產物和 390 × 844 觸控模擬通過。見 docs/sweep-0262.md。尚待多區清運、其他職業擴充、真機及長測。86 種候選、0 正式。未更新 main 或 Pages。

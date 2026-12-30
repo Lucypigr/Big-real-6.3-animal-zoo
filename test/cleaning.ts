@@ -1,3 +1,5 @@
+import { sweepTicks, trainStaff } from "../src/staffSkill.ts";
+import { setShift, pauseShift } from "../src/shifts.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, gate, links, edit, type World } from "../src/world.ts";
@@ -189,4 +191,92 @@ test("拒絕無來源垃圾、超容量、假交運、破壞路徑與尚未產�
   bad((x) => x.cleaning!.staff!.work++);
   bad((x) => x.cleaning!.trips++);
   bad((x) => x.cleaning!.baseline++);
+});
+
+test("清運課程保留優先單，停班暫停，交回兩趟後進階，實際清掃時間分級", () => {
+  let w = park();
+  assert.ok(trainStaff(w, "清潔員"));
+  run(w, 600);
+  recruitCleaner(w);
+  const c = () => w.cleaning!,
+    k = () => c().staff!,
+    skill = () => w.skills!.清潔員!;
+  const sweep = (ticks: number) => {
+    until(w, () => k().work === 1);
+    assert.ok(trainStaff(w, "清潔員"));
+    run(w, ticks - 2);
+    assert.equal(k().work, ticks - 1);
+    w = copy(w);
+    const before = skill()?.practice;
+    tick(w);
+    assert.equal(k().work, 0);
+    assert.ok(k().loose + k().sorted > 0);
+    assert.equal(skill()?.practice, before);
+    assert.ok(trainStaff(w, "清潔員"));
+    w = copy(w);
+    const trips = c().trips;
+    until(w, () => c().trips > trips);
+    w = copy(w);
+  };
+  assert.equal(sweepTicks(w), 18);
+  assert.equal(dispatch(w, 50), "");
+  const cash = w.cash;
+  assert.equal(trainStaff(w, "清潔員"), "");
+  assert.ok(trainStaff(w, "清潔員"));
+  assert.equal(w.cash, cash - 80);
+  run(w, 30);
+  k().duty = false;
+  run(w, 90);
+  w = copy(w);
+  assert.equal(skill().remaining, 50);
+  assert.equal(c().priority, 50);
+  k().duty = true;
+  run(w, 50);
+  assert.equal(sweepTicks(w), 14);
+  assert.equal(trainStaff(w, "清潔員"), "實務不足");
+  sweep(14);
+  assert.equal(skill().practice, 1);
+  assert.ok(trainStaff(w, "清潔員"));
+  sweep(14);
+  assert.equal(skill().practice, 2);
+  assert.equal(trainStaff(w, "清潔員"), "");
+  run(w, 119);
+  w = copy(w);
+  assert.equal(sweepTicks(w), 14);
+  tick(w);
+  assert.equal(sweepTicks(w), 10);
+  assert.equal(trainStaff(w, "清潔員"), "已結訓");
+  sweep(10);
+  assert.equal(k().rest, 40);
+  assert.equal(c().created, c().disposed + (c().sites[50]?.loose ?? 0));
+  for (const markers of [[0], [0, 1], [0, 4], [2, 1], [-1, 2]]) {
+    const broken = structuredClone(w);
+    broken.skills!.清潔員!.tripsAtEntry = markers;
+    assert.throws(() => copy(broken));
+  }
+});
+test("既有交運不抵初訓實務，排休暫停課時計薪，返班續課不再扣學費", () => {
+  let w = park();
+  recruitCleaner(w);
+  until(w, () => w.cleaning!.trips === 1);
+  w = copy(w);
+  assert.equal(setShift(w, "清潔員", "全天"), "");
+  const poor = structuredClone(w);
+  poor.cash = 79;
+  assert.equal(trainStaff(poor, "清潔員"), "資金不足");
+  assert.equal(poor.cash, 79);
+  assert.equal(trainStaff(w, "清潔員"), "");
+  run(w, 10);
+  const hours = w.cleaning!.staff!.hours;
+  assert.equal(pauseShift(w, "清潔員"), "");
+  run(w, 30);
+  w = copy(w);
+  assert.equal(w.cleaning!.staff!.hours, hours);
+  assert.equal(w.skills!.清潔員!.remaining, 70);
+  until(w, () => w.skills!.清潔員!.rank === 1);
+  assert.equal(w.cleaning!.staff!.hours, hours + 70);
+  assert.equal(w.skills!.清潔員!.practice, 0);
+  assert.deepEqual(w.skills!.清潔員!.tripsAtEntry, [1]);
+  assert.equal(trainStaff(w, "清潔員"), "實務不足");
+  assert.deepEqual(copy(w), w);
 });

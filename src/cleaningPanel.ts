@@ -1,3 +1,4 @@
+import { sweepTicks } from "./staffSkill.ts";
 import { shiftStatus } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import {
@@ -63,7 +64,9 @@ export function cleaningPanel(
           state.disposed +
           " · 回收 " +
           state.recycled,
-        (w.shifts?.清潔員 ? shiftStatus(w,"清潔員")+" · " : "") + status(state) +
+        (w.shifts?.清潔員 ? shiftStatus(w,"清潔員")+" · " : "") + (w.skills?.清潔員?.remaining
+          ? (k?.duty ? "清運課程" : "停班暫停課程") + " · 剩 " + w.skills.清潔員.remaining/10 + " 秒"
+          : status(state)) + (k ? " · 清掃 " + sweepTicks(w)/10 + " 秒" : "") +
           " · 聘薪 $" +
           salary(state) +
           " · 處理 $" +
