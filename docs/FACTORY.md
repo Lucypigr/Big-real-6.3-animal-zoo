@@ -737,3 +737,7 @@ src/crocodilians.json 定義遊戲體長與四公尺母版步幅。tools/crocodi
 盧佩龍以 tools/permian.py 的參數與頭骨轉換進入 tools/river.py。directHead 使用異齒龍的 18 骨拓撲，頭直接掛在身體，頭顎共同調整樞軸。其餘四種仍採 19 骨、頸頭分配俯角。盧佩龍用 20 組背脊起伏，沒有基龍的長橫突，胸廓與尾根、腿部肌肉、顎幅、齒列、尾擺振幅和步幅另定。冒用同族肉餐會造成照護文字與庫存不符，故背帆類須明定每種餐名。src/fauna.ts 註冊 sail，tools/contract.mjs 分辨原始 river 和新參數來源 permian。
 
 共用匯出變更用 python3 tools/factory.py --resume，重驗九種，僅三個新增 GLB 有差異。test/factory.py 本次執行相關五項增量檢查，變更帆傾角只重建 lupeosaurus，變更基龍背棘只重建 edaphosaurus，變更貼圖或肢帶工具各重建九種。重建後 --plan 無待建。29 組形態母版均已跨種，與 31 組具名關節樹分開統計。
+
+### 0.2.136 · 同批製作兩種現代鱷類
+
+python3 tools/factory.py --species cuban --species tomistoma 從 105 筆挑兩筆，僅六個 GLB 改變。使用既有 river.py、hide.py 與 18 骨 SpineAction，四段吻寬、牙數、背甲高度、胸圍、四肢比例、色帶、步幅和擺尾分別設定。src/crocodilians.json 只放遊戲參數，tools/crocodilians.json 保留雕形資料。完成後 --plan 為空。抽跑 test/factory.py 的來源與鱷類失效案例，改動 hide.py 或 girdle.py 觸發十一種，獨立調整 freshie、cuban、tomistoma 背甲僅觸發該種。詳見[兩種鱷類實景](marsh-02136.md)。

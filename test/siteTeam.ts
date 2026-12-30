@@ -108,3 +108,77 @@ for (const role of ["房務員", "售貨員"] as const) {
     assert.deepEqual(reload(w), w);
   });
 }
+
+import { prepareSites, studySites, horizon } from "../src/siteStudy.ts";
+import { repairGift } from "../src/gift.ts";
+for (const role of ["售貨員", "房務員"] as const) {
+  test(role + "四案試算不改園，逐項核對兩日實際收支、庫存與停接", () => {
+    const w = demo(),
+      inn = role === "房務員",
+      p = inn ? 21 : 36;
+    w.parties = true;
+    assert.equal(edit(w, p, inn ? "驛站" : "禮品店"), "");
+    assert.equal(inn ? upgradeInn(w, p) : toggleClerk(w, p), "");
+    setShift(w, role, "晚班");
+    const initial = structuredClone(w);
+    for (const choice of ["現況", "替班", "整備", "替班與整備"] as const) {
+      const row = studySites(w, role, choice);
+      assert.ok(row.details, row.error);
+      assert.deepEqual(w, initial);
+      const actual = reload(w);
+      if (choice.includes("替班"))
+        assert.equal(toggleReserve(actual, role), "");
+      if (choice.includes("整備")) assert.equal(edit(actual, p, "補料"), "");
+      assert.equal(w.cash - actual.cash, row.cost);
+      let floor = actual.cash;
+      for (let i = 0; i < horizon; i++) {
+        tick(actual);
+        floor = Math.min(floor, actual.cash);
+      }
+      assert.equal(row.cash, actual.cash);
+      assert.equal(row.low, floor);
+      assert.equal(
+        row.wages,
+        paidSince(actual, role) + reservePay(actual, role),
+      );
+      assert.equal(
+        row.revenue,
+        inn ? actual.inns!.income : actual.retail!.income,
+      );
+      assert.equal(row.details[0].stock, actual.land[p].stock);
+      const stops = Object.values(row.details[0].blocked);
+      assert.ok(stops.reduce((a, b) => a + b, 0) <= horizon);
+      if (choice === "現況")
+        assert.ok(row.details[0].blocked[inn ? "未值班" : "換班休店"] > 0);
+    }
+  });
+}
+test("故障外包、補貨與聘用整批套用，餘額不足不做一半，休店不動", () => {
+  const w = demo();
+  for (const p of [36, 38]) {
+    edit(w, p, "禮品店");
+    toggleClerk(w, p);
+  }
+  toggleClerk(w, 38);
+  setShift(w, "售貨員", "全天");
+  w.land[36].gift!.wear = 12;
+  w.cash = 164;
+  const before = structuredClone(w);
+  const failed = prepareSites(w, "售貨員", "替班與整備");
+  assert.ok(failed.error);
+  assert.equal(failed.draft, undefined);
+  assert.deepEqual(w, before);
+  w.cash++;
+  const plan = prepareSites(w, "售貨員", "替班與整備");
+  assert.ok(plan.draft);
+  assert.equal(plan.cost, 165);
+  const expected = structuredClone(w);
+  toggleReserve(expected, "售貨員");
+  repairGift(expected, 36);
+  edit(expected, 36, "補料");
+  assert.deepEqual(plan.draft, expected);
+  const paused = prepareSites(expected, "售貨員", "替班");
+  assert.equal(paused.cost, 0);
+  assert.equal(paused.draft!.shifts!.售貨員!.reserve!.enabled, false);
+  assert.equal(prepareSites(expected, "售貨員", "整備").draft, undefined);
+});

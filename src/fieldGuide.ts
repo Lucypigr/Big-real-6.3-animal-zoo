@@ -188,6 +188,14 @@ const plates: Record<string, [string, string, string?]> = {
     "吻部寬圓，閉嘴時上顎蓋住大部分下齒。幼體的黃色橫帶會隨成長逐漸淡化。",
     adw + "Alligator_mississippiensis/", "Alligator mississippiensis",
   ],
+  cuban: [
+    "古巴的淡水沼澤是牠的棲地。強健四肢利於上岸，眼後可見隆起的骨脊。",
+    adw + "Crocodylus_rhombifer/", "Crocodylus rhombifer",
+  ],
+  tomistoma: [
+    "東南亞的泥炭沼澤林與河道是牠的棲地。細長的吻能捕魚，也會捕捉其他脊椎動物。",
+    adw + "Tomistoma_schlegelii/", "Tomistoma schlegelii",
+  ],
   freshie: [
     "細長的吻與尖齒適合捕捉魚類。分布於澳洲北部的河川、溪流和水潭。",
     adw + "Crocodylus_johnstoni/", "Crocodylus johnstoni",

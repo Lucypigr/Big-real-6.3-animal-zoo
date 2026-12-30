@@ -1,3 +1,4 @@
+import { studySites } from "./siteStudy.ts";
 import {compareIntake} from "./intakeStudy.ts";
 import { cashStudy, projectCash } from "./cashStudy.ts";
 import { triage } from "./triage.ts";
@@ -6,6 +7,12 @@ import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if (data.kind === "sites") {
+    const choices=["現況","替班","整備","替班與整備"];
+    for(const choice of choices)
+      self.postMessage({row:studySites(data.world,data.role,choice),total:choices.length});
+    return;
+  }
   if (data.kind === "intake") {
     const result = compareIntake(data.world, data.species, data.site, data.party,
       count => self.postMessage({count}),data.expand,data.second,data.split);

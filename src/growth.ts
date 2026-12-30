@@ -32,6 +32,8 @@ type Profile = {
 };
 export const nursery = {
   密西西比短吻鱷: { minutes: 23, size: 0.41, head: 0.19, tail: -0.08, appetite: 0.13 },
+  古巴鱷: { minutes: 21, size: .42, head: .17, tail: -.085, appetite: .15 },
+  馬來長吻鱷: { minutes: 25, size: .4, head: .12, tail: -.125, appetite: .11 },
   澳洲淡水鱷: { minutes: 19, size: 0.43, head: 0.14, tail: -0.11, appetite: 0.12 },
   灣鱷: { minutes: 24, size: 0.45, head: 0.17, tail: -0.09, appetite: 0.14 },
   ...den((n) => ({

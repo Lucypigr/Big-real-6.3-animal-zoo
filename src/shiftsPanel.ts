@@ -30,6 +30,7 @@ export function shiftsPanel(
   back: () => void,
   maintenance: () => void,
   clear: () => void,
+  study: (r:"房務員"|"售貨員")=>void,
 ) {
   const section = p.parentElement!;
   let specialist = false, details = false;
@@ -173,6 +174,7 @@ export function shiftsPanel(
         });
       const entry = w.shifts?.[r];
       if (entry) {
+        if(siteTeam(r))action("門店試算",()=>study(r));
         if (supportsReserve(r)) {
           const b = entry.reserve;
           action(!b ? "增聘替班員 $" + standbyFee : b.enabled ? "暫停替班" : "恢復替班", () => {

@@ -51,7 +51,40 @@ try {
   await tap("暫停");
   await tap("存檔");
   await tap(process.env.POND ? "河鱸池" : "示範園");
-  if (process.argv.includes("--shops")) {
+  if (process.argv.includes("--study")) {
+    const {edit}=await import("../src/world.ts");
+    const {toggleClerk}=await import("../src/gift.ts");
+    const w=await state();
+    assert.equal(edit(w,36,"禮品店"),"");
+    assert.equal(toggleClerk(w,36),"");
+    await p.evaluate(world=>Object.assign(lab.world(),world),w);
+    for (const name of ["營運","員工班表","排班 · 售貨員","晚班"])await tap(name);
+    const before=await state();
+    await tap("門店試算");
+    await tap("返回員工班表");
+    assert.deepEqual(await state(),before);
+    await tap("排班 · 售貨員");
+    await tap("門店試算");
+    await p.getByRole("button",{name:/^現況/}).waitFor();
+    await shot("compare");
+    await tap(/^現況/);
+    assert.match(await p.locator("section").innerText(),/換班休店/);
+    await tap("比較其他方案");
+    await tap(/^增聘替班＋整備/);
+    await shot("detail");
+    assert.deepEqual(await state(),before);
+    await tap("套用方案 $125");
+    const after=await state();
+    assert.equal(after.cash,before.cash-125);
+    assert.equal(after.land[36].stock,20);
+    assert.equal(after.shifts.售貨員.reserve.enabled,true);
+    assert.equal(after.time,before.time);
+    await tap("建造");
+    await tap(/^撤銷/);
+    assert.deepEqual(await state(),before);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",before.cash,after.cash);
+  } else if (process.argv.includes("--shops")) {
     const {edit}=await import("../src/world.ts");
     const {upgradeInn}=await import("../src/inn.ts");
     const {toggleClerk}=await import("../src/gift.ts");

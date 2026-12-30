@@ -299,16 +299,17 @@ with tempfile.TemporaryDirectory() as folder:
     check(['koi','crucian','grasscarp','perch','yellowperch','walleye','rainbow','char','grayling'])
     shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','alligator','freshie']+synapsids)
+    check(['river','sail','alligator','freshie','cuban','tomistoma']+synapsids)
     shutil.copyfile(root/'tools/hide.py',project/'tools/hide.py')
     with open(project/'tools/girdle.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','alligator','freshie']+synapsids)
+    check(['river','sail','alligator','freshie','cuban','tomistoma']+synapsids)
     shutil.copyfile(root/'tools/girdle.py',project/'tools/girdle.py')
     crocs=project/'tools/crocodilians.json'
-    shapes=json.loads(crocs.read_text())
-    shapes["freshie"]["keel"]+=.01
-    crocs.write_text(json.dumps(shapes))
-    check(["freshie"])
+    for asset in ["freshie","cuban","tomistoma"]:
+        shapes=json.loads((root/"tools/crocodilians.json").read_text())
+        shapes[asset]["keel"]+=.01
+        crocs.write_text(json.dumps(shapes))
+        check([asset])
     shutil.copyfile(root/'tools/crocodilians.json',crocs)
     lock = project/'package-lock.json'
     spec = json.loads(lock.read_text())
@@ -320,7 +321,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+list(cats)+herd+[p['asset'] for p in profiles.values()]+oxen+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi','alligator','freshie','crucian','grasscarp']+foxes+list(cats)+list(bears)+list(monkeys)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
+    check(['river','sail','koi','alligator','freshie','cuban','tomistoma','crucian','grasscarp']+foxes+list(cats)+list(bears)+list(monkeys)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
     shutil.copyfile(root/'tools/cavity.py',project/'tools/cavity.py')
     with open(project/'tools/pebble.py','a') as f:f.write('\n# modified\n')
     check(list(necks)+list(bills)+list(clubs)+list(plates)+list(crowns))

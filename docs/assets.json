@@ -3486,6 +3486,180 @@
     ]
   },
   {
+    "file": "cuban.glb",
+    "sha256": "619e62c294c5c25121532eff6a9078bedcaf8aa331fcc64efc3f3357b31976a3",
+    "size": 2578356,
+    "triangles": 39934,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "cuban-mid.glb",
+    "sha256": "1635113a561986fceb8700a8cbfd0ce687623100875224e07e32ea8ea9ff6b3a",
+    "size": 1040020,
+    "triangles": 12542,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "cuban-far.glb",
+    "sha256": "921d178eb1d0de09b59a64f3fc45ea5c81a3eda4ad656381d9c610925d16e82d",
+    "size": 288608,
+    "triangles": 5232,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "tomistoma.glb",
+    "sha256": "820943e6931316f0f7b643085c174b2a918d001510bef771cd5ae02c15b0be65",
+    "size": 2595708,
+    "triangles": 40326,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "tomistoma-mid.glb",
+    "sha256": "1f69fdd0c2e2c2e2dd19fe0ec701087ba1e169052ba0e16c2538d8727f1db39f",
+    "size": 1051632,
+    "triangles": 12766,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "tomistoma-far.glb",
+    "sha256": "d1a13d5563259ca4426afabb6d9f418830e7125be281ddb3b560dd7f6b46e1e6",
+    "size": 288608,
+    "triangles": 5232,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
     "file": "smallspotted.glb",
     "sha256": "0512d466d09964f0407cf45c16838c751b15afde33e15c676f3599957bf3f09b",
     "size": 3437816,

@@ -18,6 +18,8 @@ import type { Patch } from "./habitat.ts";
 // share the same seed so the ground keeps its pattern beyond grass range.
 const palette = {
   密西西比短吻鱷: [87, 137, 75, 0.24, 0.095],
+  古巴鱷: [153,148,66,.23,.081],
+  馬來長吻鱷: [76,125,73,.25,.112],
   澳洲淡水鱷: [152, 162, 85, 0.22, 0.083],
   灣鱷: [112, 161, 68, 0.23, 0.09],
   ...grazers((n) => pasture[n].grass),

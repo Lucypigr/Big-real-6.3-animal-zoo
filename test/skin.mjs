@@ -130,7 +130,7 @@ import "@babylonjs/loaders/glTF/index.js";
 import { development } from "../src/allometry.ts";
 import { coat, mark } from "../src/markings.ts";
 
-test("十五個陸生與半水棲模型共用幼體形狀，姿態權重獨立，換毛不漂移，成年及離場釋放形變", async () => {
+test("二十一個陸生與半水棲模型共用幼體形狀，姿態權重獨立，換毛不漂移，成年及離場釋放形變", async () => {
   const engine = new NullEngine(),
     scene = new Scene(engine);
   try {
@@ -138,6 +138,8 @@ test("十五個陸生與半水棲模型共用幼體形狀，姿態權重獨立�
       ["takhi", "普氏野馬"],
       ["river", "灣鱷"],
       ["alligator", "密西西比短吻鱷"],
+      ["cuban","古巴鱷"],
+      ["tomistoma","馬來長吻鱷"],
       ["freshie", "澳洲淡水鱷"],
       ["sail", "異齒龍"],
     ]) {
@@ -851,9 +853,9 @@ test("低伏四足母版三階動作一致，攔截頸骨錯接與凍結的下�
   }
 });
 
-test("兩種鱷類三階吻寬符合模型參數，拒絕相同骨架錯配", () => {
+test("四種鱷類三階吻寬符合模型參數，拒絕相同骨架錯配", () => {
   const specs = JSON.parse(fs.readFileSync("tools/crocodilians.json","utf8"));
-  for(const asset of ["alligator","freshie"]){
+  for(const asset of ["alligator","freshie","cuban","tomistoma"]){
     for(const lod of ["","-mid","-far"]){
       const name=asset+lod+".glb";
       const bytes=fs.readFileSync("public/"+name);

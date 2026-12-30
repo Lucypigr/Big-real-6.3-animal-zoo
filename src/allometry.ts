@@ -199,6 +199,14 @@ const profiles: Record<Species, Section> = {
     const trunk=ramp(-1.5,-.5,x)*ramp(.76,.34,x)*ramp(.085,.25,y);
     return [y+.046*trunk*ramp(.46,.17,y),1-.24*trunk-.21*ramp(1.04,1.37,x)];
   },
+  古巴鱷(x,y) {
+    const chest=ramp(-1.42,-.36,x)*ramp(.8,.42,x)*ramp(.085,.26,y);
+    return [y+.048*chest*ramp(.44,.19,y),1-.215*chest-.16*ramp(1.08,1.39,x)];
+  },
+  馬來長吻鱷(x,y) {
+    const chest=ramp(-1.72,-.6,x)*ramp(.72,.33,x)*ramp(.085,.23,y);
+    return [y+.034*chest*ramp(.4,.18,y),1-.175*chest-.072*ramp(1.01,1.36,x)];
+  },
   澳洲淡水鱷(x,y) {
     const trunk=ramp(-1.65,-.56,x)*ramp(.76,.34,x)*ramp(.085,.25,y);
     return [y+.037*trunk*ramp(.46,.17,y),1-.19*trunk-.09*ramp(1.04,1.37,x)];

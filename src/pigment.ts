@@ -47,6 +47,8 @@ const palettes: Record<Species, string[]> = {
   ...talonMap((p) => p.coats),
   ...pelagicMap((p) => p.coats),
   密西西比短吻鱷: ["炭灰", "暖灰橫斑", "深青橫斑"],
+  古巴鱷: ["黃橄欖", "金棕碎斑", "墨綠碎斑"],
+  馬來長吻鱷: ["赤褐", "暖棕寬帶", "深褐寬帶"],
   澳洲淡水鱷: ["沙褐", "赭黃橫斑", "褐黑橫斑"],
   灣鱷: ["橄欖", "黃褐橫斑", "墨綠橫斑"],
   ...grazers((n) => pasture[n].coats),
@@ -129,6 +131,8 @@ export function tint(
     }
 
     case "密西西比短吻鱷":
+    case "古巴鱷":
+    case "馬來長吻鱷":
     case "澳洲淡水鱷":
     case "灣鱷":
     case "異齒龍": {

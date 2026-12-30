@@ -758,3 +758,9 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ### 0.2.135 · 長尾翼龍與門店替班
 
 五種長尾翼龍的高齡斑紋為本專案原創程序配色，沿用原 GLB。docs/cliff-02135.jpg、docs/team-02135.jpg 為遊戲畫面，無新增外部資產。
+
+### 0.2.136 · 古巴鱷與馬來長吻鱷
+
+- public/cuban.glb、cuban-mid.glb、cuban-far.glb。古巴鱷圖鑑生態資料參考 [Animal Diversity Web · Crocodylus rhombifer](https://animaldiversity.org/accounts/Crocodylus_rhombifer/)。
+- public/tomistoma.glb、tomistoma-mid.glb、tomistoma-far.glb。馬來長吻鱷資料參考 [Animal Diversity Web · Tomistoma schlegelii](https://animaldiversity.org/accounts/Tomistoma_schlegelii/)。
+- 以上造型與動作由本專案既有鱷類工廠及材質流程生成，沿用原有授權，未匯入外站模型、影像或原文。docs/marsh-02136.jpg、docs/shops-02136.jpg 為本遊戲分幀。

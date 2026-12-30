@@ -173,6 +173,16 @@ export function mark(
     return [r * k, g * k * 1.09, b * k * 1.13];
   }
   switch (species) {
+    case "古巴鱷":
+    case "馬來長吻鱷": {
+      if(x>.88 || y<.11)return [r,g,b];
+      if(species==="古巴鱷"){
+        const spots=clamp((Math.cos(39*x+5*y)+Math.sin(37*z-24*y)-.59)*1.45);
+        return [r+.45*spots,g+.31*spots,b+.048*spots];
+      }
+      const bands=clamp((Math.sin(13*x+2*Math.sin(8*z)+6*y)-.03)*1.54);
+      return [r*(1-.73*bands),g*(1-.68*bands),b*(1-.51*bands)];
+    }
     case "密西西比短吻鱷":
     case "澳洲淡水鱷": {
       if (x > 0.88 || y < 0.11) return [r,g,b];

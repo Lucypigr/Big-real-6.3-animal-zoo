@@ -1,3 +1,4 @@
+import { siteStudyPanel } from "./siteStudyPanel.ts";
 import {isBenthos} from "./catsharks.ts";
 import {branchRunPanel} from "./branchRunPanel.ts";
 import {mealRunPanel} from "./mealRunPanel.ts";
@@ -517,6 +518,7 @@ function read(slot: string) {
   }
 }
 let rearingPair: [number,number] | undefined;
+let shopRole:"售貨員"|"房務員"="售貨員";
 let closeForecast: (() => void) | undefined;
 let refreshCare: (() => void) | undefined;
 let screening: ReturnType<typeof tour> | undefined;
@@ -1276,8 +1278,19 @@ function render() {
       else {v.visitSite(tile);focusIndex=-1}
       render();
     });
+  } else if(tab==="門店試算" && paused){
+    closeForecast=siteStudyPanel(w,shopRole,p,action,()=>{tab="員工班表";render()},next=>{
+      if(!paused||tab!=="門店試算")return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"門店方案已套用 · 暫停時可從建造撤銷");
+    });
   } else if (tab === "員工班表") {
-    refreshCare=shiftsPanel(w,p,action,()=>{tab="營運";render()},()=>{tab="員工管理";render()},()=>edits.clear());
+    refreshCare=shiftsPanel(w,p,action,()=>{tab="營運";render()},()=>{tab="員工管理";render()},()=>edits.clear(),role=>{
+      if(!paused)$("#pause").click();
+      shopRole=role;
+      tab="門店試算";
+      render();
+    });
   } else if (tab === "員工管理") {
     refreshCare = personnelPanel(
       w,
@@ -2788,6 +2801,8 @@ function render() {
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
       ["密西西比短吻鱷園", () => demo("密西西比短吻鱷", mixed)],
+      ["古巴鱷園", () => demo("古巴鱷", mixed)],
+      ["馬來長吻鱷園", () => demo("馬來長吻鱷", mixed)],
       ["澳洲淡水鱷園", () => demo("澳洲淡水鱷", mixed)],
       ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
@@ -3275,6 +3290,7 @@ async function start() {
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
     if(tab==="引進試算"||tab==="取食比較"){tab="";render();note("已取消引進試算，沒有扣款");}
+    else if(tab==="門店試算"){tab="";render();note("已取消門店試算，未扣款");}
     else if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
     else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
     else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}

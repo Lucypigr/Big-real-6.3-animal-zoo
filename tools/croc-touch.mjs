@@ -26,12 +26,13 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 2);
   await tap("暫停");
   const sail = process.env.SAIL === "1";
-  for (const [name, asset, length] of sail
+  for (const [name, asset, length] of process.argv.includes("--marsh") ? [["古巴鱷","cuban",2.96],["馬來長吻鱷","tomistoma",3.86]] : sail
     ? [["盧佩龍", "lupeosaurus", 2.48]]
     : [
         ["密西西比短吻鱷", "alligator", 3.55],
         ["澳洲淡水鱷", "freshie", 2.65],
       ]) {
+    if(process.env.SPECIES && name!==process.env.SPECIES)continue;
     console.log(name);
     await tap("存檔");
     await tap(name + "園");
@@ -79,7 +80,8 @@ try {
           v.cam.alpha =
             -Math.PI / 2 - actor.rotation.y + (key === "feed" ? 0.72 : 0.16);
           v.cam.beta = 1.08;
-          v.cam.radius = length * 1.48;
+          // Keep the sampled actor inside the inner near-LOD boundary.
+          v.cam.radius = Math.min(4.1, length * 1.48);
           return lab.frames.length;
         },
         { key, length },

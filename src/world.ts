@@ -200,7 +200,7 @@ export const serviceRules = {
 const service = (tile: Tile) =>
   tile === "觀景臺" || tile === "茶屋" ? serviceRules[tile] : undefined;
 import salmonids from "./salmonids.json" with { type: "json" };
-import { catalog, type Species } from "./fauna.ts";
+import { catalog, crocodilian, type Species } from "./fauna.ts";
 export { catalog, type Species };
 const isSpecies = (s: string): s is Species => Object.hasOwn(catalog, s);
 type Mobile = { id: number; p: number; path: number[]; t: number };
@@ -2512,7 +2512,7 @@ export function demo(
     for (let i = 7; i <= (species === "洞熊" ? 9 : 10); i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (species === "密西西比短吻鱷" || species === "澳洲淡水鱷" || isPermian(species) || isDenMammal(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
+  if ((crocodilian(species) && species!=="灣鱷") || isPermian(species) || isDenMammal(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");

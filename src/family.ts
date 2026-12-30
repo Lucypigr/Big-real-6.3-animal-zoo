@@ -49,6 +49,8 @@ export const incubation: Record<Species, number> = {
   白腹海鵰: 36,
   哈斯特鷹: 40,
   密西西比短吻鱷: 32,
+  古巴鱷: 30,
+  馬來長吻鱷: 36,
   澳洲淡水鱷: 28,
   灣鱷: 34,
   ...grazers((n) => pasture[n].gestation),

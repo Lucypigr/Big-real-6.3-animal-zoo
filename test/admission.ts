@@ -117,7 +117,7 @@ test("依移動域揭露起降、水陸、攀爬與泳道條件，含原住個�
 import { gate, deliveryPath } from "../src/world.ts";
 import { crocodileScale } from "../src/fauna.ts";
 
-for (const species of ["密西西比短吻鱷", "澳洲淡水鱷"] as const) {
+for (const species of ["密西西比短吻鱷", "澳洲淡水鱷","古巴鱷","馬來長吻鱷"] as const) {
   test(species + " 分岸補給、入水上岸、孵化後幼體吃喝，跨期重載", () => {
     let w = demo(species);
     assert.equal(crocodileScale(species) * 4, catalog[species].length);

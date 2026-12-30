@@ -1,4 +1,6 @@
 {
   "密西西比短吻鱷": {"asset":"alligator","domain":"兩棲","cost":465,"speed":0.265,"length":3.55,"stride":0.47},
-  "澳洲淡水鱷": {"asset":"freshie","domain":"兩棲","cost":395,"speed":0.318,"length":2.65,"stride":0.54}
+  "澳洲淡水鱷": {"asset":"freshie","domain":"兩棲","cost":395,"speed":0.318,"length":2.65,"stride":0.54},
+  "古巴鱷": {"asset":"cuban","domain":"兩棲","cost":515,"speed":0.349,"length":2.96,"stride":0.51},
+  "馬來長吻鱷": {"asset":"tomistoma","domain":"兩棲","cost":535,"speed":0.287,"length":3.86,"stride":0.455}
 }
