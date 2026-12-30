@@ -87,24 +87,26 @@ export function mealRunPanel(
               : "每趟至多四份。未預約的動物到臺進食時自動取用，仍需普通飼料。";
     const c = d?.courier;
     track.hidden = !c;
-    recall.hidden = !c || c.job === null;
-    const info = c
-      ? "外援車 " +
-        (x(c.p) + 1) +
-        "," +
-        (z(c.p) + 1) +
-        " · " +
-        (c.job === null
-          ? c.qty
-            ? "退貨回倉"
-            : "空車回倉"
-          : (c.work ? "卸貨" : "配送") + " → " + label(w, c.job)) +
-        " · " +
-        c.feed +
-        " " +
-        c.qty +
-        " 份"
-      : "外援車可並行配送，派車即付 $" + courierFee + "，召回不退費。";
+    recall.hidden = !c || c.job === null || !!c.cross;
+    const info = c?.cross
+      ? "外援車分倉互調中，請到入口倉查看"
+      : c
+        ? "外援車 " +
+          (x(c.p) + 1) +
+          "," +
+          (z(c.p) + 1) +
+          " · " +
+          (c.job === null
+            ? c.qty
+              ? "退貨回倉"
+              : "空車回倉"
+            : (c.work ? "卸貨" : "配送") + " → " + label(w, c.job)) +
+          " · " +
+          c.feed +
+          " " +
+          c.qty +
+          " 份"
+        : "外援車可並行配送，派車即付 $" + courierFee + "，召回不退費。";
     const title =
       (message ? message + "\n" : "") +
       info +

@@ -1,3 +1,4 @@
+import { transferAtEdge, validCross, type Cross } from "./branchRun.ts";
 import { allocate, openLedger } from "./finance.ts";
 import { balance, feeds, pack } from "./pantry.ts";
 import { trayMenus, type Feed } from "./trayMenu.ts";
@@ -21,10 +22,11 @@ export type Courier = {
   t: number;
   job: number | null;
   work: number;
-  feed: Feed;
+  feed: Feed | "分倉";
+  cross?: Cross;
   qty: number;
 };
-function pathTo(
+export function pathTo(
   w: World,
   p: number,
   job: number | null,
@@ -40,7 +42,10 @@ function pathTo(
   );
 }
 export function canReturn(w: World, c: Courier) {
-  return !!pathTo(w, c.t ? c.path[0] : c.p, null);
+  return (
+    !!pathTo(w, c.t ? c.path[0] : c.p, null) &&
+    (!c.cross || !c.qty || !!pathTo(w, gate, c.cross.from))
+  );
 }
 export function sendCourier(w: World, p: number, feed: Feed) {
   const d = w.depot;
@@ -60,26 +65,48 @@ export function sendCourier(w: World, p: number, feed: Feed) {
   if (!qty) return "沒有可搬運的食材";
   if (!pathTo(w, gate, p)) return "請檢查工作門與補給通道";
   if (w.cash < courierFee) return "外援車資不足";
+  hireCourier(w, p, feed, qty);
+  return "";
+}
+export function hireCourier(
+  w: World,
+  p: number,
+  feed: Courier["feed"],
+  qty: number,
+) {
+  const d = w.depot!;
   openLedger(w);
   w.cash -= courierFee;
   w.spent += courierFee;
   allocate(w, "transport", courierFee);
   d.courier = { id: -19, p: gate, path: [], t: 0, job: p, work: 0, feed, qty };
-  return "";
+  return d.courier;
 }
 export function recallCourier(w: World) {
   const c = w.depot?.courier;
   if (!c || c.job === null) return;
-  c.job = null;
+  if (c.cross?.phase === "退回") return;
+  if (c.cross && c.qty) {
+    c.cross.phase = "退回";
+    c.job = c.cross.from;
+  } else {
+    c.job = null;
+    delete c.cross;
+  }
   c.work = 0;
   c.path = c.t ? c.path.slice(0, 1) : [];
-  if (c.p === gate && !c.t) delete w.depot!.courier;
+  if (c.job === null && c.p === gate && !c.t) delete w.depot!.courier;
 }
 // Staff travel on separate lanes. Mark both ends of a moving cart for animals.
 export function courierTick(w: World, occupied: Map<number, number>) {
   const d = w.depot!,
     c = d.courier!;
-  if (c.job !== null && (w.watch?.incident || !assigned(w, "補給員", c.job)))
+  if (
+    c.job !== null &&
+    (w.watch?.incident ||
+      !assigned(w, "補給員", c.job) ||
+      (c.cross && !assigned(w, "補給員", c.cross.to)))
+  )
     recallCourier(w);
   if (!d.courier) return;
   if (!c.t) {
@@ -90,12 +117,20 @@ export function courierTick(w: World, occupied: Map<number, number>) {
     if (c.job !== null && receivingEdges(w, c.job).includes(c.p)) {
       c.path = [];
       if (++c.work === 10) {
-        const bin = d.pantry![c.feed]!;
-        if (!bin.sites?.[c.job] && trayMenus(w).get(c.job)?.includes(c.feed)) {
-          (bin.sites ??= {})[c.job] = c.qty;
-          c.qty = 0;
+        if (c.feed === "分倉") {
+          c.work = 0;
+          transferAtEdge(w, c);
+        } else {
+          const bin = d.pantry![c.feed]!;
+          if (
+            !bin.sites?.[c.job] &&
+            trayMenus(w).get(c.job)?.includes(c.feed)
+          ) {
+            (bin.sites ??= {})[c.job] = c.qty;
+            c.qty = 0;
+          }
+          recallCourier(w);
         }
-        recallCourier(w);
       }
       occupied.set(c.p, c.id);
       return;
@@ -125,11 +160,14 @@ export function validCourier(w: World) {
     !c ||
     !d?.active ||
     c.id !== -19 ||
-    !feeds.includes(c.feed) ||
-    !d.pantry?.[c.feed] ||
+    (c.feed === "分倉"
+      ? !validCross(w, c)
+      : c.cross !== undefined ||
+        !feeds.includes(c.feed) ||
+        !d.pantry?.[c.feed]) ||
     !Number.isInteger(c.qty) ||
     c.qty < 0 ||
-    c.qty > pack ||
+    (c.feed !== "分倉" && c.qty > pack) ||
     !walk(c.p) ||
     !Number.isFinite(c.t) ||
     !Number.isInteger(c.t / courierSpeed) ||
@@ -150,11 +188,15 @@ export function validCourier(w: World) {
   )
     return false;
   if (c.job === null) return !c.work && (c.p !== gate || !!c.t);
+  if (c.feed === "分倉")
+    return (
+      !c.work || (!c.path.length && receivingEdges(w, c.job).includes(c.p))
+    );
   return (
     Number.isInteger(c.job) &&
     w.land[c.job]?.type === "食臺" &&
     c.qty > 0 &&
-    !d.pantry[c.feed]!.sites?.[c.job] &&
+    !d.pantry![c.feed]!.sites?.[c.job] &&
     !(d.relay?.parcel && d.relay.to === c.job) &&
     (!c.work || (!c.path.length && receivingEdges(w, c.job).includes(c.p)))
   );

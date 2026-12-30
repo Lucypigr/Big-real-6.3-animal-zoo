@@ -1,3 +1,4 @@
+import {branchRunPanel} from "./branchRunPanel.ts";
 import {mealRunPanel} from "./mealRunPanel.ts";
 import {pantryPanel} from "./pantryPanel.ts";
 import {mealLabel,orderMeal} from "./nutrition.ts";
@@ -641,6 +642,10 @@ let pendingRisk: {
 } | undefined;
 let shoreSide = 0;
 let shoreMark: ReturnType<typeof mark> | undefined;
+function followCourier(){
+  if(!w.depot?.courier)return;
+  tab="";tool=null;focusIndex=-19;v.focus(-19);render();
+}
 function render() {
   if(tab!=="引進試算" && tab!=="取食比較")candidate=undefined;
   if (tab !== "施工補給") pendingRisk = undefined;
@@ -1937,16 +1942,16 @@ function render() {
     });
   } else if(tab==="站間調撥"){
     refreshCare=relayPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear(),n=>v.visitSite(n,true));
+  } else if(tab==="分倉互調"){
+    refreshCare=branchRunPanel(w,p,action,()=>{tab="入口倉";render()},()=>{tab="站間調撥";render()},()=>edits.clear(),followCourier);
   } else if(tab==="食材配送"){
-    refreshCare=mealRunPanel(w,p,action,()=>{tab="加強餐食材";render()},()=>edits.clear(),i=>v.visitSite(i,true),()=>{
-      if(!w.depot?.courier)return;
-      tab="";tool=null;focusIndex=-19;v.focus(-19);render();
-    });
+    refreshCare=mealRunPanel(w,p,action,()=>{tab="加強餐食材";render()},()=>edits.clear(),i=>v.visitSite(i,true),followCourier);
   } else if(tab==="加強餐食材"){
     action("食臺配送",()=>{tab="食材配送";render()});
     refreshCare=pantryPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear());
   } else if(tab==="入口倉"){
     action("加強餐食材",()=>{tab="加強餐食材";render()});
+    action("分倉互調",()=>{tab="分倉互調";render()});
     action("站間調撥",()=>{tab="站間調撥";render()});
     refreshCare=depotPanel(w,p,action,()=>{tab="營運";render()},()=>edits.clear(),()=>{
       focusIndex=-1;v.visitSite(7,true);tab="";render();
@@ -3444,7 +3449,7 @@ async function start() {
     refreshCare?.();
     if (focusIndex===-19 && !tool && !tab) {
       const c=w.depot?.courier;
-      if(c) note("外援車 · "+(c.job===null?(c.qty?"退貨回倉":"空車回倉"):c.work?"卸貨":"配送")+" · "+c.feed+" "+c.qty+" 份");
+      if(c) note("外援車 · "+(c.job===null?(c.qty?"退貨回倉":"空車回倉"):c.cross?.phase??(c.work?"卸貨":"配送"))+" · "+c.feed+" "+c.qty+" 份");
       else { focusIndex=-1;v.focus();note("外援車已回倉"); }
     }
     if ((focusIndex===-13||focusIndex===-14)&&!tool&&!tab)note(boatStatus(w));

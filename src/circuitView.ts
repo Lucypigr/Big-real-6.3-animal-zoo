@@ -56,7 +56,11 @@ export function circuitView(scene: Scene, dynamic: boolean) {
     const mesh = body ?? build();
     mesh.setEnabled(true);
     mesh.position.copyFrom(worker.position);
-    mesh.rotation.y = worker.rotation.y;
+    // Cart geometry extends along -Z, the worker faces +Z. Position the
+    // handle 0.61 m forward of the shoulder plane.
+    mesh.rotation.y = worker.rotation.y + Math.PI;
+    mesh.position.x += 0.36 * Math.sin(worker.rotation.y);
+    mesh.position.z += 0.36 * Math.cos(worker.rotation.y);
     const crates =
       extraLoad ?? (k?.cart?.local ? carried(relay) / 5 : (k?.cart?.load ?? 0));
     for (const [i, box] of boxes.entries()) box.setEnabled(i < crates);

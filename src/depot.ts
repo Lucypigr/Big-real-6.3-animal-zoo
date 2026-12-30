@@ -1,3 +1,4 @@
+import { reservedBranch } from "./branchRun.ts";
 import { validCourier, type Courier } from "./courier.ts";
 import { receivePacks, type Pantry } from "./pantry.ts";
 import { type Relay, validRelay, localStore, lockedStore } from "./relay.ts";
@@ -17,6 +18,7 @@ export type Depot = {
   auto: boolean;
   pantry?: Pantry;
   courier?: Courier;
+  crossings?:number;
   relay?: Relay;
   branches?: Record<number, { received: number; issued: number }>;
   mutualAid?: true;
@@ -51,6 +53,7 @@ export function toggleBranch(w: World, p: number) {
   const d = w.depot;
   if (!d?.active || !Number.isInteger(p) || !localStore(w, p))
     return "請啟用入口倉並選擇食臺或茶屋";
+  if (reservedBranch(w,p))return "外援車調撥中";
   if (lockedStore(w, p)) return "調撥中無法變更分倉";
   if (d.branches?.[p]) {
     if (branchStock(w, p)) return "請先清空分倉";
@@ -65,6 +68,8 @@ export function toggleBranch(w: World, p: number) {
   return "";
 }
 function validBranches(w: World, d: Depot) {
+  const completed=d.crossings??0;
+  if(d.crossings!==undefined&&(!Number.isSafeInteger(completed)||completed<1||completed*20>w.time))return false;
   const stores = d.branches;
   if (stores === undefined) return true;
   if (!stores || typeof stores !== "object" || Array.isArray(stores))
@@ -97,7 +102,9 @@ function validBranches(w: World, d: Depot) {
     transfers += Math.ceil(b.received / 10) + Math.ceil(b.issued / 10);
   }
   const pending = d.relay?.branch === "出倉" && d.relay.phase !== "取貨";
-  return transfers <= (d.moved ?? 0) + Number(pending);
+  // Each completed branch run produces an issue and a receipt.
+  const loaded=!!d.courier?.cross&&!!d.courier.qty;
+  return transfers <= (d.moved ?? 0) + Number(pending) + 2*completed + Number(loaded);
 }
 export function toggleDepot(w: World) {
   if (w.depot?.courier) return "請先等外援車回倉";

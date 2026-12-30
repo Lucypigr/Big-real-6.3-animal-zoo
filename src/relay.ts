@@ -1,3 +1,4 @@
+import { reservedBranch } from "./branchRun.ts";
 import {handleParcel,validMealRun,type Parcel} from "./mealRun.ts";
 import {
   deliveryPath,
@@ -69,6 +70,7 @@ export function relayStart(
     return "請選兩處同類設施";
   if (orders(k).some((p) => p === from || p === to))
     return "請先取消兩站的補給排程";
+  if(branch && reservedBranch(w,branch==="入倉"?to:from))return "外援車正在使用分倉";
   if (branch && !d.branches?.[branch === "入倉" ? to : from])
     return "此站未設分倉";
   if (branch === "入倉" && branchStock(w, to) + amount > branchCapacity)
@@ -137,7 +139,7 @@ export function autoRelay(w: World, occupied: Map<number, number>) {
       .map(Number)
       .find(
         (p) =>
-          branchStock(w, p) >= portion &&
+          !reservedBranch(w,p) && branchStock(w, p) >= portion &&
           assigned(w, "補給員", p) &&
           (k.cart?.deferred?.[p] ?? 0) <= w.time &&
           reachable(p),

@@ -702,3 +702,7 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ### 0.2.120 · 外援車
 
 沿用本專案 src/visitor.ts 補給員和 src/circuitView.ts 巡迴車，分別實例化外援車與載貨箱。docs/courier-02120.jpg、courier-unload-02120.jpg、courier-meal-02120.jpg 為本機遊戲截圖。未引入第三方資產。
+
+### 0.2.121 · 分倉調撥
+
+沿用原創 src/visitor.ts、src/circuitView.ts，調整手臂、軀幹與推車相對位置。docs/cross-{before,ride,loaded,complete}-02121.jpg 由專案在本機渲染截取，沒有新增外部素材。

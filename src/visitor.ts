@@ -682,7 +682,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       reach = 0,
       wet = false,
       seated = false,
-      mode?:Vehicle, delivered=false,
+      mode?:Vehicle, delivered=false, handcart=false,
     ) {
       if(mode!==active)swap(mode);
       const pushing=mode && mode!=="提箱";
@@ -696,7 +696,13 @@ export function visitors(scene: Scene, dynamic: boolean) {
       body.position.y = walk * (0.026 * Math.cos(2 * t) - 0.026);
       body.position.y -= 0.15 * unload;
       body.rotation.y = walk * 0.069 * Math.sin(t);
+      if(handcart){
+        // Shorten torso bounce while bracing against the fixed crossbar.
+        body.position.y*=.16;
+        body.rotation.y=0;
+      }
       for (const { side, hip, knee, arm } of sides) {
+        arm.rotation.z=side*(handcart?.048:.089);
         if (seated) {
           hip.rotation.x = -1.49;
           knee.rotation.x = 1.49;
@@ -713,6 +719,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
         // Wrist height at the counter is independent of visitor stature.
         if (carrying) arm.rotation.x=-.96;
         if(pushing)arm.rotation.x=-1.12;
+        if(handcart)arm.rotation.x=-.932+body.position.y*1.5;
         if (side * reach > 0) {
           const target = 1.16 / root.scaling.y;
           const angle = Math.acos((1.324 - target) / 0.7) - 0.125;

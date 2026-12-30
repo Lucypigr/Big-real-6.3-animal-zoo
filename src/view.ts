@@ -3741,6 +3741,7 @@ export async function view(
           cam.fov += (portraitFov(aspect) - cam.fov) * weight;
         }
       } else if ("job" in a) {
+        const handcart=a.id===-19 || (a.id===-1 && !!(w.keeper?.cart?.local||w.keeper?.cart?.trips));
         const visit = a.id === -4 ? w.vet?.clinic : undefined;
         const stationWork = visit?.trip?.work ?? 0;
         const vehicle=a.id===-17?equipment(w.institute!.escort!):undefined;
@@ -3818,7 +3819,7 @@ export async function view(
           const face = position(a.job).subtract(position(a.p));
           root.rotation.y = Math.atan2(face.x, face.z);
           face.y = 0;
-          root.position.addInPlace(face.normalize().scale(1.48 * unload));
+          if(!handcart) root.position.addInPlace(face.normalize().scale(1.48 * unload));
         }
         const offset=vehicle && vehicle!=="提箱" ? (vehicle==="長軸車"?2.58:1.32) : 0;
         const axle = offset ? root.position.clone() : undefined;
@@ -3833,7 +3834,7 @@ export async function view(
           unload,
           teaching,
           !!w.rainUntil,
-          false, vehicle, a.id===-17 && "delivered" in a && !!a.delivered,
+          false, vehicle, a.id===-17 && "delivered" in a && !!a.delivered, handcart,
         );
         if (a.id === follow && !companion) {
           cam.target.copyFrom((axle??root.position).add(new V(0, 1, 0)));
