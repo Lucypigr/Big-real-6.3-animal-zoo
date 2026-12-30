@@ -39,6 +39,32 @@
       "cost": 500,
       "domain": "飛行",
       "extinct": true
+    },
+    "掘頜龍": {
+      "asset": "scaphognathus",
+      "latin": "Scaphognathus crassirostris",
+      "span": 1.122,
+      "length": 0.738,
+      "bill": 1.72,
+      "head": [0.196, 0.088, 0.047],
+      "speed": 0.265,
+      "stride": 0.183,
+      "cost": 527,
+      "domain": "飛行",
+      "extinct": true
+    },
+    "曲頜形翼龍": {
+      "asset": "campylognathoides",
+      "latin": "Campylognathoides liasicus",
+      "span": 1.646,
+      "length": 1.104,
+      "bill": 2.08,
+      "head": [0.142, 0.154, 0.096],
+      "speed": 0.291,
+      "stride": 0.247,
+      "cost": 664,
+      "domain": "飛行",
+      "extinct": true
     }
   }
 }

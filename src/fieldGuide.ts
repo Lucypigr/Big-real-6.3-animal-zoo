@@ -164,6 +164,14 @@ const plates: Record<string, [string, string, string?]> = {
     "矛頜翼龍的吻端有突出長牙，閉口時上下交錯。頜後牙齒較小而直。",
     wiki + "Dorygnathus",
   ],
+  scaphognathus: [
+    "晚侏羅紀的掘頜龍有短而高的吻部，頜部的牙齒較為稀疏。翼膜色帶與尾葉輪廓是遊戲推想。",
+    wiki + "Scaphognathus",
+  ],
+  campylognathoides: [
+    "早侏羅紀的曲頜形翼龍有長翼指與長尾。翼膜的輪廓與色彩依骨架推想，實際食性仍有爭議。",
+    wiki + "Campylognathoides",
+  ],
   eudimorphodon: [
     "三疊紀的真雙型齒翼龍具有不同形狀的牙齒，頜後的多尖齒與前端長牙形成對比。",
     wiki + "Eudimorphodon",

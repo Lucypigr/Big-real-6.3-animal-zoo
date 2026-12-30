@@ -682,3 +682,9 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ## 0.2.107 · 獼猴與象的高齡外觀
 
 臺灣獼猴、日本獼猴、獅尾獼猴、非洲草原象、亞洲象、長毛象各自沿用已登錄的原創三階模型與 PBR 材質。新增的局部頂點色遮罩為本專案原創（src/markings.ts），不含外部圖像、模型或新依賴。近鏡與家譜截圖為本遊戲 Chromium 渲染。長毛象毛色變化屬美術推想，所有物種的老年表現僅作遊戲提示。
+
+### 0.2.110 · 2026-12-30 · 長尾翼龍
+
+兩件均由《萬物紀元》專案以 tools/pterosaur.py、pterosaurs.py、patagium.py 及 pterosaurs.json 原創生成骨架、網格、材質與動作，Blender 4.3.2 匯出供園區、追蹤與圖鑑使用。沿用本專案權利，未複製外部模型、貼圖或動畫。下列網址為圖鑑延伸閱讀，沒有匯入頁面圖文。
+- [掘頜龍](https://en.wikipedia.org/wiki/Scaphognathus) · public/scaphognathus{,-mid,-far}.glb，短高吻、疏齒、寬翼與三帶膜紋。
+- [曲頜形翼龍](https://en.wikipedia.org/wiki/Campylognathoides) · public/campylognathoides{,-mid,-far}.glb，長翼指、窄翼與五帶膜紋。

@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { flightRadius, trackingRadius, membraneFit } from "../src/portrait.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, edit, catalog, type World } from "../src/world.ts";
-import { pterosaurs, cliff } from "../src/pterosaurs.ts";
+import { pterosaurs, cliff, pterosaurModels } from "../src/pterosaurs.ts";
 import { plate } from "../src/fieldGuide.ts";
 import { decode } from "../src/archive.ts";
 import { extinct, nextTask } from "../src/institute.ts";
@@ -149,6 +150,29 @@ test("翼膜追蹤保留直向與俯視距離，橫向漸近且保留翼展與�
           }
         }
       }
+    }
+  }
+});
+
+test("長尾翼龍三階實際翼展、體長與去除縮放後的吻尾及翼膜比例", () => {
+  const shapes = new Map<string, number[]>();
+  for (const species of pterosaurs) {
+    const { asset, length, span } = pterosaurModels[species];
+    for (const lod of ["", "-mid", "-far"]) {
+      const file = "public/" + asset + lod + ".glb";
+      const bytes = readFileSync(file);
+      const gltf = JSON.parse(bytes.toString("utf8", 20, 20 + bytes.readUInt32LE(12)));
+      const { min, max } = gltf.accessors[gltf.meshes[0].primitives[0].attributes.POSITION];
+      const width = max[2] - min[2];
+      assert.ok(Math.abs(width / span - 1) < .01, file + " 翼展");
+      assert.ok(Math.abs((max[0] - min[0]) / length - 1) < .02, file + " 體長");
+      const web = gltf.nodes.find((n: { name: string }) => n.name === "web_3_L");
+      const shape = [-min[0], max[0], Math.hypot(...web.translation)].map(v => v / width);
+      for (const [name, reference] of shapes) {
+        const same = reference.every((v, i) => Math.abs(v - shape[i]) < .002);
+        assert.equal(same, name === species, file + " 與 " + name + " 的比例");
+      }
+      if (!lod) shapes.set(species, shape);
     }
   }
 });

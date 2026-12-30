@@ -82,6 +82,32 @@ export const cliff: Record<Pterosaur, Life> = {
       wing: -0.055,
     },
   },
+  掘頜龍: {
+    grass: [166, 157, 99, 0.24, 0.38],
+    bank: ["#86664d", "#b08b5f", 0.46, 0.65],
+    soil: ["176,150,115", "195,172,127"],
+    coats: ["琥珀翼膜", "赤陶翼膜", "栗褐翼膜"],
+    care: [
+      "肉食 · 小型獵物，史前食性推定",
+      "短而高的吻部配上粗齒。寬翼起落時，食臺兩側需留展翼空間。",
+    ],
+    space: { area: 6, line: 4, pool: 0, social: false },
+    incubation: 32,
+    nursery: { minutes: 11, size: 0.683, head: 0.142, tail: -0.208, appetite: 0.145, wing: -0.062 },
+  },
+  曲頜形翼龍: {
+    grass: [131, 156, 99, 0.23, 0.42],
+    bank: ["#637049", "#ae9366", 0.55, 0.74],
+    soil: ["149,157,117", "191,164,126"],
+    coats: ["橄欖翼膜", "苔綠翼膜", "灰綠翼膜"],
+    care: [
+      "肉食 · 小型脊椎動物，史前食性推定",
+      "狹長的翼指支撐翼膜。在飲水岸與食臺之間保留筆直平坦的飛行通道。",
+    ],
+    space: { area: 7, line: 4, pool: 0, social: false },
+    incubation: 39,
+    nursery: { minutes: 14, size: 0.658, head: 0.121, tail: -0.211, appetite: 0.169, wing: -0.072 },
+  },
 };
 export function cliffMap<T>(f: (p: Life, s: Pterosaur) => T) {
   return Object.fromEntries(

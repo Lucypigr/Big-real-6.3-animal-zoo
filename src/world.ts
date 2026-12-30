@@ -2487,7 +2487,7 @@ export function demo(
   if (catalog[species].domain === "飛行") edit(w, 5 + 6 * N, "食臺");
   // A second approach away from the takeoff lane keeps the small
   // fossil pair from queuing on the same corner while courting.
-  if (species === "真雙型齒翼龍") edit(w, 6 + 8 * N, "食臺");
+  if (species === "真雙型齒翼龍" || species === "掘頜龍") edit(w, 6 + 8 * N, "食臺");
   // A second shore lets the young reach water from the western feeder
   // without crossing the adult pair at the main pond.
   if (isPrimate(species) || isSauropod(species) || isElephant(species) || species==="亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) edit(w, 4 + 9 * N, "池塘");

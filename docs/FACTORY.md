@@ -685,3 +685,7 @@ python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更�
 ### 0.2.107 · 高齡材質回歸
 
 近中遠 LOD 共用綁定姿勢的區域遮罩。讀 Geometry 的 position 緩衝，這兩族的前方向是 +X、高度 +Y，側向為 Z 軸，與套用根節點變換後的方向不同。獼猴還原至雕塑座標時乘 4，象使用原尺度。中性 UV 不參與染色。新增家族時核對 tools/silver-check.mjs 的局部範圍、個體隔離與快取釋放，另跑 tools/coat-budget.mjs 檢查基底和幼體。見 [六種近鏡](elder-02107.md)。
+
+### 0.2.110 · 長尾翼龍 3 → 5
+
+沿用 49 骨母版。src/pterosaurs.json 控制遊戲尺度和移動，tools/pterosaurs.json 控制翼弦、尾長、齒列、色帶及振翅。src/pterosaurs.ts 登錄育幼資料，src/fieldGuide.ts 補充推想範圍。先用 python3 tools/factory.py --plan 核對，再以 --species scaphognathus --species campylognathoides 指定兩種，只有六個 GLB 變更。node test/pterosaurs.ts 比對各階長度、翼展與相對翼展的吻尾及翼膜骨長，防止誤用同模型或遠景比例跳變。實景工具可傳 SPECIES=掘頜龍,曲頜形翼龍 篩選。見[實測](cliff-02110.md)。

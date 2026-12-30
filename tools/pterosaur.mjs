@@ -32,6 +32,7 @@ try {
     lab.v.quality(1);
   });
   for (const name of pterosaurs) {
+    if (process.env.SPECIES && !process.env.SPECIES.split(",").includes(name)) continue;
     const { asset, length, span } = pterosaurModels[name];
     await tap("存檔");
     await tap(name + "園");

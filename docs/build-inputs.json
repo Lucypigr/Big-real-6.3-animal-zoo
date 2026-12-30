@@ -55,6 +55,14 @@
     },
     "source": "9eb52223cc98b73a888065025c41cb67f9ac2f0ff97a8efbf8e29f0063c24b20"
   },
+  "campylognathoides": {
+    "outputs": {
+      "campylognathoides-far.glb": "dfb9ac2aea0d72ff8162ce268319f10637ecd2d5e845af971831e50d5480e921",
+      "campylognathoides-mid.glb": "6f48dad88db6085c9aa8171ea4ef46e25b35af5bd9b3902927a64a911a4d0937",
+      "campylognathoides.glb": "23b997426f3927a2b5a0e01d8903c14aa7bcbb9b1a642e0ad81f15bb46b212ab"
+    },
+    "source": "6961833ef14e22fd65ffac4ae0943df0bba4fa0bc235cfce9cb9e4d78b7e95f8"
+  },
   "carinodens": {
     "outputs": {
       "carinodens-far.glb": "1ead542d2d8059fffdafdd58dbfd8b16ba2ec087e0e47983fcf8f94416f1d0bd",
@@ -558,6 +566,14 @@
       "savanna-elephant.glb": "32c93a68890bbdcea11d1dad8179afb30735d37927584e3a39f9428d5a506173"
     },
     "source": "04504a2609021278ebe47d7b328f7acd8bbced6eff6eaed0389163ca25decfb0"
+  },
+  "scaphognathus": {
+    "outputs": {
+      "scaphognathus-far.glb": "d45eae8d0ccfa65fbdafc9d06914d138c1c1cf54550d558415152052bfa78706",
+      "scaphognathus-mid.glb": "dbf4a417903fae19a5a3e6dabdcbacea370abfeeb882db52ece374e462767e10",
+      "scaphognathus.glb": "646adec4da4264641076dac10bb1f49b725fb041b689f8d3151a48563b639f6f"
+    },
+    "source": "ce60aa2dd6215428b16ed425ff0374dae054d044e8f1a42ccdd679fe2e34d35f"
   },
   "scimitar": {
     "outputs": {
