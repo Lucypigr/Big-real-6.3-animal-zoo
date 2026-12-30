@@ -14,6 +14,7 @@ export type Depot = {
   active: boolean;
   auto: boolean;
   relay?: Relay;
+  mutualAid?: true;
   moved?: number;
   ahead?: true;
   rescue?: true;
@@ -53,7 +54,10 @@ export function toggleDepot(w: World) {
       expedited: 0,
     };
   } else w.depot.active = !w.depot.active;
-  if (!w.depot.active) delete w.depot.rescue;
+  if (!w.depot.active) {
+    delete w.depot.rescue;
+    delete w.depot.mutualAid;
+  }
   if (k?.cart) { k.cart.load = 0; delete k.cart.local; }
   return "";
 }
@@ -136,6 +140,7 @@ export function validDepot(w: World) {
     d.version !== 1 || !validRelay(w) ||
     typeof d.active !== "boolean" ||
     typeof d.auto !== "boolean" ||
+    (d.mutualAid !== undefined && (d.mutualAid !== true || !d.active)) ||
     (d.ahead !== undefined && (d.ahead !== true || !d.auto)) ||
     (d.rescue !== undefined && (d.rescue !== true || !d.active)) ||
     ![d.stock, d.used, d.arrivals, d.expedited].every(nat) ||

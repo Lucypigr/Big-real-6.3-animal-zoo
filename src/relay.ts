@@ -9,11 +9,13 @@ import {
   z,
   type World,
 } from "./world.ts";
+import { assigned } from "./workzones.ts";
 import { closing, onShift } from "./shifts.ts";
 import { unloadTicks } from "./staffSkill.ts";
 
 // Local stock is already paid for. It never enters the gate's consignment balance.
 export type Relay = {
+  aid?: true;
   amount?: 10; // Five by default, including saves from before cart relays.
   from: number;
   to: number;
@@ -79,6 +81,52 @@ export function relayStart(
   k.status = "出發調撥";
   return "";
 }
+// Leave the donor above the normal cart replenishment threshold.
+// An aided station can reach at most seven, so it cannot donate straight back.
+const donorFloor = 11;
+export function autoRelay(w: World, occupied: Map<number, number>) {
+  const k = w.keeper;
+  if (
+    !k ||
+    k.requested !== null ||
+    k.cart?.returning ||
+    !onShift(w, "補給員") ||
+    closing(w, "補給員") ||
+    w.skills?.補給員?.remaining ||
+    w.watch?.incident
+  )
+    return false;
+  const needs: number[] = [],
+    donors: number[] = [];
+  w.land.forEach((c, p) => {
+    if (
+      !localStore(w, p) ||
+      !assigned(w, "補給員", p) ||
+      (k.cart?.deferred?.[p] ?? 0) > w.time
+    )
+      return;
+    if (c.stock <= 2) needs.push(p);
+    else if (c.stock >= donorFloor + portion && !c.share) donors.push(p);
+  });
+  if (!needs.length || !donors.length) return false;
+  const priority = (p: number) =>
+    (w.land[p].type === "食臺" ? 0 : 3) + w.land[p].stock;
+  needs.sort((a, b) => priority(a) - priority(b) || a - b);
+  donors.sort((a, b) => w.land[b].stock - w.land[a].stock || a - b);
+  for (const type of ["食臺", "茶屋"]) {
+    const reachable = (p: number) =>
+      w.land[p].type === type && !!deliveryPath(w, gate, p, occupied);
+    const to = needs.find(reachable);
+    if (to === undefined) continue;
+    const from = donors.find(reachable);
+    if (from === undefined) continue;
+    if (relayStart(w, from, to)) return false;
+    w.depot!.relay!.aid = true;
+    k.status = "自動支援缺貨站";
+    return true;
+  }
+  return false;
+}
 export function cancelRelay(w: World) {
   const d = w.depot,
     r = d?.relay,
@@ -127,6 +175,16 @@ export function relayTick(w: World, occupied: Map<number, number>) {
   const c = w.land[target],
     amount = r.amount ?? portion;
   if (r.phase === "取貨") {
+    if (
+      r.aid &&
+      (!assigned(w, "補給員", r.from) ||
+        !assigned(w, "補給員", r.to) ||
+        c.stock < donorFloor + portion)
+    ) {
+      cancelRelay(w);
+      k.status = "工作區改變或餘量不足，取消支援";
+      return;
+    }
     if (c.stock < amount + 3 || c.share) {
       cancelRelay(w);
       k.status = "存量不足或留餐，取消調撥";
@@ -165,6 +223,8 @@ export function validRelay(w: World) {
     !w.staff ||
     !k ||
     (k.cart && (!k.cart.local || k.cart.returning || k.cart.load)) ||
+    (r.aid !== undefined &&
+      (r.aid !== true || r.amount !== undefined || w.land[r.to]?.stock > 2)) ||
     (r.amount !== undefined && (r.amount !== 10 || !k.cart)) ||
     k.job !== null ||
     k.work ||

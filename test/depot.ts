@@ -273,7 +273,7 @@ test("排程後封路不花快運費，恢復工作門再加急", () => {
   assert.equal(w.land[37].stock, 10);
 });
 
-import { cancelRelay, relayStart } from "../src/relay.ts";
+import { autoRelay, cancelRelay, relayStart } from "../src/relay.ts";
 import { setShift } from "../src/shifts.ts";
 import { trainStaff } from "../src/staffSkill.ts";
 function pair(type: "食臺" | "茶屋" = "食臺") {
@@ -468,4 +468,133 @@ test("調撥回倉時釋放未用寄售箱，切換前後無重複消耗", () =>
   assert.equal(copy.keeper!.cart!.drops, 1);
   assert.equal(copy.land[55].stock, 20);
   assert.deepEqual(restore(copy), copy);
+});
+
+function depleted(type: "茶屋" | "食臺" = "食臺") {
+  const w = pair(type);
+  cancelRelay(w);
+  w.depot!.auto = false;
+  for (let i = 1; i <= 6; i++) {
+    w.land[55].stock = 0;
+    assert.equal(supply(w, 55), "");
+    until(w, () => w.depot!.used === i);
+  }
+  until(w, () => w.keeper!.p === gate);
+  w.land[55].stock = 2;
+  w.land[37].stock = 16;
+  return restore(w);
+}
+for (const type of ["食臺", "茶屋"] as const) {
+  for (const cart of [false, true]) {
+    test(type + "缺貨互助只調一次，保留十一份，停用不丟在途存貨 " + cart, () => {
+      const w = depleted(type);
+      if (cart) assert.equal(setCircuit(w, true), "");
+      for (let i=0;i<30;i++) tick(w);
+      assert.equal(w.depot!.relay, undefined);
+      w.depot!.mutualAid = true;
+      const before = w.finance!.totals.supplies;
+      until(w, () => w.depot!.relay?.phase === "送達");
+      assert.equal(w.depot!.relay!.aid, true);
+      assert.equal(w.land[37].stock, 11);
+      const live = restore(w);
+      delete live.depot!.mutualAid;
+      const saved = restore(live);
+      until(saved, () => !saved.depot!.relay);
+      assert.equal(saved.land[55].stock, 7);
+      saved.depot!.mutualAid = true;
+      for (let i=0;i<600;i++) tick(saved);
+      assert.equal(saved.depot!.moved, 1);
+      assert.equal(saved.finance!.totals.supplies,before);
+      assert.equal(saved.depot!.used,6);
+      assert.equal(saved.keeper!.p, gate);
+      assert.deepEqual(restore(saved),saved);
+    });
+  }
+}
+test("互助遵守工作區、手動排程、停班，取貨時重查餘額與工作區", () => {
+  const w = depleted();
+  w.depot!.mutualAid = true;
+  const idle = () => {
+    for (let i=0;i<20;i++) tick(w);
+    assert.equal(w.depot!.relay,undefined);
+  };
+  assert.equal(supply(w,55),"");
+  idle();
+  assert.equal(w.keeper!.requested,55);
+  cancelSupply(w,55);
+  w.workzones = {補給員:[[37,37]]};
+  idle();
+  w.workzones = {補給員:[[55,55]]};
+  idle();
+  delete w.workzones;
+  setShift(w,"補給員","停班");
+  idle();
+  setShift(w,"補給員","全天");
+  until(w,()=>!!w.depot!.relay?.work);
+  const other=restore(w);
+  w.land[37].stock--;
+  other.workzones={補給員:[[55,55]]};
+  for(const v of [w,other]){
+    until(v,()=>!v.depot!.relay);
+    assert.equal(v.land[55].stock,2);
+    assert.equal(v.depot!.moved,undefined);
+    assert.deepEqual(restore(v),v);
+  }
+});
+test("有貨有款仍依正常供應，待款才互助，停倉清除互助設定", () => {
+  const w = pair();
+  cancelRelay(w);
+  w.land[55].stock=0;
+  w.depot!.mutualAid=true;
+  const low=restore(w);
+  low.cash=27;
+  until(low,()=>!!low.depot!.moved);
+  assert.equal(low.land[55].stock,5);
+  assert.equal(low.depot!.used,0);
+  until(w,()=>w.depot!.used===1);
+  assert.equal(w.depot!.moved,undefined);
+  until(w,()=>w.keeper!.p===gate);
+  assert.equal(toggleDepot(w),"");
+  assert.equal(w.depot!.mutualAid,undefined);
+  Object.assign(w.depot!,{mutualAid:true});
+  assert.throws(()=>restore(w));
+});
+test("互助在途檔拒絕竄改載量與無效旗標",()=>{
+  const w=depleted();
+  w.depot!.mutualAid=true;
+  until(w,()=>!!w.depot!.relay);
+  for(const patch of [{aid:1},{amount:10},{aid:false}]){
+    const bad=restore(w);
+    Object.assign(bad.depot!.relay!,patch);
+    assert.throws(()=>restore(bad));
+  }
+  Object.assign(w.depot!,{mutualAid:"是"});
+  assert.throws(()=>restore(w));
+});
+
+import { demo } from "../src/world.ts";
+import { begin } from "../src/family.ts";
+test("白腹海鵰有留魚的食臺即使補滿也不自動調出", () => {
+  const w = demo("白腹海鵰");
+  w.seed = 2917;
+  assert.equal(toggleDepot(w), "");
+  assert.equal(begin(w,1,2), "");
+  until(w,()=>w.keeper!.p===gate && !!w.land[95].share,4400);
+  assert.equal(edit(w,95,"補料"),"");
+  assert.ok(w.land[95].stock >= 16);
+  assert.ok(w.land[95].share);
+  w.land[96].stock=1;
+  w.depot!.mutualAid=true;
+  const v=restore(w);
+  // Hold both at the same payment shortage. Only the reservation differs.
+  const free=restore(w);
+  delete free.land[95].share;
+  for (const park of [v,free]) {
+    park.cash=0;
+    autoRelay(park, new Map());
+  }
+  assert.ok(v.land[95].share);
+  assert.equal(v.depot!.relay,undefined);
+  assert.equal(free.depot!.relay?.from,95);
+  assert.equal(free.depot!.relay?.to,96);
 });

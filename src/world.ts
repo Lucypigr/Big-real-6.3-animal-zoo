@@ -1,4 +1,4 @@
-import {carried,lockedStore,relayTick} from "./relay.ts";
+import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
@@ -935,6 +935,8 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
   if(w.depot?.active && w.staff && k.job===null && k.p===gate){
     if(k.cart)k.cart.load=0;
+    if(w.depot.mutualAid && w.time%10===0 && (!w.depot.stock || w.cash<deliveryPrice(w)) &&
+      autoRelay(w,occupied)) return;
     if(!w.depot.stock){
       k.status=w.depot.order?"入口倉等候到貨":"入口倉缺貨，請訂貨";
       return;
