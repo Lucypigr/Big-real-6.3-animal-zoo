@@ -14,6 +14,7 @@ import { unloadTicks } from "./staffSkill.ts";
 
 // Local stock is already paid for. It never enters the gate's consignment balance.
 export type Relay = {
+  amount?: 10; // Five by default, including saves from before cart relays.
   from: number;
   to: number;
   phase: "取貨" | "送達" | "退回";
@@ -30,12 +31,22 @@ export function lockedStore(w: World, p: number) {
   const r = w.depot?.relay;
   return !!r && (r.from === p || r.to === p);
 }
-export function relayStart(w: World, from: number, to: number) {
+export function carried(r?: Relay) {
+  return !r || r.phase === "取貨" ? 0 : (r.amount ?? portion);
+}
+export function relayStart(
+  w: World,
+  from: number,
+  to: number,
+  amount = portion,
+) {
   const k = w.keeper,
     d = w.depot;
   if (!d?.active || !w.staff || !k) return "請啟用入口倉並聘請補給員";
-  if (d.relay || k.job !== null || k.p !== gate || k.t || k.cart)
-    return "請等補給員空車回倉並退租巡迴車";
+  if (d.relay || k.job !== null || k.p !== gate || k.t || k.cart?.returning)
+    return "請等補給員回倉並完成退車";
+  if (amount !== portion && (amount !== 10 || !k.cart))
+    return "十份調撥需先租用巡迴車";
   if (
     !onShift(w, "補給員") ||
     closing(w, "補給員") ||
@@ -51,13 +62,20 @@ export function relayStart(w: World, from: number, to: number) {
     return "請選兩處同類設施";
   if (orders(k).some((p) => p === from || p === to))
     return "請先取消兩站的補給排程";
-  if (w.land[from].stock < 8 || w.land[from].share)
+  if (w.land[from].stock < amount + 3 || w.land[from].share)
     return "調出站須留三份，並保留親子分享餐";
   if (w.land[to].stock > 10) return "接收站庫存須不超過十份";
   if (!deliveryPath(w, gate, from) || !deliveryPath(w, gate, to))
     return "請檢查兩站工作門與高差";
   k.path = [];
+  // At the gate, unused consignments are still in depot.stock.
+  // A station transfer must never count as a wholesale delivery.
+  if (k.cart) {
+    k.cart.load = 0;
+    k.cart.local = true;
+  }
   d.relay = { from, to, phase: "取貨", work: 0 };
+  if (amount === 10) d.relay.amount = 10;
   k.status = "出發調撥";
   return "";
 }
@@ -106,18 +124,25 @@ export function relayTick(w: World, occupied: Map<number, number>) {
   k.status = "調撥" + r.phase + "中";
   if (++r.work < unloadTicks(w)) return;
   r.work = 0;
-  const c = w.land[target];
+  const c = w.land[target],
+    amount = r.amount ?? portion;
   if (r.phase === "取貨") {
-    if (c.stock < 8 || c.share) {
+    if (c.stock < amount + 3 || c.share) {
       cancelRelay(w);
       k.status = "存量不足或留餐，取消調撥";
       return;
     }
-    c.stock -= portion;
+    c.stock -= amount;
     r.phase = "送達";
-    k.status = "已取五份";
+    k.status = amount === 10 ? "已取十份" : "已取五份";
   } else {
-    c.stock += portion;
+    // Never reclaim the family slot reserved after dispatch.
+    if (r.phase === "送達" && c.share && c.stock + amount === 20) {
+      cancelRelay(w);
+      k.status = "保留親子餐，退回原站";
+      return;
+    }
+    c.stock += amount;
     if (c.stock === 20) delete c.share;
     k.status = r.phase === "退回" ? "退貨完成" : "調撥完成";
     if (r.phase === "送達") d.moved = (d.moved ?? 0) + 1;
@@ -139,7 +164,8 @@ export function validRelay(w: World) {
     !d?.active ||
     !w.staff ||
     !k ||
-    k.cart ||
+    (k.cart && (!k.cart.local || k.cart.returning || k.cart.load)) ||
+    (r.amount !== undefined && (r.amount !== 10 || !k.cart)) ||
     k.job !== null ||
     k.work ||
     w.skills?.補給員?.remaining
@@ -170,6 +196,7 @@ export function validRelay(w: World) {
   return (
     w.land[r.to].stock <= 10 &&
     (r.phase === "取貨" ||
-      (w.land[r.from].stock <= 15 && !!deliveryPath(w, gate, r.from)))
+      (w.land[r.from].stock <= 20 - (r.amount ?? portion) &&
+        !!deliveryPath(w, gate, r.from)))
   );
 }

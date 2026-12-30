@@ -1,0 +1,401 @@
+{
+  "version": "0.2.108",
+  "cases": [
+    {
+      "species": "虹鱒",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        18
+      ]
+    },
+    {
+      "species": "北極紅點鮭",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "北極茴魚",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        18
+      ]
+    },
+    {
+      "species": "河鱸",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "黃鱸",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "玻璃梭鱸",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        18
+      ]
+    },
+    {
+      "species": "錦鯉",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 148,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "小斑貓鯊",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "條紋貓鯊",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "豹紋貓鯊",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "普通魚龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "狹翼魚龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "混魚龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "細吻魚龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "豪夫魚龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "蛇頸龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "海洋龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "絲萊龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "小鎖龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "始蛇頸龍",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "硬椎龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "龍骨齒龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "磷酸鹽龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "阿氏海蜥",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "長吻伸展龍",
+      "loan": true,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "港灣鼠海豚",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "黑白海豚",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "赫氏矮海豚",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 180,
+      "stock": [
+        8,
+        19
+      ]
+    },
+    {
+      "species": "棘背鰩",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "波紋鰩",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "斑點鰩",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "金斑鰩",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    },
+    {
+      "species": "藍眼斑鰩",
+      "loan": false,
+      "from": 80,
+      "to": 114,
+      "pickup": 74,
+      "done": 164,
+      "stock": [
+        9,
+        19
+      ]
+    }
+  ]
+}

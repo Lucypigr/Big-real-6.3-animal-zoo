@@ -1,4 +1,4 @@
-import {lockedStore,relayTick} from "./relay.ts";
+import {carried,lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
@@ -804,7 +804,7 @@ export const serviceWay = (type: Tile) =>
   ["入口", "步道", "棧橋", "員工道", "工作門", "草地"].includes(type);
 export const keeperWay = (w:World,t:Tile) =>
   serviceWay(t) || (!!w.keeper?.cart && t === "觀景臺");
-export const keeperPace = (k:Keeper) => k.cart?.trips ? cartSpeed : keeperSpeed;
+export const keeperPace = (k:Keeper) => (k.cart?.trips || k.cart?.local) ? cartSpeed : keeperSpeed;
 export function setCircuit(w:World,on:boolean) {
   if(w.depot?.relay)return "請先完成站間調撥";
   const k=w.keeper;
@@ -906,7 +906,7 @@ export function keeperText(w: World) {
   const station = (p: number) =>
     w.land[p].type + " (" + (x(p) + 1) + "," + (z(p) + 1) + ")";
   return (
-    (k.cart ? "巡迴 · 餘 "+k.cart.load+" 箱 · " : "") + k.status +
+    (k.cart?.local ? "推車調撥 · "+carried(w.depot?.relay)+" 份 · " : k.cart ? "巡迴 · 餘 "+k.cart.load+" 箱 · " : "") + k.status +
     (k.job === null ? "" : " · " + station(k.job)) +
     " · 已送 " +
     k.delivered +
@@ -931,6 +931,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   )
     recall(k);
   if(w.depot?.relay){relayTick(w,occupied);return;}
+  if(k.cart?.local && k.p===gate) delete k.cart.local;
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
   if(w.depot?.active && w.staff && k.job===null && k.p===gate){
     if(k.cart)k.cart.load=0;

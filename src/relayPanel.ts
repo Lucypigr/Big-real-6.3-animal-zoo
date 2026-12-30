@@ -1,4 +1,10 @@
-import { cancelRelay, relayStart, localStore, label } from "./relay.ts";
+import {
+  carried,
+  cancelRelay,
+  relayStart,
+  localStore,
+  label,
+} from "./relay.ts";
 import type { World } from "./world.ts";
 export function relayPanel(
   w: World,
@@ -12,15 +18,17 @@ export function relayPanel(
     to: number | undefined,
     message = "";
   const sites = w.land.flatMap((_, i) => (localStore(w, i) ? [i] : []));
-  const start = action("派員調撥五份", () => {
+  function dispatch(amount: 5 | 10) {
     if (from === undefined || to === undefined) return;
-    message = relayStart(w, from, to);
+    message = relayStart(w, from, to, amount);
     if (!message) {
       changed();
       from = to = undefined;
     }
     refresh();
-  });
+  }
+  const start = action("派員調撥五份", () => dispatch(5));
+  const double = action("推車調撥十份", () => dispatch(10));
   const reset = action("重選站點", () => {
     from = to = undefined;
     message = "";
@@ -59,11 +67,18 @@ export function relayPanel(
             " → " +
             info(r.to) +
             "\n" +
+            (w.keeper?.cart ? "推車" : "徒步") +
             r.phase +
             " · 攜帶 " +
-            (r.phase === "取貨" ? 0 : 5) +
+            carried(r) +
+            " / " +
+            (r.amount ?? 5) +
             " 份"
-          : "食臺或茶屋同類互調，使用已購庫存。調出站至少八份，接收站最多十份。需補給員徒步從入口出發。\n" +
+          : "食臺或茶屋同類互調，使用已購庫存。調出站至少八份，接收站最多十份。" +
+            (w.keeper?.cart
+              ? "推車可調十份，調出站需至少十三份。"
+              : "徒步調五份。可從補給排程租車，增加十份選項。") +
+            "\n" +
             (from === undefined
               ? "選調出站"
               : info(from) +
@@ -74,6 +89,8 @@ export function relayPanel(
       (message ? "\n" + message : "");
     if (p.textContent !== text) p.textContent = text;
     start.hidden = !!r || to === undefined;
+    double.hidden = start.hidden || !w.keeper?.cart;
+    double.disabled = from === undefined || w.land[from].stock < 13;
     reset.hidden = !!r || from === undefined;
     cancel.hidden = !r || r.phase === "退回";
     cancel.textContent = r?.phase === "送達" ? "退回原站" : "取消調撥";

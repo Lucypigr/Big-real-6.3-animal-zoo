@@ -54,7 +54,7 @@ export function toggleDepot(w: World) {
     };
   } else w.depot.active = !w.depot.active;
   if (!w.depot.active) delete w.depot.rescue;
-  if (k?.cart) k.cart.load = 0;
+  if (k?.cart) { k.cart.load = 0; delete k.cart.local; }
   return "";
 }
 export function orderLot(w: World, express = false) {

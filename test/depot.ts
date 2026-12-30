@@ -371,3 +371,101 @@ test("茶屋調撥鎖定兩端卸貨位置，不能在卸貨中旋轉後牆", ()
   until(live, () => !live.depot!.relay);
   assert.equal(live.land[55].stock, 9);
 });
+
+for (const type of ["食臺", "茶屋"] as const) {
+  for (const amount of [5, 10]) {
+    test(type + "推車調撥 " + amount + " 份與入口倉分帳，重載後恢復巡迴", () => {
+      const w = pair(type);
+      cancelRelay(w);
+      assert.equal(setCircuit(w, true), "");
+      const paid = w.cash;
+      assert.equal(relayStart(w, 37, 55, amount), "");
+      assert.ok(setCircuit(w, false));
+      until(w, () => w.depot!.relay!.phase === "送達");
+      assert.equal(w.land[37].stock, 20 - amount);
+      assert.equal(cargo(w), 0);
+      const v = restore(w);
+      until(v, () => !v.depot!.relay);
+      assert.equal(v.land[55].stock, 4 + amount);
+      assert.equal(v.depot!.moved, 1);
+      assert.equal(v.depot!.used, 0);
+      assert.equal(v.keeper!.cart!.drops, 0);
+      assert.equal(v.cash, paid);
+      const back = restore(v);
+      const target = amount === 10 ? 37 : 55;
+      assert.equal(supply(back, target), "");
+      until(back, () => back.keeper!.cart!.drops === 1);
+      assert.equal(back.keeper!.cart!.local, undefined);
+      assert.equal(back.depot!.used, 1);
+      assert.equal(back.depot!.stock, 5);
+      assert.equal(back.keeper!.cart!.trips, 1);
+      assert.deepEqual(restore(back), back);
+    });
+  }
+}
+test("推車退貨、運量限制與在途存檔防錯", () => {
+  const w = pair();
+  cancelRelay(w);
+  assert.ok(relayStart(w, 37, 55, 10));
+  assert.equal(setCircuit(w, true), "");
+  for (const n of [-5, 0, 7, 11, NaN]) assert.ok(relayStart(w, 37, 55, n));
+  w.land[37].stock = 12;
+  assert.ok(relayStart(w, 37, 55, 10));
+  w.land[37].stock = 13;
+  assert.equal(relayStart(w, 37, 55, 10), "");
+  until(w, () => w.depot!.relay!.phase === "送達" && !!w.keeper!.t);
+  assert.equal(w.land[37].stock, 3);
+  for (const patch of [{local:false},{returning:true},{load:1,trips:1}]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.keeper!.cart!,patch);
+    assert.throws(() => restore(bad));
+  }
+  const bad = structuredClone(w);
+  Object.assign(bad.depot!.relay!,{amount:11});
+  assert.throws(() => restore(bad));
+  cancelRelay(w);
+  const back = restore(w);
+  until(back, () => !back.depot!.relay);
+  assert.equal(back.land[37].stock, 13);
+  assert.equal(back.land[55].stock, 4);
+  assert.equal(back.depot!.moved, undefined);
+  assert.equal(back.depot!.stock, 6);
+});
+test("出發後原站消耗使餘量低於三份，推車不取貨，暫停後可退租", () => {
+  const w = pair("茶屋");
+  cancelRelay(w);
+  assert.equal(setCircuit(w, true), "");
+  w.land[37].stock = 13;
+  assert.equal(relayStart(w, 37, 55, 10), "");
+  until(w, () => w.depot!.relay!.work === 1);
+  w.land[37].stock--;
+  const v = restore(w);
+  until(v, () => !v.depot!.relay);
+  assert.equal(v.land[37].stock, 12);
+  assert.equal(v.land[55].stock, 4);
+  assert.equal(v.depot!.moved, undefined);
+  assert.equal(setCircuit(v, false), "");
+  const live = restore(v);
+  until(live, () => !live.keeper!.cart);
+  assert.equal(live.keeper!.p, gate);
+  assert.deepEqual(restore(live), live);
+});
+test("調撥回倉時釋放未用寄售箱，切換前後無重複消耗", () => {
+  const w = pair();
+  cancelRelay(w);
+  assert.equal(setCircuit(w, true), "");
+  assert.equal(supply(w, 55), "");
+  until(w, () => w.keeper!.cart!.drops === 1);
+  until(w, () => w.keeper!.p === gate && !w.keeper!.t);
+  assert.equal(cargo(w), 5);
+  w.land[55].stock = 10;
+  assert.equal(relayStart(w, 37, 55, 10), "");
+  assert.equal(cargo(w), 0);
+  const copy = restore(w);
+  until(copy, () => !!copy.depot!.moved);
+  assert.equal(copy.depot!.stock, 5);
+  assert.equal(copy.depot!.used, 1);
+  assert.equal(copy.keeper!.cart!.drops, 1);
+  assert.equal(copy.land[55].stock, 20);
+  assert.deepEqual(restore(copy), copy);
+});

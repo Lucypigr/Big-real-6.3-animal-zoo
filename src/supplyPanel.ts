@@ -1,3 +1,4 @@
+import {carried,lockedStore} from "./relay.ts";
 import {deliveryPrice} from "./depot.ts";
 import {assigned} from "./workzones.ts";
 import { cartCapacity, cartPrice } from "./circuit.ts";
@@ -84,7 +85,7 @@ export function supplyPanel(
         ? "結束巡迴"
         : "巡迴補給 $" + cartPrice;
     if (circuit.textContent !== captionCart) circuit.textContent = captionCart;
-    circuit.disabled = !!k.cart?.returning;
+    circuit.disabled = !!k.cart?.returning || !!w.depot?.relay;
     if (deck !== !!k.cart) {
       deck = !!k.cart;
       for (const row of rows) row.reachable = !!deliveryPath(w, gate, row.p);
@@ -95,9 +96,10 @@ export function supplyPanel(
         rank = queue.indexOf(p),
         active = k.job === p,
         pending = active || rank >= 0;
-      const ready = reachable && c.stock <= 10 && !pending;
+      const locked = lockedStore(w,p);
+      const ready = !locked && reachable && c.stock <= 10 && !pending;
       if (ready) available++;
-      const status = active
+      const status = locked ? "站間調撥中" : active
         ? k.status
         : !reachable
           ? "通道中斷"
@@ -140,7 +142,7 @@ export function supplyPanel(
       k.status +
       " · 已送 " +
       k.delivered +
-      (k.cart
+      (k.cart?.local ? " 站 · 調撥載貨 " + carried(w.depot?.relay) + " 份" : k.cart
         ? " 站 · 車上 " +
           k.cart.load +
           "/" +

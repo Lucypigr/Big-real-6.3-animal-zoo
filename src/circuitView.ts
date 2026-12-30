@@ -1,4 +1,5 @@
 import type { Scene, TransformNode, Mesh } from "@babylonjs/core";
+import { carried, type Relay } from "./relay.ts";
 import type { Keeper } from "./world.ts";
 import { cartCapacity } from "./circuit.ts";
 import { transitMesh } from "./transitMesh.ts";
@@ -38,8 +39,8 @@ export function circuitView(scene: Scene, dynamic: boolean) {
     }
     return body;
   }
-  return (k: Keeper | null, worker?: TransformNode) => {
-    if (!worker?.isEnabled() || !k?.cart?.trips) {
+  return (k: Keeper | null, worker?: TransformNode, relay?: Relay) => {
+    if (!worker?.isEnabled() || !k?.cart || (!k.cart.trips && !k.cart.local)) {
       body?.setEnabled(false);
       return;
     }
@@ -47,6 +48,7 @@ export function circuitView(scene: Scene, dynamic: boolean) {
     mesh.setEnabled(true);
     mesh.position.copyFrom(worker.position);
     mesh.rotation.y = worker.rotation.y;
-    for (const [i, box] of boxes.entries()) box.setEnabled(i < k.cart.load);
+    const crates = k.cart.local ? carried(relay) / 5 : k.cart.load;
+    for (const [i, box] of boxes.entries()) box.setEnabled(i < crates);
   };
 }

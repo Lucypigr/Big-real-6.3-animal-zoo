@@ -4107,7 +4107,7 @@ export async function view(
       );
     }
     drawDepot(w);
-    drawCart(w.keeper,actors.get(-1)?.root);
+    drawCart(w.keeper,actors.get(-1)?.root,w.depot?.relay);
     if (
       inspected !== undefined &&
       (cam.radius > 13 ||

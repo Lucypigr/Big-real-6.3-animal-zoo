@@ -12,6 +12,7 @@ export const cartCapacity = 10,
   cartPrice = 180,
   cartSpeed = 0.125;
 export type Cart = {
+  local?: true; // Cart in local service until it returns to the gate.
   load: number;
   trips: number;
   drops: number;
@@ -97,6 +98,7 @@ export function validCart(w: World, k: Keeper) {
     !c ||
     typeof c !== "object" ||
     Array.isArray(c) ||
+    (c.local !== undefined && (c.local !== true || c.load !== 0 || k.job !== null || !w.depot?.active)) ||
     !nat(c.load) ||
     c.load > cartCapacity ||
     !nat(c.trips) ||
