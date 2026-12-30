@@ -38,8 +38,11 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of pods ? cetaceans : mosas ? mosasaurs : paddles ? plesiosaurs : fossil ? ichthyosaurs : catsharks) {
-    if (process.env.FISH && name !== process.env.FISH) continue;
+  const pool = pods ? cetaceans : mosas ? mosasaurs : paddles ? plesiosaurs : fossil ? ichthyosaurs : catsharks;
+  const batch = process.env.FISH ? process.env.FISH.split(",").map(n=>n.trim()) : pool;
+  assert.ok(batch.length && new Set(batch).size===batch.length);
+  for (const name of batch) assert.ok(pool.includes(name), "未登錄的批次物種 "+name);
+  for (const name of batch) {
     const { asset, length } = pods ? cetaceanModels[name] : mosas ? scullingModels[name] : paddles ? paddleModels[name] : fossil
       ? pelagicModels[name]
       : catsharkModels[name];

@@ -669,3 +669,12 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 ### 0.2.80 · 果攤員
 
 沿用專案原創員工模型與授權。src/visitor.ts 增加橘衣、深綠長褲配色，src/view.ts 重用員工步行與手臂動作，在鮮果攤接單時抬手。src/amenityView.ts 調整吊燈位置。沒有外部素材或付費服務。
+
+### 0.2.104 · 2026-12-30 · 滄龍類擴充
+
+下列兩種均為本專案原創，使用 Blender 4.3.2、Python、NumPy、SciPy、Pillow 和既有 tools/mosasaur.py、mosasaurs.py、pelagic.py、cavity.py。自製網格、蒙皮、動作及材質，內含於遊戲 public 目錄。無第三方圖像、模型、動作或音訊匯入，無新增第三方素材授權義務。圖鑑中的延伸閱讀僅為外部文字連結。中文展示名、體態、鱗色和生態數值屬遊戲復原設定。
+
+- 阿氏海蜥 [Halisaurus arambourgi](https://en.wikipedia.org/wiki/Halisaurus)，public/halisaurus.glb、halisaurus-mid.glb、halisaurus-far.glb。獨立的腹深、眼眶、後槳與鱗斑。
+- 長吻伸展龍 [Ectenosaurus clidastoides](https://en.wikipedia.org/wiki/Ectenosaurus)，public/ectenosaurus.glb、ectenosaurus-mid.glb、ectenosaurus-far.glb。獨立的長吻、胸槳、尾葉及條紋。皮膚研究延伸閱讀 [Lindgren 等，2011](https://doi.org/10.1371/journal.pone.0027343)。
+
+docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜湊見 docs/assets.json、docs/build-inputs.json。

@@ -30,6 +30,26 @@
       "speed": 0.41,
       "domain": "水生",
       "extinct": true
+    },
+    "阿氏海蜥": {
+      "asset": "halisaurus",
+      "latin": "Halisaurus arambourgi",
+      "length": 3.08,
+      "cost": 716,
+      "stride": 1.72,
+      "speed": 0.393,
+      "domain": "水生",
+      "extinct": true
+    },
+    "長吻伸展龍": {
+      "asset": "ectenosaurus",
+      "latin": "Ectenosaurus clidastoides",
+      "length": 3.55,
+      "cost": 761,
+      "stride": 2.14,
+      "speed": 0.471,
+      "domain": "水生",
+      "extinct": true
     }
   }
 }

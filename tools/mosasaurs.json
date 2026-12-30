@@ -64,5 +64,65 @@
     "pattern": "cape",
     "ground": [124, 147, 127],
     "ink": [35, 58, 54]
+  },
+  "halisaurus": {
+    "skull": 0.146,
+    "orbit": 0.0147,
+    "shoulder": 0.243,
+    "hip": 0.524,
+    "snout": 0.0126,
+    "girth": 0.064,
+    "depth": 0.071,
+    "fore": 0.1,
+    "hind": 0.086,
+    "chord": 0.077,
+    "sweep": 0.052,
+    "fluke": 0.062,
+    "tip": 0.101,
+    "drive": 1.076,
+    "teeth": 18,
+    "blunt": false,
+    "seed": 571,
+    "pattern": "slate",
+    "ground": [
+      153,
+      143,
+      102
+    ],
+    "ink": [
+      57,
+      75,
+      58
+    ]
+  },
+  "ectenosaurus": {
+    "skull": 0.169,
+    "orbit": 0.0116,
+    "shoulder": 0.268,
+    "hip": 0.569,
+    "snout": 0.0084,
+    "girth": 0.052,
+    "depth": 0.057,
+    "fore": 0.112,
+    "hind": 0.068,
+    "chord": 0.063,
+    "sweep": 0.071,
+    "fluke": 0.089,
+    "tip": 0.132,
+    "drive": 0.905,
+    "teeth": 16,
+    "blunt": false,
+    "seed": 587,
+    "pattern": "bars",
+    "ground": [
+      113,
+      149,
+      166
+    ],
+    "ink": [
+      34,
+      47,
+      70
+    ]
   }
 }

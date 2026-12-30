@@ -677,3 +677,7 @@ python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更�
 ## 0.2.96 · 關節原點與動作過渡
 
 六組恐龍匯出的骨骼有局部位置軌，重定向須同時保留平移和四元數。近、中、遠三階同名關節須有一致的局部座標與父子關係。新骨架採用前檢查 src/plant.ts 中 translatedRig 的節點辨識、三階切換與停步後接續進食，勿將飛行翼膜或其他有專屬時序的家族直接納入。[18 種契約及六種實景](transition-0296.md)
+
+## 0.2.104 · 2026-12-30 · 第二批尾推滄龍類
+
+[製程與實景](mosasaur-02104.md)。使用 --species halisaurus --species ectenosaurus 只生成六檔，沿用既有 27 骨、ScullingAction 與材質製程，未改母版。src/mosasaurs.json、tools/mosasaurs.json 與 src/mosasaurs.ts 分別保留執行資料、解剖及材質來源、生命週期及照護。src/fauna.ts 和 tools/contract.mjs 沿用家族登錄。test/mosasaurs.ts 新增跨物種的形態參數去重及頭部定位檢查。tools/reef.mjs 可使用逗號分隔 FISH 批次，拒絕空值項、重複和不在所選家族的名稱。Blender 回讀和遊戲實景仍須獨立驗證。

@@ -1,0 +1,996 @@
+{
+  "version": "0.2.104",
+  "combined": true,
+  "results": [
+    {
+      "species": "虹鱒",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1823
+    },
+    {
+      "species": "虹鱒",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1823
+    },
+    {
+      "species": "虹鱒",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1823
+    },
+    {
+      "species": "北極紅點鮭",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1771
+    },
+    {
+      "species": "北極紅點鮭",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1771
+    },
+    {
+      "species": "北極紅點鮭",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1771
+    },
+    {
+      "species": "北極茴魚",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1835
+    },
+    {
+      "species": "北極茴魚",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1835
+    },
+    {
+      "species": "北極茴魚",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1835
+    },
+    {
+      "species": "河鱸",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1767
+    },
+    {
+      "species": "河鱸",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1767
+    },
+    {
+      "species": "河鱸",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1767
+    },
+    {
+      "species": "黃鱸",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1763
+    },
+    {
+      "species": "黃鱸",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1763
+    },
+    {
+      "species": "黃鱸",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1763
+    },
+    {
+      "species": "玻璃梭鱸",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1811
+    },
+    {
+      "species": "玻璃梭鱸",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1811
+    },
+    {
+      "species": "玻璃梭鱸",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1811
+    },
+    {
+      "species": "錦鯉",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1871
+    },
+    {
+      "species": "錦鯉",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1871
+    },
+    {
+      "species": "錦鯉",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1871
+    },
+    {
+      "species": "小斑貓鯊",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1807
+    },
+    {
+      "species": "小斑貓鯊",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1807
+    },
+    {
+      "species": "小斑貓鯊",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1807
+    },
+    {
+      "species": "條紋貓鯊",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1871
+    },
+    {
+      "species": "條紋貓鯊",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1871
+    },
+    {
+      "species": "條紋貓鯊",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1871
+    },
+    {
+      "species": "豹紋貓鯊",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1795
+    },
+    {
+      "species": "豹紋貓鯊",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1795
+    },
+    {
+      "species": "豹紋貓鯊",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1795
+    },
+    {
+      "species": "普通魚龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1873
+    },
+    {
+      "species": "普通魚龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1873
+    },
+    {
+      "species": "普通魚龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1873
+    },
+    {
+      "species": "狹翼魚龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1857
+    },
+    {
+      "species": "狹翼魚龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1857
+    },
+    {
+      "species": "狹翼魚龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1857
+    },
+    {
+      "species": "混魚龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1798
+    },
+    {
+      "species": "混魚龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1798
+    },
+    {
+      "species": "混魚龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1798
+    },
+    {
+      "species": "細吻魚龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1873
+    },
+    {
+      "species": "細吻魚龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1873
+    },
+    {
+      "species": "細吻魚龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1873
+    },
+    {
+      "species": "豪夫魚龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1818
+    },
+    {
+      "species": "豪夫魚龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1818
+    },
+    {
+      "species": "豪夫魚龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1818
+    },
+    {
+      "species": "蛇頸龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1786
+    },
+    {
+      "species": "蛇頸龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1786
+    },
+    {
+      "species": "蛇頸龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1786
+    },
+    {
+      "species": "海洋龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1818
+    },
+    {
+      "species": "海洋龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1818
+    },
+    {
+      "species": "海洋龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1818
+    },
+    {
+      "species": "絲萊龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1857
+    },
+    {
+      "species": "絲萊龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1857
+    },
+    {
+      "species": "絲萊龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1857
+    },
+    {
+      "species": "小鎖龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1828
+    },
+    {
+      "species": "小鎖龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1828
+    },
+    {
+      "species": "小鎖龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1828
+    },
+    {
+      "species": "始蛇頸龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1810
+    },
+    {
+      "species": "始蛇頸龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1810
+    },
+    {
+      "species": "始蛇頸龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1810
+    },
+    {
+      "species": "硬椎龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1849
+    },
+    {
+      "species": "硬椎龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1849
+    },
+    {
+      "species": "硬椎龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1849
+    },
+    {
+      "species": "龍骨齒龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1845
+    },
+    {
+      "species": "龍骨齒龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1845
+    },
+    {
+      "species": "龍骨齒龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1845
+    },
+    {
+      "species": "磷酸鹽龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1873
+    },
+    {
+      "species": "磷酸鹽龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1873
+    },
+    {
+      "species": "磷酸鹽龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1873
+    },
+    {
+      "species": "阿氏海蜥",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1810
+    },
+    {
+      "species": "阿氏海蜥",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1810
+    },
+    {
+      "species": "阿氏海蜥",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1810
+    },
+    {
+      "species": "長吻伸展龍",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1849
+    },
+    {
+      "species": "長吻伸展龍",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1849
+    },
+    {
+      "species": "長吻伸展龍",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1849
+    },
+    {
+      "species": "港灣鼠海豚",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1802
+    },
+    {
+      "species": "港灣鼠海豚",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1802
+    },
+    {
+      "species": "港灣鼠海豚",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1802
+    },
+    {
+      "species": "黑白海豚",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1786
+    },
+    {
+      "species": "黑白海豚",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1786
+    },
+    {
+      "species": "黑白海豚",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1786
+    },
+    {
+      "species": "赫氏矮海豚",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1810
+    },
+    {
+      "species": "赫氏矮海豚",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1810
+    },
+    {
+      "species": "赫氏矮海豚",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1810
+    },
+    {
+      "species": "棘背鰩",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1931
+    },
+    {
+      "species": "棘背鰩",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1931
+    },
+    {
+      "species": "棘背鰩",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1931
+    },
+    {
+      "species": "波紋鰩",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1799
+    },
+    {
+      "species": "波紋鰩",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1799
+    },
+    {
+      "species": "波紋鰩",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1799
+    },
+    {
+      "species": "斑點鰩",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1795
+    },
+    {
+      "species": "斑點鰩",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1795
+    },
+    {
+      "species": "斑點鰩",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1795
+    },
+    {
+      "species": "金斑鰩",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1811
+    },
+    {
+      "species": "金斑鰩",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1811
+    },
+    {
+      "species": "金斑鰩",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1811
+    },
+    {
+      "species": "藍眼斑鰩",
+      "layers": 1,
+      "doors": [
+        52
+      ],
+      "cost": 45,
+      "at": 1877
+    },
+    {
+      "species": "藍眼斑鰩",
+      "layers": 2,
+      "doors": [
+        37,
+        52
+      ],
+      "cost": 90,
+      "at": 1877
+    },
+    {
+      "species": "藍眼斑鰩",
+      "layers": 3,
+      "doors": [
+        22,
+        37,
+        52
+      ],
+      "cost": 135,
+      "at": 1877
+    }
+  ]
+}

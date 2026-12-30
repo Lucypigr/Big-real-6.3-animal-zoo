@@ -175,6 +175,14 @@
     },
     "source": "0b73fc4b277c988116323f6db7097a70c0f76122cd20b1ff4ec0c9d8b194132a"
   },
+  "ectenosaurus": {
+    "outputs": {
+      "ectenosaurus-far.glb": "28f0474278c128645bfe08e3e3c93adac914e46dee4def8df81665f7b5d8d830",
+      "ectenosaurus-mid.glb": "64a58cd580d41b4edc9f3b05cfe5a9b5f521716c526e96a68d5a879a2d0d65df",
+      "ectenosaurus.glb": "6aa2fdf4d949940f010c2e293c4c91cdf1cd847692afe7823774b935055f143f"
+    },
+    "source": "5bdbeda23b32edc38a8666ca9a7dfb6ff680d1fcf99a6627406359f829dc54fd"
+  },
   "edaphosaurus": {
     "outputs": {
       "edaphosaurus-far.glb": "9cfe260ab06cb9514ee1268d23977f12465e60422227c782eead466ae0fd3972",
@@ -262,6 +270,14 @@
       "haast.glb": "0bb731937639e699a39cb06b417278ff9522a1a6555c731ac98400975cdf0b61"
     },
     "source": "635ed3c89165c6bd454ae8b87976039c8a2aa7eb495ec94f3211692a2f0f400f"
+  },
+  "halisaurus": {
+    "outputs": {
+      "halisaurus-far.glb": "573c0f5bc8f815db1f9c472a365d3c54df93de3dfa4c1ec4132d51e5e05a460f",
+      "halisaurus-mid.glb": "c2b339c3421e06fc288505e8a2a8805e688ae0f3659a5d63a417a292a7af3c44",
+      "halisaurus.glb": "63ecfcd4609b5f82b19415e8491018b9a8f5147bd9d79f1532e0046d54dffeeb"
+    },
+    "source": "3694ae9bb3523ff9fb6afa4fc94ef57628554f89f04c5e65ec8b63ea1733390b"
   },
   "hauffiopteryx": {
     "outputs": {

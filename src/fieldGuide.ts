@@ -108,6 +108,14 @@ const plates: Record<string, [string, string, string?]> = {
     "北海道出土的磷酸鹽龍眼眶很大，左右視野在前方重疊，可能有助於判斷獵物的距離。",
     wiki + "Phosphorosaurus",
   ],
+  halisaurus: [
+    "阿氏海蜥的化石出自摩洛哥的磷酸鹽礦層。牠用肺呼吸，觀察牠如何把吻端探出水面。",
+    wiki + "Halisaurus",
+  ],
+  ectenosaurus: [
+    "長吻伸展龍有狹長的顎。堪薩斯出土的皮膚化石保存著鱗片及交錯纖維，可能有助於穩定軀幹。",
+    wiki + "Ectenosaurus",
+  ],
   plesiosaurus: [
     "蛇頸龍有小頭、細頸、寬闊軀幹及兩對槳肢。安寧於英格蘭海岸發現著名的完整骨架。",
     wiki + "Plesiosaurus",
