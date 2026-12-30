@@ -1,3 +1,4 @@
+import { pondPlan } from "../src/pondPlan.ts";
 import fs from "node:fs";
 import { pending, respondDig, sites } from "../src/dig.ts";
 import { explore } from "../src/institute.ts";
@@ -33,8 +34,10 @@ for (const { species, family } of rigContracts.values()) {
     assert.equal(w.animals.length, initial);
     assert.equal(borrow(w, 3600), "");
     if (species === "細吻魚龍") {
-      row.expanded = [155, 156, 157, 158];
-      for (const p of row.expanded) assert.equal(edit(w, p, "池塘"), "");
+      const q = pondPlan(w,1);
+      assert.ok(q.next,q.issue);
+      row.expanded = q.cells;
+      w = reload(q.next);
     }
     if (species === "異齒龍") {
       assert.equal(edit(w, 95, "食臺"), "");

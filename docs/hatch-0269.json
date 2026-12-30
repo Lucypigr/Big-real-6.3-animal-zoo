@@ -1,0 +1,642 @@
+[
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "domain": "飛行",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 5,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "domain": "陸地",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "培育中止",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 8,
+    "health": 100,
+    "uses": 2
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 5,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 8,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "domain": "陸地",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "tray": 95,
+    "cell": 80,
+    "visited": 5,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "domain": "水生",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "培育中止",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 83,
+    "visited": 13,
+    "health": 100,
+    "uses": 2
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 83,
+    "visited": 6,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "培育中止",
+      "待檢疫",
+      "可安置"
+    ],
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "cell": 81,
+    "visited": 5,
+    "health": 100,
+    "uses": 2
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "domain": "飛行",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 80,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "domain": "飛行",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "domain": "飛行",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "培育中止",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 8,
+    "health": 100,
+    "uses": 2
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 6,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "domain": "水生",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "domain": "水生",
+    "results": [
+      "線索中斷",
+      "線索中斷",
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 3,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 6,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "domain": "水生",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 82,
+    "visited": 8,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 82,
+    "visited": 8,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "domain": "水生",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 4,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "domain": "陸地",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 6,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 12,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "domain": "陸地",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 6,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 8,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 11,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 8,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "domain": "陸地",
+    "results": [
+      "線索中斷",
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 7,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "待檢疫",
+      "待治療",
+      "可安置"
+    ],
+    "cell": 81,
+    "visited": 5,
+    "health": 100,
+    "uses": 1
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "domain": "陸地",
+    "results": [
+      "化石入藏",
+      "重建完成",
+      "培育中止",
+      "培育中止",
+      "待檢疫",
+      "可安置"
+    ],
+    "cell": 79,
+    "visited": 9,
+    "health": 100,
+    "uses": 3
+  }
+]

@@ -1,10 +1,10 @@
 import { evidence } from "./evidence.mjs";
-import { isBenthos } from "../src/catsharks.ts";
+import { pondPlan } from "../src/pondPlan.ts";
 import { isSkate } from "../src/skates.ts";
 // Replays the normal paired nursery flow, including paid pond extensions.
 import { demo, tick, edit, toolCost } from "../src/world.ts";
 import { rigContracts } from "../src/fauna.ts";
-import { begin, condition, sex } from "../src/family.ts";
+import { begin, condition, familySpace, sex } from "../src/family.ts";
 import { midpoint, offspring } from "../src/traits.ts";
 import { decode } from "../src/archive.ts";
 import fs from "node:fs";
@@ -27,17 +27,13 @@ for (const { species, family } of rigContracts.values()) {
     if (reason) {
       assert.match(reason, /擴充/);
       assert.equal(begin(w, 1, 2), reason);
-      const pond =
-        ["ichthyosaur","plesiosaur","mosasaur","cetacean"].includes(family)
-          ? (species === "細吻魚龍" ? [129, 155, 156, 157, 158] : [84])
-          : isBenthos(species)
-            ? [141, 142, 143, 95, 110, 125, 140]
-            : [99, 100, 115, 126, 127, 128, 129];
-      while (w.cash < pond.length * toolCost("池塘") && w.time < 1200) tick(w);
-      for (const p of pond) {
-        assert.equal(edit(w, p, "池塘"), "");
-        r.expanded.push(p);
-      }
+      const cost = familySpace(w,w.animals[0]).gap * toolCost("池塘");
+      while (w.cash < cost && w.time < 1200) tick(w);
+      const q = pondPlan(w,1);
+      assert.ok(q.next,q.issue);
+      assert.equal(w.cash - q.next.cash,cost);
+      w = reload(q.next);
+      r.expanded = q.cells;
       if (isSkate(species)) {
         assert.equal(edit(w, 124, "食臺"), "");
         r.tray = 124;

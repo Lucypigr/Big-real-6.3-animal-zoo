@@ -10,7 +10,7 @@ import { isDenMammal } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { signals } from "./nuptial.ts";
 import { isSalmonid } from "./school.ts";
-import { catalog } from "./world.ts";
+import { catalog, toolCost } from "./world.ts";
 import { describe } from "./journal.ts";
 import { shelfLife } from "./sharing.ts";
 import { pigmentLabel } from "./pigment.ts";
@@ -46,6 +46,7 @@ export function familyPanel(
   back: () => void,
   follow: (peer?: number) => void,
   memorial: (id?:number)=>void,
+  extend: () => void,
 ) {
   p.id = "family";
   const count = w.animals.length;
@@ -117,6 +118,9 @@ export function familyPanel(
   bar.max = dam ? broodTime(incubation[a.species], dam, lookup(dam.brood!.sire)) : incubation[a.species];
   bar.hidden = true;
   section.append(bar);
+  const pond = catalog[a.species].domain === "水生"
+    ? action("試算擴池", extend)
+    : undefined;
   const buttons = new Map<Animal, HTMLButtonElement>();
   let stop: HTMLButtonElement | undefined;
   if (dam) {
@@ -297,6 +301,11 @@ export function familyPanel(
       if (kind) p.textContent += "\n" + kind + " " + peer.id;
     }
     const space = familySpace(w, subject);
+    if (pond) {
+      pond.hidden = !space.gap;
+      const label = "試算擴池 " + space.gap + " 格 · $" + space.gap * toolCost("池塘");
+      if (pond.textContent !== label) pond.textContent = label;
+    }
     const habitat =
       catalog[subject.species].domain === "水生" ? "水域" : "活動區";
     const forecast =

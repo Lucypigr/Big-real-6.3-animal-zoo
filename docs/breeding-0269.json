@@ -1,0 +1,1957 @@
+[
+  {
+    "species": "黑鳶",
+    "family": "aviary",
+    "expanded": [],
+    "laid": 726,
+    "born": 1026,
+    "estimate": {
+      "mass": 58,
+      "fertility": 59,
+      "resilience": 52,
+      "adaptation": 47
+    },
+    "actual": {
+      "mass": 64,
+      "fertility": 53,
+      "resilience": 48,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "expanded": [],
+    "laid": 726,
+    "born": 1086,
+    "estimate": {
+      "mass": 43,
+      "fertility": 60,
+      "resilience": 53,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 63,
+      "resilience": 47,
+      "adaptation": 44
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "expanded": [],
+    "laid": 1300,
+    "born": 1700,
+    "estimate": {
+      "mass": 43,
+      "fertility": 50,
+      "resilience": 49,
+      "adaptation": 39
+    },
+    "actual": {
+      "mass": 44,
+      "fertility": 46,
+      "resilience": 53,
+      "adaptation": 42
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "虹鱒",
+    "family": "school",
+    "expanded": [
+      84,
+      85,
+      99
+    ],
+    "laid": 223,
+    "born": 463,
+    "estimate": {
+      "mass": 52,
+      "fertility": 35,
+      "resilience": 54,
+      "adaptation": 37
+    },
+    "actual": {
+      "mass": 57,
+      "fertility": 34,
+      "resilience": 49,
+      "adaptation": 40
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "北極紅點鮭",
+    "family": "school",
+    "expanded": [
+      84,
+      85,
+      99,
+      100,
+      95,
+      110,
+      115
+    ],
+    "laid": 859,
+    "born": 1119,
+    "estimate": {
+      "mass": 55,
+      "fertility": 43,
+      "resilience": 51,
+      "adaptation": 47
+    },
+    "actual": {
+      "mass": 59,
+      "fertility": 38,
+      "resilience": 56,
+      "adaptation": 42
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "北極茴魚",
+    "family": "school",
+    "expanded": [
+      84,
+      85,
+      99,
+      100,
+      95,
+      110,
+      115
+    ],
+    "laid": 384,
+    "born": 604,
+    "estimate": {
+      "mass": 58,
+      "fertility": 49,
+      "resilience": 54,
+      "adaptation": 44
+    },
+    "actual": {
+      "mass": 61,
+      "fertility": 43,
+      "resilience": 48,
+      "adaptation": 44
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "河鱸",
+    "family": "percid",
+    "expanded": [
+      84,
+      85,
+      99
+    ],
+    "laid": 323,
+    "born": 533,
+    "estimate": {
+      "mass": 52,
+      "fertility": 49,
+      "resilience": 55,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 57,
+      "fertility": 52,
+      "resilience": 51,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "黃鱸",
+    "family": "percid",
+    "expanded": [
+      84,
+      85,
+      99
+    ],
+    "laid": 316,
+    "born": 516,
+    "estimate": {
+      "mass": 41,
+      "fertility": 42,
+      "resilience": 56,
+      "adaptation": 46
+    },
+    "actual": {
+      "mass": 46,
+      "fertility": 41,
+      "resilience": 56,
+      "adaptation": 46
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "expanded": [
+      84,
+      85,
+      99,
+      100,
+      95,
+      110,
+      115
+    ],
+    "laid": 213,
+    "born": 483,
+    "estimate": {
+      "mass": 49,
+      "fertility": 52,
+      "resilience": 53,
+      "adaptation": 39
+    },
+    "actual": {
+      "mass": 51,
+      "fertility": 52,
+      "resilience": 59,
+      "adaptation": 40
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "錦鯉",
+    "family": "koi",
+    "expanded": [],
+    "laid": 754,
+    "born": 934,
+    "estimate": {
+      "mass": 61,
+      "fertility": 41,
+      "resilience": 57,
+      "adaptation": 64
+    },
+    "actual": {
+      "mass": 62,
+      "fertility": 41,
+      "resilience": 55,
+      "adaptation": 68
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "赤狐",
+    "family": "fox",
+    "expanded": [],
+    "laid": 188,
+    "born": 448,
+    "estimate": {
+      "mass": 45,
+      "fertility": 63,
+      "resilience": 50,
+      "adaptation": 51
+    },
+    "actual": {
+      "mass": 47,
+      "fertility": 67,
+      "resilience": 50,
+      "adaptation": 56
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "北極狐",
+    "family": "fox",
+    "expanded": [],
+    "laid": 196,
+    "born": 476,
+    "estimate": {
+      "mass": 57,
+      "fertility": 41,
+      "resilience": 35,
+      "adaptation": 50
+    },
+    "actual": {
+      "mass": 60,
+      "fertility": 43,
+      "resilience": 41,
+      "adaptation": 55
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "普氏野馬",
+    "family": "equid",
+    "expanded": [],
+    "laid": 220,
+    "born": 680,
+    "estimate": {
+      "mass": 48,
+      "fertility": 42,
+      "resilience": 60,
+      "adaptation": 45
+    },
+    "actual": {
+      "mass": 47,
+      "fertility": 39,
+      "resilience": 61,
+      "adaptation": 40
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "平原斑馬",
+    "family": "equid",
+    "expanded": [],
+    "laid": 212,
+    "born": 662,
+    "estimate": {
+      "mass": 37,
+      "fertility": 60,
+      "resilience": 48,
+      "adaptation": 59
+    },
+    "actual": {
+      "mass": 38,
+      "fertility": 61,
+      "resilience": 51,
+      "adaptation": 62
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "格氏斑馬",
+    "family": "equid",
+    "expanded": [],
+    "laid": 208,
+    "born": 698,
+    "estimate": {
+      "mass": 53,
+      "fertility": 42,
+      "resilience": 61,
+      "adaptation": 34
+    },
+    "actual": {
+      "mass": 53,
+      "fertility": 38,
+      "resilience": 63,
+      "adaptation": 32
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "山斑馬",
+    "family": "equid",
+    "expanded": [],
+    "laid": 1516,
+    "born": 1986,
+    "estimate": {
+      "mass": 58,
+      "fertility": 37,
+      "resilience": 66,
+      "adaptation": 42
+    },
+    "actual": {
+      "mass": 61,
+      "fertility": 41,
+      "resilience": 62,
+      "adaptation": 48
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "expanded": [],
+    "laid": 204,
+    "born": 514,
+    "estimate": {
+      "mass": 59,
+      "fertility": 41,
+      "resilience": 44,
+      "adaptation": 55
+    },
+    "actual": {
+      "mass": 60,
+      "fertility": 40,
+      "resilience": 44,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "expanded": [],
+    "laid": 196,
+    "born": 556,
+    "estimate": {
+      "mass": 53,
+      "fertility": 43,
+      "resilience": 65,
+      "adaptation": 54
+    },
+    "actual": {
+      "mass": 55,
+      "fertility": 49,
+      "resilience": 64,
+      "adaptation": 60
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "expanded": [],
+    "laid": 212,
+    "born": 542,
+    "estimate": {
+      "mass": 53,
+      "fertility": 62,
+      "resilience": 64,
+      "adaptation": 54
+    },
+    "actual": {
+      "mass": 58,
+      "fertility": 56,
+      "resilience": 60,
+      "adaptation": 59
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "expanded": [],
+    "laid": 244,
+    "born": 664,
+    "estimate": {
+      "mass": 42,
+      "fertility": 59,
+      "resilience": 59,
+      "adaptation": 55
+    },
+    "actual": {
+      "mass": 45,
+      "fertility": 53,
+      "resilience": 63,
+      "adaptation": 57
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "expanded": [],
+    "laid": 319,
+    "born": 699,
+    "estimate": {
+      "mass": 48,
+      "fertility": 56,
+      "resilience": 45,
+      "adaptation": 66
+    },
+    "actual": {
+      "mass": 49,
+      "fertility": 58,
+      "resilience": 39,
+      "adaptation": 71
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "灣鱷",
+    "family": "river",
+    "expanded": [],
+    "laid": 1373,
+    "born": 1713,
+    "estimate": {
+      "mass": 52,
+      "fertility": 58,
+      "resilience": 54,
+      "adaptation": 48
+    },
+    "actual": {
+      "mass": 53,
+      "fertility": 55,
+      "resilience": 56,
+      "adaptation": 45
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "laid": 295,
+    "born": 625,
+    "estimate": {
+      "mass": 52,
+      "fertility": 42,
+      "resilience": 52,
+      "adaptation": 40
+    },
+    "actual": {
+      "mass": 50,
+      "fertility": 38,
+      "resilience": 52,
+      "adaptation": 43
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "laid": 271,
+    "born": 691,
+    "estimate": {
+      "mass": 43,
+      "fertility": 47,
+      "resilience": 58,
+      "adaptation": 43
+    },
+    "actual": {
+      "mass": 46,
+      "fertility": 48,
+      "resilience": 54,
+      "adaptation": 46
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "laid": 283,
+    "born": 653,
+    "estimate": {
+      "mass": 41,
+      "fertility": 68,
+      "resilience": 63,
+      "adaptation": 65
+    },
+    "actual": {
+      "mass": 37,
+      "fertility": 72,
+      "resilience": 60,
+      "adaptation": 64
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "梅花鹿",
+    "family": "cervid",
+    "expanded": [],
+    "laid": 1566,
+    "born": 1946,
+    "estimate": {
+      "mass": 52,
+      "fertility": 40,
+      "resilience": 49,
+      "adaptation": 38
+    },
+    "actual": {
+      "mass": 47,
+      "fertility": 34,
+      "resilience": 50,
+      "adaptation": 39
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "印度花鹿",
+    "family": "cervid",
+    "expanded": [],
+    "laid": 192,
+    "born": 592,
+    "estimate": {
+      "mass": 54,
+      "fertility": 70,
+      "resilience": 50,
+      "adaptation": 40
+    },
+    "actual": {
+      "mass": 58,
+      "fertility": 66,
+      "resilience": 46,
+      "adaptation": 35
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "白尾鹿",
+    "family": "cervid",
+    "expanded": [],
+    "laid": 192,
+    "born": 532,
+    "estimate": {
+      "mass": 38,
+      "fertility": 68,
+      "resilience": 42,
+      "adaptation": 59
+    },
+    "actual": {
+      "mass": 38,
+      "fertility": 71,
+      "resilience": 41,
+      "adaptation": 63
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "expanded": [
+      84
+    ],
+    "laid": 173,
+    "born": 623,
+    "estimate": {
+      "mass": 42,
+      "fertility": 47,
+      "resilience": 58,
+      "adaptation": 53
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 51,
+      "resilience": 55,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 3
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "expanded": [
+      84
+    ],
+    "laid": 163,
+    "born": 643,
+    "estimate": {
+      "mass": 38,
+      "fertility": 63,
+      "resilience": 60,
+      "adaptation": 51
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 63,
+      "resilience": 56,
+      "adaptation": 53
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "expanded": [],
+    "laid": 240,
+    "born": 610,
+    "estimate": {
+      "mass": 52,
+      "fertility": 56,
+      "resilience": 47,
+      "adaptation": 48
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 50,
+      "resilience": 47,
+      "adaptation": 43
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "expanded": [
+      84,
+      85,
+      99,
+      100,
+      115
+    ],
+    "laid": 173,
+    "born": 683,
+    "estimate": {
+      "mass": 70,
+      "fertility": 52,
+      "resilience": 57,
+      "adaptation": 68
+    },
+    "actual": {
+      "mass": 67,
+      "fertility": 52,
+      "resilience": 58,
+      "adaptation": 69
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "expanded": [
+      84
+    ],
+    "laid": 183,
+    "born": 603,
+    "estimate": {
+      "mass": 47,
+      "fertility": 39,
+      "resilience": 46,
+      "adaptation": 39
+    },
+    "actual": {
+      "mass": 43,
+      "fertility": 39,
+      "resilience": 48,
+      "adaptation": 45
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "expanded": [],
+    "laid": 1046,
+    "born": 1406,
+    "estimate": {
+      "mass": 39,
+      "fertility": 34,
+      "resilience": 46,
+      "adaptation": 56
+    },
+    "actual": {
+      "mass": 45,
+      "fertility": 39,
+      "resilience": 46,
+      "adaptation": 52
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "expanded": [],
+    "laid": 1300,
+    "born": 1640,
+    "estimate": {
+      "mass": 51,
+      "fertility": 44,
+      "resilience": 40,
+      "adaptation": 48
+    },
+    "actual": {
+      "mass": 53,
+      "fertility": 46,
+      "resilience": 42,
+      "adaptation": 45
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "expanded": [],
+    "laid": 524,
+    "born": 804,
+    "estimate": {
+      "mass": 52,
+      "fertility": 45,
+      "resilience": 50,
+      "adaptation": 66
+    },
+    "actual": {
+      "mass": 48,
+      "fertility": 46,
+      "resilience": 50,
+      "adaptation": 62
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "巴西龜",
+    "family": "terrapin",
+    "expanded": [],
+    "laid": 1002,
+    "born": 1352,
+    "estimate": {
+      "mass": 43,
+      "fertility": 59,
+      "resilience": 42,
+      "adaptation": 38
+    },
+    "actual": {
+      "mass": 49,
+      "fertility": 56,
+      "resilience": 43,
+      "adaptation": 39
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "錦龜",
+    "family": "terrapin",
+    "expanded": [],
+    "laid": 1330,
+    "born": 1640,
+    "estimate": {
+      "mass": 43,
+      "fertility": 55,
+      "resilience": 51,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 40,
+      "fertility": 52,
+      "resilience": 55,
+      "adaptation": 49
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "expanded": [],
+    "laid": 433,
+    "born": 853,
+    "estimate": {
+      "mass": 48,
+      "fertility": 50,
+      "resilience": 54,
+      "adaptation": 61
+    },
+    "actual": {
+      "mass": 53,
+      "fertility": 51,
+      "resilience": 57,
+      "adaptation": 67
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "expanded": [],
+    "laid": 250,
+    "born": 800,
+    "estimate": {
+      "mass": 59,
+      "fertility": 44,
+      "resilience": 53,
+      "adaptation": 46
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 39,
+      "resilience": 48,
+      "adaptation": 42
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "expanded": [],
+    "laid": 255,
+    "born": 735,
+    "estimate": {
+      "mass": 40,
+      "fertility": 42,
+      "resilience": 57,
+      "adaptation": 44
+    },
+    "actual": {
+      "mass": 38,
+      "fertility": 48,
+      "resilience": 61,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "expanded": [],
+    "laid": 201,
+    "born": 651,
+    "estimate": {
+      "mass": 39,
+      "fertility": 38,
+      "resilience": 33,
+      "adaptation": 54
+    },
+    "actual": {
+      "mass": 35,
+      "fertility": 40,
+      "resilience": 38,
+      "adaptation": 54
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "expanded": [],
+    "laid": 189,
+    "born": 609,
+    "estimate": {
+      "mass": 40,
+      "fertility": 47,
+      "resilience": 59,
+      "adaptation": 53
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 43,
+      "resilience": 54,
+      "adaptation": 52
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "expanded": [],
+    "laid": 205,
+    "born": 715,
+    "estimate": {
+      "mass": 62,
+      "fertility": 44,
+      "resilience": 67,
+      "adaptation": 54
+    },
+    "actual": {
+      "mass": 62,
+      "fertility": 39,
+      "resilience": 64,
+      "adaptation": 60
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "expanded": [],
+    "laid": 197,
+    "born": 597,
+    "estimate": {
+      "mass": 48,
+      "fertility": 44,
+      "resilience": 51,
+      "adaptation": 38
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 50,
+      "resilience": 57,
+      "adaptation": 39
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "expanded": [
+      84
+    ],
+    "laid": 168,
+    "born": 678,
+    "estimate": {
+      "mass": 59,
+      "fertility": 49,
+      "resilience": 42,
+      "adaptation": 57
+    },
+    "actual": {
+      "mass": 53,
+      "fertility": 53,
+      "resilience": 36,
+      "adaptation": 54
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "expanded": [],
+    "laid": 183,
+    "born": 593,
+    "estimate": {
+      "mass": 46,
+      "fertility": 41,
+      "resilience": 44,
+      "adaptation": 45
+    },
+    "actual": {
+      "mass": 43,
+      "fertility": 42,
+      "resilience": 42,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "expanded": [
+      84
+    ],
+    "laid": 163,
+    "born": 633,
+    "estimate": {
+      "mass": 32,
+      "fertility": 54,
+      "resilience": 48,
+      "adaptation": 44
+    },
+    "actual": {
+      "mass": 26,
+      "fertility": 59,
+      "resilience": 50,
+      "adaptation": 38
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "expanded": [
+      84
+    ],
+    "laid": 158,
+    "born": 648,
+    "estimate": {
+      "mass": 42,
+      "fertility": 53,
+      "resilience": 60,
+      "adaptation": 53
+    },
+    "actual": {
+      "mass": 38,
+      "fertility": 47,
+      "resilience": 65,
+      "adaptation": 54
+    },
+    "health": 100,
+    "meals": 3
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "expanded": [],
+    "laid": 193,
+    "born": 573,
+    "estimate": {
+      "mass": 49,
+      "fertility": 48,
+      "resilience": 39,
+      "adaptation": 41
+    },
+    "actual": {
+      "mass": 49,
+      "fertility": 52,
+      "resilience": 40,
+      "adaptation": 44
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "expanded": [
+      84
+    ],
+    "laid": 173,
+    "born": 603,
+    "estimate": {
+      "mass": 33,
+      "fertility": 41,
+      "resilience": 37,
+      "adaptation": 39
+    },
+    "actual": {
+      "mass": 39,
+      "fertility": 45,
+      "resilience": 33,
+      "adaptation": 33
+    },
+    "health": 100,
+    "meals": 3
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "expanded": [
+      84
+    ],
+    "laid": 173,
+    "born": 633,
+    "estimate": {
+      "mass": 44,
+      "fertility": 53,
+      "resilience": 54,
+      "adaptation": 58
+    },
+    "actual": {
+      "mass": 48,
+      "fertility": 52,
+      "resilience": 55,
+      "adaptation": 62
+    },
+    "health": 100,
+    "meals": 3
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "expanded": [
+      84
+    ],
+    "laid": 163,
+    "born": 643,
+    "estimate": {
+      "mass": 48,
+      "fertility": 48,
+      "resilience": 58,
+      "adaptation": 55
+    },
+    "actual": {
+      "mass": 45,
+      "fertility": 42,
+      "resilience": 58,
+      "adaptation": 54
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "expanded": [
+      84
+    ],
+    "laid": 205,
+    "born": 715,
+    "estimate": {
+      "mass": 55,
+      "fertility": 45,
+      "resilience": 44,
+      "adaptation": 65
+    },
+    "actual": {
+      "mass": 59,
+      "fertility": 40,
+      "resilience": 39,
+      "adaptation": 65
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "expanded": [],
+    "laid": 250,
+    "born": 870,
+    "estimate": {
+      "mass": 37,
+      "fertility": 59,
+      "resilience": 63,
+      "adaptation": 37
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 60,
+      "resilience": 67,
+      "adaptation": 33
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "expanded": [],
+    "laid": 240,
+    "born": 840,
+    "estimate": {
+      "mass": 44,
+      "fertility": 50,
+      "resilience": 51,
+      "adaptation": 52
+    },
+    "actual": {
+      "mass": 43,
+      "fertility": 47,
+      "resilience": 56,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "expanded": [],
+    "laid": 240,
+    "born": 820,
+    "estimate": {
+      "mass": 49,
+      "fertility": 53,
+      "resilience": 40,
+      "adaptation": 56
+    },
+    "actual": {
+      "mass": 52,
+      "fertility": 48,
+      "resilience": 44,
+      "adaptation": 62
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "棘背鰩",
+    "family": "skate",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "tray": 124,
+    "laid": 311,
+    "born": 701,
+    "estimate": {
+      "mass": 45,
+      "fertility": 50,
+      "resilience": 61,
+      "adaptation": 55
+    },
+    "actual": {
+      "mass": 42,
+      "fertility": 48,
+      "resilience": 63,
+      "adaptation": 60
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "波紋鰩",
+    "family": "skate",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "tray": 124,
+    "laid": 287,
+    "born": 697,
+    "estimate": {
+      "mass": 55,
+      "fertility": 63,
+      "resilience": 52,
+      "adaptation": 52
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 63,
+      "resilience": 48,
+      "adaptation": 54
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "斑點鰩",
+    "family": "skate",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "tray": 124,
+    "laid": 283,
+    "born": 713,
+    "estimate": {
+      "mass": 53,
+      "fertility": 42,
+      "resilience": 43,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 59,
+      "fertility": 37,
+      "resilience": 46,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "金斑鰩",
+    "family": "skate",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "tray": 124,
+    "laid": 299,
+    "born": 759,
+    "estimate": {
+      "mass": 53,
+      "fertility": 38,
+      "resilience": 46,
+      "adaptation": 56
+    },
+    "actual": {
+      "mass": 51,
+      "fertility": 33,
+      "resilience": 51,
+      "adaptation": 56
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "expanded": [
+      84,
+      85,
+      99,
+      100
+    ],
+    "tray": 124,
+    "laid": 275,
+    "born": 635,
+    "estimate": {
+      "mass": 53,
+      "fertility": 50,
+      "resilience": 59,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 46,
+      "resilience": 54,
+      "adaptation": 44
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "虎",
+    "family": "felid",
+    "expanded": [],
+    "laid": 176,
+    "born": 686,
+    "estimate": {
+      "mass": 60,
+      "fertility": 33,
+      "resilience": 47,
+      "adaptation": 47
+    },
+    "actual": {
+      "mass": 55,
+      "fertility": 27,
+      "resilience": 43,
+      "adaptation": 49
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "花豹",
+    "family": "felid",
+    "expanded": [],
+    "laid": 168,
+    "born": 598,
+    "estimate": {
+      "mass": 46,
+      "fertility": 32,
+      "resilience": 51,
+      "adaptation": 47
+    },
+    "actual": {
+      "mass": 46,
+      "fertility": 38,
+      "resilience": 46,
+      "adaptation": 44
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "美洲獅",
+    "family": "felid",
+    "expanded": [],
+    "laid": 176,
+    "born": 636,
+    "estimate": {
+      "mass": 48,
+      "fertility": 39,
+      "resilience": 51,
+      "adaptation": 60
+    },
+    "actual": {
+      "mass": 45,
+      "fertility": 34,
+      "resilience": 56,
+      "adaptation": 64
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "獵豹",
+    "family": "felid",
+    "expanded": [],
+    "laid": 164,
+    "born": 604,
+    "estimate": {
+      "mass": 64,
+      "fertility": 48,
+      "resilience": 51,
+      "adaptation": 46
+    },
+    "actual": {
+      "mass": 58,
+      "fertility": 42,
+      "resilience": 53,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "expanded": [],
+    "laid": 180,
+    "born": 660,
+    "estimate": {
+      "mass": 42,
+      "fertility": 62,
+      "resilience": 64,
+      "adaptation": 61
+    },
+    "actual": {
+      "mass": 40,
+      "fertility": 68,
+      "resilience": 66,
+      "adaptation": 55
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "南非劍羚",
+    "family": "bovid",
+    "expanded": [],
+    "laid": 1566,
+    "born": 2006,
+    "estimate": {
+      "mass": 65,
+      "fertility": 43,
+      "resilience": 45,
+      "adaptation": 39
+    },
+    "actual": {
+      "mass": 71,
+      "fertility": 46,
+      "resilience": 41,
+      "adaptation": 39
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "expanded": [],
+    "laid": 1010,
+    "born": 1430,
+    "estimate": {
+      "mass": 37,
+      "fertility": 59,
+      "resilience": 42,
+      "adaptation": 43
+    },
+    "actual": {
+      "mass": 37,
+      "fertility": 53,
+      "resilience": 44,
+      "adaptation": 43
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "旋角羚",
+    "family": "bovid",
+    "expanded": [],
+    "laid": 960,
+    "born": 1360,
+    "estimate": {
+      "mass": 37,
+      "fertility": 58,
+      "resilience": 54,
+      "adaptation": 56
+    },
+    "actual": {
+      "mass": 34,
+      "fertility": 53,
+      "resilience": 48,
+      "adaptation": 61
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "expanded": [],
+    "laid": 250,
+    "born": 870,
+    "estimate": {
+      "mass": 52,
+      "fertility": 50,
+      "resilience": 67,
+      "adaptation": 43
+    },
+    "actual": {
+      "mass": 57,
+      "fertility": 49,
+      "resilience": 63,
+      "adaptation": 39
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "expanded": [],
+    "laid": 245,
+    "born": 845,
+    "estimate": {
+      "mass": 46,
+      "fertility": 54,
+      "resilience": 50,
+      "adaptation": 51
+    },
+    "actual": {
+      "mass": 51,
+      "fertility": 60,
+      "resilience": 46,
+      "adaptation": 46
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "expanded": [],
+    "laid": 245,
+    "born": 825,
+    "estimate": {
+      "mass": 54,
+      "fertility": 46,
+      "resilience": 50,
+      "adaptation": 56
+    },
+    "actual": {
+      "mass": 57,
+      "fertility": 48,
+      "resilience": 52,
+      "adaptation": 52
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "expanded": [],
+    "laid": 184,
+    "born": 994,
+    "estimate": {
+      "mass": 65,
+      "fertility": 62,
+      "resilience": 49,
+      "adaptation": 47
+    },
+    "actual": {
+      "mass": 70,
+      "fertility": 66,
+      "resilience": 49,
+      "adaptation": 49
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "expanded": [],
+    "laid": 552,
+    "born": 1292,
+    "estimate": {
+      "mass": 34,
+      "fertility": 52,
+      "resilience": 61,
+      "adaptation": 70
+    },
+    "actual": {
+      "mass": 30,
+      "fertility": 51,
+      "resilience": 60,
+      "adaptation": 65
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "expanded": [],
+    "laid": 192,
+    "born": 1082,
+    "estimate": {
+      "mass": 45,
+      "fertility": 59,
+      "resilience": 54,
+      "adaptation": 44
+    },
+    "actual": {
+      "mass": 48,
+      "fertility": 57,
+      "resilience": 52,
+      "adaptation": 43
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "expanded": [],
+    "laid": 215,
+    "born": 835,
+    "estimate": {
+      "mass": 52,
+      "fertility": 54,
+      "resilience": 56,
+      "adaptation": 44
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 51,
+      "resilience": 58,
+      "adaptation": 50
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "expanded": [],
+    "laid": 200,
+    "born": 800,
+    "estimate": {
+      "mass": 45,
+      "fertility": 49,
+      "resilience": 51,
+      "adaptation": 48
+    },
+    "actual": {
+      "mass": 39,
+      "fertility": 43,
+      "resilience": 49,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "expanded": [],
+    "laid": 215,
+    "born": 795,
+    "estimate": {
+      "mass": 50,
+      "fertility": 64,
+      "resilience": 63,
+      "adaptation": 48
+    },
+    "actual": {
+      "mass": 45,
+      "fertility": 62,
+      "resilience": 62,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "expanded": [],
+    "laid": 198,
+    "born": 778,
+    "estimate": {
+      "mass": 52,
+      "fertility": 41,
+      "resilience": 59,
+      "adaptation": 45
+    },
+    "actual": {
+      "mass": 57,
+      "fertility": 45,
+      "resilience": 60,
+      "adaptation": 47
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "日本獼猴",
+    "family": "primate",
+    "expanded": [],
+    "laid": 204,
+    "born": 814,
+    "estimate": {
+      "mass": 62,
+      "fertility": 49,
+      "resilience": 41,
+      "adaptation": 53
+    },
+    "actual": {
+      "mass": 61,
+      "fertility": 48,
+      "resilience": 44,
+      "adaptation": 48
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "expanded": [],
+    "laid": 198,
+    "born": 828,
+    "estimate": {
+      "mass": 33,
+      "fertility": 58,
+      "resilience": 47,
+      "adaptation": 52
+    },
+    "actual": {
+      "mass": 29,
+      "fertility": 59,
+      "resilience": 51,
+      "adaptation": 57
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "expanded": [],
+    "laid": 1048,
+    "born": 2328,
+    "estimate": {
+      "mass": 50,
+      "fertility": 55,
+      "resilience": 37,
+      "adaptation": 54
+    },
+    "actual": {
+      "mass": 49,
+      "fertility": 49,
+      "resilience": 39,
+      "adaptation": 52
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "expanded": [],
+    "laid": 1079,
+    "born": 2289,
+    "estimate": {
+      "mass": 44,
+      "fertility": 48,
+      "resilience": 43,
+      "adaptation": 38
+    },
+    "actual": {
+      "mass": 38,
+      "fertility": 45,
+      "resilience": 46,
+      "adaptation": 40
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "expanded": [],
+    "laid": 1006,
+    "born": 2246,
+    "estimate": {
+      "mass": 55,
+      "fertility": 50,
+      "resilience": 62,
+      "adaptation": 45
+    },
+    "actual": {
+      "mass": 54,
+      "fertility": 51,
+      "resilience": 62,
+      "adaptation": 45
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "expanded": [],
+    "laid": 1079,
+    "born": 2359,
+    "estimate": {
+      "mass": 44,
+      "fertility": 46,
+      "resilience": 60,
+      "adaptation": 66
+    },
+    "actual": {
+      "mass": 47,
+      "fertility": 46,
+      "resilience": 60,
+      "adaptation": 60
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "亞洲象",
+    "family": "elephant",
+    "expanded": [],
+    "laid": 1048,
+    "born": 2258,
+    "estimate": {
+      "mass": 55,
+      "fertility": 53,
+      "resilience": 55,
+      "adaptation": 49
+    },
+    "actual": {
+      "mass": 56,
+      "fertility": 53,
+      "resilience": 51,
+      "adaptation": 51
+    },
+    "health": 100,
+    "meals": 2
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "expanded": [],
+    "laid": 1101,
+    "born": 2341,
+    "estimate": {
+      "mass": 37,
+      "fertility": 45,
+      "resilience": 67,
+      "adaptation": 58
+    },
+    "actual": {
+      "mass": 39,
+      "fertility": 50,
+      "resilience": 70,
+      "adaptation": 58
+    },
+    "health": 100,
+    "meals": 2
+  }
+]

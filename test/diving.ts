@@ -1,3 +1,4 @@
+import { pondPlan } from "../src/pondPlan.ts";
 import { isCetacean } from "../src/cetaceans.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -71,8 +72,10 @@ export function verifyDivingSpecies(name: AirBreather) {
       assert.deepEqual(w, before);
       while (w.cash < 4 * toolCost("池塘") && w.time < 1200) tick(w);
       assert.ok(w.tickets > 0);
-      for (const cell of [155, 156, 157, 158])
-        assert.equal(edit(w, cell, "池塘"), "");
+      const plan = pondPlan(w,1);
+      assert.ok(plan.next,plan.issue);
+      assert.equal(plan.cells.length,4);
+      w = reload(plan.next);
     }
     assert.equal(begin(w, 1, 2), "");
     assert.ok(cancel(w, 1));

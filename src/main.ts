@@ -48,7 +48,8 @@ import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
 import { perchPond, setMixing, divert, mixingText, newThreat, firstThreat } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
-import { BrushPanel } from "./brushPanel.ts";
+import { pondPlan } from "./pondPlan.ts";
+import { BrushPanel, mark } from "./brushPanel.ts";
 import { exchangePanel } from "./exchangePanel.ts";
 import { saveKey as key, rotate, resume, fits, fileLimit } from "./storage.ts";
 import { cablePanel, cableStatus } from "./cablePanel.ts";
@@ -588,7 +589,11 @@ function fieldLesson(){
   note(target.tool?"只在點選標記格後扣款":"已定位 · 可調整視角查看");
 }
 const searchState={query:"",filter:""};
+let shoreSide = 0;
+let shoreMark: ReturnType<typeof mark> | undefined;
 function render() {
+  shoreMark?.dispose(false,true);
+  shoreMark = undefined;
   if(tab!=="存檔"&&tab!=="照護")searchState.query=searchState.filter="";
   leaveLesson();
   leaveDrive?.();
@@ -1764,6 +1769,43 @@ function render() {
       tab = "檢查";
       render();
     }, memorialId);
+  } else if (tab === "擴池") {
+    const subject = w.animals[focusIndex];
+    if (!paused || !subject) { tab = ""; render(); return; }
+    const source = JSON.stringify(w);
+    const plan = pondPlan(w, subject.id, shoreSide);
+    const next = plan.next;
+    p.textContent = subject.species + " #" + subject.id + " · 繁育擴池 $" + plan.cost +
+      "\n優先往" + ["北","東","南","西"][shoreSide] + "岸延伸，保留現有補給通道。";
+    if (next) {
+      const cells = plan.cells;
+      p.textContent += "\n黃框 " + cells.length + " 格 · " + cells.map(plotName).join("、") +
+        "\n餘額 $" + next.cash + " · " + (plan.distance ?
+        "最遠游 " + plan.distance + " 格到食臺旁" : "請確認食臺庫存") +
+        "。完工後另行配對。";
+      v.focus();
+      const center = v.position(cells[0]).clone();
+      for (const cell of cells.slice(1)) center.addInPlace(v.position(cell));
+      center.scaleInPlace(1 / cells.length);
+      v.cam.target.copyFrom(center);
+      v.cam.beta = .45;
+      v.cam.alpha = Math.PI / 2;
+      const spread = Math.max(...cells.map(c => v.position(c).subtract(center).length()));
+      v.cam.radius = Math.min(72, (spread + 4) * (innerWidth < innerHeight ? 5 : 3.8));
+      shoreMark = mark(v,cells);
+      action("確認擴池 $" + plan.cost, () => {
+        if (!paused || tab !== "擴池" || source !== JSON.stringify(w)) return;
+        edits.record(w,source,next);
+        applyLayout(next,"擴池完成 · 暫停時可在建造撤銷");
+        audio.build();
+        focusIndex = w.animals.findIndex(b=>b.id===subject.id);
+        v.focus(subject.id);
+        tab = "繁育";
+        render();
+      }, true);
+    } else p.textContent += "\n" + plan.issue;
+    if (w.cash >= plan.cost) action("換方向",()=>{ shoreSide=(shoreSide+1)%4; render(); });
+    action("返回繁育",()=>{ v.focus(subject.id); tab="繁育"; render(); });
   } else if (tab === "家譜" || tab === "繁育") {
     refreshCare = familyPanel(
       w,
@@ -1789,6 +1831,12 @@ function render() {
         render();
       },
       showMemorial,
+      () => {
+        if (!paused) $("#pause").click();
+        shoreSide = 0;
+        tab = "擴池";
+        render();
+      },
     );
     if (tab === "繁育")
       action("棲地評估", () => {
@@ -2788,7 +2836,7 @@ async function start() {
     v.focus();
     focusIndex = -1;
     if (
-      ["個體", "檢查", "活動", "評估", "巡查", "繁育", "家譜"].includes(tab)
+      ["個體", "檢查", "活動", "評估", "巡查", "繁育", "家譜", "擴池"].includes(tab)
     ) {
       tab = "";
     }
@@ -2948,7 +2996,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if (tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

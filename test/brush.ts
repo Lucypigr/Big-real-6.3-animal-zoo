@@ -1,3 +1,5 @@
+import { pondPlan } from "../src/pondPlan.ts";
+import { deliveryPath } from "../src/world.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decode } from "../src/archive.ts";
@@ -481,4 +483,49 @@ test("灌叢合批索引與遠景有效，每格兩叢，不隨模擬亂數重�
   const first = bake();
   w.seed = 888;
   assert.deepEqual(bake(), first);
+});
+
+test("繁育擴池避開斷路的南岸，撤銷重做與重載後實際補給 J8", () => {
+  const w = demo("細吻魚龍", false, true);
+  assert.match(pondPlan(w, 1).issue, /尚缺 \$45/);
+  for (let i = 0; i < 180; i++) tick(w);
+  const south = structuredClone(w);
+  assert.equal(edit(south, 155, "池塘"), "");
+  assert.ok(!deliveryPath(south, gate, 114));
+  const raw = JSON.stringify(w);
+  for (let side = 0; side < 4; side++) {
+    const q = pondPlan(w, 1, side);
+    assert.ok(q.next, q.issue);
+    assert.equal(q.cells.length, 4);
+    assert.equal(pondAccess(q.next, w.animals[0].p).cells.size, 24);
+    assert.ok(deliveryPath(q.next, gate, 114));
+    assert.equal(q.next.cash, w.cash - 320);
+    assert.equal(JSON.stringify(w), raw);
+  }
+  const history = new BuildHistory();
+  const built = pondPlan(w, 1).next!;
+  history.record(w, raw, built);
+  const undo = history.step(built, "undo")!;
+  assert.deepEqual(undo, w);
+  const redo = history.step(undo, "redo")!;
+  assert.deepEqual(redo, built);
+  const next = load(redo);
+  assert.equal(pondPlan(next, 1).next, undefined);
+  assert.equal(supply(next, 114), "");
+  for (let i = 0; i < 900 && next.land[114].stock <= 10; i++) tick(next);
+  assert.ok(next.land[114].stock > 10);
+  assert.equal(next.keeper!.delivered, 1);
+  load(next);
+});
+test("岸線只剩孤池與高地時，不併池、不部分扣款", () => {
+  const w = demo("細吻魚龍", false, true);
+  for (let i = 0; i < 180; i++) tick(w);
+  for (const tile of w.land) if (tile.type === "草地") tile.h = 1;
+  w.land[84].h = w.land[85].h = 0;
+  w.land[85].type = "池塘";
+  const before = structuredClone(w);
+  const q = pondPlan(w, 1);
+  assert.match(q.issue, /同高空岸不足/);
+  assert.equal(q.next, undefined);
+  assert.deepEqual(w, before);
 });
