@@ -688,3 +688,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ## 2026-12-30 · goal2 0.2.41 · 基準 c9676fa
 地景 → 區域筆刷加入曲線、寬度、調水位、退水與食臺距離；建造 → 路線施工支援多段曲線。src/brush.ts、roads.ts 與兩個面板共用地格曲線與原施工流程。詳見 docs/curve-0241.md。相關 27 個測試檔通過，25 種水生候選三組共 75 園，觸控施工撤銷重做與存讀、建置及靜態檢查通過。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續地貌與植被群落、近岸群游。保留 GDD、main 和既有存檔。
+
+## 2026-12-30 · goal2 0.2.42 · 基準 b2aca49
+地景 → 區域筆刷 → 群落。src/woodland.ts、brush、brushPanel、view、meadow、world、plots、archive 接入四種林型、保留視線、預覽、藍圖與存讀。docs/woods-0242.md 含命令與截圖。35 個回歸檔、建置與靜態檢查通過。tools/woodland-batch.mjs 84 個單種園全數移動與存讀通過，9 園需縮小範圍。tools/woodland-touch.mjs 橫直向模擬通過。維持 84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續近岸群游、林下灌叢與地表混合。保留 GDD、main、既有存檔。

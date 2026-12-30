@@ -1,3 +1,4 @@
+import { sampleTree } from "./woodland.ts";
 import {sluiceDisplay} from "./sluiceView.ts";
 import {rescueTicks} from "./staffSkill.ts";
 import {openBreach,rescueFlight} from "./safety.ts";
@@ -1071,10 +1072,20 @@ export async function view(
         }
       }
       if (type === "林木") {
-        const t = oak.createInstance("tree");
+        const park=world(), wood=park.land[p].wood;
+        const t = (wood==="針葉" ? fir : oak).createInstance("tree");
         t.parent = part;
         localTrees.set(p, t);
         t.position.setAll(0);
+        if (wood) {
+          t.rotation.y=sampleTree(park.expedition?.seed ?? 497,p,5)*Math.PI*2;
+          t.scaling.setAll(.74+.39*sampleTree(park.expedition?.seed ?? 497,p,6));
+          if(wood==="針葉") t.scaling.y*=1.12;
+          t.position.x=(sampleTree(park.expedition?.seed ?? 497,p,7)-.5)*.68;
+          t.position.z=(sampleTree(park.expedition?.seed ?? 497,p,8)-.5)*.68;
+          t.position.y=soilHeight(park.land,base.x+t.position.x,base.z+t.position.z)-base.y-.025;
+          t.metadata={wood,cell:p};
+        }
       }
       if(sluice?.door===p){
         updateSluice=sluiceDisplay(sluice,box,!!cache);

@@ -73,7 +73,10 @@ export function meadow(
     const rnd = () =>
       (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     const species = zones.get(p);
-    const [r, g, b, size, dry] = species
+    const wood=land[p].wood;
+    const [r, g, b, size, dry] = wood==="針葉"
+      ? [103,133,74,.14,.57]
+      : wood==="闊葉" ? [114,156,68,.24,.32] : species
       ? palette[species]
       : [144, 172, 70, 0.21, 0.2];
 
@@ -92,7 +95,7 @@ export function meadow(
           v,
           r: extent * 1.75,
           opacity: 0.25,
-          tint: straw ? "217,160,77" : "51,142,43",
+          tint: wood==="針葉" ? "97,69,40" : wood==="闊葉" ? "66,94,33" : straw ? "217,160,77" : "51,142,43",
         });
       // Root shade shares the terrain atlas. Avoid a separate decal per tuft.
       if (species)

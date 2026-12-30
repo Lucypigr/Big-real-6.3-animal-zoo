@@ -605,3 +605,6 @@ src/clinicView.ts 採光窗、燈號及 src/visitor.ts 金色專員制服為本�
 
 ## 0.2.41 · 曲線施工
 docs/curve-0241.jpg 為本專案 Chromium 施工實景拼圖，沿用已有原創水面、岸坡、道路與植被材質。曲線取樣、地格選區與施工提示為本專案程式。無新增第三方素材或費用。
+
+### 0.2.42 · 園內林木群落
+沿用本專案 src/conifer.ts 與 src/view.ts 針葉及闊葉樹、src/meadow.ts 草地。新增原創取樣、樹型配置與林下草色，docs/woods-0242.jpg 為本版遊戲截圖。無新增第三方素材、授權或支出。

@@ -243,3 +243,85 @@ test("施工前依完工後水路距離提示食臺缺口，空臺及不同岸�
   assert.match(quoteBrush(w, b).warnings.join(), /12 格/);
   assert.match(quoteBrush(w, { ...b, level: -1 }).warnings.join(), /缺同高/);
 });
+
+import { decodeDrawing, turn } from "../src/plots.ts";
+import { visibleAnimals } from "../src/world.ts";
+const woods: Brush = { ...stroke("群落", 65, 159), pattern: 1 };
+test("混合林按地格穩定生成，密度增加不重排，撤銷及旋轉藍圖保留樹種", () => {
+  const w = fresh();
+  const low = quoteBrush(w, { ...woods, density: 1 });
+  const q = quoteBrush(w, woods);
+  const high = quoteBrush(w, { ...woods, density: 3 });
+  assert.ok(low.changed.every((p) => q.changed.includes(p)));
+  assert.ok(q.changed.every((p) => high.changed.includes(p)));
+  assert.equal(q.price, q.changed.length * 55);
+  const planted = apply(w, woods);
+  assert.deepEqual(quoteBrush({ ...w, seed: 8456 }, woods).changed, q.changed);
+  assert.equal(planted.land.filter((t) => t.wood === "針葉").length, 9);
+  assert.equal(planted.land.filter((t) => t.wood === "闊葉").length, 7);
+  assert.equal(quoteBrush(planted, woods).world, undefined);
+  const drawn = trace(planted, 65, 159, "山林", "園長");
+  const rotated = decodeDrawing(JSON.stringify(turn(drawn)));
+  const next = quote(fresh(), rotated, 65).world!;
+  assert.equal(next.land.filter((t) => t.wood === "針葉").length, 9);
+  for (const plot of rotated.plots)
+    assert.equal(next.land[65 + plot.col + 15 * plot.row].wood, plot.wood);
+  assert.deepEqual(load(next), next);
+  assert.deepEqual(quote(fresh(), drawn, 65).world, planted);
+  const cleared = apply(planted, stroke("移樹", 66, 66));
+  assert.equal(cleared.land[66].wood, undefined);
+  assert.equal(edit(cleared, 66, "林木"), "");
+  assert.equal(cleared.land[66].wood, undefined);
+  const h = new BuildHistory();
+  h.record(w, JSON.stringify(w), planted);
+  const original = h.step(planted, "undo")!;
+  assert.deepEqual(original, w);
+  assert.deepEqual(h.step(original, "redo"), planted);
+});
+test("濱岸林只在同高或一階岸側生長，林型切換不覆蓋既有樹或設施", () => {
+  const v = fresh();
+  const riparian: Brush = { ...woods, formation: "濱岸林", density: 3 };
+  assert.equal(quoteBrush(v, riparian).world, undefined);
+  assert.equal(edit(v, 112, "池塘"), "");
+  assert.equal(edit(v, 97, "升高"), "");
+  assert.equal(edit(v, 97, "升高"), "");
+  assert.equal(edit(v, 113, "林木"), "");
+  const q = quoteBrush(v, riparian);
+  assert.ok(q.world);
+  assert.ok(
+    q.changed.every((p) => near(112).includes(p) && p !== 97 && p !== 113),
+  );
+  assert.ok(q.changed.every((p) => q.world!.land[p].wood === "闊葉"));
+  assert.deepEqual(q.world.land[112], v.land[112]);
+  assert.deepEqual(q.world.land[113], v.land[113]);
+});
+test("保留目前觀景臺視線，明確容許遮擋才改變可見動物", () => {
+  const w = fresh();
+  for (const p of [22, 37, 52, 67]) assert.equal(edit(w, p, "步道"), "");
+  assert.equal(edit(w, 82, "觀景臺"), "");
+  assert.equal(edit(w, 127, "赤狐"), "");
+  const b: Brush = { ...stroke("群落", 97, 112), density: 3 };
+  assert.equal(visibleAnimals(w, 82).length, 1);
+  const guard = quoteBrush(w, b);
+  assert.equal(guard.world, undefined);
+  assert.match(guard.warnings.join(), /保留觀景視線/);
+  const planted = apply(w, { ...b, protectViews: false });
+  assert.equal(visibleAnimals(planted, 82).length, 0);
+  assert.equal(visibleAnimals(w, 82).length, 1);
+});
+test("舊樹無需轉檔，拒絕未知樹種和非林木格的樹種欄位", () => {
+  const w = fresh();
+  edit(w, 112, "林木");
+  assert.deepEqual(load(w), w);
+  const d = trace(w, 112, 112, "樹", "園長");
+  for (const patch of [{ wood: "假樹" }, { type: "池塘", wood: "針葉" }]) {
+    const v = structuredClone(w);
+    Object.assign(v.land[112], patch);
+    assert.throws(() => load(v));
+    assert.throws(() =>
+      decodeDrawing(
+        JSON.stringify({ ...d, plots: [{ ...d.plots[0], ...patch }] }),
+      ),
+    );
+  }
+});

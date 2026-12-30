@@ -1,3 +1,10 @@
+import {
+  planting,
+  validPlanting,
+  viewingGaps,
+  type Planting,
+  type Wood,
+} from "./woodland.ts";
 import { care } from "./care.ts";
 import { location } from "./plots.ts";
 import { network } from "./utilities.ts";
@@ -28,10 +35,11 @@ export const strokes = [
   "移樹",
   "調水位",
   "退水",
+  "群落",
 ] as const;
 export type Shape = (typeof shapes)[number];
 export type Stroke = (typeof strokes)[number];
-export type Brush = {
+export type Brush = Planting & {
   a: number;
   b: number;
   shape: Shape;
@@ -206,6 +214,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
   if (
     !cells.length ||
     !strokes.includes(b.stroke) ||
+    !validPlanting(b) ||
     (b.width !== undefined && b.width !== 1 && b.width !== 3) ||
     !Number.isSafeInteger(b.level) ||
     Math.abs(b.level) > 3
@@ -217,9 +226,23 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
   const selected = new Set(cells);
   if (wide && path.some((p) => near(p).length < 4))
     q.warnings.push("靠園界的筆刷已裁切");
+  const wood = new Map<number, Wood>();
+  const gaps = b.stroke === "群落" ? viewingGaps(w) : new Set<number>();
+  let screened = 0;
   const checked = new Set<number>();
   for (const p of cells) {
     const c = w.land[p];
+    if (b.stroke === "群落") {
+      const kind = planting(w, p, b);
+      if (!kind) continue;
+      if (gaps.has(p)) {
+        screened++;
+        if (b.protectViews !== false) continue;
+      }
+      wood.set(p, kind);
+      plans.set(p, ["林木"]);
+      continue;
+    }
     if (b.stroke === "疏植" && (x(p) + z(p) - x(b.a) - z(b.a)) % 2 !== 0)
       continue;
     const target = height(w, p, b);
@@ -295,11 +318,29 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     if (trees) moves.push("林木");
     if (moves.length) plans.set(p, moves);
   }
+  if (screened)
+    q.warnings.push(
+      (b.protectViews === false ? "將遮住觀景視線" : "已保留觀景視線") +
+        " · " +
+        screened +
+        " 格",
+    );
+  if (wood.size) {
+    const needles = [...wood.values()].filter((t) => t === "針葉").length;
+    q.warnings.push(
+      "針葉 " + needles + " 株 · 闊葉 " + (wood.size - needles) + " 株",
+    );
+  }
   q.changed = [...plans.keys()];
   for (const steps of plans.values())
     for (const tool of steps) q.price += toolCost(tool);
   if (!q.errors.size && !q.changed.length)
-    q.errors.set(b.a, "選區已符合設定，沒有施工項目");
+    q.errors.set(
+      b.a,
+      b.stroke === "群落"
+        ? "沒有可種植的位置，請調整範圍、林型或密度"
+        : "選區已符合設定，沒有施工項目",
+    );
   if (q.errors.size) return q;
   if (w.cash < q.price) {
     q.errors.set(b.a, "資金不足，尚缺 $" + (q.price - w.cash));
@@ -316,6 +357,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
         return q;
       }
     }
+  for (const [p, kind] of wood) next.land[p].wood = kind;
   const blocked = compareAccess(w, next);
   if (blocked) {
     q.errors.set(b.a, blocked);

@@ -1,3 +1,4 @@
+import { formations } from "./woodland.ts";
 import {
   Color3,
   Mesh,
@@ -404,6 +405,57 @@ export class BrushPanel {
       make(
         "p",
         "曲線依序點起點、控制點、終點，其他形狀點兩格。高度預設取第一格，報價時可調整。",
+      );
+    }
+    if (b.stroke === "群落") {
+      make(
+        "small",
+        "每株 $55，略過設施和既有林木。混合林依岸線與高程配樹，濱岸林只種在鄰水一階內。",
+      );
+      const choices = make("div", "");
+      choices.className = "brush-tools";
+      for (const formation of formations)
+        btn(
+          formation,
+          () => {
+            b.formation = formation;
+            this.show();
+          },
+          (b.formation ?? "混合林") === formation,
+          choices,
+        );
+      for (const density of [1, 2, 3] as const)
+        btn(
+          ["", "疏林", "中密", "密林"][density],
+          () => {
+            b.density = density;
+            this.show();
+          },
+          (b.density ?? 2) === density,
+          choices,
+        );
+      btn(
+        "換配置",
+        () => {
+          b.pattern = ((b.pattern ?? 0) + 1) % 100;
+          this.show();
+        },
+        false,
+        choices,
+      );
+      btn(
+        b.protectViews === false ? "容許遮擋" : "保留視線",
+        () => {
+          b.protectViews = b.protectViews === false;
+          this.show();
+        },
+        b.protectViews !== false,
+      );
+      make(
+        "small",
+        "配置 " +
+          ((b.pattern ?? 0) + 1) +
+          " · 保留視線會避開觀景臺與目前可見動物之間的格子。",
       );
     }
     const tools = make("div", "");

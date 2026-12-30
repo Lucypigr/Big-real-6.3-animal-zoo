@@ -1,3 +1,4 @@
+import { isWood, type Wood } from "./woodland.ts";
 import { crewRoute } from "./staffRoad.ts";
 import {
   bill,
@@ -39,7 +40,7 @@ const pieces = [
   "食臺",
 ] as const;
 type Piece = (typeof pieces)[number];
-type Plot = { house?: House; col: number; row: number; type: Piece; h: number };
+type Plot = { wood?: Wood; house?: House; col: number; row: number; type: Piece; h: number };
 export type Drawing = {
   format: "biosphere.layout";
   version: 1;
@@ -108,8 +109,10 @@ export function decodeDrawing(raw: string): Drawing {
         "row",
         "type",
         "h",
+        ...(p?.wood === undefined ? [] : ["wood"]),
         ...(p?.house === undefined ? [] : ["house"]),
       ]) ||
+      (p.wood !== undefined && (p.type !== "林木" || !isWood(p.wood))) ||
       (p.house !== undefined && (!isHouse(p.house) || p.type !== venue(p.house))) ||
       !bounded(p.col, 0, d.width - 1) ||
       !bounded(p.row, 0, d.height - 1) ||
@@ -140,13 +143,13 @@ export function trace(
   const plots: Plot[] = [];
   for (let row = 0; row < height; row++)
     for (let col = 0; col < width; col++) {
-      const { type, h, house } = w.land[left + col + (front + row) * N];
+      const { type, h, house, wood } = w.land[left + col + (front + row) * N];
       if(w.vet?.clinic?.site===left+col+(front+row)*N)throw Error("請將診療站排除在藍圖外，或先還原為一般驛站");
       if(w.amenities?.sites[left+col+(front+row)*N])throw Error("請將公共衛生站排除在藍圖外，或先還原為一般驛站");
       if(type==="繫留坪")throw Error("請將繫留坪排除於藍圖範圍，至營運另行選址");
       if (type === "棧橋") throw Error("棧橋依地形施工，請將橋面排除於藍圖範圍");
       if (type === "入口" || (type === "草地" && !h)) continue;
-      plots.push({ col, row, type, h, ...(house ? { house } : {}) });
+      plots.push({ col, row, type, h, ...(wood ? { wood } : {}), ...(house ? { house } : {}) });
     }
   if (!plots.length) throw Error("範圍內只有平地或入口，請重新取景");
   return decodeDrawing(
@@ -217,6 +220,7 @@ export function quote(w: World, d: Drawing, origin: number) {
     }
   }
   for (const plot of d.plots) {
+    if (plot.wood) world.land[site(origin, plot.col, plot.row)].wood = plot.wood;
     if (!plot.house) continue;
     const p = site(origin, plot.col, plot.row);
     const error = fitHouse(world, p, plot.house);
