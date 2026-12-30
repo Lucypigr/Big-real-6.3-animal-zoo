@@ -1,3 +1,4 @@
+import {equipment,escortPace,handover} from "./escortVehicle.ts";
 import { moult } from "./moult.ts";
 import { undergrowth } from "./shrubMesh.ts";
 import { sampleTree } from "./woodland.ts";
@@ -1909,6 +1910,10 @@ export async function view(
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
+      if(id===-17 && world().institute?.escort){
+        const mode=equipment(world().institute!.escort!);
+        if(mode!=="提箱"){cam.alpha=.58;cam.radius=(mode==="長軸車"?19:11)*(engine!.getAspectRatio(cam)<.85?1:.73);}
+      }
       cam.beta = 0.92;
     }
     if (id === -4) {
@@ -2423,7 +2428,7 @@ export async function view(
                   (animal
                     ? pace(a, catalog[a.species].speed) / 10
                     : "job" in a
-                      ? a.id===-1 && w.keeper ? keeperPace(w.keeper) : keeperSpeed
+                      ? a.id===-17 ? escortPace(w.institute!.escort!) : a.id===-1 && w.keeper ? keeperPace(w.keeper) : keeperSpeed
                       : 0.065),
             )
           : 0;
@@ -3697,7 +3702,8 @@ export async function view(
       } else if ("job" in a) {
         const visit = a.id === -4 ? w.vet?.clinic : undefined;
         const stationWork = visit?.trip?.work ?? 0;
-        const unload = a.id===-17 ? .55*Math.sin(Math.PI*Math.min(a.work,20)/20) : a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
+        const vehicle=a.id===-17?equipment(w.institute!.escort!):undefined;
+        const unload = vehicle ? (vehicle==="提箱"?.55:.12)*Math.sin(Math.PI*Math.min(1,a.work/handover[vehicle])) : a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
           (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
@@ -3760,6 +3766,12 @@ export async function view(
           face.y = 0;
           root.position.addInPlace(face.normalize().scale(1.48 * unload));
         }
+        const offset=vehicle && vehicle!=="提箱" ? (vehicle==="長軸車"?2.58:1.32) : 0;
+        const axle = offset ? root.position.clone() : undefined;
+        if(offset){
+          root.position.x-=Math.sin(root.rotation.y)*offset;
+          root.position.z-=Math.cos(root.rotation.y)*offset;
+        }
         visual.pose!(
           progress * 3,
           !!a.path.length,
@@ -3767,10 +3779,10 @@ export async function view(
           unload,
           teaching,
           !!w.rainUntil,
-          false, a.id===-17 && !a.delivered,
+          false, vehicle, a.id===-17 && !!a.delivered,
         );
         if (a.id === follow && !companion) {
-          cam.target.copyFrom(root.position.add(new V(0, 1, 0)));
+          cam.target.copyFrom((axle??root.position).add(new V(0, 1, 0)));
           const vet = w.vet;
           if (a.id === -4 && vet?.target && vet.progress) {
             const patient = actors.get(vet.target)?.root.position;

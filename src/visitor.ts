@@ -1,3 +1,5 @@
+import {carrierMesh,deckLength,type Cart} from "./carrierMesh.ts";
+import type {Vehicle} from "./escortVehicle.ts";
 import {
   Mesh,
   VertexData,
@@ -84,12 +86,14 @@ export function visitors(scene: Scene, dynamic: boolean) {
       normals: number[] = [];
     function loft(hex: string, profile: Section[], n = near ? 14 : 6) {
       const tone = Color3.FromHexString("#" + hex);
+      const rectangular = n === 4 && Object.hasOwn(deckLength,kind);
+      const factor = rectangular ? Math.SQRT2 : 1;
       for (let i = 0; i < profile.length; i++) {
         const [y, w, d, z = 0, x = 0] = profile[i],
           base = pos.length / 3;
         for (let j = 0; j < n; j++) {
-          const a = (j * 2 * Math.PI) / n;
-          pos.push(x + w * Math.sin(a), y, z + d * Math.cos(a));
+          const a = ((j+(rectangular ? 0.5 : 0)) * 2 * Math.PI) / n;
+          pos.push(x + factor*w * Math.sin(a), y, z + factor*d * Math.cos(a));
           const k = 0.9 + (0.1 * i) / profile.length;
           colors.push(tone.r * k, tone.g * k, tone.b * k, 1);
           if (i) {
@@ -100,7 +104,14 @@ export function visitors(scene: Scene, dynamic: boolean) {
         }
       }
     }
-    if(kind==="transport"){
+    if(kind in deckLength)carrierMesh(kind as Cart,loft,distant);
+    else if(kind==="roller"){
+      loft("19262a",[[-.07,0,0],[-.069,.134,.134],[-.042,.156,.156],[.042,.156,.156],[.069,.134,.134],[.07,0,0]],16);
+      for(const sign of [-1,1]){
+        loft("bdbda9",[[sign*.074,0,0],[sign*.074,.092,.092],[sign*.079,.092,.092],[sign*.079,0,0]],12);
+        loft("ea9733",[[sign*.08,0,0,.052],[sign*.08,.021,.021,.052],[sign*.086,.021,.021,.052],[sign*.086,0,0,.052]],8);
+      }
+    }else if(kind==="transport"){
       // Rigid ventilated carrier with a recessed mesh door and reflective belt.
       const depth=.56;
       loft("214744",[[.64,0,0,depth],[.64,.31,.22,depth],[.69,.35,.25,depth],[.87,.35,.25,depth],[.88,0,0,depth]],12);
@@ -639,7 +650,24 @@ export function visitors(scene: Scene, dynamic: boolean) {
       return { side, hip, knee, arm };
     });
     root.scaling.setAll(id < 0 ? 1 : 0.918 + (id % 7) * 0.02);
-    const carrier=id===-17 ? attach("transport",body) : undefined;
+    let active:Vehicle|undefined,carrier:ReturnType<typeof attach>|undefined;
+    const wheels:ReturnType<typeof attach>[]=[];
+    function swap(mode:Vehicle|undefined){
+      carrier?.dispose();
+      for(const wheel of wheels)wheel.dispose();
+      wheels.length=0;
+      active=mode;
+      if(!mode){carrier=undefined;return}
+      if(mode==="提箱"){carrier=attach("transport",body);return}
+      carrier=attach(mode,root);
+      const length=deckLength[mode];
+      for(const sign of [-1,1])for(const z of [1,length+.42]){
+        const wheel=attach("roller",root,sign*(mode==="長軸車"?.774:.506),.156);
+        wheel.position.z=z;
+        wheel.rotation.z=Math.PI/2;
+        wheels.push(wheel);
+      }
+    }
     let coat: ReturnType<typeof attach> | undefined;
     return function pose(
       distance: number,
@@ -649,9 +677,13 @@ export function visitors(scene: Scene, dynamic: boolean) {
       reach = 0,
       wet = false,
       seated = false,
-      carrying = false,
+      mode?:Vehicle, delivered=false,
     ) {
-      carrier?.setEnabled(carrying);
+      if(mode!==active)swap(mode);
+      const pushing=mode && mode!=="提箱";
+      const carrying=mode==="提箱"&&!delivered;
+      carrier?.setEnabled(!!pushing||carrying);
+      for(const wheel of wheels)wheel.rotation.x=distance*2*Math.PI;
       if (wet) coat ??= attach("slicker", body);
       coat?.setEnabled(wet);
       const t = (distance * Math.PI * 2) / 1.5;
@@ -675,6 +707,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
           -0.98 * unload + 0.31 * swing - (observing ? 0.3 : 0.04);
         // Wrist height at the counter is independent of visitor stature.
         if (carrying) arm.rotation.x=-.96;
+        if(pushing)arm.rotation.x=-1.12;
         if (side * reach > 0) {
           const target = 1.16 / root.scaling.y;
           const angle = Math.acos((1.324 - target) / 0.7) - 0.125;

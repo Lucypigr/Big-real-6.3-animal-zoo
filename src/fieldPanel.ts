@@ -1,3 +1,4 @@
+import {vehicle,handover} from "./escortVehicle.ts";
 import { recallEscort, escortStatus } from "./transfer.ts";
 import { ageDays, enrollRange, intervene, rangeReport, responses } from "./range.ts";
 import {digPanel} from "./digPanel.ts";
@@ -470,7 +471,7 @@ export function fieldPanel(
         if (c.sponsor === undefined && !escort) {
           action("轉入園區", ()=>place(), true);
           action("專員護送",()=>place(true));
-          add("small","護送包含在委託費內。請將入口道路接到工作門。專員到門外交接兩秒，再查核安置格。警報、斷路或棲地不合格會帶回幼體。");
+          add("small","本次使用"+vehicle(n)+"，已含在委託費內。請將入口道路接到工作門。專員到門外交接 "+handover[vehicle(n)]/10+" 秒，再查核安置格。警報、斷路或棲地不合格會帶回幼體。");
         }
         const mode = canRelease(n) ? "放歸" : "保護區";
         if(!escort)action(mode === "放歸" ? "原棲地放歸" : "轉送保護區", () => {

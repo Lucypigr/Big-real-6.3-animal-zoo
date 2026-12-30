@@ -498,3 +498,16 @@ test("赤狐交接等候棲地空出，重載後只領入一隻幼體", () => {
   }
   assert.deepEqual(reload, w);
 });
+
+test("護送存檔拒絕替換物種，舊提箱案保留原工時",()=>{
+ const w=escortPark();
+ const e=w.institute!.escort!;
+ e.cargo="亞洲象";
+ assert.throws(()=>copy(w));
+ delete e.cargo;
+ const old=copy(w);
+ for(let i=0;i<280;i++){tick(w);tick(old)}
+ assert.equal(old.institute!.escort,undefined);
+ assert.equal(old.animals.length,3);
+ assert.deepEqual(old,w);
+});

@@ -1,3 +1,4 @@
+import { equipment, escortPace, handover } from "./escortVehicle.ts";
 import { crewWay as road } from "./staffRoad.ts";
 import {
   edit,
@@ -5,7 +6,7 @@ import {
   gate,
   links,
   route,
-  keeperSpeed,
+  type Species,
   type World,
 } from "./world.ts";
 import { assess } from "./welfare.ts";
@@ -47,6 +48,7 @@ function admission(w: World, p: number, commit: boolean) {
 
 export type Escort = {
   id: -17;
+  cargo?: Species;
   p: number;
   path: number[];
   t: number;
@@ -92,6 +94,7 @@ export function dispatch(w: World, p: number) {
   const end = path.at(-1) ?? gate;
   s.escort = {
     id: -17,
+    cargo: s.current.species,
     p: gate,
     path: [],
     t: 0,
@@ -120,13 +123,14 @@ export function escortStatus(w: World) {
       ? "安置完成 · 專員返站"
       : "已召回 · " + w.institute!.last;
   return (
+    equipment(e) +
     "護送" +
     w.institute!.current!.species +
     " · " +
-    (e.work >= 20
+    (e.work >= handover[equipment(e)]
       ? "等候安置格"
       : e.work
-        ? "門外交接 " + e.work + "/20"
+        ? "門外交接 " + e.work + "/" + handover[equipment(e)]
         : "前往工作門")
   );
 }
@@ -149,10 +153,11 @@ export function escortTick(w: World) {
         const door = links(w, e.p).find((q) => ends.has(q))!;
         if (e.job !== door) e.work = 0;
         e.job = door;
-        if (++e.work < 20 || e.work % 10) return;
+        const required = handover[equipment(e)];
+        if (++e.work < required || e.work % 10) return;
         const error = admission(w, e.target, true);
         if (
-          e.work < 120 &&
+          e.work < required + 100 &&
           (error === "請選空曠棲地" || error.endsWith("正在通行")) &&
           ["草地", "池塘"].includes(w.land[e.target].type)
         )
@@ -171,7 +176,7 @@ export function escortTick(w: World) {
       e.job = links(w, path.at(-1)!).find((q) => ends.has(q))!;
     } else e.path = [home(w, e.p)![0]];
   }
-  e.t += keeperSpeed;
+  e.t += escortPace(e);
   if (e.t >= 1) {
     e.p = e.path.shift()!;
     e.t = 0;
@@ -185,6 +190,8 @@ export function validEscort(w: World) {
   if (
     !e ||
     e.id !== -17 ||
+    (e.cargo !== undefined &&
+      (typeof e.cargo !== "string" || !Object.hasOwn(catalog, e.cargo))) ||
     !cell(e.p) ||
     !road(w.land[e.p].type) ||
     !cell(e.target) ||
@@ -201,7 +208,7 @@ export function validEscort(w: World) {
       (!links(w, e.p).includes(e.path[0]) || !road(w.land[e.path[0]].type))) ||
     !Number.isInteger(e.work) ||
     e.work < 0 ||
-    e.work >= 120 ||
+    e.work >= handover[equipment(e)] + 100 ||
     !escortExit(w)
   )
     return false;
@@ -210,11 +217,14 @@ export function validEscort(w: World) {
       e.job === null &&
       !e.work &&
       c?.attempt !== e.attempt &&
-      w.institute!.cases.some((n) => n.admitted > 0)
+      w.institute!.cases.some(
+        (n) => (!e.cargo || n.species === e.cargo) && n.admitted > 0,
+      )
     );
   if (
     c?.phase !== "可安置" ||
     c.sponsor !== undefined ||
+    (e.cargo !== undefined && e.cargo !== c.species) ||
     c.attempt !== e.attempt
   )
     return false;

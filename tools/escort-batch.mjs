@@ -1,13 +1,9 @@
+import { deckLength } from "../src/carrierMesh.ts";
+import { nursery } from "../src/growth.ts";
+import { equipment, vehicle, handover } from "../src/escortVehicle.ts";
 import { buildCanopy } from "../src/canopy.ts";
 import { catalog, demo, fresh, tick } from "../src/world.ts";
-import {
-  canRelease,
-  commission,
-  establish,
-  nextTask,
-  reserve,
-  supplies,
-} from "../src/institute.ts";
+import { commission, establish, nextTask, supplies } from "../src/institute.ts";
 import { decode } from "../src/archive.ts";
 import assert from "node:assert/strict";
 const reload = (world) =>
@@ -51,12 +47,39 @@ for (const species of Object.keys(catalog)) {
     continue;
   }
   const start = w.time;
+  assert.equal(s.escort.cargo, species);
+  const kind = equipment(s.escort);
+  const capacity = kind === "提箱" ? 0.72 : deckLength[kind];
+  assert.ok(
+    capacity >= catalog[species].length * nursery[species].size,
+    species + " 幼體超出載具長度",
+  );
+  if (catalog[species].domain === "飛行") assert.equal(kind, "通風籠車");
+  assert.equal(kind, vehicle(species));
+  if (catalog[species].domain === "水生") assert.equal(kind, "水槽車");
   run(w, 47);
+  const old = structuredClone(w);
+  delete old.institute.escort.cargo;
+  const legacy = reload(old);
+  assert.equal(equipment(legacy.institute.escort), "提箱");
+  while (legacy.institute.escort && legacy.time - start < 500) tick(legacy);
+  assert.equal(legacy.animals[0].species, species);
+  assert.equal(legacy.institute.escort, undefined);
+  let delivered = false;
+  let work = 0;
   const save = reload(w);
   while (s.escort && w.time - start < 500) {
+    work = Math.max(work, s.escort.work);
     tick(w);
     tick(save);
+    if (!delivered && s.escort?.delivered) {
+      delivered = true;
+      assert.equal(work + 1, handover[kind]);
+      assert.equal(equipment(s.escort), kind);
+      assert.deepEqual(reload(w), w);
+    }
   }
+  assert.ok(delivered);
   assert.deepEqual(save, w);
   assert.equal(s.escort, undefined);
   assert.equal(w.next, id + 1, species + " " + s.last);
@@ -72,3 +95,9 @@ console.log(
 );
 assert.equal(rows.length, Object.keys(catalog).length);
 import { dispatch } from "../src/transfer.ts";
+for (const [kind, group] of Object.entries(
+  Object.groupBy(rows, ([n]) => vehicle(n)),
+)) {
+  const times = group.map(([, ticks]) => ticks);
+  console.log(kind, group.length, Math.min(...times), Math.max(...times));
+}

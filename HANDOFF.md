@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.56
+# Goal 2 · 霧溪谷 0.2.57
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -690,3 +690,6 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 
 ### 2026-12-30 · 0.2.56 · 基準 96576af
 [研究站護送](docs/escort-0256.md) 見 src/transfer.ts、institute.ts、fieldPanel.ts 與 tools/escort-*.mjs。29 個測試檔、84 種批測、赤狐觸控及存讀、建置與靜態檢查通過。保留即時入園和舊檔。84 候選、252 GLB、29 母版、26 跨種、0 正式。續做家族動作與分級載具，依 QUALITY 補系統缺口。未跑全套、長測或 iPhone。未發布，未定位專案 Notion。
+
+### 2026-12-30 · 0.2.57 · 基準 bce4e04
+[分級護送](docs/vehicles-0257.md) 見 src/escortVehicle.ts、carrierMesh.ts、transfer.ts。新增選用 cargo，缺欄沿用舊提箱時序。23 個相關測試檔、84 種現行與合成舊格式、四園觸控、建置、靜態檢查通過。沿用 84 候選、252 GLB、29 母版、26 跨種、0 正式。後續依 QUALITY 擴充家族動作及追蹤長車避讓。未驗全套、iPhone、長測，未發布。專案 Notion 尚無唯一對應頁。
