@@ -1,9 +1,18 @@
+import { cashStudy, projectCash } from "./cashStudy.ts";
 import { triage } from "./triage.ts";
 import { projectRearing, trialTrays, trialWater } from "./rearing.ts";
 import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if(data.kind==="cashStudy"){
+    if(data.extra){
+      for(const plan of data.extra)
+        self.postMessage({row:projectCash(data.world,plan),total:data.extra.length});
+    }else cashStudy(data.world,(row,total)=>self.postMessage({row,total}));
+    self.postMessage({done:true});
+    return;
+  }
   if(data.kind==="triage"){self.postMessage(triage(data.world)); return;}
   if(data.kind==="trays"||data.kind==="water"){
     const trial=(data.kind==="water"?trialWater:trialTrays)(data.world,data.first,data.second,n=>self.postMessage({n}));

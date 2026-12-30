@@ -1,0 +1,4730 @@
+[
+  {
+    "grouped": false,
+    "initialCount": 7,
+    "sites": 2,
+    "opening": 1383,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1408,
+          1317,
+          1210,
+          1138,
+          963,
+          774,
+          449,
+          422,
+          315,
+          128
+        ],
+        "low": 125,
+        "first": null,
+        "end": 128,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5739,
+        "out": 6994,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 4034,
+        "cleaning": 674,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1238,
+          939,
+          782,
+          658,
+          427,
+          189,
+          -234,
+          -479,
+          -670,
+          -931
+        ],
+        "low": -931,
+        "first": 3859,
+        "end": -931,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 180,
+        "income": 4015,
+        "out": 6329,
+        "wages": 2400,
+        "supplies": 245,
+        "maintenance": 3684,
+        "cleaning": 324,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          807,
+          231,
+          -345,
+          -921,
+          -1497,
+          -2073,
+          -2649,
+          -3225,
+          -3801,
+          -4377
+        ],
+        "low": -4377,
+        "first": 1500,
+        "end": -4377,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5760,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          807,
+          231,
+          -345,
+          -921,
+          -1497,
+          -2073,
+          -2649,
+          -3225,
+          -3801,
+          -4377
+        ],
+        "low": -4377,
+        "first": 1500,
+        "end": -4377,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5760,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1417,
+          1311,
+          1256,
+          1223,
+          1081,
+          943,
+          633,
+          647,
+          589,
+          435
+        ],
+        "low": 432,
+        "first": null,
+        "end": 435,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5739,
+        "out": 6687,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 3695,
+        "cleaning": 335,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1356,
+          1272,
+          1218,
+          1194,
+          1082,
+          941,
+          664,
+          685,
+          626,
+          487
+        ],
+        "low": 476,
+        "first": null,
+        "end": 487,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5559,
+        "out": 6455,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 4010,
+        "cleaning": 650,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1352,
+          1299,
+          1296,
+          1311,
+          1226,
+          1119,
+          860,
+          922,
+          907,
+          801
+        ],
+        "low": 790,
+        "first": null,
+        "end": 801,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5559,
+        "out": 6141,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 3664,
+        "cleaning": 304,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1225,
+          937,
+          820,
+          706,
+          510,
+          302,
+          -98,
+          -331,
+          -522,
+          -783
+        ],
+        "low": -783,
+        "first": 4000,
+        "end": -783,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 180,
+        "income": 4015,
+        "out": 6181,
+        "wages": 2400,
+        "supplies": 245,
+        "maintenance": 3504,
+        "cleaning": 144,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1206,
+          923,
+          810,
+          709,
+          526,
+          336,
+          -19,
+          -216,
+          -359,
+          -572
+        ],
+        "low": -572,
+        "first": 4100,
+        "end": -572,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 0,
+        "income": 3835,
+        "out": 5790,
+        "wages": 1920,
+        "supplies": 210,
+        "maintenance": 3660,
+        "cleaning": 300,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1189,
+          921,
+          843,
+          777,
+          629,
+          469,
+          117,
+          -41,
+          -109,
+          -294
+        ],
+        "low": -294,
+        "first": 4600,
+        "end": -294,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 0,
+        "income": 4075,
+        "out": 5752,
+        "wages": 1920,
+        "supplies": 280,
+        "maintenance": 3520,
+        "cleaning": 160,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          775,
+          199,
+          -377,
+          -953,
+          -1529,
+          -2105,
+          -2681,
+          -3257,
+          -3833,
+          -4409
+        ],
+        "low": -4409,
+        "first": 1500,
+        "end": -4409,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5792,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          855,
+          327,
+          -201,
+          -729,
+          -1257,
+          -1785,
+          -2313,
+          -2841,
+          -3369,
+          -3897
+        ],
+        "low": -3897,
+        "first": 1600,
+        "end": -3897,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5280,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          823,
+          295,
+          -233,
+          -761,
+          -1289,
+          -1817,
+          -2345,
+          -2873,
+          -3401,
+          -3929
+        ],
+        "low": -3929,
+        "first": 1600,
+        "end": -3929,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5312,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          775,
+          199,
+          -377,
+          -953,
+          -1529,
+          -2105,
+          -2681,
+          -3257,
+          -3833,
+          -4409
+        ],
+        "low": -4409,
+        "first": 1500,
+        "end": -4409,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5792,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          855,
+          327,
+          -201,
+          -729,
+          -1257,
+          -1785,
+          -2313,
+          -2841,
+          -3369,
+          -3897
+        ],
+        "low": -3897,
+        "first": 1600,
+        "end": -3897,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5280,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          823,
+          295,
+          -233,
+          -761,
+          -1289,
+          -1817,
+          -2345,
+          -2873,
+          -3401,
+          -3929
+        ],
+        "low": -3929,
+        "first": 1600,
+        "end": -3929,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5312,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1372,
+          1339,
+          1356,
+          1391,
+          1302,
+          1232,
+          983,
+          1065,
+          1070,
+          956
+        ],
+        "low": 938,
+        "first": null,
+        "end": 956,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5535,
+        "out": 5962,
+        "wages": 1740,
+        "supplies": 525,
+        "maintenance": 3665,
+        "cleaning": 305,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1411,
+          1387,
+          1424,
+          1449,
+          1362,
+          1412,
+          1209,
+          1222,
+          1260,
+          1210
+        ],
+        "low": 1074,
+        "first": null,
+        "end": 1210,
+        "health": 99.80000000000001,
+        "empty": 0,
+        "tickets": 4025,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5225,
+        "out": 5398,
+        "wages": 1400,
+        "supplies": 385,
+        "maintenance": 3581,
+        "cleaning": 221,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1412,
+          1419,
+          1432,
+          1447,
+          1409,
+          1323,
+          1124,
+          1203,
+          1223,
+          1245
+        ],
+        "low": 1064,
+        "first": null,
+        "end": 1245,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5223,
+        "out": 5361,
+        "wages": 1360,
+        "supplies": 385,
+        "maintenance": 3584,
+        "cleaning": 224,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  },
+  {
+    "grouped": false,
+    "initialCount": 7,
+    "sites": 3,
+    "opening": 1023,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          1077,
+          947,
+          827,
+          754,
+          581,
+          391,
+          40,
+          2,
+          -119,
+          -281
+        ],
+        "low": -281,
+        "first": 4600,
+        "end": -281,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5595,
+        "out": 6899,
+        "wages": 2400,
+        "supplies": 455,
+        "maintenance": 4044,
+        "cleaning": 624,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          872,
+          567,
+          404,
+          274,
+          37,
+          -207,
+          -636,
+          -887,
+          -1084,
+          -1351
+        ],
+        "low": -1351,
+        "first": 3200,
+        "end": -1351,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 180,
+        "income": 4015,
+        "out": 6389,
+        "wages": 2400,
+        "supplies": 245,
+        "maintenance": 3744,
+        "cleaning": 324,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          441,
+          -141,
+          -723,
+          -1305,
+          -1887,
+          -2469,
+          -3051,
+          -3633,
+          -4215,
+          -4797
+        ],
+        "low": -4797,
+        "first": 1100,
+        "end": -4797,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5820,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          441,
+          -141,
+          -723,
+          -1305,
+          -1887,
+          -2469,
+          -3051,
+          -3633,
+          -4215,
+          -4797
+        ],
+        "low": -4797,
+        "first": 1100,
+        "end": -4797,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5820,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1054,
+          907,
+          846,
+          807,
+          664,
+          503,
+          189,
+          197,
+          133,
+          -35
+        ],
+        "low": -35,
+        "first": 5900,
+        "end": -35,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5727,
+        "out": 6785,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 3761,
+        "cleaning": 341,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          990,
+          900,
+          840,
+          810,
+          700,
+          563,
+          255,
+          270,
+          205,
+          55
+        ],
+        "low": 55,
+        "first": null,
+        "end": 55,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5547,
+        "out": 6515,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 4070,
+        "cleaning": 650,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          954,
+          895,
+          886,
+          895,
+          792,
+          696,
+          419,
+          475,
+          454,
+          342
+        ],
+        "low": 342,
+        "first": null,
+        "end": 342,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5547,
+        "out": 6228,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 3719,
+        "cleaning": 299,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          827,
+          533,
+          410,
+          290,
+          88,
+          -126,
+          -532,
+          -771,
+          -968,
+          -1235
+        ],
+        "low": -1235,
+        "first": 3300,
+        "end": -1235,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 180,
+        "income": 4015,
+        "out": 6273,
+        "wages": 2400,
+        "supplies": 245,
+        "maintenance": 3564,
+        "cleaning": 144,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          840,
+          551,
+          432,
+          325,
+          136,
+          -60,
+          -421,
+          -624,
+          -773,
+          -992
+        ],
+        "low": -992,
+        "first": 3500,
+        "end": -992,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 0,
+        "income": 3835,
+        "out": 5850,
+        "wages": 1920,
+        "supplies": 210,
+        "maintenance": 3720,
+        "cleaning": 300,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          791,
+          517,
+          433,
+          361,
+          207,
+          41,
+          -317,
+          -508,
+          -657,
+          -876
+        ],
+        "low": -876,
+        "first": 3700,
+        "end": -876,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3115,
+        "refused": 105,
+        "gifts": 0,
+        "income": 3835,
+        "out": 5734,
+        "wages": 1920,
+        "supplies": 210,
+        "maintenance": 3540,
+        "cleaning": 120,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          377,
+          -205,
+          -787,
+          -1369,
+          -1951,
+          -2533,
+          -3115,
+          -3697,
+          -4279,
+          -4861
+        ],
+        "low": -4861,
+        "first": 1000,
+        "end": -4861,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5884,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          489,
+          -45,
+          -579,
+          -1113,
+          -1647,
+          -2181,
+          -2715,
+          -3249,
+          -3783,
+          -4317
+        ],
+        "low": -4317,
+        "first": 1200,
+        "end": -4317,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5340,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          425,
+          -109,
+          -643,
+          -1177,
+          -1711,
+          -2245,
+          -2779,
+          -3313,
+          -3847,
+          -4381
+        ],
+        "low": -4381,
+        "first": 1100,
+        "end": -4381,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5404,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          377,
+          -205,
+          -787,
+          -1369,
+          -1951,
+          -2533,
+          -3115,
+          -3697,
+          -4279,
+          -4861
+        ],
+        "low": -4861,
+        "first": 1000,
+        "end": -4861,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5884,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          489,
+          -45,
+          -579,
+          -1113,
+          -1647,
+          -2181,
+          -2715,
+          -3249,
+          -3783,
+          -4317
+        ],
+        "low": -4317,
+        "first": 1200,
+        "end": -4317,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5340,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          425,
+          -109,
+          -643,
+          -1177,
+          -1711,
+          -2245,
+          -2779,
+          -3313,
+          -3847,
+          -4381
+        ],
+        "low": -4381,
+        "first": 1100,
+        "end": -4381,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5404,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          974,
+          935,
+          946,
+          975,
+          868,
+          792,
+          577,
+          618,
+          617,
+          507
+        ],
+        "low": 499,
+        "first": null,
+        "end": 507,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5535,
+        "out": 6051,
+        "wages": 1740,
+        "supplies": 525,
+        "maintenance": 3722,
+        "cleaning": 302,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1013,
+          983,
+          1014,
+          1033,
+          965,
+          984,
+          775,
+          875,
+          899,
+          813
+        ],
+        "low": 712,
+        "first": null,
+        "end": 813,
+        "health": 99.80000000000001,
+        "empty": 0,
+        "tickets": 4100,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5300,
+        "out": 5510,
+        "wages": 1420,
+        "supplies": 385,
+        "maintenance": 3641,
+        "cleaning": 221,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1014,
+          1003,
+          1010,
+          1019,
+          963,
+          883,
+          678,
+          738,
+          745,
+          757
+        ],
+        "low": 655,
+        "first": null,
+        "end": 757,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5211,
+        "out": 5477,
+        "wages": 1380,
+        "supplies": 385,
+        "maintenance": 3648,
+        "cleaning": 228,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  },
+  {
+    "grouped": false,
+    "initialCount": 7,
+    "sites": 4,
+    "opening": 703,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          751,
+          615,
+          489,
+          410,
+          231,
+          35,
+          -287,
+          -440,
+          -603,
+          -766
+        ],
+        "low": -766,
+        "first": 3700,
+        "end": -766,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5235,
+        "out": 6704,
+        "wages": 2400,
+        "supplies": 350,
+        "maintenance": 3954,
+        "cleaning": 474,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          546,
+          235,
+          66,
+          -70,
+          -291,
+          -639,
+          -1157,
+          -1640,
+          -2193,
+          -2676
+        ],
+        "low": -2676,
+        "first": 2100,
+        "end": -2676,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 2205,
+        "refused": 74,
+        "gifts": 180,
+        "income": 2865,
+        "out": 6244,
+        "wages": 2400,
+        "supplies": 140,
+        "maintenance": 3704,
+        "cleaning": 224,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          115,
+          -473,
+          -1061,
+          -1649,
+          -2237,
+          -2825,
+          -3413,
+          -4001,
+          -4589,
+          -5177
+        ],
+        "low": -5177,
+        "first": 800,
+        "end": -5177,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5880,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          115,
+          -473,
+          -1061,
+          -1649,
+          -2237,
+          -2825,
+          -3413,
+          -4001,
+          -4589,
+          -5177
+        ],
+        "low": -5177,
+        "first": 800,
+        "end": -5177,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5880,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          696,
+          543,
+          476,
+          431,
+          282,
+          115,
+          -170,
+          -308,
+          -471,
+          -634
+        ],
+        "low": -634,
+        "first": 3800,
+        "end": -634,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5235,
+        "out": 6572,
+        "wages": 2400,
+        "supplies": 350,
+        "maintenance": 3726,
+        "cleaning": 246,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          664,
+          568,
+          502,
+          466,
+          350,
+          207,
+          -72,
+          -177,
+          -292,
+          -407
+        ],
+        "low": -407,
+        "first": 3900,
+        "end": -407,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5055,
+        "out": 6165,
+        "wages": 1920,
+        "supplies": 315,
+        "maintenance": 3930,
+        "cleaning": 450,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          596,
+          531,
+          516,
+          519,
+          410,
+          308,
+          25,
+          75,
+          48,
+          -70
+        ],
+        "low": -70,
+        "first": 4600,
+        "end": -70,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5547,
+        "out": 6320,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 3779,
+        "cleaning": 299,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          469,
+          169,
+          40,
+          -86,
+          -272,
+          -615,
+          -1133,
+          -1616,
+          -2169,
+          -2652
+        ],
+        "low": -2652,
+        "first": 2000,
+        "end": -2652,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 2205,
+        "refused": 74,
+        "gifts": 180,
+        "income": 2865,
+        "out": 6220,
+        "wages": 2400,
+        "supplies": 140,
+        "maintenance": 3584,
+        "cleaning": 104,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          514,
+          219,
+          94,
+          -19,
+          -212,
+          -472,
+          -907,
+          -1377,
+          -1882,
+          -2317
+        ],
+        "low": -2317,
+        "first": 2200,
+        "end": -2317,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 2205,
+        "refused": 73,
+        "gifts": 0,
+        "income": 2685,
+        "out": 5705,
+        "wages": 1920,
+        "supplies": 105,
+        "maintenance": 3680,
+        "cleaning": 200,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          433,
+          153,
+          63,
+          -15,
+          -188,
+          -448,
+          -883,
+          -1353,
+          -1858,
+          -2293
+        ],
+        "low": -2293,
+        "first": 2100,
+        "end": -2293,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 2205,
+        "refused": 73,
+        "gifts": 0,
+        "income": 2685,
+        "out": 5681,
+        "wages": 1920,
+        "supplies": 105,
+        "maintenance": 3560,
+        "cleaning": 80,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          19,
+          -569,
+          -1157,
+          -1745,
+          -2333,
+          -2921,
+          -3509,
+          -4097,
+          -4685,
+          -5273
+        ],
+        "low": -5273,
+        "first": 700,
+        "end": -5273,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5976,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          163,
+          -377,
+          -917,
+          -1457,
+          -1997,
+          -2537,
+          -3077,
+          -3617,
+          -4157,
+          -4697
+        ],
+        "low": -4697,
+        "first": 800,
+        "end": -4697,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5400,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          67,
+          -473,
+          -1013,
+          -1553,
+          -2093,
+          -2633,
+          -3173,
+          -3713,
+          -4253,
+          -4793
+        ],
+        "low": -4793,
+        "first": 700,
+        "end": -4793,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5496,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          19,
+          -569,
+          -1157,
+          -1745,
+          -2333,
+          -2921,
+          -3509,
+          -4097,
+          -4685,
+          -5273
+        ],
+        "low": -5273,
+        "first": 700,
+        "end": -5273,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5976,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          163,
+          -377,
+          -917,
+          -1457,
+          -1997,
+          -2537,
+          -3077,
+          -3617,
+          -4157,
+          -4697
+        ],
+        "low": -4697,
+        "first": 800,
+        "end": -4697,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5400,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          67,
+          -473,
+          -1013,
+          -1553,
+          -2093,
+          -2633,
+          -3173,
+          -3713,
+          -4253,
+          -4793
+        ],
+        "low": -4793,
+        "first": 700,
+        "end": -4793,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 137,
+        "gifts": 0,
+        "income": 0,
+        "out": 5496,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          616,
+          571,
+          576,
+          599,
+          486,
+          404,
+          183,
+          218,
+          211,
+          95
+        ],
+        "low": 95,
+        "first": null,
+        "end": 95,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5535,
+        "out": 6143,
+        "wages": 1740,
+        "supplies": 525,
+        "maintenance": 3782,
+        "cleaning": 302,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          655,
+          619,
+          644,
+          657,
+          583,
+          596,
+          381,
+          475,
+          493,
+          401
+        ],
+        "low": 310,
+        "first": null,
+        "end": 401,
+        "health": 99.80000000000001,
+        "empty": 0,
+        "tickets": 4100,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5300,
+        "out": 5602,
+        "wages": 1420,
+        "supplies": 385,
+        "maintenance": 3701,
+        "cleaning": 221,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          656,
+          639,
+          640,
+          643,
+          581,
+          495,
+          284,
+          338,
+          339,
+          345
+        ],
+        "low": 263,
+        "first": null,
+        "end": 345,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3975,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5211,
+        "out": 5569,
+        "wages": 1380,
+        "supplies": 385,
+        "maintenance": 3708,
+        "cleaning": 228,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  },
+  {
+    "grouped": true,
+    "initialCount": 10,
+    "sites": 2,
+    "opening": 1383,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1358,
+          1213,
+          1131,
+          1039,
+          913,
+          687,
+          367,
+          310,
+          203,
+          53
+        ],
+        "low": 50,
+        "first": null,
+        "end": 53,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5664,
+        "out": 6994,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 4034,
+        "cleaning": 674,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1464,
+          1394,
+          1527,
+          1595,
+          1593,
+          1597,
+          1250,
+          1333,
+          1471,
+          1438
+        ],
+        "low": 1194,
+        "first": null,
+        "end": 1438,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7049,
+        "out": 6994,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 4034,
+        "cleaning": 674,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          807,
+          231,
+          -345,
+          -921,
+          -1497,
+          -2073,
+          -2649,
+          -3225,
+          -3801,
+          -4377
+        ],
+        "low": -4377,
+        "first": 1500,
+        "end": -4377,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5760,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          807,
+          231,
+          -345,
+          -921,
+          -1497,
+          -2073,
+          -2649,
+          -3225,
+          -3801,
+          -4377
+        ],
+        "low": -4377,
+        "first": 1500,
+        "end": -4377,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5760,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1367,
+          1234,
+          1185,
+          1144,
+          1034,
+          859,
+          551,
+          540,
+          477,
+          360
+        ],
+        "low": 357,
+        "first": null,
+        "end": 360,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5664,
+        "out": 6687,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 3695,
+        "cleaning": 335,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1306,
+          1183,
+          1154,
+          1105,
+          1032,
+          854,
+          582,
+          578,
+          519,
+          412
+        ],
+        "low": 401,
+        "first": null,
+        "end": 412,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5484,
+        "out": 6455,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 4010,
+        "cleaning": 650,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1302,
+          1200,
+          1222,
+          1229,
+          1176,
+          1032,
+          778,
+          815,
+          795,
+          726
+        ],
+        "low": 715,
+        "first": null,
+        "end": 726,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5484,
+        "out": 6141,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 3664,
+        "cleaning": 304,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1470,
+          1411,
+          1579,
+          1708,
+          1737,
+          1755,
+          1456,
+          1580,
+          1762,
+          1757
+        ],
+        "low": 1280,
+        "first": null,
+        "end": 1757,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7049,
+        "out": 6675,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 3683,
+        "cleaning": 323,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          1409,
+          1369,
+          1550,
+          1671,
+          1712,
+          1734,
+          1465,
+          1596,
+          1782,
+          1797
+        ],
+        "low": 1232,
+        "first": null,
+        "end": 1797,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6869,
+        "out": 6455,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 4010,
+        "cleaning": 650,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1405,
+          1388,
+          1608,
+          1780,
+          1859,
+          1930,
+          1676,
+          1848,
+          2078,
+          2131
+        ],
+        "low": 1236,
+        "first": null,
+        "end": 2131,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6869,
+        "out": 6121,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 3644,
+        "cleaning": 284,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          775,
+          199,
+          -377,
+          -953,
+          -1529,
+          -2105,
+          -2681,
+          -3257,
+          -3833,
+          -4409
+        ],
+        "low": -4409,
+        "first": 1500,
+        "end": -4409,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5792,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          855,
+          327,
+          -201,
+          -729,
+          -1257,
+          -1785,
+          -2313,
+          -2841,
+          -3369,
+          -3897
+        ],
+        "low": -3897,
+        "first": 1600,
+        "end": -3897,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5280,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          823,
+          295,
+          -233,
+          -761,
+          -1289,
+          -1817,
+          -2345,
+          -2873,
+          -3401,
+          -3929
+        ],
+        "low": -3929,
+        "first": 1600,
+        "end": -3929,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5312,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            50
+          ],
+          "shops": []
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          775,
+          199,
+          -377,
+          -953,
+          -1529,
+          -2105,
+          -2681,
+          -3257,
+          -3833,
+          -4409
+        ],
+        "low": -4409,
+        "first": 1500,
+        "end": -4409,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5792,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1383,
+        "days": [
+          855,
+          327,
+          -201,
+          -729,
+          -1257,
+          -1785,
+          -2313,
+          -2841,
+          -3369,
+          -3897
+        ],
+        "low": -3897,
+        "first": 1600,
+        "end": -3897,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5280,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          823,
+          295,
+          -233,
+          -761,
+          -1289,
+          -1817,
+          -2345,
+          -2873,
+          -3401,
+          -3929
+        ],
+        "low": -3929,
+        "first": 1600,
+        "end": -3929,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5312,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3360,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1425,
+          1428,
+          1668,
+          1860,
+          1923,
+          2021,
+          1818,
+          1975,
+          2232,
+          2287
+        ],
+        "low": 1276,
+        "first": null,
+        "end": 2287,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6857,
+        "out": 5953,
+        "wages": 1740,
+        "supplies": 525,
+        "maintenance": 3656,
+        "cleaning": 296,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1476,
+          1500,
+          1789,
+          1946,
+          2023,
+          2136,
+          1833,
+          1963,
+          2201,
+          2353
+        ],
+        "low": 1265,
+        "first": null,
+        "end": 2353,
+        "health": 99.80000000000001,
+        "empty": 0,
+        "tickets": 5180,
+        "refused": 132,
+        "gifts": 0,
+        "income": 6380,
+        "out": 5410,
+        "wages": 1420,
+        "supplies": 385,
+        "maintenance": 3573,
+        "cleaning": 213,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 32,
+        "start": 1351,
+        "days": [
+          1465,
+          1508,
+          1792,
+          1942,
+          2024,
+          2125,
+          1929,
+          2149,
+          2402,
+          2552
+        ],
+        "low": 1336,
+        "first": null,
+        "end": 2552,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6533,
+        "out": 5364,
+        "wages": 1360,
+        "supplies": 385,
+        "maintenance": 3587,
+        "cleaning": 227,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  },
+  {
+    "grouped": true,
+    "initialCount": 10,
+    "sites": 3,
+    "opening": 1023,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          1045,
+          864,
+          734,
+          635,
+          447,
+          239,
+          -144,
+          -302,
+          -477,
+          -609
+        ],
+        "low": -609,
+        "first": 3900,
+        "end": -609,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5320,
+        "out": 6952,
+        "wages": 2400,
+        "supplies": 455,
+        "maintenance": 4097,
+        "cleaning": 677,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          1144,
+          1044,
+          1167,
+          1112,
+          1086,
+          1072,
+          708,
+          788,
+          921,
+          823
+        ],
+        "low": 653,
+        "first": null,
+        "end": 823,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5215,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7147,
+        "out": 7347,
+        "wages": 2400,
+        "supplies": 665,
+        "maintenance": 4282,
+        "cleaning": 862,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          441,
+          -141,
+          -723,
+          -1305,
+          -1887,
+          -2469,
+          -3051,
+          -3633,
+          -4215,
+          -4797
+        ],
+        "low": -4797,
+        "first": 1100,
+        "end": -4797,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5820,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          441,
+          -141,
+          -723,
+          -1305,
+          -1887,
+          -2469,
+          -3051,
+          -3633,
+          -4215,
+          -4797
+        ],
+        "low": -4797,
+        "first": 1100,
+        "end": -4797,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5820,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1028,
+          810,
+          784,
+          692,
+          507,
+          338,
+          13,
+          -74,
+          -142,
+          -274
+        ],
+        "low": -274,
+        "first": 4100,
+        "end": -274,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5600,
+        "out": 6897,
+        "wages": 2400,
+        "supplies": 560,
+        "maintenance": 3873,
+        "cleaning": 453,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          944,
+          837,
+          761,
+          629,
+          540,
+          311,
+          56,
+          -65,
+          -105,
+          -222
+        ],
+        "low": -222,
+        "first": 4800,
+        "end": -222,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5420,
+        "out": 6665,
+        "wages": 1920,
+        "supplies": 525,
+        "maintenance": 4220,
+        "cleaning": 800,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          926,
+          834,
+          815,
+          728,
+          631,
+          514,
+          237,
+          208,
+          187,
+          97
+        ],
+        "low": 97,
+        "first": null,
+        "end": 97,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 5704,
+        "out": 6630,
+        "wages": 1920,
+        "supplies": 700,
+        "maintenance": 3946,
+        "cleaning": 526,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1127,
+          1028,
+          1215,
+          1245,
+          1231,
+          1241,
+          948,
+          1014,
+          1201,
+          1189
+        ],
+        "low": 885,
+        "first": null,
+        "end": 1189,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7237,
+        "out": 7071,
+        "wages": 2400,
+        "supplies": 700,
+        "maintenance": 3907,
+        "cleaning": 487,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          1039,
+          995,
+          1204,
+          1288,
+          1244,
+          1273,
+          957,
+          1085,
+          1231,
+          1191
+        ],
+        "low": 878,
+        "first": null,
+        "end": 1191,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 7033,
+        "out": 6865,
+        "wages": 1920,
+        "supplies": 665,
+        "maintenance": 4280,
+        "cleaning": 860,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1021,
+          1000,
+          1227,
+          1346,
+          1319,
+          1417,
+          1134,
+          1290,
+          1503,
+          1488
+        ],
+        "low": 852,
+        "first": null,
+        "end": 1488,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5215,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6971,
+        "out": 6506,
+        "wages": 1920,
+        "supplies": 630,
+        "maintenance": 3892,
+        "cleaning": 472,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          377,
+          -205,
+          -787,
+          -1369,
+          -1951,
+          -2533,
+          -3115,
+          -3697,
+          -4279,
+          -4861
+        ],
+        "low": -4861,
+        "first": 1000,
+        "end": -4861,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5884,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          489,
+          -45,
+          -579,
+          -1113,
+          -1647,
+          -2181,
+          -2715,
+          -3249,
+          -3783,
+          -4317
+        ],
+        "low": -4317,
+        "first": 1200,
+        "end": -4317,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5340,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          425,
+          -109,
+          -643,
+          -1177,
+          -1711,
+          -2245,
+          -2779,
+          -3313,
+          -3847,
+          -4381
+        ],
+        "low": -4381,
+        "first": 1100,
+        "end": -4381,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5404,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          377,
+          -205,
+          -787,
+          -1369,
+          -1951,
+          -2533,
+          -3115,
+          -3697,
+          -4279,
+          -4861
+        ],
+        "low": -4861,
+        "first": 1000,
+        "end": -4861,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5884,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 1023,
+        "days": [
+          489,
+          -45,
+          -579,
+          -1113,
+          -1647,
+          -2181,
+          -2715,
+          -3249,
+          -3783,
+          -4317
+        ],
+        "low": -4317,
+        "first": 1200,
+        "end": -4317,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5340,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          425,
+          -109,
+          -643,
+          -1177,
+          -1711,
+          -2245,
+          -2779,
+          -3313,
+          -3847,
+          -4381
+        ],
+        "low": -4381,
+        "first": 1100,
+        "end": -4381,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5404,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3420,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1041,
+          1040,
+          1274,
+          1342,
+          1405,
+          1481,
+          1230,
+          1415,
+          1631,
+          1676
+        ],
+        "low": 892,
+        "first": null,
+        "end": 1676,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6925,
+        "out": 6272,
+        "wages": 1740,
+        "supplies": 630,
+        "maintenance": 3838,
+        "cleaning": 418,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1096,
+          1112,
+          1370,
+          1537,
+          1658,
+          1662,
+          1379,
+          1607,
+          1813,
+          1907
+        ],
+        "low": 875,
+        "first": null,
+        "end": 1907,
+        "health": 98.3000000000001,
+        "empty": 336,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6561,
+        "out": 5677,
+        "wages": 1420,
+        "supplies": 490,
+        "maintenance": 3703,
+        "cleaning": 283,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 64,
+        "start": 959,
+        "days": [
+          1081,
+          1120,
+          1311,
+          1513,
+          1495,
+          1600,
+          1412,
+          1590,
+          1762,
+          1928
+        ],
+        "low": 952,
+        "first": null,
+        "end": 1928,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6677,
+        "out": 5772,
+        "wages": 1420,
+        "supplies": 525,
+        "maintenance": 3763,
+        "cleaning": 343,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  },
+  {
+    "grouped": true,
+    "initialCount": 10,
+    "sites": 4,
+    "opening": 703,
+    "results": [
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          714,
+          430,
+          342,
+          169,
+          -31,
+          -329,
+          -725,
+          -888,
+          -1051,
+          -1189
+        ],
+        "low": -1189,
+        "first": 2800,
+        "end": -1189,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 5000,
+        "out": 6892,
+        "wages": 2400,
+        "supplies": 385,
+        "maintenance": 4107,
+        "cleaning": 627,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          817,
+          636,
+          768,
+          743,
+          593,
+          540,
+          155,
+          139,
+          223,
+          153
+        ],
+        "low": 80,
+        "first": null,
+        "end": 153,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7117,
+        "out": 7667,
+        "wages": 2400,
+        "supplies": 770,
+        "maintenance": 4497,
+        "cleaning": 1017,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          115,
+          -473,
+          -1061,
+          -1649,
+          -2237,
+          -2825,
+          -3413,
+          -4001,
+          -4589,
+          -5177
+        ],
+        "low": -5177,
+        "first": 800,
+        "end": -5177,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5880,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": []
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          115,
+          -473,
+          -1061,
+          -1649,
+          -2237,
+          -2825,
+          -3413,
+          -4001,
+          -4589,
+          -5177
+        ],
+        "low": -5177,
+        "first": 800,
+        "end": -5177,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5880,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          628,
+          425,
+          292,
+          97,
+          -108,
+          -403,
+          -766,
+          -929,
+          -1092,
+          -1230
+        ],
+        "low": -1230,
+        "first": 2700,
+        "end": -1230,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 180,
+        "income": 4880,
+        "out": 6813,
+        "wages": 2400,
+        "supplies": 420,
+        "maintenance": 3897,
+        "cleaning": 417,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          596,
+          386,
+          315,
+          178,
+          7,
+          -175,
+          -550,
+          -672,
+          -787,
+          -877
+        ],
+        "low": -877,
+        "first": 2900,
+        "end": -877,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 4940,
+        "out": 6520,
+        "wages": 1920,
+        "supplies": 420,
+        "maintenance": 4180,
+        "cleaning": 700,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 25,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          535,
+          392,
+          326,
+          179,
+          -51,
+          -220,
+          -543,
+          -666,
+          -781,
+          -871
+        ],
+        "low": -871,
+        "first": 2800,
+        "end": -871,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 3900,
+        "refused": 0,
+        "gifts": 0,
+        "income": 4820,
+        "out": 6394,
+        "wages": 1920,
+        "supplies": 490,
+        "maintenance": 3888,
+        "cleaning": 408,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          727,
+          587,
+          716,
+          718,
+          608,
+          555,
+          195,
+          209,
+          326,
+          209
+        ],
+        "low": 141,
+        "first": null,
+        "end": 209,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 180,
+        "income": 7105,
+        "out": 7599,
+        "wages": 2400,
+        "supplies": 910,
+        "maintenance": 4193,
+        "cleaning": 713,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          695,
+          563,
+          742,
+          776,
+          658,
+          614,
+          327,
+          361,
+          497,
+          392
+        ],
+        "low": 265,
+        "first": null,
+        "end": 392,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6929,
+        "out": 7240,
+        "wages": 1920,
+        "supplies": 805,
+        "maintenance": 4515,
+        "cleaning": 1035,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          631,
+          561,
+          714,
+          763,
+          640,
+          688,
+          337,
+          455,
+          519,
+          477
+        ],
+        "low": 285,
+        "first": null,
+        "end": 477,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6825,
+        "out": 7051,
+        "wages": 1920,
+        "supplies": 910,
+        "maintenance": 4125,
+        "cleaning": 645,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          19,
+          -569,
+          -1157,
+          -1745,
+          -2333,
+          -2921,
+          -3509,
+          -4097,
+          -4685,
+          -5273
+        ],
+        "low": -5273,
+        "first": 700,
+        "end": -5273,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5976,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          163,
+          -377,
+          -917,
+          -1457,
+          -1997,
+          -2537,
+          -3077,
+          -3617,
+          -4157,
+          -4697
+        ],
+        "low": -4697,
+        "first": 800,
+        "end": -4697,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5400,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 45,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          67,
+          -473,
+          -1013,
+          -1553,
+          -2093,
+          -2633,
+          -3173,
+          -3713,
+          -4253,
+          -4793
+        ],
+        "low": -4793,
+        "first": 700,
+        "end": -4793,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5496,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": []
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          19,
+          -569,
+          -1157,
+          -1745,
+          -2333,
+          -2921,
+          -3509,
+          -4097,
+          -4685,
+          -5273
+        ],
+        "low": -5273,
+        "first": 700,
+        "end": -5273,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5976,
+        "wages": 2400,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 0,
+        "start": 703,
+        "days": [
+          163,
+          -377,
+          -917,
+          -1457,
+          -1997,
+          -2537,
+          -3077,
+          -3617,
+          -4157,
+          -4697
+        ],
+        "low": -4697,
+        "first": 800,
+        "end": -4697,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5400,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 55,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ]
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          67,
+          -473,
+          -1013,
+          -1553,
+          -2093,
+          -2633,
+          -3173,
+          -3713,
+          -4253,
+          -4793
+        ],
+        "low": -4793,
+        "first": 700,
+        "end": -4793,
+        "health": 0,
+        "empty": 3148,
+        "tickets": 0,
+        "refused": 278,
+        "gifts": 0,
+        "income": 0,
+        "out": 5496,
+        "wages": 1920,
+        "supplies": 0,
+        "maintenance": 3480,
+        "cleaning": 0,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "全天"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          651,
+          601,
+          779,
+          869,
+          821,
+          840,
+          516,
+          617,
+          759,
+          809
+        ],
+        "low": 439,
+        "first": null,
+        "end": 809,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6825,
+        "out": 6719,
+        "wages": 1740,
+        "supplies": 805,
+        "maintenance": 4078,
+        "cleaning": 598,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "早班"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          706,
+          679,
+          918,
+          931,
+          934,
+          1055,
+          765,
+          926,
+          940,
+          1053
+        ],
+        "low": 491,
+        "first": null,
+        "end": 1053,
+        "health": 99.80000000000001,
+        "empty": 6,
+        "tickets": 5285,
+        "refused": 122,
+        "gifts": 0,
+        "income": 6605,
+        "out": 6255,
+        "wages": 1480,
+        "supplies": 700,
+        "maintenance": 3979,
+        "cleaning": 499,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      },
+      {
+        "plan": {
+          "fee": 35,
+          "bins": [
+            21,
+            35,
+            50
+          ],
+          "shops": [
+            36
+          ],
+          "shift": "晚班"
+        },
+        "cost": 96,
+        "start": 607,
+        "days": [
+          691,
+          681,
+          872,
+          931,
+          971,
+          1026,
+          791,
+          892,
+          1069,
+          1170
+        ],
+        "low": 525,
+        "first": null,
+        "end": 1170,
+        "health": 98.3000000000001,
+        "empty": 0,
+        "tickets": 5285,
+        "refused": 128,
+        "gifts": 0,
+        "income": 6641,
+        "out": 6174,
+        "wages": 1440,
+        "supplies": 700,
+        "maintenance": 3938,
+        "cleaning": 458,
+        "support": 0,
+        "credit": 0,
+        "transfers": 0
+      }
+    ]
+  }
+]

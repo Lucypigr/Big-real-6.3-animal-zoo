@@ -3,6 +3,7 @@ import { shiftStatus } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import {
   capacity,
+  binCost,
   combineStops,
   dispatch,
   enableCleaning,
@@ -134,7 +135,7 @@ export function cleaningPanel(
       const i = point,
         bin = s.sites[i]?.bin;
       action(
-        bin ? "移除分類桶" : "設分類桶 $32",
+        bin ? "移除分類桶" : "設分類桶 $" + binCost,
         () => update(bin ? removeBin(w, i) : installBin(w, i)),
         !bin,
       );

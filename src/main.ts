@@ -1,3 +1,4 @@
+import { cashPanel } from "./cashStudyPanel.ts";
 import {coolingText} from "./earCooling.ts";
 import { moultText } from "./moult.ts";
 import { fishTags } from "./fishTags.ts";
@@ -1385,6 +1386,12 @@ function render() {
       () => { if (!paused) $("#pause").click(); },
       () => { tab="策略年鑑"; render(); },
     );
+  } else if (tab === "十天現金流" && paused) {
+    closeForecast=cashPanel(w,p,action,()=>{tab="財務";render()},next=>{
+      if (!paused || tab!=="十天現金流") return;
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"營運方案已套用 · 暫停時可從建造撤銷");
+    });
   } else if (tab === "財務") {
     refreshCare = financePanel(
       w,
@@ -1396,6 +1403,11 @@ function render() {
       },
       () => {
         tab = "票價";
+        render();
+      },
+      () => {
+        if (!paused) $("#pause").click();
+        tab = "十天現金流";
         render();
       },
     );
@@ -3098,7 +3110,8 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
+    if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
+    else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
     else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
     else if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";

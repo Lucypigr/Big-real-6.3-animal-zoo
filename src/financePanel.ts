@@ -29,6 +29,7 @@ export function financePanel(
   action: Action,
   back: () => void,
   pricing: () => void,
+  study: () => void,
 ) {
   const panel = p.parentElement!;
   p.id = "finance";
@@ -260,6 +261,7 @@ export function financePanel(
       for (const amount of terms)
         action("借款 " + money(amount), () => proposal(amount));
     if (ledger) {
+      action("十天現金流",study);
       action("每日帳本", () => book(false));
       action("每月帳本", () => book(true));
     }

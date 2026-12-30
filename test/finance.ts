@@ -183,3 +183,113 @@ test("攔截偽造本金、錯期、倒退帳本及無效地格", () => {
     assert.throws(() => load(bad));
   }
 });
+
+import { cashStudy, rotationOptions, remaining, horizon, policies, prepare, projectCash, type CashRow } from "../src/cashStudy.ts";
+import { demo } from "../src/world.ts";
+import { toggleClerk } from "../src/gift.ts";
+import { enableCleaning, recruitCleaner, installBin } from "../src/cleaning.ts";
+import { newPark } from "../src/regions.ts";
+import { toggle } from "../src/sandbox.ts";
+
+test("十日比較從目前票價起算，只有可負擔的整批方案，套用不快進",()=>{
+  const w=demo();
+  assert.equal(edit(w,36,"禮品店"),"");
+  assert.equal(toggleClerk(w,36),"");
+  assert.equal(enableCleaning(w),"");
+  assert.equal(recruitCleaner(w),"");
+  w.pricing.fee=35;
+  const before=structuredClone(w);
+  const plan=policies(w,35).at(-1)!;
+  assert.deepEqual(plan,{fee:35,bins:[36,50],shops:[36]});
+  const draft=prepare(w,plan)!;
+  assert.equal(draft.cash,w.cash-64);
+  assert.equal(draft.time,w.time);
+  assert.equal(draft.land[36].gift!.open,false);
+  assert.equal(draft.cleaning!.installed,2);
+  assert.deepEqual(load(draft),draft);
+  assert.deepEqual(w,before);
+  assert.equal(prepare(draft,plan),undefined);
+  const low=structuredClone(w);
+  low.cash=63;
+  assert.ok(policies(low,35).every(p=>!p.bins.length));
+  assert.equal(prepare(low,plan),undefined);
+  assert.equal(installBin(low,36),"");
+  assert.equal(prepare(low,plan),undefined);
+  assert.equal(low.cash,31);
+  const rows:CashRow[]=[];
+  cashStudy(w,row=>rows.push(row));
+  assert.equal(rows[0].plan.fee,35);
+  assert.equal(new Set(rows.map(r=>JSON.stringify(r.plan))).size,rows.length);
+  assert.ok(rows.length>=7 && rows.length<=10);
+  const more=remaining(w,rows);
+  assert.equal(rows.length+more.length,16);
+  assert.ok(more.every(plan=>!rows.some(r=>JSON.stringify(r.plan)===JSON.stringify(plan))));
+  assert.deepEqual(w,before);
+  const row=rows.find(r=>r.plan.fee===35 && r.plan.bins.length && r.plan.shops.length)!;
+  const live=load(draft);
+  for(const balance of row.days){
+    run(live,dayTicks);
+    assert.equal(live.cash,balance);
+  }
+  assert.equal(row.income,live.tickets-w.tickets+live.sales-w.sales);
+  assert.equal(row.out,live.spent-w.spent);
+  assert.equal(row.gifts,0);
+  const high=rows.find(r=>r.plan.fee===55)!;
+  assert.equal(high.tickets,0);
+  assert.ok(high.refused>0 && high.first!==null && high.low<0);
+});
+
+test("十天日帳從開帳、日界、日中與跨月起算，排除貸款本金",()=>{
+  const w=fresh();
+  openLedger(w);
+  assert.equal(borrow(w,600),"");
+  for(const t of [0,600,631,17999,18005]){
+    run(w,t-w.time);
+    const trial=structuredClone(w);
+    const r=projectCash(w,policies(w,w.pricing.fee)[0]);
+    assert.equal(r.days.length,10);
+    run(trial,horizon);
+    assert.equal(r.income,0);
+    assert.equal(r.end,trial.cash);
+    assert.equal(r.credit,(trial.finance!.loan?.balance??0)-(w.finance!.loan?.balance??0));
+    assert.equal(w.time,t);
+  }
+});
+test("沙盒補貼獨立列出，未算成營運收入",()=>{
+  const w=newPark("沙盒",0,0,497);
+  assert.equal(toggle(w,"無限資金"),"");
+  assert.equal(edit(w,22,"步道"),"");
+  const r=projectCash(w,policies(w,25)[0]);
+  assert.equal(r.income,0);
+  assert.equal(r.support,r.out);
+  assert.equal(r.end,w.cash);
+  assert.equal(r.health,null);
+});
+
+test("班次比較不重算既有班表，驗證早班食臺缺料與最低健康",()=>{
+  const w=demo();
+  openLedger(w);
+  const current=policies(w,35)[0];
+  const shifts=rotationOptions(w,current,[]);
+  assert.deepEqual(shifts.map(r=>r.shift),["全天","早班","晚班"]);
+  const row=projectCash(w,shifts[1]);
+  assert.equal(rotationOptions(w,current,[row]).length,2);
+  assert.equal(rotationOptions(w,shifts[1],[]).length,0);
+  assert.equal(w.shifts,undefined);
+  const live=load(prepare(w,shifts[1])!);
+  assert.equal(live.shifts!.補給員!.shift,"早班");
+  assert.equal(rotationOptions(live,current,[]).length,2);
+  let empty=0,health=100;
+  for(let i=0;i<horizon;i++){
+    tick(live);
+    empty+=live.land.filter(c=>c.type==="食臺" && !c.stock).length;
+    for(const a of live.animals)health=Math.min(health,a.health);
+  }
+  assert.equal(live.cash,row.end);
+  assert.equal(row.health,health);
+  assert.equal(row.empty,empty);
+  const park=fresh();
+  openLedger(park);
+  assert.deepEqual(rotationOptions(park,current,[]),[]);
+  assert.equal(prepare(park,shifts[1]),undefined);
+});

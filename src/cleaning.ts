@@ -42,6 +42,7 @@ export type Cleaning = {
   combine?: true;
   extraStops?: number; // pickups after the first in a trip, including loads in transit
 };
+export const binCost = 32;
 export const capacity = 6,
   haul = 8;
 type Charge = "wages" | "maintenance" | "construction";
@@ -98,8 +99,8 @@ export function installBin(w: World, p: number) {
   const s = w.cleaning;
   if (!s || !shop(w, p)) return "請先啟用並選擇茶屋、禮品店或餐飲與衛生站";
   if (s.sites[p]?.bin) return "已有分類桶";
-  if (w.cash < 32) return "設置需要 $32";
-  pay(w, 32, "construction");
+  if (w.cash < binCost) return "設置需要 $" + binCost;
+  pay(w, binCost, "construction");
   s.installed++;
   site(s, p).bin = true;
   return "";
@@ -298,7 +299,7 @@ export function validCleaning(w: World) {
     typeof s.sites !== "object" ||
     Array.isArray(s.sites) ||
     ledger.maintenance < price(s) ||
-    ledger.construction < 32 * s.installed
+    ledger.construction < binCost * s.installed
   )
     return false;
   let bins = 0,

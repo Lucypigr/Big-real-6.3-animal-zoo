@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.85
+# Goal 2 · 霧溪谷 0.2.86
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -820,3 +820,7 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 ### 2026-12-30 · 0.2.85 · goal2 · 基準 178a087
 
 營運 → 環境清潔 → 聘清潔員 → 開啟順路清運。src/cleaning、cleaningPanel、staffSkill 按最短回程和剩餘容量接續收運，逐站作業，抵達入口才計費及累計一次實務。六局 36000 步均核對容量及總量，三組髒污時間縮短，三站組步數和支出增加。13 項清潔案例、18 檔相關回歸、建置、靜態檢查及觸控存讀見 docs/cleaning-round-0285.md。未新增素材，90 種候選、正式 0。保留 GDD、main、Pages。後續處理多站赤字、其他職別協作及動物互動。完整發布回歸、iPhone 和 Notion 同步待辦。
+
+### 2026-12-30 · 0.2.86 · goal2 · 基準 309756d
+
+營運 → 帳本與貸款 → 開帳後「十天現金流」。src/cashStudy、cashStudyPanel、forecast.worker、main、financePanel 以副本比較票價、加桶、休店與補給班次，驗算現金及健康，支援採用、撤銷、重做。清潔計畫共用分類桶費用。六局 114 次試算，六個方案各重播十天，每天存讀核帳吻合。分組四站期末由 −$1,189 變 $1,170。未分組三局仍有負收支。11 項財務測試、18 檔相關回歸、觸控、建置及靜態驗證見 docs/cash-study-0286.md。未新增素材，90 種候選、正式 0。GDD、main、Pages 保留。接續檢查未分組長期營運與跨家族互動。大型園、完整發布回歸、iPhone 與 Notion 同步待辦。
