@@ -1,3 +1,4 @@
+import {fanRate,heatLevel} from "./earCooling.ts";
 import { escortExit } from "./transfer.ts";
 import { swimStep } from "./shoaling.ts";
 import {hatchExit} from "./hatch.ts";
@@ -1225,14 +1226,17 @@ export function tick(w: World) {
     );
   }
   waitForFamily(w, visits, seeking);
+  const wave = danger === "熱浪";
+  const heat = heatLevel(sky?.temp ?? 0,wave);
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
+    const relief = heat && isElephant(a.species) ? fanRate(a,a.species,heat,w.time).relief : 0;
     a.thirst = fish
       ? 0
       : Math.min(
           100,
           a.thirst +
-            (danger === "熱浪" ? 0.12 + 0.18 * climateLoad(a) : sky && sky.temp >= 30 ? 0.12 + 0.04 * climateLoad(a) : 0.12),
+            (heat ? 0.12 + (wave ? 0.18 : 0.04) * climateLoad(a) * (1 - relief) : 0.12),
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);

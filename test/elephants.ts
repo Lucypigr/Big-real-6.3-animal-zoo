@@ -1,3 +1,4 @@
+import {bindEars} from "../src/earMotion.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { elephants } from "../src/elephants.ts";
@@ -155,6 +156,15 @@ test("九份 GLB 保留鼻節、耳展與獠牙，幼體和母象齒長按年齡
 
         for (let i = 1; i < 12; i++)
           assert.equal(joint("trunk" + i).getParent()!.name, "trunk" + (i - 1));
+        const fan=bindEars(rig,model.animationGroups[0]);
+        const earPose=()=>["ear_1_l","ear_1_r","ear_2_l","ear_2_r"].map(n=>joint(n).getTransformNode()!.rotationQuaternion!.clone());
+        fan({phase:0,weight:1,relief:0});
+        const first=earPose();
+        fan({phase:.5,weight:1,relief:0});
+        const next=earPose();
+        for(let j=0;j<4;j++)assert.ok(first[j].subtract(next[j]).length()>.01,key+" joint "+j);
+        fan({phase:1,weight:1,relief:0});
+        for(const [j,q] of earPose().entries())assert.ok(first[j].subtract(q).length()<.001,key+" seam "+j);
         const ears = new Set(
           ["ear_2_l", "ear_2_r"].map((n) => joint(n).getIndex()),
         );
@@ -206,3 +216,42 @@ test("九份 GLB 保留鼻節、耳展與獠牙，幼體和母象齒長按年齡
     engine.dispose();
   }
 });
+
+import {coolingText, heatAt, fanRate} from "../src/earCooling.ts";
+import {protect,toggleDisasters} from "../src/hazards.ts";
+
+for (const species of elephants) {
+  test(species+" 在高溫扇耳，保留基本飲水需求及溫控站效益",()=>{
+    const w=demo(species);
+    assert.equal(coolingText(w,w.animals[0]),"");
+    w.climate={version:1,region:4,seed:4};
+    const cool=structuredClone(w);
+    cool.climate!.seed=1;
+    assert.equal(heatAt(cool),0);
+    const a=w.animals[0];
+    assert.match(coolingText(w,a),/扇耳/);
+    assert.notEqual(fanRate(a,species,1,1).phase,fanRate(w.animals[1],species,1,1).phase);
+    tick(w);
+    tick(cool);
+    assert.equal(a.thirst,0);
+    const saved=reload(w);
+    for(let t=0;t<29;t++){
+      tick(w);tick(cool);tick(saved);
+      assert.ok(a.thirst>cool.animals[0].thirst);
+      assert.ok(a.thirst<.16*(t+1));
+    }
+    assert.deepEqual(w,saved);
+    w.time=1799;
+    toggleDisasters(w);
+    tick(w);
+    assert.equal(w.hazards?.current?.kind,"熱浪");
+    while(w.time<w.hazards!.current!.start)tick(w);
+    const control=structuredClone(w);
+    assert.match(protect(control),/溫控站/);
+    const b=control.animals[0];
+    a.thirst=b.thirst=0;
+    tick(w);tick(control);
+    assert.ok(a.thirst>b.thirst && b.thirst>.12);
+    assert.ok(a.thirst<=.3);
+  });
+}

@@ -1,3 +1,4 @@
+import {coolingText} from "./earCooling.ts";
 import { moultText } from "./moult.ts";
 import { fishTags } from "./fishTags.ts";
 import {pending as surveyPending,sites as digSites} from "./dig.ts";
@@ -3208,7 +3209,7 @@ async function start() {
         $("#needs").textContent =
           line +
           "\n" +
-          growthText(a, w.time) + moultText(w,a) +
+          growthText(a, w.time) + moultText(w,a) + coolingText(w,a) +
           "\n" +
           (a.memory
             ? "最近互動 · 同伴 " +

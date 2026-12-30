@@ -1,0 +1,320 @@
+[
+  {
+    "species": "非洲草原象",
+    "days": [
+      {
+        "day": 1,
+        "temp": 34,
+        "activeTicks": 1073,
+        "restTicks": 127,
+        "drinks": 5,
+        "meanHeatRelief": 0.1944
+      },
+      {
+        "day": 2,
+        "temp": 34,
+        "activeTicks": 1089,
+        "restTicks": 111,
+        "drinks": 4,
+        "meanHeatRelief": 0.1972
+      },
+      {
+        "day": 3,
+        "temp": 30,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 2,
+        "meanHeatRelief": 0.1324
+      },
+      {
+        "day": 4,
+        "temp": 38,
+        "activeTicks": 1074,
+        "restTicks": 126,
+        "drinks": 4,
+        "meanHeatRelief": 0.255
+      },
+      {
+        "day": 5,
+        "temp": 39,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 4,
+        "meanHeatRelief": 0.2656
+      },
+      {
+        "day": 6,
+        "temp": 43,
+        "activeTicks": 1084,
+        "restTicks": 116,
+        "drinks": 4,
+        "meanHeatRelief": 0.2657
+      },
+      {
+        "day": 7,
+        "temp": 28,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 4,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 8,
+        "temp": 32,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 3,
+        "meanHeatRelief": 0.1641
+      },
+      {
+        "day": 9,
+        "temp": 31,
+        "activeTicks": 1074,
+        "restTicks": 126,
+        "drinks": 4,
+        "meanHeatRelief": 0.146
+      },
+      {
+        "day": 10,
+        "temp": 22,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 11,
+        "temp": 18,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 12,
+        "temp": 20,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      }
+    ],
+    "finalHealth": [
+      100,
+      100
+    ],
+    "cash": 1961
+  },
+  {
+    "species": "亞洲象",
+    "days": [
+      {
+        "day": 1,
+        "temp": 34,
+        "activeTicks": 1076,
+        "restTicks": 124,
+        "drinks": 5,
+        "meanHeatRelief": 0.1289
+      },
+      {
+        "day": 2,
+        "temp": 34,
+        "activeTicks": 1086,
+        "restTicks": 114,
+        "drinks": 4,
+        "meanHeatRelief": 0.1324
+      },
+      {
+        "day": 3,
+        "temp": 30,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 3,
+        "meanHeatRelief": 0.088
+      },
+      {
+        "day": 4,
+        "temp": 38,
+        "activeTicks": 1082,
+        "restTicks": 118,
+        "drinks": 3,
+        "meanHeatRelief": 0.1727
+      },
+      {
+        "day": 5,
+        "temp": 39,
+        "activeTicks": 1078,
+        "restTicks": 122,
+        "drinks": 4,
+        "meanHeatRelief": 0.1756
+      },
+      {
+        "day": 6,
+        "temp": 43,
+        "activeTicks": 1075,
+        "restTicks": 125,
+        "drinks": 4,
+        "meanHeatRelief": 0.1742
+      },
+      {
+        "day": 7,
+        "temp": 28,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 4,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 8,
+        "temp": 32,
+        "activeTicks": 1075,
+        "restTicks": 125,
+        "drinks": 4,
+        "meanHeatRelief": 0.108
+      },
+      {
+        "day": 9,
+        "temp": 31,
+        "activeTicks": 1084,
+        "restTicks": 116,
+        "drinks": 4,
+        "meanHeatRelief": 0.0995
+      },
+      {
+        "day": 10,
+        "temp": 22,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 11,
+        "temp": 18,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 12,
+        "temp": 20,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 3,
+        "meanHeatRelief": 0
+      }
+    ],
+    "finalHealth": [
+      100,
+      100
+    ],
+    "cash": 1909
+  },
+  {
+    "species": "長毛象",
+    "days": [
+      {
+        "day": 1,
+        "temp": 34,
+        "activeTicks": 1079,
+        "restTicks": 121,
+        "drinks": 4,
+        "meanHeatRelief": 0.0416
+      },
+      {
+        "day": 2,
+        "temp": 34,
+        "activeTicks": 1080,
+        "restTicks": 120,
+        "drinks": 4,
+        "meanHeatRelief": 0.0413
+      },
+      {
+        "day": 3,
+        "temp": 30,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 4,
+        "meanHeatRelief": 0.0282
+      },
+      {
+        "day": 4,
+        "temp": 38,
+        "activeTicks": 1079,
+        "restTicks": 121,
+        "drinks": 4,
+        "meanHeatRelief": 0.0545
+      },
+      {
+        "day": 5,
+        "temp": 39,
+        "activeTicks": 1081,
+        "restTicks": 119,
+        "drinks": 4,
+        "meanHeatRelief": 0.056
+      },
+      {
+        "day": 6,
+        "temp": 43,
+        "activeTicks": 1080,
+        "restTicks": 120,
+        "drinks": 3,
+        "meanHeatRelief": 0.0563
+      },
+      {
+        "day": 7,
+        "temp": 28,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 4,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 8,
+        "temp": 32,
+        "activeTicks": 1086,
+        "restTicks": 114,
+        "drinks": 3,
+        "meanHeatRelief": 0.0351
+      },
+      {
+        "day": 9,
+        "temp": 31,
+        "activeTicks": 1074,
+        "restTicks": 126,
+        "drinks": 4,
+        "meanHeatRelief": 0.031
+      },
+      {
+        "day": 10,
+        "temp": 22,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 4,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 11,
+        "temp": 18,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 2,
+        "meanHeatRelief": 0
+      },
+      {
+        "day": 12,
+        "temp": 20,
+        "activeTicks": 0,
+        "restTicks": 0,
+        "drinks": 4,
+        "meanHeatRelief": 0
+      }
+    ],
+    "finalHealth": [
+      100,
+      100
+    ],
+    "cash": 1833
+  }
+]

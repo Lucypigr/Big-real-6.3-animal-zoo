@@ -635,3 +635,6 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 ### 0.2.57 · 研究站載具
 通風籠車、水槽車、長軸車、車輪與推車姿勢為本專案原創，見 src/carrierMesh.ts、src/visitor.ts。共用現有 Babylon.js 頂點與材質管線，無外購、下載或新增第三方授權。
+
+### 0.2.58 · 象耳散熱
+沿用 tools/elephant.py 生成的原創象類三種、九份模型，src/earMotion.ts 重新取樣既有耳根與耳緣骨架動作。無新增外部素材或授權費。長毛象行為為推測重建。

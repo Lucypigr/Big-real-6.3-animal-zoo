@@ -1,3 +1,5 @@
+import {heatAt,fanRate} from "./earCooling.ts";
+import {bindEars} from "./earMotion.ts";
 import {equipment,escortPace,handover} from "./escortVehicle.ts";
 import { moult } from "./moult.ts";
 import { undergrowth } from "./shrubMesh.ts";
@@ -1757,6 +1759,7 @@ export async function view(
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
+      ears: undefined as ReturnType<typeof bindEars> | undefined,
       stroke: undefined as ReturnType<typeof wingStroke> | undefined,
       playback: instance ? poseRig(instance.skeletons[0], bird) : undefined,
       chest: bird
@@ -3360,6 +3363,13 @@ export async function view(
                 sex(a) === "雄",
                 cycle?.antler,
               );
+              if (isElephant(a.species)) {
+                const heat=heatAt(w);
+                if(heat){
+                  visual.ears ??= bindEars(instance!.skeletons[0],clip);
+                  visual.ears(fanRate(a,a.species,heat,now));
+                }
+              }
               if(stalk) aimHead(instance!.skeletons[0],yaw,-.21*stalk,0,"spine_4");
               if (terrace && visual.bite)
                 terraceNeck(
