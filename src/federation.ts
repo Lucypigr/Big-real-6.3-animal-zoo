@@ -94,6 +94,7 @@ export function remit(
     to.district.pointsIn++;
     return "";
   }
+  if(a.escort || b.escort)return "請等護送專員返站";
   const c = a.current;
   if (c?.phase !== "可安置" || b.current) return "來源需完成檢疫，接收站須空置";
   if (c.sponsor !== undefined) return "委託保育個體不可再轉運";

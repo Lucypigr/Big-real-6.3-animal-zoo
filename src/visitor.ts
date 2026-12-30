@@ -100,7 +100,24 @@ export function visitors(scene: Scene, dynamic: boolean) {
         }
       }
     }
-    if (distant && kind !== "slicker") {
+    if(kind==="transport"){
+      // Rigid ventilated carrier with a recessed mesh door and reflective belt.
+      const depth=.56;
+      loft("214744",[[.64,0,0,depth],[.64,.31,.22,depth],[.69,.35,.25,depth],[.87,.35,.25,depth],[.88,0,0,depth]],12);
+      loft("e3d5ac",[[.86,.36,.26,depth],[.91,.36,.26,depth],[1.09,.30,.21,depth],[1.11,0,0,depth]],12);
+      loft("f29a38",[[.855,.365,.265,depth],[.89,.365,.265,depth]],12);
+      if(!distant){
+        loft("163331",[[.68,.168,.033,.792],[.88,.17,.034,.793],[1.045,.137,.027,.758]],12);
+        for(let i=-3;i<=3;i++){
+          const x=i*.035;
+          loft("b2c9bb",[[.69,.006,.006,.823,x],[.88,.006,.006,.83,x],[1.05,.006,.006,.788,x]],5);
+        }
+        for(const sign of [-1,1])for(let i=-2;i<=2;i++){
+          const z=.56+i*.056;
+          loft("283e39",[[.94,.012,.017, z,sign*(.351-.012*i*i)],[1.045,.012,.017,z,sign*(.32-.012*i*i)]],6);
+        }
+      }
+    }else if (distant && kind !== "slicker") {
       // Same limb pivots, stride, bend and wrist reach as the close meshes.
       // Keep separate colour boundaries and the extrema of each silhouette.
       if (kind === "body") {
@@ -603,7 +620,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
   ) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
       const item = source(
-        id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
+        id === -17 || id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
         kind,
         near,
         distant,
@@ -622,6 +639,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       return { side, hip, knee, arm };
     });
     root.scaling.setAll(id < 0 ? 1 : 0.918 + (id % 7) * 0.02);
+    const carrier=id===-17 ? attach("transport",body) : undefined;
     let coat: ReturnType<typeof attach> | undefined;
     return function pose(
       distance: number,
@@ -631,7 +649,9 @@ export function visitors(scene: Scene, dynamic: boolean) {
       reach = 0,
       wet = false,
       seated = false,
+      carrying = false,
     ) {
+      carrier?.setEnabled(carrying);
       if (wet) coat ??= attach("slicker", body);
       coat?.setEnabled(wet);
       const t = (distance * Math.PI * 2) / 1.5;
@@ -654,6 +674,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
         arm.rotation.x =
           -0.98 * unload + 0.31 * swing - (observing ? 0.3 : 0.04);
         // Wrist height at the counter is independent of visitor stature.
+        if (carrying) arm.rotation.x=-.96;
         if (side * reach > 0) {
           const target = 1.16 / root.scaling.y;
           const angle = Math.acos((1.324 - target) / 0.7) - 0.125;

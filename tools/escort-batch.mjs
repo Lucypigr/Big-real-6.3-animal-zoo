@@ -1,0 +1,74 @@
+import { buildCanopy } from "../src/canopy.ts";
+import { catalog, demo, fresh, tick } from "../src/world.ts";
+import {
+  canRelease,
+  commission,
+  establish,
+  nextTask,
+  reserve,
+  supplies,
+} from "../src/institute.ts";
+import { decode } from "../src/archive.ts";
+import assert from "node:assert/strict";
+const reload = (world) =>
+  decode(JSON.stringify({ world, date: "2026-12-30" })).world;
+const rows = [];
+function run(w, n) {
+  for (let i = 0; i < n; i++) tick(w);
+}
+for (const species of Object.keys(catalog)) {
+  const w = fresh();
+  const fixture = demo(species, false, true);
+  w.land = structuredClone(fixture.land);
+  if (species.endsWith("獼猴")) assert.equal(buildCanopy(w, 141), "");
+  w.seed += rows.length;
+  assert.equal(establish(w), "");
+  const s = w.institute;
+  const refill = () => {
+    if (!s.materials) assert.equal(supplies(w), "");
+  };
+  while (s.current?.phase !== "可安置") {
+    assert.ok(w.time < 6000, species);
+    refill();
+    assert.equal(commission(w, species, nextTask(w, species)), "");
+    run(w, s.current.due - w.time);
+  }
+  const id = w.next;
+  const plots = [
+    ...fixture.animals.map((a) => a.p),
+    ...w.land
+      .map((_, p) => p)
+      .filter((p) => p % 15 >= 4 && p % 15 <= 10 && p >= 79 && p < 165),
+  ];
+  const reasons = new Set();
+  for (const p of plots) {
+    const reason = dispatch(w, p);
+    if (!reason) break;
+    reasons.add(reason);
+  }
+  if (!s.escort) {
+    console.error(species, [...reasons]);
+    continue;
+  }
+  const start = w.time;
+  run(w, 47);
+  const save = reload(w);
+  while (s.escort && w.time - start < 500) {
+    tick(w);
+    tick(save);
+  }
+  assert.deepEqual(save, w);
+  assert.equal(s.escort, undefined);
+  assert.equal(w.next, id + 1, species + " " + s.last);
+  assert.equal(w.animals[0].species, species);
+  assert.equal(w.animals[0].id, id);
+  assert.deepEqual(reload(w), w);
+  rows.push([species, w.time - start]);
+}
+console.log(
+  rows.length,
+  Math.min(...rows.map((r) => r[1])),
+  Math.max(...rows.map((r) => r[1])),
+);
+assert.equal(rows.length, Object.keys(catalog).length);
+import { dispatch } from "../src/transfer.ts";

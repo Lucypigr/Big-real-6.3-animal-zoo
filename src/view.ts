@@ -1905,7 +1905,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -16 || id === -15 || id === -7 || id === -8 || id===-9) {
+    if (id === -17 || id === -16 || id === -15 || id === -7 || id === -8 || id===-9) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2395,6 +2395,7 @@ export async function view(
       ...(w.keeper ? [w.keeper] : []),
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
+      ...(w.institute?.escort ? [w.institute.escort] : []),
       ...(w.vet?.clinic?.hatch?.staff ? [w.vet.clinic.hatch.staff] : []),
       ...(w.personnel ? [w.personnel.staff] : []),
       ...(w.personnel?.partner ? [w.personnel.partner.staff] : []),
@@ -3696,7 +3697,7 @@ export async function view(
       } else if ("job" in a) {
         const visit = a.id === -4 ? w.vet?.clinic : undefined;
         const stationWork = visit?.trip?.work ?? 0;
-        const unload = a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
+        const unload = a.id===-17 ? .55*Math.sin(Math.PI*Math.min(a.work,20)/20) : a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
           (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
@@ -3718,6 +3719,7 @@ export async function view(
             if(t)teaching=.36+.45*Math.sin(Math.PI*(t+fraction)/36);
           }
         }
+        if (a.id===-17) root.position.x-=.45*(1-unload);
         if (a.id===-16) {root.position.x+=.56;root.position.z+=.6;}
         if (a.id === -8) root.position.z -= .72 * (1 - unload);
         if (a.id === -15) { root.position.z -= .56 * (1 - unload); root.position.x += .71 * (1 - unload); }
@@ -3765,6 +3767,7 @@ export async function view(
           unload,
           teaching,
           !!w.rainUntil,
+          false, a.id===-17 && !a.delivered,
         );
         if (a.id === follow && !companion) {
           cam.target.copyFrom(root.position.add(new V(0, 1, 0)));

@@ -1,3 +1,4 @@
+import { recallEscort, escortStatus } from "./transfer.ts";
 import { ageDays, enrollRange, intervene, rangeReport, responses } from "./range.ts";
 import {digPanel} from "./digPanel.ts";
 import {pending,sites,eventFor} from "./dig.ts";
@@ -51,7 +52,7 @@ export function fieldPanel(
   refresh: () => void,
   back: () => void,
   focus: (id: number) => void,
-  place: () => void,
+  place: (escort?:boolean) => void,
 ) {
   if (state.research)
     return researchPanel(w, p, action, () => {
@@ -95,6 +96,7 @@ export function fieldPanel(
       (s && !supplied(w, gate) ? "\n水電中斷 · 研究與解說暫停" : "") +
       researchStatus(w) +
       (s?.waiting ? "\n物種候補 " + s.waiting.length + " · " + s.waiting[0] + " · " + caseHold(w) : "") +
+      (s?.escort?"\n"+escortStatus(w):"") +
       (hatchStatus(w)?"\n"+hatchStatus(w):"") +
       (status ? "\n" + status : "") +
       (state.message ? "\n" + state.message : "")
@@ -310,6 +312,12 @@ export function fieldPanel(
     }
     return updateHeader;
   }
+  const escort=s?.escort;
+  const outbound=escort?.job!=null;
+  if(escort){
+    action("追蹤護送專員",()=>focus(-17));
+    if(outbound)action("召回護送",()=>run(()=>recallEscort(w),"案件保留至返站"));
+  }
   if(c?.dig)action("查看現場 · "+sites[c.dig.site].name,()=>{state.species=c.species;openDig(c.dig!.site)},true);
   if(w.vet?.clinic?.hatch?.staff?.job!=null){
     action("追蹤復育專員",()=>focus(-16));
@@ -459,13 +467,17 @@ export function fieldPanel(
             ? "聯合保育委託。交接後兩園各得 1 點。"
             : "已通過隔離觀察。請選封閉棲地，備妥食水與成年空間。也可交由合作單位接手，獲 2 點。",
         );
-        if (c.sponsor === undefined) action("轉入園區", place, true);
+        if (c.sponsor === undefined && !escort) {
+          action("轉入園區", ()=>place(), true);
+          action("專員護送",()=>place(true));
+          add("small","護送包含在委託費內。請將入口道路接到工作門。專員到門外交接兩秒，再查核安置格。警報、斷路或棲地不合格會帶回幼體。");
+        }
         const mode = canRelease(n) ? "放歸" : "保護區";
-        action(mode === "放歸" ? "原棲地放歸" : "轉送保護區", () => {
+        if(!escort)action(mode === "放歸" ? "原棲地放歸" : "轉送保護區", () => {
           if (confirm("確認交由合作單位接手？完成後無法取回。"))
             run(() => reserve(w, mode), "已完成交接");
         });
-        if (!s.monitor?.live)
+        if (!escort && !s.monitor?.live)
           action(mode + "並追蹤 $60", () => {
             if (!confirm("確認交接並使用 1 份耗材啟動追蹤？交接後無法取回。"))
               return;
@@ -518,7 +530,7 @@ export function fieldPanel(
   const phase = c?.phase,
     studied = w.research?.completed.length;
   return () => {
-    if (s?.current !== c || c?.phase !== phase || studied !== w.research?.completed.length) {
+    if (escort!==s?.escort || outbound!==(s?.escort?.job!=null) || s?.current !== c || c?.phase !== phase || studied !== w.research?.completed.length) {
       state.message = "";
       refresh();
       return;

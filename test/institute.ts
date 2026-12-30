@@ -20,7 +20,7 @@ import {
   extinct,
   projects,
 } from "../src/institute.ts";
-import { receive } from "../src/transfer.ts";
+import { dispatch, recallEscort, receive } from "../src/transfer.ts";
 import { decode } from "../src/archive.ts";
 import { plate } from "../src/fieldGuide.ts";
 import { stars } from "../src/reviews.ts";
@@ -447,4 +447,54 @@ test("物種候補拒絕超額與非法存檔，手動派案取消同名預約",
   assert.deepEqual(copy(w),w);
   for(const waiting of [["赤狐","赤狐"],["錦鯉"],["未知"],[],null])
     assert.throws(()=>copy({...w,institute:{...w.institute!,waiting} as typeof w.institute}));
+});
+
+function escortPark() {
+  const w = demo("赤狐");
+  assert.equal(establish(w), "");
+  while (run(w, "赤狐") !== "可安置") assert.ok(w.time < 800);
+  assert.equal(dispatch(w, 110), "");
+  return w;
+}
+test("救援護送途中召回與斷路均保留原案件，拒絕竄改路徑", () => {
+  const w = escortPark();
+  const original = w.animals.map(a => a.id);
+  for (let i = 0; i < 22; i++) tick(w);
+  const a = copy(w);
+  assert.match(edit(w, w.institute!.escort!.path[0], "拆除"), /護送/);
+  assert.ok(reserve(w, "放歸"));
+  assert.ok(receive(w, 110));
+  assert.ok(dispatch(w, 110));
+  const bad = copy(w);
+  bad.institute!.escort!.path = [218];
+  assert.throws(() => copy(bad));
+  assert.equal(recallEscort(w), "");
+  assert.equal(edit(a, 49, "拆除"), "");
+  for (const park of [w, a]) {
+    for (let i = 0; i < 90; i++) tick(park);
+    assert.equal(park.institute!.escort, undefined);
+    assert.equal(park.institute!.current!.phase, "可安置");
+    assert.deepEqual(park.animals.map(a => a.id), original);
+    assert.equal(park.institute!.cases.length, 0);
+    assert.deepEqual(copy(park), park);
+  }
+  assert.match(a.institute!.last, /中斷/);
+});
+test("赤狐交接等候棲地空出，重載後只領入一隻幼體", () => {
+  const w = escortPark(),
+    original = w.animals.map(a => a.id);
+  for (let i = 0; i < 130; i++) tick(w);
+  assert.ok(w.institute!.escort!.work >= 20);
+  const reload = copy(w);
+  for (const park of [w, reload]) {
+    for (let i = 0; i < 160; i++) tick(park);
+    assert.equal(park.institute!.escort, undefined);
+    assert.equal(park.animals.length, original.length + 1);
+    const id = park.animals.at(-1)!.id;
+    assert.ok(!original.includes(id));
+    assert.equal(park.institute!.cases[0].admitted, 1);
+    assert.equal(park.institute!.last, "赤狐 · 入園 " + id);
+    assert.equal(park.institute!.current, undefined);
+  }
+  assert.deepEqual(reload, w);
 });

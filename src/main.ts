@@ -72,7 +72,7 @@ import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
-import { receive } from "./transfer.ts";
+import { receive, dispatch, escortStatus } from "./transfer.ts";
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { bears } from "./bears.ts";
@@ -163,7 +163,7 @@ let juvenile = false,
 let w = demo(),
   speed = 1,
   paused = false,
-  tool: Tool | "車站" | "安置" | "派工" | null = null,
+  tool: Tool | "車站" | "護送" | "安置" | "派工" | null = null,
   tab = "",
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
@@ -314,6 +314,15 @@ function pick(p: number) {
   if (tab === "模組茶屋") return workshop.pick(p);
   if (tab === "自訂藍圖") return drafts.pick(p);
   const c = w.land[p];
+  if (tool === "護送") {
+    const error = dispatch(w,p);
+    if(error)return note(error);
+    edits.clear();
+    tool=null;
+    v.focus(-17);
+    render();
+    return note(escortStatus(w));
+  }
   if (tool === "安置") {
     const error = receive(w, p);
     if (error) return note(error);
@@ -1345,13 +1354,13 @@ function render() {
         tab = "";
         render();
       },
-      () => {
-        tool = "安置";
+      (escort=false) => {
+        tool = escort ? "護送" : "安置";
         tab = "";
         v.focus();
         focusIndex = -1;
         render();
-        note("點選棲地安置幼體 · 點選下方選單取消");
+        note(escort ? "點選目的棲地空格 · 需有連通入口的工作門" : "點選棲地安置幼體 · 點選下方選單取消");
       },
     );
   } else if (tab === "邊界演練") {
@@ -3140,6 +3149,10 @@ async function start() {
             l.fare,
         );
       else focusIndex = -1;
+    }
+    if (v.following===-17 && !tool && !tab) {
+      if(w.institute?.escort) note(escortStatus(w));
+      else {v.focus();render();note(w.institute?.last??"護送專員已返站");}
     }
     if (focusIndex === -9 && !tool && !tab && w.docent)
       note("導覽員 · "+guideStatus(w)+" · 教材 "+w.docent.books);

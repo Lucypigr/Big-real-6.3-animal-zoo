@@ -1,3 +1,4 @@
+import { escortTick, validEscort, type Escort } from "./transfer.ts";
 import { rangeTick, rangeReport } from "./range.ts";
 import {holdDig,validDig,odds,isSite,type Dig,type DigRecord} from "./dig.ts";
 import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
@@ -54,6 +55,7 @@ export type Institute = {
   incubations?: number;
   course?: Course;
   monitor?: Monitoring;
+  escort?: Escort;
   letters?: Letters;
   version: 1;
   seed: number;
@@ -256,6 +258,7 @@ export function caseHold(w: World) {
   return "即將派案";
 }
 export function fieldTick(w: World) {
+  if (w.institute?.escort) escortTick(w);
   if (w.institute?.monitor?.live) fieldSurvey(w);
   if (w.institute?.monitor?.range) rangeTick(w);
   const c = w.institute?.current;
@@ -292,6 +295,7 @@ export function reserve(w: World, mode: "放歸" | "保護區", track = false) {
   const s = w.institute,
     c = s?.current;
   if (!s || !c || c.phase !== "可安置") return "尚未完成檢疫";
+  if (s.escort) return "請等護送專員返站";
   if ((mode === "放歸") !== canRelease(c.species))
     return "不適合野放，請轉交保護區";
   if (track) {
@@ -384,6 +388,7 @@ export function validInstitute(w: World) {
     total += w.district.workOut - w.district.workIn;
   }
   if (!validDig(w,extinct)) return false;
+  if (!validEscort(w)) return false;
   if (!validMonitor(w) || !validCourse(w)) return false;
   credit += s.monitor?.completed ?? 0;
   const study = s.monitor?.range;

@@ -1,3 +1,4 @@
+import { escortExit } from "./transfer.ts";
 import { swimStep } from "./shoaling.ts";
 import {hatchExit} from "./hatch.ts";
 import {crewRoute} from "./staffRoad.ts";
@@ -475,6 +476,8 @@ export function edit(
   if(tool==="拆除"&&(w.balloon?.line?.site===p||w.balloon?.line?.stop===p))return "請先於營運停航並拆除繫留坪";
   if ((tool==="棧橋"&&!bridge?.span)||(tool==="拆除"&&!bridge&&(c.span || (c.type==="步道"&&bridgeAnchor(w,p)))))
     return "請至路線施工 → 跨水棧橋，重選兩岸整橋拆除";
+  const escort=w.institute?.escort;
+  if(escort && (escort.p===p||escort.path.includes(p)))return "護送專員正在通行";
   const specialist=w.vet?.clinic?.hatch?.staff;
   if(specialist && tool!=="治療" && tool!=="補料" && (specialist.p===p||specialist.path.includes(p)))return "復育專員正在通行";
   if (w.docent && tool !== "治療" && tool !== "補料" && lockGuide(w,p))
@@ -649,7 +652,7 @@ export function edit(
     if(w.watch?.sluice && (publicWay(old.type)||old.type==="員工道")&&!crewRoute(w,gate,q=>q===w.watch!.sluice!.post)){
       Object.assign(c,old);invalidate(w,p);return "請保留水閘岸站通道";
     }
-    if ((publicWay(old.type)||old.type==="員工道") && (!crewExit(w)||!hatchExit(w))) {
+    if ((publicWay(old.type)||old.type==="員工道") && (!crewExit(w)||!hatchExit(w)||!escortExit(w))) {
       Object.assign(c, old);
       invalidate(w, p);
       return "請保留員工返程通道";
