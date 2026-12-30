@@ -196,3 +196,21 @@ export function visibility(scene: Scene, cam: Camera) {
     },
   };
 }
+
+// Clip the finite eye-to-subject segment, so scenery behind the subject stays.
+export function blocksSight(eye: Vector3, to: Vector3, lo: Vector3, hi: Vector3) {
+  let start = 0, end = 1;
+  for (const k of ["x", "y", "z"] as const) {
+    const d = to[k] - eye[k];
+    const left = lo[k] - 0.11 - eye[k],
+      right = hi[k] + 0.11 - eye[k];
+    if (Math.abs(d) < 1e-7) {
+      if (left > 0 || right < 0) return false;
+      continue;
+    }
+    start = Math.max(start, (d > 0 ? left : right) / d);
+    end = Math.min(end, (d > 0 ? right : left) / d);
+    if (start > end) return false;
+  }
+  return true;
+}

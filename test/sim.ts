@@ -5738,3 +5738,29 @@ test("六種飛行動物同框，按比例取景，轉向重構、展翼退鏡�
     engine.dispose();
   }
 });
+
+import { blocksSight } from "../src/visibility.ts";
+test("追蹤水生動物時只剔除鏡頭與取食點之間的整顆岸石，離開追蹤後恢復", () => {
+  const eye = new Vector3(0, 0.2, -2), mouth = new Vector3(0, 0.2, 0);
+  const hits = (lo: Vector3, hi: Vector3) => blocksSight(eye, mouth, lo, hi);
+  assert.ok(hits(new Vector3(-0.2, 0, -1.2), new Vector3(0.2, 0.3, -0.8)));
+  assert.ok(!hits(new Vector3(-0.2, 0, 0.5), new Vector3(0.2, 0.3, 1)));
+  assert.ok(!hits(new Vector3(0.3, 0, -1.2), new Vector3(0.6, 0.3, -0.8)));
+  const engine = new NullEngine(), scene = new Scene(engine);
+  try {
+    const mesh = new Mesh("shore rocks", scene), data = new VertexData();
+    data.positions = [-0.2,0,-1, 0.2,0,-1, 0.2,0.3,-1, -0.2,0.3,-1,
+                      -0.2,0,1, 0.2,0,1, 0.2,0.3,1];
+    data.indices = [0,1,2,0,2,3,4,5,6];
+    data.applyToMesh(mesh);
+    const cut = blocks(mesh,[6,9]);
+    assert.ok(cut(null,false,hits));
+    assert.equal(mesh.subMeshes[0].indexCount,3);
+    assert.equal(cut(null,false,hits), undefined);
+    assert.ok(cut(null,false));
+    assert.equal(mesh.subMeshes[0].indexCount,9);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

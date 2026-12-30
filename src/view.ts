@@ -133,7 +133,7 @@ import { visibleGrowth as growth, proportions, seniorAt } from "./growth.ts";
 import { wingStroke } from "./wingStroke.ts";
 import { flightSegment, practiceStroke, flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
-import { blocks, visibility } from "./visibility.ts";
+import { blocks, visibility, blocksSight } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
 import { initialQuality, presets } from "./quality.ts";
 import { banks, inlet, projectBank, schoolBed, bankOptics } from "./bank.ts";
@@ -755,6 +755,7 @@ export async function view(
   bladeMaterial.emissiveColor = new C(0.019, 0.028, 0.008);
   // Static clumps share a vertex buffer. A tapered tip keeps close-ups free
   // of billboard-shaped ends while retaining every seeded blade.
+  let cutShore: ReturnType<typeof blocks> | undefined;
   let cutRush: ReturnType<typeof blocks> | undefined;
   function makeGrass(matrices: number[]) {
     if (!matrices.length) return;
@@ -867,6 +868,7 @@ export async function view(
     grassMotion = undefined;
     flushGrass = undefined;
     cutRush = undefined;
+    cutShore = undefined;
     waterMargins.clear();
     sheets.clear();
     updateSluice=undefined;
@@ -1370,7 +1372,13 @@ export async function view(
       lake.receiveShadows = true;
     }
     if (shores.length) {
+      // Preserve one complete index range per stone. Do not pass the same
+      // mesh to the general round_merged frustum batches as well.
+      let count = 0;
+      const ends = shores.map((m) => (count += m.getTotalIndices()));
       const shore = Mesh.MergeMeshes(shores, true, true)!;
+      shore.name = "shore rocks";
+      cutShore = blocks(shore, ends);
       shore.parent = details;
       shore.isPickable = false;
       shore.receiveShadows = true;
@@ -3441,17 +3449,21 @@ export async function view(
                 recoverPose(instance!.skeletons[0], a, yaw, reaction);
             },
           );
-          if (rise > 0) {
+          // The approaching snout can cross the camera ray before the first
+          // feeding tick. Bind it for the tracked swimmer even without pellets.
+          if (rise > 0 || (aquatic && a.id === (scope?.id || follow))) {
             const profile = catalog[a.species];
-            const bottom = isBenthos(a.species)
-              ? benthic[a.species]
-              : undefined;
             visual.lip ??= isBenthos(a.species)?ventralBite(instance!.skeletons[0],a.species):surfaceBite(
               instance!.skeletons[0], profile.length,
               isAirBreather(a.species) ? 0.0013 : "hook" in profile ? 0.008 + profile.hook : -0.03,
               isAirBreather(a.species) ? 0.435 * 0.789 : undefined,
             );
-            const mouth = visual.lip();
+          }
+          if (rise > 0) {
+            const bottom = isBenthos(a.species)
+              ? benthic[a.species]
+              : undefined;
+            const mouth = visual.lip!();
             const feed = visual.ration!.position;
             // The 25 cm shoreline grid drops toward the feeder. Keep
             // the pellets on that surface as the snout advances.
@@ -4080,33 +4092,20 @@ export async function view(
       eye.z += offsetY * Math.cos(cam.beta) * Math.sin(cam.alpha);
       eye.y -= offsetY * Math.sin(cam.beta);
     }
-    if (cutReeds || cutMeadow || cutRush) {
+    if (cutReeds || cutMeadow || cutRush || cutShore) {
       const tracked = actors.get(scope?.id || follow);
-      const tip = tracked?.bite?.tip();
+      const tip = tracked?.bite?.tip() ?? tracked?.lip?.();
+      const feed = tracked?.ration?.isEnabled() ? tracked.ration.position : undefined;
       const occluded = (lo: V, hi: V) => {
         if (hi.y - lo.y < 0.1) return false;
-        // Intersect the sight segment with a slightly expanded clump box.
-        function blocksPoint(to: V) {
-          let start = 0,
-            end = 1;
-          for (const k of ["x", "y", "z"] as const) {
-            const d = to[k] - eye[k];
-            const left = lo[k] - 0.11 - eye[k],
-              right = hi[k] + 0.11 - eye[k];
-            if (Math.abs(d) < 1e-7) {
-              if (left > 0 || right < 0) return false;
-              continue;
-            }
-            start = Math.max(start, (d > 0 ? left : right) / d);
-            end = Math.min(end, (d > 0 ? right : left) / d);
-            if (start > end) return false;
-          }
-          return true;
-        }
-        return blocksPoint(cam.target) || !!(tip && blocksPoint(tip));
+        return blocksSight(eye, cam.target, lo, hi) ||
+          !!(tip && blocksSight(eye, tip, lo, hi)) ||
+          !!(feed && blocksSight(eye, feed, lo, hi));
       };
       trimPlants = () => {
         const planes = scene.shadowsEnabled ? null : scene.frustumPlanes;
+        if (cutShore?.(planes, false, tracked?.ration ? occluded : undefined))
+          cache?.invalidate();
         if (
           cutRush?.(
             planes,

@@ -30,14 +30,21 @@ try {
     lab.v.quality(1);
   });
   const report = {};
-  for (const family of process.env.REELS ? ["sauropods","bears","elephants","ichthyosaurs"] : process.env.GROUND ? ["bears","elephants","primates","terrapins"] : [
-    "hadrosaurs",
-    "sauropods",
-    "stegosaurs",
-    "ankylosaurs",
-    "ceratopsians",
-    "dromaeosaurs",
-  ]) {
+  const families = process.env.SHORE
+    ? ["ichthyosaurs", "catsharks", "skates", "cetaceans"]
+    : process.env.REELS
+      ? ["sauropods", "bears", "elephants", "ichthyosaurs"]
+      : process.env.GROUND
+        ? ["bears", "elephants", "primates", "terrapins"]
+        : [
+            "hadrosaurs",
+            "sauropods",
+            "stegosaurs",
+            "ankylosaurs",
+            "ceratopsians",
+            "dromaeosaurs",
+          ];
+  for (const family of families) {
     if (process.env.ONLY && family !== process.env.ONLY) continue;
     const models = JSON.parse(
       fs.readFileSync("src/" + family + ".json"),
@@ -99,7 +106,9 @@ try {
               b.getTransformNode().position.asArray(),
             ]),
           );
+          const shore = v.scene.getMeshByName("shore rocks");
           return {
+            shore: shore && [shore.subMeshes[0].indexCount, shore.getTotalIndices()],
             joints,
             scale: Math.abs(root.scaling.x),
             image: v.engine
@@ -131,6 +140,11 @@ try {
     }
     console.log(name, JSON.stringify(series));
     report[name] = { asset, series };
+    if (process.env.SHORE) {
+      const counts = shots.map(s => s.shore);
+      assert.ok(counts.every(c => c && c[0] >= 0 && c[0] <= c[1] && c[1] > 0));
+      report[name].shore = counts;
+    }
   }
   assert.deepEqual(errors, []);
   fs.writeFileSync(out + "/report.json", JSON.stringify(report, null, 2));
