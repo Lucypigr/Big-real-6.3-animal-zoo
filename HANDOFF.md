@@ -1,6 +1,6 @@
 # Goal 2 · 霧溪谷 0.2.166
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
-基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.156，後續候選另見末尾。
+基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.166，詳見 docs/release-02166/README.md。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
@@ -1175,3 +1175,6 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 ### 2026-12-31 · 0.2.166 · 接續 ee308a6
 
 [象群送水](docs/field-02166/README.md)由 src/elephantDrink.ts 混合原有骨架軌道。維持 107 種候選、0 種正式。原版與新版各三個園區共 72 張實景取樣。31 項測試與建置通過，未改存檔或正式站。後續繼續其他家族及園區系統，幼象和牙鼻接觸列入集中驗收。
+
+### 2026-12-31 · 0.2.166 正式發布
+原始碼 19e6870 → gh-pages 8ab530f。Pages 52793295248 成功。[驗證與限制](docs/release-02166/README.md)。本次後續提交僅含測試與文件。主線 Goal 2 尚在進行，保留 107 種候選、0 種正式，接續未完成家族、園區系統與手機實機驗收。示範園區和教學均維持自選入口，保護 main、原 GDD 和存檔。Notion 未找到可唯一辨識的專案日誌。

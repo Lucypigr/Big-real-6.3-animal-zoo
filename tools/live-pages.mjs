@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { catalog } from "../src/fauna.ts";
 import { extinct } from "../src/institute.ts";
-const url = "https://lucypigr.github.io/Big-real-6.3-animal-zoo/";
+const url = process.env.LOCAL_PAGES === "1" ? "http://127.0.0.1:4166/Big-real-6.3-animal-zoo/" : "https://lucypigr.github.io/Big-real-6.3-animal-zoo/";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -85,6 +85,28 @@ try {
   await tap("擴建至 45×45");await tap("建造");await tap("園區擴地");assert.match(await page.locator("section").innerText(),/2025/);
   await tap("俯瞰全園");await page.waitForTimeout(1500);await page.screenshot({path:(process.env.OUT||"/tmp/era-live.jpg")+".park.jpg"});
   console.log("PASS live 30 to 45");
+  await tap("更多");
+  await tap("示範園區");
+  await tap("東溪市集園");
+  await tap("營運");
+  await tap("員工與後勤");
+  await tap("補給排程");
+  await tap("巡迴補給 $180");
+  await tap("批次派送 11 站");
+  await tap("順路試算");
+  assert.match(await page.locator("section").innerText(), /待完成 11 站/);
+  await tap("關閉面板");
+  await tap("更多");
+  await tap("存檔");
+  await tap("存入乙");
+  await tap("載入乙");
+  await tap("營運");
+  await tap("員工與後勤");
+  await tap("補給通道檢查");
+  await tap("茶屋 AE4 · 後門卸貨 AE6");
+  await page.waitForTimeout(1500);
+  await page.screenshot({path:(process.env.OUT||"/tmp/era-live.jpg")+".market.jpg"});
+  console.log("PASS market 11 stops, restore and locate AE6", url);
   assert.deepEqual(errors, []);
   console.log("PASS", seen.size);
 } finally {

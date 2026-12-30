@@ -1,0 +1,8 @@
+{"version":"0.2.156","size":30,"event":"cart","start":1,"end":901,"deliveries":6,"sales":144}
+{"version":"0.2.156","size":30,"event":"unloading","start":33,"end":933,"deliveries":6,"sales":144}
+{"version":"0.2.156","size":30,"event":"passengers","start":169,"end":1069,"deliveries":4,"sales":156}
+{"version":"0.2.156","size":30,"event":"queue","start":546,"end":1446,"deliveries":2,"sales":228}
+{"version":"0.2.156","size":45,"event":"cart","start":1,"end":901,"deliveries":6,"sales":144}
+{"version":"0.2.156","size":45,"event":"unloading","start":33,"end":933,"deliveries":6,"sales":144}
+{"version":"0.2.156","size":45,"event":"passengers","start":169,"end":1069,"deliveries":4,"sales":156}
+{"version":"0.2.156","size":45,"event":"queue","start":546,"end":1446,"deliveries":2,"sales":228}
