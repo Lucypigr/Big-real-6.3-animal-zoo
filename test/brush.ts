@@ -389,3 +389,96 @@ test("地表混合可重現，厚薄分明，邊界漸變且保留未選區", ()
   assert.ok(mix[at(159) + 3] > 220);
   assert.ok(mix[at(159)] < mix[at(150)] && mix[at(159)] > mix[at(170)]);
 });
+import { demo } from "../src/world.ts";
+import { sound, switchStudy } from "../src/crowdNoise.ts";
+import { undergrowth } from "../src/shrubMesh.ts";
+import { marsh } from "../src/marsh.ts";
+import { coast } from "../src/coast.ts";
+test("灌叢與林木地表共存，旋轉、移除與改建後存讀保留有效欄位", () => {
+  const w = fresh();
+  openLedger(w);
+  edit(w, 82, "林木");
+  w.land[82].wood = "針葉";
+  w.land[82].surface = "薄落葉";
+  edit(w, 83, "池塘");
+  const b: Brush = { ...stroke("灌叢", 81, 83), bush: "白花灌木" };
+  const v = apply(w, b);
+  assert.equal(
+    v.finance!.totals.construction - w.finance!.totals.construction,
+    52,
+  );
+  assert.equal(v.land[83].bush, undefined);
+  assert.equal(quoteBrush(v, b).world, undefined);
+  assert.equal(quoteBrush({ ...w, cash: 51 }, b).world, undefined);
+  const d = turn(trace(v, 81, 82, "林下", "園長"));
+  const q = quote(fresh(), d, 100);
+  assert.equal(q.cost, 113);
+  assert.deepEqual(load(q.world!), q.world);
+  assert.deepEqual(q.world!.land[100], v.land[82]);
+  assert.deepEqual(q.world!.land[115], v.land[81]);
+  assert.deepEqual(apply(v, { ...b, bush: "移除灌叢" }).land, w.land);
+  assert.equal(edit(v, 81, "食臺"), "");
+  assert.equal(v.land[81].bush, undefined);
+  const corrupt = structuredClone(v);
+  Object.assign(corrupt.land[83], { bush: "山蕨" });
+  assert.throws(() => load(corrupt));
+  assert.throws(() =>
+    decodeDrawing(
+      JSON.stringify({ ...d, plots: [{ ...d.plots[0], bush: "假灌木" }] }),
+    ),
+  );
+});
+test("動物現址降噪預覽與實際噪音一致，移除復原，林木不重算", () => {
+  const w = demo();
+  switchStudy(w);
+  for (let i = 0; i < 250; i++) tick(w);
+  const b: Brush = { ...stroke("灌叢", 48, 111), bush: "白花灌木" };
+  const q = quoteBrush(w, b),
+    v = apply(w, b),
+    a = w.animals[1];
+  const before = sound(w).index[a.p],
+    after = sound(v).index[a.p];
+  assert.ok(after < before);
+  assert.ok(
+    q.warnings.some((s) =>
+      s.includes(a.species + " #" + a.id + " · " + before + " → " + after),
+    ),
+  );
+  assert.deepEqual(v.animals, w.animals);
+  assert.deepEqual(visibleAnimals(w, 52), visibleAnimals(v, 52));
+  const cleared = apply(v, { ...b, bush: "移除灌叢" });
+  assert.deepEqual(sound(cleared).index, sound(w).index);
+  const wooded = structuredClone(w);
+  for (const p of q.changed) wooded.land[p].type = "林木";
+  assert.deepEqual(
+    sound(quoteBrush(wooded, b).world!).index,
+    sound(wooded).index,
+  );
+});
+test("灌叢合批索引與遠景有效，每格兩叢，不隨模擬亂數重排", () => {
+  const w = fresh();
+  w.land[81].bush = "山蕨";
+  w.land[82].bush = "白花灌木";
+  w.land[83].bush = "金葉灌木";
+  const bake = () => {
+    const m = marsh(w.land);
+    const far = new Map<number, number[]>();
+    undergrowth(w, m, coast(w.land).shift, [], far);
+    assert.equal(m.ends.length, 6);
+    assert.equal(far.size, 6);
+    assert.ok(m.positions.every(Number.isFinite));
+    assert.equal(m.colors.length / 4, m.positions.length / 3);
+    for (const [i, indices] of far) {
+      const full = m.indices.slice(m.ends[i - 1] ?? 0, m.ends[i]);
+      assert.ok(indices.length > 0 && indices.length < full.length);
+      const active = new Set(full);
+      assert.ok(
+        indices.every((k) => active.has(k) && k < m.positions.length / 3),
+      );
+    }
+    return m;
+  };
+  const first = bake();
+  w.seed = 888;
+  assert.deepEqual(bake(), first);
+});

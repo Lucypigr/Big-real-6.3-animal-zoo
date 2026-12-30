@@ -110,6 +110,8 @@ export function sound(w: World) {
             ];
           if (t.type === "林木" || t.h > Math.max(w.land[p].h, w.land[d].h))
             n *= 0.45;
+          // Low cover is weaker than trees. Do not double-count a wooded tile.
+          else if (t.bush) n *= t.bush === "山蕨" ? .88 : .72;
         }
         power[d] += n;
         if (n > peak[d]) {

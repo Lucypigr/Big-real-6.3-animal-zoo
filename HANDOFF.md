@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.45
+# Goal 2 · 霧溪谷 0.2.46
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -657,3 +657,6 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 
 ## 2026-12-30 · goal2 0.2.45 · 基準 496dd4d
 營運 → 動物清單 → 河鱸或黃鱸 → 魚群同框 → 描邊、點編號、同框。src/view.ts、observe、bank、fishTags、main 與頁面樣式調整水下顯色、骨架輪廓及編號觸控避讓。詳見 docs/fish-0245.md。19 檔回歸、18 項 sim 專測、兩種鱸魚觸控與建置靜態檢查通過。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未發布。接續林下灌叢和跨家族視覺驗收。保留 main、原 GDD 與存檔。
+
+## 2026-12-30 · goal2 0.2.46 · 基準 b5d1066
+地景 → 區域筆刷 → 灌叢。src/shrubs、shrubMesh、view、brush、brushPanel、crowdNoise、plots、archive、draftPanel、world 支援三種林下植被、噪音預估與分層藍圖。21 項筆刷、34 檔回歸、84 園模擬、橫直向觸控模擬、建置與靜態檢查通過，見 docs/shrub-0246.md。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未發布。接續跨家族視覺驗收與員工排班。保留 main、原 GDD 和既有存檔。

@@ -1,3 +1,4 @@
+import { undergrowth } from "./shrubMesh.ts";
 import { sampleTree } from "./woodland.ts";
 import {sluiceDisplay} from "./sluiceView.ts";
 import {rescueTicks} from "./staffSkill.ts";
@@ -1310,6 +1311,7 @@ export async function view(
     shapeCoast.warp(plants.positions);
     const { patches, distant } = margins(world(), zones, plants);
     for (const [id, far] of verge.distant) distant.set(id, far);
+    undergrowth(world(),plants,shapeCoast.shift,patches,distant);
     if (plants.indices.length) {
       const normals: number[] = [];
       VertexData.ComputeNormals(plants.positions, plants.indices, normals);

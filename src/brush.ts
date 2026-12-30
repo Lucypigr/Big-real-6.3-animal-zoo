@@ -1,3 +1,5 @@
+import { sound } from "./crowdNoise.ts";
+import { bushPrice, transplant, validBush, type Bush } from "./shrubs.ts";
 import { coat, priceOf, validSurface, type Surface } from "./surface.ts";
 import {
   planting,
@@ -38,10 +40,12 @@ export const strokes = [
   "退水",
   "群落",
   "地表",
+  "灌叢",
 ] as const;
 export type Shape = (typeof shapes)[number];
 export type Stroke = (typeof strokes)[number];
 export type Brush = Planting & {
+  bush?: Bush | "移除灌叢";
   surface?: Surface | "原貌";
   a: number;
   b: number;
@@ -218,12 +222,62 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     !cells.length ||
     !strokes.includes(b.stroke) ||
     !validPlanting(b) ||
+    (b.bush !== "移除灌叢" && !validBush("草地", b.bush)) ||
     (b.surface !== "原貌" && !validSurface("草地", b.surface)) ||
     (b.width !== undefined && b.width !== 1 && b.width !== 3) ||
     !Number.isSafeInteger(b.level) ||
     Math.abs(b.level) > 3
   ) {
     q.errors.set(b.a, "選區、工具或高度無效");
+    return q;
+  }
+  if (b.stroke === "灌叢") {
+    const value = b.bush === "移除灌叢" ? undefined : (b.bush ?? "山蕨");
+    for (const p of cells) {
+      const c = w.land[p];
+      if ((c.type === "草地" || c.type === "林木") && c.bush !== value)
+        q.changed.push(p);
+    }
+    q.price = q.changed.length * bushPrice(value);
+    q.warnings.push(
+      (value ?? "移除灌叢") +
+        " · 每格 $" +
+        bushPrice(value) +
+        " · 保留中央通道",
+    );
+    if (!q.changed.length) q.errors.set(b.a, "沒有可調整的灌叢位置");
+    else if (q.price > w.cash)
+      q.errors.set(b.a, "資金不足，尚缺 $" + (q.price - w.cash));
+    else {
+      const next = structuredClone(w);
+      for (const p of q.changed) transplant(next, p, value);
+      q.world = next;
+      if (w.quiet) {
+        const before = sound(w).index,
+          after = sound(next).index;
+        const impacts = w.animals.filter((a) => before[a.p] !== after[a.p]);
+        if (!impacts.length) q.warnings.push("目前動物所在位置噪音不變");
+        else {
+          q.warnings.push(
+            "目前噪音下降 " +
+              impacts.filter((a) => before[a.p] > after[a.p]).length +
+              " 隻 · 上升 " +
+              impacts.filter((a) => before[a.p] < after[a.p]).length +
+              " 隻",
+          );
+          for (const a of impacts.slice(0, 3))
+            q.warnings.push(
+              a.species +
+                " #" +
+                a.id +
+                " · " +
+                before[a.p] +
+                " → " +
+                after[a.p],
+            );
+        }
+      } else q.warnings.push("啟用噪音模擬後可預估影響");
+    }
     return q;
   }
   if (b.stroke === "地表") {

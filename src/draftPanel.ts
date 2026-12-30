@@ -272,7 +272,7 @@ export class DraftPanel {
           plot = plots.get(i),
           existing = origin === undefined ? "草地" : world.land[i].type;
         const label = plot
-          ? symbols[plot.type]
+          ? plot.bush ? "叢" : plot.surface && plot.type==="草地" ? "地" : symbols[plot.type]
           : existing === "草地"
             ? ""
             : symbols[existing];
@@ -280,7 +280,7 @@ export class DraftPanel {
         if (i === (origin ?? 0)) span.classList.add("pin");
         if (plot) {
           span.classList.add(existing === "草地" ? "plan" : "conflict");
-          span.title = location(i) + " " + plot.type + " · 高度 " + plot.h;
+          span.title = location(i) + " " + [plot.type,plot.surface,plot.bush].filter(Boolean).join(" · ") + " · 高度 " + plot.h;
         }
         grid.append(span);
       }
@@ -325,7 +325,7 @@ export class DraftPanel {
     );
     const report = new Map<string, number>();
     for (const plot of board.plots) {
-      const k = plot.type + (plot.h ? " 高" + plot.h : "");
+      const k = [plot.type,plot.surface,plot.bush].filter(Boolean).join(" · ") + (plot.h ? " 高" + plot.h : "");
       report.set(k, (report.get(k) ?? 0) + 1);
     }
     box.append(

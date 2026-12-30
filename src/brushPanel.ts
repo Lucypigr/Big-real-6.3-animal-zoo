@@ -1,3 +1,4 @@
+import { bushes } from "./shrubs.ts";
 import { finishes } from "./surface.ts";
 import { formations } from "./woodland.ts";
 import {
@@ -407,6 +408,24 @@ export class BrushPanel {
         "p",
         "曲線依序點起點、控制點、終點，其他形狀點兩格。高度預設取第一格，報價時可調整。",
       );
+    }
+    if (b.stroke === "灌叢") {
+      make(
+        "small",
+        "每格山蕨 $15、金葉 $22、白花 $26、移除 $4。種在草地或林下，不擋觀景。介於聲源和動物間可減噪，與樹木不疊加。",
+      );
+      const choices = make("div", "");
+      choices.className = "brush-tools";
+      for (const bush of [...bushes, "移除灌叢"] as const)
+        btn(
+          bush,
+          () => {
+            b.bush = bush;
+            this.show();
+          },
+          (b.bush ?? "山蕨") === bush,
+          choices,
+        );
     }
     if (b.stroke === "地表") {
       make(

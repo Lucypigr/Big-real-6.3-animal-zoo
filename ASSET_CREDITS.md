@@ -617,3 +617,6 @@ src/surface.ts 為本專案原創程序紋理與混合遮罩，src/understory.ts
 
 ### 0.2.45 · 水域同框
 沿用專案自製河鱸、黃鱸、礫石圖與既有 Babylon.js 9.40.0 輪廓渲染。docs/perch-0245.jpg、docs/fish-0245.jpg 為本專案兩版遊戲程式在 Chromium 模擬環境中的截圖拼合。無新增外部資產或費用。
+
+## 0.2.46 · 林下植被
+山蕨、金葉灌木、白花灌木由本專案原創，來源 src/shrubMesh.ts、src/shrubs.ts，於 src/view.ts 生成分枝、摺葉、花瓣與頂點色。docs/shrub-0246.jpg 為本版遊戲實景拼圖。沿用專案條款，無新增第三方資產、署名或費用。

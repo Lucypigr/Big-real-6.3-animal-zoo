@@ -1,0 +1,763 @@
+{
+  "count": 84,
+  "quieterParks": 84,
+  "helpedParks": 52,
+  "rows": [
+    {
+      "species": "黑鳶",
+      "family": "aviary",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "白腹海鵰",
+      "family": "aviary",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "哈斯特鷹",
+      "family": "aviary",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "虹鱒",
+      "family": "school",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "北極紅點鮭",
+      "family": "school",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "北極茴魚",
+      "family": "school",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "河鱸",
+      "family": "percid",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "黃鱸",
+      "family": "percid",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "玻璃梭鱸",
+      "family": "percid",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "錦鯉",
+      "family": "koi",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "赤狐",
+      "family": "fox",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "北極狐",
+      "family": "fox",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "普氏野馬",
+      "family": "equid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "平原斑馬",
+      "family": "equid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "格氏斑馬",
+      "family": "equid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "山斑馬",
+      "family": "equid",
+      "count": 5,
+      "price": 110,
+      "quieter": 4,
+      "helped": 0,
+      "visited": 7
+    },
+    {
+      "species": "楔齒龍",
+      "family": "permian",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "切齒龍",
+      "family": "permian",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "櫛椎龍",
+      "family": "permian",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "基龍",
+      "family": "permian",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 4
+    },
+    {
+      "species": "異齒龍",
+      "family": "sail",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "灣鱷",
+      "family": "river",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 2,
+      "visited": 7
+    },
+    {
+      "species": "小斑貓鯊",
+      "family": "catshark",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "條紋貓鯊",
+      "family": "catshark",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "豹紋貓鯊",
+      "family": "catshark",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "梅花鹿",
+      "family": "cervid",
+      "count": 5,
+      "price": 110,
+      "quieter": 4,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "印度花鹿",
+      "family": "cervid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "白尾鹿",
+      "family": "cervid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "普通魚龍",
+      "family": "ichthyosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 9
+    },
+    {
+      "species": "狹翼魚龍",
+      "family": "ichthyosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "混魚龍",
+      "family": "ichthyosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 7
+    },
+    {
+      "species": "喙嘴翼龍",
+      "family": "pterosaur",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "矛頜翼龍",
+      "family": "pterosaur",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "真雙型齒翼龍",
+      "family": "pterosaur",
+      "count": 7,
+      "price": 154,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "巴西龜",
+      "family": "terrapin",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "錦龜",
+      "family": "terrapin",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "鑽紋龜",
+      "family": "terrapin",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "祖尼角龍",
+      "family": "ceratopsian",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "原角龍",
+      "family": "ceratopsian",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "纖角龍",
+      "family": "ceratopsian",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "迅猛龍",
+      "family": "dromaeosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "恐爪龍",
+      "family": "dromaeosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "振元龍",
+      "family": "dromaeosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "蛇頸龍",
+      "family": "plesiosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "海洋龍",
+      "family": "plesiosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 5
+    },
+    {
+      "species": "絲萊龍",
+      "family": "plesiosaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "硬椎龍",
+      "family": "mosasaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "龍骨齒龍",
+      "family": "mosasaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 5
+    },
+    {
+      "species": "磷酸鹽龍",
+      "family": "mosasaur",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "港灣鼠海豚",
+      "family": "cetacean",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "黑白海豚",
+      "family": "cetacean",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 9
+    },
+    {
+      "species": "赫氏矮海豚",
+      "family": "cetacean",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 9
+    },
+    {
+      "species": "釘狀龍",
+      "family": "stegosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "華陽龍",
+      "family": "stegosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "重慶龍",
+      "family": "stegosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "棘背鰩",
+      "family": "skate",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 5
+    },
+    {
+      "species": "波紋鰩",
+      "family": "skate",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "斑點鰩",
+      "family": "skate",
+      "count": 3,
+      "price": 66,
+      "quieter": 1,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "虎",
+      "family": "felid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "花豹",
+      "family": "felid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 2,
+      "visited": 9
+    },
+    {
+      "species": "美洲獅",
+      "family": "felid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "獵豹",
+      "family": "felid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 2,
+      "visited": 8
+    },
+    {
+      "species": "雪豹",
+      "family": "felid",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 8
+    },
+    {
+      "species": "南非劍羚",
+      "family": "bovid",
+      "count": 5,
+      "price": 110,
+      "quieter": 4,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "彎角劍羚",
+      "family": "bovid",
+      "count": 5,
+      "price": 110,
+      "quieter": 4,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "旋角羚",
+      "family": "bovid",
+      "count": 5,
+      "price": 110,
+      "quieter": 4,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "甲龍",
+      "family": "ankylosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "包頭龍",
+      "family": "ankylosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "祖魯龍",
+      "family": "ankylosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 1,
+      "visited": 9
+    },
+    {
+      "species": "棕熊",
+      "family": "bear",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 10
+    },
+    {
+      "species": "亞洲黑熊",
+      "family": "bear",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "洞熊",
+      "family": "bear",
+      "count": 6,
+      "price": 132,
+      "quieter": 6,
+      "helped": 1,
+      "visited": 6
+    },
+    {
+      "species": "副櫛龍",
+      "family": "hadrosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 2,
+      "visited": 9
+    },
+    {
+      "species": "冠龍",
+      "family": "hadrosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "埃德蒙頓龍",
+      "family": "hadrosaur",
+      "count": 6,
+      "price": 132,
+      "quieter": 7,
+      "helped": 2,
+      "visited": 9
+    },
+    {
+      "species": "臺灣獼猴",
+      "family": "primate",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "日本獼猴",
+      "family": "primate",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 0,
+      "visited": 4
+    },
+    {
+      "species": "獅尾獼猴",
+      "family": "primate",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 0,
+      "visited": 6
+    },
+    {
+      "species": "歐羅巴龍",
+      "family": "sauropod",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "馬扎爾龍",
+      "family": "sauropod",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 1,
+      "visited": 10
+    },
+    {
+      "species": "阿馬加龍",
+      "family": "sauropod",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 2,
+      "visited": 6
+    },
+    {
+      "species": "非洲草原象",
+      "family": "elephant",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 1,
+      "visited": 10
+    },
+    {
+      "species": "亞洲象",
+      "family": "elephant",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 1,
+      "visited": 7
+    },
+    {
+      "species": "長毛象",
+      "family": "elephant",
+      "count": 5,
+      "price": 110,
+      "quieter": 5,
+      "helped": 1,
+      "visited": 6
+    }
+  ]
+}

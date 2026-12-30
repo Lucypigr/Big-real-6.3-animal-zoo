@@ -238,6 +238,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  bush?: import("./shrubs.ts").Bush;
   surface?: import("./surface.ts").Surface;
   wood?: import("./woodland.ts").Wood;
   span?:Span;
@@ -684,7 +685,10 @@ export function edit(
     if (tool !== "林木" && tool !== "草地") construction(w, p);
   }
   if (w.land[p].type !== "林木") delete w.land[p].wood;
-  if (w.land[p].type !== "林木" && w.land[p].type !== "草地") delete w.land[p].surface;
+  if (w.land[p].type !== "林木" && w.land[p].type !== "草地") {
+    delete w.land[p].surface;
+    delete w.land[p].bush;
+  }
   if (w.land[p].type !== "池塘") delete w.land[p].naturalPond;
   if (w.utilities) {
     invalidateGrid(w);

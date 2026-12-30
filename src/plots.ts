@@ -1,3 +1,4 @@
+import {bushPrice,transplant,validBush,type Bush} from "./shrubs.ts";
 import {coat,priceOf,validSurface,type Surface} from "./surface.ts";
 import { isWood, type Wood } from "./woodland.ts";
 import { crewRoute } from "./staffRoad.ts";
@@ -41,7 +42,7 @@ const pieces = [
   "食臺",
 ] as const;
 type Piece = (typeof pieces)[number];
-type Plot = { surface?: Surface; wood?: Wood; house?: House; col: number; row: number; type: Piece; h: number };
+type Plot = { bush?:Bush; surface?: Surface; wood?: Wood; house?: House; col: number; row: number; type: Piece; h: number };
 export type Drawing = {
   format: "biosphere.layout";
   version: 1;
@@ -110,10 +111,12 @@ export function decodeDrawing(raw: string): Drawing {
         "row",
         "type",
         "h",
+        ...(p?.bush===undefined?[]:["bush"]),
         ...(p?.surface === undefined ? [] : ["surface"]),
         ...(p?.wood === undefined ? [] : ["wood"]),
         ...(p?.house === undefined ? [] : ["house"]),
       ]) ||
+      !validBush(p.type,p.bush)||
       !validSurface(p.type,p.surface) ||
       (p.wood !== undefined && (p.type !== "林木" || !isWood(p.wood))) ||
       (p.house !== undefined && (!isHouse(p.house) || p.type !== venue(p.house))) ||
@@ -121,7 +124,7 @@ export function decodeDrawing(raw: string): Drawing {
       !bounded(p.row, 0, d.height - 1) ||
       !bounded(p.h, -3, 3) ||
       !pieces.includes(p.type) ||
-      (p.type === "草地" && !p.h && !p.surface)
+      (p.type === "草地" && !p.h && !p.surface && !p.bush)
     )
       throw Error("格位、建材或高度不符");
     const index = p.row * N + p.col;
@@ -146,13 +149,13 @@ export function trace(
   const plots: Plot[] = [];
   for (let row = 0; row < height; row++)
     for (let col = 0; col < width; col++) {
-      const { type, h, house, wood, surface } = w.land[left + col + (front + row) * N];
+      const { type, h, house, wood, surface, bush } = w.land[left + col + (front + row) * N];
       if(w.vet?.clinic?.site===left+col+(front+row)*N)throw Error("請將診療站排除在藍圖外，或先還原為一般驛站");
       if(w.amenities?.sites[left+col+(front+row)*N])throw Error("請將公共衛生站排除在藍圖外，或先還原為一般驛站");
       if(type==="繫留坪")throw Error("請將繫留坪排除於藍圖範圍，至營運另行選址");
       if (type === "棧橋") throw Error("棧橋依地形施工，請將橋面排除於藍圖範圍");
-      if (type === "入口" || (type === "草地" && !h && !surface)) continue;
-      plots.push({ col, row, type, h, ...(surface ? { surface } : {}), ...(wood ? { wood } : {}), ...(house ? { house } : {}) });
+      if (type === "入口" || (type === "草地" && !h && !surface && !bush)) continue;
+      plots.push({ col, row, type, h, ...(bush?{bush}:{}), ...(surface ? { surface } : {}), ...(wood ? { wood } : {}), ...(house ? { house } : {}) });
     }
   if (!plots.length) throw Error("範圍內只有平地或入口，請重新取景");
   return decodeDrawing(
@@ -209,6 +212,7 @@ export function quote(w: World, d: Drawing, origin: number) {
     );
     if (plot.type !== "草地") tools.push(plot.type);
     if (tools.length) plans.push({ p, tools });
+    if(plot.bush && plot.bush!==cell.bush)cost+=bushPrice(plot.bush);
     if (plot.surface && plot.surface !== cell.surface) cost += priceOf(plot.surface);
     if (plot.house) cost += bill(plot.house).cost;
     for (const t of tools) cost += toolCost(t);
@@ -224,6 +228,7 @@ export function quote(w: World, d: Drawing, origin: number) {
     }
   }
   for (const plot of d.plots) {
+    if(plot.bush)transplant(world,site(origin,plot.col,plot.row),plot.bush);
     if (plot.surface) coat(world,site(origin,plot.col,plot.row),plot.surface);
     if (plot.wood) world.land[site(origin, plot.col, plot.row)].wood = plot.wood;
     if (!plot.house) continue;
