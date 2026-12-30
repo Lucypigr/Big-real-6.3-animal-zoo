@@ -348,7 +348,7 @@ function parse(
           byId.get(g.glimpse.subject)?.species !== g.seen)) &&
         (g.visit === undefined || validVisit(g.visit, w.time)) &&
         cell(g.goal) && w.land[g.goal].type !== "員工道" &&
-        validWalk(g) &&
+        validWalk(g,w) &&
         (g.redirected === undefined ||
           (g.redirected === true && g.phase === 1)) &&
         (g.interest === undefined || Object.hasOwn(catalog, g.interest)) &&

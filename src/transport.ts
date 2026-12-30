@@ -24,7 +24,8 @@ import { weatherHold } from "./hazards.ts";
 import { slowTransit } from "./climate.ts";
 import { allocate } from "./finance.ts";
 import { evacuating } from "./safety.ts";
-import { gate, guestSpeed, N, route, x, z, type World } from "./world.ts";
+import { naturalTree } from "./woodland.ts";
+import { breaksIsolation, edit, invalidate, near, gate, guestSpeed, N, route, x, z, type World } from "./world.ts";
 
 type Guest = World["guests"][number];
 type Rider = { id: number; since: number };
@@ -163,6 +164,51 @@ function install(
   pay(w, result.cost);
   return "";
 }
+// The road remains the boarding node. Its optional adjoining lot only holds the queue.
+export function bayError(w:World,p:number,q:number){
+  const l=w.transport?.line;
+  if(!l || running(l) || evacuating(w))return "請先停駛並解除警報";
+  if(!stopsOf(l).includes(p))return "請選接駁站";
+  if(w.land[p].rear!==undefined)return "本站已有候車亭";
+  const c=w.land[q];
+  if(!near(p,w).includes(q)||c?.type!=="草地"||c.h!==w.land[p].h||
+    c.wingOf!==undefined||c.bush||c.surface||w.enrichment?.[q])return "請選站旁一格同高空地";
+  if(naturalTree(w,q))return "請保留樹木或先確認砍伐";
+  if(w.cash<stopFee)return "候車亭施工資金不足";
+  const probe=structuredClone(w);
+  probe.cash+=10000;
+  return edit(probe,q,"圍欄")||"";
+}
+export function addBay(w:World,p:number,q:number){
+  const error=bayError(w,p,q);
+  if(error)return error;
+  w.land[p].rear=q;
+  w.land[q].wingOf=p;
+  invalidate(w,q);
+  pay(w,stopFee);
+  return "";
+}
+export function removeBay(w:World,p:number){
+  const l=w.transport?.line;
+  if(!l||running(l)||evacuating(w))return "請先停駛並解除警報";
+  if(!stopsOf(l).includes(p)||w.land[p].rear===undefined)return "本站沒有候車亭";
+  if(!safeRelease(w,[p]))return "請先用圍欄隔開不同物種";
+  releaseBay(w,p);
+  return "";
+}
+function safeRelease(w:World,stops:number[]){
+  if(!stops.some(p=>w.land[p].rear!==undefined))return true;
+  const probe=structuredClone(w);
+  for(const p of stops)releaseBay(probe,p);
+  return !breaksIsolation(probe);
+}
+function releaseBay(w:World,p:number){
+  const q=w.land[p].rear;
+  if(q===undefined)return;
+  delete w.land[q].wingOf;
+  delete w.land[p].rear;
+  invalidate(w,q);
+}
 export function adjustStop(w: World, p: number) {
   const l = w.transport?.line;
   if (!l || running(l) || evacuating(w)) return "請先停駛並解除警報";
@@ -173,6 +219,7 @@ export function adjustStop(w: World, p: number) {
   const next = removing
     ? s.filter((n) => n !== p)
     : l.track.filter((n) => n === p || s.includes(n));
+  if(removing && !safeRelease(w,[p]))return "請先用圍欄隔開不同物種";
   if (removing && i * travelTicks === l.at && l.mode !== "停駛")
     return "請先恢復營運或保養";
   if (next.length === 2) {
@@ -193,13 +240,21 @@ export function adjustStop(w: World, p: number) {
     }
     l.stops = next;
   }
+  if(removing)releaseBay(w,p);
   l.queue = next.map(() => []);
   return "";
 }
 export function running(l: RideLine) {
   return l.mode === "行駛" || l.mode === "停靠";
 }
-function unload(t: Transport) {
+function unload(w:World,t: Transport) {
+  for(const [i,p] of stopsOf(t.line!).entries()){
+    if(w.land[p].rear===undefined)continue;
+    for(const r of t.line!.queue[i]){
+      const g=w.guests.find(g=>g.id===r.id);
+      if(g)delete g.walk;
+    }
+  }
   const l = t.line!;
   delete l.driver;
   t.released += l.onboard.length + l.queue.reduce((n, q) => n + q.length, 0);
@@ -212,7 +267,7 @@ function unload(t: Transport) {
 export function evacuateRide(w: World) {
   const l = w.transport?.line;
   if (!l || !running(l)) return;
-  unload(w.transport!);
+  unload(w,w.transport!);
   l.mode = "停駛";
 }
 export function operate(w: World) {
@@ -245,6 +300,8 @@ export function maintain(w: World) {
 export function removeLine(w: World) {
   if (!w.transport?.line) return "尚未建線";
   if (running(w.transport.line)) return "拆線前請先停駛";
+  if(!safeRelease(w,stopsOf(w.transport.line)))return "請先用圍欄隔開不同物種";
+  for(const p of stopsOf(w.transport.line))releaseBay(w,p);
   delete w.transport.line;
   return "";
 }
@@ -315,7 +372,7 @@ function depart(
   const i = onPlatform(l);
   if (!demand(l)) return;
   if (w.cash < dispatchFee) {
-    unload(t);
+    unload(w,t);
     l.mode = "欠費";
     return;
   }
@@ -374,7 +431,7 @@ export function shuttleTick(w: World) {
         return false;
       });
       if (l.wear >= serviceLimit) {
-        unload(t);
+        unload(w,t);
         l.mode = "待修";
         return held;
       }

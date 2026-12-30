@@ -475,6 +475,12 @@ export function introduce(
   w.animals.push(a);
   return a;
 }
+export function breaksIsolation(w: World) {
+  if (new Set(w.animals.map(a => a.species)).size < 2) return false;
+  const occupied = new Map(w.animals.map(a => [a.p, a.species]));
+  return w.animals.some(a => route(w,a.p,true,
+    d => occupied.has(d) && !shares(w,a.species,occupied.get(d)!)));
+}
 export function edit(
   w: World,
   p: number,
@@ -485,7 +491,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
-  if(c.wingOf!==undefined)return "這是建築後場，請選正門拆除";
+  if(c.wingOf!==undefined)return w.land[c.wingOf].type==="步道"?"請先至遊園接駁拆除候車亭":"這是建築後場，請選正門拆除";
   if(tool==="拆除"&&near(p,w).some(q=>w.land[q].front===p))return "請保留建築入口步道";
   if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";
   if(tool==="拆除" && w.depot?.branches?.[p]) return "請先在站間調撥撤除分倉";
@@ -643,22 +649,10 @@ export function edit(
       invalidate(w, p);
       return "請為魚類保留相連水域";
     }
-    if (habitat(c.type) && new Set(w.animals.map((a) => a.species)).size > 1) {
-      const occupied = new Map(w.animals.map((a) => [a.p, a.species]));
-      if (
-        w.animals.some((a) =>
-          route(
-            w,
-            a.p,
-            true,
-            (d) => occupied.has(d) && !shares(w, a.species, occupied.get(d)!),
-          ),
-        )
-      ) {
-        Object.assign(c, old);
-        invalidate(w, p);
-        return "請保留不同物種間的隔離";
-      }
+    if (habitat(c.type) && breaksIsolation(w)) {
+      Object.assign(c, old);
+      invalidate(w, p);
+      return "請保留不同物種間的隔離";
     }
     if (
       w.guests.some(

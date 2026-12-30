@@ -1,3 +1,4 @@
+import { reefModels } from "../src/catsharks.ts";
 import { chromium } from "playwright";
 import { demo, tick, catalog } from "../src/world.ts";
 import { seniorAt } from "../src/growth.ts";
@@ -30,8 +31,11 @@ try {
       );
     };
   });
-  for (const species of process.argv.includes("--reef") ? ["小斑貓鯊","鏈紋貓鯊","棘背鰩","藍眼斑鰩"] : process.argv.includes("--marine") ? ["港灣鼠海豚","普通魚龍","蛇頸龍","硬椎龍"] : process.env.SPECIES?.split(",") ??
-    Object.keys(burrows)) {
+  for (const species of process.argv.includes("--reef")
+    ? Object.keys(reefModels)
+    : process.argv.includes("--marine")
+      ? ["港灣鼠海豚", "普通魚龍", "蛇頸龍", "硬椎龍"]
+      : (process.env.SPECIES?.split(",") ?? Object.keys(burrows))) {
     const w = demo(species),
       a = w.animals[0];
     for (let i = 0; i < 700 && a.t < 0.35; i++) tick(w);
@@ -53,28 +57,53 @@ try {
           .getChildMeshes()
           .some((m) => m.skeleton),
     );
-    const images = await p.evaluate(([length, zoom, marine]) => {
-      const v = lab.v,
-        root = draw(),
-        m = root.getChildMeshes().find((m) => m.skeleton);
-      v.cam.alpha = Math.PI - root.rotation.y + 1.02;
-      v.cam.beta = marine ? .65 : 1.26;
-      v.cam.radius = Math.min(4.1, length * 0.97) * zoom;
-      draw();
-      const snap = () => {
+    const swim = [];
+    if (process.argv.includes("--swim")) {
+      a.adultSince = 0;
+      for (let i = 0; i < 3; i++) {
+        for (let n = 0; n < 3; n++) tick(w);
+        swim.push(structuredClone(w));
+      }
+      assert.ok(
+        swim.some((s) => s.animals[0].p !== a.p || s.animals[0].t !== a.t),
+        species + " 沒有移動",
+      );
+    }
+    const images = await p.evaluate(
+      ([length, zoom, marine, swim]) => {
+        const v = lab.v,
+          root = draw(),
+          m = root.getChildMeshes().find((m) => m.skeleton);
+        v.cam.alpha = Math.PI - root.rotation.y + 1.02;
+        v.cam.beta = marine ? 0.65 : 1.26;
+        v.cam.radius = Math.min(4.1, length * 0.97) * zoom;
         draw();
-        return v.engine
-          .getRenderingCanvas()
-          .toDataURL("image/jpeg", 0.94)
-          .split(",")[1];
-      };
-      const adult = snap(),
-        base = m.geometry;
-      lab.world().animals[0].adultSince = 0;
-      const silver = snap();
-      if (m.geometry === base) throw Error("senior geometry missing");
-      return [adult, silver];
-    }, [catalog[species].length, Number(process.env.DISTANCE || 1),process.argv.includes("--marine")||process.argv.includes("--reef")]);
+        const snap = () => {
+          draw();
+          return v.engine
+            .getRenderingCanvas()
+            .toDataURL("image/jpeg", 0.94)
+            .split(",")[1];
+        };
+        const adult = snap(),
+          base = m.geometry;
+        lab.world().animals[0].adultSince = 0;
+        const silver = snap();
+        if (m.geometry === base) throw Error("senior geometry missing");
+        const frames = [adult, silver];
+        for (const snapshot of swim) {
+          Object.assign(lab.world(), snapshot);
+          frames.push(snap());
+        }
+        return frames;
+      },
+      [
+        catalog[species].length,
+        Number(process.env.DISTANCE || 1),
+        process.argv.includes("--marine") || process.argv.includes("--reef"),
+        swim,
+      ],
+    );
     images.forEach((img, i) =>
       fs.writeFileSync(
         out + "/" + species + i + ".jpg",

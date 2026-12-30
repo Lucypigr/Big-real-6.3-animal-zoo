@@ -10,7 +10,7 @@ import { weatherHold } from "./hazards.ts";
 import type { World } from "./world.ts";
 import { x, z } from "./world.ts";
 import {
-  adjustStop,
+  addBay, bayError, removeBay, adjustStop,
   layStops,
   capacity,
   corridor,
@@ -160,6 +160,30 @@ export function ridePanel(
       );
     }),
   );
+  let editingBays=false;
+  controls.push(action("候車亭",()=>{
+    editingBays=true;
+    const section=p.parentElement!;
+    section.replaceChildren(p);
+    section.scrollTop=0;
+    p.textContent="增建後，排隊旅客會走到站旁等車。每亭 $"+stopFee+"，拆除不退款。";
+    stopsOf(line).forEach((n,i)=>{
+      const name=stopName(i,line.queue.length)+"站";
+      const q=w.land[n].rear;
+      if(q!==undefined){
+        action("拆亭 · "+name+" "+coord(q),()=>{
+          if(confirm("拆除 "+name+" 候車亭？"))run(removeBay(w,n));
+        });
+      }else action("增建 · "+name+" "+coord(n),()=>{
+        pick(name+" "+coord(n)+" · 點站旁同高空地",tile=>{
+          const error=bayError(w,n,tile);
+          if(error)return note(error);
+          if(confirm(name+" 在 "+coord(tile)+" 增建一格候車亭，花費 $"+stopFee+"？"))run(addBay(w,n,tile));
+        });
+      });
+    });
+    action("返回接駁",refresh);
+  }));
   const service = action("保養 $" + serviceFee, () => run(maintain(w)));
   controls.push(
     action("拆除路線", () => {
@@ -169,6 +193,7 @@ export function ridePanel(
   );
   action("返回營運", back);
   const sync = () => {
+    if(editingBays)return;
     const active = running(line);
     start.textContent = active ? "停駛" : "發車";
     for (const b of controls) b.disabled = active;
@@ -183,7 +208,7 @@ export function ridePanel(
         .map(
           (n, i) =>
             stopName(i, line.queue.length) +
-            coord(n) +
+            coord(n) + (w.land[n].rear===undefined?"":" 亭") +
             " " +
             line.queue[i].length,
         )

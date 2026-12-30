@@ -11,6 +11,7 @@ import {
 import { toggleClerk } from "./gift.ts";
 import { capital } from "./expedition.ts";
 import { compareAccess } from "./brush.ts";
+import { stopsOf } from "./multistop.ts";
 import { layLine, operate } from "./transport.ts";
 import { naturalTree } from "./woodland.ts";
 
@@ -43,7 +44,13 @@ export function validLots(w: World) {
         c.rear === undefined &&
         w.land[c.wingOf]?.rear === p
       );
-    if (c.front === undefined) return c.rear === undefined;
+    if (c.front === undefined) {
+      if(c.rear===undefined)return true;
+      const l=w.transport?.line;
+      return c.type==="步道" && !!l && Array.isArray(l.track) &&
+        (l.stops===undefined||Array.isArray(l.stops)) && stopsOf(l).includes(p) &&
+        near(p,w).includes(c.rear) && w.land[c.rear].wingOf===p && w.land[c.rear].h===c.h;
+    }
     if (c.house && door(p, c.house.turn) !== c.front) return false;
     const q = c.front,
       r = c.rear;

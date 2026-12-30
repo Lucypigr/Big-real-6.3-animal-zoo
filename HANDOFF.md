@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.156
+# Goal 2 · 霧溪谷 0.2.157
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.156，後續候選另見末尾。
 
@@ -1135,3 +1135,7 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 - [操作、測試指令、截圖與限制](docs/park-02156.md)。node --test --test-isolation=none test/*.ts、node test/skin.mjs、npm run build、node tools/verify-static.mjs。正式狀態另記於發布增量。
 - 接續 Goal 2 的逐物種近景與營運驗證。先核對底棲幼成老年斑紋和派工邊界。保留專用站台、避難處用地、老園舊式商店通行、手機尖峰渲染和多園存檔容量測試。Notion 搜尋未能唯一識別本專案日誌。
 - [正式站核對通過](docs/pages-02156.md)，遊戲程式 8b6df20，Pages b7c9a56。底棲魚三階材質自動化檢查已完成，node test/skin.mjs 30/30。接續逐種動態觀察及上述設施動線缺口。
+
+### 2026-12-30 · 0.2.157 · 接續 954be66
+
+[候選紀錄與重現](docs/field-02157/README.md)。遊園接駁 → 停駛 → 候車亭。保留老站無 rear 的行為，拆線前必須核對全線釋地後的隔離。候車旅客的 g.p 保持站點，位移錨點由排隊時間推導。後續接續碼頭與避難處，以及其他家族批次驗收。未發布，正式站維持 0.2.156。

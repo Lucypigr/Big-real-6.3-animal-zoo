@@ -1691,6 +1691,8 @@ function renderPanel() {
       tab = "隨車觀景";
       render();
     });
+    const bayLayout=()=>w.transport?.line?.track.map(p=>w.land[p].rear).filter(q=>q!==undefined).join(",")??"";
+    const oldBays=bayLayout();
     refreshCare = ridePanel(
       w,
       p,
@@ -1700,6 +1702,7 @@ function renderPanel() {
         render();
       },
       () => {
+        if(oldBays!==bayLayout())v.rebuild();
         edits.clear();
         render();
       },

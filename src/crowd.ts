@@ -21,12 +21,24 @@ export function teaSide(w: World, p: number) {
   }
   return x(p) > 0 && publicWay(w.land[moveBy(p,-1,0)].type) ? -1 : 1;
 }
+// Keep pedestrian bins centred on the queue as it moves off the road.
+function bayAnchor(w:World,g:Guest){
+  const q=w.land[g.p]?.rear,l=w.transport?.line;
+  if(q===undefined||!l||w.land[g.p].type!=="步道")return;
+  const i=l.stops?.indexOf(g.p)??(g.p===l.track[0]?0:1);
+  const slot=l.queue[i]?.findIndex(r=>r.id===g.id);
+  const rider=l.queue[i]?.[slot];
+  if(!rider)return;
+  const dx=x(q)-x(g.p),dz=z(q)-z(g.p);
+  const d=Math.min(2.42,.22*(1+w.time-rider.since));
+  return {dx,dz,d,slot};
+}
 function aim(w: World, g: Guest) {
   const p = g.p,
     q = g.path[0] ?? p;
   const dx = x(q) - x(p),
     dz = z(q) - z(p);
-  const ax = center(x(p)) + dx * pitch * g.t,
+  let ax = center(x(p)) + dx * pitch * g.t,
     az = center(z(p)) + dz * pitch * g.t;
   const cell = w.land[p],
     k = cell.queue.indexOf(g.id);
@@ -82,7 +94,7 @@ function aim(w: World, g: Guest) {
     const start=line.track[index+1]===undefined?line.track[index-1]:p,end=line.track[index+1]??p;
     const delta=x(end)-x(start)||N*(z(end)-z(start));
     const sign= Math.sign(delta);
-    const offset = waiting < 0 ? (line.queue[station]?.length ? -.73:.76) : .98;
+    const offset = waiting < 0 ? (cell.rear===undefined && line.queue[station]?.length ? -.73:.76) : .98;
     if (Math.abs(delta) === 1) {
       v = -offset*sign;
       if (waiting >= 0) u = (waiting - 1.5) * 0.6;
@@ -104,6 +116,14 @@ function aim(w: World, g: Guest) {
       const dx=x(lineUp.site)-x(p),dz=z(lineUp.site)-z(p),side=(n%3-1)*.56,front=n<3?.82:.22;
       u=front*dx+side*dz;v=front*dz-side*dx;
     }
+  }
+  const bay=cell.rear===undefined?undefined:bayAnchor(w,g);
+  if(bay){
+    const i=bay.slot;
+    ax+=bay.dx*bay.d;
+    az+=bay.dz*bay.d;
+    u=-bay.dz*(i-1.5)*.62;
+    v=bay.dx*(i-1.5)*.62;
   }
   const sx = ax + u,
     sz = az + v;
@@ -219,7 +239,7 @@ export function crowdStep(w: World) {
     };
 }
 
-export function validWalk(g: Guest) {
+export function validWalk(g: Guest,w?:World) {
   const a = g.walk;
   if (a === undefined) return true;
   if (
@@ -230,9 +250,10 @@ export function validWalk(g: Guest) {
   )
     return false;
   const q = g.path[0] ?? g.p;
+  const b=w&&bayAnchor(w,g);
   return (
-    Math.abs(a.x - center(x(g.p)) - (x(q) - x(g.p)) * pitch * g.t) <= 1.04 &&
-    Math.abs(a.z - center(z(g.p)) - (z(q) - z(g.p)) * pitch * g.t) <= 1.06 &&
+    Math.abs(a.x - (b?b.dx*b.d:0) - center(x(g.p)) - (x(q) - x(g.p)) * pitch * g.t) <= 1.04 &&
+    Math.abs(a.z - (b?b.dz*b.d:0) - center(z(g.p)) - (z(q) - z(g.p)) * pitch * g.t) <= 1.06 &&
     Math.hypot(a.x - a.px, a.z - a.pz) < 4
   );
 }
