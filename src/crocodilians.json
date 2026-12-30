@@ -1,0 +1,4 @@
+{
+  "密西西比短吻鱷": {"asset":"alligator","domain":"兩棲","cost":465,"speed":0.265,"length":3.55,"stride":0.47},
+  "澳洲淡水鱷": {"asset":"freshie","domain":"兩棲","cost":395,"speed":0.318,"length":2.65,"stride":0.54}
+}

@@ -1,5 +1,5 @@
 # 霧溪谷 · Goal 2 驗收
-目前 100 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
+目前 102 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
 
 功能類別 | 章 | 玩家行為 | 入口 | 證據 | 動態與效能 | 狀態 | 缺口
 ---|---|---|---|---|---|---|---
@@ -1201,3 +1201,10 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ### 2026-12-30 · 0.2.130 · 製作端補驗 · 基準 8397260
 tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生模型共 18 個 GLB，逐幀核對三階旋轉一致。test/skin.mjs 低伏四足案例 1/1，成功攔截錯掛頸骨及凍結咬合。node tools/lint.mjs 全庫 300 檔輸出與 docs/assets.json 一致。重現方式見 docs/FACTORY.md。遊戲程式基準 8397260，未修改資產、增加物種或提升正式驗收等級。兩個單種母版仍待各自擴種。
+
+### 2026-12-30 · 0.2.131 · goal2 · 基準 97a4eae
+
+- 存檔 → 密西西比短吻鱷園或澳洲淡水鱷園 → 營運 → 繁育與家譜。兩種新鱷類共用 18 骨低伏母版，獨立吻寬、齒列、背甲、步幅和幼體斑帶，已接入母幼照護及換園。單食臺測試暴露求偶延誤與幼體缺水，改為新園北岸付費增設食臺，兩種親子各 5,000 步健康 100。
+- [實景與重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/croc-02131.md)。102 候選，現代 56、史前 46，29 母版中 28 組跨種，306 GLB，正式 0。工廠增量測試 55 次計畫，僅改淡水鱷背甲時只重建該種。全庫園區、繁殖、遷園各 102/102。七種世代模擬及建置通過。
+- node --test --test-isolation=none test/{admission,lineage,traits,relocate,institute}.ts 59/59。test/sim.ts 鱷類篩選 5/5。node test/skin.mjs 24/24，其後擴大幼體案例及新增吻寬錯配案例各自單測通過。最終 lint 輸出與 docs/assets.json 相同。觸控模擬 844×390 看過兩種分幀動作及甲槽重載。未驗 iPhone、長測與完整咬合。未部署，Notion 專案頁待定位。
+- 接續背帆合弓類單種母版與半水棲動物的取食、照護動線。保留 GDD 和 main，未達 Goal 2 完成條件。

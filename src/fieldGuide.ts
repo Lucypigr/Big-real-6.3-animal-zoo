@@ -184,6 +184,14 @@ const plates: Record<string, [string, string, string?]> = {
     "三疊紀的真雙型齒翼龍具有不同形狀的牙齒，頜後的多尖齒與前端長牙形成對比。",
     wiki + "Eudimorphodon",
   ],
+  alligator: [
+    "吻部寬圓，閉嘴時上顎蓋住大部分下齒。幼體的黃色橫帶會隨成長逐漸淡化。",
+    adw + "Alligator_mississippiensis/", "Alligator mississippiensis",
+  ],
+  freshie: [
+    "細長的吻與尖齒適合捕捉魚類。分布於澳洲北部的河川、溪流和水潭。",
+    adw + "Crocodylus_johnstoni/", "Crocodylus johnstoni",
+  ],
   river: [
     "眼、耳和鼻孔位於頭頂附近，露出一小部分頭部就能留意水面。",
     adw + "Crocodylus_porosus/",

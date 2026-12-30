@@ -1,3 +1,4 @@
+import { crocodilian } from "./fauna.ts";
 import { extended } from "./perimeter.ts";
 import {
   N,
@@ -51,7 +52,7 @@ function plan(
       add(col(2), start + 2, "池塘");
       add(col(3), start + 2, "池塘");
       add(col(4), start + 2, "池塘");
-    } else if (species === "灣鱷") {
+    } else if (crocodilian(species)) {
       add(col(4), start + 1, "池塘");
     }
     add(col(2), start + 2, species);

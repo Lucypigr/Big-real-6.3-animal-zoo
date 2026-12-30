@@ -1,3 +1,4 @@
+import { crocodilian } from "./fauna.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { recognitionTicks } from "./encounters.ts";
 import { mammalCare, hasMeal } from "./nursing.ts";
@@ -219,7 +220,7 @@ export function familyPanel(
   help.className = "key";
   help.textContent =
     (tendsYoung(a)
-      ? gestation || a.species === "灣鱷"
+      ? gestation || crocodilian(a.species)
         ? isCetacean(a.species) ? "幼豚由母豚照看。母幼須停游並留足換氣時間才可哺乳。常排隊時可在另一側增設食臺。" : "幼年由母親照看。"
         : isPterosaur(a.species)
           ? "雙親可在食臺為幼翼龍留魚，屬遊戲推測。"

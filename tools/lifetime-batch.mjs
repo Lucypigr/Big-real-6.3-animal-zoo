@@ -10,7 +10,7 @@ import { toggleLife, lifespan } from "../src/lifetime.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const out = [];
-for (const species of ["歐鯽", "草魚", "赤狐", "棘背鰩", "黑鳶"]) {
+for (const species of ["密西西比短吻鱷", "澳洲淡水鱷", "歐鯽", "草魚", "赤狐", "棘背鰩", "黑鳶"]) {
   let w = demo(species, false, true);
   const rows = { species, checks: 0, care: 0 };
   const reload = () => {

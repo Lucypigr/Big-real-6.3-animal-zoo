@@ -38,6 +38,8 @@ export const notes = {
   ...scrubMap((p) => p.care),
   ...talonMap((p) => p.care),
   ...pelagicMap((p) => p.care),
+  密西西比短吻鱷: ["肉食 · 魚、龜與其他動物", "保留連通水池的淺灘與乾燥曬背地。"],
+  澳洲淡水鱷: ["肉食 · 魚與水生無脊椎動物", "留出淡水淺岸與足夠的離水取食空間。"],
   灣鱷: ["肉食 · 魚與其他脊椎動物", "留出能走進池水的緩坡和乾燥的取食區。"],
   ...grazers((n) => pasture[n].care),
   ...den((n) => burrows[n].care),

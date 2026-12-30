@@ -60,11 +60,12 @@ def check_hide(data,asset):
     assert len(polished)>200,(asset,"missing smooth oral and orbital UVs",len(polished))
     return dict(archPoints=len(arch),archSplits=splits,smoothPoints=len(polished))
 
+croc={v["asset"]:v["stride"] for v in json.load(open("src/crocodilians.json")).values()}
 report=[]
 
 for asset in wanted:
     outlines=[]
-    stride=fossils[asset]["stride"] if asset in fossils else {"river":.5,"sail":.58}[asset]
+    stride=fossils[asset]["stride"] if asset in fossils else {"river":.5,"sail":.58,**croc}[asset]
     for lod in ("","-mid","-far"):
         file=asset+lod+".glb"
         bpy.ops.wm.read_factory_settings(use_empty=True)

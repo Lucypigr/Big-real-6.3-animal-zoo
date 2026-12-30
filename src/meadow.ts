@@ -17,6 +17,8 @@ import type { Patch } from "./habitat.ts";
 // Leaf-tip RGB, height and dry stem fraction. Litter and blade colour
 // share the same seed so the ground keeps its pattern beyond grass range.
 const palette = {
+  密西西比短吻鱷: [87, 137, 75, 0.24, 0.095],
+  澳洲淡水鱷: [152, 162, 85, 0.22, 0.083],
   灣鱷: [112, 161, 68, 0.23, 0.09],
   ...grazers((n) => pasture[n].grass),
   ...den((n) => burrows[n].grass),

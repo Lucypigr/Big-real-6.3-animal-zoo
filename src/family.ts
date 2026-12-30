@@ -1,3 +1,4 @@
+import { crocodilian } from "./fauna.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { room, validLimits } from "./population.ts";
 import {comfortRemaining} from "./rounds.ts";
@@ -47,6 +48,8 @@ export const incubation: Record<Species, number> = {
   黑鳶: 30,
   白腹海鵰: 36,
   哈斯特鷹: 40,
+  密西西比短吻鱷: 32,
+  澳洲淡水鱷: 28,
   灣鱷: 34,
   ...grazers((n) => pasture[n].gestation),
   ...den((n) => burrows[n].gestation),
@@ -79,7 +82,7 @@ export function energyCost(a: Animal, now = 0, park?:World) {
 }
 export function tendsYoung(a: Animal) {
   return (
-    a.species === "灣鱷" ||
+    crocodilian(a.species) ||
     isCetacean(a.species) ||
     isDenMammal(a.species) ||
     isGrazer(a.species) ||

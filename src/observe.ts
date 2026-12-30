@@ -1,3 +1,4 @@
+import { crocodilian } from "./fauna.ts";
 import { isFox } from "./foxes.ts";
 import { isTerrapin } from "./terrapins.ts";
 import type { ArcRotateCamera, Vector3 } from "@babylonjs/core";
@@ -63,7 +64,7 @@ export function pairCamera(species: Species, perched = false, motherFirst = fals
   // Actor origins are at the feet. Centre a folded pair on the torso,
   // using wing span rather than the length of the bill and tail.
   const center = wing ? wing * 0.16 : fish ? 0 : isTerrapin(species) ? span * .16 :
-    species === "灣鱷" ? 0.3 : fox ? span * .19 : 0.7;
+    crocodilian(species) ? span * .075 : fox ? span * .19 : 0.7;
   let initial = true,
     lastAspect = 0,
     lastRadius = 0,

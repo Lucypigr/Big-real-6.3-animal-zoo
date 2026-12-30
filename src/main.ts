@@ -2787,6 +2787,8 @@ function render() {
       ],
       ["三棲谷地", () => valley(mixed)],
       ["示範園", () => demo("灣鱷", mixed)],
+      ["密西西比短吻鱷園", () => demo("密西西比短吻鱷", mixed)],
+      ["澳洲淡水鱷園", () => demo("澳洲淡水鱷", mixed)],
       ...dromaeosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ceratopsians.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...ankylosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),

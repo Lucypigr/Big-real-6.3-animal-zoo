@@ -24,6 +24,8 @@ import { equidModels, cervidModels } from "./equids.ts";
 import cyprinids from "./cyprinids.json" with { type: "json" };
 import salmonids from "./salmonids.json" with { type: "json" };
 import raptors from "./raptors.json" with { type: "json" };
+import crocodilians from "./crocodilians.json" with { type: "json" };
+export function crocodilian(s:string){return s==="灣鱷" || Object.hasOwn(crocodilians,s);}
 const singletons = {
   錦鯉: {
     asset: "koi",
@@ -61,7 +63,7 @@ const masters = {
   equid: [equidModels, "陸地", 56, "Steppe"],
   permian: [reconstructions, "陸地", 19, "SpineAction"],
   sail: [{ 異齒龍: singletons.異齒龍 }, "陸地", 18, "SpineAction"],
-  river: [{ 灣鱷: singletons.灣鱷 }, "兩棲", 18, "SpineAction"],
+  river: [{ 灣鱷: singletons.灣鱷, ...crocodilians }, "兩棲", 18, "SpineAction"],
   catshark: [catsharkModels, "水生", 27, "BenthicAction"],
   cervid: [cervidModels, "陸地", 66, "Cervid"],
   ichthyosaur: [pelagicModels,"水生",19,"PelagicAction"],
@@ -92,6 +94,7 @@ type Combined<T> = (T extends unknown ? (v: T) => void : never) extends (
   : never;
 export const catalog = Object.create(null) as Combined<Stock>;
 export type Species = keyof typeof catalog;
+export const crocodileScale = (s: Species) => crocodilian(s) ? catalog[s].length / 4 : 1;
 export const rigContracts = new Map<
   string,
   {

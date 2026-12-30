@@ -113,3 +113,32 @@ test("依移動域揭露起降、水陸、攀爬與泳道條件，含原住個�
   assert.ok(plan.next.animals[0].brood);
   assert.ok(!plan.added[0].brood);
 });
+
+import { gate, deliveryPath } from "../src/world.ts";
+import { crocodileScale } from "../src/fauna.ts";
+
+for (const species of ["密西西比短吻鱷", "澳洲淡水鱷"] as const) {
+  test(species + " 分岸補給、入水上岸、孵化後幼體吃喝，跨期重載", () => {
+    let w = demo(species);
+    assert.equal(crocodileScale(species) * 4, catalog[species].length);
+    const trays = w.land.flatMap((c,i) => c.type === "食臺" ? [i] : []);
+    assert.equal(trays.length, 2);
+    for (const p of trays) assert.ok(deliveryPath(w,gate,p));
+    assert.equal(begin(w,1,2), "");
+    let water=false, back=false, ate=false, drank=false;
+    for(let i=0;i<5000;i++){
+      tick(w);
+      if(i===350 || i===850)
+        w=decode(JSON.stringify({world:w,date:"2026-12-30"})).world;
+      const dam=w.animals[0], child=w.animals[2];
+      if(w.land[dam.p].type==="池塘") water=true;
+      else if(water) back=true;
+      ate ||= child?.action==="進食";
+      drank ||= child?.action==="飲水";
+      assert.ok(w.animals.every(a=>a.health===100),"健康下降 "+w.time);
+    }
+    assert.equal(w.animals[2]?.parents?.dam,1);
+    assert.equal(w.animals[2]?.parents?.sire,2);
+    assert.ok(water && back && ate && drank);
+  });
+}

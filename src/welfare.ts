@@ -50,6 +50,8 @@ export const targets: Record<Species, Plan> = {
   ...scrubMap((p) => p.space),
   ...talonMap((p) => p.space),
   ...pelagicMap((p) => p.space),
+  密西西比短吻鱷: { area: 8, line: 0, pool: 2, social: false },
+  澳洲淡水鱷: { area: 7, line: 0, pool: 2, social: false },
   灣鱷: { area: 8, line: 0, pool: 2, social: false },
   ...den((n) => ({ area: burrows[n].area, line: 0, pool: 0, social: false })),
   ...grazers((n) => ({

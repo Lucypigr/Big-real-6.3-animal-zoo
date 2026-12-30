@@ -14,6 +14,7 @@ const percids = Object.values(
 const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
+const crocShapes = JSON.parse(fs.readFileSync("tools/crocodilians.json","utf8"));
 const carpShapes = JSON.parse(fs.readFileSync("tools/cyprinids.json","utf8"));
 const extra = [
   ...Object.values(JSON.parse(fs.readFileSync("src/cyprinids.json","utf8"))).map(p=>({...p,...carpShapes[p.asset]})),
@@ -53,7 +54,7 @@ function inspect(file, dir, trees) {
   assert.equal(raw.readUInt32LE(8), raw.length);
   const g = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)));
   trees.set(file, jointTree(g, file));
-  checkSkin(raw, g, file, p);
+  checkSkin(raw, g, file, crocShapes[asset] ?? p);
   const bones = g.skins[0].joints.map((j) => g.nodes[j].name);
   const head = bones.indexOf("head");
   assert.ok(

@@ -23,6 +23,8 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
+    from crocodilians import profiles as lowland
+    yield from lowland()
     from cyprinids import profiles as carp
     for name,p in carp().items():yield name,p["asset"],"koi",p
     foxes=json.loads(Path("src/foxes.json").read_text())
@@ -199,6 +201,9 @@ def plan():
         names.add(name)
         params = {k:v for k,v in p.items() if k not in {"cost","stride","speed","latin","extinct"}}
         sources = {s:source_digest(Path("tools")/s) for s in [*families[family],"cavity.py"]}
+        if family=="river" and p:
+            sources["crocodilians.py"]=source_digest(Path("tools/crocodilians.py"))
+            params["stride"]=p["stride"]
         if family=="elephant":
             weave="dun.py" if p["wool"] else "wrinkles.py"
             sources[weave]=source_digest(Path("tools")/weave)

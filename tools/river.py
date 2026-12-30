@@ -9,10 +9,14 @@ far=os.getenv("RIVER_LOD")=="far"
 mid=os.getenv("RIVER_LOD")=="mid"
 asset=os.getenv("SPECIES","river")
 variant=None
+croc=None
 if asset not in ("river","sail"):
+ from crocodilians import profiles
+ croc=next((p for _,k,_,p in profiles() if k==asset),None)
+if asset not in ("river","sail") and not croc:
  from permian import stock,skull
  variant=next(p for _,k,_,p in stock() if k==asset)
-sail=asset!="river"
+sail=asset!="river" and croc is None
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
 V,F,C,W=[],[],[],[]
@@ -27,6 +31,7 @@ def hideUV(x,a):
  return x*1.92,phase,turns
 
 olive=(.118,.121,.051)
+if croc:olive=croc["hide"]
 if sail:olive=(.222,.12,.051)
 if variant:olive=variant["hide"]
 bone=(.74,.63,.39)
@@ -54,6 +59,10 @@ def oval(p,r,c,w,n=10):
 profile=[(-2.35,.16,.002,.004),(-2,.18,.044,.081),(-1.6,.19,.08,.145),(-1.18,.23,.126,.174),(-.81,.265,.21,.20),(-.5,.29,.285,.216),(-.09,.31,.334,.238),(.24,.33,.281,.208),(.52,.34,.21,.187),(.72,.363,.193,.151),(.88,.367,.222,.155),(1.04,.357,.19,.12),(1.14,.338,.15,.092),(1.42,.33,.118,.071),(1.55,.34,.133,.08),(1.61,.34,.097,.061),(1.64,.34,.004,.004)]
 if sail:
  profile=[(-2.35,.175,.002,.004),(-2,.199,.045,.036),(-1.6,.23,.075,.068),(-1.18,.294,.114,.098),(-.8,.38,.19,.182),(-.55,.404,.289,.268),(-.17,.396,.36,.316),(.18,.413,.322,.286),(.46,.445,.236,.268),(.68,.464,.158,.168),(.82,.49,.149,.154),(.96,.506,.203,.227),(1.077,.51,.194,.228),(1.21,.474,.169,.199),(1.37,.45,.136,.181),(1.5,.423,.122,.145),(1.575,.39,.097,.094),(1.617,.367,.068,.066),(1.64,.343,.004,.008)]
+if croc:
+ # Arch, palate, skin, nares and dentition all sample the same rostral sections.
+ widths=dict(zip((1.14,1.42,1.55,1.61),croc["muzzle"]))
+ profile=[(x,z,widths.get(x,r),h) for x,z,r,h in profile]
 def smooth(t):
  t=min(1,max(0,t))
  return t*t*(3-2*t)
@@ -129,6 +138,7 @@ def skin(x,a,lift=0):
   r*=1+trunk*(.18+.14*up*up)
   h*=1-trunk*(.135-.20*side*side)
   z+=.016*trunk*bell(up,.63,.18)
+  if croc:r*=1+(croc["chest"]-1)*bell(x,-.19,.56)
   blade=bell(x,-1.53,.55)
   r*=1-.24*blade
   h*=1+.20*blade*max(0,up)
@@ -148,6 +158,11 @@ def skin(x,a,lift=0):
 
 def crocodile(x,a):
  up=sin(a)
+ if croc:
+  stripe=cos(croc["bars"]*x+1.3*sin(4*a+x*3)+.32*sin(27*x-6*a))
+  c=shade(olive,1+.17*cos(47*x+21*up))
+  c=mix(c,(.019,.026,.021),.72*smooth((stripe-.24)*1.5)*smooth((.86-x)*4))
+  return mix(c,croc["belly"],smooth((-.23-up+.06*cos(x*19))/.47))
  # Discontinuous flank rosettes and a pale ventral margin, carried
  # into the neck without wrapping the eye or the nostril.
  mark=sin(12*x+1.9*sin(a*3)+.6*sin(39*x+5*a))+.48*cos(29*x-13*up)
@@ -195,6 +210,7 @@ for lower in [False,True]:
    if not sail:
     c=mix(c,(.036,.032,.013),.94*smooth((stipple-.3)*1.55)*bell(sin(a),-.06,.39))
     if not lower:c=mix(c,(.23,.213,.116),.52*bell(sin(a),.35,.24))
+   if croc:c=mix(c,crocodile(x,a),.78)
    if sail:c=pigment(x,a)
    # Undulating labial border and lighter submandibular scales.
    edge=bell(sin(a),0,.16)
@@ -212,6 +228,7 @@ for lower in [False,True]:
 def tooth(x,s,lower,length):
  z,r,h=section(x)
  y=s*r*m.sqrt(1-((lip(x)-z)/h)**2)
+ if croc and lower:y-=s*croc["inset"]
  start=len(V);n=4 if mid else 7
  for t in [0,.46,1]:
   for k in range(n):
@@ -245,6 +262,7 @@ def armor():
    span=interval*rng.uniform(.48,.57)
    width=spread*rng.uniform(.48,.62) if rows else .62
    peak=(.048+.063*bell(x,-1.48,.54)) if key else .014+.011*bell(x,-.23,.72)
+   if croc:peak*=croc["keel"]
    peak*=rng.uniform(.84,1.12)*(1-.56*smooth((-x-1.94)/.33))
    col=mix(crocodile(x,a),olive,.38)
    col=shade(col,(.84+.21*sin(8*x+.8*rank))*rng.uniform(.89,1.17))
@@ -420,8 +438,9 @@ for s in [-1,1]:
     tooth(x,s,i%2==0,.074 if i in (21,23) else .018+.008*bell(i,33,5))
   continue
  orbit(s)
- for j in range(0 if far else 39):
-  x=.95+j*.0174
+ count=croc["teeth"] if croc else 39
+ for j in range(0 if far else count):
+  x=.95+(.661*j/(count-1) if croc else j*.0174)
   tooth(x,s,j%2==0,.013+.013*(j%6==1))
 if variant:
  V=[skull(*p,variant) for p in V]
@@ -475,6 +494,7 @@ for s in [-1,1]:
     radius*=1+.32*muscle+.14*calf-.09*smooth((t-.81)/.19)
    else:
     radius*=.87+.065*calf
+    if croc:radius*=1+(croc["limb"]-1)*muscle
    for i in range(segments):
     q=i*2*pi/segments
     ridge=1+.066*muscle*cos(3*q-.7*s)+.043*calf*cos(2*q)
@@ -657,7 +677,7 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
   sway={'walk':.035,'swim':.116}.get(mode,.008)
   key('body',yaw(sway*wave),f)
   for i in range(1,4):
-   key('tail'+str(i),yaw(sway*3.6*(variant["curl"] if variant else 1)*sin(phase-i*.78)),f)
+   key('tail'+str(i),yaw(sway*3.6*(variant["curl"] if variant else croc["curl"] if croc else 1)*sin(phase-i*.78)),f)
   # One paced approach, bite, lift and swallow. All angles in radians.
   # The chin and the upper rostrum must both clear the wood during opening.
   def ramp(begin,end):
@@ -689,7 +709,7 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
    if mode=='walk':
     # Constant velocity through stance, smooth return on the aerial half.
     t=((at-pi/2)/(2*pi))%1
-    stride=variant["stride"]/4 if variant else .145 if sail else .125
+    stride=variant["stride"]/4 if variant else .145 if sail else croc["stride"]/4 if croc else .125
     if t<.5:step=stride*(1-4*t)
     else:
      step=-stride*cos((t-.5)*2*pi)

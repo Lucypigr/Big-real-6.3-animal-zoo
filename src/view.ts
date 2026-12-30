@@ -1,3 +1,4 @@
+import { crocodilian, crocodileScale } from "./fauna.ts";
 import { podCare } from "./podCare.ts";
 import {ventralBite,ventralPhase} from "./ventral.ts";
 import {courierSpeed} from "./courier.ts";
@@ -2481,7 +2482,7 @@ export async function view(
       const size =
           (age?.scale ?? 1) *
           (animal
-            ? fossilSize(a.species) * foxSize(a.species) * deerSize(a.species)
+            ? fossilSize(a.species) * crocodileScale(a.species) * foxSize(a.species) * deerSize(a.species)
             : 1),
         young = age?.young ?? 0;
       let drinkBank: number | undefined;
@@ -2955,7 +2956,7 @@ export async function view(
                 ? 0.39
                 : pool
                   ? 0.025
-                  : (a.species === "灣鱷" ? 0.034 : 0.054) - 0.006 * breath);
+                  : (crocodilian(a.species) ? 0.034 : 0.054) - 0.006 * breath);
         const peer = a.contact && partners.get(a.contact.peer);
         let greeting: ReturnType<typeof familyGaze> | undefined;
         let glance = 0,

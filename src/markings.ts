@@ -173,6 +173,14 @@ export function mark(
     return [r * k, g * k * 1.09, b * k * 1.13];
   }
   switch (species) {
+    case "密西西比短吻鱷":
+    case "澳洲淡水鱷": {
+      if (x > 0.88 || y < 0.11) return [r,g,b];
+      const broad=species==="密西西比短吻鱷";
+      const bar=Math.sin((broad?17:23)*x+1.23*Math.sin(12*z)+3*y);
+      const k=Math.max(0,Math.min(1,(bar-.44)*3))*(.9+.1*grain);
+      return broad?[r+.39*k,g+.29*k,b+.068*k]:[r*(1-.76*k),g*(1-.78*k),b*(1-.63*k)];
+    }
     case "灣鱷": {
       if (x > 0.88 || y < 0.11) return [r, g, b];
       const bands = Math.sin(19 * x + 1.4 * Math.sin(14 * z) + 5 * y);

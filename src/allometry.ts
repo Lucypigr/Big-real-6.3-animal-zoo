@@ -195,6 +195,14 @@ const profiles: Record<Species, Section> = {
       1 + 0.08 * belly - 0.27 * brush,
     ];
   }),
+  密西西比短吻鱷(x,y) {
+    const trunk=ramp(-1.5,-.5,x)*ramp(.76,.34,x)*ramp(.085,.25,y);
+    return [y+.046*trunk*ramp(.46,.17,y),1-.24*trunk-.21*ramp(1.04,1.37,x)];
+  },
+  澳洲淡水鱷(x,y) {
+    const trunk=ramp(-1.65,-.56,x)*ramp(.76,.34,x)*ramp(.085,.25,y);
+    return [y+.037*trunk*ramp(.46,.17,y),1-.19*trunk-.09*ramp(1.04,1.37,x)];
+  },
   灣鱷(x, y) {
     const trunk =
       ramp(-1.55, -0.56, x) * ramp(0.76, 0.34, x) * ramp(0.085, 0.25, y);

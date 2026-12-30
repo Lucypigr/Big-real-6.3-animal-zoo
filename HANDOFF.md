@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.130
+# Goal 2 · 霧溪谷 0.2.131
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -1013,3 +1013,10 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 
 ### 2026-12-30 · 0.2.130 · 製作端補驗 · 基準 8397260
 tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生模型共 18 個 GLB，逐幀核對三階旋轉一致。test/skin.mjs 低伏四足案例 1/1，成功攔截錯掛頸骨及凍結咬合。node tools/lint.mjs 全庫 300 檔輸出與 docs/assets.json 一致。重現方式見 docs/FACTORY.md。遊戲程式基準 8397260，未修改資產、增加物種或提升正式驗收等級。兩個單種母版仍待各自擴種。
+
+### 2026-12-30 · 0.2.131 · goal2 · 基準 97a4eae
+
+- 存檔 → 密西西比短吻鱷園或澳洲淡水鱷園 → 營運 → 繁育與家譜。兩種新鱷類共用 18 骨低伏母版，獨立吻寬、齒列、背甲、步幅和幼體斑帶，已接入母幼照護及換園。單食臺測試暴露求偶延誤與幼體缺水，改為新園北岸付費增設食臺，兩種親子各 5,000 步健康 100。
+- [實景與重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/croc-02131.md)。102 候選，現代 56、史前 46，29 母版中 28 組跨種，306 GLB，正式 0。工廠增量測試 55 次計畫，僅改淡水鱷背甲時只重建該種。全庫園區、繁殖、遷園各 102/102。七種世代模擬及建置通過。
+- node --test --test-isolation=none test/{admission,lineage,traits,relocate,institute}.ts 59/59。test/sim.ts 鱷類篩選 5/5。node test/skin.mjs 24/24，其後擴大幼體案例及新增吻寬錯配案例各自單測通過。最終 lint 輸出與 docs/assets.json 相同。觸控模擬 844×390 看過兩種分幀動作及甲槽重載。未驗 iPhone、長測與完整咬合。未部署，Notion 專案頁待定位。
+- 接續背帆合弓類單種母版與半水棲動物的取食、照護動線。保留 GDD 和 main，未達 Goal 2 完成條件。

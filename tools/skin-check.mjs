@@ -21,6 +21,8 @@ export function checkSkin(raw, g, file, profile) {
       : fish
         ? neutralUV.fish
         : null;
+  const muzzle = Array.isArray(profile?.muzzle) ? profile.muzzle : undefined;
+  const archWidths = [0,0,0,0];
   const face = profile?.cranium;
   const scale = face ? profile.length / 0.789 : 1;
   const pupils = new Set();
@@ -68,6 +70,10 @@ export function checkSkin(raw, g, file, profile) {
         throw Error(file + " " + mesh.name + " " + name + " vertex " + v);
       };
       for (let v = 0; v < count; v++) {
+        if (muzzle) {
+          const section = [1.14,1.42,1.55,1.61].findIndex(x=>Math.abs(position(v,0)-x)<1e-5);
+          if(section>=0) archWidths[section]=Math.max(archWidths[section],Math.abs(position(v,2)));
+        }
         if (uv) {
           const s = uv(v, 0),
             t = uv(v, 1);
@@ -152,5 +158,11 @@ export function checkSkin(raw, g, file, profile) {
       neutral > 300 && total - neutral > 300,
       file + " missing neutral or coat UV",
     );
+  if (muzzle) {
+    // Lip tilt and the finite radial sampling of the coarsest mesh move the
+    // widest vertex slightly inward relative to the nominal section radius.
+    for (const [i,width] of archWidths.entries())
+      assert.ok(Math.abs(width-muzzle[i])<.014,file+" muzzle section "+i+" "+width);
+  }
   return total;
 }

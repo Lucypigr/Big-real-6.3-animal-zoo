@@ -2509,7 +2509,7 @@ export function demo(
     for (let i = 7; i <= (species === "洞熊" ? 9 : 10); i++)
       if ((i - 8.7) ** 2 + (j - 7.2) ** 2 < 4.9) edit(w, i + j * N, "池塘");
   edit(w, 6 + 6 * N, "食臺");
-  if (isPermian(species) || isDenMammal(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
+  if (species === "密西西比短吻鱷" || species === "澳洲淡水鱷" || isPermian(species) || isDenMammal(species) || isTerrapin(species) || isBeakedGrazer(species) || isDromaeosaur(species))
     edit(w, 8 + 5 * N, "食臺");
   if (isGrazer(species)) {
     edit(w, 8 + 5 * N, "食臺");

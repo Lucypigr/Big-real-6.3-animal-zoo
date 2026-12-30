@@ -1,3 +1,4 @@
+import { crocodilian } from "./fauna.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
 import { isHadrosaur } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
@@ -74,7 +75,7 @@ export function portrait(species: Species) {
       distance: 1.75,
       beta: 1.31,
     };
-  return species === "灣鱷"
+  return crocodilian(species)
     ? { point: new V(1.116, 0.37, 0), distance: 1.96, beta: 1.33 }
     : { point: new V(1.1, 0.48, 0), distance: 1.83, beta: 1.31 };
 }

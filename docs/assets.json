@@ -3225,6 +3225,180 @@
     ]
   },
   {
+    "file": "alligator.glb",
+    "sha256": "11fe8dfaf9978da69fde4e21d8bb1bba613100f78f4b255ecc4452153bf03792",
+    "size": 2584788,
+    "triangles": 40046,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "alligator-mid.glb",
+    "sha256": "c66ae6c47e7652309e2b220aed74908d3a71231ed97538f2d21eea4360e9ed18",
+    "size": 1043464,
+    "triangles": 12606,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "alligator-far.glb",
+    "sha256": "1831dc670f5928bdf59e5f1789d570fd9e9abc134850a87be9dc7f298c1e5928",
+    "size": 288608,
+    "triangles": 5232,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "freshie.glb",
+    "sha256": "7fe0f9615feff8322f4799dc22e2c6ea590435d103fa84d3ac9953da5978441f",
+    "size": 2622864,
+    "triangles": 40662,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "freshie-mid.glb",
+    "sha256": "4378b2ec7bc6b807ef465b10d2f28cdd7070a3476d075f197cfed0ce241c6e81",
+    "size": 1067856,
+    "triangles": 12958,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "freshie-far.glb",
+    "sha256": "5c97d626e92ce2a4a78387f6123ba9c3e952def97de91f062e17c350682c6803",
+    "size": 288608,
+    "triangles": 5232,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
     "file": "smallspotted.glb",
     "sha256": "0512d466d09964f0407cf45c16838c751b15afde33e15c676f3599957bf3f09b",
     "size": 3437816,

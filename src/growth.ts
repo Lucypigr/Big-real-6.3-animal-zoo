@@ -31,6 +31,8 @@ type Profile = {
   wing?: number;
 };
 export const nursery = {
+  密西西比短吻鱷: { minutes: 23, size: 0.41, head: 0.19, tail: -0.08, appetite: 0.13 },
+  澳洲淡水鱷: { minutes: 19, size: 0.43, head: 0.14, tail: -0.11, appetite: 0.12 },
   灣鱷: { minutes: 24, size: 0.45, head: 0.17, tail: -0.09, appetite: 0.14 },
   ...den((n) => ({
     minutes: burrows[n].minutes,
