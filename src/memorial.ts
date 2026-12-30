@@ -14,6 +14,7 @@ export function memorialPanel(
   go: (id?: number) => void,
   back: () => void,
   attend: (id: number) => void,
+  compare: () => void,
   id?: number,
 ) {
   const records = w.life?.records ?? [];
@@ -93,6 +94,8 @@ export function memorialPanel(
     action(a.species + " #" + a.id + " · " + reason + "紀念", () =>
       go(a.id),
     ).className = "deck";
+  const trial = action("急診試算", compare);
+  trial.hidden = true;
   const emergency = document.createElement("div");
   section.insertBefore(emergency, info);
   let previous = "";
@@ -101,6 +104,7 @@ export function memorialPanel(
     const cases = w.animals.filter(
       (a) => w.life!.critical[a.id] !== undefined && !a.health,
     );
+    trial.hidden = !cases.length;
     const key = cases.map((a) => a.id).join();
     if (previous !== key) {
       emergency.replaceChildren();

@@ -106,3 +106,82 @@ test("跨園護照對應到接收園的紀念紀錄，舊園不得再次遷出",
   record.animal.passport!.number++;
   assert.throws(() => reload(to));
 });
+
+import { triage, expedite } from "../src/triage.ts";
+function twoPatients(name: Parameters<typeof demo>[0] = "赤狐") {
+  const w = demo(name);
+  w.open = false;
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  toggleLife(w);
+  w.animals[1].health = 0;
+  tick(w);
+  w.animals[0].health = 0;
+  tick(w);
+  return w;
+}
+for (const name of ["赤狐","黑鳶","小鎖龍","灣鱷","虹鱒","黃鱸","波紋鰩"] as const)
+  test(name + "急診副本不改園況，存讀後兩隻到場治療時間與試算一致", () => {
+    const w = twoPatients(name);
+    const snapshot = structuredClone(w);
+    const result = triage(w);
+    assert.deepEqual(w, snapshot);
+    assert.deepEqual(result.front, [2,1]);
+    assert.ok(result.changed);
+    assert.deepEqual(result.rows.map(r=>r.original), ["119.9 秒離世","120.0 秒離世"]);
+    expedite(w);
+    assert.equal(triage(w).changed, false);
+    const replay = reload(w);
+    for (let i=0;i<windowTicks && replay.vet!.treatments<2;i++) tick(replay);
+    assert.equal(replay.vet!.stock, 0);
+    assert.equal(replay.vet!.treatments, 2);
+    assert.deepEqual(replay.life!.records, []);
+    for (const row of result.rows) {
+      const visit = replay.vet!.history.find(r=>r.id === row.id)!;
+      assert.equal(visit.outcome, "已治療");
+      assert.equal(row.priority, ((visit.at-w.time)/10).toFixed(1)+" 秒治療");
+    }
+    assert.deepEqual(reload(replay),replay);
+  });
+test("急診保留在途診察、不重複預約，人工治療解除指定待辦", () => {
+  const w = twoPatients();
+  const v = w.vet!;
+  v.orders.push(1);
+  for(let i=0;i<100 && !v.target;i++) tick(w);
+  assert.equal(v.target,1);
+  const started=v.started;
+  const {reasons,front}=expedite(w);
+  assert.equal(reasons[1],"已出診");
+  assert.deepEqual(front,[2]);
+  assert.deepEqual(v.orders,[2,1]);
+  assert.equal(v.started,started);
+  assert.equal(edit(w,w.animals[1].p,"治療"),"");
+  assert.deepEqual(v.orders,[1]);
+  assert.deepEqual(reload(w),w);
+});
+test("停班時排序仍無法救治，復班試算更新，不假設免費聘用",()=>{
+  const w=twoPatients();
+  w.vet!.duty=false;
+  const r=triage(w);
+  assert.ok(r.rows.every(row=>row.priority===row.original));
+  w.vet!.duty=true;
+  assert.ok(triage(w).rows.every(row=>row.priority.endsWith("治療")));
+  delete w.vet;
+  const missing=triage(w);
+  assert.equal(missing.changed,false);
+  assert.ok(missing.rows.every(row=>row.reason==="需聘獸醫"));
+});
+test("病危剩一個步進，排序不會延長期限，仍可暫停時手動救治", () => {
+  const w = twoPatients();
+  for(let i=0;i<windowTicks-2;i++) tick(w);
+  const snapshot = reload(w);
+  const first = triage(w).rows[0];
+  assert.equal(first.seconds, 0.1);
+  assert.equal(first.original,"0.1 秒離世");
+  assert.equal(first.priority,first.original);
+  assert.deepEqual(w,snapshot);
+  assert.equal(edit(w,w.animals[1].p,"治療"),"");
+  tick(w);
+  assert.equal(w.life!.records.length,0);
+  assert.equal(w.animals[1].health,100);
+});

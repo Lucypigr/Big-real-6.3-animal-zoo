@@ -1,3 +1,4 @@
+import { isAirBreather } from "./ichthyosaurs.ts";
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
 import { creditReserve, closing, onShift, shiftStatus } from "./shifts.ts";
@@ -48,6 +49,20 @@ function approach(
 function meeting(w: World, from: number, a: Animal, occupied?: Map<number,number>) {
   if (catalog[a.species].domain !== "水生") return approach(w, from, a.p, occupied);
   const {cells} = pondAccess(w, a.p);
+  // Avoid competing with a feeding queue for the only approach to a tray.
+  if (a.health === 0 && w.life?.critical[a.id] !== undefined && !isAirBreather(a.species)) {
+    // Intercept a reserved swimming step along the same bank when possible.
+    const arrival = a.t ? a.path[0] : a.p;
+    const step = links(w,from).find(p => vetWay(w.land[p].type) &&
+      !occupied?.has(p) && w.land[p].h === w.land[a.p].h &&
+      links(w,p).includes(arrival));
+    if (step !== undefined && !links(w,from).includes(arrival)) return [step];
+    const dry = route(w, from, true,
+      p => w.land[p].h === w.land[a.p].h && w.land[p].type !== "食臺" &&
+        links(w,p).some(q => cells.has(q) && !links(w,q).some(n=>w.land[n].type==="食臺")),
+      (type,p)=>vetWay(type) && !occupied?.has(p));
+    if (dry) return dry;
+  }
   return route(w, from, true,
     p => w.land[p].h === w.land[a.p].h && links(w,p).some(q=>cells.has(q)),
     (type,p)=>vetWay(type) && !occupied?.has(p));

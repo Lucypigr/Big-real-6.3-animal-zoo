@@ -24,6 +24,7 @@ import {ankylosaurs} from "./ankylosaurs.ts";
 import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
+import { triagePanel } from "./triagePanel.ts";
 import { memorialPanel } from "./memorial.ts";
 import { accessPanel, supplyRisk } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
@@ -573,6 +574,13 @@ function showShot(i:number) {
 let vetSelection: number | undefined;
 let pondSubject: number | undefined;
 let memorialId:number|undefined;
+function attendCritical(id:number) {
+  focusIndex = w.animals.findIndex(a=>a.id===id);
+  if (focusIndex < 0) return;
+  v.focus(id);
+  tab = "檢查";
+  render();
+}
 function showMemorial(id?:number){
   memorialId=id;
   tab="生命紀念簿";
@@ -1810,13 +1818,17 @@ function render() {
     refreshCare = memorialPanel(w, section, p, action, showMemorial, () => {
       tab = "家譜";
       render();
-    }, (id) => {
-      focusIndex = w.animals.findIndex(a=>a.id===id);
-      if (focusIndex < 0) return;
-      v.focus(id);
-      tab = "檢查";
+    }, attendCritical, () => {
+      if (!paused) $("#pause").click();
+      tab = "急診試算";
       render();
     }, memorialId);
+  } else if (tab === "急診試算" && paused) {
+    closeForecast = triagePanel(w, p, action, showMemorial, attendCritical, () => {
+      vetSelection = undefined;
+      tab = "獸醫";
+      render();
+    }, note);
   } else if (tab === "擴池") {
     const subject = w.animals[focusIndex];
     if (!paused || !subject) { tab = ""; render(); return; }
@@ -3086,7 +3098,8 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
+    if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
+    else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
     else if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();

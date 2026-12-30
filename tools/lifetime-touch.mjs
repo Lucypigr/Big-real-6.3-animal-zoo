@@ -1,3 +1,4 @@
+import { recruit } from "../src/vet.ts";
 import { begin } from "../src/family.ts";
 import { lifespan, toggleLife, windowTicks } from "../src/lifetime.ts";
 import { chromium } from "playwright";
@@ -35,13 +36,24 @@ try {
     );
     await p.screenshot({ path: out + "/" + name + ".jpg" });
   };
-  const source = demo("赤狐");
+  const source = demo(process.env.PATIENT || "赤狐");
   source.open = false;
-  assert.equal(begin(source, 1, 2), "");
-  for (let i = 0; i < 1200 && source.animals.length < 3; i++) tick(source);
-  assert.equal(source.animals.length, 3);
-  source.time =
-    Math.min(...source.animals.slice(0, 2).map(lifespan)) - windowTicks;
+  const triage = process.env.CASE === "triage";
+  if (triage) {
+    assert.equal(recruit(source), "");
+    source.vet.auto = false;
+    toggleLife(source);
+    source.animals[1].health = 0;
+    tick(source);
+    source.animals[0].health = 0;
+    tick(source);
+  } else {
+    assert.equal(begin(source, 1, 2), "");
+    for (let i = 0; i < 1200 && source.animals.length < 3; i++) tick(source);
+    assert.equal(source.animals.length, 3);
+    source.time =
+      Math.min(...source.animals.slice(0, 2).map(lifespan)) - windowTicks;
+  }
   const emergency = process.env.CASE === "critical";
   if (emergency) {
     toggleLife(source);
@@ -67,7 +79,41 @@ try {
     "生命紀念簿",
   ])
     await tap(s);
-  if (emergency) {
+  if (triage) {
+    await tap("急診試算");
+    await tap("返回生命紀念簿");
+    assert.deepEqual(await state(), source);
+    await tap("急診試算");
+    await p.getByRole("button", { name: "確認急診排序" }).waitFor();
+    const text = await p.locator("section").innerText();
+    console.log(text);
+    assert.deepEqual(await state(), source);
+    await shot("triage");
+    await tap("確認急診排序");
+    const ordered = await state();
+    assert.deepEqual(ordered.vet.orders, [2, 1]);
+    assert.equal(ordered.vet.stock, 2);
+    for (const label of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
+      await tap(label);
+    const replay = await state();
+    assert.deepEqual(replay, ordered);
+    for (let i = 0; i < 1200 && replay.vet.treatments < 2; i++) tick(replay);
+    assert.equal(replay.vet.treatments, 2);
+    assert.equal(replay.vet.stock, 0);
+    assert.deepEqual(replay.life.records, []);
+    for (const r of replay.vet.history)
+      assert.ok(
+        text.includes(((r.at - ordered.time) / 10).toFixed(1) + " 秒治療"),
+      );
+    await p.evaluate(
+      (snapshot) => Object.assign(lab.world(), snapshot),
+      replay,
+    );
+    for (const label of ["營運", "獸醫巡診", "病歷"]) await tap(label);
+    await shot("triage-result");
+    assert.deepEqual(errors, []);
+    console.log("PASS", replay.vet.history);
+  } else if (emergency) {
     await shot("critical");
     await tap("緊急照護 · 赤狐 #1");
     await tap("治療 $75");

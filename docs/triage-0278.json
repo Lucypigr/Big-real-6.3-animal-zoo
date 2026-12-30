@@ -1,0 +1,1049 @@
+[
+  {
+    "species": "黑鳶",
+    "domain": "飛行",
+    "budget": 1640,
+    "error": "",
+    "priority": [
+      "35.2 秒治療",
+      "86.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "白腹海鵰",
+    "domain": "飛行",
+    "budget": 1420,
+    "error": "",
+    "priority": [
+      "35.2 秒治療",
+      "86.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "哈斯特鷹",
+    "domain": "飛行",
+    "budget": 1080,
+    "error": "",
+    "priority": [
+      "52.7 秒治療",
+      "92.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "虹鱒",
+    "domain": "水生",
+    "budget": 2550,
+    "error": "",
+    "priority": [
+      "40.2 秒治療",
+      "98.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "北極紅點鮭",
+    "domain": "水生",
+    "budget": 2460,
+    "error": "",
+    "priority": [
+      "44.2 秒治療",
+      "110.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "北極茴魚",
+    "domain": "水生",
+    "budget": 2490,
+    "error": "",
+    "priority": [
+      "41.8 秒治療",
+      "96.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "河鱸",
+    "domain": "水生",
+    "budget": 2445,
+    "error": "",
+    "priority": [
+      "43.4 秒治療",
+      "108.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "黃鱸",
+    "domain": "水生",
+    "budget": 2505,
+    "error": "",
+    "priority": [
+      "42.6 秒治療",
+      "103.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "玻璃梭鱸",
+    "domain": "水生",
+    "budget": 2160,
+    "error": "",
+    "priority": [
+      "38.6 秒治療",
+      "101.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "錦鯉",
+    "domain": "水生",
+    "budget": 2640,
+    "error": "",
+    "priority": [
+      "42.5 秒治療",
+      "108.3 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "赤狐",
+    "domain": "陸地",
+    "budget": 1720,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "68.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "北極狐",
+    "domain": "陸地",
+    "budget": 1500,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "70.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "普氏野馬",
+    "domain": "陸地",
+    "budget": 1480,
+    "error": "",
+    "priority": [
+      "21.3 秒治療",
+      "57.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "平原斑馬",
+    "domain": "陸地",
+    "budget": 1560,
+    "error": "",
+    "priority": [
+      "20.7 秒治療",
+      "63.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "格氏斑馬",
+    "domain": "陸地",
+    "budget": 1270,
+    "error": "",
+    "priority": [
+      "20.4 秒治療",
+      "62.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "山斑馬",
+    "domain": "陸地",
+    "budget": 1350,
+    "error": "",
+    "priority": [
+      "21.6 秒治療",
+      "58.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "楔齒龍",
+    "domain": "陸地",
+    "budget": 1420,
+    "error": "",
+    "priority": [
+      "20.1 秒治療",
+      "56.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "切齒龍",
+    "domain": "陸地",
+    "budget": 1340,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "70.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "櫛椎龍",
+    "domain": "陸地",
+    "budget": 1280,
+    "error": "",
+    "priority": [
+      "20.7 秒治療",
+      "63.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "基龍",
+    "domain": "陸地",
+    "budget": 1390,
+    "error": "",
+    "priority": [
+      "23.1 秒治療",
+      "59.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "異齒龍",
+    "domain": "陸地",
+    "budget": 1350,
+    "error": "",
+    "priority": [
+      "20.0 秒治療",
+      "62.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "灣鱷",
+    "domain": "兩棲",
+    "budget": 1870,
+    "error": "",
+    "priority": [
+      "22.0 秒治療",
+      "80.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "小斑貓鯊",
+    "domain": "水生",
+    "budget": 1770,
+    "error": "",
+    "priority": [
+      "41.4 秒治療",
+      "88.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "條紋貓鯊",
+    "domain": "水生",
+    "budget": 1605,
+    "error": "",
+    "priority": [
+      "42.5 秒治療",
+      "90.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "豹紋貓鯊",
+    "domain": "水生",
+    "budget": 1665,
+    "error": "",
+    "priority": [
+      "39.7 秒治療",
+      "92.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "梅花鹿",
+    "domain": "陸地",
+    "budget": 1770,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "73.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "印度花鹿",
+    "domain": "陸地",
+    "budget": 1800,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "白尾鹿",
+    "domain": "陸地",
+    "budget": 1650,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "普通魚龍",
+    "domain": "水生",
+    "budget": 535,
+    "error": "",
+    "priority": [
+      "28.2 秒治療",
+      "74.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "狹翼魚龍",
+    "domain": "水生",
+    "budget": 460,
+    "error": "",
+    "priority": [
+      "28.6 秒治療",
+      "69.9 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "混魚龍",
+    "domain": "水生",
+    "budget": 715,
+    "error": "",
+    "priority": [
+      "26.9 秒治療",
+      "70.3 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "細吻魚龍",
+    "domain": "水生",
+    "budget": 355,
+    "error": "",
+    "priority": [
+      "25.3 秒治療",
+      "74.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "豪夫魚龍",
+    "domain": "水生",
+    "budget": 595,
+    "error": "",
+    "priority": [
+      "29.6 秒治療",
+      "75.9 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "喙嘴翼龍",
+    "domain": "飛行",
+    "budget": 1480,
+    "error": "",
+    "priority": [
+      "35.2 秒治療",
+      "84.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "矛頜翼龍",
+    "domain": "飛行",
+    "budget": 1620,
+    "error": "",
+    "priority": [
+      "52.7 秒治療",
+      "92.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "domain": "飛行",
+    "budget": 1690,
+    "error": "",
+    "priority": [
+      "29.4 秒治療",
+      "83.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "巴西龜",
+    "domain": "兩棲",
+    "budget": 2320,
+    "error": "",
+    "priority": [
+      "76.3 秒治療",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 1,
+        "issue": ""
+      }
+    ]
+  },
+  {
+    "species": "錦龜",
+    "domain": "兩棲",
+    "budget": 2270,
+    "error": "",
+    "priority": [
+      "23.4 秒治療",
+      "82.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "鑽紋龜",
+    "domain": "兩棲",
+    "budget": 2040,
+    "error": "",
+    "priority": [
+      "30.2 秒治療",
+      "96.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "祖尼角龍",
+    "domain": "陸地",
+    "budget": 855,
+    "error": "",
+    "priority": [
+      "27.8 秒治療",
+      "69.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "原角龍",
+    "domain": "陸地",
+    "budget": 1069,
+    "error": "",
+    "priority": [
+      "28.3 秒治療",
+      "67.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "纖角龍",
+    "domain": "陸地",
+    "budget": 1267,
+    "error": "",
+    "priority": [
+      "29.1 秒治療",
+      "71.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "迅猛龍",
+    "domain": "陸地",
+    "budget": 885,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "73.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "恐爪龍",
+    "domain": "陸地",
+    "budget": 625,
+    "error": "",
+    "priority": [
+      "20.1 秒治療",
+      "56.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "振元龍",
+    "domain": "陸地",
+    "budget": 1011,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "70.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "蛇頸龍",
+    "domain": "水生",
+    "budget": 100,
+    "error": "聘任需要 $120",
+    "priority": [
+      "119.9 秒離世",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 2,
+        "issue": ""
+      },
+      {
+        "id": 1,
+        "issue": "資金不足",
+        "loan": 600,
+        "balance": 550
+      }
+    ]
+  },
+  {
+    "species": "海洋龍",
+    "domain": "水生",
+    "budget": 610,
+    "error": "",
+    "priority": [
+      "29.6 秒治療",
+      "75.9 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "絲萊龍",
+    "domain": "水生",
+    "budget": 220,
+    "error": "",
+    "priority": [
+      "31.5 秒治療",
+      "79.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "小鎖龍",
+    "domain": "水生",
+    "budget": 130,
+    "error": "",
+    "priority": [
+      "28.6 秒治療",
+      "69.9 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "始蛇頸龍",
+    "domain": "水生",
+    "budget": 385,
+    "error": "",
+    "priority": [
+      "28.9 秒治療",
+      "75.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "硬椎龍",
+    "domain": "水生",
+    "budget": 133,
+    "error": "",
+    "priority": [
+      "27.7 秒治療",
+      "67.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "龍骨齒龍",
+    "domain": "水生",
+    "budget": 334,
+    "error": "",
+    "priority": [
+      "31.0 秒治療",
+      "84.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "磷酸鹽龍",
+    "domain": "水生",
+    "budget": 256,
+    "error": "",
+    "priority": [
+      "25.3 秒治療",
+      "65.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "港灣鼠海豚",
+    "domain": "水生",
+    "budget": 556,
+    "error": "",
+    "priority": [
+      "28.2 秒治療",
+      "74.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "黑白海豚",
+    "domain": "水生",
+    "budget": 505,
+    "error": "",
+    "priority": [
+      "31.5 秒治療",
+      "74.5 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "赫氏矮海豚",
+    "domain": "水生",
+    "budget": 355,
+    "error": "",
+    "priority": [
+      "23.4 秒治療",
+      "58.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "釘狀龍",
+    "domain": "陸地",
+    "budget": 435,
+    "error": "",
+    "priority": [
+      "27.8 秒治療",
+      "69.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "華陽龍",
+    "domain": "陸地",
+    "budget": 515,
+    "error": "",
+    "priority": [
+      "26.8 秒治療",
+      "72.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "重慶龍",
+    "domain": "陸地",
+    "budget": 595,
+    "error": "",
+    "priority": [
+      "26.8 秒治療",
+      "72.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "棘背鰩",
+    "domain": "水生",
+    "budget": 1455,
+    "error": "",
+    "priority": [
+      "119.9 秒離世",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 2,
+        "issue": ""
+      },
+      {
+        "id": 1,
+        "issue": ""
+      }
+    ]
+  },
+  {
+    "species": "波紋鰩",
+    "domain": "水生",
+    "budget": 1215,
+    "error": "",
+    "priority": [
+      "63.4 秒治療",
+      "103.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "斑點鰩",
+    "domain": "水生",
+    "budget": 1680,
+    "error": "",
+    "priority": [
+      "62.4 秒治療",
+      "97.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "金斑鰩",
+    "domain": "水生",
+    "budget": 1155,
+    "error": "",
+    "priority": [
+      "99.2 秒治療",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 1,
+        "issue": ""
+      }
+    ]
+  },
+  {
+    "species": "藍眼斑鰩",
+    "domain": "水生",
+    "budget": 1515,
+    "error": "",
+    "priority": [
+      "60.4 秒治療",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 1,
+        "issue": ""
+      }
+    ]
+  },
+  {
+    "species": "虎",
+    "domain": "陸地",
+    "budget": 1220,
+    "error": "",
+    "priority": [
+      "36.2 秒治療",
+      "72.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "花豹",
+    "domain": "陸地",
+    "budget": 1392,
+    "error": "",
+    "priority": [
+      "26.5 秒治療",
+      "64.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "美洲獅",
+    "domain": "陸地",
+    "budget": 1476,
+    "error": "",
+    "priority": [
+      "36.2 秒治療",
+      "72.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "獵豹",
+    "domain": "陸地",
+    "budget": 1284,
+    "error": "",
+    "priority": [
+      "25.8 秒治療",
+      "68.1 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "雪豹",
+    "domain": "陸地",
+    "budget": 1148,
+    "error": "",
+    "priority": [
+      "26.0 秒治療",
+      "65.6 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "南非劍羚",
+    "domain": "陸地",
+    "budget": 1404,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "73.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "彎角劍羚",
+    "domain": "陸地",
+    "budget": 1256,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "旋角羚",
+    "domain": "陸地",
+    "budget": 1302,
+    "error": "",
+    "priority": [
+      "29.1 秒治療",
+      "74.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "甲龍",
+    "domain": "陸地",
+    "budget": 155,
+    "error": "",
+    "priority": [
+      "27.8 秒治療",
+      "69.4 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "包頭龍",
+    "domain": "陸地",
+    "budget": 395,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "67.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "祖魯龍",
+    "domain": "陸地",
+    "budget": 275,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "67.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "棕熊",
+    "domain": "陸地",
+    "budget": 1150,
+    "error": "",
+    "priority": [
+      "26.7 秒治療",
+      "68.3 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "亞洲黑熊",
+    "domain": "陸地",
+    "budget": 1125,
+    "error": "",
+    "priority": [
+      "25.2 秒治療",
+      "72.6 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "洞熊",
+    "domain": "陸地",
+    "budget": 880,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "副櫛龍",
+    "domain": "陸地",
+    "budget": 115,
+    "error": "聘任需要 $120",
+    "priority": [
+      "119.9 秒離世",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 2,
+        "issue": ""
+      },
+      {
+        "id": 1,
+        "issue": "資金不足",
+        "loan": 600,
+        "balance": 565
+      }
+    ]
+  },
+  {
+    "species": "冠龍",
+    "domain": "陸地",
+    "budget": 155,
+    "error": "",
+    "priority": [
+      "25.2 秒治療",
+      "72.6 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "domain": "陸地",
+    "budget": 91,
+    "error": "聘任需要 $120",
+    "priority": [
+      "119.9 秒離世",
+      "120.0 秒離世"
+    ],
+    "manual": [
+      {
+        "id": 2,
+        "issue": ""
+      },
+      {
+        "id": 1,
+        "issue": "資金不足",
+        "loan": 600,
+        "balance": 541
+      }
+    ]
+  },
+  {
+    "species": "臺灣獼猴",
+    "domain": "陸地",
+    "budget": 1533,
+    "error": "",
+    "priority": [
+      "25.8 秒治療",
+      "64.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "日本獼猴",
+    "domain": "陸地",
+    "budget": 1557,
+    "error": "",
+    "priority": [
+      "31.1 秒治療",
+      "73.3 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "獅尾獼猴",
+    "domain": "陸地",
+    "budget": 1217,
+    "error": "",
+    "priority": [
+      "25.8 秒治療",
+      "64.7 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "歐羅巴龍",
+    "domain": "陸地",
+    "budget": 579,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "73.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "馬扎爾龍",
+    "domain": "陸地",
+    "budget": 593,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "阿馬加龍",
+    "domain": "陸地",
+    "budget": 241,
+    "error": "",
+    "priority": [
+      "29.1 秒治療",
+      "73.0 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "非洲草原象",
+    "domain": "陸地",
+    "budget": 447,
+    "error": "",
+    "priority": [
+      "30.9 秒治療",
+      "72.8 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "亞洲象",
+    "domain": "陸地",
+    "budget": 625,
+    "error": "",
+    "priority": [
+      "27.3 秒治療",
+      "73.2 秒治療"
+    ],
+    "manual": []
+  },
+  {
+    "species": "長毛象",
+    "domain": "陸地",
+    "budget": 345,
+    "error": "",
+    "priority": [
+      "28.5 秒治療",
+      "73.7 秒治療"
+    ],
+    "manual": []
+  }
+]

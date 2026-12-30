@@ -1527,6 +1527,24 @@ export function tick(w: World) {
       continue;
     }
     if (fish) {
+      // A critical swimmer may leave the standby queue to meet the waiting
+      // vet. Finish actual meals and movement first, and yield to air needs.
+      if (a.health === 0 && w.life?.critical[a.id] !== undefined &&
+          w.vet?.target === a.id && !w.vet.staff.t && !a.contact &&
+          a.hunger < 85 && a.energy >= 20 && !seeking?.has(a.id) &&
+          !(isAirBreather(a.species) &&
+            w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive)) {
+        const bank = w.vet.staff.p;
+        const water = links(w,bank).filter(p =>
+          w.land[p].type === "池塘" && w.land[p].h === w.land[bank].h);
+        const path = water.length && route(w,a.p,true,p=>water.includes(p),
+          (t,p)=>allowed(t,p) && !occupied.has(p));
+        if (path && path.length) {
+          a.path = [path[0]];
+          a.action = "巡遊";
+          continue;
+        }
+      }
       // Queue behind a busy feeding lane. Keep one egress free for the
       // fish already eating. Use an alternate bank if it is reachable.
       const clear = (p: number) =>
