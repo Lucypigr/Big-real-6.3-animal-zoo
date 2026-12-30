@@ -242,7 +242,10 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = isPrimate(a.species) ? "頰毛與眉冠轉銀"
+  const ageCue = a.species === "黑鳶" ? "頭頂與後頸泛淺金"
+    : a.species === "白腹海鵰" ? "後頸轉為暖灰色"
+    : a.species === "哈斯特鷹" ? "冠羽出現淺色羽紋（推想）"
+    : isPrimate(a.species) ? "頰毛與眉冠轉銀"
     : a.species === "亞洲象" ? "耳緣與長鼻浮現淡粉斑"
     : a.species === "非洲草原象" ? "耳緣與長鼻轉淺灰"
     : a.species === "長毛象" ? "頭頂長毛泛霜（推想）" : "";

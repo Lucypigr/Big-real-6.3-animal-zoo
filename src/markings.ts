@@ -357,7 +357,22 @@ function elderFace(species: Species, x: number, y: number, z: number, rgb: numbe
     rgb[2]+=(.361-rgb[2])*f;
   }
 }
+// Feather colour only. Restore the shared 3.5 m sculpt coordinates after export.
+function mantle(species:keyof typeof raptors,x:number,y:number,z:number,rgb:number[]) {
+  const scale=3.5/raptors[species].span;
+  const front=x*scale, height=y*scale, side=Math.abs(z)*scale;
+  if(front<.39 || height<.37 || side>.21)return;
+  const nape=blend(.39,.66,front)*blend(.81,.69,front)*blend(.38,.57,height);
+  const crown=blend(.6,.76,front)*blend(.57,.68,height);
+  const grain=.5+.5*Math.cos(139*side+26*height+14*front+Math.sin(64*front));
+  const sea=species==="白腹海鵰", kite=species==="黑鳶";
+  const amount=Math.max(nape,sea?.23*crown:crown)*blend(.21,.125,side)*
+    (sea?.56+.29*grain:kite?.36+.42*grain:.15+.64*grain**2);
+  const target=sea?[.45,.397,.332]:kite?[.64,.53,.375]:[.58,.481,.36];
+  for(let c=0;c<3;c++)rgb[c]+=(target[c]-rgb[c])*amount;
+}
 function silver(species:Species, x:number,y:number,z:number,rgb:number[]){
+  if(species in raptors)return mantle(species as keyof typeof raptors,x,y,z,rgb);
   if(isPrimate(species)||isElephant(species))return elderFace(species,z,y,x,rgb);
   if(!isDenMammal(species))return frostFace(species,x,y,z,rgb);
   const front=x/burrows[species].lip;
@@ -394,7 +409,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   return (remaining: number, display: Display = 0, senior=false, seasonBand=0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
-    const grey = senior && !band && (isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
+    const grey = senior && !band && (species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;

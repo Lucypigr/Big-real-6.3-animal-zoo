@@ -199,9 +199,9 @@ test("單出口防止病患與返站獸醫互等：從門前退到乾地，病�
 import { seniorRounds, comfortRemaining } from "../src/rounds.ts";
 import { seniorAt } from "../src/growth.ts";
 import { energyCost } from "../src/family.ts";
-function elders() {
+function elders(lead = 0) {
   const w = demo("赤狐");
-  w.time = seniorAt(w.animals[0]);
+  w.time = seniorAt(w.animals[0]) - lead;
   w.animals[1].adultSince = w.time;
   recruit(w);
   w.vet!.auto = false;
@@ -548,4 +548,59 @@ test("同一母版可依物種切換食材與費用，配方不由外觀決定",
   assert.deepEqual(recipe({species:"北美地圖龜"}),{name:"螺貝蟲粒",price:12});
   assert.deepEqual(recipe({species:"佛羅里達紅腹龜"}),{name:"水草嫩葉",price:8});
   assert.notEqual(recipe({species:"錦鯉"}).name,recipe({species:"港灣鼠海豚"}).name);
+});
+
+import { planComfort } from "../src/rounds.ts";
+test("預約高齡照護跨存讀、改期，跨齡後完診才生效",()=>{
+  const w=elders(2);
+  assert.match(planComfort(w,1,true),/先登記/);
+  scheduleChecks(w,[1,2],3);
+  assert.match(planComfort(w,1,true),/已預約/);
+  scheduleChecks(w,[1],7);
+  const s=load(w);
+  tick(s);
+  assert.equal(s.vet!.rounds![1].days,7);
+  tick(s);
+  const r=s.vet!.rounds![1];
+  assert.equal(r.days,1);
+  assert.equal(r.autoComfort,undefined);
+  assert.equal(s.vet!.rounds![2].days,3);
+  assert.equal(r.comfortSince,s.time);
+  assert.equal(comfortRemaining(s,1),0);
+  until(s,()=>r.checks===1);
+  assert.equal(comfortRemaining(load(s),1),600);
+  assert.equal(s.animals[0].journal!.filter(e=>e.kind==="高齡照護").length,1);
+  r.autoComfort=true;
+  assert.throws(()=>load(s));
+});
+test("停巡、取消或缺少成年日期時不自動轉入",()=>{
+  const w=elders(1);
+  scheduleChecks(w,[1,2],3);
+  delete w.animals[1].adultSince;
+  assert.match(planComfort(w,2,true),/日期/);
+  planComfort(w,1,true);
+  const stopped=load(w);
+  stopChecks(stopped,1);
+  tick(stopped);
+  assert.equal(stopped.vet!.rounds![1],undefined);
+  planComfort(w,1,false);
+  tick(w);
+  assert.equal(load(w).vet!.rounds![1].days,3);
+  assert.equal(w.vet!.rounds![1].comfortSince,undefined);
+});
+test("跨齡不把既有一般巡檢當作高齡完診，也不等原七日週期",()=>{
+  const w=elders(500);
+  scheduleChecks(w,[1],7);
+  planComfort(w,1,true);
+  const r=w.vet!.rounds![1];
+  until(w,()=>r.checks===1);
+  const last=r.last!;
+  const at=seniorAt(w.animals[0]);
+  assert.ok(last<at);
+  assert.equal(r.due,last+4200);
+  until(w,()=>w.time===at);
+  assert.equal(r.due,last+600);
+  assert.equal(comfortRemaining(load(w),1),0);
+  until(w,()=>r.checks===2);
+  assert.equal(comfortRemaining(load(w),1),600);
 });

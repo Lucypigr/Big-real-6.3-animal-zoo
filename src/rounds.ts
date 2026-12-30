@@ -5,6 +5,7 @@ export type Rounds = Record<
   number,
   {
     days: 1 | 3 | 7;
+    autoComfort?: true;
     comfortSince?: number;
     since: number;
     due: number;
@@ -38,6 +39,17 @@ export function scheduleChecks(w: World, ids: number[], days: 1 | 3 | 7) {
     ? "已更新 " + changed + " 隻 · 新登記即排首診"
     : "週期相同，已保留原進度";
 }
+// Pending care follows an existing appointment, without changing its cadence.
+export function planComfort(w: World, id: number, enable: boolean) {
+  const r = w.vet?.rounds?.[id];
+  const a = w.animals.find(b => b.id === id);
+  if (!a || !r) return "請先登記定期巡檢";
+  const at = seniorAt(a);
+  if (!Number.isFinite(at) || at <= w.time) return "需要已知且尚未到達的高齡日期";
+  if (enable) r.autoComfort = true;
+  else delete r.autoComfort;
+  return enable ? "已預約高齡照護，原巡檢週期保留至老年" : "已取消轉入，保留定期巡檢";
+}
 export function seniorRounds(w: World, ids: number[]) {
   const v = w.vet;
   if (!v) return "請先聘請獸醫";
@@ -47,7 +59,10 @@ export function seniorRounds(w: World, ids: number[]) {
   if (!ids.length || ids.some((i) => !eligible.has(i)))
     return "請選已確認高齡的在園動物";
   scheduleChecks(w, ids, 1);
-  for (const id of ids) v.rounds![id].comfortSince ??= w.time;
+  for (const id of ids) {
+    delete v.rounds![id].autoComfort;
+    v.rounds![id].comfortSince ??= w.time;
+  }
   return "已安排每日高齡照護，原有巡檢沿用到期日";
 }
 export function comfortRemaining(w: World, id: number) {
@@ -107,6 +122,10 @@ export function validRounds(w: World) {
       !nat(r.due)
     )
       return false;
+    if (r.autoComfort !== undefined) {
+      const at = seniorAt(w.animals.find(b => b.id === +k)!);
+      if (r.autoComfort !== true || !Number.isFinite(at) || at <= w.time) return false;
+    }
     if (r.comfortSince !== undefined) {
       const a = w.animals.find((b) => b.id === +k)!;
       if (

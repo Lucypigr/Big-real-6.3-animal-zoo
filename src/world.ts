@@ -162,6 +162,7 @@ import {
   pace,
   type Passage,
 } from "./flight.ts";
+import { seniorRounds } from "./rounds.ts";
 import { milestone, nursery, youth } from "./growth.ts";
 import {
   encounters,
@@ -1268,6 +1269,8 @@ export function tick(w: World) {
   for (const a of w.animals) {
     const stage = milestone(a, w.time);
     if (stage) logEvent(a, w.time, stage);
+    if (stage === "老年" && w.vet?.rounds?.[a.id]?.autoComfort)
+      seniorRounds(w, [a.id]);
     const young = youth(a, w.time);
     const cold = danger === "寒流" ? 0.11 : sky && sky.temp < 5 ? 0.02 : 0;
     a.hunger = Math.min(

@@ -60,7 +60,27 @@ try {
     await tap("營運");
     await tap("獸醫巡診");
   };
-  if (process.env.CIRCUIT) {
+  if (process.argv.includes("--plan")) {
+    const at=seniorAt((await state()).animals[0]);
+    await p.evaluate(t=>{lab.world().time=t-2},at);
+    await vet();
+    for(const name of ["聘請獸醫 $120","改為僅預約","定期巡檢","登記工作區 · 每 3 日","調整 #1","預約轉入高齡照護","取消轉入高齡照護","預約轉入高齡照護"])await tap(name);
+    assert.match(await text(),/已預約高齡照護/);
+    await shot("plan");
+    for(const name of ["存檔","存入甲","空地新園","存檔","載入甲"])await tap(name);
+    assert.equal((await state()).vet.rounds[1].autoComfort,true);
+    const due=await advance(w=>w.time===at);
+    assert.equal(due.vet.rounds[1].comfortSince,at);
+    assert.equal(due.vet.rounds[2].days,3);
+    const done=await advance(w=>w.vet.rounds[1].checks===1);
+    assert.equal(done.vet.rounds[1].due,done.time+600);
+    await vet();
+    await tap("定期巡檢");
+    await tap("調整 #1");
+    assert.match(await text(),/額外耗能 5%/);
+    await shot("active");
+    console.log("PASS",at,done.time);
+  } else if (process.env.CIRCUIT) {
     await vet();
     await tap("聘請獸醫 $120");
     await tap("改為僅預約");

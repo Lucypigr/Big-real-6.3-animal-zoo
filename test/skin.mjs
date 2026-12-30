@@ -344,6 +344,22 @@ test("猛禽三階換羽和遺傳羽色不能染到眼、喙或趾爪，幼羽�
                 key + " tips",
               );
           }
+          const adult = bird.getVerticesData("color");
+          const width = adult.length * 2 / uv.length;
+          paint(0, 0, true);
+          const old = bird.getVerticesData("color");
+          const positions = bird.getVerticesData("position");
+          const unchanged = new Set(bare);
+          let changed = 0;
+          for (let i = 0; i < uv.length / 2; i++) {
+            const delta = Math.abs(old[4*i] - adult[width*i]);
+            if (unchanged.has(i) || positions[3*i] < 0)
+              assert.ok(delta < .00002, key + " beak, feet or tail");
+            if (delta > .03) changed++;
+          }
+          assert.ok(changed > 20, key + " missing senior feather pattern " + changed);
+          paint(0);
+          assert.deepEqual(bird.getVerticesData("color"), adult);
           inst.dispose();
         }
         a.dispose();

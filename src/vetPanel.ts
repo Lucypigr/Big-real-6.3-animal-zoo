@@ -1,6 +1,6 @@
 import {blocked as clinicBlock} from "./clinic.ts";
 import {seniorAt} from "./growth.ts";
-import { scheduleChecks,seniorRounds,comfortRemaining } from "./rounds.ts";
+import { scheduleChecks,planComfort,seniorRounds,comfortRemaining } from "./rounds.ts";
 import { onShift, shiftStatus } from "./shifts.ts";
 import {
   closeWard,
@@ -137,6 +137,7 @@ export function vetPanel(
     const shown=roster.slice(offset,offset+4);
     const entry=v?.rounds?.[selected];
     const senior=a && w.time>=seniorAt(a);
+    const plannedAt=a && !senior && Number.isFinite(seniorAt(a)) ? seniorAt(a) : 0;
     const remaining=comfortRemaining(w,selected);
     const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone)&&w.time>=seniorAt(b)):[];
     if (v && page === "水質") {
@@ -185,7 +186,7 @@ export function vetPanel(
       rows.push("工作區高齡 "+elders.length+" 隻 · 高齡照護會改為每日巡檢。完成後一園日額外行動耗能由 15% 降至 5%。");
       for(const b of shown){
         const r=v.rounds![b.id];
-        rows.push(b.species+" #"+b.id+(r.comfortSince!==undefined?" · 高齡":"")+" · 每 "+r.days+" 日 · "+r.checks+" 診 · "+checkStatus(w,b));
+        rows.push(b.species+" #"+b.id+(r.autoComfort?" · 已預約高齡":r.comfortSince!==undefined?" · 高齡":"")+" · 每 "+r.days+" 日 · "+r.checks+" 診 · "+checkStatus(w,b));
       }
     }
     if (v && page === "休養區" && q) {
@@ -316,6 +317,8 @@ export function vetPanel(
     }
     if (v && page==="個體" && a && entry)
       rows.push("每 "+entry.days+" 日巡檢 · "+entry.checks+" 診 · "+checkStatus(w,a));
+    if(v&&page==="個體"&&plannedAt&&entry)
+      rows.push((entry.autoComfort?"已預約高齡照護":"可預約高齡照護")+" · 約 "+Math.ceil((plannedAt-w.time)/10)+" 秒後進入老年。預約後屆時轉每日巡檢，實際完診後才降低耗能。停巡會取消預約。");
     if(v&&page==="個體"&&senior)rows.push(remaining?"高齡照護 · 額外耗能 5% · 剩 "+Math.ceil(remaining/10)+" 秒":
      (entry?.comfortSince!==undefined?"高齡照護待診 · ":"")+"每日到期巡檢完成後，一園日額外行動耗能由 15% 降至 5%。停巡或改週期即結束。");
     if (message) rows.push(message);
@@ -332,7 +335,7 @@ export function vetPanel(
       v?.orders.includes(selected),
       v?.target === selected,
       page === "候診" ? v?.target : "",
-      senior,entry?.comfortSince,elders.length,entry?.days, shown.map(b=>b.id).join(),roster.length,
+      senior,plannedAt,entry?.autoComfort,entry?.comfortSince,elders.length,entry?.days, shown.map(b=>b.id).join(),roster.length,
       page === "名單"
         ? w.animals.map((b) => [b.id, b.health < 100]).join()
         : "",
@@ -482,6 +485,9 @@ export function vetPanel(
         });
       if (c && !c.isolated && !q?.ids.includes(a.id))
         action("接觸防護 $15", () => set(page, isolate(w, selected)));
+      if(plannedAt&&entry)
+        action(entry.autoComfort?"取消轉入高齡照護":"預約轉入高齡照護",
+          ()=>set(page,planComfort(w,selected,!entry.autoComfort)));
       if(senior){
         if(entry?.comfortSince===undefined)action("安排高齡照護",()=>set(page,seniorRounds(w,[selected])));
         else action("改回一般日巡",()=>{

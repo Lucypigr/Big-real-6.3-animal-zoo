@@ -1076,3 +1076,8 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 - 營運 → 實習手冊第 2、3 課可逐格興建側翼赤狐園。src/starterSite.ts 預演施工、開園、視線和補給。東西兩案重載後均有營收。
 - src/shoreBite.ts 與 feeding.ts 校正取食。詳見 docs/wing-02133.md。九種 81 組接觸驗證通過，兩種有遊戲分幀。排隊測試補載入等待後分段重測通過。
 - 教學 19、node test/skin.mjs 25 項通過。npm run build 與 node tools/verify-static.mjs 通過。候選 103，正式 0，未部署。保留 GDD 及 main。續驗斜坡、其他展區教學、動物全齡近景及真機。
+
+### 2026-12-30 · 0.2.134 · goal2 · 基準 ef9609b
+
+- 獸醫巡診 → 定期巡檢 → 調整個體 → 預約轉入高齡照護。rounds、vetPanel、world 保存可取消的預約，跨齡後轉每日，實際完診才減少耗能。markings、familyPanel 增加三種猛禽老年羽色與說明。
+- 巡診及年齡 28、模型 25 項通過。觸控存讀與完診、猛禽近景、建置與靜態檔案檢查見 docs/elder-02134.md。未上線，103 種候選，正式 0。續驗其餘家族、飛行週期、真機及完整營運。
