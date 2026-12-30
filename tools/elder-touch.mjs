@@ -74,6 +74,16 @@ try {
   const before = await state();
   assert.equal(before.vet.rounds[1].comfortSince, now);
   assert.equal(before.vet.rounds[2], undefined);
+  if (process.env.RELIEF) {
+    await tap("返回值班");
+    await tap("工作區 · 全園");
+    await tap("工作區 · 西區");
+    await tap("定期巡檢");
+    assert.match(await text(), /超出工作區/);
+    await tap("開啟跨區支援");
+    assert.match(await text(), /10 秒後跨區/);
+    await shot("relief");
+  }
   await shot("book");
   await tap("追蹤獸醫");
   const mid = await advance((w) => w.vet.progress === 15);
@@ -81,9 +91,15 @@ try {
     await tap(action);
   assert.deepEqual(await state(), mid);
   const after = await advance((w) => w.vet.rounds[1].checks === 1);
+  if (process.env.RELIEF) {
+    assert.equal(after.vet.zone, "東區");
+    assert.equal(after.vet.relief, true);
+    assert.ok(mid.vet.started >= now + 100);
+  }
   assert.equal(after.vet.rounds[1].due, after.time + 600);
   await vet();
   await tap("定期巡檢");
+  if (process.env.RELIEF) await tap("關閉跨區支援");
   await tap("調整 #1");
   assert.match(await text(), /額外耗能 5%/);
   await shot("active");

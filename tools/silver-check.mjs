@@ -9,13 +9,20 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { coat } from "../src/markings.ts";
 import { catalog } from "../src/world.ts";
+import { equids, cervids } from "../src/equids.ts";
+import { bovidModels } from "../src/bovids.ts";
 import { burrows } from "../src/foxes.ts";
 import { neutralSample, neutralUV } from "../src/atlas.ts";
 Logger.LogLevels = Logger.ErrorLogLevel;
 const engine = new NullEngine(),
   scene = new Scene(engine),
   rows = [];
-for (const [s, { lip }] of Object.entries(burrows))
+for (const [s, { lip }] of Object.entries({
+  ...burrows,
+  ...Object.fromEntries(
+    [...equids, ...cervids, ...Object.keys(bovidModels)].map((s) => [s, {}]),
+  ),
+}))
   for (const lod of ["", "-mid", "-far"]) {
     const file = catalog[s].asset + lod + ".glb";
     const rig = await LoadAssetContainerAsync(
@@ -58,9 +65,13 @@ for (const [s, { lip }] of Object.entries(burrows))
         if (![0, 1, 2].some(diff)) continue;
         assert(!neutralSample(neutralUV.equid, uv[i * 2], uv[i * 2 + 1]));
         assert(
-          pos[i * 3] >= 0.57 * lip &&
-            pos[i * 3 + 1] >= 0.95 &&
-            pos[i * 3 + 1] <= 1.55,
+          lip === undefined
+            ? pos[i * 3] >= 0.94 &&
+                pos[i * 3 + 1] >= 1.05 &&
+                pos[i * 3 + 1] <= 1.83
+            : pos[i * 3] >= 0.57 * lip &&
+                pos[i * 3 + 1] >= 0.95 &&
+                pos[i * 3 + 1] <= 1.55,
         );
         count++;
       }

@@ -63,6 +63,7 @@ type RecordRow = {
 type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
   rounds?: Rounds;
+  relief?: true;
   clinic?: Clinic;
   scheduled?: true;
   ward?: Ward;
@@ -177,6 +178,12 @@ export function stopChecks(w:World,id:number) {
   if(v?.scheduled && v.target===id) reset(v,"已停巡，返回入口");
   forgetCheck(w,id);
 }
+// Relief only borrows overdue rounds. It never opens another zone to automatic calls.
+const reliefDelay = 100;
+export function toggleRelief(v: Vet) {
+  if (v.relief) delete v.relief;
+  else v.relief = true;
+}
 export function checkStatus(w:World,a:Animal) {
   const v=w.vet!, r=v.rounds?.[a.id];
   if(!r)return "未登記";
@@ -184,13 +191,18 @@ export function checkStatus(w:World,a:Animal) {
   if(climbing(a))return "等待落地";
   if(w.watch?.incident)return "安全警報";
   if(v.target===a.id)return v.progress?"現場診察":"出診中";
-  if(!inZone(a,v.zone))return "超出工作區";
+  const outside = !inZone(a,v.zone);
+  if(outside) {
+    if (!v.relief) return "超出工作區";
+    const wait = r.due + reliefDelay - w.time;
+    if (wait > 0) return Math.ceil(wait/10)+" 秒後跨區";
+  }
   if(!v.duty||!onShift(w,"獸醫"))return "待上班";
   if(v.wear>=4)return "待保養";
   if(!v.stock&&a.health<100)return "需補藥";
   if(r.retry && w.time<r.retry)return "等待重派";
   if(!approach(w,gate,a.p))return "岸線或通路阻斷";
-  return "到期候診";
+  return outside ? "跨區候診" : "到期候診";
 }
 export function request(w: World, id: number) {
   const v = w.vet,
@@ -313,10 +325,14 @@ export function vetHolds(w: World, a: Animal) {
 function pick(w: World, v: Vet, from = gate) {
   const list = [];
   for (const a of w.animals) {
-    if (climbing(a) || !inZone(a, v.zone) || w.watch?.incident?.id === a.id) continue;
-    const order = v.orders.indexOf(a.id);
+    if (climbing(a) || w.watch?.incident?.id === a.id) continue;
+    const outside = !inZone(a, v.zone);
     const r=v.rounds?.[a.id];
     const due=!!r && r.due<=w.time && (r.retry??0)<=w.time;
+    if (outside && (!v.relief || !due || w.time < r.due + reliefDelay)) continue;
+    // A pre-existing local appointment can be satisfied by the same visit,
+    // but must not promote an outside round ahead of local appointments.
+    const order = outside ? -1 : v.orders.indexOf(a.id);
     if (order < 0 && !due && (!v.auto || a.health >= 100)) continue;
     if (
       a.health < 100 &&
@@ -335,7 +351,7 @@ function pick(w: World, v: Vet, from = gate) {
       list.push({
         id: a.id,
         order: order < 0 ? (due ? v.orders.length : Infinity) : order,
-        scheduled:order<0 && due,
+        scheduled:order<0 && due && !v.orders.includes(a.id),
         due:order<0 && due ? r.due : 0,
         urgent: a.health < 50 ? 0 : 1,
         score: a.health + path.length,
@@ -463,6 +479,7 @@ export function validVet(w: World) {
     v.version !== 1 ||
     ![v.duty, v.auto, v.trained].every((b) => typeof b === "boolean") ||
     !zones.includes(v.zone) ||
+    (v.relief !== undefined && v.relief !== true) ||
     ![
       v.energy,
       v.stock,

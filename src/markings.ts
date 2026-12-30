@@ -10,7 +10,7 @@ import { isDenMammal, burrows } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isBovid } from "./bovids.ts";
-import { isGrazer, isCervid } from "./equids.ts";
+import { isGrazer, isCervid, isEquid } from "./equids.ts";
 import { spawning, type Display } from "./nuptial.ts";
 import raptors from "./raptors.json" with { type: "json" };
 import { isSalmonid, stock } from "./school.ts";
@@ -280,8 +280,24 @@ function paintedSurface(base: Geometry, key: number, rgba: Uint16Array) {
 const variants = new WeakMap<Geometry, Map<number, Geometry>>();
 // In the common den-mammal bind pose +X points to the nose. Leave the
 // neutral atlas (eyes, claws, mouth) and the inherited body pattern alone.
+// The three ungulate rigs share forward +X but their face masks and
+// muzzle profiles differ. Keep horn/ear tips and neutral UVs untouched.
+function frostFace(species: Species, x: number, y: number, z: number, rgb: number[]) {
+  if (x < .94 || y < 1.05 || y > 1.83) return;
+  const horse = isEquid(species);
+  const cheek = blend(.94, 1.15, x) * blend(1.83, 1.64, y);
+  const grain = .78 + .14*Math.sin(93*x + 87*y + 47*z) + .08*Math.cos(121*y - 39*z);
+  const jaw = blend(horse ? 1.16 : 1.12, 1.37, x) * blend(1.68, 1.42, y);
+  const brow = blend(1.36, 1.55, y) * blend(1.38, 1.19, x) * blend(.015, .086, Math.abs(z));
+  const weight = grain * cheek * Math.max(.72*jaw, .54*brow) * blend(1.05, 1.24, y);
+  const target = .36 + .42*(.3*rgb[0]+.6*rgb[1]+.1*rgb[2]);
+  const f = isBovid(species) ? weight*.74 : weight;
+  rgb[0] += (target-rgb[0])*f;
+  rgb[1] += (target*.97-rgb[1])*f;
+  rgb[2] += (target*.9-rgb[2])*f;
+}
 function silver(species:Species, x:number,y:number,z:number,rgb:number[]){
-  if(!isDenMammal(species))return;
+  if(!isDenMammal(species))return frostFace(species,x,y,z,rgb);
   const front=x/burrows[species].lip;
   if(front<.57 || y<.95 || y>1.55)return;
   const muzzle=blend(.72,.97,front)*blend(1.49,1.27,y);
@@ -315,7 +331,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   return (remaining: number, display: Display = 0, senior=false) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
-    const grey = senior && !band && isDenMammal(species);
+    const grey = senior && !band && (isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0);
     if (key === state) return;
     const previous = mesh.geometry!;

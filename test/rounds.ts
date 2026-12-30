@@ -15,6 +15,7 @@ import { expand, coalForest } from "../src/blueprint.ts";
 import { scheduleChecks } from "../src/rounds.ts";
 import {
   recruit,
+  toggleRelief,
   provision,
   shift,
   checkStatus,
@@ -264,6 +265,8 @@ test("缺藥不完成照護，備藥後可復診，離世時保留足跡並清�
   assert.equal(v.stock, 0);
   a.health = 50;
   seniorRounds(w, [1]);
+  v.zone = "東區";
+  toggleRelief(v);
   for (let n = 0; n < 200; n++) tick(w);
   assert.equal(v.checks, 2);
   assert.deepEqual(load(w), w);
@@ -280,4 +283,90 @@ test("缺藥不完成照護，備藥後可復診，離世時保留足跡並清�
     w.life!.records[0].animal.journal!.some((e) => e.kind === "高齡照護"),
   );
   assert.deepEqual(load(w), w);
+});
+test("跨區只接逾期巡檢，關閉不撤回出診，讀檔維持區界", () => {
+  const w = elders(),
+    v = w.vet!;
+  for (const a of w.animals) {
+    a.action = "休息";
+    a.timer = 2800;
+    a.hunger = a.thirst = 5;
+  }
+  v.zone = "東區";
+  v.auto = true;
+  w.animals[1].health = 45;
+  seniorRounds(w, [1]);
+  assert.match(request(w, 2), /超出/);
+  for (let i = 0; i < 110; i++) tick(w);
+  assert.equal(v.target, undefined);
+  assert.equal(checkStatus(w, w.animals[0]), "超出工作區");
+  toggleRelief(v);
+  const invalid = load(w);
+  Object.assign(invalid.vet!, { relief: "true" });
+  assert.throws(() => load(invalid));
+  until(w, () => v.progress === 10);
+  assert.equal(v.target, 1);
+  assert.equal(v.scheduled, true);
+  const copy = load(w);
+  for (const p of [w, copy]) {
+    toggleRelief(p.vet!);
+    until(p, () => p.vet!.checks === 1);
+    assert.equal(comfortRemaining(p, 1), 600);
+    assert.equal(p.vet!.stock, 2);
+    assert.equal(p.vet!.zone, "東區");
+    assert.equal(p.vet!.relief, undefined);
+  }
+  assert.deepEqual(copy, w);
+});
+test("跨區等待滿 100 刻，既有預約與巡檢同診，不重複扣藥", () => {
+  const w = elders(),
+    v = w.vet!,
+    a = w.animals[0];
+  a.action = "休息";
+  a.timer = 2000;
+  a.health = 60;
+  assert.equal(request(w, 1), "");
+  seniorRounds(w, [1]);
+  v.zone = "東區";
+  toggleRelief(v);
+  for (let n = 0; n < 99; n++) tick(w);
+  assert.equal(v.target, undefined);
+  assert.match(checkStatus(w, a), /1 秒後跨區/);
+  tick(w);
+  assert.equal(v.target, 1);
+  const next = load(w);
+  until(next, () => next.vet!.checks === 1);
+  assert.deepEqual(next.vet!.orders, []);
+  assert.equal(next.vet!.stock, 1);
+  assert.equal(next.vet!.rounds![1].checks, 1);
+  assert.equal(comfortRemaining(next, 1), 600);
+  assert.deepEqual(load(next), next);
+});
+test("東西區同時候診，危急優先，同等健康先處理區內單次預約", () => {
+  for (const urgent of [false, true]) {
+    const w = park(),
+      v = w.vet!;
+    for (const a of w.animals) {
+      a.action = "休息";
+      a.timer = 1500;
+      a.hunger = a.thirst = 3;
+    }
+    v.zone = "東區";
+    scheduleChecks(w, [1], 3);
+    for (let i = 0; i < 100; i++) tick(w);
+    if (urgent) w.animals[0].health = 35;
+    assert.equal(request(w, 2), "");
+    toggleRelief(v);
+    until(w, () => v.target !== undefined);
+    assert.equal(v.target, urgent ? 1 : 2);
+    until(w, () => v.checks === 2);
+    assert.deepEqual(
+      v.history.map((r) => r.id),
+      urgent ? [1, 2] : [2, 1],
+    );
+    assert.equal(v.stock, urgent ? 1 : 2);
+    assert.equal(v.rounds![1].checks, 1);
+    assert.deepEqual(v.orders, []);
+    assert.deepEqual(load(w), w);
+  }
 });

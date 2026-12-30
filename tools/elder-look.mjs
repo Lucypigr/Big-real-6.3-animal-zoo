@@ -53,13 +53,13 @@ try {
           .getChildMeshes()
           .some((m) => m.skeleton),
     );
-    const images = await p.evaluate((length) => {
+    const images = await p.evaluate(([length, zoom]) => {
       const v = lab.v,
         root = draw(),
         m = root.getChildMeshes().find((m) => m.skeleton);
       v.cam.alpha = Math.PI - root.rotation.y + 1.02;
       v.cam.beta = 1.26;
-      v.cam.radius = Math.min(4.1, length * 0.97);
+      v.cam.radius = Math.min(4.1, length * 0.97) * zoom;
       draw();
       const snap = () => {
         draw();
@@ -74,7 +74,7 @@ try {
       const silver = snap();
       if (m.geometry === base) throw Error("senior geometry missing");
       return [adult, silver];
-    }, catalog[species].length);
+    }, [catalog[species].length, Number(process.env.DISTANCE || 1)]);
     images.forEach((img, i) =>
       fs.writeFileSync(
         out + "/" + species + i + ".jpg",
