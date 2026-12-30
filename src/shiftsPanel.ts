@@ -15,7 +15,7 @@ import {
 import { shifts } from "./personnel.ts";
 import type { World } from "./world.ts";
 const taskLabel = (role: Role) =>
-  role === "導覽員" ? "完課" : role === "果攤員" ? "協助取餐" :
+  role === "保全" ? "巡查或結案" : role === "導覽員" ? "完課" : role === "果攤員" ? "協助取餐" :
   role === "獸醫" ? "診察" : role === "清潔員" ? "交運" : "送達";
 type Action = (
   name: string,
@@ -91,7 +91,7 @@ export function shiftsPanel(
           " · " + taskLabel(role) + " " + b.completed + " 次" + (b.rest ? " · 排休 " + Math.ceil(b.rest/10) + " 秒" : ""));
       }
       if (e && (!b || details) && supportsReserve(role))
-        text.push("正班下班或休息時在入口交接，各自計薪。停班雙方停派。");
+        text.push("正班下班或休息時在入口交接，各自計薪。" + (role === "保全" ? "停班仍須救援。" : "停班雙方停派。"));
       if (e?.training) text.push("正班" + trainingStatus(e));
       if (b?.training) text.push("替班" + trainingStatus(b));
       const m = e?.morale;
@@ -121,7 +121,7 @@ export function shiftsPanel(
         if (b) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和職務技術，交接須等返站。");
         if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
         if (role === "保全")
-          text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
+          text.push("警報由在勤替班員處理，否則召回正班。全員返站結案後才交班，救援照付。下班期間門閂仍會磨損。");
         if (role === "房務員") text.push("全店同班，已訂床者退房後才下班。薪資合計各值勤門店。");
         if (role === "售貨員")
           text.push(

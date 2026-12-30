@@ -92,7 +92,7 @@ export function safetyPanel(
         rows.push("損耗達上限，陸生、兩棲或飛行成體可到達故障門時將通報。");
       if (r)
         rows.push(
-          "已結案 · " +
+          "已結案 · " + (r.responder ? r.responder + "保全 · " : "") +
             r.cause +
             " #" +
             r.id +

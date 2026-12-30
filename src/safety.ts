@@ -8,7 +8,7 @@ import { cancelRoom } from "./inn.ts";
 import {beginEvacuation,checkRoutes,releaseShelters,sheltered} from "./shelter.ts";
 import {recallBoat} from "./boat.ts";
 import {land as landBalloon} from "./balloon.ts";
-import { onShift } from "./shifts.ts";
+import { closing, creditFieldTask, onShift } from "./shifts.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import { practice, studying, rescueTicks } from "./staffSkill.ts";
 import { reconcile } from "./course.ts";
@@ -63,6 +63,7 @@ export type Watch = {
   destination?: number;
   incident?: Incident;
   report?: {
+    responder?: "正班" | "替班";
     at: number;
     cause: string;
     id: number;
@@ -317,6 +318,7 @@ function patrol(w: World, s: Watch) {
     if (g.p === goal && w.land[goal].type === "步道") {
       if (++g.work < 10) return;
       s.rounds++;
+      creditFieldTask(w, "保全");
       practice(w, "保全");
       s.risk = Math.max(0, s.risk - 16);
     }
@@ -328,7 +330,7 @@ function patrol(w: World, s: Watch) {
     g.path = crewRoute(w, g.p, (p) => p === gate)!;
     return;
   }
-  if (!s.patrol || w.time % 200 !== 0) return;
+  if (!s.patrol || closing(w, "保全") || w.time % 200 !== 0) return;
   const sites = stations(w);
   if (!sites.length) return;
   const site = sites[s.rounds % sites.length];
@@ -377,8 +379,11 @@ export function watchTick(w: World, beforeWork?: (w:World)=>void) {
     if (e.drill) s.drills++;
     else s.accidents++;
     practice(w, "保全");
+    creditFieldTask(w, "保全");
     s.evacuated += e.visitors;
+    const relief = w.shifts?.保全?.reserve;
     s.report = {
+      ...(relief ? { responder: relief.active ? "替班" : "正班" } : {}),
       at: w.time,
       id: e.id,
       count: e.visitors,
@@ -531,6 +536,10 @@ export function validWatch(w: World) {
       r.at > w.time ||
       r.elapsed > r.at ||
       r.count > 200 ||
+      (r.responder !== undefined &&
+        (!(r.responder === "正班" || r.responder === "替班") ||
+          !w.shifts?.保全?.reserve || w.shifts.保全.reserve.since > r.at ||
+          (r.responder === "替班" && !w.shifts.保全.reserve.completed))) ||
       r.cost !== 110 ||
       !["模擬門閂鬆脫", "門閂損耗達上限", "圍欄破裂"].includes(r.cause))
   )

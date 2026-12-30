@@ -52,7 +52,39 @@ try {
   await tap("存檔");
   await tap(process.env.POND ? "河鱸池" : "示範園");
   await tap("營運");
-  if (process.env.SERVICE) {
+  if (process.env.GUARD) {
+    const panel = ["員工班表","排班 · 保全"];
+    for (const label of ["安全中心","聘請保全 $90","返回營運",...panel,
+      "晚班","增聘替班員 $90","替班耐力課 $80","返回營運","安全中心"]) await tap(label);
+    const patrol = await advance(w=>w.time===210);
+    assert.ok(patrol.shifts.保全.reserve.active && patrol.watch.officer.t);
+    await tap("封園演練");
+    await tap("確認演練");
+    const mid=await advance(w=>w.watch.incident?.stage==="隔離");
+    assert.equal(mid.shifts.保全.reserve.completed,0);
+    assert.equal(mid.shifts.保全.worked,0);
+    for (const label of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(label);
+    assert.deepEqual(await state(),mid);
+    await tap("演練 · 隔離 ›");
+    assert.match(await p.locator("section").innerText(),/替班救援中/);
+    await shot("rescue");
+    await tap("追蹤保全");
+    const done=await advance(w=>!!w.watch.report);
+    assert.equal(done.watch.report.responder,"替班");
+    assert.equal(done.watch.report.count,patrol.guests.length);
+    assert.equal(done.shifts.保全.reserve.completed,1);
+    await p.setViewportSize({width:844,height:390});
+    await tap("營運");
+    await tap("安全中心");
+    assert.match(await p.locator("section").innerText(),/已結案 · 替班保全/);
+    await shot("report");
+    for(const label of ["返回營運","開園",...panel])await tap(label);
+    assert.match(await p.locator("section").innerText(),/替班耐力結訓/);
+    const reopened=await advance(w=>w.tickets>done.tickets);
+    assert.ok(reopened.open);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mid.time,done.watch.report,reopened.time);
+  } else if (process.env.SERVICE) {
     const fruit = process.env.SERVICE === "fruit";
     const role = fruit ? "果攤員" : "導覽員";
     if (fruit) {

@@ -783,3 +783,88 @@ for (const r of ["導覽員", "果攤員"] as const) {
     assert.deepEqual(reload(w), w);
   });
 }
+
+function watchShift(){
+ const w=demo();
+ assert.equal(startWatch(w),"");
+ assert.equal(setShift(w,"保全","晚班"),"");
+ assert.equal(toggleReserve(w,"保全"),"");
+ assert.equal(enrollField(w,"保全",true),"");
+ return w;
+}
+test("保全替班巡查滿十步才記功，跨班回到入口再移交，薪資進安全帳",()=>{
+ const w=watchShift();
+ const e=w.shifts!.保全!,b=e.reserve!,s=w.watch!;
+ until(w,()=>s.officer.work===9);
+ assert.ok(e.closing && b.active);
+ assert.equal(b.completed,0);
+ const saved=reload(w);
+ run(w,1);
+ assert.equal(b.completed,1);
+ assert.equal(s.rounds,1);
+ assert.match(trainingStatus(b),/結訓/);
+ assert.equal(e.worked,0);
+ until(w,()=>!b.active);
+ assert.equal(s.officer.p,gate);
+ assert.equal(e.worked,1);
+ run(w,99);
+ run(saved,w.time-saved.time);
+ assert.deepEqual(w,saved);
+ assert.equal(w.finance!.totals.safety,reservePay(w,"保全")+paidSince(w,"保全"));
+ assert.equal(e.worked+b.worked,w.time);
+ const bad=structuredClone(w);
+ bad.shifts!.保全!.reserve!.completed++;
+ assert.throws(()=>reload(bad));
+});
+for (const manual of [false,true])test("保全替班救援跨班、停派及重載均保留承辦人，結案只扣一次 "+(manual?"逾時派員":"途中召回"),()=>{
+ const w=watchShift();
+ const e=w.shifts!.保全!,b=e.reserve!,s=w.watch!;
+ s.auto=!manual;
+ run(w,manual?100:210);
+ assert.equal(alarm(w),"");
+ assert.equal(toggleReserve(w,"保全"),"");
+ setShift(w,"保全","停班");
+ pauseShift(w,"保全",true);
+ const count=w.guests.length;
+ until(w,()=>s.incident?.stage==="隔離" && !!s.incident.responding);
+ assert.ok(b.active && !b.enabled);
+ assert.equal(b.completed,0);
+ assert.equal(s.rounds,0);
+ assert.equal(e.worked,0);
+ const copy=reload(w);
+ until(w,()=>!s.incident);
+ assert.equal(s.report!.responder,"替班");
+ assert.equal(s.report!.count,count);
+ assert.equal(s.officer.p,gate);
+ assert.equal(s.drills,1);
+ assert.equal(b.completed,1);
+ assert.equal(b.worked,w.time);
+ assert.match(trainingStatus(b),/結訓/);
+ run(w,1);
+ assert.ok(!b.active&&!e.on);
+ assert.equal(w.finance!.totals.safety,reservePay(w,"保全")+110);
+ run(copy,w.time-copy.time);
+ assert.deepEqual(w,copy);
+ assert.deepEqual(reload(w),w);
+ const forged=structuredClone(w);
+ forged.shifts!.保全!.reserve!.completed=0;
+ delete forged.shifts!.保全!.reserve!.training;
+ assert.throws(()=>reload(forged));
+});
+test("停班無人值勤時警報召回正班，結案後啟用替班不重收聘金", () => {
+  const w = watchShift();
+  setShift(w, "保全", "停班");
+  run(w, 100);
+  assert.equal(alarm(w), "");
+  until(w, () => !!w.watch!.report);
+  const e = w.shifts!.保全!,
+    b = e.reserve!;
+  assert.equal(w.watch!.report!.responder, "正班");
+  assert.equal(b.completed + b.worked, 0);
+  assert.equal(w.finance!.totals.safety, paidSince(w, "保全") + 110);
+  const cash = w.cash;
+  toggleReserve(w, "保全");
+  toggleReserve(w, "保全");
+  assert.equal(w.cash, cash);
+  assert.deepEqual(reload(w), w);
+});

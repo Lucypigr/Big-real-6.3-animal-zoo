@@ -201,7 +201,7 @@ export function paidSince(w: World, r: Role) {
 }
 export const standbyFee = 90;
 export const supportsReserve = (r: Role) =>
-  r === "補給員" || r === "獸醫" || r === "清潔員" || r === "導覽員" || r === "果攤員";
+  r === "保全" || r === "補給員" || r === "獸醫" || r === "清潔員" || r === "導覽員" || r === "果攤員";
 export function toggleReserve(w: World, r: Role) {
   if (!supportsReserve(r)) return "此職務沒有替班員";
   const e = w.shifts?.[r];
@@ -277,7 +277,10 @@ function moraleTick(person: Entry | Reserve, active: boolean, closing: boolean) 
 function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
   if (b.fatigue >= 300 && !b.rest) b.rest = 60;
   const away = finishing(w, r);
-  const available = !ready && b.enabled && !b.rest && !b.morale?.recovering && e.shift !== "停班" &&
+  // An alarm recalls the primary only if the reserve wasn't already on duty.
+  // Hold ownership even at the gate while awaiting dispatch or evacuation.
+  const alarm = r === "保全" && !!w.watch?.incident;
+  const available = alarm ? b.active : !ready && b.enabled && !b.rest && !b.morale?.recovering && e.shift !== "停班" &&
     enabled(w, r) && !(r === "補給員" && w.skills?.補給員?.remaining);
   if (!away) b.active = available;
   moraleTick(b, b.active, !available);
@@ -293,7 +296,7 @@ function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
     const amount = rates[r];
     w.cash -= amount;
     w.spent += amount;
-    allocate(w, r === "獸醫" ? "vet" : "wages", amount);
+    allocate(w, r === "獸醫" ? "vet" : r === "保全" ? "safety" : "wages", amount);
   }
 }
 export function clock(w: World) {
@@ -334,7 +337,7 @@ export function clock(w: World) {
 export function shiftStatus(w: World, r: Role) {
   const e = w.shifts?.[r];
   if (!e) return "沿用原班";
-  if (r === "保全" && w.watch?.incident) return "警報召回";
+  if (r === "保全" && w.watch?.incident) return e.reserve?.active ? "替班救援中" : "警報召回";
   if (r === "清潔員" && e.closing && !finishing(w,r)) return e.reserve?.active ? "替班交接" : "正班交接";
   if (e.reserve?.active) return e.closing ? "替班返程" : "替班值勤";
   if (e.closing) return "收班返程";
@@ -425,6 +428,7 @@ export function validShifts(w: World) {
           (b.active && (!b.worked || !e.on)) ||
           // A vendor can arrive for the last tick of a self-service order.
           b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : r === "獸醫" ? 20 : 1) > b.worked ||
+          (r === "保全" && (!w.watch || b.completed > w.watch.rounds + w.watch.drills + w.watch.accidents)) ||
           (r === "清潔員" && b.completed > (w.cleaning?.trips ?? 0)) ||
           (r === "獸醫" && b.completed > (w.vet?.checks ?? 0))) return false;
       wages += standbyFee;
