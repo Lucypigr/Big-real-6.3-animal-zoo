@@ -24,10 +24,15 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 3);
   await tap("暫停");
   await tap("存檔");
+  const water = process.env.WATER === "1";
   const move = process.env.MOVE === "1";
-  const species = move ? "甲龍" : "南非劍羚";
-  const confirm = move ? "拆 E9 建 H11 $100" : "建 G11 食臺 $90";
-  const tile = move ? 157 : 156;
+  const species = water ? "黑鳶" : move ? "甲龍" : "南非劍羚";
+  const confirm = water
+    ? "建 F10 飲水池 $80"
+    : move
+      ? "拆 E9 建 H11 $100"
+      : "建 G11 食臺 $90";
+  const tile = water ? 140 : move ? 157 : 156;
   await tap(species + "園");
   await tap("營運");
   await tap("繁育與家譜");
@@ -43,27 +48,40 @@ try {
   await p.getByText(/已模擬至成年/).waitFor();
   const text = await section.innerText();
   console.log(text);
-  assert.match(text, /仍有存糧/);
-  assert.match(text, move ? /最低健康 97.5/ : /最低健康 29.9/);
+  assert.match(text, water ? /飲水路線/ : /仍有存糧/);
+  assert.match(
+    text,
+    water ? /最低健康 98.4/ : move ? /最低健康 97.5/ : /最低健康 29.9/,
+  );
   assert.deepEqual(await state(), start);
   await p.screenshot({
-    path: move ? "/tmp/rearing274.jpg" : "/tmp/rearing273.jpg",
+    path: water
+      ? "/tmp/rearing275.jpg"
+      : move
+        ? "/tmp/rearing274.jpg"
+        : "/tmp/rearing273.jpg",
   });
-  if (process.env.BUILD || move) {
-    await tap(move ? "比較移設食臺" : "比較增設食臺");
+  if (process.env.BUILD || move || water) {
+    await tap(
+      water ? "比較增設飲水池" : move ? "比較移設食臺" : "比較增設食臺",
+    );
     await button(confirm).waitFor();
     assert.match(
       await section.innerText(),
-      move ? /97.5 → 100.0/ : /29.9 → 100.0/,
+      water ? /98.4 → 100.0/ : move ? /97.5 → 100.0/ : /29.9 → 100.0/,
     );
     assert.deepEqual(await state(), start);
     await p.screenshot({
-      path: move ? "/tmp/build274.jpg" : "/tmp/build273.jpg",
+      path: water
+        ? "/tmp/build275.jpg"
+        : move
+          ? "/tmp/build274.jpg"
+          : "/tmp/build273.jpg",
     });
     await tap(confirm);
     const after = await state();
-    assert.equal(after.cash, start.cash - (move ? 100 : 90));
-    assert.equal(after.land[tile].type, "食臺");
+    assert.equal(after.cash, start.cash - (water ? 80 : move ? 100 : 90));
+    assert.equal(after.land[tile].type, water ? "池塘" : "食臺");
     if (move) assert.equal(after.land[124].type, "草地");
     assert.ok(!after.animals[0].brood);
     await tap(preview);
@@ -80,7 +98,7 @@ try {
     const loaded = await state();
     assert.equal(loaded.animals[0].brood.sire, 2);
     assert.equal(loaded.cash, after.cash);
-    assert.equal(loaded.land[tile].type, "食臺");
+    assert.equal(loaded.land[tile].type, water ? "池塘" : "食臺");
   } else {
     await tap("確認配對");
     assert.equal((await state()).animals[0].brood.sire, 2);

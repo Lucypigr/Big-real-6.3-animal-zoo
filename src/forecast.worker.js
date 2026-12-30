@@ -1,10 +1,10 @@
-import { projectRearing, trialTrays } from "./rearing.ts";
+import { projectRearing, trialTrays, trialWater } from "./rearing.ts";
 import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
-  if(data.kind==="trays"){
-    const trial=trialTrays(data.world,data.first,data.second,n=>self.postMessage({n}));
+  if(data.kind==="trays"||data.kind==="water"){
+    const trial=(data.kind==="water"?trialWater:trialTrays)(data.world,data.first,data.second,n=>self.postMessage({n}));
     self.postMessage({trial});
     return;
   }

@@ -225,3 +225,96 @@ export function trialTrays(
     }
   return best;
 }
+
+import { accessRules, near } from "./world.ts";
+
+export function waterDraft(w: World, id: number, tile: number) {
+  const subject = w.animals.find((a) => a.id === id);
+  const cell = w.land[tile];
+  if (
+    !subject ||
+    catalog[subject.species].domain !== "飛行" ||
+    cell?.type !== "草地" ||
+    cell.bush ||
+    cell.surface ||
+    near(tile).some((p) => w.land[p].type === "池塘")
+  )
+    return;
+  const before = assess(w, subject);
+  const { space, demand } = familySpace(w, subject, before);
+  if (!before.info.cells.has(tile) || space <= demand) return;
+  // A new pond must not divide the walkable area or shrink a neighbour's habitat.
+  if (
+    w.animals.some(
+      (a) => a.species !== subject.species && assess(w, a).info.cells.has(tile),
+    )
+  )
+    return;
+  const draft = structuredClone(w);
+  if (
+    edit(draft, tile, "池塘") ||
+    compareAccess(w, draft) ||
+    w.cash - draft.cash !== toolCost("池塘")
+  )
+    return;
+  const bird = draft.animals[w.animals.indexOf(subject)];
+  const after = assess(draft, bird);
+  if (
+    after.info.cells.size !== before.info.cells.size - 1 ||
+    familySpace(draft, bird, after).gap
+  )
+    return;
+  const { drink } = accessRules(w, subject);
+  const shores = near(tile).filter(
+    (p) =>
+      after.info.cells.has(p) &&
+      w.land[p].type === "草地" &&
+      w.land[p].h === cell.h &&
+      !drink(p),
+  );
+  if (shores.length < 2) return;
+  return draft;
+}
+
+export function trialWater(
+  w: World,
+  first: number,
+  second: number,
+  progress?: (n: number) => void,
+): ReturnType<typeof trialTrays> {
+  const a = w.animals.find((a) => a.id === first);
+  if (!a || catalog[a.species].domain !== "飛行" || w.cash < toolCost("池塘"))
+    return;
+  const { cells } = assess(w, a).info;
+  const { drink } = accessRules(w, a);
+  const ranked = [...cells]
+    .filter((p) => w.land[p].type === "草地" && !drink(p))
+    .map((tile) => ({
+      tile,
+      score: near(tile).filter(
+        (p) =>
+          cells.has(p) &&
+          w.land[p].type === "草地" &&
+          w.land[p].h === w.land[tile].h &&
+          !drink(p),
+      ).length,
+    }))
+    .filter((o) => o.score >= 2)
+    .sort((a, b) => b.score - a.score || a.tile - b.tile);
+  let best: ReturnType<typeof trialTrays>;
+  let n = 0;
+  for (const { tile } of ranked) {
+    const draft = waterDraft(w, first, tile);
+    if (!draft) continue;
+    progress?.(++n);
+    const r = projectRearing(draft, first, second);
+    if (
+      r.outcome === "已模擬至成年" &&
+      r.lowest >= 0 &&
+      (!best || r.minHealth > best.health)
+    )
+      best = { tile, health: r.minHealth, lowest: r.lowest, cash: r.cash };
+    if (best?.health === 100 || n >= 4) break;
+  }
+  return best;
+}

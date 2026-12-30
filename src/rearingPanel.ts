@@ -15,7 +15,7 @@ export function rearingPanel(
   action: (s: string, f: () => void) => HTMLButtonElement,
   confirm: () => string,
   back: () => void,
-  build: (tile: number, from?: number) => boolean,
+  build: (tile: number, from?: number, water?: boolean) => boolean,
 ) {
   let task: Worker | undefined;
   const close = () => {
@@ -39,7 +39,8 @@ export function rearingPanel(
   let description = "";
   const { space, demand } = familySpace(w, subject);
   const move = space === demand;
-  const cost = trayCost(move);
+  let water = false;
+  let cost = trayCost(move);
   const compare = action(move ? "比較移設食臺" : "比較增設食臺", () =>
     run(true),
   );
@@ -47,7 +48,7 @@ export function rearingPanel(
     if (
       !trial ||
       JSON.stringify(w) !== snapshot ||
-      !build(trial.tile, trial.from)
+      !build(trial.tile, trial.from, water)
     )
       fail("施工條件已變動，請返回重試。");
   });
@@ -78,10 +79,12 @@ export function rearingPanel(
         if (task === worker) fail("試算失敗，可重試。尚未配對。");
       };
       if (trays) {
+        const item = water ? "飲水池" : "食臺";
         worker.onmessage = ({ data }) => {
           if (task !== worker) return;
           if (data.n) {
-            head.textContent = title + "正在比較第 " + data.n + " 處食臺配置…";
+            head.textContent =
+              title + "正在比較第 " + data.n + " 處" + item + "配置…";
             return;
           }
           close();
@@ -91,9 +94,11 @@ export function rearingPanel(
           if (!trial || trial.health <= baseline) {
             head.textContent =
               title +
-              (move
-                ? "未找到能提高最低健康且全程不透支的移設方案。請檢查配送或先擴建。\n"
-                : "未找到可施工且提升最低健康的配置。請檢查空間與資金。\n") +
+              (water
+                ? "未找到提高最低健康且全程不透支的飲水池配置。\n"
+                : move
+                  ? "未找到能提高最低健康且全程不透支的移設方案。請檢查配送或先擴建。\n"
+                  : "未找到可施工且提升最低健康的配置。請檢查空間與資金。\n") +
               description;
             return;
           }
@@ -102,7 +107,7 @@ export function rearingPanel(
           head.textContent =
             title +
             (from === undefined
-              ? "增設 " + dest + " 食臺 · $" + cost
+              ? "增設 " + dest + " " + item + " · $" + cost
               : "食臺 " +
                 location(from) +
                 " → " +
@@ -128,13 +133,18 @@ export function rearingPanel(
             description;
           construct.textContent =
             (from === undefined
-              ? "建 " + dest + " 食臺"
+              ? "建 " + dest + " " + item
               : "拆 " + location(from) + " 建 " + dest) +
             " $" +
             cost;
           construct.hidden = false;
         };
-        worker.postMessage({ kind: "trays", world: w, first, second });
+        worker.postMessage({
+          kind: water ? "water" : "trays",
+          world: w,
+          first,
+          second,
+        });
         return;
       }
       worker.onmessage = ({
@@ -201,7 +211,21 @@ export function rearingPanel(
         description = lines.join("\n");
         head.textContent = title + description;
         baseline = r.minHealth;
-        if (
+        water =
+          catalog[species].domain === "飛行" &&
+          !!r.warning &&
+          r.warning.thirst > 90;
+        cost = water ? toolCost("池塘") : trayCost(move);
+        if (water) {
+          if (space <= demand)
+            head.textContent += "\n請先擴建棲地，預留飲水池空間。";
+          else if (w.cash < cost)
+            head.textContent += "\n增設飲水池需 $" + cost + "，請先累積資金。";
+          else {
+            compare.textContent = "比較增設飲水池";
+            compare.hidden = false;
+          }
+        } else if (
           species &&
           catalog[species].domain !== "水生" &&
           r.warning &&

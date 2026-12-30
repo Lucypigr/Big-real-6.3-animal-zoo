@@ -1,0 +1,164 @@
+[
+  {
+    "species": "黑鳶",
+    "delay": 0,
+    "steps": 5826,
+    "drinks": 41,
+    "max": 91.68,
+    "low": 98.4,
+    "longest": 431
+  },
+  {
+    "species": "黑鳶",
+    "delay": 100,
+    "steps": 5826,
+    "drinks": 42,
+    "max": 69.24,
+    "low": 100,
+    "longest": 295
+  },
+  {
+    "species": "黑鳶",
+    "delay": 300,
+    "steps": 6959,
+    "drinks": 44,
+    "max": 100,
+    "low": 85.4,
+    "longest": 361
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 0,
+    "steps": 7686,
+    "drinks": 60,
+    "max": 68.68,
+    "low": 100,
+    "longest": 261
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 100,
+    "steps": 7686,
+    "drinks": 53,
+    "max": 84.52,
+    "low": 100,
+    "longest": 369
+  },
+  {
+    "species": "白腹海鵰",
+    "delay": 300,
+    "steps": 8819,
+    "drinks": 56,
+    "max": 100,
+    "low": 75.1,
+    "longest": 486
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 0,
+    "steps": 9500,
+    "drinks": 66,
+    "max": 77.28,
+    "low": 100,
+    "longest": 272
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 100,
+    "steps": 9500,
+    "drinks": 65,
+    "max": 75.12,
+    "low": 100,
+    "longest": 321
+  },
+  {
+    "species": "哈斯特鷹",
+    "delay": 300,
+    "steps": 19630,
+    "drinks": 114,
+    "max": 76.68,
+    "low": 90.4,
+    "longest": 355
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 0,
+    "steps": 9206,
+    "drinks": 65,
+    "max": 80.04,
+    "low": 100,
+    "longest": 387
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 100,
+    "steps": 10932,
+    "drinks": 73,
+    "max": 79.08,
+    "low": 100,
+    "longest": 383
+  },
+  {
+    "species": "喙嘴翼龍",
+    "delay": 300,
+    "steps": 12785,
+    "drinks": 82,
+    "max": 84.36,
+    "low": 100,
+    "longest": 325
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 0,
+    "steps": 8840,
+    "drinks": 62,
+    "max": 77.76,
+    "low": 100,
+    "longest": 337
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 100,
+    "steps": 8840,
+    "drinks": 61,
+    "max": 87.36,
+    "low": 100,
+    "longest": 447
+  },
+  {
+    "species": "矛頜翼龍",
+    "delay": 300,
+    "steps": 18970,
+    "drinks": 110,
+    "max": 74.28,
+    "low": 100,
+    "longest": 324
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 0,
+    "steps": 6804,
+    "drinks": 52,
+    "max": 79.56,
+    "low": 100,
+    "longest": 377
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 100,
+    "steps": 6794,
+    "drinks": 49,
+    "max": 76.84,
+    "low": 100,
+    "longest": 269
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "delay": 300,
+    "steps": 7700,
+    "drinks": 54,
+    "max": 66.72,
+    "low": 100,
+    "longest": 214
+  }
+]

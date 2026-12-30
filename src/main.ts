@@ -100,7 +100,7 @@ import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
-import { trayDraft } from "./rearing.ts";
+import { trayDraft, waterDraft } from "./rearing.ts";
 import { rearingPanel } from "./rearingPanel.ts";
 import { familyPanel } from "./familyPanel.ts";
 import { begin as pairAnimals, familyContact, familyEvent, type Sex } from "./family.ts";
@@ -1879,12 +1879,12 @@ function render() {
       const error=pairAnimals(w,first,second);
       if(!error){edits.clear();back();}
       return error;
-    },back,(tile,from)=>{
+    },back,(tile,from,water)=>{
       if(!paused || tab!=="成年試算")return false;
-      const draft=trayDraft(w,first,tile,from);
+      const draft=water?waterDraft(w,first,tile):trayDraft(w,first,tile,from);
       if(!draft)return false;
       edits.record(w,JSON.stringify(w),draft);
-      applyLayout(draft,"食臺完工 · 尚未配對，可至建造撤銷");
+      applyLayout(draft,(water?"飲水池":"食臺")+"完工 · 尚未配對，可至建造撤銷");
       audio.build();
       v.focus(first);
       back();

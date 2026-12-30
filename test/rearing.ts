@@ -133,3 +133,65 @@ test("三座滿額園區移設、撤銷、重做，親子全程健康且成年�
     assert.ok(delivered > 0, species);
   }
 });
+
+import { trialWater, waterDraft } from "../src/rearing.ts";
+import { accessRules } from "../src/world.ts";
+
+test("新增飲水岸不合併池塘、不佔用設施或預支工程款", () => {
+  const w = demo("黑鳶");
+  assert.equal(waterDraft(w, 1, 96), undefined);
+  assert.equal(waterDraft(w, 1, 111), undefined);
+  assert.equal(waterDraft(w, 1, 7), undefined);
+  assert.equal(waterDraft(demo("甲龍"), 1, 140), undefined);
+  w.cash = 79;
+  const before = structuredClone(w);
+  assert.equal(trialWater(w, 1, 2), undefined);
+  assert.equal(waterDraft(w, 1, 140), undefined);
+  assert.deepEqual(w, before);
+});
+
+test("黑鳶飲水試算保持原狀，施工撤銷、重做、重載後真實抵岸並養至成年", () => {
+  const w = demo("黑鳶"),
+    before = structuredClone(w);
+  const risk = projectRearing(w, 1, 2);
+  assert.ok(risk.warning && risk.warning.thirst > 90);
+  const plan = trialWater(w, 2, 1);
+  assert.deepEqual(w, before);
+  assert.ok(plan && plan.health === 100 && plan.lowest >= 0);
+  const d = waterDraft(w, 1, plan.tile)!;
+  assert.equal(d.cash, w.cash - toolCost("池塘"));
+  assert.equal(waterDraft(d, 1, plan.tile), undefined);
+  const h = new BuildHistory();
+  h.record(w, JSON.stringify(w), d);
+  const undo = h.step(d, "undo")!;
+  assert.equal(JSON.stringify(undo), JSON.stringify(before));
+  const next = h.step(undo, "redo")!;
+  assert.equal(begin(next, 2, 1), "");
+  const real = decode(
+    JSON.stringify({ world: next, date: "2026-12-30" }),
+  ).world;
+  let visits = 0,
+    low = real.cash;
+  while (
+    real.time < 10000 &&
+    (!real.animals[2] || growth(real.animals[2], real.time).remaining)
+  ) {
+    tick(real);
+    low = Math.min(low, real.cash);
+    for (const a of real.animals) {
+      assert.equal(a.health, 100);
+      if (
+        a.action === "飲水" &&
+        a.timer === 30 &&
+        accessRules(real, a).bank(a.p) === plan.tile
+      ) {
+        assert.equal(a.thirst, 0);
+        visits++;
+      }
+    }
+  }
+  assert.ok(visits > 0);
+  assert.equal(growth(real.animals[2], real.time).stage, "成年");
+  assert.equal(real.cash, plan.cash);
+  assert.equal(low, plan.lowest);
+});
