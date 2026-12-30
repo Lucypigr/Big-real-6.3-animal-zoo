@@ -1,0 +1,758 @@
+[
+  {
+    "species": "黑鳶",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "白腹海鵰",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "哈斯特鷹",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "虹鱒",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "北極紅點鮭",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "北極茴魚",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "河鱸",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "黃鱸",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "玻璃梭鱸",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "錦鯉",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "赤狐",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "北極狐",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "普氏野馬",
+    "start": 0,
+    "sent": 600,
+    "done": 704,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "平原斑馬",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "格氏斑馬",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "山斑馬",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "楔齒龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "切齒龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "櫛椎龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "基龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "異齒龍",
+    "start": 0,
+    "sent": 600,
+    "done": 704,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "灣鱷",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "小斑貓鯊",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "條紋貓鯊",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "豹紋貓鯊",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "梅花鹿",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "印度花鹿",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "白尾鹿",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "普通魚龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "狹翼魚龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "混魚龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "喙嘴翼龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "矛頜翼龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "巴西龜",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "錦龜",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "鑽紋龜",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "祖尼角龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "原角龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "纖角龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "迅猛龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "恐爪龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "振元龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "蛇頸龍",
+    "start": 177,
+    "sent": 1030,
+    "done": 1134,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 144
+  },
+  {
+    "species": "海洋龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "絲萊龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "硬椎龍",
+    "start": 52,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 160
+  },
+  {
+    "species": "龍骨齒龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "磷酸鹽龍",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "港灣鼠海豚",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "黑白海豚",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "赫氏矮海豚",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "釘狀龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "華陽龍",
+    "start": 0,
+    "sent": 610,
+    "done": 714,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "重慶龍",
+    "start": 0,
+    "sent": 610,
+    "done": 714,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "棘背鰩",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "波紋鰩",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "斑點鰩",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "虎",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "花豹",
+    "start": 0,
+    "sent": 710,
+    "done": 814,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "美洲獅",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "獵豹",
+    "start": 0,
+    "sent": 600,
+    "done": 704,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "雪豹",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "南非劍羚",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "彎角劍羚",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  },
+  {
+    "species": "旋角羚",
+    "start": 0,
+    "sent": 1000,
+    "done": 1104,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "甲龍",
+    "start": 26,
+    "sent": 630,
+    "done": 734,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "包頭龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "祖魯龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "棕熊",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "亞洲黑熊",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "洞熊",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "副櫛龍",
+    "start": 78,
+    "sent": 780,
+    "done": 884,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "冠龍",
+    "start": 26,
+    "sent": 630,
+    "done": 734,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 112
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "start": 182,
+    "sent": 1050,
+    "done": 1154,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 144
+  },
+  {
+    "species": "臺灣獼猴",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 2,
+    "repairs": 1,
+    "paid": 128
+  },
+  {
+    "species": "日本獼猴",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 2,
+    "repairs": 1,
+    "paid": 144
+  },
+  {
+    "species": "獅尾獼猴",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 2,
+    "repairs": 1,
+    "paid": 128
+  },
+  {
+    "species": "歐羅巴龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "馬扎爾龍",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "阿馬加龍",
+    "start": 0,
+    "sent": 1020,
+    "done": 1124,
+    "stock": 0,
+    "repairs": 3,
+    "paid": 176
+  },
+  {
+    "species": "非洲草原象",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "亞洲象",
+    "start": 0,
+    "sent": 700,
+    "done": 804,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 128
+  },
+  {
+    "species": "長毛象",
+    "start": 0,
+    "sent": 800,
+    "done": 904,
+    "stock": 1,
+    "repairs": 2,
+    "paid": 144
+  }
+]

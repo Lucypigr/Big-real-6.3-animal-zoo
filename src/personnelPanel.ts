@@ -11,6 +11,8 @@ import { crewRoute } from "./staffRoad.ts";
 import { lessonPanel } from "./staffSkill.ts";
 import { type World, gate, links } from "./world.ts";
 import {
+  toggleBackup,
+  canCover,
   inspectFence,
   fencePressure,
   label,
@@ -132,7 +134,7 @@ export function personnelPanel(
       (r === "維護乙" && !a.partnerZone ? "隨甲 · " : "") +
       (w.workzones?.[effectiveCrew(w, r)] ? "自訂分區" : district(w, r));
     const status = (who: typeof m) =>
-      who.status +
+      (who.covering ? "替班 · " : "") + who.status +
       (who.spare ? " · 攜備料" : "") +
       (who.staff.job === null ? "" : " · " + label(w, who.staff.job));
     const other = second ? a : a.partner;
@@ -161,7 +163,8 @@ export function personnelPanel(
           "疲勞 " +
           Math.min(100, Math.floor(m.fatigue / 3)) +
           "% · 士氣 " +
-          m.morale,
+          m.morale +
+          (m.backup || m.covered ? " · 替班完成 " + (m.covered ?? 0) + " 件" : ""),
         "零件 " +
           a.stock +
           "/6 · 預留 " +
@@ -288,12 +291,19 @@ export function personnelPanel(
       render = () =>
         update(
           brief() +
+            (m.backup ? (canCover(w, second) ? "\n可替班 · 自動接手對方區域，同分先修本區" : "\n替班待命 · 須本人當班且同事離勤") : "") +
             "\n每園日 60 秒，前後各半。現在第 " +
             Math.floor((w.time % 600) / 10) +
             " 秒 · " +
             (working(w, m) ? "排班中" : "未排班") +
             "。收班後完成在途工單並計薪至返回。故障先於區內偏好。\n連站每趟最多兩單，有餘料才攜帶第二組。下班或疲勞滿就返站。",
         );
+      if (a.partner) {
+        action(m.backup ? "停止跨區替班" : "啟用跨區替班", () => {
+          const issue = toggleBackup(w, second);
+          run(issue, m.backup ? "已啟用 · 同事下班、休息或受訓時可代修" : "已停止 · 在途工單照常完成");
+        }, !!m.backup).setAttribute("aria-pressed", String(!!m.backup));
+      }
       action(m.paired ? "改為單站檢修" : "啟用連站檢修", () => {
         if (m.paired) delete m.paired;
         else m.paired = true;

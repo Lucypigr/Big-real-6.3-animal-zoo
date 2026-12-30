@@ -14,6 +14,9 @@ export const priorities = [
 ] as const;
 export const limit = 12;
 type Mechanic = {
+  backup?: true;
+  covering?: true;
+  covered?: number;
   paired?: true;
   spare?: true;
   since: number;
@@ -262,19 +265,49 @@ export function inUse(w: World, p: number) {
     (k) => !!k && (k.p === p || k.path.includes(p) || k.job === p),
   );
 }
+export function toggleBackup(w: World, second = false) {
+  const team = w.personnel;
+  if (!team?.partner) return "請先增聘維護乙";
+  const member = second ? team.partner : team;
+  if (member.backup) delete member.backup;
+  else member.backup = true;
+  return "";
+}
+// Coverage expands the automatic service area only. It never calls an
+// off-duty worker back, changes an explicit order or transfers a live job.
+export function canCover(w: World, second = false) {
+  const team = w.personnel;
+  if (!team?.partner) return false;
+  const member = second ? team.partner : team;
+  const other = second ? team : team.partner;
+  return !!member.backup && working(w, member) && !member.rest &&
+    !member.course && member.fatigue < 300 &&
+    (!working(w, other) || !!other.rest || !!other.course || other.fatigue >= 300);
+}
+function acceptJob(w: World, team: Personnel, member: Mechanic, p: number, way: number[]) {
+  const second = member !== team;
+  if (!team.queue.includes(p) && canCover(w, second) &&
+      !assigned(w, second ? "維護乙" : "維護員", p))
+    member.covering = true;
+  member.staff.job = p;
+  member.staff.path = way;
+  team.queue = team.queue.filter(n => n !== p);
+}
 export function candidates(w: World, second = false) {
   const a = w.personnel!;
   const score = (p: number) =>
     (closedForRepair(w, p) ? 100 : 0) +
     (a.priority.startsWith(w.land[p].type) ? 20 : 0) +
     a.wear[p];
+  const cover = canCover(w, second);
+  const own = (p: number) => assigned(w, second ? "維護乙" : "維護員", p);
   const automatic = Object.keys(a.wear)
     .map(Number)
     .filter(
       (p) =>
         w.watch?.incident?.door !== p &&
         a.wear[p] >= 8 &&
-        assigned(w, second ? "維護乙" : "維護員", p) &&
+        (own(p) || (cover && assigned(w, second ? "維護員" : "維護乙", p))) &&
         !claimed(a, p) &&
         !a.queue.includes(p),
     );
@@ -283,6 +316,7 @@ export function candidates(w: World, second = false) {
     ...automatic.sort(
       (p, q) =>
         score(q) - score(p) ||
+        (cover ? Number(own(q)) - Number(own(p)) : 0) ||
         Math.abs(x(p) - 7) + z(p) - Math.abs(x(q) - 7) - z(q) ||
         p - q,
     ),
@@ -374,9 +408,7 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
     for (const p of jobs) {
       const way = path(w, k.p, p);
       if (!way) continue;
-      k.job = p;
-      k.path = way;
-      team.queue = team.queue.filter((n) => n !== p);
+      acceptJob(w, team, a, p, way);
       break;
     }
     if (k.job === null) {
@@ -400,6 +432,10 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
   a.status = "檢修中";
   if (++k.work >= workTime(a)) {
     a.repairs++;
+    if (a.covering) {
+      a.covered = (a.covered ?? 0) + 1;
+      delete a.covering;
+    }
     team.stock--;
     clearWork(w, team, k.job);
     k.work = 0;
@@ -407,14 +443,12 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
     k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
     a.status = "檢修完成";
     // Choose again on site: orders may have been claimed or removed en route.
-    if (a.spare && a.paired && duty && a.fatigue < 300) {
+    if (a.spare && a.paired && duty && !a.rest && a.fatigue < 300) {
       for (const p of candidates(w, a !== team)) {
         const next = path(w, k.p, p);
         if (!next) continue;
         delete a.spare;
-        k.job = p;
-        k.path = next;
-        team.queue = team.queue.filter((n) => n !== p);
+        acceptJob(w, team, a, p, next);
         a.status = "連站檢修";
         return;
       }
@@ -494,6 +528,9 @@ export function validPersonnel(w: World) {
     completed = 0;
   for (const [i, m] of workers.entries()) {
     if (
+      (m.backup !== undefined && (m.backup !== true || !a.partner)) ||
+      (m.covering !== undefined && (m.covering !== true || !a.partner || m.staff?.job == null)) ||
+      (m.covered !== undefined && (!a.partner || !nat(m.covered) || !m.covered || m.covered > m.repairs)) ||
       (m.paired !== undefined && m.paired !== true) ||
       (m.spare !== undefined &&
         (m.spare !== true ||
