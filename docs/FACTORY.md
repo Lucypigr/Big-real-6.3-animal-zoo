@@ -697,3 +697,7 @@ python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更�
 ### 0.2.113 · 短頸澤龜 3 → 5
 
 tools/terrapin.py 為北美地圖龜和佛羅里達紅腹龜加入甲緣、頭紋、盾片與腹色分支。python3 tools/factory.py --species mapturtle --species redbelly 生成六檔。因共用腳本變更，另以 --family terrapin 補驗三種既有成品，九檔內容未變。--plan 回報 96 種無待建。node test/terrapins.ts 新增三階模型的相對體高及足展差異驗證。SPECIES=北美地圖龜,佛羅里達紅腹龜 可篩選 tools/terrapin.mjs 取樣。[實景與限制](marsh-02113.md)。
+
+### 0.2.115 · 加強餐登錄
+
+src/trayMenu.ts 的 meals 依 rigContract 的 family 給預設配方。跨食性的熊、澤龜及二疊紀母版設為 null，逐種在 individual 指定。新增物種時核對 src/care.ts 的食性說明及 feedFor 的飼料類別。tools/contract.mjs 在 python3 tools/factory.py --plan 時核對登錄、配方與價格。程式無法判定食性研究正確與否，需個別核對。node test/rounds.ts 逐種驗收取食與照護入帳。本輪輸出 Rebuild: [] of 96，配方調整不牽動 GLB。

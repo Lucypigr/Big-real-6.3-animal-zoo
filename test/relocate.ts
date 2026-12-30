@@ -195,3 +195,15 @@ test("跨園遷入整個家系須有足額名額，拒絕不動兩園資金", ()
   assert.equal(target.limits!.赤狐, 3);
   assert.equal(target.peers![0].limits, undefined);
 });
+
+test("已用餐保留剩餘飽足時間，遷園不帶走未付款的餐單", () => {
+  const w = family();
+  w.animals[0].mealPlan = 137;
+  w.animals[1].mealPlan = -1;
+  const offer = prepare(w, 1, 3);
+  assert.equal(offer.error, "");
+  const moved = reload(offer.world!);
+  assert.equal(moved.animals[0].mealPlan,137);
+  assert.equal(moved.animals[1].mealPlan,undefined);
+  assert.equal(w.animals[1].mealPlan,-1);
+});

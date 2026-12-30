@@ -1,3 +1,4 @@
+import {mealLabel,orderMeal} from "./nutrition.ts";
 import {relayPanel} from "./relayPanel.ts";
 import {intakePanel} from "./intakePanel.ts";
 import { cashPanel } from "./cashStudyPanel.ts";
@@ -2321,10 +2322,18 @@ function render() {
       render();
     });
     const list = document.createElement("ol");
+    const meal = action(mealLabel(a), () => {
+      note(orderMeal(w,a));
+      refreshCare?.();
+    });
+    meal.className = "meal-order";
     list.id = "journal";
     section.append(list);
     let previous = "";
     refreshCare = () => {
+      const label = mealLabel(a);
+      if (meal.textContent !== label) meal.textContent = label;
+      meal.disabled = (a.mealPlan ?? 0) > 0;
       const goal = a.path.at(-1);
       const why =
         a.action === "覓食"

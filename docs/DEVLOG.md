@@ -987,3 +987,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.114 · goal2 · 基準 9e163fc
 
 營運 → 混養管理 → 雙區演練園 → 異齒龍與梅花鹿，從補給排程查看飼料。src/trayMenu.ts 共用通行規則，provisions、view 及 supplyPanel 依可達動物顯示盤位。共用庫存與舊存檔不變。docs/mixed-02114.md 記錄九檔及 sim 選測、建置、觸控模擬與甲槽存讀通過。96 種候選，正式 0，未發布。下一步擴展家族與照護，物種營養配方及 iPhone 實機待驗。
+
+### 2026-12-30 · 0.2.115 · goal2 · 基準 cd0006e
+
+營運 → 動物清單 → 個體 → 活動紀錄 → 預約加強餐。src/nutrition.ts 與 world、journal、archive、relocate 串接到臺扣款、缺款回復普通餐、飢餓增速減半 300 刻、取消與跨園。src/trayMenu.ts 與 tools/contract.mjs 核對 29 母版及物種配方，96 種無需重建。docs/meal-02115.md 記錄全種取食測試、建置與 Chromium 橫直向觸控、甲槽及舊檔重載。正式合格仍 0，未發布。下一步補齊食材供應及跨家族實景驗收，保留 iPhone 實機待驗。

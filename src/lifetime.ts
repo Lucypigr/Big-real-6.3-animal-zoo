@@ -1,3 +1,4 @@
+import {validMeal} from "./nutrition.ts";
 import { forgetCheck } from "./rounds.ts";
 import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
@@ -234,7 +235,7 @@ export function validLife(w: World, ids: Set<number>) {
         (!a.passport && birth < 0))
     )
       return false;
-    if (!validJournal(a, r.at, catalog[a.species].domain === "水生"))
+    if (!validMeal(a) || !validJournal(a, r.at, catalog[a.species].domain === "水生"))
       return false;
     if (r.origin !== undefined) {
       if (

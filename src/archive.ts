@@ -1,3 +1,4 @@
+import {validMeal} from "./nutrition.ts";
 import { nursingPair } from "./nursing.ts";
 import {validBush} from "./shrubs.ts";
 import {validSurface} from "./surface.ts";
@@ -174,7 +175,7 @@ function parse(
   for (const a of w.animals)
     requireValue(
       Object.hasOwn(catalog, a.species) &&
-        validJournal(a, w.time, catalog[a.species].domain === "水生") &&
+        validMeal(a) && validJournal(a, w.time, catalog[a.species].domain === "水生") &&
         (a.lastAir === undefined ||
           (isAirBreather(a.species) &&
             int(a.lastAir) &&

@@ -1,3 +1,4 @@
+
 import { room } from "./population.ts";
 import {buildCanopy} from "./climbingFrame.ts";
 import {isPrimate} from "./primates.ts";
@@ -123,6 +124,8 @@ function departure(
       passport: { ...key, hop: key.hop + 1 },
       health: a.health,
       hunger: a.hunger,
+      // Paid nutrition travels with the animal. Pending orders stay off the receiving ledger.
+      ...(a.mealPlan && a.mealPlan > 0 ? {mealPlan:a.mealPlan} : {}),
       energy: a.energy,
       thirst: a.thirst,
       action: "適應",

@@ -1,3 +1,4 @@
+import { recipe } from "../src/trayMenu.ts";
 import { rigContracts } from "../src/fauna.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -13,6 +14,11 @@ export function checkPlan(rows) {
       producer,
       master.family === "sail" ? "river" : master.family,
       asset + " 製作家族",
+    );
+    const meal = recipe(master);
+    assert.ok(
+      meal.name && Number.isSafeInteger(meal.price) && meal.price > 0,
+      asset + " 加強餐",
     );
     remaining.delete(asset);
   }

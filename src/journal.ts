@@ -1,3 +1,4 @@
+import {recipe} from "./trayMenu.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
 import { milestone, seniorAt } from "./growth.ts";
 import { N, x, z, catalog, type World } from "./world.ts";
@@ -23,6 +24,8 @@ export type EventEntry = {
     | "互動"
     | "成年"
     | "亞成年"
+    | "加強餐"
+    | "加強餐缺款"
     | "高齡加餐"
     | "高齡照護"
     | "老年";
@@ -56,6 +59,8 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
       )
         return false;
       prev = e.at;
+      if(e.kind==="加強餐缺款")return e.value===0;
+      if(e.kind==="加強餐")return e.value===recipe(a).price;
       if(e.kind==="高齡加餐")return e.value===20 && e.at>=seniorAt(a);
       if(e.kind==="高齡照護")return e.value===0 && e.at>=seniorAt(a);
       if (e.kind === "浮升換氣")
@@ -95,6 +100,8 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if(e.kind==="加強餐缺款")return "經費不足，改吃普通餐，未加扣款";
+  if(e.kind==="加強餐")return "加強餐 · 照護費 $"+e.value;
   if(e.kind==="高齡加餐")return "高齡加餐 · 體力 +20";
   if(e.kind==="高齡照護")return "獸醫完成高齡照護";
   if(e.kind==="跨架抵達")return "跨架抵達 · ("+(x(e.value)+1)+", "+(z(e.value)+1)+")";

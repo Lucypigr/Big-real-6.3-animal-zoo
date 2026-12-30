@@ -470,3 +470,82 @@ test("高齡加餐不補超過 80 體力的個體，用完不自動續購", () =
   assert.equal(w.life!.supplement, undefined);
   assert.equal(buySupplement(w), "");
 });
+
+import { catalog, type Species } from "../src/world.ts";
+import { statement } from "../src/finance.ts";
+import { orderMeal, satietyTicks } from "../src/nutrition.ts";
+import { recipe } from "../src/trayMenu.ts";
+const mealReload = (world: World) =>
+  decode(JSON.stringify({world,date:"2026-12-30"})).world;
+
+test("全物種實際抵達食臺才收加強餐照護費，原餐照扣一份", () => {
+  for (const species of Object.keys(catalog) as Species[]) {
+    const w = demo(species);
+    openLedger(w);
+    const a = w.animals[0];
+    const initial = w.cash;
+    assert.match(orderMeal(w,a),/已預約/);
+    assert.equal(initial,w.cash);
+    const stock = () => w.land.reduce((n,c)=>n+(c.type==="食臺"?c.stock:0),0);
+    let before = stock();
+    while (w.time < 2400 && a.mealPlan === -1) {
+      before = stock();
+      assert.equal(statement(w,true)?.delta("care"),0,species);
+      tick(w);
+    }
+    assert.equal(a.mealPlan,satietyTicks,species);
+    assert.equal(a.action,"進食",species);
+    assert.ok(before>stock(),species);
+    assert.equal(statement(w,true)?.delta("care"),recipe(a).price,species);
+    assert.equal(mealReload(w).animals[0].mealPlan,satietyTicks,species);
+  }
+});
+
+test("預約與餐後存讀不重扣，三十秒後食慾恢復，拒絕損壞的剩餘時間",()=>{
+  const initial = demo("錦鯉");
+  openLedger(initial);
+  orderMeal(initial,initial.animals[0]);
+  const w = mealReload(initial);
+  for(let i=0;i<300 && w.animals[0].mealPlan===-1;i++) tick(w);
+  const paid = mealReload(w);
+  const a = paid.animals[0];
+  assert.equal(a.mealPlan,300);
+  assert.match(orderMeal(paid,a),/仍在生效/);
+  const control = structuredClone(paid);
+  delete control.animals[0].mealPlan;
+  for(let i=0;i<300;i++){tick(paid);tick(control);}
+  assert.equal(a.hunger*2,control.animals[0].hunger);
+  assert.equal(a.mealPlan,undefined);
+  const before=a.hunger;
+  tick(paid);
+  assert.ok(Math.abs(a.hunger-before-0.09)<1e-8);
+  assert.equal(statement(paid,true)?.delta("care"),10);
+  for(const bad of [0,-2,301,1.5,NaN]) {
+    a.mealPlan=bad;
+    assert.throws(()=>mealReload(paid));
+  }
+});
+
+test("取消不扣款，途中缺款仍吃普通餐，補款可重新預約",()=>{
+  const w=demo("梅花鹿");
+  const a=w.animals[0], cash=w.cash;
+  orderMeal(w,a);
+  assert.match(orderMeal(w,a),/已取消/);
+  assert.equal(w.cash,cash);
+  orderMeal(w,a);
+  w.open=false;
+  w.cash=0;
+  for(let i=0;i<1200 && a.mealPlan===-1;i++) tick(w);
+  assert.equal(a.action,"進食");
+  assert.equal(a.hunger,0);
+  assert.equal(a.journal?.at(-1)?.kind,"加強餐缺款");
+  assert.match(orderMeal(w,a),/經費不足/);
+  w.cash=cash;
+  assert.match(orderMeal(w,a),/已預約/);
+});
+
+test("同一母版可依物種切換食材與費用，配方不由外觀決定",()=>{
+  assert.deepEqual(recipe({species:"北美地圖龜"}),{name:"螺貝蟲粒",price:12});
+  assert.deepEqual(recipe({species:"佛羅里達紅腹龜"}),{name:"水草嫩葉",price:8});
+  assert.notEqual(recipe({species:"錦鯉"}).name,recipe({species:"港灣鼠海豚"}).name);
+});

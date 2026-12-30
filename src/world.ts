@@ -1,3 +1,4 @@
+import {appetiteFactor, serveMeal} from "./nutrition.ts";
 import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
@@ -221,6 +222,7 @@ type Animal = Mobile & {
   restEnergy?: number;
   lastAir?: number;
   hunger: number;
+  mealPlan?: number; // -1 ordered, positive = remaining ticks after consumption
   thirst: number;
   energy: number;
   health: number;
@@ -1250,7 +1252,7 @@ export function tick(w: World) {
       a.hunger +
         (cold ? 0.09 + cold * climateLoad(a) : 0.09) *
           (1 + nursery[a.species].appetite * young) *
-          (young ? 1 : appetite(a)),
+          (young ? 1 : appetite(a)) * (a.mealPlan ? appetiteFactor(a) : 1),
     );
   }
   waitForFamily(w, visits, seeking);
@@ -1552,6 +1554,7 @@ export function tick(w: World) {
       if (fish) a.mealSource = meal;
       else a.mealPortion = portion;
       logEvent(a, w.time, "進食", a.hunger);
+      if (a.mealPlan === -1) serveMeal(w,a);
       if (w.life?.supplement) supplementMeal(w, a);
       a.hunger = 0;
       a.action = "進食";
