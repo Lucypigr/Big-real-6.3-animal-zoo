@@ -47,6 +47,17 @@ def coat(p):
         light=dot*sat(1.3+cloud*.8)
         mark=sat(.71*cloud+.17*grain)+sat(2*grain-1)*.23
         mark=np.where(u>.47,sat(1.78*np.cos(122*s)),mark)
+    elif p["asset"]=="brachyura":
+        # Dark freckles continue all the way to the margin. Pale islands
+        # interrupt the field without thinning the characteristic edge.
+        patches=sat((cloud-1.08)*3)*sat((.51-s)*42)
+        light=.83*patches + .22*pearl
+        mark=sat(dot*1.22+.27*sat((.012-dist*.03)*80))*sat((.55-s)*44)
+    elif p["asset"]=="miraletus":
+        # Paired blue ocelli with dark pupils, ink rim and warm outer halo.
+        ring=np.hypot((s-.217)*.95,side-.161)
+        mark=.62*dot*sat((.46-s)*36)
+        light=.32*pearl*sat(cloud)
     elif p["asset"]=="undulata":
         contour=np.sin(38*s+3.2*np.sin(15*r)+.49*cloud)+.69*np.cos(48*r-6*s)
         mark=sat((.18-np.abs(contour))*16)
@@ -61,6 +72,9 @@ def coat(p):
     bg=np.array(p["ground"])[None,None,:]+(9*cloud+5*grain+4*pore+9*ridges)[...,None]
     rgb=bg+(np.array([49,33,19])-bg)*sat(mark)[...,None]
     rgb+=(np.array([245,230,184])-rgb)*sat(light)[...,None]
+    if p["asset"]=="miraletus":
+        for radius,hue in [(.049,[227,175,84]),(.042,[38,27,32]),(.034,[68,151,194]),(.021,[27,49,96]),(.012,[19,28,40])]:
+            rgb+=(np.array(hue)-rgb)*sat((radius-ring)*460)[...,None]
     relief=.09*pore+.065*grain+.28*ridges+.056*cloud
     normal=np.stack((np.roll(relief,1,1)-np.roll(relief,-1,1),np.roll(relief,-1,0)-np.roll(relief,1,0),np.ones_like(u)*1.84),axis=2)
     normal/=np.linalg.norm(normal,axis=2,keepdims=True)

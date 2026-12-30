@@ -39,6 +39,14 @@
     },
     "source": "28d984272fd02d093f6a73e102cdd79c83b23591af5b6cff308be56918574c95"
   },
+  "brachyura": {
+    "outputs": {
+      "brachyura-far.glb": "429f14249a0b8b352bec9f99f1d67d32fd8de6d22a9902bd4994096a82278684",
+      "brachyura-mid.glb": "e764dff9f4f5a75ad2fb078f146c0f06302c5e9ef313d58abd61b6dd679f07ba",
+      "brachyura.glb": "8fea0dd8f6bc4d0f7685b42e986e4d809ae3119db4dfa5344dbd58121d948496"
+    },
+    "source": "575caee6663ae02092e555b59c82e4a0110c281ed1e0fb0c9e5e977f3cda7a96"
+  },
   "brown-bear": {
     "outputs": {
       "brown-bear-far.glb": "29ee50f1fc70c8023784ea571407e958527d1842392679c01df552da5d37b9dd",
@@ -101,7 +109,7 @@
       "clavata-mid.glb": "6b5a7e4733e2c5e773d15a771b2036fdd36e8a2d725bc9bab9e5bde333f31a7a",
       "clavata.glb": "04039e1b544975bd8d7e825157f999b2d7555069523f1b2f39eb2ae8f145951f"
     },
-    "source": "2df3cf7a702d1947afcce71204d046417e8679264e955d70c1bedebe71c207ba"
+    "source": "691f51b71355ff09779da3c281de78e9506d94696aa472f71d4b525614dc061c"
   },
   "clidastes": {
     "outputs": {
@@ -343,6 +351,14 @@
     },
     "source": "7f154593d1b72c27bf06efad0fe946654909c726cb0ce12a6697ed386a7f20aa"
   },
+  "miraletus": {
+    "outputs": {
+      "miraletus-far.glb": "269d8b9905d0993df23f40ac03ea02b5f5983aec0af6fc3957c847cb088cbfc1",
+      "miraletus-mid.glb": "81889a9ea3d42193d456be187e2bf20b63b44926c150719aed4d9a9f768e7df5",
+      "miraletus.glb": "e7a760326e7132e3fe1e62f7e5dd42bfdce2beab4bf7d10fcd68f30075527424"
+    },
+    "source": "4a3a774f5ad97386e37b76548c50a4f2876a4e6bf9badffacaca7c94e844c20b"
+  },
   "mixosaurus": {
     "outputs": {
       "mixosaurus-far.glb": "b79df4c63bd29739486f459364bb861d3f95a7aa5fc225fa3b221beb7a70504f",
@@ -357,7 +373,7 @@
       "montagui-mid.glb": "fc78bb1051543ffa8817b6d3a9deade6d744a7782680ff5fd2353c0d40a28849",
       "montagui.glb": "baa036fc5ad88f982bed91ae11aa116f4e32b5b637cbf1f82e1a8dfeb645e9f1"
     },
-    "source": "5ac1bc657b0d41658e33a74d31d7f02c09aa92f5e8ff6d85694f75806abb50cd"
+    "source": "68fed55a74eae0a410a94185878d5a2b7e270899b6504256aef6877326478659"
   },
   "moon-bear": {
     "outputs": {
@@ -605,7 +621,7 @@
       "undulata-mid.glb": "1bee64382437ad82fd0049334d463ba1723ae1bff3148f584b9e76dc0b2c1b10",
       "undulata.glb": "661004a85e4e85ce79dbac8faae9a64f7cba0dfb3d7bdd14940269aba7f23017"
     },
-    "source": "0a866e0fb1d5f3541b1e9b274c84fbef8aec31bbe60824510c88b6824a8a5975"
+    "source": "09e92136c34b660841abae4a90879e85663acb04698df6a3539e95853c315ec5"
   },
   "velociraptor": {
     "outputs": {

@@ -243,6 +243,8 @@ const plates: Record<string, [string, string, string?]> = {
   ],
   clavata: ["背上隆起的棘刺有寬基部，尾部深淺交錯。幼體主要吃小型甲殼類。", wiki + "Raja_clavata"],
   undulata: ["背側深色曲線旁常有小白點。常在東大西洋與地中海的沙泥海底活動。", wiki + "Raja_undulata"],
+  brachyura: ["細小深斑一路延伸到胸鰭邊緣，可與鰭邊較淡的斑點鰩比較。", wiki + "Blonde_ray"],
+  miraletus: ["兩側胸鰭各有一枚帶藍色環紋的眼斑，真正的眼睛位在吻部後方。", wiki + "Brown_ray"],
   montagui: ["背側散布暗色斑點，胸鰭邊緣留白。扁平身體可藏在海底。", wiki + "Raja_montagui"],
   smallspotted: [
     "腹面較淺，背側散布小斑點。牠會產下有卷鬚的卵鞘。",

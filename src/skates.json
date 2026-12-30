@@ -27,6 +27,24 @@
       "speed": 0.221,
       "stride": 0.514,
       "cost": 420
+    },
+    "金斑鰩": {
+      "asset": "brachyura",
+      "latin": "Raja brachyura",
+      "domain": "水生",
+      "length": 1.114,
+      "speed": 0.201,
+      "stride": 0.747,
+      "cost": 595
+    },
+    "藍眼斑鰩": {
+      "asset": "miraletus",
+      "latin": "Raja miraletus",
+      "domain": "水生",
+      "length": 0.668,
+      "speed": 0.232,
+      "stride": 0.465,
+      "cost": 475
     }
   }
 }

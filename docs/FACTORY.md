@@ -649,3 +649,9 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 
 ### 0.2.54 · 鹿科與北極狐的季節層
 保留三階 antler_l／antler_r 角根及 neutralUV.equid 中性材質取樣，季節不另匯出模型。src/moult.ts 從園區時鐘與護照來源編號推導角長和毛色，src/markings.ts 將季節加入既有幾何快取索引，沿用骨架和 UV。鹿科母版變更後跑 node test/cervids.ts，永久角對照用 node test/bovids.ts。製作與設備限制見 [驗證紀錄](moult-0254.md)。
+
+### 0.2.61 · 底棲鰩科擴至五種
+
+沿用 43 骨母版。src/skates.json 管物種鍵和游速，tools/skates.json 管幾何、背棘、振幅與種子，tools/skates.py 管背面圖案。src/skates.ts 和 src/fieldGuide.ts 分別接入繁育照護和辨識。執行 node test/skates.ts 檢查鍵值、學名、相對鰭盤比例與玩家流程。比例檢查可抓出只縮放、改色或誤用同一份參數，實際形態仍需回看。
+
+共用表皮演算法變更用 sh tools/export.sh --family skate --resume。這次五種回匯，三種既有成品逐位相同，只新增六檔。再次執行 sh tools/export.sh --family skate --plan 為空。單種資料調整可用 sh tools/export.sh --species brachyura --plan 確認範圍，再改用 --resume。建置後啟動 vite preview，用 URL 指向該站，執行 FISH=金斑鰩,藍眼斑鰩 node tools/skate.mjs。

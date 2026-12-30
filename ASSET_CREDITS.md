@@ -641,3 +641,9 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 ### 0.2.60 · 化石調查岩層
 三地九款岩層圖紋為專案原創 SVG，見 src/strataView.ts，配合 src/strata.ts 的虛構調查紀錄使用。無外部素材或新增費用。
+
+### 2026-12-30 · 0.2.61 · 底棲鰩科
+本專案原創，沿用專案資產授權。以 Blender 4.3.2、Python、NumPy、SciPy、Pillow 製作，來源為 tools/skate.py、tools/skates.py、tools/skates.json 及 src/skates.json。幾何、蒙皮、動作與表面貼圖均由本專案產生，未匯入外部美術。下列為圖鑑延伸閱讀，中文名為遊戲用名。
+
+- [金斑鰩 Raja brachyura](https://en.wikipedia.org/wiki/Blonde_ray) · 較寬長鰭盤、邊緣深斑與淺色斑塊。園區與追蹤鏡頭使用 public/brachyura.glb、public/brachyura-mid.glb、public/brachyura-far.glb。
+- [藍眼斑鰩 Raja miraletus](https://en.wikipedia.org/wiki/Brown_ray) · 較薄鰭盤、雙側藍色眼斑與金邊。園區與追蹤鏡頭使用 public/miraletus.glb、public/miraletus-mid.glb、public/miraletus-far.glb。

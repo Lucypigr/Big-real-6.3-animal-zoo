@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { skates, sandflats } from "../src/skates.ts";
+import shapes from "../tools/skates.json" with { type: "json" };
+import { skates, sandflats, skateModels } from "../src/skates.ts";
 import { demo, edit, tick, type World } from "../src/world.ts";
 import { decode } from "../src/archive.ts";
 import { care } from "../src/care.ts";
@@ -84,7 +85,10 @@ for (const name of skates) {
         assert.equal(fed.size, 4);
         assert.equal(w.animals.length, 4);
         assert.equal(growth(pup, w.time).stage, "成年");
-        assert.ok(w.animals.every(a=>a.health===100),name+" 混齡補給");
+        assert.ok(
+          w.animals.every((a) => a.health === 100),
+          name + " 混齡補給",
+        );
         assert.deepEqual(reload(w), w);
       }
     }
@@ -134,3 +138,30 @@ for (const name of skates) {
     assert.deepEqual(reload(w), w);
   });
 }
+
+test("鰩科量產：避免跨種誤用同一輪廓或只換色、縮放", () => {
+  assert.deepEqual(
+    Object.keys(shapes).sort(),
+    skates.map((n) => skateModels[n].asset).sort(),
+  );
+  assert.equal(
+    new Set(skates.map((n) => skateModels[n].latin)).size,
+    skates.length,
+  );
+  const ratios = (s: typeof shapes.clavata) => [
+    s.span / s.disc,
+    s.apex / s.disc,
+    s.rostrum / s.disc,
+    s.eye / s.disc,
+  ];
+  for (const [i, a] of Object.values(shapes).entries()) {
+    for (const b of Object.values(shapes).slice(i + 1)) {
+      const other = ratios(b);
+      assert.ok(
+        ratios(a).filter((v, j) => Math.abs(v / other[j] - 1) > 0.01).length >=
+          2,
+        "檢查鰭展、翼尖、吻部與眼位對鰭盤的比例",
+      );
+    }
+  }
+});

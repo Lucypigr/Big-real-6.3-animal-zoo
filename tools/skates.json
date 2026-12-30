@@ -46,5 +46,37 @@
       102
     ],
     "seed": 359
+  },
+  "brachyura": {
+    "span": 0.356,
+    "eye": 0.108,
+    "disc": 0.522,
+    "apex": 0.224,
+    "rostrum": 0.058,
+    "depth": 1.09,
+    "drive": 0.967,
+    "thorn": 29,
+    "ground": [
+      197,
+      163,
+      105
+    ],
+    "seed": 751
+  },
+  "miraletus": {
+    "span": 0.316,
+    "eye": 0.099,
+    "disc": 0.465,
+    "apex": 0.205,
+    "rostrum": 0.054,
+    "depth": 0.936,
+    "drive": 1.17,
+    "thorn": 25,
+    "ground": [
+      155,
+      112,
+      81
+    ],
+    "seed": 868
   }
 }
