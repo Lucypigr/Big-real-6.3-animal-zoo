@@ -1,3 +1,4 @@
+import { percidMap } from "./school.ts";
 import { felids, isFelid } from "./felids.ts";
 import { dromaeosaurs } from "./dromaeosaurs.ts";
 import { isBeakedGrazer } from "./ceratopsians.ts";
@@ -7,6 +8,7 @@ import { isGrazer } from "./equids.ts";
 import { active } from "./expedition.ts";
 import {
   catalog,
+  demo, edit, N, pondAccess,
   links,
   x,
   z,
@@ -20,7 +22,7 @@ type Animal = World["animals"][number];
 type Pair = { hunter: number; target: number; since: number };
 export type Mixing = {
   version: 1;
-  mode: "草食共棲" | "風險管理" | "分隔";
+  mode: "雙鱸共棲" | "草食共棲" | "風險管理" | "分隔";
   alerts: Pair[];
   pauseOnAlert?: boolean;
   until: number;
@@ -32,10 +34,40 @@ const hunters = new Set<Species>(["棕熊", ...felids, ...dromaeosaurs, "異齒�
 const prey = (s: Species) =>
   (isGrazer(s) && !isElephant(s) && !isSauropod(s)) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
 export const predatorPair=(hunter:Species,target:Species)=>hunters.has(hunter)&&prey(target);
+const adultArea = percidMap(p=>p.space.area);
+const isPerch = (s: Species) => s === "河鱸" || s === "黃鱸";
+export function perchPond(juvenile = false) {
+  const w = demo("河鱸", juvenile, true);
+  const modeError = setMixing(w, "雙鱸共棲");
+  if (modeError) throw Error(modeError);
+  for (const p of [5 + 8*N, 7 + 9*N, 8 + 8*N]) {
+    const error = edit(w,p,"黃鱸");
+    if (error) throw Error(error);
+  }
+  return w;
+}
+function perchReport(w: World) {
+  const seen = new Set<number>(), lines: string[] = [];
+  for (const a of w.animals) {
+    if (!isPerch(a.species) || seen.has(a.p)) continue;
+    const { cells, stations } = pondAccess(w,a.p);
+    for (const p of cells) seen.add(p);
+    const group = w.animals.filter(b=>cells.has(b.p));
+    const river = group.filter(b=>b.species==="河鱸").length;
+    const yellow = group.filter(b=>b.species==="黃鱸").length;
+    const need = river*adultArea.河鱸 + yellow*adultArea.黃鱸;
+    const advice = cells.size < need ? "擴池 "+(need-cells.size)+" 格" :
+      stations.size < 2 ? "請分岸設臺並補料" : "留意幼魚與食物競爭";
+    lines.push("池內 #"+a.id+" · 河鱸 "+river+"／黃鱸 "+yellow+" · 成體水域 "+cells.size+"/"+need+" 格 · 有料食臺 "+stations.size+" · "+advice);
+  }
+  return lines.join("\n");
+}
 export function shares(w: World, a: Species, b: Species) {
   if (a === b) return true;
   const mode = w.mixing?.mode;
   if (!mode || mode === "分隔") return false;
+  if (isPerch(a) && isPerch(b)) return mode === "雙鱸共棲" || mode === "風險管理";
+  if (mode === "雙鱸共棲") return false;
   if ((isGrazer(a) || isBeakedGrazer(a)) && (isGrazer(b) || isBeakedGrazer(b))) return true;
   return (
     mode === "風險管理" &&
@@ -265,6 +297,8 @@ export function mixingText(w: World, brief=false) {
           : "，已恢復") +
         "\n"
       : "") +
+    (m?.mode==="雙鱸共棲" || m?.mode==="風險管理" ? perchReport(w)+"\n" : "") +
+    "雙鱸共棲允許河鱸與黃鱸同池，每尾預留 3 格，分岸供食。風險管理也允許雙鱸。\n" +
     "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許大型貓科、棕熊、馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。大型貓科先觀察，預警兩秒後可加速接近。先分區並保持供食，緊急分流暫停追逐 30 秒。"
   );
 }
@@ -275,7 +309,7 @@ export function validMixing(w: World) {
   if (
     !m ||
     m.version !== 1 ||
-    !["草食共棲", "風險管理", "分隔"].includes(m.mode) ||
+    !["雙鱸共棲", "草食共棲", "風險管理", "分隔"].includes(m.mode) ||
     !n(m.injuries) ||
     !n(m.rescues) ||
     !n(m.until) ||

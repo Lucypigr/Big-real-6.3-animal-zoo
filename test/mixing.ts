@@ -116,3 +116,45 @@ test("追逐預警可在四倍速低幀率中斷，存讀後繼續不重播或�
  const bad=JSON.parse(JSON.stringify(restored));bad.mixing.pauseOnAlert="true";
  assert.throws(()=>reload(bad));
 });
+
+test("雙鱸需要明確啟用，分隔失敗保留模式，異種不替代同種魚群", async () => {
+  const {demo} = await import("../src/world.ts");
+  const {neighbours} = await import("../src/shoaling.ts");
+  const w = demo("河鱸");
+  const cash = w.cash;
+  assert.match(edit(w,81,"黃鱸"),/分隔/);
+  assert.equal(w.cash,cash);
+  assert.equal(setMixing(w,"雙鱸共棲"),"");
+  assert.equal(edit(w,81,"黃鱸"),"");
+  assert.equal(w.cash,cash-225);
+  assert.equal(neighbours(w,w.animals[3]).length,0);
+  assert.match(edit(w,83,"玻璃梭鱸"),/分隔/);
+  assert.match(setMixing(w,"分隔"),/隔開/);
+  assert.equal(reload(w).mixing?.mode,"雙鱸共棲");
+  assert.match(mixingText(w),/擴池 3 格/);
+  for(const p of [126,127,128])assert.equal(edit(w,p,"池塘"),"");
+  assert.match(mixingText(w),/12\/12 格/);
+  assert.equal(setMixing(w,"風險管理"),"");
+  assert.match(setMixing(w,"草食共棲"),/隔開/);
+});
+
+test("雙鱸隊首被圍時逐格讓路，兩岸供食及巡診在讀檔後繼續", async () => {
+  const { perchPond } = await import("../src/mixing.ts");
+  const { recruit, request } = await import("../src/vet.ts");
+  const w = perchPond();
+  for (const p of [81, 83, 97]) assert.equal(edit(w, p, "黃鱸"), "");
+  assert.match(mixingText(w), /擴池 8 格/);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  for (const id of [4, 1]) assert.equal(request(w, id), "");
+  run(w, 151);
+  const r = reload(w);
+  const fed = new Set<number>();
+  for (let i = 151; i < 1500; i++) {
+    tick(r);
+    for (const a of r.animals) if (a.action === "進食") fed.add(a.id);
+  }
+  assert.equal(fed.size, 9);
+  assert.deepEqual(r.vet!.history.map(h => h.id), [4, 1]);
+  assert.ok(r.keeper!.delivered > 0);
+});

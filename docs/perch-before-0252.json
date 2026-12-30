@@ -1,0 +1,182 @@
+[
+  {
+    "dense": false,
+    "seed": 11,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        970
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 73,
+    "deliveries": 4
+  },
+  {
+    "dense": false,
+    "seed": 29,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        1005
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 41,
+    "deliveries": 4
+  },
+  {
+    "dense": false,
+    "seed": 47,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        992
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 41,
+    "deliveries": 3
+  },
+  {
+    "dense": false,
+    "seed": 61,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        1044
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 41,
+    "deliveries": 4
+  },
+  {
+    "dense": false,
+    "seed": 497,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        966
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 41,
+    "deliveries": 4
+  },
+  {
+    "dense": false,
+    "seed": 983,
+    "visits": [
+      [
+        4,
+        310
+      ],
+      [
+        1,
+        1047
+      ]
+    ],
+    "ate": 6,
+    "maxHunger": 59,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 11,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 29,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 47,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 61,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 497,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  },
+  {
+    "dense": true,
+    "seed": 983,
+    "visits": [
+      [
+        4,
+        273
+      ]
+    ],
+    "ate": 7,
+    "maxHunger": 100,
+    "deliveries": 4
+  }
+]

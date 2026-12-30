@@ -44,7 +44,7 @@ import {canopyPanel} from "./canopyPanel.ts";
 import { enrichmentPanel } from "./enrichmentPanel.ts";
 import { shiftsPanel } from "./shiftsPanel.ts";
 import { personnelPanel } from "./personnelPanel.ts";
-import { setMixing, divert, mixingText, newThreat, firstThreat } from "./mixing.ts";
+import { perchPond, setMixing, divert, mixingText, newThreat, firstThreat } from "./mixing.ts";
 import { terrapins } from "./terrapins.ts";
 import { BrushPanel } from "./brushPanel.ts";
 import { exchangePanel } from "./exchangePanel.ts";
@@ -1394,7 +1394,7 @@ function render() {
       if (p.textContent !== text) p.textContent = text;
     };
     refreshCare();
-    for (const mode of ["分隔", "草食共棲", "風險管理"] as const)
+    for (const mode of ["分隔", "草食共棲", "雙鱸共棲", "風險管理"] as const)
       action(
         mode,
         () => {
@@ -2444,6 +2444,7 @@ function render() {
       ...hadrosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...stegosaurs.map((n) => [n + "園", () => demo(n, mixed)] as const),
       ...terrapins.map((n) => [n + "園", () => demo(n, mixed)] as const),
+      ["雙鱸共棲池", () => perchPond(mixed)],
       ["錦鯉池", () => demo("錦鯉", mixed)],
       ["草原試養園", () => demo("普氏野馬", mixed)],
       ...foxes.map((name) => [name + "園", () => demo(name, mixed)] as const),

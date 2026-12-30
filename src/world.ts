@@ -1177,6 +1177,7 @@ export function tick(w: World) {
           capacity: number;
           queue: Animal[];
           moves?: ReturnType<typeof channelPlan>;
+          yieldStep?: { from: number; to: number };
         }
       >
     | undefined;
@@ -1557,6 +1558,22 @@ export function tick(w: World) {
             queue: members,
             moves: line && channelPlan(line, members, feeding),
           };
+          // In a crowded basin both front swimmers can be boxed in. Propagate
+          // a vacancy towards the first blocked approach, one real step at a
+          // time. Never pull a swimmer through the head of the queue.
+          const head = members[0];
+          if (!line && head && head.hunger >= 45 && !head.path.length &&
+              !near(head.p).some(clear) &&
+              !feeding(head.p)) {
+            const block = route(w,head.p,true,feeding,allowed)?.[0];
+            if (block !== undefined && occupied.has(block)) {
+              const vacancy = route(w,block,true,clear,(_,p)=>
+                p!==head.p && pond.cells.has(p));
+              if (vacancy?.length) bank.yieldStep = {
+                from: vacancy.at(-2) ?? block, to: vacancy.at(-1)!
+              };
+            }
+          }
           for (const p of pond.cells) queues.set(p, bank);
         }
         const { queue, capacity } = bank;
@@ -1573,6 +1590,11 @@ export function tick(w: World) {
           }
           // A tired standby can use the normal rest path below.
         } else {
+          if (bank.yieldStep?.from === a.p && clear(bank.yieldStep.to)) {
+            a.path = [bank.yieldStep.to];
+            a.action = "讓出水道";
+            continue;
+          }
           const rank = queue.indexOf(a);
           if (rank >= 0 && rank < capacity) {
             const direct = route(w, a.p, true, feeding, (_, d) => clear(d));
