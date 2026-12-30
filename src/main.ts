@@ -1,3 +1,4 @@
+import {mealRunPanel} from "./mealRunPanel.ts";
 import {pantryPanel} from "./pantryPanel.ts";
 import {mealLabel,orderMeal} from "./nutrition.ts";
 import {relayPanel} from "./relayPanel.ts";
@@ -1936,7 +1937,10 @@ function render() {
     });
   } else if(tab==="站間調撥"){
     refreshCare=relayPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear(),n=>v.visitSite(n,true));
+  } else if(tab==="食材配送"){
+    refreshCare=mealRunPanel(w,p,action,()=>{tab="加強餐食材";render()},()=>edits.clear(),i=>v.visitSite(i,true));
   } else if(tab==="加強餐食材"){
+    action("食臺配送",()=>{tab="食材配送";render()});
     refreshCare=pantryPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear());
   } else if(tab==="入口倉"){
     action("加強餐食材",()=>{tab="加強餐食材";render()});

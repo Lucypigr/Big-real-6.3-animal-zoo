@@ -1,5 +1,6 @@
 import { allocate } from "./finance.ts";
-import { feedFor, mealPrices, type Feed } from "./trayMenu.ts";
+import { feedFor } from "./trayMenu.ts";
+import { mealPrices, type Feed } from "./mealPrices.ts";
 import type { World } from "./world.ts";
 
 export const feeds = Object.keys(mealPrices) as Feed[];
@@ -7,6 +8,7 @@ export const pack = 4,
   transit = 30;
 export const packPrice = (f: Feed) => mealPrices[f] * 3;
 type Bin = {
+  sites?: Record<number, number>;
   received: number;
   issued: number;
   remaining?: number;
@@ -24,7 +26,12 @@ export function balance(w: World, f: Feed) {
     if (a.pantryMeal) held++;
     if (!a.mealPlan) eligible++;
   }
-  return { stock, held, free: stock - held, eligible };
+  const r = w.depot?.relay;
+  const away = r?.parcel?.feed === f && r.phase !== "取貨" ? r.parcel.qty : 0;
+  const staged = b?.sites
+    ? Object.values(b.sites).reduce((n, x) => n + x, 0)
+    : 0;
+  return { stock, held, free: stock - held - away - staged, eligible };
 }
 
 // A consignment is independent of keeper cargo. The supplier settles at
@@ -51,7 +58,7 @@ export function cancelPack(w: World, f: Feed) {
 export function receivePacks(w: World) {
   const pantry = w.depot!.pantry!;
   for (const f of feeds) {
-    const b = pantry[f];
+    const b: Bin | undefined = pantry[f];
     if (!b?.remaining || --b.remaining) continue;
     delete b.remaining;
     const price = packPrice(f);
@@ -102,7 +109,7 @@ export function validPantry(w: World) {
     return false;
   let cost = 0;
   for (const f of feeds) {
-    const b = pantry[f];
+    const b: Bin | undefined = pantry[f];
     if (b === undefined) {
       if (w.animals.some((a) => a.pantryMeal && feedFor(a.species) === f))
         return false;
@@ -124,6 +131,22 @@ export function validPantry(w: World) {
           b.remaining > transit))
     )
       return false;
+    if (b.sites !== undefined) {
+      if (!b.sites || typeof b.sites !== "object" || Array.isArray(b.sites))
+        return false;
+      for (const [key, qty] of Object.entries(b.sites)) {
+        const p = Number(key);
+        if (
+          !Number.isInteger(p) ||
+          String(p) !== key ||
+          w.land[p]?.type !== "食臺" ||
+          !Number.isInteger(qty) ||
+          qty < 1 ||
+          qty > 4
+        )
+          return false;
+      }
+    }
     const { free, stock } = balance(w, f);
     if (
       free < 0 ||

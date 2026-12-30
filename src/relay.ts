@@ -1,3 +1,4 @@
+import {handleParcel,validMealRun,type Parcel} from "./mealRun.ts";
 import {
   deliveryPath,
   gate,
@@ -16,6 +17,7 @@ import { unloadTicks } from "./staffSkill.ts";
 
 // Local stock is already paid for. It never enters the gate's consignment balance.
 export type Relay = {
+  parcel?: Parcel;
   aid?: true;
   branch?: "入倉" | "出倉";
   amount?: 10; // Five by default, including saves from before cart relays.
@@ -36,7 +38,7 @@ export function lockedStore(w: World, p: number) {
   return !!r && (r.from === p || r.to === p);
 }
 export function carried(r?: Relay) {
-  return !r || r.phase === "取貨" ? 0 : (r.amount ?? portion);
+  return !r || r.phase === "取貨" ? 0 : (r.parcel?.qty ?? r.amount ?? portion);
 }
 export function relayStart(
   w: World,
@@ -172,14 +174,14 @@ export function cancelRelay(w: World) {
   if (r.phase !== "退回") {
     r.phase = "退回";
     r.work = 0;
-    k.status = "原站退貨";
+    k.status = r.parcel?"食材退回入口":"原站退貨";
   }
 }
 export function relayTick(w: World, occupied: Map<number, number>) {
   const k = w.keeper!,
     d = w.depot!,
     r = d.relay!;
-  const target = r.phase === "送達" ? r.to : r.from;
+  const target = r.parcel || r.phase === "送達" ? r.to : r.from;
   if (!receivingEdges(w, target).includes(k.p)) {
     r.work = 0;
     if (!k.path.length || occupied.has(k.path[0])) {
@@ -203,6 +205,7 @@ export function relayTick(w: World, occupied: Map<number, number>) {
   k.status = "調撥" + r.phase + "中";
   if (++r.work < unloadTicks(w)) return;
   r.work = 0;
+  if(r.parcel)return handleParcel(w,r);
   const c = w.land[target],
     amount = r.amount ?? portion;
   if (r.phase === "取貨") {
@@ -278,6 +281,7 @@ export function validRelay(w: World) {
     w.skills?.補給員?.remaining
   )
     return false;
+  if(r.parcel!==undefined)return validMealRun(w,r);
   if (
     !Number.isInteger(r.from) ||
     !Number.isInteger(r.to) ||

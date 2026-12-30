@@ -152,16 +152,19 @@ export function relayPanel(
         ? "請先啟用入口倉"
         : r
           ? (r.aid ? "自動支援 · " : "") +
-            (r.branch === "出倉" ? bin : info)(r.from) +
-            " → " +
-            (r.branch === "入倉" ? bin : info)(r.to) +
+            (r.parcel
+              ? r.phase==="送達"
+                ? "入口倉 · "+r.parcel.feed+" → "+info(r.to)
+                : info(r.to)+" → 入口倉 · "+r.parcel.feed
+              : (r.branch === "出倉" ? bin : info)(r.from) + " → " +
+                (r.branch === "入倉" ? bin : info)(r.to)) +
             "\n" +
             (w.keeper?.cart ? "推車" : "徒步") +
             r.phase +
             " · 攜帶 " +
             carried(r) +
             " / " +
-            (r.amount ?? 5) +
+            (r.parcel?.qty ?? r.amount ?? 5) +
             " 份"
           : mode === "管理"
             ? "分倉每站 $" +

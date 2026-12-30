@@ -1,0 +1,870 @@
+{
+  "version": "0.2.117",
+  "passed": 96,
+  "rows": [
+    {
+      "species": "黑鳶",
+      "family": "aviary",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 1256,
+      "error": ""
+    },
+    {
+      "species": "白腹海鵰",
+      "family": "aviary",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 1256,
+      "error": ""
+    },
+    {
+      "species": "哈斯特鷹",
+      "family": "aviary",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 200,
+      "error": ""
+    },
+    {
+      "species": "虹鱒",
+      "family": "school",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 536,
+      "error": ""
+    },
+    {
+      "species": "北極紅點鮭",
+      "family": "school",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 541,
+      "error": ""
+    },
+    {
+      "species": "北極茴魚",
+      "family": "school",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 538,
+      "error": ""
+    },
+    {
+      "species": "河鱸",
+      "family": "percid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 540,
+      "error": ""
+    },
+    {
+      "species": "黃鱸",
+      "family": "percid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 539,
+      "error": ""
+    },
+    {
+      "species": "玻璃梭鱸",
+      "family": "percid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 534,
+      "error": ""
+    },
+    {
+      "species": "錦鯉",
+      "family": "koi",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 544,
+      "error": ""
+    },
+    {
+      "species": "赤狐",
+      "family": "fox",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 599,
+      "error": ""
+    },
+    {
+      "species": "北極狐",
+      "family": "fox",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 576,
+      "error": ""
+    },
+    {
+      "species": "普氏野馬",
+      "family": "equid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 380,
+      "meal": 642,
+      "error": ""
+    },
+    {
+      "species": "平原斑馬",
+      "family": "equid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 380,
+      "meal": 615,
+      "error": ""
+    },
+    {
+      "species": "格氏斑馬",
+      "family": "equid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 312,
+      "meal": 623,
+      "error": ""
+    },
+    {
+      "species": "山斑馬",
+      "family": "equid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 1756,
+      "error": ""
+    },
+    {
+      "species": "楔齒龍",
+      "family": "permian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 608,
+      "error": ""
+    },
+    {
+      "species": "切齒龍",
+      "family": "permian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 576,
+      "error": ""
+    },
+    {
+      "species": "櫛椎龍",
+      "family": "permian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 380,
+      "meal": 615,
+      "error": ""
+    },
+    {
+      "species": "基龍",
+      "family": "permian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 312,
+      "meal": 643,
+      "error": ""
+    },
+    {
+      "species": "異齒龍",
+      "family": "sail",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 682,
+      "error": ""
+    },
+    {
+      "species": "灣鱷",
+      "family": "river",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 767,
+      "error": ""
+    },
+    {
+      "species": "小斑貓鯊",
+      "family": "catshark",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 550,
+      "error": ""
+    },
+    {
+      "species": "條紋貓鯊",
+      "family": "catshark",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 544,
+      "error": ""
+    },
+    {
+      "species": "豹紋貓鯊",
+      "family": "catshark",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 547,
+      "error": ""
+    },
+    {
+      "species": "梅花鹿",
+      "family": "cervid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 733,
+      "error": ""
+    },
+    {
+      "species": "印度花鹿",
+      "family": "cervid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 611,
+      "error": ""
+    },
+    {
+      "species": "白尾鹿",
+      "family": "cervid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 611,
+      "error": ""
+    },
+    {
+      "species": "普通魚龍",
+      "family": "ichthyosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 526,
+      "error": ""
+    },
+    {
+      "species": "狹翼魚龍",
+      "family": "ichthyosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 524,
+      "error": ""
+    },
+    {
+      "species": "混魚龍",
+      "family": "ichthyosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 534,
+      "error": ""
+    },
+    {
+      "species": "細吻魚龍",
+      "family": "ichthyosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 526,
+      "error": ""
+    },
+    {
+      "species": "豪夫魚龍",
+      "family": "ichthyosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 528,
+      "error": ""
+    },
+    {
+      "species": "喙嘴翼龍",
+      "family": "pterosaur",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 1255,
+      "error": ""
+    },
+    {
+      "species": "矛頜翼龍",
+      "family": "pterosaur",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 200,
+      "error": ""
+    },
+    {
+      "species": "真雙型齒翼龍",
+      "family": "pterosaur",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 734,
+      "error": ""
+    },
+    {
+      "species": "掘頜龍",
+      "family": "pterosaur",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 2038,
+      "error": ""
+    },
+    {
+      "species": "曲頜形翼龍",
+      "family": "pterosaur",
+      "loan": false,
+      "p": 95,
+      "unloaded": 193,
+      "meal": 648,
+      "error": ""
+    },
+    {
+      "species": "巴西龜",
+      "family": "terrapin",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 808,
+      "error": ""
+    },
+    {
+      "species": "錦龜",
+      "family": "terrapin",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 840,
+      "error": ""
+    },
+    {
+      "species": "鑽紋龜",
+      "family": "terrapin",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 1581,
+      "error": ""
+    },
+    {
+      "species": "北美地圖龜",
+      "family": "terrapin",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 2076,
+      "error": ""
+    },
+    {
+      "species": "佛羅里達紅腹龜",
+      "family": "terrapin",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 840,
+      "error": ""
+    },
+    {
+      "species": "祖尼角龍",
+      "family": "ceratopsian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 626,
+      "error": ""
+    },
+    {
+      "species": "原角龍",
+      "family": "ceratopsian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 640,
+      "error": ""
+    },
+    {
+      "species": "纖角龍",
+      "family": "ceratopsian",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 654,
+      "error": ""
+    },
+    {
+      "species": "迅猛龍",
+      "family": "dromaeosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 627,
+      "error": ""
+    },
+    {
+      "species": "恐爪龍",
+      "family": "dromaeosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 609,
+      "error": ""
+    },
+    {
+      "species": "振元龍",
+      "family": "dromaeosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 636,
+      "error": ""
+    },
+    {
+      "species": "蛇頸龍",
+      "family": "plesiosaur",
+      "loan": true,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 525,
+      "error": ""
+    },
+    {
+      "species": "海洋龍",
+      "family": "plesiosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 528,
+      "error": ""
+    },
+    {
+      "species": "絲萊龍",
+      "family": "plesiosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 524,
+      "error": ""
+    },
+    {
+      "species": "小鎖龍",
+      "family": "plesiosaur",
+      "loan": true,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 524,
+      "error": ""
+    },
+    {
+      "species": "始蛇頸龍",
+      "family": "plesiosaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 527,
+      "error": ""
+    },
+    {
+      "species": "硬椎龍",
+      "family": "mosasaur",
+      "loan": true,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 523,
+      "error": ""
+    },
+    {
+      "species": "龍骨齒龍",
+      "family": "mosasaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 530,
+      "error": ""
+    },
+    {
+      "species": "磷酸鹽龍",
+      "family": "mosasaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 526,
+      "error": ""
+    },
+    {
+      "species": "阿氏海蜥",
+      "family": "mosasaur",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 527,
+      "error": ""
+    },
+    {
+      "species": "長吻伸展龍",
+      "family": "mosasaur",
+      "loan": true,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 523,
+      "error": ""
+    },
+    {
+      "species": "港灣鼠海豚",
+      "family": "cetacean",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 526,
+      "error": ""
+    },
+    {
+      "species": "黑白海豚",
+      "family": "cetacean",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 524,
+      "error": ""
+    },
+    {
+      "species": "赫氏矮海豚",
+      "family": "cetacean",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 527,
+      "error": ""
+    },
+    {
+      "species": "釘狀龍",
+      "family": "stegosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 626,
+      "error": ""
+    },
+    {
+      "species": "華陽龍",
+      "family": "stegosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 619,
+      "error": ""
+    },
+    {
+      "species": "重慶龍",
+      "family": "stegosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 619,
+      "error": ""
+    },
+    {
+      "species": "棘背鰩",
+      "family": "skate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 554,
+      "error": ""
+    },
+    {
+      "species": "波紋鰩",
+      "family": "skate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 548,
+      "error": ""
+    },
+    {
+      "species": "斑點鰩",
+      "family": "skate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 547,
+      "error": ""
+    },
+    {
+      "species": "金斑鰩",
+      "family": "skate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 551,
+      "error": ""
+    },
+    {
+      "species": "藍眼斑鰩",
+      "family": "skate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 545,
+      "error": ""
+    },
+    {
+      "species": "虎",
+      "family": "felid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 612,
+      "error": ""
+    },
+    {
+      "species": "花豹",
+      "family": "felid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 596,
+      "error": ""
+    },
+    {
+      "species": "美洲獅",
+      "family": "felid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 612,
+      "error": ""
+    },
+    {
+      "species": "獵豹",
+      "family": "felid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 570,
+      "error": ""
+    },
+    {
+      "species": "雪豹",
+      "family": "felid",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 626,
+      "error": ""
+    },
+    {
+      "species": "南非劍羚",
+      "family": "bovid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 733,
+      "error": ""
+    },
+    {
+      "species": "彎角劍羚",
+      "family": "bovid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 827,
+      "error": ""
+    },
+    {
+      "species": "旋角羚",
+      "family": "bovid",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 783,
+      "error": ""
+    },
+    {
+      "species": "甲龍",
+      "family": "ankylosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 626,
+      "error": ""
+    },
+    {
+      "species": "包頭龍",
+      "family": "ankylosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 612,
+      "error": ""
+    },
+    {
+      "species": "祖魯龍",
+      "family": "ankylosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 612,
+      "error": ""
+    },
+    {
+      "species": "棕熊",
+      "family": "bear",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 583,
+      "error": ""
+    },
+    {
+      "species": "亞洲黑熊",
+      "family": "bear",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 741,
+      "error": ""
+    },
+    {
+      "species": "洞熊",
+      "family": "bear",
+      "loan": false,
+      "p": 96,
+      "unloaded": 278,
+      "meal": 611,
+      "error": ""
+    },
+    {
+      "species": "副櫛龍",
+      "family": "hadrosaur",
+      "loan": true,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 598,
+      "error": ""
+    },
+    {
+      "species": "冠龍",
+      "family": "hadrosaur",
+      "loan": false,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 741,
+      "error": ""
+    },
+    {
+      "species": "埃德蒙頓龍",
+      "family": "hadrosaur",
+      "loan": true,
+      "p": 96,
+      "unloaded": 210,
+      "meal": 598,
+      "error": ""
+    },
+    {
+      "species": "臺灣獼猴",
+      "family": "primate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 677,
+      "error": ""
+    },
+    {
+      "species": "日本獼猴",
+      "family": "primate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 1294,
+      "error": ""
+    },
+    {
+      "species": "獅尾獼猴",
+      "family": "primate",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 677,
+      "error": ""
+    },
+    {
+      "species": "歐羅巴龍",
+      "family": "sauropod",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 642,
+      "error": ""
+    },
+    {
+      "species": "馬扎爾龍",
+      "family": "sauropod",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 834,
+      "error": ""
+    },
+    {
+      "species": "阿馬加龍",
+      "family": "sauropod",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 1918,
+      "error": ""
+    },
+    {
+      "species": "非洲草原象",
+      "family": "elephant",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 834,
+      "error": ""
+    },
+    {
+      "species": "亞洲象",
+      "family": "elephant",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 642,
+      "error": ""
+    },
+    {
+      "species": "長毛象",
+      "family": "elephant",
+      "loan": false,
+      "p": 80,
+      "unloaded": 176,
+      "meal": 763,
+      "error": ""
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {serveLocal} from "./mealRun.ts";
 import {appetiteFactor, serveMeal} from "./nutrition.ts";
 import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
@@ -481,6 +482,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";
   if(tool==="拆除" && w.depot?.branches?.[p]) return "請先在站間調撥撤除分倉";
   if(lockedStore(w,p) && tool!=="治療") return "站間調撥中，請先完成或退貨";
   if(w.watch?.sluice && guardSluice(w,p,tool))return "水閘保留區，請先至安全中心拆除水閘";
@@ -684,7 +686,7 @@ export function edit(
     const k = w.keeper;
     if (k) {
       const relay=w.depot?.relay;
-      if(relay && !deliveryPath(w,gate,relay.from)){
+      if(relay && !relay.parcel && !deliveryPath(w,gate,relay.from)){
         Object.assign(c,old);invalidate(w,p);return "請保留調撥退貨通路";
       }
       const from = k.t > 0 ? k.path[0] : k.p;
@@ -934,7 +936,17 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock > 10)
   )
     recall(k);
-  if(w.depot?.relay){relayTick(w,occupied);return;}
+  const returningMeal=w.depot?.relay?.parcel && w.depot.relay.phase==="退回";
+  if(w.depot?.relay){
+    if(!returningMeal){relayTick(w,occupied);return;}
+    // Keep the load unavailable until the keeper physically reaches the gate.
+    if(k.p===gate){
+      delete w.depot.relay;
+      if(k.cart)delete k.cart.local;
+      k.status="食材已回倉";
+      return;
+    }
+  }
   if(k.cart?.local && k.p===gate) delete k.cart.local;
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
   if(w.depot?.active && w.staff && k.job===null && k.p===gate){
@@ -948,7 +960,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
   }
   if (w.staff && !onShift(w,"補給員")) { k.status=shiftStatus(w,"補給員"); return; }
   if (w.skills?.補給員?.remaining && studying(w,"補給員")) return;
-  if (k.cart && w.staff && !closing(w,"補給員") && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
+  if (!returningMeal && k.cart && w.staff && !closing(w,"補給員") && k.job===null && !k.cart.returning && (!k.path.length || k.p===gate)) {
     for(const p of orders(k)) if(w.land[p].stock>10)removeOrder(k,p);
     if(k.p===gate&&(k.requested===null||k.status==="等待動物讓路")&&w.time%10!==0)return;
     const dest=planCart(w,k,occupied);
@@ -1556,6 +1568,7 @@ export function tick(w: World) {
       else a.mealPortion = portion;
       logEvent(a, w.time, "進食", a.hunger);
       if (a.mealPlan === -1) serveMeal(w,a);
+      else if (!a.mealPlan && w.depot?.pantry) serveLocal(w,meal,a);
       if (w.life?.supplement) supplementMeal(w, a);
       a.hunger = 0;
       a.action = "進食";

@@ -24,6 +24,7 @@ export type EventEntry = {
     | "互動"
     | "成年"
     | "亞成年"
+    | "食臺加強餐"
     | "倉儲加強餐"
     | "加強餐"
     | "加強餐缺款"
@@ -60,6 +61,7 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
       )
         return false;
       prev = e.at;
+      if(e.kind==="食臺加強餐")return Number.isInteger(e.value)&&e.value>=0&&e.value<N*N;
       if(e.kind==="倉儲加強餐")return e.value===1;
       if(e.kind==="加強餐缺款")return e.value===0;
       if(e.kind==="加強餐")return e.value===recipe(a).price;
@@ -102,6 +104,7 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if(e.kind==="食臺加強餐")return "食臺加強餐 · "+(x(e.value)+1)+","+(z(e.value)+1);
   if(e.kind==="倉儲加強餐")return "加強餐 · 使用庫存一份";
   if(e.kind==="加強餐缺款")return "經費不足，改吃普通餐，未加扣款";
   if(e.kind==="加強餐")return "加強餐 · 照護費 $"+e.value;

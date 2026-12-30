@@ -11,7 +11,8 @@ import {
   type World,
 } from "./world.ts";
 
-export type Feed = "植物" | "魚料" | "顆粒";
+import { mealPrices, type Feed } from "./mealPrices.ts";
+export type { Feed } from "./mealPrices.ts";
 export function plantDiet(s: Species | undefined) {
   return (
     s === "佛羅里達紅腹龜" ||
@@ -120,7 +121,6 @@ const individual: Partial<Record<Species, string>> = {
   長毛象: "禾草莎草",
   日本獼猴: "堅果鮮果",
 };
-export const mealPrices = { 植物: 8, 魚料: 12, 顆粒: 10 };
 export function recipe({ species }: { species: Species }) {
   const name =
     individual[species] ?? meals[rigContract(catalog[species].asset).family];

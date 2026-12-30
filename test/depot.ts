@@ -878,3 +878,102 @@ test("三類食材同刻到貨超過預算，缺款批次不阻擋較便宜的�
   assert.equal(balance(w,"顆粒").stock,4);
   assert.ok(restore(w).depot!.pantry!.魚料!.declined);
 });
+
+import {startMealRun} from "../src/mealRun.ts";
+import {receivingEdges} from "../src/world.ts";
+
+function parcelPark(cart=false) {
+  const w=demo("錦鯉");
+  assert.equal(toggleDepot(w),"");
+  assert.equal(requestPack(w,"顆粒"),"");
+  until(w,()=>w.time===30);
+  if(cart)assert.equal(setCircuit(w,true),"");
+  return w;
+}
+for(const cart of [false,true])test((cart?"推車":"步行")+"送加強餐，在途撤回、鄰格卸貨、回收與存讀皆不重發",()=>{
+  let w=parcelPark(cart);
+  assert.equal(startMealRun(w,80,"顆粒"),"");
+  assert.equal(balance(w,"顆粒").free,0);
+  assert.equal(reservePack(w,"顆粒"),0);
+  until(w,()=>w.keeper!.p!==gate && w.keeper!.t>0);
+  w=restore(w);
+  cancelRelay(w);
+  assert.equal(balance(w,"顆粒").free,0);
+  until(w,()=>!w.depot!.relay);
+  assert.equal(w.keeper!.p,gate);
+  assert.equal(balance(w,"顆粒").free,4);
+  assert.equal(startMealRun(w,80,"顆粒"),"");
+  until(w,()=>!!w.depot!.relay?.work);
+  w=restore(w);
+  assert.ok(receivingEdges(w,80).includes(w.keeper!.p));
+  assert.equal(w.depot!.pantry!.顆粒!.sites,undefined);
+  until(w,()=>!w.depot!.relay);
+  assert.equal(w.depot!.pantry!.顆粒!.sites![80],4);
+  assert.match(edit(w,80,"拆除"),/收回/);
+  until(w,()=>w.keeper!.p===gate);
+  assert.equal(startMealRun(w,80,"顆粒",true),"");
+  until(w,()=>w.depot!.relay?.phase==="退回");
+  w=restore(w);
+  assert.equal(balance(w,"顆粒").free,0);
+  until(w,()=>!w.depot!.relay);
+  assert.equal(balance(w,"顆粒").free,4);
+  assert.equal(statement(w,true)?.delta("care"),30);
+  assert.equal(restore(w).depot!.pantry!.顆粒!.issued,0);
+});
+test("未預約動物只吃抵達那一臺的對應餐，另一岸不扣，剩餘份數重載一致",()=>{
+  const w=parcelPark();
+  assert.match(startMealRun(w,80,"植物"),/對應動物/);
+  assert.equal(startMealRun(w,80,"顆粒"),"");
+  until(w,()=>w.depot!.pantry!.顆粒!.issued===1);
+  const a=w.animals.find(a=>a.journal?.some(e=>e.kind==="食臺加強餐"&&e.value===80))!;
+  assert.equal(a.mealPlan,300);
+  assert.equal(a.mealSource,80);
+  assert.equal(restore(w).depot!.pantry!.顆粒!.sites![80],3);
+  assert.equal(statement(w,true)?.delta("care"),30);
+});
+test("配送途中工作區改變後退回，拒絕超載、假站及重複分配",()=>{
+  let w=parcelPark();
+  assert.equal(startMealRun(w,80,"顆粒"),"");
+  until(w,()=>w.keeper!.p!==gate);
+  const forged=structuredClone(w);
+  forged.depot!.relay!.parcel!.qty=5;
+  assert.throws(()=>restore(forged));
+  forged.depot!.relay!.parcel!.qty=4;
+  forged.depot!.pantry!.顆粒!.sites={80:4};
+  assert.throws(()=>restore(forged));
+  forged.depot!.pantry!.顆粒!.sites={[gate]:1};
+  assert.throws(()=>restore(forged));
+  w.workzones={補給員:[[37,37]]};
+  until(w,()=>w.depot!.relay?.phase==="退回");
+  w=restore(w);
+  until(w,()=>!w.depot!.relay);
+  assert.equal(balance(w,"顆粒").free,4);
+  assert.match(startMealRun(w,80,"顆粒"),/工作區/);
+});
+
+test("已預留的餐不隨補給員出庫，食臺餐不蓋過個體預約",()=>{
+  const w=parcelPark();
+  assert.match(orderMeal(w,w.animals[1]),/已保留/);
+  assert.equal(startMealRun(w,80,"顆粒"),"");
+  assert.equal(w.depot!.relay!.parcel!.qty,3);
+  assert.equal(balance(w,"顆粒").free,0);
+  until(w,()=>!w.depot!.relay);
+  assert.equal(w.depot!.pantry!.顆粒!.sites![80],3);
+  until(w,()=>!w.animals[1].pantryMeal);
+  const events=w.animals[1].journal!;
+  assert.equal(events.filter(e=>e.kind==="倉儲加強餐").length,1);
+  assert.equal(events.filter(e=>e.kind==="食臺加強餐").length,0);
+  assert.equal(restore(w).depot!.pantry!.顆粒!.issued,1);
+});
+
+test("既有巡迴任務優先，不從途中領取入口倉食材",()=>{
+  const w=demo("錦鯉");
+  toggleDepot(w);
+  setCircuit(w,true);
+  requestPack(w,"顆粒");
+  until(w,()=>w.time===30);
+  assert.notEqual(w.keeper!.job,null);
+  const before=structuredClone(w);
+  assert.match(startMealRun(w,80,"顆粒"),/回到入口/);
+  assert.deepEqual(w,before);
+});
