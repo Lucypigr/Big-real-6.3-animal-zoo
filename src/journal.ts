@@ -29,6 +29,7 @@ export type EventEntry = {
     | "加強餐"
     | "加強餐缺款"
     | "高齡加餐"
+    | "安寧訪視"
     | "高齡照護"
     | "老年";
   value: number;
@@ -66,6 +67,7 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
       if(e.kind==="加強餐缺款")return e.value===0;
       if(e.kind==="加強餐")return e.value===recipe(a).price;
       if(e.kind==="高齡加餐")return e.value===20 && e.at>=seniorAt(a);
+      if(e.kind==="安寧訪視")return e.at>=seniorAt(a) && Number.isFinite(e.value) && e.value>=0 && e.value<=100;
       if(e.kind==="高齡照護")return e.value===0 && e.at>=seniorAt(a);
       if (e.kind === "浮升換氣")
         return isAirBreather(a.species) && e.value === 0;
@@ -109,6 +111,7 @@ export function describe(e: EventEntry) {
   if(e.kind==="加強餐缺款")return "經費不足，改吃普通餐，未加扣款";
   if(e.kind==="加強餐")return "加強餐 · 照護費 $"+e.value;
   if(e.kind==="高齡加餐")return "高齡加餐 · 體力 +20";
+  if(e.kind==="安寧訪視")return "獸醫完成安寧訪視 · 體力 " + Math.round(e.value);
   if(e.kind==="高齡照護")return "獸醫完成高齡照護";
   if(e.kind==="跨架抵達")return "跨架抵達 · ("+(x(e.value)+1)+", "+(z(e.value)+1)+")";
   if (e.kind === "登上樹架") return "登上樹架 · (" + (x(e.value)+1) + ", " + (z(e.value)+1) + ")";

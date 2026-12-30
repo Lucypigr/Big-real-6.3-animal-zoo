@@ -45,6 +45,8 @@ import { remainingDens } from "./blueprint.ts";
 import {starterSite} from "./starterSite.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { triagePanel } from "./triagePanel.ts";
+import { lifespan as naturalLifespan, windowTicks as careWindow } from "./lifetime.ts";
+import { farewellPanel } from "./farewellPanel.ts";
 import { memorialPanel } from "./memorial.ts";
 import { visitQuote } from "./vetAccess.ts";
 import { accessPanel, supplyRisk } from "./accessPlan.ts";
@@ -2448,6 +2450,14 @@ function renderPanel() {
       note,
     );
   } else if(tab==="生命紀念簿"){
+    if (w.life?.started !== undefined && memorialId === undefined)
+      action("安寧訪視", () => {
+        refreshCare = farewellPanel(w,section,p,action,()=>showMemorial(),attendCritical,()=>{
+          vetSelection=undefined;
+          tab="獸醫";
+          render();
+        });
+      });
     refreshCare = memorialPanel(w, section, p, action, showMemorial, () => {
       tab = "家譜";
       render();
@@ -3763,6 +3773,15 @@ async function start() {
       const followed = w.life && w.animals[focusIndex];
       const total = w.life?.records.length;
       tick(w);
+      if (w.life?.started !== undefined && w.time % 10 === 0) {
+        const start = w.life.started;
+        const entering = w.animals.filter(a=>{
+          const at = Math.max(start,naturalLifespan(a)-careWindow);
+          return at < w.time && at >= w.time-10;
+        });
+        if(entering.length) note(entering[0].species+" #"+entering[0].id+
+          (entering.length>1?" 等 "+entering.length+" 隻":"")+" 進入晚年照護期 · 生命紀念簿 → 安寧訪視");
+      }
       if (w.life && total!==w.life.records.length) {
         if(followed){
           focusIndex=w.animals.indexOf(followed);

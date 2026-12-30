@@ -4,7 +4,7 @@ import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
 import { nursery, seniorAt } from "./growth.ts";
 import { allocate } from "./finance.ts";
-import { logEvent, validJournal } from "./journal.ts";
+import { limit, logEvent, validJournal } from "./journal.ts";
 import { cancelFollowUp, revoke } from "./vet.ts";
 import { vigor } from "./family.ts";
 
@@ -27,6 +27,7 @@ export type Memorial = {
   criticalSince?: number;
 };
 export type Lifetime = {
+  quiet?: true;
   supplement?: { left: number; enabled: boolean };
   started?: number;
   critical: Record<number, number>;
@@ -65,6 +66,7 @@ export function toggleLife(w: World) {
   if (l.started === undefined) l.started = w.time;
   else {
     delete l.started;
+    delete l.quiet;
     l.critical = {};
   }
 }
@@ -88,6 +90,31 @@ export function due(w: World, a: Animal) {
     Math.max(l.started + windowTicks, lifespan(a)),
     (l.critical[a.id] ?? Infinity) + windowTicks,
   );
+}
+// Only the age forecast qualifies. A reversible health emergency is a
+// separate deadline and must never be used to infer old age.
+export function finalWindow(w: World, a: Animal) {
+  const since = w.life?.started;
+  if (since === undefined) return false;
+  const end = Math.max(since + windowTicks, lifespan(a));
+  return w.time >= seniorAt(a) && w.time >= end - windowTicks;
+}
+export function quietRemaining(w: World, a: Animal) {
+  if (!w.life?.quiet || a.farewellAt === undefined || a.farewellAt < w.life.started! ||
+      !finalWindow(w,a)) return 0;
+  return Math.max(0, a.farewellAt + 600 - w.time);
+}
+export function finishFarewell(w: World, a: Animal) {
+  if (!w.life?.quiet || !finalWindow(w,a) || quietRemaining(w,a)) return;
+  a.farewellAt = w.time;
+  logEvent(a, w.time, "安寧訪視", a.energy);
+}
+function validFarewell(a: Animal, now: number) {
+  const t = a.farewellAt;
+  return t === undefined || (Number.isSafeInteger(t) && t >= 0 && t <= now &&
+    t >= seniorAt(a) && t >= lifespan(a) - windowTicks &&
+    (a.journal?.some(e=>e.kind === "安寧訪視" && e.at === t) ||
+      (a.journal?.length === limit && a.journal[0].at >= t)));
 }
 export function pedigree(w: World) {
   return w.life?.records.length
@@ -176,7 +203,9 @@ export function lifeTick(w: World) {
 }
 export function validLife(w: World, ids: Set<number>) {
   const l = w.life;
-  if (l === undefined) return true;
+  if (l === undefined) return w.animals.every(a=>a.farewellAt === undefined);
+  if (l?.quiet !== undefined && (l.quiet !== true || l.started === undefined)) return false;
+  if (!w.animals.every(a=>validFarewell(a,w.time))) return false;
   const date = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= w.time;
   if (
     !l ||
@@ -235,7 +264,7 @@ export function validLife(w: World, ids: Set<number>) {
         (!a.passport && birth < 0))
     )
       return false;
-    if (!validMeal(a) || !validJournal(a, r.at, catalog[a.species].domain === "水生"))
+    if (!validFarewell(a,r.at) || !validMeal(a) || !validJournal(a, r.at, catalog[a.species].domain === "水生"))
       return false;
     if (r.origin !== undefined) {
       if (

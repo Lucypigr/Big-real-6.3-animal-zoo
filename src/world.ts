@@ -29,7 +29,7 @@ import {bridgeAnchor,type Span} from "./bridge.ts";
 import {friends,inclination,type Society} from "./bonds.ts";
 import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
 import { assigned,type Workzones } from "./workzones.ts";
-import { supplementMeal, lifeTick, type Lifetime } from "./lifetime.ts";
+import { quietRemaining, supplementMeal, lifeTick, type Lifetime } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
 import { practice, studying, unloadTicks, type Skills } from "./staffSkill.ts";
 import { cartPrice, cartSpeed, deferCart, planCart, type Cart } from "./circuit.ts";
@@ -234,6 +234,7 @@ type Animal = Mobile & {
   thirst: number;
   energy: number;
   health: number;
+  farewellAt?: number;
   weatherInjury?: import("./hazards.ts").WeatherInjury;
   waterInjury?: { at: number; cell: number; loss: number };
   action: string;
@@ -1825,7 +1826,8 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       continue;
     }
     if (
-      a.energy < 20 &&
+      (a.energy < 20 || (a.energy < 40 && a.hunger < 45 && a.thirst < 40 &&
+        quietRemaining(w,a) > 0)) &&
       (fish || (a.hunger < 45 && a.thirst < 40) || a.energy === 0)
     ) {
       // Do not sleep on the only serving point with another animal

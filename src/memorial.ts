@@ -50,6 +50,8 @@ export function memorialPanel(
       a.parents
         ? "母 #" + a.parents.dam + " · 父 #" + a.parents.sire
         : "引進個體",
+      a.farewellAt === undefined ? "" :
+        "最後一次安寧訪視 · 離世前 " + Math.ceil((at-a.farewellAt)/10) + " 秒",
       "子代 " + (children.map((b) => "#" + b.id).join("、") || "無"),
     ]
       .filter(Boolean)

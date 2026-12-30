@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { demo, tick, edit, type World } from "../src/world.ts";
 import { begin, related, founderBalance } from "../src/family.ts";
 import { pattern } from "../src/pigment.ts";
-import { toggleLife, lifespan, windowTicks } from "../src/lifetime.ts";
+import { finalWindow, quietRemaining, toggleLife, lifespan, windowTicks } from "../src/lifetime.ts";
 import { decode } from "../src/archive.ts";
 import { found } from "../src/federation.ts";
 import { prepare } from "../src/relocate.ts";
-import { recruit, vetHolds } from "../src/vet.ts";
+import { request, recruit, vetHolds } from "../src/vet.ts";
 import { openWard } from "../src/ward.ts";
 const reload = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
@@ -206,4 +206,77 @@ test("危重黑鳶落地等候最後一步，讀檔後仍須到場診察才用�
     return;
   }
   assert.fail("未觀察到危重個體落地等候");
+});
+
+function finalSeason() {
+  const w = demo("赤狐");
+  w.open = false;
+  w.time = lifespan(w.animals[0]) - windowTicks;
+  toggleLife(w);
+  w.life!.quiet = true;
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  assert.equal(request(w, 1), "");
+  return w;
+}
+test("安寧訪視需到場，讀檔後提早休息，離世時保留訪視而不改期限", () => {
+  const w = finalSeason();
+  const a = w.animals[0],
+    end = lifespan(a);
+  assert.ok(finalWindow(w, a));
+  while (!w.vet!.progress && w.time < end - 1) tick(w);
+  assert.ok(w.vet!.progress);
+  assert.equal(quietRemaining(w, a), 0);
+  const live = reload(w);
+  const patient = live.animals[0];
+  while (!patient.farewellAt && live.time < end - 1) tick(live);
+  assert.equal(live.vet!.stock, 2);
+  assert.equal(quietRemaining(live, patient), 600);
+  const saved = reload(live);
+  const earlier = structuredClone(saved);
+  earlier.animals[0].farewellAt!++;
+  assert.throws(() => reload(earlier));
+  for (const park of [saved, live]) {
+    const first = park.animals[0];
+    first.hunger = first.thirst = 10;
+    first.energy = 35;
+    first.path = [];
+    first.timer = 0;
+  }
+  delete saved.life!.quiet;
+  tick(live);
+  tick(saved);
+  assert.equal(patient.action, "休息");
+  assert.notEqual(saved.animals[0].action, "休息");
+  assert.equal(quietRemaining(saved, saved.animals[0]), 0);
+  while (live.time < end - 1) tick(live);
+  assert.equal(quietRemaining(live, patient), 0);
+  assert.equal(live.animals.length, 2);
+  tick(live);
+  const record = reload(live).life!.records.find((r) => r.animal.id === 1)!;
+  assert.equal(record.at, end);
+  assert.equal(record.reason, "高齡");
+  assert.equal(record.animal.farewellAt, patient.farewellAt);
+});
+test("病危期限不代替衰老，缺藥或未開啟時不發安寧效益", () => {
+  const young = demo("赤狐");
+  toggleLife(young);
+  young.life!.quiet = true;
+  young.animals[0].health = 0;
+  tick(young);
+  assert.equal(finalWindow(young, young.animals[0]), false);
+  toggleLife(young);
+  assert.equal(young.life!.quiet, undefined);
+  for (const missing of [true, false]) {
+    const w = finalSeason();
+    const a = w.animals[0];
+    if (missing) {
+      a.health = 60;
+      w.vet!.stock = 0;
+    } else delete w.life!.quiet;
+    for (let i = 0; i < 500 && !w.vet!.history.length; i++) tick(w);
+    assert.equal(w.vet!.history[0]?.outcome, missing ? "缺藥" : "正常");
+    assert.equal(a.farewellAt, undefined);
+    assert.equal(quietRemaining(w, a), 0);
+  }
 });

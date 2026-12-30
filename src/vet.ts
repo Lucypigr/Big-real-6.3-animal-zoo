@@ -1,3 +1,4 @@
+import { finishFarewell } from "./lifetime.ts";
 import { assigned } from "./workzones.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
@@ -426,6 +427,7 @@ function finish(w: World, v: Vet, a: Animal) {
     delete v.cases[a.id];
   }
   if (outcome !== "缺藥") {
+    finishFarewell(w,a);
     const due = v.followUp?.[a.id];
     if (due && due <= w.time) cancelFollowUp(w, a.id);
     else if (due && outcome === "已治療") v.followUp![a.id] = w.time + recoveryWindow;
