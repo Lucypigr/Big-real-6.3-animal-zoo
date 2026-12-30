@@ -24,7 +24,9 @@ export const rates = {
   房務員: 4,
   果攤員: 4,
 };
+type Morale = { start: number; points: number; recovering: boolean; awards: number; last: number };
 type Reserve = {
+  morale?: Morale;
   since: number;
   enabled: boolean;
   active: boolean;
@@ -44,7 +46,7 @@ type Entry = {
   on: boolean;
   closing: boolean;
   base: number;
-  morale?: { start: number; points: number; recovering: boolean; awards: number; last: number };
+  morale?: Morale;
 };
 export type Schedule = Partial<Record<Role, Entry>>;
 export function hired(w: World, r: Role) {
@@ -148,24 +150,28 @@ export function setShift(w: World, r: Role, shift: Shift) {
   e.shift = shift;
   return "";
 }
-export function pauseShift(w: World, r: Role) {
-  const e = w.shifts?.[r];
+function worker(w: World, r: Role, reserve: boolean) {
+  const entry = w.shifts?.[r];
+  return reserve ? entry?.reserve : entry;
+}
+export function pauseShift(w: World, r: Role, reserve = false) {
+  const e = worker(w,r,reserve);
   if (!e) return "請先選擇班次";
   if (e.rest) return "已排休息";
   e.rest = 60;
   return "";
 }
 // Four points per displayed percent, so rest and overtime accumulate exactly.
-export function supportTeam(w: World, r: Role) {
-  const e = w.shifts?.[r];
+export function supportTeam(w: World, r: Role, reserve = false) {
+  const e = worker(w,r,reserve);
   if (!e || !hired(w, r)) return "請先聘任並排班";
   if (e.morale) return "已啟用士氣";
   e.morale = { start: w.time, points: 320, recovering: false, awards: 0, last: -1 };
   return "";
 }
 export const bonusCost = 20;
-export function rewardTeam(w: World, r: Role) {
-  const m = w.shifts?.[r]?.morale;
+export function rewardTeam(w: World, r: Role, reserve = false) {
+  const m = worker(w,r,reserve)?.morale;
   if (!m || !hired(w, r)) return "請先聘任並啟用士氣";
   if (m.last >= 0 && w.time - m.last < 600) return "每 60 秒限發一次";
   if (m.points >= 400) return "士氣已滿";
@@ -214,14 +220,28 @@ export function creditReserve(w: World, r: Role) {
   const b = w.shifts?.[r]?.reserve;
   if (b?.active) b.completed++;
 }
+// Sample fatigue before adding this tick for either worker. A relief
+// worker finishing a route is still working, even with a rest queued.
+function moraleTick(person: Entry | Reserve, active: boolean, closing: boolean) {
+  const m = person.morale;
+  if (!m) return;
+  if (active) {
+    if (closing || person.fatigue >= 240) m.points = Math.max(0, m.points - 2);
+    if (m.points < 160) m.recovering = true;
+  } else {
+    m.points = Math.min(400, m.points + (person.rest ? 1 : 2));
+    if (m.points >= 240) m.recovering = false;
+  }
+}
 // Only one person can own the route. Never transfer the equipment or the
 // payroll clock mid-trip, even when the primary becomes available again.
 function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
   if (b.fatigue >= 300 && !b.rest) b.rest = 60;
   const away = finishing(w, r);
-  const available = !ready && b.enabled && !b.rest && e.shift !== "停班" &&
+  const available = !ready && b.enabled && !b.rest && !b.morale?.recovering && e.shift !== "停班" &&
     enabled(w, r) && !(r === "補給員" && w.skills?.補給員?.remaining);
   if (!away) b.active = available;
+  moraleTick(b, b.active, !available);
   if (!b.active) {
     b.fatigue = Math.max(0,b.fatigue - (b.rest ? 5 : 2));
     if (b.rest && !--b.rest) b.fatigue = 0;
@@ -252,15 +272,7 @@ export function clock(w: World) {
     e.on = ready || e.closing;
     if (e.reserve) rotate(w, r, e, e.reserve, ready);
     const primary = e.on && !e.reserve?.active;
-    if (m) {
-      if (primary) {
-        if (e.closing || e.fatigue >= 240) m.points = Math.max(0, m.points - 2);
-        if (m.points < 160) m.recovering = true;
-      } else {
-        m.points = Math.min(400, m.points + (e.rest ? 1 : 2));
-        if (m.points >= 240) m.recovering = false;
-      }
-    }
+    moraleTick(e, primary, e.closing);
     if (!primary) {
       e.off++;
       e.fatigue = Math.max(0, e.fatigue - (e.rest ? 5 : 2));
@@ -290,6 +302,8 @@ export function shiftStatus(w: World, r: Role) {
   if (e.closing) return "收班返程";
   if (e.rest) return "排休 " + Math.ceil(e.rest / 10) + " 秒";
   if (e.morale?.recovering) return "士氣恢復中";
+  if (!e.on && e.shift !== "停班" && e.reserve?.enabled && e.reserve.morale?.recovering)
+    return "替班士氣恢復中";
   if (!enabled(w, r)) return "未啟用勤務";
   if (e.since === w.time) return "待排班";
   return e.on ? "值勤" : "下班";
@@ -328,11 +342,12 @@ export function validShifts(w: World) {
       (r === "售貨員" && !w.retail?.hires)
     )
       return false;
-    const team = e.morale;
-    if (team !== undefined) {
+    for (const person of [e, e.reserve]) {
+      const team = person?.morale;
+      if (!person || team === undefined) continue;
       if (!team || Array.isArray(team) ||
           ![team.start, team.points, team.awards, team.last].every(Number.isSafeInteger) ||
-          team.start < e.since || team.start > w.time ||
+          team.start < person.since || team.start > w.time ||
           team.points < 0 || team.points > 400 ||
           typeof team.recovering !== "boolean" ||
           (team.recovering ? team.points >= 240 : team.points < 160) ||

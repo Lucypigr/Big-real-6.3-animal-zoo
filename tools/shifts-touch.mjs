@@ -77,7 +77,7 @@ try {
     await tap("排班 · 補給員");
     await tap("全天");
     await tap("增聘替班員 $90");
-    await tap("休息 6 秒");
+    await tap("正班休息 6 秒");
     const sub=await advance(w=>w.shifts.補給員.reserve.active);
     assert.equal(sub.shifts.補給員.reserve.worked,1);
     await shot("cover");
@@ -93,7 +93,38 @@ try {
     await tap("排班 · 清潔員");
   };
   await staff();
-  if (process.env.CLEAN_RESERVE) {
+  if (process.env.RELIEF) {
+    for (const name of ["晚班", "增聘替班員 $90", "啟用正班士氣制", "啟用替班士氣制"]) await tap(name);
+    const entry = w => w.shifts.清潔員;
+    const relief = w => entry(w).reserve;
+    const low = await advance(w => relief(w).morale.recovering);
+    assert.ok(relief(low).active && entry(low).closing && low.cleaning.staff.loose);
+    assert.equal(entry(low).morale.points, 400);
+    await shot("return");
+    for (const name of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(name);
+    assert.deepEqual(await state(), low);
+    await tap("營運");
+    await staff();
+    const rested = await advance(w => !relief(w).active && !relief(w).rest && relief(w).morale.points >=160);
+    assert.equal(relief(rested).completed,1);
+    assert.ok(relief(rested).morale.recovering);
+    await tap("發替班獎金 $20");
+    const paid = await state();
+    assert.equal(paid.cash, rested.cash-20);
+    assert.equal(relief(paid).morale.recovering,false);
+    assert.equal(entry(paid).morale.awards,0);
+    await tap("發替班獎金 $20");
+    assert.deepEqual(await state(),paid);
+    await shot("award");
+    await p.setViewportSize({width:844,height:390});
+    await tap("替班休息 6 秒");
+    assert.equal(relief(await state()).rest,60);
+    const again = await advance(w=>relief(w).active && !entry(w).closing);
+    assert.equal(relief(again).morale.awards,1);
+    await shot("back");
+    assert.deepEqual(errors,[]);
+    console.log("PASS",low.time,rested.time,again.time);
+  } else if (process.env.CLEAN_RESERVE) {
     await tap("晚班");
     await tap("增聘替班員 $90");
     const e = w => w.shifts.清潔員;

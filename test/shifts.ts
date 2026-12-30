@@ -490,3 +490,104 @@ test("清潔替班招募差一元不入帳，補足後暫停及恢復不重收�
   assert.equal(w.finance!.totals.wages,170);
   assert.equal(w.cash,0);
 });
+
+test("三種替班共用個人規則，獎金、冷卻、排休與存檔分開", () => {
+  for (const r of ["補給員","獸醫","清潔員"] as const) {
+    const w = demo();
+    if (r === "獸醫") recruit(w);
+    if (r === "清潔員") {
+      enableCleaning(w);
+      recruitCleaner(w);
+    }
+    setShift(w,r,"晚班");
+    assert.ok(supportTeam(w,r,true));
+    toggleReserve(w,r);
+    const old = reload(w);
+    assert.deepEqual(old,w);
+    assert.ok(!old.shifts![r]!.reserve!.morale);
+    assert.equal(supportTeam(w,r,true),"");
+    assert.equal(supportTeam(w,r),"");
+    const e = w.shifts![r]!, b = e.reserve!;
+    const cash = w.cash, wages = w.finance!.totals.wages;
+    assert.equal(rewardTeam(w,r,true),"");
+    assert.equal(e.morale!.points,320);
+    assert.equal(b.morale!.points,400);
+    assert.equal(rewardTeam(w,r),"");
+    assert.equal(w.cash,cash-40);
+    assert.equal(w.finance!.totals.wages,wages+40);
+    const paid=reload(w);
+    assert.ok(rewardTeam(w,r,true));
+    assert.ok(rewardTeam(w,r));
+    assert.deepEqual(w,paid);
+    assert.equal(pauseShift(w,r,true),"");
+    assert.equal(e.rest,0);
+    run(w,60);
+    assert.equal(b.worked,0);
+    run(w,1);
+    assert.equal(b.worked,1);
+    assert.deepEqual(reload(w),w);
+    for(const patch of [{points:401},{awards:2},{recovering:true},{start:-1}]){
+      const bad=structuredClone(w);
+      Object.assign(bad.shifts![r]!.reserve!.morale!,patch);
+      assert.throws(()=>reload(bad));
+    }
+  }
+});
+
+test("低士氣替班完成在途交運；自然休養和獎金均可恢復，無重複入帳",()=>{
+  const w=demo();
+  enableCleaning(w);
+  recruitCleaner(w);
+  const r="清潔員";
+  setShift(w,r,"晚班");
+  toggleReserve(w,r);
+  supportTeam(w,r,true);
+  const e=w.shifts![r]!, b=e.reserve!;
+  until(w,()=>b.morale!.recovering);
+  assert.ok(b.active && e.closing && w.cleaning!.staff!.loose);
+  const mid=reload(w);
+  until(w,()=>!b.active && !b.rest && b.morale!.points>=160);
+  run(mid,w.time-mid.time);
+  assert.deepEqual(mid,w);
+  assert.equal(b.completed,1);
+  assert.equal(w.cleaning!.trips,1);
+  assert.ok(b.morale!.recovering);
+  const paid=reload(w);
+  const before=paid.cash;
+  assert.equal(rewardTeam(paid,r,true),"");
+  assert.equal(paid.cash,before-20);
+  assert.ok(!paid.shifts![r]!.reserve!.morale!.recovering);
+  assert.deepEqual(reload(paid),paid);
+  until(w,()=>!b.morale!.recovering);
+  assert.ok(b.morale!.points>=240);
+  assert.equal(b.morale!.awards,0);
+  until(w,()=>b.active && !e.closing);
+  const predicted=forecast(w)[0];
+  const copy=reload(w);
+  run(copy,600);
+  assert.equal(copy.cash-w.cash,predicted.net);
+});
+
+test("正班未到時，替班在 40% 仍拒接新單，達 60% 才補位",()=>{
+  const w=demo(), r="清潔員";
+  enableCleaning(w);
+  recruitCleaner(w);
+  setShift(w,r,"晚班");
+  toggleReserve(w,r);
+  supportTeam(w,r,true);
+  const e=w.shifts![r]!, b=e.reserve!;
+  until(w,()=>b.completed===1);
+  setShift(w,r,"早班");
+  until(w,()=>!b.rest && b.morale!.points>=160);
+  assert.ok(b.morale!.recovering && !b.active && !e.on);
+  const paid=reload(w);
+  assert.equal(rewardTeam(paid,r,true),"");
+  run(paid,1);
+  assert.ok(paid.shifts![r]!.reserve!.active);
+  const worked=b.worked;
+  until(w,()=>!b.morale!.recovering);
+  assert.equal(b.worked,worked);
+  run(w,1);
+  assert.ok(b.active);
+  assert.equal(b.completed,1);
+});

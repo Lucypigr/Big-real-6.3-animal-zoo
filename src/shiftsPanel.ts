@@ -81,17 +81,19 @@ export function shiftsPanel(
       const b = e?.reserve;
       if (b) {
         const state = b.active ? (e?.closing ? (shiftStatus(w,role)==="替班交接" ? "交接" : "返程") : "出勤") :
-          !b.enabled ? "未啟用" : b.rest ? "休息" : "待命";
+          !b.enabled ? "未啟用" : b.rest ? "休息" : b.morale?.recovering ? "恢復中" : "待命";
         text.push("替班" + state + " · 疲勞 " + Math.floor(b.fatigue / 3) +
           "% · 出勤 " + b.worked / 10 + " 秒 · 已發 $" + reservePay(w,role) +
-          (role === "獸醫" ? " · 診察 " : role === "清潔員" ? " · 交運 " : " · 送達 ") + b.completed + " 次");
+          (role === "獸醫" ? " · 診察 " : role === "清潔員" ? " · 交運 " : " · 送達 ") + b.completed + " 次" + (b.rest ? " · 排休 " + Math.ceil(b.rest/10) + " 秒" : ""));
       }
       if (e && (!b || details) && supportsReserve(role))
         text.push("正班下班或休息時在入口交接，各自計薪。停班雙方停派。");
       const m = e?.morale;
-      if (m) {
+      for (const [label, mood] of [[b ? "正班" : "", m], ["替班", b?.morale]] as const) {
+        if (!mood) continue;
+        const m = mood;
         const wait = m.last < 0 ? 0 : Math.ceil((600 - w.time + m.last) / 10);
-        text.push("士氣 " + Math.floor(m.points / 4) + "% · 累計獎金 $" + m.awards * bonusCost +
+        text.push(label + "士氣 " + Math.floor(m.points / 4) + (m.recovering ? "%（恢復中）" : "%") + " · 累計獎金 $" + m.awards * bonusCost +
           (wait > 0 ? " · 再等 " + wait + " 秒可發" : " · 獎金提升 20%，每 60 秒一次"));
       }
       if (!details) {
@@ -105,7 +107,7 @@ export function shiftsPanel(
           "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
         );
         if (b && role === "清潔員") text.push("共用清運車，交運後才換班。順收多站仍計一趟，每三趟在入口短休 4 秒。");
-        if (b) text.push("休息鍵與士氣制適用正班。替班員每值勤 30 秒休息 6 秒，兩人共用裝備和訓練。");
+        if (b) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和訓練，交接須等返站。");
         if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
         if (role === "保全")
           text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
@@ -151,7 +153,7 @@ export function shiftsPanel(
         ).setAttribute("aria-pressed", String(selected));
       }
       if (w.shifts?.[r])
-        action("休息 6 秒", () => {
+        action(w.shifts?.[r]?.reserve ? "正班休息 6 秒" : "休息 6 秒", () => {
           message = pauseShift(w, r) || "已安排休息";
           clear();
           show();
@@ -166,12 +168,23 @@ export function shiftsPanel(
             show();
           });
         }
-        const active = !!entry.morale;
-        action(active ? "發團隊獎金 $" + bonusCost : "啟用士氣制", () => {
-          message = active ? rewardTeam(w, r) || "已發團隊獎金" : supportTeam(w, r) || "已啟用士氣制";
+        if (entry.reserve) action("替班休息 6 秒", () => {
+          message = pauseShift(w, r, true) || "已安排替班休息";
           clear();
           show();
         });
+        for (const reserve of entry.reserve ? [false, true] : [false]) {
+          const active = !!(reserve ? entry.reserve : entry)?.morale;
+          const who = reserve ? "替班" : entry.reserve ? "正班" : "團隊";
+          const label = active ? "發" + who + "獎金 $" + bonusCost :
+            "啟用" + (entry.reserve ? who : "") + "士氣制";
+          action(label, () => {
+            message = active ? rewardTeam(w, r, reserve) || "已發" + who + "獎金" :
+              supportTeam(w, r, reserve) || "已啟用" + who + "士氣制";
+            clear();
+            show();
+          });
+        }
       }
       action(details ? "收合規則" : "班表規則", () => {
         details = !details;
