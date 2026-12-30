@@ -1,3 +1,4 @@
+import { hatchStatus } from "./hatch.ts";
 import {
   hired,
   roles,
@@ -24,6 +25,8 @@ export function shiftsPanel(
   clear: () => void,
 ) {
   const section = p.parentElement!;
+  let specialist = false;
+  const h = w.vet?.clinic?.hatch;
   let role: Role | undefined,
     message = "";
   const update = () => {
@@ -37,7 +40,11 @@ export function shiftsPanel(
         w.cash,
       message,
     ];
-    if (!role) {
+    if (h && !role) text.push("復育專員 · " + (h.shift ?? "全天") + " · " + (hatchStatus(w) || "待命"));
+    if (specialist) {
+      text.push("每班 30 秒。園內培育委託先收費，含專員工資。未到班就在入口等候，已出發則完成工作後返站。",
+        "停班期間可在圖鑑與研究轉回入口培育，保留工時，成功率改為 70%。");
+    } else if (!role) {
       for (const r of roles)
         if (hired(w, r)) {
           const e = w.shifts?.[r];
@@ -93,7 +100,17 @@ export function shiftsPanel(
     section.replaceChildren(p);
     section.scrollTop = 0;
     const r = role;
-    if (r) {
+    if (specialist && h) {
+      for (const shift of shifts) {
+        const selected = (h.shift ?? "全天") === shift;
+        action(shift, () => {
+          h.shift = shift;
+          clear();
+          show();
+        }, selected).setAttribute("aria-pressed", String(selected));
+      }
+      action("所有職種", () => { specialist = false; show(); });
+    } else if (r) {
       for (const shift of shifts) {
         const selected = shift === w.shifts?.[r]?.shift;
         action(
@@ -124,6 +141,7 @@ export function shiftsPanel(
             role = job;
             show();
           });
+      if (h) action("排班 · 復育專員", () => { specialist = true; message = ""; show(); });
       action("維護員班次", maintenance);
     }
     action("返回營運", back);

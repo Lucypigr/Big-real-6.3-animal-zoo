@@ -142,7 +142,22 @@ try {
     await finish();
     await tap("考證 $60");
     await finish();
+    if (process.env.SHIFT) {
+      for (const name of ["返回圖鑑","返回營運","員工班表","排班 · 復育專員","停班","返回營運","圖鑑與研究","查看基龍委託"]) await tap(name);
+    }
     await tap("園內培育 $125");
+    if (process.env.SHIFT) {
+      const paid = await state();
+      await shot("hold");
+      for (const name of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(name);
+      assert.deepEqual(await state(),paid);
+      const waiting = await advance(w=>w.time===paid.time+30);
+      assert.equal(waiting.institute.current.due,paid.institute.current.due+30);
+      for (const name of ["營運","員工班表","排班 · 復育專員","晚班"]) await tap(name);
+      assert.equal((await state()).vet.clinic.hatch.shift,"晚班");
+      await shot("shift");
+      for (const name of ["返回營運","圖鑑與研究","查看基龍委託"]) await tap(name);
+    }
     await tap("追蹤復育專員");
     const mid = await advance((w) => w.vet.clinic.hatch.staff?.work === 35);
     assert.equal(mid.land[21].stock, 10);

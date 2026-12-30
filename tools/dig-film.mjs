@@ -28,6 +28,7 @@ try {
     ["普通魚龍", 163, 1.37, 0.76, 2.1],
     ["喙嘴翼龍", 416, 1.28, 1.22, 2.16],
   ]) {
+    if (process.env.AIR && species !== "普通魚龍") continue;
     const w = JSON.parse(
       fs.readFileSync(process.env.BIRTH + "/" + species + ".json"),
     );
@@ -70,7 +71,7 @@ try {
         v.engine.endFrame();
       }
     });
-    const events = new Set();
+    const events = new Set(), rings = [];
     for (let j = 0; j < 60; j++) {
       if (j > 0) tick(w);
       events.add(a.passage ? "飛行" : a.action);
@@ -97,6 +98,17 @@ try {
           save: !process.env.SAMPLE || [0, 20, 40, 59].includes(j),
         },
       );
+      if (process.env.AIR && j >= 34 && j <= 50) {
+        const diameters = await page.evaluate(() => {
+          const id = lab.world().animals.at(-1).id;
+          const actor = lab.v.scene.transformNodes.find(n => n.name === "actor" && n.metadata.id === id);
+          // Other animals in this habitat surface on independent schedules.
+          return lab.v.scene.meshes.filter(m => m.name === "sip" && m.isEnabled() &&
+            m.visibility > .01 && m.position.subtract(actor.position).length() < 1)
+            .map(m => m.scaling.x);
+        });
+        if (diameters.length) rings.push([j, ...diameters]);
+      }
       if (image)
         fs.writeFileSync(
           out + "/f" + String(index).padStart(4, "0") + ".jpg",
@@ -114,6 +126,11 @@ try {
             : "浮升換氣",
       ),
     );
+    if (process.env.AIR) {
+      console.log("water contact", rings);
+      assert.ok(rings.length >= 5 && rings.every(([j]) => j > 36 && j < 48));
+      assert.ok(rings.at(-1)[1] > rings[0][1]);
+    }
     console.log(species, start, w.time, [...events]);
   }
   assert.deepEqual(errors, []);

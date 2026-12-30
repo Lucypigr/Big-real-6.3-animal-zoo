@@ -367,3 +367,41 @@ test("探索紀錄保留最近六筆，結案不阻擋再派隊", () => {
     [3, 4, 5, 6, 7, 8],
   );
 });
+
+test("晚班候班保留工時，存讀後按時出發，途中停班仍完工返站", () => {
+  const w = annex();
+  assert.equal(w.time,200);
+  w.vet!.clinic!.hatch!.shift="晚班";
+  assert.equal(commission(w,"基龍","培育",false,true),"");
+  const duration=w.institute!.current!.due!-w.time;
+  assert.match(hatchStatus(w),/10 秒後/);
+  steps(w,99);
+  const v=copy(w),h=v.vet!.clinic!.hatch!;
+  steps(v,1);
+  assert.equal(h.staff!.t,0);
+  assert.equal(v.institute!.current!.due!-v.time,duration);
+  steps(v,1);
+  assert.ok(h.staff!.t>0);
+  h.shift="停班";
+  steps(v,duration+40);
+  assert.equal(h.staff,undefined);
+  assert.equal(h.uses,1);
+  assert.equal(v.land[21].stock,9);
+  assert.deepEqual(copy(v),v);
+});
+test("停班跨日不耗補給，可改派入口，拒絕未知班次",()=>{
+  const w=annex(),h=w.vet!.clinic!.hatch!;
+  h.shift="停班";
+  assert.equal(commission(w,"基龍","培育",false,true),"");
+  steps(w,601);
+  assert.match(hatchStatus(w),/停班/);
+  assert.equal(h.staff!.p,gate);
+  assert.equal(recallHatch(w),"");
+  steps(w,151);
+  assert.equal(h.staff,undefined);
+  assert.equal(w.land[21].stock,10);
+  assert.equal(w.institute!.current!.due,undefined);
+  assert.deepEqual(copy(w),w);
+  Object.assign(h,{shift:"假班"});
+  assert.throws(()=>copy(w));
+});

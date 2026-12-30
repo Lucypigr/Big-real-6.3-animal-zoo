@@ -2927,6 +2927,7 @@ export async function view(
             (pool ? 0.036 : w.land[a.p].type === "食臺" ? -0.093 : -0.196);
         root.rotation.y = yaw;
         if (!aquatic && !bird) root.rotation.z = incline;
+        let airContact: V | undefined;
         let rise = 0;
         if (aquatic) {
           const bottom = isBenthos(a.species) ? benthic[a.species] : undefined;
@@ -2982,6 +2983,13 @@ export async function view(
             root.position.y +=
               (surface + 0.013 - nose - root.position.y) * rise;
             root.rotation.z = -0.067 * rise;
+            // A single expanding ring at the same nostril used for surfacing.
+            // Keep the waterline test separate from underwater feeding pulses.
+            if (dist < 16 && remaining <= surfaceTicks - 8 && remaining >= 8) {
+              const forward = (0.45 - marine.naris) * size * catalog[a.species].length;
+              airContact = new V(root.position.x - forward * Math.cos(yaw),
+                root.position.y + nose, root.position.z + forward * Math.sin(yaw));
+            }
           }
           visual.blob.position.y =
             position(a.p).y - 1.29 - root.position.y + drop;
@@ -3413,6 +3421,7 @@ export async function view(
             } else rippleTip = visual.bite?.tip();
           }
         }
+        if (airContact) rippleTip = airContact;
         visual.wake?.mesh.setEnabled(false);
         if (rippleTip && remaining > 0 && dist < 16) {
           const tip = rippleTip;
@@ -3426,10 +3435,10 @@ export async function view(
               y = sheet(u, v);
             const margin = waterMargins.get(tile)!(u, v).margin;
             const pulse = contactPulse(
-              tip.y - (y ?? -Infinity),
+              airContact ? Math.abs(tip.y - (y ?? -Infinity)) - 0.018 : tip.y - (y ?? -Infinity),
               margin,
-              aquatic ? (35 - remaining) / 8 : phase * 2.5,
-              size * (bird ? 0.36 : aquatic ? 0.45 : horse ? 0.66 : 1),
+              airContact ? (surfaceTicks - 8 - remaining) / (surfaceTicks - 16) : aquatic ? (35 - remaining) / 8 : phase * 2.5,
+              size * (airContact ? 0.86 : bird ? 0.36 : aquatic ? 0.45 : horse ? 0.66 : 1),
             );
             if (pulse && y !== undefined) {
               const { mesh, pts } = (visual.wake ??= makeRipple(root));

@@ -596,3 +596,6 @@ src/clinicView.ts 採光窗、燈號及 src/visitor.ts 金色專員制服為本�
 
 ## 0.2.38 · 調查地圖
 專案原創等高線、地貌與選址 SVG 見 src/digPanel.ts。docs/dig-0238.jpg、notebook-0238.jpg、young-0238.jpg 和無聲 young-0238.mp4 取自本遊戲實景，沿用既有模型及環境素材授權。本輪未新增第三方素材或支出。
+
+## 0.2.39 · 復育專員與浮升水紋
+排班、到站和入園截圖來自專案內 Chromium 實景。換氣使用 src/view.ts 既有程序水紋材質、鼻孔比例和水岸高度，未引入外部素材或額外費用。

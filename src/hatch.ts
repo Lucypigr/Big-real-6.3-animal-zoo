@@ -8,9 +8,10 @@ import {
 } from "./world.ts";
 import { allocate } from "./finance.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
-import { closedForRepair, usedFacility } from "./personnel.ts";
+import { closedForRepair, usedFacility, shifts } from "./personnel.ts";
 
 export type Hatch = {
+  shift?: (typeof shifts)[number];
   since: number;
   uses: number;
   staff?: {
@@ -71,11 +72,24 @@ export function canDispatch(w: World) {
         : "")
   );
 }
+// The shift governs dispatch only. Once en route, the contract runs through
+// return to the gate, even if the player closes the shift in the meantime.
+export function hatchWait(w: World, time = w.time) {
+  const h = w.vet?.clinic?.hatch, k = h?.staff;
+  if (!h || !k || k.job === null || k.p !== gate || k.t) return 0;
+  if (h.shift === "停班") return Infinity;
+  const t = time % 600;
+  return h.shift === "晚班" && t < 300 ? 300 - t :
+    h.shift === "早班" && t >= 300 ? 600 - t : 0;
+}
 export function hatchStatus(w: World) {
   const h = w.vet?.clinic?.hatch,
     k = h?.staff;
   if (!k) return "";
   if (k.job === null) return "復育專員返程";
+  const delay = hatchWait(w);
+  if (delay) return delay === Infinity ? "復育專員停班 · 請改班或轉回入口培育" :
+    "復育專員候班 · " + Math.ceil(delay / 10) + " 秒後上班";
   return (
     hatchBlock(w) ||
     (!path(w, k.p, k.job)
@@ -103,7 +117,11 @@ export function specialistTick(w: World) {
       delete h.staff;
       return false;
     }
-    if (k.job !== null && hatchBlock(w)) return false;
+    if (k.job !== null) {
+      // Schedule the interval just elapsed, matching the ordinary staff clock.
+      if (hatchWait(w, w.time - 1)) return false;
+      if (hatchBlock(w)) return false;
+    }
     const r = path(w, k.p, k.job);
     if (!r) return false;
     if (!r.length) {
@@ -143,6 +161,7 @@ export function validHatch(w: World) {
     !h ||
     !s ||
     !c ||
+    (h.shift !== undefined && !shifts.includes(h.shift)) ||
     !nat(h.since) ||
     h.since < c.since ||
     h.since > w.time ||
