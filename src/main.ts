@@ -31,6 +31,7 @@ import {hadrosaurs} from "./hadrosaurs.ts";
 import {ankylosaurs} from "./ankylosaurs.ts";
 import {rosterFilter,entry as demoSpecies} from "./rosterFilter.ts";
 import { remainingDens } from "./blueprint.ts";
+import {starterSite} from "./starterSite.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { triagePanel } from "./triagePanel.ts";
 import { memorialPanel } from "./memorial.ts";
@@ -617,13 +618,17 @@ function leaveLesson(){
   lessonSpot=undefined;
   lessonCard.hidden=lessonMark.hidden=true;
 }
-function fieldLesson(){
+function fieldLesson(compact=false){
   tool=null;
   tab="";
   focusIndex=-1;
   render();
-  const target=lessonSpot=site(w);
+  const target=lessonSpot=compact?starterSite(w):site(w);
   v.visitSite(target.p);
+  if (compact && target.tool) {
+    v.cam.beta = 0.24;
+    v.cam.radius = innerWidth < innerHeight ? 17 : 13;
+  }
   if(target.tool)tool=target.tool;
   const title=document.createElement("span"),back=document.createElement("button");
   title.textContent=(target.tool?"點標記 · ":"")+target.label;

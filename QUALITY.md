@@ -29,7 +29,7 @@
 手機操作與鏡頭 | 18 | [腹側觀察](docs/ventral-02122.md)、[地圖點擊穿透修正](docs/fruit-0279.md)、[同池巡查與巡診](docs/pond-0253.md)、[魚群標籤與描邊](docs/fish-0245.md)、點選、旋轉、縮放、特寫景深與拍照、三個固定機位 | 畫布與營運 → 自然導覽、自訂鏡頭 | play、lens-touch、tour、[機位](docs/bookmarks-g2.jpg) | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
-教學 | 03、18 | [現地指引](docs/lesson-g2.jpg)、十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 非標準園地逐步施工提示
+教學 | 03、18 | [沙盒小園逐格](docs/starter-02124.md)、[現地指引](docs/lesson-g2.jpg)、十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 入口以外選址、既有動物展區的施工教學
 敘事與物種圖鑑 | 19 | [物種搜尋與選址](docs/admission-0288.md)、[導覽末堂延時](docs/last-class-0263.md)、[兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
 平台及架構 | 23–24 | 雙圖形 API | 啟動 | build | WebGL2 | 進行中 | WebGPU、分區串流及路徑預算
 存檔與匯出 | 25 | 重載、異常復原、校驗與切換備份 | 存檔 | sim、exchange | restore-touch | 進行中 | 跨平台容量與真機故障恢復

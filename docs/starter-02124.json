@@ -1,0 +1,143 @@
+{
+  "version": "0.2.124",
+  "seed": 27,
+  "openTicks": 1300,
+  "rows": [
+    {
+      "name": "長風草原",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 4372
+    },
+    {
+      "name": "霧溪林地",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 3579
+    },
+    {
+      "name": "雨冠盆地",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 3098
+    },
+    {
+      "name": "蘆灣濕地",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 3280
+    },
+    {
+      "name": "紅岩荒漠",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 4528
+    },
+    {
+      "name": "霜河寒帶",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 4125
+    },
+    {
+      "name": "星沙海岸",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 4112
+    },
+    {
+      "name": "浮島山地",
+      "blocked": true,
+      "count": 26,
+      "built": 3975,
+      "through": [
+        7,
+        22,
+        21,
+        36
+      ],
+      "delivered": 61,
+      "views": 35,
+      "tickets": 1025,
+      "sales": 396,
+      "cash": 3696
+    }
+  ]
+}

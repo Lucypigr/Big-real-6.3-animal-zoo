@@ -48,3 +48,12 @@
 #lessonCard[hidden] {
   display: none;
 }
+
+/* Leave the tool, price and return action readable above the work site. */
+@media (max-width: 760px) {
+  body:has(#lessonCard:not([hidden])) output {
+    top: auto;
+    bottom: calc(var(--bottom) + 68px);
+    max-width: calc(100vw - 120px);
+  }
+}

@@ -712,3 +712,6 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 ### 0.2.123
 三區連查沿用本專案既有原創地圖、岩層剖面及介面。docs/three-{bay,valley,ridge,record}-02123.jpg 為本版 Chromium 觸控模擬截圖，無新增外部素材。
+
+### 0.2.124
+小園逐格沿用既有赤狐、設施與地景。docs/starter-{step0,step6,step25,fed}-02124.jpg 由本專案 Chromium 觸控模擬截取，無新增外部素材。
