@@ -198,3 +198,4 @@ export function percidMap<T>(fn: (p: PerchLife, name: Percid) => T) {
   ) as Record<Percid, T>;
 }
 export const percidModels = percidMap((_, name) => percids.species[name]);
+export const percidSocial = (name: Percid) => perch[name].space.social;

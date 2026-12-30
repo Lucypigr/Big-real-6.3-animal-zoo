@@ -1,3 +1,4 @@
+import { swimStep } from "./shoaling.ts";
 import {hatchExit} from "./hatch.ts";
 import {crewRoute} from "./staffRoad.ts";
 import {guardSluice} from "./sluice.ts";
@@ -1928,7 +1929,10 @@ export function tick(w: World) {
       const pool = w.quiet && (a.tension ?? 0) >= 25 && legal.length
         ? retreat(soundMap ??= sound(w).index, a.p, legal)
         : legal;
-      if (pool.length) a.path = [pool[Math.floor(random(w) * pool.length)]];
+      if (pool.length) {
+        const roll = random(w);
+        a.path = [fish ? swimStep(w,a,pool,roll) : pool[Math.floor(roll * pool.length)]];
+      }
       else a.action = "受困";
     }
   }

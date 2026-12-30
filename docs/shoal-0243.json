@@ -1,0 +1,435 @@
+{
+  "ticks": 1500,
+  "off": 1.6755756711404102,
+  "on": 1.6344257797530848,
+  "curves": [
+    {
+      "species": "錦鯉",
+      "on": false,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "錦鯉",
+      "on": false,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 396,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "species": "錦鯉",
+      "on": true,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "錦鯉",
+      "on": true,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 396,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "species": "河鱸",
+      "on": false,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "河鱸",
+      "on": false,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 360,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "species": "河鱸",
+      "on": true,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "河鱸",
+      "on": true,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 360,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "species": "黃鱸",
+      "on": false,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "黃鱸",
+      "on": false,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 351,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "species": "黃鱸",
+      "on": true,
+      "middle": false,
+      "ate": [
+        1,
+        3
+      ],
+      "yields": 0,
+      "health": [
+        100,
+        0,
+        100
+      ]
+    },
+    {
+      "species": "黃鱸",
+      "on": true,
+      "middle": true,
+      "ate": [
+        2,
+        1,
+        3
+      ],
+      "yields": 351,
+      "health": [
+        100,
+        100,
+        100
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "species": "錦鯉",
+      "seed": 11,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 246,
+      "gap": 1.380566017672995
+    },
+    {
+      "species": "錦鯉",
+      "seed": 11,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 326,
+      "gap": 1.4795800131348629
+    },
+    {
+      "species": "錦鯉",
+      "seed": 29,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 317,
+      "gap": 1.801732545205444
+    },
+    {
+      "species": "錦鯉",
+      "seed": 29,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 129,
+      "gap": 1.307701040123655
+    },
+    {
+      "species": "錦鯉",
+      "seed": 47,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 231,
+      "gap": 1.7926561455037924
+    },
+    {
+      "species": "錦鯉",
+      "seed": 47,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 231,
+      "gap": 1.7672067762361767
+    },
+    {
+      "species": "錦鯉",
+      "seed": 61,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 131,
+      "gap": 1.6082966524147482
+    },
+    {
+      "species": "錦鯉",
+      "seed": 61,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 250,
+      "gap": 1.9600896021269774
+    },
+    {
+      "species": "河鱸",
+      "seed": 11,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 187,
+      "gap": 1.515491816147968
+    },
+    {
+      "species": "河鱸",
+      "seed": 11,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 187,
+      "gap": 1.515491816147968
+    },
+    {
+      "species": "河鱸",
+      "seed": 29,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 119,
+      "gap": 1.7746582869696657
+    },
+    {
+      "species": "河鱸",
+      "seed": 29,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 119,
+      "gap": 1.7746582869696657
+    },
+    {
+      "species": "河鱸",
+      "seed": 47,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 84,
+      "gap": 2.0221911302474522
+    },
+    {
+      "species": "河鱸",
+      "seed": 47,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 84,
+      "gap": 2.0221911302474522
+    },
+    {
+      "species": "河鱸",
+      "seed": 61,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 231,
+      "gap": 1.7274200167759655
+    },
+    {
+      "species": "河鱸",
+      "seed": 61,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 272,
+      "gap": 1.6869309082988664
+    },
+    {
+      "species": "黃鱸",
+      "seed": 11,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 234,
+      "gap": 1.985455837125813
+    },
+    {
+      "species": "黃鱸",
+      "seed": 11,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 234,
+      "gap": 1.7920268661322576
+    },
+    {
+      "species": "黃鱸",
+      "seed": 29,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 193,
+      "gap": 1.4694225373666507
+    },
+    {
+      "species": "黃鱸",
+      "seed": 29,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 193,
+      "gap": 1.4694225373666507
+    },
+    {
+      "species": "黃鱸",
+      "seed": 47,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 137,
+      "gap": 1.4035389869545922
+    },
+    {
+      "species": "黃鱸",
+      "seed": 47,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 137,
+      "gap": 1.4035389869545922
+    },
+    {
+      "species": "黃鱸",
+      "seed": 61,
+      "on": false,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 266,
+      "gap": 1.625478081299833
+    },
+    {
+      "species": "黃鱸",
+      "seed": 61,
+      "on": true,
+      "ate": 3,
+      "visited": 9,
+      "minHealth": 100,
+      "pairs": 313,
+      "gap": 1.434271393297892
+    }
+  ]
+}

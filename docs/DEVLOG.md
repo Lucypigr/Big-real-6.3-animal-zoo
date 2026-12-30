@@ -691,3 +691,6 @@ Node 101 項通過。Chromium WebGL2 軟體渲染觸控模擬八座觀景臺、�
 
 ## 2026-12-30 · goal2 0.2.42 · 基準 b2aca49
 地景 → 區域筆刷 → 群落。src/woodland.ts、brush、brushPanel、view、meadow、world、plots、archive 接入四種林型、保留視線、預覽、藍圖與存讀。docs/woods-0242.md 含命令與截圖。35 個回歸檔、建置與靜態檢查通過。tools/woodland-batch.mjs 84 個單種園全數移動與存讀通過，9 園需縮小範圍。tools/woodland-touch.mjs 橫直向模擬通過。維持 84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續近岸群游、林下灌叢與地表混合。保留 GDD、main、既有存檔。
+
+## 2026-12-30 · goal2 0.2.43 · 基準 fb308a2
+營運 → 動物清單 → 同伴關係 → 啟用群體帶隊。src/shoaling.ts、world、school、bondPanel 接入三種魚的近岸群游及同池供餐警告。docs/shoal-0243.md 含重現與證據。28 個相關回歸檔通過，另驗 3 項專測、24 個群游對照和 12 個曲池、觸控模擬、建置與靜態檢查。兩端食臺仍會困住中間魚，加設中段食臺可恢復。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全庫回歸、未驗 iPhone、未發布。接續地表混合與林下灌叢、遠景魚體辨識。保護 main、存檔與 GDD。

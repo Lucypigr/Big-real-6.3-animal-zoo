@@ -41,9 +41,21 @@ try {
     await tap("存檔");
     await tap("示範園含幼體");
     await tap(name + "池");
-    const before = await page.evaluate(() => lab.world());
+
     await tap("營運");
     await tap("動物清單");
+    if (process.env.SHOAL === "1") {
+      await tap("同伴關係");
+      await tap("啟用群體帶隊");
+      const info = page.getByText(/群游已啟用 · 四格水路內 2 尾同伴/);
+      await info.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: out + "/" + asset + "-group.jpg" });
+      await tap("停止群體帶隊");
+      assert.ok(!(await page.evaluate(() => lab.world())).society.herds);
+      await tap("啟用群體帶隊");
+      await tap("返回動物清單");
+    }
+    const before = await page.evaluate(() => lab.world());
     await tap(name + " 1");
     await tap("魚群同框");
     const check = async (suffix) => {
@@ -91,6 +103,31 @@ try {
       name,
     );
     await tap("全園");
+  }
+  if (process.env.CHANNEL === "1") {
+    const { fresh, edit } = await import("../src/world.ts");
+    const { quoteBrush } = await import("../src/brush.ts");
+    const w = quoteBrush(fresh(), {
+      a: 79,
+      b: 85,
+      bend: 172,
+      level: 0,
+      stroke: "蓄水",
+      shape: "曲線",
+    }).world;
+    for (const p of [78, 86]) assert.equal(edit(w, p, "食臺"), "");
+    for (const p of [95, 127, 99]) assert.equal(edit(w, p, "錦鯉"), "");
+    await page.setViewportSize(portrait);
+    await tap("存檔");
+    await tap("空地新園");
+    await page.evaluate((w) => Object.assign(lab.world(), w), w);
+    await tap("營運");
+    await tap("動物清單");
+    await tap("同伴關係");
+    await tap("啟用群體帶隊");
+    await page.getByText(/無法取食 #2/).scrollIntoViewIfNeeded();
+    assert.ok(!(await page.getByText(/由健康成體/).isVisible()));
+    await page.screenshot({ path: out + "/channel.jpg" });
   }
   assert.deepEqual(errors, []);
   console.log("passed");

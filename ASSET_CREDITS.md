@@ -608,3 +608,6 @@ docs/curve-0241.jpg 為本專案 Chromium 施工實景拼圖，沿用已有原�
 
 ### 0.2.42 · 園內林木群落
 沿用本專案 src/conifer.ts 與 src/view.ts 針葉及闊葉樹、src/meadow.ts 草地。新增原創取樣、樹型配置與林下草色，docs/woods-0242.jpg 為本版遊戲截圖。無新增第三方素材、授權或支出。
+
+### 0.2.43 · 群游
+docs/shoal-0243.jpg 和 docs/swim-0243.jpg 取自本專案 Chromium 測試，沿用原魚體、材質與環境。無新增第三方資產或費用。

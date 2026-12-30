@@ -1,3 +1,4 @@
+import { schooling, neighbours, feedingAlert } from "./shoaling.ts";
 import { running, startStudy, studyText } from "./herdStudy.ts";
 import { stopStudy } from "./bonds.ts";
 import { enableHerd, herds, report } from "./herd.ts";
@@ -96,7 +97,23 @@ export function bondPanel(
       : study
         ? "重新觀察 60 秒"
         : "觀察群體 60 秒";
-    herdInfo.textContent = a ? report(a, group) : "";
+    const fish = a && schooling(a);
+    model.style.display = fish ? "none" : "";
+    if (a && fish) {
+      const alert = feedingAlert(w, a);
+      const count = neighbours(w, a).length;
+      const state = !on
+        ? "啟用群體帶隊可開啟群游"
+        : count < 2
+          ? "等待同伴"
+          : "群游已啟用";
+      herdInfo.textContent =
+        state +
+        " · 四格水路內 " +
+        count +
+        " 尾同伴\n同種至少三尾，巡遊時靠攏並跟隨泳向。進食、讓路和休息優先。" +
+        (alert ? "\n" + alert : "");
+    } else herdInfo.textContent = a ? report(a, group) : "";
     toggle.textContent = active ? "停用並保留關係" : "啟用同伴關係";
     p.textContent = "同伴關係 · " + (active ? "觀察中" : "未啟用");
     if (!a) {
