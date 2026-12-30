@@ -37,7 +37,7 @@ try {
     page.screenshot({ path: out + "/" + name + ".jpg", quality: 92 });
   const url = process.env.URL + "/?lab&gl2";
   let failed = false;
-  await page.route("**/river-far.glb", async (route) => {
+  await page.route("**/river-far.glb*", async (route) => {
     if (!failed) {
       return route.fulfill({ status: 404, body: "Unavailable" });
     }

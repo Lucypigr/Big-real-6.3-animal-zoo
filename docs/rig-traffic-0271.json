@@ -1,0 +1,31 @@
+[
+  {
+    "animals": [
+      "灣鱷",
+      "灣鱷"
+    ],
+    "files": [
+      "river-far.glb"
+    ],
+    "bytes": 288608,
+    "elapsed": 5419
+  },
+  {
+    "animals": [],
+    "files": [],
+    "bytes": 0,
+    "elapsed": 2827
+  },
+  {
+    "animals": [
+      "北極茴魚",
+      "北極茴魚",
+      "北極茴魚"
+    ],
+    "files": [
+      "grayling-far.glb"
+    ],
+    "bytes": 182160,
+    "elapsed": 3764
+  }
+]

@@ -1,3 +1,4 @@
+declare const __RIG_URLS__: Readonly<Record<string, string>>;
 import { foxCare } from "./foxCare.ts";
 import {heatAt,fanRate} from "./earCooling.ts";
 import {bindEars} from "./earMotion.ts";
@@ -1602,8 +1603,9 @@ export async function view(
   // Only the coarse rigs are needed at the overview. Camera approach
   // requests additional detail. Failures retain a usable, animated animal.
   const pool = new RigPool(async (file) => {
-    const revision=rigContract(file).family==="felid" ? "?gait=2" : "";
-    const rig = await LoadAssetContainerAsync("./" + file + ".glb"+revision, scene);
+    const url = __RIG_URLS__[file];
+    if (!url) throw Error("缺少模型版本 " + file);
+    const rig = await LoadAssetContainerAsync(url, scene);
     try {
       if (!rig.animationGroups[0] || !rig.skeletons.length)
         throw Error("動物骨架載入失敗 " + file);

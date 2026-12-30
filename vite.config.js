@@ -1,8 +1,10 @@
+import { readRigUrls } from "./tools/rig-urls.mjs";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 // Bundle Babylon's shader imports in one pass for offline serving.
 export default {
   base: "./",
+  define: { __RIG_URLS__: JSON.stringify(readRigUrls()) },
   plugins: [
     {
       name: "field-runtime",
@@ -11,6 +13,7 @@ export default {
         if (!id.endsWith("/src/main.ts")) return;
         const out = await build({
           entryPoints: [id],
+          define: { __RIG_URLS__: JSON.stringify(readRigUrls(true)) },
           bundle: true,
           format: "esm",
           target: "es2022",

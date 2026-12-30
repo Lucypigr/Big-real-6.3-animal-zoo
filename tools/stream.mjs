@@ -14,7 +14,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => {
-    const file = r.url().split("/").at(-1);
+    const file = new URL(r.url()).pathname.split("/").at(-1);
     if (file.endsWith(".glb")) requests.push(file);
   });
   if (process.env.WRONG_CLIP === "1") {
@@ -23,11 +23,11 @@ try {
     const offset = body.indexOf('"SpineAction"');
     assert.ok(offset >= 20 && offset < 20 + body.readUInt32LE(12));
     body.write('"OtherAction"', offset);
-    await page.route("**/river-mid.glb", (r) =>
+    await page.route("**/river-mid.glb*", (r) =>
       r.fulfill({ contentType: "model/gltf-binary", body }),
     );
   } else {
-    await page.route("**/river-mid.glb", (r) =>
+    await page.route("**/river-mid.glb*", (r) =>
       r.fulfill({ status: 404, body: "Missing" }),
     );
   }

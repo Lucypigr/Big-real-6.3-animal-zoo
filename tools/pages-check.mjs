@@ -33,7 +33,13 @@ try {
     const loaded = new URL(r.url());
     if(loaded.pathname.endsWith("/era.js")&&loaded.searchParams.get("v")!==revision)
       errors.push("stale runtime URL " + loaded.href);
-    seen.add(new URL(r.url()).pathname.slice(base.pathname.length));
+    const relative = loaded.pathname.slice(base.pathname.length);
+    if (relative.endsWith(".glb")) {
+      const hash = createHash("sha256").update(readFileSync("dist/" + relative)).digest("hex");
+      if (loaded.searchParams.get("v") !== hash.slice(0,16))
+        errors.push("stale model URL " + loaded.href);
+    }
+    seen.add(relative);
   });
   page.on("dialog", (d) => d.accept());
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();

@@ -18,8 +18,8 @@ try {
     errors = [],
     report = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.route("**/*.glb", (r) => {
-    requests.push(r.request().url().split("/").at(-1));
+  await p.route("**/*.glb*", (r) => {
+    requests.push(new URL(r.request().url()).pathname.split("/").at(-1));
     return r.continue();
   });
   for (const w of [null, fresh(), demo("北極茴魚")]) {

@@ -38,10 +38,10 @@ try {
   let tries = 0,
     hold = true;
   const delayed = [];
-  await p.route("**/grayling-far.glb", (r) =>
+  await p.route("**/grayling-far.glb*", (r) =>
     ++tries === 1 ? r.fulfill({ status: 404, body: "Missing" }) : r.continue(),
   );
-  await p.route("**/kite*.glb", (r) => {
+  await p.route("**/kite*.glb*", (r) => {
     if (!hold) return r.continue();
     delayed.push(r);
   });
@@ -74,7 +74,7 @@ try {
   await load("空地新園");
   await waitActors(0);
   const done = p.waitForEvent("requestfinished", {
-    predicate: (r) => r.url().endsWith("kite-far.glb"),
+    predicate: (r) => new URL(r.url()).pathname.endsWith("/kite-far.glb"),
   });
   hold = false;
   await Promise.all(delayed.map((r) => r.continue()));

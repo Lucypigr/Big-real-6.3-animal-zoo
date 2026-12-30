@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.70
+# Goal 2 · 霧溪谷 0.2.71
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -754,3 +754,8 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 
 - src/main.ts、accessPlan.ts、shoreRepair.ts。逐格施工如阻斷配送先暫停，可取消、同時加門或接受斷路。營運 → 補給通道檢查可修復舊園。細吻魚龍 J5 加門 $45，虹鱒等池的 J8 四面環水時移一格水域恢復岸路 $90。
 - 依 0.2.68 的 25 座擴池配置回放，7 座新增斷路均能警示、修復並實際送貨。20 個相關測試檔、建置、靜態檢查及直橫向觸控模擬通過。見 docs/access-0270.md。多格岸路重建及真機效能待驗。88 種候選、0 正式。未改 main 或 Pages。
+
+### 2026-12-30 · 0.2.71 · goal2 · 基準 4a499a8
+
+- tools/rig-urls.mjs、vite.config.js、src/view.ts 接通 264 個 GLB 的獨立版本。清單不符會阻止建置。未改模型、授權或存檔。
+- 23 項模型測試、3 項模擬測試、建置與靜態檢查通過。Chromium 子目錄重開灣鱷園時模型請求由 1 降為 0，另驗過動畫異常、404、重試、切園及八景園。見 docs/rig-cache-0271.md。後續換版需再核對線上快取、真機與完整回歸。88 種候選、0 正式。未改 main 或 Pages。

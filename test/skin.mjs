@@ -749,3 +749,24 @@ test("骨名與骨數未變也能辨識接錯、雙親和脫離主樹的循環",
   assert.throws(()=>tree([],[2],[1]), /cycle/);
   assert.throws(()=>tree([1]), /one root/);
 });
+
+import { rigUrls, readRigUrls } from "../tools/rig-urls.mjs";
+test("全庫模型內容版本逐階獨立，換一個中景只改一個網址", () => {
+  const index = JSON.parse(fs.readFileSync("docs/build-inputs.json"));
+  const actual = readRigUrls(true);
+  assert.equal(Object.keys(actual).length, Object.keys(index).length * 3);
+  const base = "https://example.invalid/Big-real-6.3-animal-zoo/";
+  for (const [id,path] of Object.entries(actual)) {
+    const url = new URL(path,base);
+    assert.equal(url.pathname, "/Big-real-6.3-animal-zoo/"+id+".glb");
+    assert.match(url.search,/^\?v=[0-9a-f]{16}$/);
+  }
+  index.koi.source = "changed source with same output";
+  assert.deepEqual(rigUrls(index),actual);
+  index.koi.outputs["koi-mid.glb"] = createHash("sha256").update("simulated re-export").digest("hex");
+  const updated = rigUrls(index);
+  assert.deepEqual(Object.keys(actual).filter(k=>actual[k]!==updated[k]),["koi-mid"]);
+  assert.throws(()=>rigUrls({koi:index.koi},f=>fs.readFileSync("public/"+f)),/koi-mid.glb/);
+  delete index.koi.outputs["koi-mid.glb"];
+  assert.throws(()=>rigUrls(index), /koi/);
+});

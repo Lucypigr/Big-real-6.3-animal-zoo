@@ -9,6 +9,7 @@ const models = new Map(
   Object.values(index).flatMap((group) => Object.entries(group.outputs)),
 );
 assert.equal(models.size, 3 * Object.keys(index).length);
+const bundle = readFileSync("dist/era.js","utf8");
 const files = readdirSync("dist", { recursive: true }).sort();
 const tree = createHash("sha256");
 const runtime = {};
@@ -26,6 +27,8 @@ for (const name of files) {
   const digest = createHash("sha256").update(data).digest("hex");
   if (name.endsWith(".glb")) {
     assert.equal(digest, models.get(name), name);
+    const url = "./" + name + "?v=" + digest.slice(0,16);
+    assert.ok(bundle.includes(JSON.stringify(url)), "模型版本未接入 " + name);
     models.delete(name);
   }
   if (name.endsWith(".js") || name.endsWith(".css") || name === "index.html")

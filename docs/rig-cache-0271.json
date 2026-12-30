@@ -1,0 +1,26 @@
+{
+  "root": "/Big-real-6.3-animal-zoo/",
+  "viewport": [
+    390,
+    844
+  ],
+  "cacheSeconds": 600,
+  "starts": [
+    {
+      "actors": 2,
+      "models": [
+        "river-far"
+      ],
+      "url": "river-far.glb?v=a11af4e6d411d9cd",
+      "requests": 1
+    },
+    {
+      "actors": 2,
+      "models": [
+        "river-far"
+      ],
+      "url": "river-far.glb?v=a11af4e6d411d9cd",
+      "requests": 0
+    }
+  ]
+}

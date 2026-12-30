@@ -659,3 +659,9 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 ### 0.2.68 · 魚龍擴至五種
 
 用 src/ichthyosaurs.json 的 asset 串接 tools/ichthyosaurs.json 形態參數，src/ichthyosaurs.ts 登錄換氣、眼鼻位置、成長與福利，src/fieldGuide.ts 登錄圖鑑。用 python3 tools/factory.py --species leptonectes --species hauffiopteryx 產出六檔，重跑 --plan 核對快取。node test/ichthyosaurs.ts 逐組比對五項形態比例、推進參數與眼鼻定位，避免只改尺寸或顏色。[實景與繁育驗證](ichthyosaurs-0268.md)。
+
+### 0.2.71 · 量產清單與發布版本
+
+完成增量匯出後同步 docs/build-inputs.json 與 public 中異動的 GLB。工具 tools/rig-urls.mjs 要求每筆有近、中、遠三個輸出。npm run build 逐檔驗證 SHA256，將相對路徑與摘要前 16 碼寫入 era.js，取代 0.2.26 貓科手動 gait 參數。更改工廠腳本但輸出位元組相同時沿用原網址。日常建置不呼叫 Blender。重新匯出後重啟 Vite 開發伺服器以更新對照表。
+
+執行 node tools/verify-static.mjs 核對 dist，再以 node tools/rig-cache.mjs 驗證子路徑與重開園區。清單與 GLB 不符時先恢復同批輸出或重做受影響物種，避免只為通過檢查而覆寫摘要。[驗收紀錄](rig-cache-0271.md)
