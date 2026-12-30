@@ -1,3 +1,4 @@
+import {holdDig,validDig,odds,isSite,type Dig,type DigRecord} from "./dig.ts";
 import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
 import { fastTrack } from "./trends.ts";
 import {
@@ -33,6 +34,7 @@ type Task = keyof typeof projects;
 type Status =
   (typeof projects)[Task]["result"] | "待治療" | "線索中斷" | "培育中止";
 type Case = {
+  dig?: Dig;
   sponsor?: number;
   species: Species;
   attempt: number;
@@ -47,6 +49,7 @@ type Note = {
   admitted: number;
 };
 export type Institute = {
+  digs?: DigRecord[];
   incubations?: number;
   course?: Course;
   monitor?: Monitoring;
@@ -208,6 +211,14 @@ export function commission(w: World, n: Species, t: Task, careful = false, local
   }
   return "";
 }
+export function explore(w:World,n:Species,site:number){
+  if(!isSite(site))return "請選擇地圖上的調查區";
+  const reason=commission(w,n,"發掘");
+  if(reason)return reason;
+  const c=w.institute!.current!;
+  c.dig={site,half:Math.ceil((c.due!-w.time)/2),wait:0};
+  return "";
+}
 // Keep field outcomes independent of visitor traffic and camera sampling.
 function roll(c: Case, seed: number) {
   let x = c.attempt ^ seed;
@@ -227,12 +238,20 @@ export function fieldTick(w: World) {
     c.due++;
     return;
   }
+  if(c.dig && holdDig(w)){c.due++;return;}
   if (c.due > w.time) return;
   const t = c.phase as Task,
     outcome = roll(c, w.institute!.seed);
   if(local)finishHatch(w);
+  const limit=c.dig?odds(c.species,c.dig.site,c.dig.decision==="裝備"):local?85:chance(t,c.careful);
+  if(c.dig){
+    const log=w.institute!.digs??=[];
+    log.push({species:c.species,site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,found:outcome<limit});
+    if(log.length>6)log.shift();
+    delete c.dig;
+  }
   if (t === "檢疫" && outcome < 35) c.phase = "待治療";
-  else if (outcome >= (local ? 85 : chance(t, c.careful)))
+  else if (outcome >= limit)
     c.phase = t === "發掘" ? "線索中斷" : "培育中止";
   else c.phase = projects[t].result;
   if (w.training && c.phase === "可安置") w.training.clear = true;
@@ -330,6 +349,7 @@ export function validInstitute(w: World) {
     credit += w.district.pointsIn - w.district.pointsOut;
     total += w.district.workOut - w.district.workIn;
   }
+  if (!validDig(w,extinct)) return false;
   if (!validMonitor(w) || !validCourse(w)) return false;
   credit += s.monitor?.completed ?? 0;
   credit += Math.floor((s.course?.completed ?? 0) / 4);

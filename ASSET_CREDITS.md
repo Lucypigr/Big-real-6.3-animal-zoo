@@ -593,3 +593,6 @@ docs/circuit-0236.jpg 為專案自製灣鱷示範園與獸醫操作截圖，沿�
 
 ## 0.2.37 · 培育室與復育專員
 src/clinicView.ts 採光窗、燈號及 src/visitor.ts 金色專員制服為本專案原創，沿用既有診療站與員工模型。docs/hatch-0237.jpg、docs/intake-0237.jpg 為專案遊戲畫面，基龍沿用既有授權。本輪無新增第三方資產、外部 API 或支出。
+
+## 0.2.38 · 調查地圖
+專案原創等高線、地貌與選址 SVG 見 src/digPanel.ts。docs/dig-0238.jpg、notebook-0238.jpg、young-0238.jpg 和無聲 young-0238.mp4 取自本遊戲實景，沿用既有模型及環境素材授權。本輪未新增第三方素材或支出。

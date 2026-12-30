@@ -1,3 +1,4 @@
+import {pending as surveyPending,sites as digSites} from "./dig.ts";
 import {studyPanel} from "./supplyStudyPanel.ts";
 import {sluicePanel} from "./sluicePanel.ts";
 import {boundaryPark,partition} from "./partition.ts";
@@ -1485,6 +1486,13 @@ function render() {
       render();
     });
     p.id = "report";
+    const alert=action("回覆調查隊",()=>{
+      const c=w.institute?.current;
+      if(!c?.dig||!surveyPending(w))return;
+      field={filter:"史前",species:c.species,digSite:c.dig.site};
+      tab="圖鑑";render();
+    },true);
+    alert.id="surveyAlert";
     if (w.expedition)
       action(
         "旅程目標",
@@ -2608,7 +2616,10 @@ function updatePricing() {
     "。每人共 $70，購票後餘額可買茶飲和禮品。新票價只影響下一批遊客。";
 }
 function updateReport() {
+  const waiting=surveyPending(w);
+  $("#surveyAlert").hidden=!waiting;
   $("#report").textContent =
+    (waiting?digSites[w.institute!.current!.dig!.site].name+"調查隊等待回覆 · "+w.institute!.current!.species+"\n":"")+
     (w.open ? "開園中" : "休園中") +
     " · 觀賞 " +
     w.views +

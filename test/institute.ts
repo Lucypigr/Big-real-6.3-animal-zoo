@@ -272,3 +272,98 @@ test("培育室失敗仍耗一次補給，可重新派工，拒絕偽造在場�
   assert.equal(w.land[21].stock, 8);
   assert.deepEqual(copy(w), w);
 });
+
+import { explore } from "../src/institute.ts";
+import { pending, respondDig, odds } from "../src/dig.ts";
+test("地圖委託中途等待，兩個分支沿用同一結果抽樣，重載與重複操作不另扣", () => {
+  const w = fresh();
+  w.seed = 10;
+  establish(w);
+  const cash = w.cash;
+  assert.ok(explore(w, "赤狐", 0));
+  assert.ok(explore(w, "基龍", -1));
+  assert.equal(w.cash, cash);
+  assert.equal(explore(w, "基龍", 0), "");
+  assert.equal(w.cash, cash - 80);
+  assert.ok(explore(w, "基龍", 1));
+  assert.ok(respondDig(w, "裝備"));
+  steps(w, 59);
+  assert(!pending(w));
+  tick(w);
+  assert(pending(w));
+  steps(w, 300);
+  assert(pending(w));
+  assert.equal(w.institute!.current!.due, w.time + 60);
+  const slow = copy(w),
+    fast = copy(w);
+  assert.equal(respondDig(fast, "裝備"), "");
+  assert.ok(respondDig(fast, "裝備"));
+  assert.equal(fast.institute!.materials, 3);
+  assert.equal(respondDig(slow, "繞行"), "");
+  assert.equal(slow.institute!.materials, 4);
+  steps(fast, 60);
+  assert.equal(nextTask(fast, "基龍"), "考證");
+  steps(slow, 60);
+  assert.equal(slow.institute!.current!.due, slow.time + 40);
+  const restored = copy(slow);
+  for (const s of [slow, restored]) {
+    steps(s, 40);
+    assert.equal(s.institute!.current!.phase, "線索中斷");
+    assert.equal(s.institute!.digs![0].found, false);
+    assert.equal(explore(s, "基龍", 2), "");
+  }
+  assert.deepEqual(slow, restored);
+  assert.deepEqual(copy(fast), fast);
+  assert.equal(odds("基龍", 0, true), 93);
+  assert.equal(odds("基龍", 2, true), 83);
+});
+test("探索停電、材料不足、備案中重載及非法事件拒載", () => {
+  const w = fresh();
+  establish(w);
+  upgrade(w, 0);
+  w.institute!.materials = 1;
+  assert.equal(explore(w, "普通魚龍", 2), "");
+  steps(w, 60);
+  assert.match(respondDig(w, "裝備"), /耗材/);
+  breaker(w);
+  assert.match(respondDig(w, "繞行"), /供電/);
+  steps(w, 24);
+  assert(pending(w));
+  breaker(w);
+  assert.equal(respondDig(w, "繞行"), "");
+  steps(w, 18);
+  const mid = copy(w);
+  assert.equal(mid.institute!.current!.dig!.wait, 22);
+  for (const invalid of [
+    { wait: 41 },
+    { site: 3 },
+    { decision: "裝備" },
+    { half: 59 },
+  ]) {
+    const bad = copy(w);
+    Object.assign(bad.institute!.current!.dig!, invalid);
+    assert.throws(() => copy(bad));
+  }
+  steps(w, 82);
+  steps(mid, 82);
+  assert.deepEqual(mid, w);
+  assert.equal(w.institute!.digs!.length, 1);
+  w.institute!.digs![0].species = "赤狐";
+  assert.throws(() => copy(w));
+});
+test("探索紀錄保留最近六筆，結案不阻擋再派隊", () => {
+  const w = fresh();
+  establish(w);
+  for (let i = 0; i < 8; i++) {
+    if (!w.institute!.materials) supplies(w);
+    assert.equal(explore(w, "喙嘴翼龍", 1), "");
+    steps(w, 60);
+    assert.equal(respondDig(w, "繞行"), "");
+    steps(w, 100);
+    assert.equal(archiveCase(w), "");
+  }
+  assert.deepEqual(
+    copy(w).institute!.digs!.map((r) => r.attempt),
+    [3, 4, 5, 6, 7, 8],
+  );
+});

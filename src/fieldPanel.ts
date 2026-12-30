@@ -1,3 +1,5 @@
+import {digPanel} from "./digPanel.ts";
+import {pending,sites,eventFor} from "./dig.ts";
 import { hatchStatus, recallHatch } from "./hatch.ts";
 import { respond, signs, stopSurvey, support } from "./monitor.ts";
 import { acceptLetter, paths, progress, reply } from "./letters.ts";
@@ -30,6 +32,8 @@ type Action = (
   active?: boolean,
 ) => HTMLButtonElement;
 export type FieldState = {
+  digSite?:number;
+  records?:boolean;
   research?: boolean;
   mail?: boolean;
   tracking?: boolean;
@@ -80,7 +84,7 @@ export function fieldPanel(
       ? c.species +
         " · " +
         c.phase +
-        (c.due ? " · " + Math.ceil((c.due - w.time) / 10) + " 秒" : "")
+        (pending(w) ? " · 等待現場決策" : c.due ? " · " + Math.ceil((c.due - w.time + (c.dig?.wait??0)) / 10) + " 秒" : "")
       : s?.last;
     return (
       (s
@@ -96,6 +100,25 @@ export function fieldPanel(
   p.id = "fieldStation";
   p.setAttribute("aria-live", "polite");
   p.textContent = header();
+  const openDig=(i?:number)=>{state.digSite=i;state.message="";refresh()};
+  if(s&&n&&state.digSite!==undefined&&(nextTask(w,n)==="發掘"||c?.dig&&c.species===n)){
+    return digPanel(w,n,c?.dig?.site??state.digSite,p,action,openDig,()=>openDig(),run,header);
+  }
+  if(s&&state.records){
+    action("返回研究站",()=>{state.records=false;select()});
+    add("h3","調查手記 · 最近六次地圖發掘");
+    for(const r of [...(s.digs??[])].reverse()){
+      const incident=eventFor(s.seed,r.attempt,r.site);
+      add("small",sites[r.site].name+" · 第 "+r.attempt+" 次委託 · "+(r.found?"入藏":"線索中斷"));
+      add("p",incident[0]+" → "+incident[r.decision==="裝備"?1:2]);
+      action("查閱"+r.species,()=>{state.records=false;select(r.species)});
+    }
+    const count=s.digs?.at(-1)?.attempt;
+    return ()=>{
+      if(s.digs?.at(-1)?.attempt!==count){refresh();return}
+      const label=header();if(p.textContent!==label)p.textContent=label;
+    };
+  }
   if (s && state.tracking) {
     const book = s.monitor;
     const m = book?.live;
@@ -249,10 +272,12 @@ export function fieldPanel(
     }
     return updateHeader;
   }
+  if(c?.dig)action("查看現場 · "+sites[c.dig.site].name,()=>{state.species=c.species;openDig(c.dig!.site)},true);
   if(w.vet?.clinic?.hatch?.staff?.job!=null){
     action("追蹤復育專員",()=>focus(-16));
     action("轉回入口培育",()=>run(()=>recallHatch(w),"沿用剩餘工時與原費用，成功率回到 70%。"));
   }
+  if(s?.digs?.length&&!n)action("調查手記",()=>{state.records=true;refresh()});
   if (s && !n)
     action("河谷來信", () => {
       state.mail = true;
@@ -357,6 +382,7 @@ export function fieldPanel(
             (fee !== job.cost ? " · 已含增援 $15" : "") +
             (odds < 100 ? " · 成功率 " + odds + "%" : ""),
         );
+        if(t==="發掘")action("化石探索地圖",()=>openDig(Math.max(0,sites.findIndex(r=>r.domain===model.domain))),true);
         action(
           t + " $" + fee,
           () => run(() => commission(w, n, t), "已委託" + job.role),

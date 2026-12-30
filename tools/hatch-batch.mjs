@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import { pending, respondDig, sites } from "../src/dig.ts";
+import { explore } from "../src/institute.ts";
 import assert from "node:assert/strict";
 import { demo, edit, tick } from "../src/world.ts";
 import { rigContracts, catalog } from "../src/fauna.ts";
@@ -43,9 +46,25 @@ for (const { species, family } of rigContracts.values()) {
       if (task === "培育")
         for (let n = 0; w.vet.clinic.hatch.staff && n < 500; n++) tick(w);
       if (!w.institute.materials) assert.equal(supplies(w), "");
-      assert.equal(commission(w, species, task, false, task === "培育"), "");
+      const map = process.env.MAP && task === "發掘";
+      if (map) {
+        if (w.institute.materials < 2) assert.equal(supplies(w), "");
+        assert.equal(
+          explore(
+            w,
+            species,
+            sites.findIndex((r) => r.domain === row.domain),
+          ),
+          "",
+        );
+      } else
+        assert.equal(commission(w, species, task, false, task === "培育"), "");
       for (let n = 0; n < 500 && w.institute.current.due; n++) {
         tick(w);
+        if (map && pending(w)) {
+          w = reload(w);
+          assert.equal(respondDig(w, "裝備"), "");
+        }
         if (n === 30 && task === "培育") w = reload(w);
       }
       row.results.push(w.institute.current.phase);
@@ -79,6 +98,18 @@ for (const { species, family } of rigContracts.values()) {
       w.institute.cases.find((c) => c.species === species).admitted,
       1,
     );
+    if (process.env.MAP) {
+      row.digs = w.institute.digs;
+      assert.ok(row.digs.at(-1).found);
+      if (
+        process.env.BIRTH &&
+        ["基龍", "喙嘴翼龍", "普通魚龍"].includes(species)
+      )
+        fs.writeFileSync(
+          process.env.BIRTH + "/" + species + ".json",
+          JSON.stringify(w),
+        );
+    }
     const positions = new Set([a.p]);
     for (let n = 0; n < 600; n++) {
       tick(w);
