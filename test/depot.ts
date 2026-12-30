@@ -149,3 +149,126 @@ test("封園期間耗盡現金，待款不消耗庫存，復園還能繼續配�
   assert.equal(low.depot!.used, 6);
   assert.equal(statement(low).closing, low.cash);
 });
+
+import estates from "../src/estate.json" with { type: "json" };
+import { pendingLoads, rescueMinimum, rescueStatus } from "../src/depot.ts";
+import { supplyAll } from "../src/world.ts";
+function seven() {
+  const w = restore(estates[0] as unknown as World);
+  assert.equal(toggleDepot(w), "");
+  assert.equal(supplyAll(w).added.length, 7);
+  return w;
+}
+test("八景園七站含在途只計一次，開啟預訂可提早收貨，不預扣卸貨費", () => {
+  const w = seven();
+  const base = restore(w);
+  w.depot!.ahead = true;
+  const live = restore(w);
+  tick(base);
+  tick(live);
+  assert.equal(pendingLoads(live), 7);
+  assert.equal(live.cash, base.cash);
+  assert.equal(base.depot!.order, undefined);
+  assert.equal(live.depot!.order?.remaining, 180);
+  until(live, () => live.depot!.arrivals === 2);
+  until(base, () => base.depot!.arrivals === 2);
+  assert.equal(live.time - w.time, 181);
+  assert.equal(base.time - w.time, 823);
+  assert.equal(live.depot!.stock + live.depot!.used, 12);
+  const fewer = seven();
+  fewer.depot!.ahead = true;
+  cancelSupply(fewer, 129);
+  tick(fewer);
+  assert.equal(fewer.depot!.order, undefined);
+});
+test("缺貨加急只收一次，保留貨款與周轉金，跨存讀後實際送達第七站", () => {
+  const w = seven();
+  w.depot!.auto = false;
+  w.depot!.rescue = true;
+  until(w, () => w.depot!.stock === 0, 1600);
+  const prior = restore(w);
+  const cash = w.cash;
+  const low = structuredClone(w);
+  low.cash = rescueMinimum() - 1;
+  assert.match(rescueStatus(low), /尚缺 \$1/);
+  tick(low);
+  assert.equal(low.depot!.expedited, 0);
+  assert.ok(low.depot!.rescue);
+  low.cash++;
+  tick(low);
+  assert.equal(low.depot!.expedited, 1);
+  assert.equal(low.cash, rescueMinimum() - 18);
+  const cancelled = structuredClone(w);
+  cancelSupply(cancelled, 129);
+  tick(cancelled);
+  assert.equal(cancelled.depot!.order, undefined);
+  assert.equal(cancelled.cash, cash);
+  assert.equal(toggleDepot(cancelled), "");
+  assert.equal(cancelled.depot!.rescue, undefined);
+  assert.equal(orderLot(prior), "");
+  tick(prior);
+  assert.deepEqual(prior.depot!.order, { remaining: 30, express: true });
+  assert.equal(prior.depot!.rescue, undefined);
+  assert.equal(prior.cash, cash - 18);
+  const live = restore(prior);
+  until(live, () => live.depot!.arrivals === 2);
+  assert.equal(live.time - prior.time, 30);
+  assert.equal(live.keeper!.job, 129);
+  assert.equal(live.depot!.used, 6);
+  until(live, () => live.depot!.used === 7);
+  assert.equal(live.depot!.stock, 5);
+  assert.equal(live.depot!.expedited, 1);
+  assert.ok(live.land[129].stock > 0);
+  assert.equal(statement(live).closing, live.cash);
+  assert.deepEqual(restore(live), live);
+});
+test("拒絕不相容的訂貨設定，近抵倉的普運不扣加急費", () => {
+  const w = seven();
+  for (const patch of [
+    { rescue: 1 },
+    { ahead: "yes" },
+    { auto: false, ahead: true },
+    { active: false, rescue: true },
+  ]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.depot!, patch);
+    assert.throws(() => restore(bad));
+  }
+  w.depot!.auto = false;
+  until(w, () => w.depot!.used === 6, 1600);
+  assert.equal(orderLot(w), "");
+  until(w, () => w.depot!.order?.remaining === 31);
+  w.depot!.rescue = true;
+  tick(w);
+  assert.equal(w.depot!.expedited, 0);
+  assert.equal(w.depot!.order?.remaining, 30);
+  assert.equal(w.depot!.rescue, true);
+});
+
+test("排程後封路不花快運費，恢復工作門再加急", () => {
+  const w = fresh();
+  assert.equal(edit(w, 37, "茶屋"), "");
+  hire(w, true);
+  assert.equal(toggleDepot(w), "");
+  w.depot!.auto = false;
+  for (let i = 0; i < 6; i++) {
+    w.land[37].stock = 0;
+    assert.equal(supply(w, 37), "");
+    until(w, () => w.depot!.used === i + 1);
+  }
+  until(w, () => w.keeper!.p === gate);
+  w.land[37].stock = 0;
+  assert.equal(supply(w, 37), "");
+  for (const p of [36, 38, 52, 22]) assert.equal(edit(w, p, "圍欄"), "");
+  w.depot!.rescue = true;
+  const cash = w.cash;
+  assert.equal(rescueStatus(w), "查庫存與通路");
+  tick(w);
+  assert.equal(w.cash, cash);
+  assert.equal(w.depot!.order, undefined);
+  assert.equal(edit(w, 22, "工作門"), "");
+  tick(w);
+  assert.equal(w.depot!.expedited, 1);
+  until(w, () => w.depot!.used === 7);
+  assert.equal(w.land[37].stock, 10);
+});

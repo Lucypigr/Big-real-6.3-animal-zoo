@@ -1,5 +1,8 @@
 import {
   bulk,
+  pendingLoads,
+  rescueMinimum,
+  rescueStatus,
   cargo,
   installation,
   normal,
@@ -33,7 +36,32 @@ export function depotPanel(
   const auto = action("", () => {
     if (!w.depot?.active) return;
     w.depot.auto = !w.depot.auto;
+    delete w.depot.ahead;
     apply("", w.depot.auto ? "剩三箱自動補訂" : "請自行下單，在途訂單繼續");
+  });
+  const ahead = action("", () => {
+    const d = w.depot;
+    if (!d?.active || !d.auto) return;
+    if (d.ahead) delete d.ahead;
+    else d.ahead = true;
+    apply(
+      "",
+      d.ahead
+        ? "排程超過存量即提前訂六箱，保留三箱補訂"
+        : "恢復剩三箱補訂，在途訂單繼續",
+    );
+  });
+  const rescue = action("", () => {
+    const d = w.depot;
+    if (!d?.active) return;
+    if (d.rescue) delete d.rescue;
+    else d.rescue = true;
+    apply(
+      "",
+      d.rescue
+        ? "只加急一次，尚未收費。手動快運或停倉也會解除。"
+        : "已取消缺貨快運，在途訂單繼續",
+    );
   });
   const focus = action("查看入口倉", locate);
   action("返回營運", back);
@@ -73,7 +101,26 @@ export function depotPanel(
           "\n" +
           (w.keeper?.status ?? "請先聘請補給員") +
           "。切換供應需等補給員返回入口，庫存保留。");
-    if (p.textContent !== text) p.textContent = text;
+    const loads = pendingLoads(w);
+    const detail = d?.active
+      ? "\n排程含配送 " +
+        loads +
+        " 站 · 缺 " +
+        Math.max(0, loads - d.stock) +
+        " 箱（未計在途）" +
+        (d.ahead ? " · 缺箱提前訂貨" : "") +
+        "\n缺貨快運限一次，須有可達手動排程、當班回倉及現金 $" +
+        rescueMinimum() +
+        "。" +
+        (d.rescue ? "已啟用 · " + rescueStatus(w) : "")
+      : "";
+    if (p.textContent !== text + detail) p.textContent = text + detail;
+    ahead.hidden = !d?.active || !d.auto;
+    ahead.textContent = d?.ahead ? "關閉提前訂貨" : "按排程提前訂貨";
+    rescue.hidden = !d?.active;
+    rescue.textContent = d?.rescue
+      ? "取消缺貨快運"
+      : "缺貨快運一次 $" + rushFee;
     start.textContent = !d
       ? "建入口倉 $" + installation
       : d.active

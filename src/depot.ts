@@ -1,5 +1,6 @@
-import { allocate, openLedger } from "./finance.ts";
-import { gate, type World } from "./world.ts";
+import { allocate, openLedger, supplyReserve } from "./finance.ts";
+import { closing, onShift } from "./shifts.ts";
+import { deliveryPath, orders, gate, type World } from "./world.ts";
 export const installation = 120,
   normal = 35,
   bulk = 28,
@@ -11,6 +12,8 @@ export type Depot = {
   version: 1;
   active: boolean;
   auto: boolean;
+  ahead?: true;
+  rescue?: true;
   stock: number; // Includes consignments on loan to the keeper until unloading.
   arrivals: number;
   used: number;
@@ -46,6 +49,7 @@ export function toggleDepot(w: World) {
       expedited: 0,
     };
   } else w.depot.active = !w.depot.active;
+  if (!w.depot.active) delete w.depot.rescue;
   if (k?.cart) k.cart.load = 0;
   return "";
 }
@@ -62,9 +66,41 @@ export function orderLot(w: World, express = false) {
     w.spent += rushFee;
     allocate(w, "transport", rushFee);
     d.expedited++;
+    delete d.rescue;
   }
   d.order = { remaining: express ? rushTime : eta, express };
   return "";
+}
+export const rescueMinimum = () => supplyReserve + rushFee + bulk;
+export function pendingLoads(w: World) {
+  const k = w.keeper;
+  if (!w.staff || !k) return 0;
+  // Stock includes boxes on the truck. Only its current stop is committed.
+  return (
+    Number(k.job !== null && w.land[k.job].stock <= 10) +
+    orders(k).filter((p) => w.land[p].stock <= 10).length
+  );
+}
+export function rescueStatus(w: World) {
+  const d = w.depot,
+    k = w.keeper;
+  if (!d?.active || !d.rescue) return "";
+  if (d.stock) return "尚有庫存";
+  if (d.order && d.order.remaining <= rushTime) return "即將到貨，免加急";
+  if (!w.staff || !k || k.requested === null) return "等候手動排程";
+  if (k.job !== null || k.p !== gate || k.t || k.cart?.returning)
+    return "等候回倉";
+  if (
+    !onShift(w, "補給員") ||
+    closing(w, "補給員") ||
+    w.skills?.補給員?.remaining ||
+    w.watch?.incident
+  )
+    return "等候當班及安全解除";
+  if (w.cash < rescueMinimum()) return "尚缺 $" + (rescueMinimum() - w.cash);
+  if (!orders(k).some((p) => w.land[p].stock <= 10 && deliveryPath(w, gate, p)))
+    return "查庫存與通路";
+  return "可加急";
 }
 export function depotTick(w: World) {
   const d = w.depot!;
@@ -74,7 +110,17 @@ export function depotTick(w: World) {
       d.arrivals++;
       delete d.order;
     }
-  } else if (d.active && d.auto && d.stock <= lot / 2) orderLot(w);
+  }
+  if (!d.active) return;
+  // Upgrade the same shipment, never start a second delivery.
+  if (d.rescue && !d.stock && rescueStatus(w) === "可加急") orderLot(w, true);
+  if (
+    !d.order &&
+    d.auto &&
+    (d.stock <= lot / 2 ||
+      (d.ahead && d.stock <= lot && pendingLoads(w) > d.stock))
+  )
+    orderLot(w);
 }
 export function validDepot(w: World) {
   const d = w.depot;
@@ -85,6 +131,8 @@ export function validDepot(w: World) {
     d.version !== 1 ||
     typeof d.active !== "boolean" ||
     typeof d.auto !== "boolean" ||
+    (d.ahead !== undefined && (d.ahead !== true || !d.auto)) ||
+    (d.rescue !== undefined && (d.rescue !== true || !d.active)) ||
     ![d.stock, d.used, d.arrivals, d.expedited].every(nat) ||
     !d.arrivals ||
     d.arrivals > 1 + Math.floor(w.time / rushTime) ||
