@@ -1,3 +1,4 @@
+import {rosterFilter} from "./rosterFilter.ts";
 import {reading,sectionFor} from "./strata.ts";
 import {vehicle,handover} from "./escortVehicle.ts";
 import { recallEscort, escortStatus } from "./transfer.ts";
@@ -37,6 +38,7 @@ type Action = (
   active?: boolean,
 ) => HTMLButtonElement;
 export type FieldState = {
+  search?: { query:string; filter:string };
   digSite?:number;
   records?:boolean;
   research?: boolean;
@@ -55,6 +57,7 @@ export function fieldPanel(
   back: () => void,
   focus: (id: number) => void,
   place: (escort?:boolean) => void,
+  preview: (species:Species)=>void,
 ) {
   if (state.research)
     return researchPanel(w, p, action, () => {
@@ -380,6 +383,7 @@ export function fieldPanel(
         },
         state.filter === k,
       );
+    const search=rosterFilter(section,state.search??={query:"",filter:""},true);
     for (const name of Object.keys(catalog) as Species[]) {
       const count = w.animals.filter((a) => a.species === name).length;
       if (
@@ -389,6 +393,7 @@ export function fieldPanel(
       )
         continue;
       const b = action(name, () => select(name));
+      search.items.set(b,name);
       b.className = "deck";
       b.setAttribute("aria-label", name + "圖鑑");
       b.append(
@@ -400,6 +405,7 @@ export function fieldPanel(
         ),
       );
     }
+    search.update();
     if (state.filter === "園內" && !w.animals.length)
       add("p", "目前沒有動物。請從照護引進，或在全錄申請救援。");
   } else {
@@ -413,6 +419,7 @@ export function fieldPanel(
     const latin = document.createElement("i");
     latin.textContent = page.latin;
     title.append(latin);
+    action("試算成體引進",()=>preview(n));
     if (s && s.waiting?.includes(n))
       action("取消物種候補", () => run(() => removeWaiting(s,n), "已取消候補"));
     else if (s && c && c.species !== n) {

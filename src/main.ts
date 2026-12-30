@@ -75,8 +75,10 @@ import { status as cleaningStatus } from "./cleaning.ts";
 import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
+import { admission, type Party } from "./admission.ts";
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive, dispatch, escortStatus } from "./transfer.ts";
+let candidate: {species: keyof typeof catalog; site?:number; compact?:boolean; party:Party} | undefined;
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { bears } from "./bears.ts";
@@ -314,6 +316,12 @@ function pick(p: number) {
     const choose = stationPick;
     stationPick = undefined;
     return choose?.(p);
+  }
+  if(tab==="引進試算" && candidate && paused){
+    candidate.site=p;
+    candidate.compact=false;
+    render();
+    return;
   }
   if (tab === "路線施工") return roads.pick(p);
   if (tab === "區域筆刷") return brush.pick(p);
@@ -626,6 +634,7 @@ let pendingRisk: {
 let shoreSide = 0;
 let shoreMark: ReturnType<typeof mark> | undefined;
 function render() {
+  if(tab!=="引進試算")candidate=undefined;
   if (tab !== "施工補給") pendingRisk = undefined;
   shoreMark?.dispose(false,true);
   shoreMark = undefined;
@@ -691,7 +700,44 @@ function render() {
       ...(Object.keys(catalog).reverse() as Tool[]),
     ],
   };
-  if (tab === "施工補給" && pendingRisk) {
+  if(tab==="引進試算" && candidate){
+    const current=candidate;
+    const {species,site,party}=current;
+    const plan=site===undefined?undefined:admission(w,species,site,party);
+    p.textContent="成體引進試算 · 已暫停，尚未扣款\n"+
+      (plan?.lines?.join("\n")??(species+" · "+catalog[species].domain+" · 每隻 $"+catalog[species].cost+
+        "\n"+(plan?.issue??"點選地圖上的落腳處。一對會在同區尋找第二格。")));
+    if(current.compact && plan?.next){
+      shoreMark=mark(v,plan.places);
+      p.textContent=plan.lines[0];
+      action("展開試算",()=>{current.compact=false;render();});
+      action("取消並返回圖鑑",()=>{tab="圖鑑";render();});
+      return;
+    }
+    for(const mode of ["雌","雄","一對"] as const){
+      action(mode==="一對"?"雌雄一對":"單隻"+mode,()=>{
+        current.party=mode;render();
+      },mode===party).setAttribute("aria-pressed",String(mode===party));
+    }
+    if(plan?.next){
+      shoreMark=mark(v,plan.places);
+      action("收合看位置",()=>{current.compact=true;render();});
+      const source=JSON.stringify(w);
+      action("確認引進 $"+plan.cost,()=>{
+        if(!paused||tab!=="引進試算"||candidate!==current||site!==current.site||party!==current.party)return;
+        if(JSON.stringify(w)!==source){render();note("園況已變動，請重新確認");return;}
+        edits.clear();
+        w=plan.next;
+        focusIndex=w.animals.indexOf(plan.added[0]);
+        v.rebuild();
+        v.focus(plan.added[0].id,plan.added[1]?.id);
+        tab="";render();
+        note("已引進"+species+" "+plan.added.length+" 隻 · 園區已暫停");
+      },true);
+    } else if(site!==undefined)shoreMark=mark(v,[site],{changed:[],errors:new Map([[site,"無法引進"]])});
+    if(site!==undefined)action("重新選址",()=>{delete current.site;render();});
+    action("取消並返回圖鑑",()=>{tab="圖鑑";render();});
+  } else if (tab === "施工補給" && pendingRisk) {
     const { tile, selected, risk, source } = pendingRisk;
     note("施工預覽 · 尚未扣款");
     const { lost, repair, cost } = risk;
@@ -1435,6 +1481,12 @@ function render() {
         focusIndex = -1;
         render();
         note(escort ? "點選目的棲地空格 · 需有連通入口的工作門" : "點選棲地安置幼體 · 點選下方選單取消");
+      },
+      (species)=>{
+        if(!paused)$("#pause").click();
+        tool=null;focusIndex=-1;v.focus();
+        candidate={species,party:"雌"};
+        tab="引進試算";render();
       },
     );
   } else if (tab === "邊界演練") {
@@ -3110,7 +3162,8 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
+    if(tab==="引進試算"){tab="";render();note("已取消引進試算，沒有扣款");}
+    else if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
     else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
     else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
     else if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {

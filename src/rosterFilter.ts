@@ -30,6 +30,7 @@ export function matchesSpecies(n: Species, query: string, filter: string) {
 export function rosterFilter(
   section: HTMLElement,
   state: { query: string; filter: string },
+  domainOnly = false,
 ) {
   const box = document.createElement("div");
   box.className = "roster-search";
@@ -41,7 +42,7 @@ export function rosterFilter(
   const select = document.createElement("select");
   select.setAttribute("aria-label", "篩選物種");
   select.add(new Option("全部", ""));
-  for (const label of ["現代", "史前", "陸地", "飛行", "水生", "兩棲"])
+  for (const label of [...(domainOnly ? [] : ["現代", "史前"]), "陸地", "飛行", "水生", "兩棲"])
     select.add(new Option(label, label));
   select.value = state.filter;
   const count = document.createElement("small");
