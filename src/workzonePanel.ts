@@ -45,7 +45,20 @@ export function workzonePanel(
   grid.id = "workzone-grid";
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", "工作區地圖，選兩個對角");
-  root.append(grid);
+  const scroll=document.createElement("div");
+  scroll.id="zone-window";
+  scroll.append(grid);
+  const zoom=action("放大格位",()=>{
+    const enlarged=grid.classList.toggle("enlarged");
+    zoom.textContent=enlarged?"顯示全圖":"放大格位";
+    zoom.setAttribute("aria-pressed",String(enlarged));
+    if(enlarged) {
+      const focus=first??active[0]?.p??112;
+      scroll.scrollLeft=cells[focus].offsetLeft-scroll.clientWidth/2+22;
+      scroll.scrollTop=cells[focus].offsetTop-scroll.clientHeight/2+22;
+    }
+  });
+  root.append(scroll);
   const cells = w.land.map((c, i) => {
     const el = document.createElement("button");
     el.dataset.area = String(i);
@@ -104,11 +117,13 @@ export function workzonePanel(
     update();
   });
   const save = action("套用分區", () => {
+    if(r==="獸醫")update();
     const skipped = active.filter(({ p }) => !within(areas, p)).length;
     if (
       skipped &&
       skipped !== active.length &&
       !confirm(
+        r==="獸醫" ? "區外 "+skipped+" 隻將暫停一般派診，已出診與逾期跨區支援不變。確認？" :
         r + "將略過區外 " + skipped + " 站，已接單與手動派工不受限。確認？",
       )
     )
@@ -126,7 +141,8 @@ export function workzonePanel(
   hint.textContent =
     "點兩個對角新增矩形，同格連點只選一格。每人最多四區，可重疊。綠色為預覽，灰色區外，× 為路斷。只限制自動派工，手動急件與在途工作照常。";
   root.append(hint);
-  const list = crews.map((role) => targets(w, role));
+  const list = crews.map((role) => role==="獸醫"?[]:targets(w, role));
+  let positions="";
   let active = list[0];
   function update() {
     since = w.time;
@@ -135,11 +151,22 @@ export function workzonePanel(
       deck = !!w.keeper?.cart;
       list[0] = targets(w, "補給員");
     }
+    if(r==="獸醫"){
+      const stamp=w.animals.map(a=>a.id+"@"+a.p).join();
+      if(stamp!==positions){
+        list[index]=targets(w,r);
+        positions=stamp;
+      }
+    }
+    hint.textContent="點兩個對角，最多四區。可放大後滑動選格。綠底為預覽，× 表示通路受阻。"+
+      (r==="獸醫"?"數字是動物編號，橘線標出受傷、預約或到期個體。依即時位置派診，在途照常。":"手動急件與在途工作照常。");
     active = list[index];
     const selected = active.filter((t) => within(areas, t.p));
     const reachable = selected.filter((t) => t.reachable).length;
     const live = active.filter((t) => assigned(w, r, t.p)).length;
+    const patients=new Map(r==="獸醫"?w.animals.map(a=>[a.p,a]):[]);
     const urgent = (i: number) =>
+      r==="獸醫" ? w.animals.some(a=>a.p===i&&(a.health<100||w.vet?.orders.includes(a.id)||(w.vet?.rounds?.[a.id]?.due??Infinity)<=w.time)) :
       r === "補給員"
         ? w.land[i].stock <= 2
         : r === "維護員" || r === "維護乙"
@@ -164,7 +191,7 @@ export function workzonePanel(
           ? "起點 " + point(first) + " · 請點對角"
           : dirty
             ? "預覽尚未套用"
-            : "目前 " + live + "/" + active.length + " 站"));
+            : "目前 " + live + "/" + active.length + (r==="獸醫"?" 隻":" 站")));
     undo.disabled = first === undefined && !areas.length;
     save.disabled = !hired(w, r) || first !== undefined;
     rows.textContent =
@@ -201,7 +228,7 @@ export function workzonePanel(
     addMissed.hidden = !uncovered.size;
     addMissed.disabled = first !== undefined;
     const worker =
-      r === "補給員"
+      r==="獸醫" ? w.vet?.staff : r === "補給員"
         ? w.keeper
         : r === "清潔員"
           ? w.cleaning?.staff
@@ -217,7 +244,7 @@ export function workzonePanel(
           ? "＋"
           : site
             ? site.reachable
-              ? t.slice(0, 1)
+              ? r==="獸醫" ? String(patients.get(i)?.id??"") : t.slice(0, 1)
               : "×"
             : i === gate
               ? "入"
@@ -239,17 +266,17 @@ export function workzonePanel(
         (site && urgent(i) ? " urgent" : "") +
         (i === first ? " origin" : "") +
         (worker?.p === i ? " here" : "");
-      if (c.className !== cls) {
+      if (c.className !== cls || patients.has(i)) {
         c.className = cls;
         c.setAttribute(
           "aria-label",
-          t + point(i) + (uncovered.has(i) ? " 未分派" : ""),
+          t + point(i) + (patients.has(i)?" "+patients.get(i)!.species+" #"+patients.get(i)!.id:"") + (uncovered.has(i) ? " 未分派" : ""),
         );
       }
     }
   }
   update();
   return () => {
-    if (w.time !== since && w.time % 5 === 0) update();
+    if (w.time < since || w.time-since>=5) update();
   };
 }

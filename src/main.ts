@@ -1,3 +1,4 @@
+import { resetWorkzone } from "./workzones.ts";
 import {footer, hub, filterShelf, shelves, links, routes, type Root} from "./navigation.ts";
 import {valley as trainingValley,script,type Beat} from "./handover.ts";
 import {siteGrid} from "./siteGridView.ts";
@@ -1722,7 +1723,7 @@ function renderPanel() {
       (end === undefined ? "" : "\n入口至診察點 " + plotName(end) + " · " + (path.length-1) + " 格") +
       (doors.length ? "\n黃框圍欄改工作門 " + doors.map(plotName).join("、") + " · 共 $" + cost : "") +
       (reason ? "\n" + reason : "") +
-      (outside ? "\n個體在" + w.vet!.zone + "工作區外。切換全園會影響後續所有派工，現有出診不變。" :
+      (outside ? "\n個體在" + (w.workzones?.獸醫?"自訂":w.vet!.zone) + "工作區外。切換全園會影響後續所有派工，現有出診不變。" :
         added.length ? "\n加門後可新增水質受損預約 " + added.length + " 隻 · #" + added.slice(0,6).join("、#") + (added.length>6?" 等":"") :
         "\n出診仍受值班和動物位置影響。");
     const back = () => { vetSelection=id; tab="獸醫"; render(); };
@@ -1733,7 +1734,7 @@ function renderPanel() {
     };
     if (outside) action("切換全園並重算",()=>{
       if (!current()) return;
-      w.vet!.zone="全園";
+      resetWorkzone(w,"獸醫");
       edits.clear();
       render();
       note("工作區已改為全園，取消施工仍保留此設定");

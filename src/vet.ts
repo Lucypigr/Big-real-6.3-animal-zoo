@@ -1,3 +1,4 @@
+import { assigned } from "./workzones.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
@@ -68,6 +69,7 @@ function meeting(w: World, from: number, a: Animal, occupied?: Map<number,number
     p => w.land[p].h === w.land[a.p].h && links(w,p).some(q=>cells.has(q)),
     (type,p)=>vetWay(type) && !occupied?.has(p));
 }
+export { meeting as vetAccessPath };
 // Give the swimmer the same dry destination while the clinician is still
 // en route. A blocked approach yields no call. No tile is teleported or held.
 export function visitBank(w: World, a: Animal, occupied: Map<number,number>) {
@@ -210,7 +212,8 @@ export function shift(w: World) {
   v.duty = !v.duty;
   if (!v.duty) { recallPack(w); reset(v, "排休返程"); }
 }
-export function inZone(a: Animal, z: Zone) {
+export function inZone(a: Animal, z: Zone, w?: World) {
+  if(w?.workzones?.獸醫)return assigned(w,"獸醫",a.p);
   return z === "全園" || (z === "西區" ? x(a.p) < 7 : x(a.p) > 7);
 }
 const climbing = (a: Animal) => "climb" in a && !!a.climb;
@@ -232,7 +235,7 @@ export function checkStatus(w:World,a:Animal) {
   if(climbing(a))return "等待落地";
   if(w.watch?.incident)return "安全警報";
   if(v.target===a.id)return v.progress?"現場診察":"出診中";
-  const outside = !inZone(a,v.zone);
+  const outside = !inZone(a,v.zone,w);
   if(outside) {
     if (!v.relief) return "超出工作區";
     const wait = r.due + reliefDelay - w.time;
@@ -251,7 +254,7 @@ export function requestBlock(w: World, id: number) {
   if (!v || !a) return "請先聘請獸醫並確認個體";
   if (climbing(a)) return "攀爬中，請等落地再預約";
   if (v.orders.includes(id) || v.target === id) return "已安排巡診";
-  if (!inZone(a, v.zone)) return "超出工作區，請切換全園";
+  if (!inZone(a,v.zone,w)) return "超出工作區，請切換全園";
   if (!meeting(w, gate, a)) return "無法到達鄰格，請檢查工作門、岸線與道路";
   return "";
 }
@@ -484,7 +487,7 @@ function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
       status?.set(a.id, climbing(a) ? "待落地" : "救援中");
       continue;
     }
-    const outside = !inZone(a, v.zone);
+    const outside = !inZone(a,v.zone,w);
     const review = v.followUp?.[a.id];
     const revisit = !outside && review !== undefined && review <= w.time;
     const r=v.rounds?.[a.id];

@@ -30,7 +30,7 @@ try {
       );
     };
   });
-  for (const species of process.argv.includes("--marine") ? ["港灣鼠海豚","普通魚龍","蛇頸龍","硬椎龍"] : process.env.SPECIES?.split(",") ??
+  for (const species of process.argv.includes("--reef") ? ["小斑貓鯊","鏈紋貓鯊","棘背鰩","藍眼斑鰩"] : process.argv.includes("--marine") ? ["港灣鼠海豚","普通魚龍","蛇頸龍","硬椎龍"] : process.env.SPECIES?.split(",") ??
     Object.keys(burrows)) {
     const w = demo(species),
       a = w.animals[0];
@@ -74,7 +74,7 @@ try {
       const silver = snap();
       if (m.geometry === base) throw Error("senior geometry missing");
       return [adult, silver];
-    }, [catalog[species].length, Number(process.env.DISTANCE || 1),process.argv.includes("--marine")]);
+    }, [catalog[species].length, Number(process.env.DISTANCE || 1),process.argv.includes("--marine")||process.argv.includes("--reef")]);
     images.forEach((img, i) =>
       fs.writeFileSync(
         out + "/" + species + i + ".jpg",

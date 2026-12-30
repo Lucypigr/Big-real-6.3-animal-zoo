@@ -1,3 +1,5 @@
+import { resetWorkzone } from "./workzones.ts";
+import { workzonePanel } from "./workzonePanel.ts";
 import {blocked as clinicBlock} from "./clinic.ts";
 import {seniorAt} from "./growth.ts";
 import { scheduleChecks,planComfort,seniorRounds,comfortRemaining } from "./rounds.ts";
@@ -105,6 +107,7 @@ export function vetPanel(
   let dispatch = new Map<number,string>(), dispatchAt = -1;
   let lastCheck = -1,
     warning = "";
+  let mapping:(()=>void)|undefined;
   function set(next: string, info = "") {
     page = next;
     key = "";
@@ -112,7 +115,9 @@ export function vetPanel(
     refresh();
   }
   function refresh() {
+    if(mapping)return mapping();
     const v = w.vet;
+    const zoneLabel=w.workzones?.獸醫 ? "自訂 "+w.workzones.獸醫.length+" 區" : v?.zone;
     const rows = v
       ? [summary(w, v)]
       : [
@@ -139,7 +144,7 @@ export function vetPanel(
     const senior=a && w.time>=seniorAt(a);
     const plannedAt=a && !senior && Number.isFinite(seniorAt(a)) ? seniorAt(a) : 0;
     const remaining=comfortRemaining(w,selected);
-    const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone)&&w.time>=seniorAt(b)):[];
+    const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone,w)&&w.time>=seniorAt(b)):[];
     if (v && page === "水質") {
       rows.length = 0;
       rows.push("水質追蹤 · 待治 " + roster.length + " 隻 · 藥料 " + v.stock,
@@ -147,7 +152,7 @@ export function vetPanel(
       for (const b of shown) {
         const hit = b.waterInjury!;
         const state = v.target === b.id ? "出診中" : v.orders.includes(b.id) ? "候診" :
-          !inZone(b,v.zone) ? "工作區外" : "待安排";
+          !inZone(b,v.zone,w) ? "工作區外" : "待安排";
         rows.push(b.species + " #" + b.id + " · 健康 " + healthText(b.health) +
           " · " + state + "\n" + coords(hit.cell) + " 缺損 " + hit.loss +
           " · 目前缺損 " + (w.utilities?.waterLoss[b.p] ?? 0));
@@ -160,7 +165,7 @@ export function vetPanel(
         dispatchAt = w.time;
       }
       rows.length = 0;
-      rows.push("單次預約 · " + roster.length + " 隻 · " + v.zone,
+      rows.push("單次預約 · " + roster.length + " 隻 · " + zoneLabel,
         w.watch?.incident ? "安全警報，暫停派工" :
         !v.duty ? "排休中" : !onShift(w,"獸醫") ? shiftStatus(w,"獸醫") :
         v.wear >= 4 ? "器材待保養" : v.energy < 25 ? "體力不足" : v.status,
@@ -171,7 +176,7 @@ export function vetPanel(
     }
     if(v && page==="定期"){
       rows.length=0;
-      rows.push("定期巡檢 · "+roster.length+" 隻 · "+v.zone,
+      rows.push("定期巡檢 · "+roster.length+" 隻 · "+zoneLabel,
         "新登記即排首診，之後從完成日起算。危急優先，接著單次預約、到期巡檢。僅預約模式仍執行。每 4 診需保養。",
         "器材餘 "+(4-v.wear)+" 次 · 藥料 "+v.stock+" 份 · "+v.status);
       const tune = v.wear === 4;
@@ -181,7 +186,7 @@ export function vetPanel(
         if (reason) rows.push((tune ? "自動整備" : "自動補藥")+"暫停 · "+reason);
       }
       if(v.circuit)rows.push("連續巡檢 · 完診後就近接續到期任務，體力不足或需補給時返站。");
-      const outside=roster.filter(b=>!inZone(b,v.zone)&&v.rounds![b.id].due<=w.time&&v.target!==b.id);
+      const outside=roster.filter(b=>!inZone(b,v.zone,w)&&v.rounds![b.id].due<=w.time&&v.target!==b.id);
       rows.push("區外到期 "+outside.length+" 隻 · "+(v.relief?"逾期 10 秒可跨區派診，原工作區不變。":"跨區支援關閉。開啟後可接手逾期 10 秒的區外巡檢。"));
       rows.push("工作區高齡 "+elders.length+" 隻 · 高齡照護會改為每日巡檢。完成後一園日額外行動耗能由 15% 降至 5%。");
       for(const b of shown){
@@ -220,7 +225,7 @@ export function vetPanel(
           "最近 #" + last.id + " · " + last.finding + " · " + last.outcome,
         );
       rows.push(
-        "危急個體優先，再依預約與距離派工。每次消耗 25 體力，回站每秒回復 5。工作區依中央走道東西劃分。",
+        "危急個體優先，再依預約與距離派工。每次消耗 25 體力，回站每秒回復 5。可按中央走道分區或自訂巡診範圍。",
         "待診 " +
           v.orders.length +
           " 隻 · " +
@@ -243,7 +248,7 @@ export function vetPanel(
         const left = v.followUp![id] - w.time;
         const status = left > 0 ? Math.ceil(left / 10) + " 秒後" :
           v.target === id ? (v.progress ? "診察中" : "出診中") :
-          !inZone(patient, v.zone) ? "請切換全園" :
+          !inZone(patient,v.zone,w) ? "請切換全園" :
           w.watch?.incident ? "安全警報" :
           !v.duty || !onShift(w,"獸醫") ? "待上班" :
           v.wear === 4 ? "待保養" :
@@ -367,8 +372,15 @@ export function vetPanel(
         w.vet!.auto = !w.vet!.auto;
         set(page);
       });
-      action("工作區 · " + v.zone, () => {
-        w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
+      action("自訂巡診區",()=>{
+        section.replaceChildren(p);
+        section.scrollTop=0;
+        mapping=workzonePanel(w,p,action,()=>{mapping=undefined;set("值班")},"獸醫");
+      },!!w.workzones?.獸醫);
+      action("工作區 · " + zoneLabel, () => {
+        const next=w.workzones?.獸醫?"全園":zones[(zones.indexOf(v.zone)+1)%zones.length];
+        resetWorkzone(w,"獸醫");
+        v.zone=next;
         set(page, "現有出診結束後按新工作區派工");
       });
     } else if (page === "水質") {
@@ -418,7 +430,7 @@ export function vetPanel(
       });
       if(elders.length)action("工作區高齡照護",()=>set(page,seniorRounds(w,elders.map(b=>b.id))));
       action("登記工作區 · 每 3 日", () => {
-        const ids=w.animals.filter(b=>inZone(b,v.zone)&&!v.rounds?.[b.id]).map(b=>b.id);
+        const ids=w.animals.filter(b=>inZone(b,v.zone,w)&&!v.rounds?.[b.id]).map(b=>b.id);
         set(page,ids.length?scheduleChecks(w,ids,3):"此區沒有尚未登記的個體");
       });
       action("個體名單",()=>set("名單"));

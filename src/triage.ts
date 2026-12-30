@@ -17,7 +17,7 @@ export function expedite(w: World) {
   for (const a of criticalPatients(w)) {
     if (!v) reasons[a.id] = "需聘獸醫";
     else if (v.target === a.id) reasons[a.id] = "已出診";
-    else if (!inZone(a, v.zone)) reasons[a.id] = "超出工作區";
+    else if (!inZone(a,v.zone,w)) reasons[a.id] = "超出工作區";
     else {
       const error = v.orders.includes(a.id) ? "" : request(w, a.id);
       if (error) reasons[a.id] = error;

@@ -106,7 +106,7 @@ export function vetAccess(w: World, id: number): Plan {
 export function visitQuote(w: World, id: number) {
   const plan = vetAccess(w, id);
   const patient = w.animals.find((a) => a.id === id);
-  const outside = !!(patient && w.vet && !inZone(patient, w.vet.zone));
+  const outside = !!(patient && w.vet && !inZone(patient,w.vet.zone,w));
   const added: number[] = [];
   if (!plan.draft || outside) return { ...plan, outside, added, booked: undefined };
   const before = structuredClone(w),

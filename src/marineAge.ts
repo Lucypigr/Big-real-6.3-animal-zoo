@@ -32,3 +32,28 @@ export function marineAge(name: AirBreather) {
   }
   return {cue,apply};
 }
+
+import { reefModels, type Benthos } from "./catsharks.ts";
+import { isSkate } from "./skates.ts";
+
+// Skate V is lateral disc distance, unlike the wrapped shark trunk.
+// The pale underside of the disc uses the protected neutral swatch.
+export function reefAge(name: Benthos) {
+  const disc=isSkate(name);
+  const cue=disc?"胸鰭背面浮現弧形斑列":"肩背至體側浮現細碎暗斑";
+  const phase=reefModels[name].length*8;
+  function apply(u:number,v:number,rgb:number[]) {
+    const s=(u-.003)/.95, side=Math.abs(v-.5);
+    if(disc ? s<.09||s>.52||side<.07 : s<.22||s>.69||side>.24)return;
+    const curve=disc ? Math.hypot((s-.26)*3.8,side*2.6) : (s-.23)*2.3;
+    const fade=disc ? Math.min(1,(side-.07)*12)*Math.max(0,1-((curve-.69)/.48)**2)
+      : Math.min(1,(.24-side)*15)*Math.max(0,1-((s-.455)/.235)**2);
+    const ripple=Math.cos(curve*(disc?26:42)+phase+Math.sin(side*39)*.8);
+    const dapple=Math.sin(53*s+side*72+phase);
+    const strength=fade*(.15+.51*Math.max(0,ripple)*(.68+.32*dapple));
+    rgb[0]*=1-strength*(disc?.73:1);
+    rgb[1]*=1-strength*.9;
+    rgb[2]*=1-strength*(disc?1:.68);
+  }
+  return {cue,apply};
+}

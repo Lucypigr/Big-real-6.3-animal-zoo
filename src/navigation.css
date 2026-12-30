@@ -23,8 +23,8 @@ aside.expanded #camera{color:white;background:var(--pine)}
 #drawer section{position:static;max-height:none;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:none;border-radius:0;background:transparent;color:var(--pine);box-shadow:none;max-width:100%;width:100%;padding:9px;overflow-wrap:anywhere}
 #drawer section p{font-size:14px;line-height:1.55;margin:4px 6px 9px}
 #drawer section p:empty{display:none}
-#drawer section button:not(#siteMap button,.digChart button){max-width:calc(100% - 6px);white-space:normal;min-height:44px;padding:8px 11px;background:#e9efe3;color:#183f35;border-radius:12px;line-height:1.45;overflow-wrap:anywhere}
-#drawer section button:is(.on,[aria-pressed=true]):not(#siteMap button){background:#205749;color:white}
+#drawer section button:not(#siteMap button,.digChart button,#workzone-grid button){max-width:calc(100% - 6px);white-space:normal;min-height:44px;padding:8px 11px;background:#e9efe3;color:#183f35;border-radius:12px;line-height:1.45;overflow-wrap:anywhere}
+#drawer section button:is(.on,[aria-pressed=true]):not(#siteMap button,#workzone-grid button){background:#205749;color:white}
 #drawer section button:disabled{opacity:.55}
 #drawer section button:active:not(:disabled){background:#e5ca91;color:var(--pine)}
 #drawer section.directory>input{display:block;font-size:16px;min-height:44px;width:100%;background:#f2f1e8;border:1px solid #cdd6c9;border-radius:12px;padding:0 12px;margin-bottom:6px}
