@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { tick } from "../src/world.ts";
+import { tick, gate } from "../src/world.ts";
 const out = process.env.OUT || "/tmp/vet-touch";
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -87,9 +87,53 @@ try {
   await tap("獸醫巡診");
   await tap("病歷");
   await shot("diagnosed");
+  if (process.env.FOLLOW) {
+    await tap("預約複診 #1");
+    await tap("取消複診 #1");
+    assert.equal((await state()).vet.followUp, undefined);
+    await tap("預約複診 #1");
+    const due = after.vet.history[0].at + 300;
+    assert.equal((await state()).vet.followUp[1], due);
+    await shot("follow");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.equal((await state()).vet.followUp[1], due);
+    await advance(due - after.time - 1);
+    assert.equal((await state()).vet.target, undefined);
+    await advance(300);
+    const checked = await state();
+    assert.equal(checked.vet.followUp, undefined);
+    assert.equal(checked.vet.history[1].outcome, "正常");
+    assert.equal(checked.vet.stock, 1);
+    assert.equal(checked.vet.wear, 2);
+    console.log(checked.vet.history);
+    await tap("營運");
+    await tap("獸醫巡診");
+    await tap("病歷");
+    await shot("recovered");
+  }
   await tap("返回值班");
   await tap("藥箱整備");
   await tap("排休返站");
+  const returning = await state();
+  const home = (w) => w.vet.staff.p === gate && !w.vet.staff.t;
+  if (!home(returning)) {
+    await tap("補 3 份藥 $60");
+    assert.equal((await state()).cash, returning.cash);
+    assert.equal((await state()).vet.stock, returning.vet.stock);
+    let steps = 0;
+    while (steps < 1000 && !home(returning)) {
+      tick(returning);
+      steps++;
+    }
+    console.log("返站步數", steps);
+    await advance(steps);
+  }
+  const beforeSupply = await state();
+  assert.ok(home(beforeSupply));
   await tap("補 3 份藥 $60");
   await tap("保養 $25");
   await tap("訓練 $160");
@@ -97,7 +141,7 @@ try {
   await p.setViewportSize({ width: 844, height: 390 });
   await shot("replenished");
   const end = await state();
-  assert.equal(end.cash, after.cash - 245);
+  assert.equal(end.cash, beforeSupply.cash - 245);
   assert.equal(end.vet.stock, 4);
   assert.ok(end.vet.trained);
   assert.equal(end.vet.wear, 0);

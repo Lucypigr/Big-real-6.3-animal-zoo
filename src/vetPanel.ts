@@ -13,6 +13,7 @@ import { active } from "./expedition.ts";
 import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
 import {
+  recentTreatments, bookFollowUp, cancelFollowUp,
   zones, toggleRelief, toggleCircuit,
   stopChecks, checkStatus, inZone,
   prioritizeVisit, visitQueue, recruit,
@@ -121,6 +122,8 @@ export function vetPanel(
     if (active(w, "預防疾病"))
       rows.push("沙盒 · 已預防棲熱。請繼續留意飲食與水質。");
     const a = w.animals.find((a) => a.id === selected);
+    const eligible = page === "病歷" ? recentTreatments(w) : [];
+    const follow = Object.keys(v?.followUp ?? {}).map(Number);
     const c = v?.cases[selected];
     const q = v?.ward;
     const roster=page==="候診" && v
@@ -214,7 +217,23 @@ export function vetPanel(
       );
     else if (v && page === "病歷") {
       rows.push(
-        "最近 12 次 · 疾病需根除缺水、缺料或水質異常，治療後若再受損，30 秒後才會自動複診。",
+        "治療滿 30 秒可到場複診一次。可提前預約，僅預約模式也會出診。健康正常不耗藥。",
+      );
+      for (const id of follow) {
+        const patient = w.animals.find(b => b.id === id)!;
+        const left = v.followUp![id] - w.time;
+        const status = left > 0 ? Math.ceil(left / 10) + " 秒後" :
+          v.target === id ? (v.progress ? "診察中" : "出診中") :
+          !inZone(patient, v.zone) ? "請切換全園" :
+          w.watch?.incident ? "安全警報" :
+          !v.duty || !onShift(w,"獸醫") ? "待上班" :
+          v.wear === 4 ? "待保養" :
+          !v.stock && patient.health < 100 ? "待補藥" :
+          "待派工，請保持通路";
+        rows.push(patient.species + " #" + id + " 複診 · " + status);
+      }
+      rows.push(
+        "最近 12 次 · 缺水請檢查可達水岸，飢餓請檢查食臺與配送。",
       );
       for (const r of [...v.history].reverse())
         rows.push(
@@ -281,6 +300,7 @@ export function vetPanel(
     if (p.textContent !== text) p.textContent = text;
     const mode = [
       !!v,
+      eligible.join("/"), follow.join("/"),
       page,
       v?.duty,
       v?.zone, v?.relief, v?.circuit,
@@ -315,6 +335,7 @@ export function vetPanel(
       action("追蹤獸醫", () => focus(-4));
       action("藥箱整備", () => set("整備"));
       action("病歷", () => set("病歷"));
+      if (follow.length) action("複診 " + follow.length + " 隻", () => set("病歷"));
       action(v.auto ? "改為僅預約" : "恢復自動巡診", () => {
         w.vet!.auto = !w.vet!.auto;
         set(page);
@@ -323,6 +344,15 @@ export function vetPanel(
         w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
         set(page, "現有出診結束後按新工作區派工");
       });
+    } else if (page === "病歷") {
+      for (const id of follow)
+        action("取消複診 #" + id, () => {
+          cancelFollowUp(w, id);
+          set(page, "已取消複診，其他診察安排保留");
+        });
+      for (const id of eligible)
+        action("預約複診 #" + id, () => set(page, bookFollowUp(w, id) || "已加入單次複診"), true);
+      action("藥箱整備", () => set("整備"));
     } else if (page === "候診") {
       for (const b of shown) {
         action("查看 #" + b.id, () => { selected=b.id; set("個體"); });

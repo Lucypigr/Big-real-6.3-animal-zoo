@@ -7,6 +7,7 @@ import { openLedger, statement } from "../src/finance.ts";
 import { startWatch, alarm } from "../src/safety.ts";
 import {
   request,
+  bookFollowUp, cancelFollowUp,
   visitQueue, prioritizeVisit,
   recruit,
   provision,
@@ -321,4 +322,123 @@ test("區外候診說明和急診派工一致，切回全園恢復", () => {
   wait(w,()=>v.treatments===1);
   assert.equal(v.stock,1);
   assert.deepEqual(v.orders,[1]);
+});
+
+function recovering() {
+  const w = park();
+  w.vet!.auto = false;
+  assert.ok(bookFollowUp(w, 1));
+  w.animals[0].health = 52;
+  assert.equal(request(w, 1), "");
+  wait(w, () => w.vet!.treatments === 1);
+  assert.equal(bookFollowUp(w, 1), "");
+  assert.ok(bookFollowUp(w, 1));
+  return w;
+}
+test("複診跨存檔，治療滿 30 秒才出發，健康穩定只消耗一次診察", () => {
+  let w = recovering();
+  const due = w.time + 300;
+  assert.equal(w.vet!.followUp![1], due);
+  run(w, 299);
+  assert.equal(w.vet!.target, undefined);
+  w = load(w);
+  wait(w, () => w.vet!.progress > 0);
+  assert.ok(w.vet!.started >= due);
+  assert.equal(w.vet!.checks, 1);
+  assert.ok(links(w, w.animals[0].p).includes(w.vet!.staff.p));
+  w = load(w);
+  wait(w, () => w.vet!.checks === 2);
+  assert.equal(w.vet!.followUp, undefined);
+  assert.equal(w.vet!.history.at(-1)?.outcome, "正常");
+  assert.ok(bookFollowUp(w, 1));
+  run(w, 400);
+  assert.deepEqual([w.vet!.checks, w.vet!.wear, w.vet!.stock], [2, 2, 1]);
+  assert.deepEqual(load(w), w);
+});
+test("排休保留逾期複診，取消出診不扣藥，併單後取消仍保留一般預約", () => {
+  const w = recovering();
+  shift(w);
+  run(w, 350);
+  assert.equal(w.vet!.checks, 1);
+  shift(w);
+  wait(w, () => w.vet!.progress > 0);
+  cancelFollowUp(w, 1);
+  assert.equal(w.vet!.target, undefined);
+  assert.equal(w.vet!.stock, 1);
+  assert.equal(bookFollowUp(w, 1), "");
+  assert.equal(request(w, 1), "");
+  wait(w, () => w.vet!.progress > 0);
+  cancelFollowUp(w, 1);
+  assert.equal(w.vet!.target, 1);
+  wait(w, () => w.vet!.checks === 2);
+  assert.deepEqual(w.vet!.orders, []);
+  assert.deepEqual(load(w), w);
+});
+test("複診拒收無效個體、偽造時間與重複鍵", () => {
+  const w = recovering();
+  for (const bad of [{99: 300}, {1: w.time + 301}, {"01": 300}, {1: -1}, {}]) {
+    w.vet!.followUp = bad;
+    assert.throws(() => load(w));
+  }
+});
+test("複診遇缺藥和區外均保留，補藥與改區後才治療一次", () => {
+  let w = recovering();
+  w.animals[1].health = 64;
+  assert.equal(request(w, 2), "");
+  wait(w, () => w.vet!.stock === 0);
+  w.animals[0].health = 72;
+  run(w, 360);
+  assert.equal(w.vet!.checks, 2);
+  assert.ok(w.vet!.followUp![1] <= w.time);
+  w = load(w);
+  shift(w);
+  wait(w, () => w.vet!.staff.p === gate && !w.vet!.staff.t);
+  assert.equal(provision(w, "補藥"), "");
+  w.vet!.zone = "東區";
+  shift(w);
+  run(w, 100);
+  assert.equal(w.vet!.target, undefined);
+  w.vet!.zone = "全園";
+  wait(w, () => w.vet!.progress === 39);
+  w.animals[0].thirst = 89;
+  tick(w);
+  assert.equal(w.vet!.history.at(-1)?.finding, "缺水");
+  assert.equal(w.vet!.stock, 2);
+  assert.equal(w.vet!.followUp, undefined);
+  assert.equal(w.animals[0].health, 100);
+  assert.deepEqual(load(w), w);
+});
+test("治療後再次受損，提前手動接手會重新計算觀察時間", () => {
+  let w = recovering();
+  run(w, 200);
+  w.animals[0].health = 75;
+  assert.equal(edit(w, w.animals[0].p, "治療"), "");
+  assert.equal(w.vet!.followUp![1], w.time + 300);
+  w = load(w);
+  run(w, 220);
+  assert.equal(w.vet!.target, undefined);
+  wait(w, () => w.vet!.checks === 2);
+  assert.equal(w.vet!.followUp, undefined);
+  assert.equal(w.vet!.stock, 1);
+});
+
+import { found } from "../src/federation.ts";
+import { relocate } from "../src/relocate.ts";
+import { toggleLife, windowTicks } from "../src/lifetime.ts";
+test("待複診的個體不可遷園，取消後解除，離世清除待辦並保留病歷", () => {
+  const w = recovering();
+  assert.equal(found(w, 0), "");
+  assert.match(relocate(w, 1, 1).error, /複診/);
+  cancelFollowUp(w, 1);
+  assert.doesNotMatch(relocate(w, 1, 1).error, /複診/);
+  assert.equal(bookFollowUp(w, 1), "");
+  shift(w);
+  toggleLife(w);
+  w.animals[0].health = 0;
+  run(w, windowTicks + 2);
+  assert.equal(w.life!.records[0].animal.id, 1);
+  assert.equal(w.vet!.followUp, undefined);
+  assert.equal(w.vet!.history[0].id, 1);
+  assert.ok(bookFollowUp(w, 1));
+  assert.deepEqual(load(w), w);
 });

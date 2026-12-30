@@ -58,9 +58,10 @@ function blocked(w: World, members: Animal[]) {
   if (
     w.vet?.ward?.ids.some((i) => ids.has(i)) ||
     ids.has(w.vet?.target ?? -1) ||
+    [...ids].some(id => w.vet?.followUp?.[id]) ||
     w.vet?.orders.some((i) => ids.has(i))
   )
-    return "請結束休養或巡診預約";
+    return "請結束休養或巡診預約，並確認病歷複診";
   if (
     w.guests.some(
       (g) =>

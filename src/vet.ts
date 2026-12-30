@@ -59,6 +59,8 @@ const symptoms = [
   "健檢正常",
   "棲熱",
   "飲食失衡",
+  "缺水",
+  "飢餓",
   "水質受損",
   "體況受損",
 ] as const;
@@ -74,6 +76,7 @@ type RecordRow = {
 type Case = { since: number; source: number; isolated: boolean };
 export type Vet = {
   rounds?: Rounds;
+  followUp?: Record<number, number>;
   relief?: true;
   circuit?: true;
   clinic?: Clinic;
@@ -283,7 +286,9 @@ function finding(w: World, a: Animal): Diagnosis {
   if (w.vet!.cases[a.id]) return "棲熱";
   if (a.health >= 100) return "健檢正常";
   if ((w.utilities?.waterLoss[a.p] ?? 0) > 50) return "水質受損";
-  if (Math.max(a.hunger, a.thirst) > 85) return "飲食失衡";
+  if (a.hunger > 85 && a.thirst > 85) return "飲食失衡";
+  if (a.thirst > 85) return "缺水";
+  if (a.hunger > 85) return "飢餓";
   return "體況受損";
 }
 function record(w: World, v: Vet, a: Animal, outcome: RecordRow["outcome"]) {
@@ -296,8 +301,41 @@ function record(w: World, v: Vet, a: Animal, outcome: RecordRow["outcome"]) {
   });
   if (v.history.length > 12) v.history.shift();
 }
+// A single recovery check is independent of recurring preventive rounds.
+// Keep it outside the bounded clinical log so other patients cannot evict it.
+const recoveryWindow = 300;
+export function recentTreatments(w: World) {
+  const v = w.vet;
+  if (!v) return [];
+  const seen = new Set<number>();
+  const ids: number[] = [];
+  for (const row of [...v.history].reverse()) {
+    if (seen.has(row.id)) continue;
+    seen.add(row.id);
+    if (row.outcome === "已治療" && !v.followUp?.[row.id] &&
+        w.animals.some(a => a.id === row.id)) ids.push(row.id);
+  }
+  return ids;
+}
+export function bookFollowUp(w: World, id: number) {
+  const v = w.vet;
+  if (!v || !recentTreatments(w).includes(id)) return "請選尚未排複診的在園治療紀錄";
+  const treatment = [...v.history].reverse().find(r => r.id === id)!;
+  (v.followUp ??= {})[id] = treatment.at + recoveryWindow;
+  return "";
+}
+export function cancelFollowUp(w: World, id: number) {
+  const v = w.vet;
+  if (!v?.followUp?.[id]) return;
+  delete v.followUp[id];
+  if (!Object.keys(v.followUp).length) delete v.followUp;
+  if (v.target === id && !v.scheduled && !v.orders.includes(id) &&
+      !(v.auto && w.animals.some(a => a.id === id && a.health < 100)))
+    reset(v, "複診取消，準備返程");
+}
 export function manualVet(w: World, a: Animal) {
   const v = w.vet!;
+  if (v.followUp?.[a.id]) v.followUp[a.id] = w.time + recoveryWindow;
   if (v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
     record(w, v, a, "手動接手");
   revoke(w, a.id);
@@ -325,6 +363,9 @@ function finish(w: World, v: Vet, a: Animal) {
     delete v.cases[a.id];
   }
   if (outcome !== "缺藥") {
+    const due = v.followUp?.[a.id];
+    if (due && due <= w.time) cancelFollowUp(w, a.id);
+    else if (due && outcome === "已治療") v.followUp![a.id] = w.time + recoveryWindow;
     checked(w,a.id);
     v.orders = v.orders.filter((id) => id !== a.id);
   }
@@ -385,6 +426,8 @@ function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
       continue;
     }
     const outside = !inZone(a, v.zone);
+    const review = v.followUp?.[a.id];
+    const revisit = !outside && review !== undefined && review <= w.time;
     const r=v.rounds?.[a.id];
     const due=!!r && r.due<=w.time && (r.retry??0)<=w.time;
     if (outside && (!v.relief || !due || w.time < r.due + reliefDelay)) {
@@ -394,7 +437,7 @@ function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
     // A pre-existing local appointment can be satisfied by the same visit,
     // but must not promote an outside round ahead of local appointments.
     const order = outside ? -1 : v.orders.indexOf(a.id);
-    if (order < 0 && !due && (!v.auto || a.health >= 100)) continue;
+    if (order < 0 && !due && !revisit && (!v.auto || a.health >= 100)) continue;
     if (
       a.health < 100 &&
       !v.stock &&
@@ -405,7 +448,7 @@ function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
       continue;
     }
     if (
-      order < 0 && !due &&
+      order < 0 && !due && !revisit &&
       v.history.some((r) => r.id === a.id && w.time - r.at < 300)
     )
       continue;
@@ -414,9 +457,9 @@ function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
     else
       list.push({
         id: a.id,
-        order: order < 0 ? (due ? v.orders.length : Infinity) : order,
+        order: order < 0 ? (due || revisit ? v.orders.length : Infinity) : order,
         scheduled:order<0 && due && !v.orders.includes(a.id),
-        due:order<0 && due ? r.due : 0,
+        due: order >= 0 ? 0 : Math.min(due ? r.due : Infinity, revisit ? review : Infinity),
         urgent: a.health < 50 ? 0 : 1,
         score: a.health + path.length,
       });
@@ -595,6 +638,15 @@ export function validVet(w: World) {
     return false;
   if (!validWard(w) || !validRounds(w)) return false;
   const byId = new Map(w.animals.map((a) => [a.id, a]));
+  if (v.followUp !== undefined) {
+    if (!v.followUp || typeof v.followUp !== "object" || Array.isArray(v.followUp))
+      return false;
+    const pending = Object.entries(v.followUp);
+    if (!pending.length || pending.length > v.treatments) return false;
+    for (const [key, due] of pending)
+      if (String(+key) !== key || !byId.has(+key) || !nat(due) ||
+          due < recoveryWindow || due > w.time + recoveryWindow) return false;
+  }
   const s = v.staff;
   if (
     !s ||

@@ -3,7 +3,7 @@ import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
 import { nursery, seniorAt } from "./growth.ts";
 import { validJournal } from "./journal.ts";
-import { revoke } from "./vet.ts";
+import { cancelFollowUp, revoke } from "./vet.ts";
 import { vigor } from "./family.ts";
 
 type Animal = World["animals"][number];
@@ -119,6 +119,7 @@ function remember(w: World, a: Animal, reason: Reason) {
   const v = w.vet;
   if (v) {
     revoke(w, id);
+    cancelFollowUp(w, id);
     forgetCheck(w,id);
     delete v.cases[id];
     if (v.clearance) delete v.clearance[id];
