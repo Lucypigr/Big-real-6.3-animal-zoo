@@ -2037,6 +2037,17 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       const step=regroup(w,a,(herding??=herds(w)).get(a.id),occupied);
       if(step!==undefined){a.path=[step];a.action="社交";continue}
     }
+    // Yield only the last discretionary step of a booked land visit.
+    // Never interrupt an existing stride, a meal, a family contact or rest.
+    const clinician=w.vet;
+    if(clinician?.target===a.id && clinician.orders.includes(a.id) &&
+       w.time-clinician.started>120 && catalog[a.species].domain==="陸地" &&
+       !mate && !a.contact && !a.passage && !w.watch?.incident &&
+       a.hunger<45 && a.thirst<40 && a.energy>=20 && clinician.staff.t &&
+       c.type==="草地" && links(w,a.p).includes(clinician.staff.path[0])) {
+      a.action="巡遊";
+      continue;
+    }
     const social=!!mate||random(w)<(young?0.55:inclination(w,a));
     const friend=w.society?.active&&social&&!mate&&!young&&!relative
       ? (familiar ??= friends(w,index,nesting)).get(a.id) : undefined;

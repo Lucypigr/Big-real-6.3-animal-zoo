@@ -119,6 +119,16 @@ try {
     await tap("預約巡診");
     assert.deepEqual((await state()).vet.orders,[id]);
     await shot("clinic");
+    await family();
+    await tap("母幼巡查");
+    await tap(new RegExp(species+" 幼體 #"));
+    await tap("母幼一起預約巡診");
+    assert.deepEqual((await state()).vet.orders,[id,1]);
+    await tap("母幼一起預約巡診");
+    assert.match(await p.locator("section").innerText(),/母幼皆已安排巡診/);
+    await shot("booked");
+    await tap("更多");await tap("存檔");await tap("存入乙");await tap("載入乙");
+    assert.deepEqual((await state()).vet.orders,[id,1]);
     await tap("更多");await tap("存檔");
     await tap("載入甲");
     assert.deepEqual(await state(),fed);

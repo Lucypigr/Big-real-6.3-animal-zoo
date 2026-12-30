@@ -29,7 +29,8 @@ try {
       .tap();
   };
   const crowns = process.argv.includes("--crowns");
-  const parks = (crowns ? ["原角龍", "迅猛龍"] : ["亞洲象", "長毛象"]).map(
+  const marine = process.argv.includes("--marine");
+  const parks = (marine ? ["港灣鼠海豚","普通魚龍"] : crowns ? ["原角龍", "迅猛龍"] : ["亞洲象", "長毛象"]).map(
     (name) => {
       const w = demo(name);
       w.time = seniorAt(w.animals[0]) - 1;
@@ -53,9 +54,9 @@ try {
   for (const [i, w] of parks.entries()) {
     const a = w.animals[0];
     for (const name of [
-      "存檔",
+      "更多","存檔",
       "載入" + "甲乙"[i],
-      "營運",
+      "動物",
       "繁育與家譜",
       new RegExp(a.species + " 1 .*老年"),
     ])
@@ -63,7 +64,7 @@ try {
     const el = p.locator("section");
     assert.match(
       await el.innerText(),
-      crowns
+      marine ? (i ? /背側浮現波狀斑列/ : /肩背浮現冷灰細斑/) : crowns
         ? i
           ? /後頸羽尖轉淡/
           : /頸盾外緣浮現淺色斑帶/
@@ -73,7 +74,7 @@ try {
     );
     assert.ok(await el.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
     await p.screenshot({ path: out + "/family" + i + ".jpg" });
-    if (crowns) {
+    if (crowns || marine) {
       await tap("個體巡診與高齡照護");
       await tap("聘請獸醫 $120");
       await tap("安排高齡照護");
@@ -85,7 +86,7 @@ try {
       await tap("改回一般日巡");
       assert.equal((await read())[1].comfortSince, undefined);
       await tap("安排高齡照護");
-      for (const n of ["存檔", "存入甲", "空地新園", "存檔", "載入甲"])
+      for (const n of ["更多","存檔","存入甲","上一層","示範園區","空地新園","更多","存檔","載入甲"])
         await tap(n);
       assert.deepEqual(await read(), rounds);
       const resumed = await p.evaluate(() => lab.world());
@@ -94,7 +95,7 @@ try {
       assert.equal(appointment.checks, 1);
       assert.equal(appointment.due, appointment.last + 600);
       console.log(a.species, "完診", appointment.last, "下次", appointment.due);
-      await tap("營運");
+      await tap("動物");
       await tap("獸醫巡診");
       await tap("個體名單");
       await tap(a.species + " #1");

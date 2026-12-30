@@ -1168,3 +1168,8 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 - [正式站驗收](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pages-02154.md)。goal2 003ef4d → gh-pages c9462d9，[Pages 52769150534](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52769150534) 成功。原網址載入、六個檔案雜湊、教學返回、史前篩選和巨刺龍園甲槽存讀已核對。
 - 後續僅測試與文件。node tools/nursing-batch.mjs 29 種母幼成功重播、209 個不應轉移的情境及同一時間點重載通過。tools/nursing-touch.mjs --rounds 赤狐幼體 19 預約、取消、重新預約核對實際候診 ID，讀回甲槽恢復原狀。
 - 繼續原 Goal 2。下一批依 docs/QUALITY_GAPS.md 處理近景與跨物種驗收，維持 GDD、舊檔與正式教學。未確認 Notion 專案日誌頁，部署紀錄可直接貼入。
+
+### 2026-12-30 · 0.2.155 · goal2 · 承接 2ce7ffc
+- 動物 → 繁育與家譜 → 母幼巡查 → 選擇幼體 → 母幼一起預約巡診。沿用原候診、通路與存檔。29 組 58 次診察。工作門外等候和最後一步會合，完診中位數從 98.2 秒降至 82.2 秒。山斑馬多花 8.9 秒，格氏斑馬仍需 283 秒。
+- 18 種海生動物的年齡斑紋套用三階和三種遺傳配色，家譜可轉高齡照護。[實作、測試、前後對照及限制](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pair-02155.md)。最後調整後 205 項相關測試通過，模型 29 項通過，npm run build 及 337 檔核對成功，無新增付費工具。
+- 107 種候選，0 種完成正式驗收。正式站維持 0.2.154，未動 main、舊存檔格式和原 GDD。下一批回到其他家族及工作區調度，保留獨立近景、真機與全專案發布驗證。未辨識出對應的 Notion 專案日誌，保留此段增量。

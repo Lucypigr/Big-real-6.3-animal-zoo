@@ -1,3 +1,4 @@
+import { marineAge } from "./marineAge.ts";
 import { nursingPanel } from "./nursingPanel.ts";
 import {isCeratopsian} from "./ceratopsians.ts";
 import {isDromaeosaur} from "./dromaeosaurs.ts";
@@ -250,7 +251,8 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = isCeratopsian(a.species) ? "頸盾外緣浮現淺色斑帶（推想）"
+  const ageCue = isAirBreather(a.species) ? marineAge(a.species).cue
+    : isCeratopsian(a.species) ? "頸盾外緣浮現淺色斑帶（推想）"
     : isDromaeosaur(a.species) ? "後頸羽尖轉淡（推想）"
     : isPterosaur(a.species) ? "後頸出現淡色斑紋（推想）"
     : a.species === "黑鳶" ? "頭頂與後頸泛淺金"

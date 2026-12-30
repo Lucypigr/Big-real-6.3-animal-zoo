@@ -1,3 +1,4 @@
+import { pairVisit, visitNote } from "./pairVisit.ts";
 import { growth } from "./growth.ts";
 import { mammalCare, nursingStatus, hasMeal } from "./nursing.ts";
 import type { World } from "./world.ts";
@@ -84,6 +85,12 @@ export function nursingPanel(
         current = undefined;
         draw(roster());
       });
+      let feedback="", feedbackUntil=0;
+      if (dam) action("母幼一起預約巡診", () => {
+        feedback=pairVisit(w,child.id);
+        feedbackUntil=w.time+60;
+        repaint();
+      });
       if (dam) action("追蹤母幼", () => watch(child.id, dam.id));
       action("幼體家譜", () => select(child));
       if (dam) {
@@ -99,6 +106,8 @@ export function nursingPanel(
         const text = [
           child.species + " · 幼體 #" + child.id,
           nursingStatus(w, dam, child),
+          ...(feedback&&w.time<feedbackUntil?[feedback]:[]),
+          "幼體 · "+visitNote(w,child.id),
           describe(child),
           ...(dam
             ? [
@@ -107,6 +116,7 @@ export function nursingPanel(
                   " · " +
                   (hasMeal(dam) ? "已有餐食" : "尚無可分餐食"),
                 describe(dam),
+                "母獸 · "+visitNote(w,dam.id),
               ]
             : []),
           record

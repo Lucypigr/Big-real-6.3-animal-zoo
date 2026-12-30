@@ -1,3 +1,4 @@
+import { marineAge } from "./marineAge.ts";
 import {elderCrown,hasCrown} from "./elderCrown.ts";
 import { isPrimate } from "./primates.ts";
 import { isElephant } from "./elephants.ts";
@@ -434,12 +435,14 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
     const crown = senior && !band && hasCrown(species);
-    const grey = senior && !band && (crown || isPterosaur(species) || species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
+    const marine = senior && !band && isAirBreather(species);
+    const grey = senior && !band && (marine || crown || isPterosaur(species) || species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;
     let next = key ? cache.get(key) : base;
     if (!next || next.isDisposed()) {
+      const sea = marine && isAirBreather(species) ? marineAge(species) : undefined;
       const pos = base.getVerticesData("position")!,
         color = base.getVerticesData("color")!,
         uv = neutral ? base.getVerticesData("uv") : null;
@@ -492,7 +495,8 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
           rgb[2] *= 1 + amount*(fox ? -.86 : deer ? .04 : .19);
         }
         if (grey && !bare) {
-          if (crown) elderCrown(species,pos[i],pos[i+1],pos[i+2],u,v,rgb);
+          if (sea) sea.apply(u,v,rgb);
+          else if (crown) elderCrown(species,pos[i],pos[i+1],pos[i+2],u,v,rgb);
           else if (isPterosaur(species)) {
             if (u < .5) nape(species,pos[i],pos[i+1],pos[i+2],rgb);
           } else silver(species,pos[i],pos[i+1],pos[i+2],rgb);

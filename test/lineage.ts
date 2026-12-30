@@ -2,7 +2,7 @@ import { foxCare } from "../src/foxCare.ts";
 import { mammalCare, hasMeal, nurse } from "../src/nursing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo, tick, type World } from "../src/world.ts";
+import { demo, tick, x, type World } from "../src/world.ts";
 import { found, visit } from "../src/federation.ts";
 import { begin, founderBalance, related } from "../src/family.ts";
 import { recruit } from "../src/vet.ts";
@@ -175,3 +175,42 @@ for (const [species, at] of [["赤狐", 2272], ["北極狐", 2200]] as const)
     assert.equal(kit.journal!.filter(e=>e.kind==="接受哺乳").length,1);
     assert.equal(dam.journal!.filter(e=>e.kind==="哺乳給").length,1);
   });
+
+import { pairVisit, visitNote } from "../src/pairVisit.ts";
+import { revoke } from "../src/vet.ts";
+test("母幼同約先核對雙方通路，保留原預約，重載後實際完成兩次診察",()=>{
+  const w=demo("赤狐");
+  assert.equal(begin(w,1,2),"");
+  while(w.time<4000&&!w.animals.some(a=>a.parents))tick(w);
+  const child=w.animals.find(a=>a.parents)!;
+  assert.match(pairVisit(w,child.id),/聘請獸醫/);
+  assert.equal(recruit(w),"");
+  const v=w.vet!;
+  v.auto=false;
+  const split=structuredClone(w);
+  while(split.time<1500 && !(x(split.animals[2].p)<7&&x(split.animals[0].p)>=7))tick(split);
+  split.vet!.zone="西區";
+  assert.match(pairVisit(split,child.id),/^#1 超出工作區/);
+  assert.deepEqual(split.vet!.orders,[]);
+  split.vet!.zone="全園";
+  assert.match(pairVisit(split,child.id),/新增 2/);
+  v.zone="全園";
+
+  assert.match(pairVisit(w,child.id),/新增 2/);
+  assert.deepEqual(v.orders,[child.id,1]);
+  revoke(w,1);
+  assert.match(pairVisit(w,child.id),/新增 1/);
+  assert.match(pairVisit(w,child.id),/皆已安排/);
+  assert.deepEqual(v.orders,[child.id,1]);
+  const copy=decode(JSON.stringify({world:w,date:"2026-12-30"})).world;
+  for(let i=0;i<6000 && copy.vet!.history.length<2;i++){
+    tick(copy);
+    for(const id of [child.id,1]){
+      if(!copy.vet!.history.some(r=>r.id===id))assert.ok(copy.vet!.orders.includes(id)||copy.vet!.target===id);
+    }
+  }
+  for(const id of [child.id,1]){
+    assert.equal(copy.vet!.history.filter(r=>r.id===id).length,1,JSON.stringify(copy.vet!));
+    assert.match(visitNote(copy,id),/上次/);
+  }
+});

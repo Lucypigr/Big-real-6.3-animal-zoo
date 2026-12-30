@@ -7,6 +7,7 @@ import { openLedger, statement } from "../src/finance.ts";
 import { startWatch, alarm } from "../src/safety.ts";
 import {
   request,
+  vetTick,
   bookFollowUp, cancelFollowUp,
   visitQueue, prioritizeVisit,
   recruit,
@@ -441,4 +442,29 @@ test("待複診的個體不可遷園，取消後解除，離世清除待辦並�
   assert.equal(w.vet!.history[0].id, 1);
   assert.ok(bookFollowUp(w, 1));
   assert.deepEqual(load(w), w);
+});
+
+test("預約巡診可先步行到工作門外，門被占用時不穿越或隔門看診",()=>{
+  const w=demo("平原斑馬");
+  recruit(w);
+  assert.equal(request(w,1),"");
+  const v=w.vet!, door=w.land.findIndex(c=>c.type==="工作門");
+  const occupied=new Map([[door,55]]);
+  for(let i=0;i<300;i++){
+    vetTick(w,occupied);
+    w.time++;
+    assert.notEqual(v.staff.p,door);
+    assert.ok(!v.staff.path.includes(door));
+  }
+  assert.notEqual(v.staff.p,gate);
+  assert.ok(links(w,v.staff.p).includes(door));
+  assert.deepEqual(v.orders,[1]);
+  assert.deepEqual(v.history,[]);
+  occupied.clear();
+  for(let i=0;i<300&&!v.history.length;i++){
+    vetTick(w,occupied);
+    w.time++;
+  }
+  assert.deepEqual(v.history.map(r=>r.id),[1]);
+  assert.deepEqual(v.orders,[]);
 });

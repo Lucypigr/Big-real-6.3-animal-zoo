@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.154
+# Goal 2 · 霧溪谷 0.2.155
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.154，後續候選另見末尾。
 
@@ -1123,3 +1123,8 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 - [正式站驗收](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pages-02154.md)。goal2 003ef4d → gh-pages c9462d9，[Pages 52769150534](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52769150534) 成功。原網址載入、六個檔案雜湊、教學返回、史前篩選和巨刺龍園甲槽存讀已核對。
 - 後續僅測試與文件。node tools/nursing-batch.mjs 29 種母幼成功重播、209 個不應轉移的情境及同一時間點重載通過。tools/nursing-touch.mjs --rounds 赤狐幼體 19 預約、取消、重新預約核對實際候診 ID，讀回甲槽恢復原狀。
 - 繼續原 Goal 2。下一批依 docs/QUALITY_GAPS.md 處理近景與跨物種驗收，維持 GDD、舊檔與正式教學。未確認 Notion 專案日誌頁，部署紀錄可直接貼入。
+
+### 2026-12-30 · 0.2.155 · goal2 · 承接 2ce7ffc
+- 動物 → 繁育與家譜 → 母幼巡查 → 選擇幼體 → 母幼一起預約巡診。沿用原候診、通路與存檔。29 組 58 次診察。工作門外等候和最後一步會合，完診中位數從 98.2 秒降至 82.2 秒。山斑馬多花 8.9 秒，格氏斑馬仍需 283 秒。
+- 18 種海生動物的年齡斑紋套用三階和三種遺傳配色，家譜可轉高齡照護。[實作、測試、前後對照及限制](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pair-02155.md)。最後調整後 205 項相關測試通過，模型 29 項通過，npm run build 及 337 檔核對成功，無新增付費工具。
+- 107 種候選，0 種完成正式驗收。正式站維持 0.2.154，未動 main、舊存檔格式和原 GDD。下一批回到其他家族及工作區調度，保留獨立近景、真機與全專案發布驗證。未辨識出對應的 Notion 專案日誌，保留此段增量。

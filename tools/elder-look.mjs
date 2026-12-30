@@ -30,7 +30,7 @@ try {
       );
     };
   });
-  for (const species of process.env.SPECIES?.split(",") ??
+  for (const species of process.argv.includes("--marine") ? ["港灣鼠海豚","普通魚龍","蛇頸龍","硬椎龍"] : process.env.SPECIES?.split(",") ??
     Object.keys(burrows)) {
     const w = demo(species),
       a = w.animals[0];
@@ -53,12 +53,12 @@ try {
           .getChildMeshes()
           .some((m) => m.skeleton),
     );
-    const images = await p.evaluate(([length, zoom]) => {
+    const images = await p.evaluate(([length, zoom, marine]) => {
       const v = lab.v,
         root = draw(),
         m = root.getChildMeshes().find((m) => m.skeleton);
       v.cam.alpha = Math.PI - root.rotation.y + 1.02;
-      v.cam.beta = 1.26;
+      v.cam.beta = marine ? .65 : 1.26;
       v.cam.radius = Math.min(4.1, length * 0.97) * zoom;
       draw();
       const snap = () => {
@@ -74,7 +74,7 @@ try {
       const silver = snap();
       if (m.geometry === base) throw Error("senior geometry missing");
       return [adult, silver];
-    }, [catalog[species].length, Number(process.env.DISTANCE || 1)]);
+    }, [catalog[species].length, Number(process.env.DISTANCE || 1),process.argv.includes("--marine")]);
     images.forEach((img, i) =>
       fs.writeFileSync(
         out + "/" + species + i + ".jpg",

@@ -245,7 +245,7 @@ export function checkStatus(w:World,a:Animal) {
   if(!meeting(w,gate,a))return "岸線或通路阻斷";
   return outside ? "跨區候診" : "到期候診";
 }
-export function request(w: World, id: number) {
+export function requestBlock(w: World, id: number) {
   const v = w.vet,
     a = w.animals.find((a) => a.id === id);
   if (!v || !a) return "請先聘請獸醫並確認個體";
@@ -253,7 +253,12 @@ export function request(w: World, id: number) {
   if (v.orders.includes(id) || v.target === id) return "已安排巡診";
   if (!inZone(a, v.zone)) return "超出工作區，請切換全園";
   if (!meeting(w, gate, a)) return "無法到達鄰格，請檢查工作門、岸線與道路";
-  v.orders.push(id);
+  return "";
+}
+export function request(w: World, id: number) {
+  const error = requestBlock(w,id);
+  if (error) return error;
+  w.vet!.orders.push(id);
   return "";
 }
 // Keep each admission on the normal dispatch path, including reachability,
@@ -627,6 +632,14 @@ export function vetTick(w: World, occupied: Map<number, number>) {
           (p) => p === gate,
           (t, p) => vetWay(t) && !occupied.has(p),
         );
+    // Advance toward a work gate one unoccupied step at a time while the
+    // habitat is busy. Only enter the gate with a clear route to the exam.
+    if (a && !path && w.time - v.started > 120 && v.orders.includes(a.id) && catalog[a.species].domain==="陸地") {
+      const ahead=meeting(w,s.p,a);
+      if (ahead?.some(p=>w.land[p].type==="工作門") &&
+          w.land[ahead[0]].type!=="工作門" && !occupied.has(ahead[0]))
+        path=[ahead[0]];
+    }
     // At a narrow doorway the patient can be standing on the only way
     // home while the returning vet occupies the animal's only exit.
     if (!a && !path && w.animals.some(b =>

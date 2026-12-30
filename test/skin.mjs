@@ -949,3 +949,43 @@ test("三階骨架使用原始 GLB 二進位時間，補零不吞掉動作起點
     }
   }
 });
+
+import { marineModels } from "../src/ichthyosaurs.ts";
+test("十八種海生換氣動物三階高齡斑紋保留腹面、鰭、眼與口腔，成年與幼年可逆",async()=>{
+  const engine=new NullEngine(), scene=new Scene(engine);
+  try {
+    for(const [name,{asset}] of Object.entries(marineModels))for(const suffix of ["","-mid","-far"]){
+      const key=asset+suffix;
+      const rig=await LoadAssetContainerAsync(new Uint8Array(fs.readFileSync("public/"+key+".glb")),scene,{pluginExtension:".glb"});
+      for(const variant of [0,1,2]){
+        const copy=rig.instantiateModelsToScene();
+        const mesh=copy.rootNodes[0].getChildMeshes().find(m=>m.skeleton);
+        const uv=mesh.getVerticesData("uv");
+        const paint=coat(mesh,name,variant);
+        paint(.8);
+        const juvenile=mesh.getVerticesData("color");
+        paint(0);
+        const adult=mesh.getVerticesData("color"), stride=2*adult.length/uv.length;
+        paint(0,0,true);
+        const old=mesh.getVerticesData("color");
+        let changed=0,anatomy=0;
+        for(let i=0;i<uv.length/2;i++){
+          const u=uv[2*i],v=uv[2*i+1];
+          const bare=neutralSample(neutralUV.fish,u,v);
+          if(bare)anatomy++;
+          let delta=0;
+          for(let c=0;c<3;c++)delta=Math.max(delta,Math.abs(old[i*4+c]-adult[i*stride+c]));
+          if(bare||Math.abs(v-.5)>.286)assert.ok(delta<.00002,key+" protected");
+          if(delta>.025)changed++;
+        }
+        assert.ok(anatomy && changed>20,key+" changed="+changed+" neutral="+anatomy);
+        paint(.8,0,true);
+        assert.deepEqual(mesh.getVerticesData("color"),juvenile);
+        paint(0);
+        assert.deepEqual(mesh.getVerticesData("color"),adult);
+        copy.dispose();
+      }
+      rig.dispose();
+    }
+  }finally{scene.dispose();engine.dispose()}
+});
