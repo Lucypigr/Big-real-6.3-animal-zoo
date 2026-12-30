@@ -1,4 +1,4 @@
-import { lastJournal, due, pedigree, toggleLife } from "./lifetime.ts";
+import { buySupplement, packCost, packSize, lastJournal, due, pedigree, toggleLife } from "./lifetime.ts";
 import { describe } from "./journal.ts";
 import { describeTraits, profile } from "./traits.ts";
 import { pigmentLabel } from "./pigment.ts";
@@ -98,8 +98,23 @@ export function memorialPanel(
   trial.hidden = true;
   const emergency = document.createElement("div");
   section.insertBefore(emergency, info);
+  const ration = document.createElement("p");
+  section.append(ration);
+  const order = action("", () => {
+    const pack = w.life?.supplement;
+    if (pack) pack.enabled = !pack.enabled;
+    else buySupplement(w);
+    refresh();
+  });
   let previous = "";
   const refresh = () => {
+    const pack = w.life?.supplement;
+    order.disabled = !pack && w.cash < packCost;
+    order.textContent = pack
+      ? (pack.enabled ? "暫停加餐" : "恢復加餐") + " · 剩 " + pack.left + " 份"
+      : "高齡加餐 " + packSize + " 份 $" + packCost;
+    ration.textContent = "全園高齡動物體力 ≤ 80 時，進食另補 20 體力。無需開啟自然壽命，用完不自動續購。" +
+      (order.disabled ? " 經費不足。" : "");
     if (!active) return;
     const cases = w.animals.filter(
       (a) => w.life!.critical[a.id] !== undefined && !a.health,

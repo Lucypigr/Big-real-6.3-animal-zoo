@@ -420,3 +420,53 @@ test("連續巡檢不在早班收班返程時再接單", () => {
   assert.equal(v.status.startsWith("診察完成"), true);
   assert.deepEqual(load(w), w);
 });
+
+import { buySupplement } from "../src/lifetime.ts";
+test("巡檢減少耗能與高齡加餐獨立運作，暫停、讀檔與成年同伴不誤扣", () => {
+  const w = elders();
+  seniorRounds(w, [1]);
+  until(w, () => w.vet!.checks === 1);
+  const before = w.cash;
+  assert.equal(buySupplement(w), "");
+  assert.match(buySupplement(w), /先用完/);
+  assert.equal(w.cash, before - 40);
+  w.life!.supplement!.enabled = false;
+  const v = load(w);
+  for (const a of v.animals) {
+    a.energy = 55;
+    a.hunger = 65;
+  }
+  until(v, () => v.animals.some(a => a.action === "進食"));
+  assert.equal(v.life!.supplement!.left, 5);
+  v.life!.supplement!.enabled = true;
+  const elder = v.animals[0];
+  elder.hunger = 65;
+  until(v, () => elder.journal?.at(-1)?.kind === "高齡加餐");
+  assert.ok(comfortRemaining(v, 1) > 0);
+  assert.equal(v.life!.supplement!.left, 4);
+  assert.equal(v.life!.started, undefined);
+  assert.deepEqual(load(v), v);
+  for (const left of [-1, 0, 1.1, 6]) {
+    v.life!.supplement!.left = left;
+    assert.throws(() => load(v));
+  }
+});
+test("高齡加餐不補超過 80 體力的個體，用完不自動續購", () => {
+  const w = elders();
+  assert.equal(buySupplement(w), "");
+  const a = w.animals[0];
+  a.energy = 100;
+  a.hunger = 65;
+  until(w, () => a.action === "進食");
+  assert.equal(w.life!.supplement!.left, 5);
+  for (let left = 4; left >= 0; left--) {
+    until(w, () => a.action !== "進食");
+    a.energy = 50;
+    a.hunger = 65;
+    until(w, () => a.action === "進食");
+    assert.equal(w.life!.supplement?.left ?? 0, left);
+    assert.deepEqual(load(w), w);
+  }
+  assert.equal(w.life!.supplement, undefined);
+  assert.equal(buySupplement(w), "");
+});

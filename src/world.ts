@@ -23,7 +23,7 @@ import {bridgeAnchor,type Span} from "./bridge.ts";
 import {friends,inclination,type Society} from "./bonds.ts";
 import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
 import { assigned,type Workzones } from "./workzones.ts";
-import { lifeTick, type Lifetime } from "./lifetime.ts";
+import { supplementMeal, lifeTick, type Lifetime } from "./lifetime.ts";
 import { crewExit } from "./staffRoad.ts";
 import { practice, studying, unloadTicks, type Skills } from "./staffSkill.ts";
 import { cartPrice, cartSpeed, deferCart, planCart, type Cart } from "./circuit.ts";
@@ -1548,6 +1548,7 @@ export function tick(w: World) {
       if (fish) a.mealSource = meal;
       else a.mealPortion = portion;
       logEvent(a, w.time, "進食", a.hunger);
+      if (w.life?.supplement) supplementMeal(w, a);
       a.hunger = 0;
       a.action = "進食";
       a.timer = 35;

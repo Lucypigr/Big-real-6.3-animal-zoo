@@ -23,6 +23,7 @@ export type EventEntry = {
     | "互動"
     | "成年"
     | "亞成年"
+    | "高齡加餐"
     | "高齡照護"
     | "老年";
   value: number;
@@ -55,6 +56,7 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
       )
         return false;
       prev = e.at;
+      if(e.kind==="高齡加餐")return e.value===20 && e.at>=seniorAt(a);
       if(e.kind==="高齡照護")return e.value===0 && e.at>=seniorAt(a);
       if (e.kind === "浮升換氣")
         return isAirBreather(a.species) && e.value === 0;
@@ -93,6 +95,7 @@ export function healthText(h: number) {
 }
 
 export function describe(e: EventEntry) {
+  if(e.kind==="高齡加餐")return "高齡加餐 · 體力 +20";
   if(e.kind==="高齡照護")return "獸醫完成高齡照護";
   if(e.kind==="跨架抵達")return "跨架抵達 · ("+(x(e.value)+1)+", "+(z(e.value)+1)+")";
   if (e.kind === "登上樹架") return "登上樹架 · (" + (x(e.value)+1) + ", " + (z(e.value)+1) + ")";

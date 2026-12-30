@@ -2,7 +2,8 @@ import { forgetCheck } from "./rounds.ts";
 import {detach} from "./bonds.ts";
 import { catalog, type World } from "./world.ts";
 import { nursery, seniorAt } from "./growth.ts";
-import { validJournal } from "./journal.ts";
+import { allocate } from "./finance.ts";
+import { logEvent, validJournal } from "./journal.ts";
 import { cancelFollowUp, revoke } from "./vet.ts";
 import { vigor } from "./family.ts";
 
@@ -25,10 +26,30 @@ export type Memorial = {
   criticalSince?: number;
 };
 export type Lifetime = {
+  supplement?: { left: number; enabled: boolean };
   started?: number;
   critical: Record<number, number>;
   records: Memorial[];
 };
+export const packCost = 40, packSize = 5;
+export function buySupplement(w: World) {
+  if (w.life?.supplement?.left) return "請先用完本批加餐";
+  if (w.cash < packCost) return "加餐經費不足";
+  w.cash -= packCost;
+  w.spent += packCost;
+  allocate(w, "care", packCost);
+  const life = (w.life ??= { critical: {}, records: [] });
+  life.supplement = { left: packSize, enabled: true };
+  return "";
+}
+// Called exactly once when the ordinary meal consumes a portion.
+export function supplementMeal(w: World, a: Animal) {
+  const stock = w.life?.supplement;
+  if (!stock?.enabled || a.energy > 80 || w.time < seniorAt(a)) return;
+  a.energy += 20;
+  logEvent(a, w.time, "高齡加餐", 20);
+  if (--stock.left === 0) delete w.life!.supplement;
+}
 export const windowTicks = 1200;
 export function lastJournal(w: World, r: Memorial) {
   const origin = r.origin;
@@ -164,6 +185,10 @@ export function validLife(w: World, ids: Set<number>) {
     Array.isArray(l.critical) ||
     (l.started !== undefined && !date(l.started))
   )
+    return false;
+  const pack = l.supplement;
+  if (pack !== undefined && (!pack || !Number.isInteger(pack.left) ||
+      pack.left < 1 || pack.left > packSize || typeof pack.enabled !== "boolean"))
     return false;
   for (const [k, t] of Object.entries(l.critical)) {
     if (
