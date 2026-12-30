@@ -701,3 +701,7 @@ tools/terrapin.py 為北美地圖龜和佛羅里達紅腹龜加入甲緣、頭�
 ### 0.2.115 · 加強餐登錄
 
 src/trayMenu.ts 的 meals 依 rigContract 的 family 給預設配方。跨食性的熊、澤龜及二疊紀母版設為 null，逐種在 individual 指定。新增物種時核對 src/care.ts 的食性說明及 feedFor 的飼料類別。tools/contract.mjs 在 python3 tools/factory.py --plan 時核對登錄、配方與價格。程式無法判定食性研究正確與否，需個別核對。node test/rounds.ts 逐種驗收取食與照護入帳。本輪輸出 Rebuild: [] of 96，配方調整不牽動 GLB。
+
+### 大型貓科食臺接觸 · 0.2.118
+
+Stalk 家族使用 spine_4、head、mouth 與物種 lip。異動比例或動畫時，先跑 `node tools/jaw-study.mjs`，對三階 GLB 的幼年、中間比例與成年檢查 20 盤位四方向。檢查餌魚從盤位到顎間的交接，另核對前掌支撐高度。可在本機 Vite preview 設定 URL、OUT 後跑 `node tools/jaw-touch.mjs`，SPECIES 可用逗號分隔繁中物種名，省略則測整族。辨識餌魚以 recipient 對應動物，避免同園其他個體混入。詳見[取食分鏡與限制](jaw-02118.md)。

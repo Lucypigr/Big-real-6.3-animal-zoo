@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.117
+# Goal 2 · 霧溪谷 0.2.118
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -956,3 +956,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.117 · goal2 · 基準 1b9e2b3
 
 營運 → 入口倉 → 加強餐食材 → 食臺配送。src/mealRun、mealRunPanel、relay、world、pantry 串接指定食臺配送、鄰格卸貨、回收、取消與進食。個體預約模式保留。docs/parcel-02117.md 記錄 96 園實際取食、50 項入口倉測試、16 檔回歸、觸控模擬與建置。未發布。下一批轉回家族實景與正式品質缺口，保留 GDD。正式驗收 0，iPhone 待實測。
+
+### 2026-12-30 · 0.2.118 · goal2 · 基準 fef92dd
+
+存檔 → 虎園、花豹園、美洲獅園、獵豹園、雪豹園 → 追蹤。src/felineMeal、view 依顎部、個體比例和盤位調整銜魚與前掌支撐，修正富化共用進食動作顯示口糧。第 9 刻顎部標記至餌魚原位由 27–42 公分縮至 1.8 公分，未動扣料或存檔。tools/jaw-study 驗 15 個 GLB 共 14,400 筆，tools/jaw-touch 以 Chromium 觸控模擬抽查五園，詳見 docs/jaw-02118.md。相關 11 個測試檔、建置及靜態產物核對通過。96 候選、0 正式。未發行、無 iPhone 實測。保留幼獸、斜坡、共餐站位與前掌滑移待驗，接續 QUALITY 其餘玩法和跨家族缺口。

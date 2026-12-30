@@ -694,3 +694,7 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 以下兩件由《萬物紀元》專案以 tools/terrapin.py、terrapins.py、scute.py、terrapins.json 原創製作。Blender 4.3.2 匯出模型、骨架、動作與 PBR 材質供園區、追蹤、圖鑑使用。沿用專案權利，無外部模型或貼圖。圖鑑提供 Animal Diversity Web 延伸閱讀，未匯入頁面內容。
 - [北美地圖龜](https://animaldiversity.org/accounts/Graptemys_geographica/) · public/mapturtle{,-mid,-far}.glb。鋸齒狀後緣、細線盾片與眼後黃斑。
 - [佛羅里達紅腹龜](https://animaldiversity.org/accounts/Pseudemys_nelsoni/) · public/redbelly{,-mid,-far}.glb。高圓甲、紅橙腹甲與側斑。使用既有植物飼料。
+
+### 0.2.118 · 大型貓科銜魚
+
+沿用專案虎、花豹、美洲獅、獵豹及雪豹三階模型與既有餌魚。src/felineMeal.ts 在播放時調整取食姿勢，未修改 GLB 或新增外部素材。docs/jaw-tiger-02118.jpg、docs/jaw-02118.jpg 為本專案本機遊戲渲染截圖排版，供回歸比較。

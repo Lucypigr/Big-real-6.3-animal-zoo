@@ -1,3 +1,4 @@
+import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
 declare const __RIG_URLS__: Readonly<Record<string, string>>;
 import { foxCare } from "./foxCare.ts";
 import {heatAt,fanRate} from "./earCooling.ts";
@@ -1713,6 +1714,7 @@ export async function view(
         plant,
       );
       food.parent = null;
+      food.metadata = { recipient: id };
       root.onDisposeObservable.add(() => food.dispose());
       bite = binding?.family==="elephant" ? trunkPose(instance.skeletons[0],food) : bitePose(
         instance.skeletons[0],
@@ -1739,6 +1741,7 @@ export async function view(
       draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
+      feline: instance && fox && isFelid(fox) ? felineContact(instance.skeletons[0],burrows[fox].lip) : undefined,
       sip: undefined as ReturnType<typeof sipRig> | undefined,
       peck: undefined as ReturnType<typeof peckRig> | undefined,
       lids: undefined as ReturnType<typeof eyelids> | undefined,
@@ -2469,7 +2472,7 @@ export async function view(
         (primate ? .343 : longNeck ? longNeck : elephant ? 2.725 : runner ? runner*.38 : crown ? crown*.4 : shell ? shell*.494 : horse ? 0.99 : bird ? catalog[a.species].length * 0.42 : 1.38) *
         size *
         (1 + 0.08 * young);
-      const reachTray = animal && isHadrosaur(a.species)
+      const reachTray = animal && isFelid(a.species) ? felineReach(size,young) : animal && isHadrosaur(a.species)
         ? billApproach(naturalReach, cellPitch)
         : naturalReach;
       let clearance: ReturnType<typeof trayClearance>;
@@ -2684,7 +2687,7 @@ export async function view(
         a.action === "進食" &&
         !a.path.length
       ) {
-        meal = biteStance(
+        meal = isFelid(a.species) ? {dx:0,dz:0,weight:0,turn:0,pitch:0} : biteStance(
           a.mealPortion ?? w.land[a.p].stock,
           yaw,
           reachTray,
@@ -3395,7 +3398,7 @@ export async function view(
                   visual.bite.tip(),
                   terrace,
                 );
-              else if (meal)
+              else if (meal && !cat)
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
               else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
@@ -3447,6 +3450,8 @@ export async function view(
             }
           }
           if (meal && action === 3) {
+            const board = position(a.p);
+            visual.feline?.(root,board,a.mealPortion ?? w.land[a.p].stock,yaw,phase*35);
             visual.plant ??= contactRig(instance!.skeletons[0]);
             visual.plant!(
               visual.supports,
@@ -3455,7 +3460,8 @@ export async function view(
               false,
               false,
               size,
-              { ...meal, board: position(a.p) },
+              { ...meal, board },
+              visual.feline ? traySupport(board,size) : undefined,
             );
           } else if (!running && action === 2 && !pool && !aquatic && !climb) {
             visual.plant ??= contactRig(instance!.skeletons[0]);
@@ -3486,7 +3492,7 @@ export async function view(
           else visual.supports.clear();
           if (visual.bite)
             visual.bite.serve(
-              action === 3 ? phase : -1,
+              action === 3 && a.action === "進食" ? phase : -1,
               a.mealPortion ?? w.land[a.p].stock,
               position(a.p),
               yaw,
