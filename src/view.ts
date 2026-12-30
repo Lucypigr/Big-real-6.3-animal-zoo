@@ -11,6 +11,7 @@ import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
 declare const __RIG_URLS__: Readonly<Record<string, string>>;
 import { foxCare } from "./foxCare.ts";
 import {heatAt,fanRate} from "./earCooling.ts";
+import {bindCervical} from "./cervical.ts";
 import {bindEars} from "./earMotion.ts";
 import {equipment,escortPace,handover} from "./escortVehicle.ts";
 import { moult } from "./moult.ts";
@@ -1867,6 +1868,7 @@ export async function view(
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
+      cervical: undefined as ReturnType<typeof bindCervical> | undefined,
       ears: undefined as ReturnType<typeof bindEars> | undefined,
       stroke: undefined as ReturnType<typeof wingStroke> | undefined,
       playback: instance ? poseRig(instance.skeletons[0], bird) : undefined,
@@ -3162,7 +3164,7 @@ export async function view(
               cover * size * (0.044 + 0.007 * Math.sin(now * 0.15));
           else pitch -= cover * (horse ? 0.21 : 0.134);
         }
-        if (rest && !aquatic)
+        if (rest && !aquatic && !longNeck)
           pitch +=
             rest *
             (pool ? 0.036 : w.land[a.p].type === "食臺" ? -0.093 : -0.196);
@@ -3342,7 +3344,7 @@ export async function view(
           now,
           greeting ??
             (!reaction && !alert
-              ? watcher && notice(w, a, watcher, root.position, yaw, fraction)
+              ? watcher && notice(w, a, watcher, root.position, yaw, fraction, age?.scale ?? 1)
               : undefined),
           !!greeting ||
             (!a.contact &&
@@ -3552,6 +3554,10 @@ export async function view(
                 );
               else if (meal && !cat)
                 aimHead(instance!.skeletons[0], yaw, meal.pitch, meal.turn);
+              else if ((rest || pitch || glance) && isSauropod(a.species) && action !== 3 && action !== 4) {
+                visual.cervical ??= bindCervical(instance!.skeletons[0], a.species);
+                visual.cervical(pitch, glance, rest, breath);
+              }
               else if (pitch || glance)
                 aimHead(instance!.skeletons[0], yaw, pitch, glance);
               if (alert)

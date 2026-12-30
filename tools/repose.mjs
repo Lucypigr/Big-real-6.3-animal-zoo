@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { demo, catalog, tick, edit } from "../src/world.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const cervical = !!process.env.CERVICAL;
 const rain = !!process.env.RAIN;
 const swimAlert = !!process.env.SWIM_ALERT;
 const startled = !!process.env.ALERT;
@@ -83,12 +84,12 @@ try {
       assert.equal(a.action, "休息");
       for (let k = 0; k <= 70; k++) {
         if (k) tick(w);
-        if ([0, 6, 20, 64, 70].includes(k)) samples.push(structuredClone(w));
+        if ((cervical ? [0, 4, 8, 12, 20, 34, 58, 62, 66, 70] : [0, 6, 20, 64, 70]).includes(k)) samples.push(structuredClone(w));
       }
     }
     const start = samples[0].time;
     const shots = await p.evaluate(
-      async ({ samples, c, swimAlert, rain, focus }) => {
+      async ({ samples, c, swimAlert, rain, focus, cervical }) => {
         const v = lab.v;
         const apply = (w) => Object.assign(lab.world(), w);
         apply(samples[0]);
@@ -117,6 +118,11 @@ try {
           fish = c.domain === "水生";
         v.cam.alpha = Math.PI - actor().rotation.y + (bird ? -2.13 : 1.38);
         if (!fish && !rain) v.cam.radius *= bird ? 0.86 : 0.74;
+        if (cervical) {
+          v.cam.alpha=Math.PI-actor().rotation.y+1.28;
+          v.cam.beta=1.32;
+          v.cam.radius=c.length*1.46;
+        }
         if (swimAlert) {
           v.cam.alpha = -Math.PI / 2;
           v.cam.beta = 0.76;
@@ -166,12 +172,13 @@ try {
             rotation,
             drift,
             closed: !!lids?.isEnabled(),
+            neck: cervical ? [0,3,6,9,11].map(i=>joint("neck_"+i)) : undefined,
             foot: bird ? joint("Foot_L") : null,
           });
         }
         return result;
       },
-      { samples, c, swimAlert, rain, focus },
+      { samples, c, swimAlert, rain, focus, cervical },
     );
     console.log(
       c.asset,
@@ -185,7 +192,11 @@ try {
         Buffer.from(shot, "base64"),
       ),
     );
-    if (rain) {
+    if (cervical) {
+      fs.writeFileSync(out+"/"+c.asset+".json",JSON.stringify(shots.map(({shot,...s})=>s)));
+      assert.equal(shots[4].closed,true);
+      assert.equal(shots.at(-1).closed,false);
+    } else if (rain) {
       assert.equal(shots.length, 3);
     } else if (swimAlert) {
       assert.ok(shots.length === 16 && shots.every((s) => !s.closed));

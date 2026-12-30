@@ -1,4 +1,5 @@
 import { x as col, z as row } from "./board.ts";
+import { isSauropod, sauropodModels } from "./sauropods.ts";
 import { isGrazer } from "./equids.ts";
 import { subject } from "./observation.ts";
 import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
@@ -42,6 +43,7 @@ export function notice(
   pos: { x: number; y: number; z: number },
   yaw: number,
   fraction: number,
+  growthScale = 1,
 ) {
   if (a.contact || (a.action !== "巡遊" && a.action !== "適應")) return;
   const c = w.land[g.p];
@@ -62,7 +64,11 @@ export function notice(
     envelope * ease(((bird ? 2.68 : 2.08) - Math.abs(angle)) / 0.7);
   if (!weight) return;
   const cap = bird ? (a.path.length ? 0.36 : 0.88) : fish ? 0.115 : 0.32;
-  const height = c.h * step + 1.8 - pos.y - (bird ? 0.54 : fish ? 0 : 0.39);
+  // Eye landmark in the authored 11-unit bind frame, scaled like the actor.
+  const eye = isSauropod(a.species)
+    ? (2.404 + sauropodModels[a.species].neck) * catalog[a.species].length * growthScale / 11
+    : bird ? 0.54 : fish ? 0 : 0.39;
+  const height = c.h * step + 1.8 - pos.y - eye;
   const pitch = Math.atan2(height, Math.hypot(dx, dz));
   const limit = fish ? 0.068 : bird ? 0.22 : 0.128;
   return {

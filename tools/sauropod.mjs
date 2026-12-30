@@ -22,7 +22,7 @@ try {
     console.log(e.message.slice(0, 125));
   });
   p.on("dialog", (d) => d.accept());
-  p.setDefaultTimeout(150000);
+  p.setDefaultTimeout(28000);
   const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
   await p.goto((process.env.URL || "http://127.0.0.1:3887") + "/?lab&gl2");
   await p.waitForFunction(() => window.lab?.frames.length > 2);
@@ -35,9 +35,10 @@ try {
     if (process.env.SPECIES && !process.env.SPECIES.split(",").includes(name))
       continue;
     const { asset, length } = sauropodModels[name];
-    await tap("存檔");
+    await tap("更多");
+    await tap("示範園區");
     await tap(name + "園");
-    await tap("追蹤");
+    console.log(name,"已載入示範園");
     const world = await p.evaluate(() => lab.world());
     assert.equal(world.animals[0].species, name);
     const samples = [],

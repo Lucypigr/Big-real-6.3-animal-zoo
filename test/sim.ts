@@ -2700,7 +2700,12 @@ test("全物種回望限角，休息、攝食、飲水或同伴交流不受干�
     a.action = "巡遊";
     w.land[52].service = 14;
     const r = sample();
-    assert.ok(r && r.turn < 0 && r.pitch > 0);
+    if (["歐羅巴龍","馬扎爾龍","阿馬加龍"].includes(sp)) {
+      // The adult eyes are above this platform, the hatchling eyes below.
+      assert.ok(r && r.turn < 0 && r.pitch < 0);
+      const juvenile = notice(w,a,g,{x:center(7),y:0,z:center(5)},0,0,.395);
+      assert.ok(juvenile && juvenile.turn === r.turn && juvenile.pitch > 0);
+    } else assert.ok(r && r.turn < 0 && r.pitch > 0);
     assert.ok(
       Math.abs(r.turn) <=
         (catalog[sp].domain === "飛行"
