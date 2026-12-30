@@ -2138,7 +2138,7 @@ export function tick(w: World) {
     return visible.get(p)!;
   }
   const course=w.institute?.course;
-  const inviteCourse=course?.active && course.available && !w.watch?.incident && supplied(w,gate) &&
+  const inviteCourse=course?.active && !course.hold && course.available && !w.watch?.incident && supplied(w,gate) &&
     w.land[course.from].type==="觀景臺" && w.land[course.to].type==="觀景臺" ? course : undefined;
   function target(
     p: number,

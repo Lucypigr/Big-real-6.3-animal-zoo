@@ -19,7 +19,17 @@ export const themes = [
   "相似體型辨識",
 ] as const;
 type Theme = (typeof themes)[number];
+export const courseMiss = {
+  closed: "途中停課。下次可先暫緩發冊，等在途遊客結業。",
+  evacuation: "安全撤離。解除警報後再迎客。",
+  power: "研究站斷電。請檢查供電。",
+  mismatch: "第二站目擊不符主題。請核對兩站物種或改線。",
+  empty: "第二站未完成觀察。請檢查視野與排隊情況。",
+  diverted: "遊客途中改道或離開。請檢查步道與終點容量。",
+};
 export type Course = {
+  hold?: boolean;
+  lastMiss?: keyof typeof courseMiss;
   from: number;
   to: number;
   theme: Theme;
@@ -109,6 +119,7 @@ export function schedule(w: World, from: number, to: number, theme: Theme) {
     available: old?.available ?? 0,
     completed: old?.completed ?? 0,
     missed: old?.missed ?? 0,
+    ...(old?.lastMiss ? { lastMiss: old.lastMiss } : {}),
     ...(old?.last ? { last: old.last } : {}),
   };
   return "";
@@ -130,6 +141,8 @@ export function pauseCourse(w: World) {
   const c = w.institute?.course;
   if (!c) return;
   c.active = false;
+  delete c.hold;
+  if (c.roster.length) c.lastMiss = "closed";
   c.missed += c.roster.length;
   c.roster = [];
 }
@@ -153,6 +166,7 @@ export function enroll(w: World, g: Guest) {
   const c = w.institute?.course;
   if (
     c?.active &&
+    !c.hold &&
     c.available &&
     g.phase === 0 &&
     g.visit?.views === 1 &&
@@ -191,10 +205,22 @@ export function graduate(w: World, g: Guest, n: Species) {
 export function reconcile(w: World) {
   const c = w.institute?.course;
   if (!c?.roster.length) return;
-  const live = new Set(
-    w.guests.filter((g) => g.phase === 0 && g.goal === c.to).map((g) => g.id),
-  );
-  const kept = c.roster.filter((id) => live.has(id));
+  const guests = new Map(w.guests.map((g) => [g.id, g]));
+  const kept = c.roster.filter((id) => {
+    const g = guests.get(id);
+    if (g?.phase === 0 && g.goal === c.to) return true;
+    c.lastMiss =
+      g?.visit?.evacuated || w.watch?.incident
+        ? "evacuation"
+        : g?.p !== c.to
+          ? "diverted"
+          : g.visit?.views !== 2
+            ? "empty"
+            : !supplied(w, gate)
+              ? "power"
+              : "mismatch";
+    return false;
+  });
   c.missed += c.roster.length - kept.length;
   c.roster = kept;
 }
@@ -204,6 +230,11 @@ export function validCourse(w: World) {
   if (
     !c ||
     typeof c.active !== "boolean" ||
+    (c.hold !== undefined && (typeof c.hold !== "boolean" || !c.active)) ||
+    (c.lastMiss !== undefined &&
+      (!c.missed ||
+        typeof c.lastMiss !== "string" ||
+        !Object.hasOwn(courseMiss, c.lastMiss))) ||
     !themes.includes(c.theme) ||
     c.from === c.to ||
     ![

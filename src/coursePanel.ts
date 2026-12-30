@@ -3,6 +3,7 @@ import { establish } from "./institute.ts";
 import { plate } from "./fieldGuide.ts";
 import { coord } from "./survey.ts";
 import {
+  courseMiss,
   themes,
   findCourse,
   schedule,
@@ -78,6 +79,11 @@ export function coursePanel(
     refresh(true);
   };
   if (c?.active) {
+    action(c.hold ? "恢復發冊" : "暫緩發冊", () => {
+      if (c.hold) delete c.hold;
+      else c.hold = true;
+      changed();
+    });
     action("停止發冊", () => {
       if (
         c.roster.length &&
@@ -130,10 +136,13 @@ export function coursePanel(
     action(name, () => locate(Number(el.value))).disabled =
       !decks.length ||
       (!!c?.active && !decks.includes(name === "查看起點" ? c.from : c.to));
+  const report = document.createElement("p");
+  report.id = "courseMiss";
+  panel.append(report);
   const help = document.createElement("p");
   help.className = "key";
   help.textContent =
-    "物種比較需不同物種，水陸空需不同活動域，古今對照需現代和史前各一種。相似體型辨識需觀察同一體型組的兩個物種，例如赤狐和北極狐。第一站目擊後走向指定第二站才領冊。途中停課、第二站落空或不符主題會耗用手冊。結業算入離園學習評價，每四人獲 1 保育點。";
+    "物種比較需不同物種，水陸空需不同活動域，古今對照需現代和史前各一種。相似體型辨識需觀察同一體型組的兩個物種，例如赤狐和北極狐。暫緩發冊保留在途名額，停止發冊會立即停課。第一站目擊後走向指定第二站才領冊。途中停課、第二站落空或不符主題會耗用手冊。結業算入離園學習評價，每四人獲 1 保育點。";
   panel.append(help);
   const story = document.createElement("p");
   story.hidden = true;
@@ -181,18 +190,24 @@ export function coursePanel(
           c.missed +
           " 人"
         : "");
+    report.hidden = !current?.lastMiss;
+    report.textContent = current?.lastMiss
+      ? "最近未完成 · " + courseMiss[current.lastMiss]
+      : "";
     const warn =
       message ||
       status ||
       (w.watch?.incident
         ? "安全警報，停止發冊"
-        : !suitable
-          ? "目前視野不符主題，請等待或改線"
-          : current?.active && !current.available
-            ? "手冊用罄，請補印"
-            : !w.open
-              ? "請開園迎客"
-              : "目前視野符合主題");
+        : current?.hold
+          ? "暫緩發冊中，在途遊客可繼續觀察"
+          : !suitable
+            ? "目前視野不符主題，請等待或改線"
+            : current?.active && !current.available
+              ? "手冊用罄，請補印"
+              : !w.open
+                ? "請開園迎客"
+                : "目前視野符合主題");
     info.textContent =
       "起點 " +
       (av.join("、") || "尚未目擊") +

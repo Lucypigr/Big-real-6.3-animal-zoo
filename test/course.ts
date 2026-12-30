@@ -46,9 +46,16 @@ test("由真實觀景次序發冊、讀檔並結業，離園評價要求完整�
 test("同時代不能領取古今點數，改線重開後按累積數結算", () => {
   const w = school(66, 98);
   const c = w.institute!.course!;
-  while (w.time < 1500) tick(w);
+  const observations = new Set();
+  while (w.time < 1500) {
+    tick(w);
+    if (c.lastMiss) observations.add(c.lastMiss);
+  }
+  assert.deepEqual(observations, new Set(["empty", "mismatch"]));
   assert.equal(c.completed, 0);
   assert.equal(c.missed, 8);
+  assert.equal(c.lastMiss, "empty");
+  assert.deepEqual(reload(w), w);
   assert.equal(w.institute!.points, 0);
   assert.ok(schedule(w, 98, 142, "古今對照"));
   pauseCourse(w);
@@ -72,6 +79,7 @@ test("中途停課、撤離不回收已用手冊，存檔拒絕重複名冊及�
     else pauseCourse(w);
     assert.equal(c.roster.length, 0);
     assert.equal(c.missed, 1);
+    assert.equal(c.lastMiss, crisis ? "evacuation" : "closed");
     assert.equal(c.available, 7);
     assert.deepEqual(reload(w), w);
     w.institute!.points++;
@@ -159,3 +167,39 @@ for (const mixed of [true, false])
       assert.deepEqual(reload(w), w);
     },
   );
+test("中途暫緩可讀回、讓在途結業且不再發冊，恢復後沿用餘冊", () => {
+  const w = school();
+  walk(w);
+  const c = w.institute!.course!;
+  c.hold = true;
+  const again = reload(w);
+  while (again.time < 650) tick(again);
+  const held = again.institute!.course!;
+  assert.equal(held.completed, 1);
+  assert.equal(held.available, 7);
+  assert.equal(held.missed, 0);
+  delete held.hold;
+  while (again.time < 1800) tick(again);
+  assert.equal(held.completed, 8);
+  assert.deepEqual(reload(again), again);
+  held.lastMiss = "closed";
+  assert.throws(() => reload(again));
+  delete held.lastMiss;
+  pauseCourse(again);
+  held.hold = true;
+  assert.throws(() => reload(again));
+});
+test("第二站斷電後沒有結業點，復電後恢復", () => {
+  const w = school();
+  assert.equal(upgrade(w, 0), "");
+  walk(w);
+  assert.equal(breaker(w), "");
+  const c = w.institute!.course!;
+  while (c.roster.length && w.time < 900) tick(w);
+  assert.equal(c.lastMiss, "power");
+  assert.equal(c.completed, 0);
+  assert.deepEqual(reload(w), w);
+  assert.equal(breaker(w), "");
+  while (w.time < 1600) tick(w);
+  assert.equal(c.completed, 7);
+});

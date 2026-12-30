@@ -83,6 +83,11 @@ try {
       );
       await tap("暫停");
     }
+    if (fox) {
+      await tap("暫緩發冊");
+      assert.match(await p.locator("#courseStatus").innerText(), /暫緩發冊中/);
+      await snap("hold");
+    }
     const live = await state();
     console.log(live.time, live.institute.course);
     assert.ok(live.institute.course.roster.length);
@@ -93,6 +98,13 @@ try {
     await tap("載入甲");
     assert.deepEqual(await state(), live);
     await menu();
+    if (fox) {
+      await progress((w) => !w.institute.course.roster.length);
+      const held = (await state()).institute.course;
+      assert.equal(held.completed, 1);
+      assert.equal(held.available, 7);
+      await tap("恢復發冊");
+    }
     if (fox)
       await progress(
         (w) =>
@@ -120,6 +132,13 @@ try {
     await tap("開始觀察課");
     await tap("印製 8 本 $40");
     assert.equal((await state()).institute.course.available, 8);
+    if (fox) {
+      await progress((w) => w.institute.course.roster.length > 0);
+      await tap("停止發冊");
+      assert.match(await p.locator("#courseMiss").innerText(), /途中停課/);
+      await p.locator("#courseMiss").scrollIntoViewIfNeeded();
+      await snap("reason");
+    }
     await tap("查看終點");
     await snap("deck");
     assert.deepEqual(errors, []);
