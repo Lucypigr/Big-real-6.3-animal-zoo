@@ -760,3 +760,7 @@ src/scuteAge.ts 區分淡水龜每片盾片的局部 UV 和鱷類統一四公尺
 ## 0.2.163 · 蜥腳類休息與回望
 
 tools/sauropod.py 的 11 單位綁定座標採 -Y 向前、Z 向上。三階保留 neck_0 至 neck_11 和 head。src/cervical.ts 在原動畫取樣後，依 src/sauropods.json 的 neck 與頸根到頭部的水平距離 2.77 分配俯仰。視線角度的 70% 分配到頸部，30% 留給頭部。眼睛高度依原始眼瞼位置、物種長度與成長比例換算。新物種若改變軸向、頸骨命名、眼睛位置或頸長，必須一併調整。執行 node test/cervical.mjs 驗證三階骨架、足部矩陣與回望方向，再依 [實景重現](field-02163/README.md) 核對姿態。
+
+## 0.2.166 · 象鼻送水
+
+沿用 tools/elephant.py 的 Proboscis 1–249 影格。近中遠版保留 trunk0 至 trunk11、mouth 及原有位置與旋轉軌道。src/elephantDrink.ts 從進食段第 187 格取出捲鼻目標，每個顯示實例初次送水時才讀取一次。飲水第 15–22 刻逐步抬起，第 22–24 刻停留，第 24–30 刻放下。從當下的絕對飲水姿勢混合，不能累加前一幀。更動母版或影格編排時一併跑 test/elephants.ts 與 tools/sip-touch.mjs，檢查鼻尖、下顎、耳、頭與象牙。

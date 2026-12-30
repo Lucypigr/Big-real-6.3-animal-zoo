@@ -255,3 +255,67 @@ for (const species of elephants) {
     assert.ok(a.thirst<=.3);
   });
 }
+
+import { bindTransfer, transferWeight } from "../src/elephantDrink.ts";
+import { Vector3 as Vec } from "@babylonjs/core";
+test("象鼻汲水前半保持原水位，送水到下唇並回正，九份骨架均不影響象牙和耳朵", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const species of elephants)
+      for (const suffix of ["", "-mid", "-far"]) {
+        const asset = elephantModels[species].asset + suffix;
+        const pack = await LoadAssetContainerAsync(
+          new Uint8Array(readFileSync("public/" + asset + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const model = pack.instantiateModelsToScene(),
+          rig = model.skeletons[0],
+          clip = model.animationGroups[0];
+        clip.start(true).pause();
+        const apply = bindTransfer(rig, clip);
+        const joint = (name: string) => rig.bones.find((b) => b.name === name)!;
+        const matrix = (name: string) =>
+          joint(name).getTransformNode()!.computeWorldMatrix(true);
+        const local = Vec.TransformCoordinates(
+          new Vec(2.891, 0.089, 0),
+          joint("trunk11").getAbsoluteInverseBindMatrix(),
+        );
+        const tip = () => Vec.TransformCoordinates(local, matrix("trunk11"));
+        function sample(t: number) {
+          clip.goToFrame((clip.to * (201 + (48 * t) / 30)) / 249);
+          const old = tip();
+          const fixed = ["ear_1_l", "ear_2_r", "tusk_l", "tusk_r", "head"].map(
+            (n) => [n, matrix(n).clone()] as const,
+          );
+          apply(t / 30);
+          for (const [n, m] of fixed)
+            assert.ok(matrix(n).equalsWithEpsilon(m, 0.00001));
+          if (!transferWeight(t / 30))
+            assert.ok(Vec.Distance(tip(), old) < 0.00001);
+          return Vec.Distance(tip(), matrix("mouth").getTranslation());
+        }
+        const gaps = Array.from({ length: 31 }, (_, t) => sample(t));
+        console.log(
+          asset,
+          gaps
+            .slice(15)
+            .map((v) => v.toFixed(2))
+            .join(" "),
+        );
+        assert.ok(gaps[22] < gaps[15] * 0.26);
+        assert.ok(gaps[30] > gaps[22] * 3);
+        for (let t = 15; t < 22; t++)
+          assert.ok(gaps[t + 1] < gaps[t], asset + " lift " + t);
+        for (let t = 24; t < 30; t++)
+          assert.ok(gaps[t + 1] > gaps[t], asset + " release " + t);
+        assert.ok(Math.abs(sample(22) - gaps[22]) < 1e-5);
+        model.dispose();
+        pack.dispose();
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -11,6 +11,7 @@ import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
 declare const __RIG_URLS__: Readonly<Record<string, string>>;
 import { foxCare } from "./foxCare.ts";
 import {heatAt,fanRate} from "./earCooling.ts";
+import {bindTransfer} from "./elephantDrink.ts";
 import {bindCervical} from "./cervical.ts";
 import {bindEars} from "./earMotion.ts";
 import {equipment,escortPace,handover} from "./escortVehicle.ts";
@@ -1880,6 +1881,7 @@ export async function view(
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
+      transfer: undefined as ReturnType<typeof bindTransfer> | undefined,
       cervical: undefined as ReturnType<typeof bindCervical> | undefined,
       ears: undefined as ReturnType<typeof bindEars> | undefined,
       stroke: undefined as ReturnType<typeof wingStroke> | undefined,
@@ -3559,6 +3561,10 @@ export async function view(
                 cycle?.antler,
               );
               if (isElephant(a.species)) {
+                if(action===4 && phase>.5){
+                  visual.transfer ??= bindTransfer(instance!.skeletons[0],clip);
+                  visual.transfer(phase);
+                }
                 const heat=heatAt(w);
                 if(heat){
                   visual.ears ??= bindEars(instance!.skeletons[0],clip);
