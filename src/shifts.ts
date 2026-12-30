@@ -22,7 +22,17 @@ export const rates = {
   售貨員: 8,
   房務員: 4,
 };
+type Reserve = {
+  since: number;
+  enabled: boolean;
+  active: boolean;
+  worked: number;
+  fatigue: number;
+  rest: number;
+  completed: number;
+};
 type Entry = {
+  reserve?: Reserve;
   since: number;
   shift: Shift;
   worked: number;
@@ -171,6 +181,52 @@ export function paidSince(w: World, r: Role) {
           Math.floor(e.base / 100))
     : 0;
 }
+export const standbyFee = 90;
+export function toggleReserve(w: World, r: Role) {
+  if (r !== "補給員" && r !== "獸醫") return "此職務沒有替班員";
+  const e = w.shifts?.[r];
+  if (!e || !hired(w, r)) return "請先聘任並排班";
+  if (e.reserve) {
+    e.reserve.enabled = !e.reserve.enabled;
+    return "";
+  }
+  if (w.cash < standbyFee) return "招募資金不足";
+  w.cash -= standbyFee;
+  w.spent += standbyFee;
+  allocate(w, "wages", standbyFee);
+  e.reserve = {since:w.time, enabled:true, active:false, worked:0, fatigue:0, rest:0, completed:0};
+  return "";
+}
+export function reservePay(w: World, r: Role) {
+  return Math.floor((w.shifts?.[r]?.reserve?.worked ?? 0) / 100) * rates[r];
+}
+export function creditReserve(w: World, r: Role) {
+  const b = w.shifts?.[r]?.reserve;
+  if (b?.active) b.completed++;
+}
+// Only one person can own the route. Never transfer the equipment or the
+// payroll clock mid-trip, even when the primary becomes available again.
+function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
+  if (b.fatigue >= 300 && !b.rest) b.rest = 60;
+  const away = finishing(w, r);
+  const available = !ready && b.enabled && !b.rest && e.shift !== "停班" &&
+    enabled(w, r) && !(r === "補給員" && w.skills?.補給員?.remaining);
+  if (!away) b.active = available;
+  if (!b.active) {
+    b.fatigue = Math.max(0,b.fatigue - (b.rest ? 5 : 2));
+    if (b.rest && !--b.rest) b.fatigue = 0;
+    return;
+  }
+  e.on = true;
+  e.closing = !available;
+  b.fatigue = Math.min(300, b.fatigue + 1);
+  if (++b.worked % 100 === 0) {
+    const amount = rates[r];
+    w.cash -= amount;
+    w.spent += amount;
+    allocate(w, r === "獸醫" ? "vet" : "wages", amount);
+  }
+}
 export function clock(w: World) {
   for (const r of roles) {
     const e = w.shifts![r];
@@ -184,8 +240,10 @@ export function clock(w: World) {
     const ready = rescue || (scheduled && !e.rest && !m?.recovering && enabled(w, r));
     e.closing = !ready && finishing(w, r);
     e.on = ready || e.closing;
+    if (e.reserve) rotate(w, r, e, e.reserve, ready);
+    const primary = e.on && !e.reserve?.active;
     if (m) {
-      if (e.on) {
+      if (primary) {
         if (e.closing || e.fatigue >= 240) m.points = Math.max(0, m.points - 2);
         if (m.points < 160) m.recovering = true;
       } else {
@@ -193,7 +251,7 @@ export function clock(w: World) {
         if (m.points >= 240) m.recovering = false;
       }
     }
-    if (!e.on) {
+    if (!primary) {
       e.off++;
       e.fatigue = Math.max(0, e.fatigue - (e.rest ? 5 : 2));
       if (e.rest && !--e.rest) e.fatigue = 0;
@@ -217,6 +275,7 @@ export function shiftStatus(w: World, r: Role) {
   const e = w.shifts?.[r];
   if (!e) return "沿用原班";
   if (r === "保全" && w.watch?.incident) return "警報召回";
+  if (e.reserve?.active) return e.closing ? "替班返程" : "替班值勤";
   if (e.closing) return "收班返程";
   if (e.rest) return "排休 " + Math.ceil(e.rest / 10) + " 秒";
   if (e.morale?.recovering) return "士氣恢復中";
@@ -280,7 +339,19 @@ export function validShifts(w: World) {
           (r !== "售貨員" && r !== "房務員" && counter - e.base !== e.worked)
     )
       return false;
-    const pay = paidSince(w, r);
+    const b = e.reserve;
+    if (b !== undefined) {
+      if (!b || Array.isArray(b) || (r !== "補給員" && r !== "獸醫") ||
+          typeof b.enabled !== "boolean" || typeof b.active !== "boolean" ||
+          ![b.since,b.worked,b.completed,b.fatigue,b.rest].every(n=>Number.isSafeInteger(n)&&n>=0) ||
+          b.since < e.since || b.since + b.worked > w.time || b.worked > e.off ||
+          b.fatigue > Math.min(300,b.worked) || b.rest > 60 ||
+          (b.active && (!b.worked || !e.on)) ||
+          b.completed * (r === "補給員" ? 5 : 20) > b.worked ||
+          (r === "獸醫" && b.completed > (w.vet?.checks ?? 0))) return false;
+      wages += standbyFee;
+    }
+    const pay = paidSince(w, r) + reservePay(w, r);
     if (r === "獸醫") {
       if (pay > w.finance.totals.vet) return false;
     } else if (r === "保全") {

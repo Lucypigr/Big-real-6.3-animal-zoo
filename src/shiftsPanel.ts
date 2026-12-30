@@ -1,5 +1,6 @@
 import { hatchStatus } from "./hatch.ts";
 import {
+  standbyFee, toggleReserve, reservePay,
   hired,
   roles,
   rates,
@@ -70,13 +71,23 @@ export function shiftsPanel(
       );
       if (e)
         text.push(
-          "疲勞 " +
+          (e.reserve ? "正班疲勞 " : "疲勞 ") +
             Math.round(e.fatigue / 3) +
             "% · 出勤 " +
             e.worked / 10 +
             " 秒 · 已發 $" +
             paidSince(w, role),
         );
+      const b = e?.reserve;
+      if (b) {
+        const state = b.active ? (e?.closing ? "返程" : "出勤") :
+          !b.enabled ? "未啟用" : b.rest ? "休息" : "待命";
+        text.push("替班" + state + " · 疲勞 " + Math.floor(b.fatigue / 3) +
+          "% · 出勤 " + b.worked / 10 + " 秒 · 已發 $" + reservePay(w,role) +
+          (role === "獸醫" ? " · 診察 " : " · 送達 ") + b.completed + " 次");
+      }
+      if (e && (!b || details) && (role === "獸醫" || role === "補給員"))
+        text.push("正班下班或休息時在入口交接，各自計薪。停班雙方停派。");
       const m = e?.morale;
       if (m) {
         const wait = m.last < 0 ? 0 : Math.ceil((600 - w.time + m.last) / 10);
@@ -84,7 +95,7 @@ export function shiftsPanel(
           (wait > 0 ? " · 再等 " + wait + " 秒可發" : " · 獎金提升 20%，每 60 秒一次"));
       }
       if (!details) {
-        if (!m && e) text.push("士氣制持續生效，低於 40% 休至 60%。");
+        if (!m && e && !b) text.push("士氣制持續生效，低於 40% 休至 60%。");
         if (!e) text.push("每滿 10 秒 $" + rates[role] + " · 早晚各 30 秒");
       } else {
         text.push(
@@ -93,6 +104,7 @@ export function shiftsPanel(
             "。早晚各 30 秒，滿 30 秒疲勞後自動休息 6 秒。下班及班表休息停薪。",
           "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
         );
+        if (b) text.push("休息鍵與士氣制適用正班。替班員每值勤 30 秒休息 6 秒，兩人共用裝備和訓練。");
         if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
         if (role === "保全")
           text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
@@ -145,6 +157,14 @@ export function shiftsPanel(
         });
       const entry = w.shifts?.[r];
       if (entry) {
+        if (r === "補給員" || r === "獸醫") {
+          const b = entry.reserve;
+          action(!b ? "增聘替班員 $" + standbyFee : b.enabled ? "暫停替班" : "恢復替班", () => {
+            message = toggleReserve(w,r) || (entry.reserve?.enabled ? "已安排替班" : "已停派替班員");
+            clear();
+            show();
+          });
+        }
         const active = !!entry.morale;
         action(active ? "發團隊獎金 $" + bonusCost : "啟用士氣制", () => {
           message = active ? rewardTeam(w, r) || "已發團隊獎金" : supportTeam(w, r) || "已啟用士氣制";

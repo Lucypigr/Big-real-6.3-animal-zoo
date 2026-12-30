@@ -50,8 +50,40 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length >= 3);
   await tap("暫停");
   await tap("存檔");
-  await tap("示範園");
+  await tap(process.env.POND ? "河鱸池" : "示範園");
   await tap("營運");
+  if (process.env.RESERVE) {
+    for(const name of ["獸醫巡診","聘請獸醫 $120","改為僅預約","個體名單",/#1$/,"預約巡診","返回值班","返回營運","員工班表","排班 · 獸醫","晚班","增聘替班員 $90"]) await tap(name);
+    const start=await state();
+    assert.ok(start.shifts.獸醫.reserve.enabled);
+    const away=await advance(w=>w.vet.target===1 && w.vet.staff.p!==7);
+    assert.equal(away.shifts.獸醫.reserve.active,true);
+    await shot("away");
+    await tap("暫停替班");
+    await tap("全天");
+    const mid=await advance(w=>w.time>away.time);
+    assert.ok(mid.shifts.獸醫.closing);
+    for(const name of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(name);
+    assert.deepEqual(await state(),mid);
+    const done=await advance(w=>w.vet.checks===1&&!w.shifts.獸醫.reserve.active);
+    assert.equal(done.shifts.獸醫.reserve.completed,1);
+    assert.equal(done.shifts.獸醫.worked,1);
+    assert.equal(done.vet.staff.p,7);
+    await p.setViewportSize({width:844,height:390});
+    for(const name of ["營運","員工班表","排班 · 獸醫","恢復替班"]) await tap(name);
+    assert.equal((await state()).cash,done.cash);
+    await shot("home");
+    await tap("所有職種");
+    await tap("排班 · 補給員");
+    await tap("全天");
+    await tap("增聘替班員 $90");
+    await tap("休息 6 秒");
+    const sub=await advance(w=>w.shifts.補給員.reserve.active);
+    assert.equal(sub.shifts.補給員.reserve.worked,1);
+    await shot("cover");
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mid.time,done.time,done.shifts.獸醫,sub.time);
+  } else {
   await tap("環境清潔");
   await tap("啟用清潔計畫");
   await tap("聘清潔員 $80");
@@ -123,6 +155,7 @@ try {
     await shot("wide");
     assert.deepEqual(errors, []);
     console.log("PASS", active.shifts, active.cleaning.trips);
+  }
   }
 } finally {
   await b.close();

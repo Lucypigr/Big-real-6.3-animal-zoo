@@ -15,6 +15,7 @@ import {
 } from "../src/vet.ts";
 import {
   fresh,
+  demo,
   tick,
   hire,
   edit,
@@ -235,4 +236,46 @@ test("沙盒預防疾病開關只阻止發病，健康仍會受缺料影響", ()
     assert.ok(a.health < 91);
     assert.equal(!!load(w).vet!.cases[1], !protect);
   }
+});
+test("池心預約僅在同池岸邊接觸，診察前保留藥量和個體移動",()=>{
+  const w=demo("河鱸");
+  recruit(w);
+  const a=w.animals[0],v=w.vet!;
+  a.health=52;
+  assert.ok(links(w,a.p).every(p=>["池塘","圍欄"].includes(w.land[p].type)));
+  assert.equal(request(w,a.id),"");
+  let seenBank=false;
+  const positions=new Set([a.p]);
+  for(let n=0;n<600&&!v.progress;n++){
+    tick(w);
+    if(v.status==="岸邊等候靠近")seenBank=true;
+    positions.add(a.p);
+    assert.equal(v.stock,2);
+    assert.notEqual(w.land[v.staff.p].type,"池塘");
+  }
+  assert.ok(seenBank && positions.size>1);
+  assert.equal(v.progress,1);
+  assert.ok(links(w,v.staff.p).includes(a.p));
+  assert.equal(w.land[v.staff.p].h,w.land[a.p].h);
+  const copy=load(w);
+  run(copy,39);run(w,39);
+  assert.deepEqual(copy,w);
+  assert.equal(v.treatments,1);
+  assert.equal(v.stock,1);
+});
+test("已在時限內接觸的診察不因返程計時取消，存讀保留連續診察時間",()=>{
+  const w=demo("灣鱷");
+  recruit(w);
+  assert.equal(request(w,1),"");
+  wait(w,()=>w.vet!.progress===1);
+  // Simulate a dispatch that took the entire 600-tick approach budget.
+  const v=w.vet!;
+  w.time=700;
+  v.started=100;
+  tick(w);
+  assert.equal(v.progress,2);
+  const copy=load(w);
+  run(copy,38);run(w,38);
+  assert.deepEqual(w,copy);
+  assert.equal(v.checks,1);
 });

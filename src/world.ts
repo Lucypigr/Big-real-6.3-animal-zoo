@@ -13,7 +13,7 @@ import { roomTick, type Inns } from "./inn.ts";
 import type {Shelters} from "./shelter.ts";
 import {boatTick,type Boat} from "./boat.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
-import { clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
+import { creditReserve, clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
 import {bridgeAnchor,type Span} from "./bridge.ts";
 import {friends,inclination,type Society} from "./bonds.ts";
 import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
@@ -998,6 +998,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
+      creditReserve(w,"補給員");
       if (w.skills) practice(w,"補給員");
       if(k.cart){ k.cart.load--; k.cart.drops++; }
       recall(k);
@@ -1764,6 +1765,23 @@ export function tick(w: World) {
         a.path = trip.path;
         a.action = trip.kind;
         continue;
+      }
+    }
+    // A waiting shore vet can call an idle swimmer one safe cell at a time.
+    // Never displace another animal or interrupt feeding, air or rest.
+    if (fish && w.vet?.target === a.id && !w.vet.staff.t &&
+        a.hunger < 45 && a.energy >= 20 && !seeking?.has(a.id) && !a.contact) {
+      const bank = w.vet.staff.p;
+      const water = links(w, bank).filter(p =>
+        w.land[p].type === "池塘" && w.land[p].h === w.land[bank].h);
+      if (water.length) {
+        const path = route(w, a.p, true, p=>water.includes(p),
+          (type,p)=>allowed(type,p) && !occupied.has(p));
+        if (path?.length) {
+          a.path = [path[0]];
+          a.action = "巡遊";
+          continue;
+        }
       }
     }
     const relative = visits.get(a.id);

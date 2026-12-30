@@ -1,6 +1,6 @@
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
-import { closing, onShift, shiftStatus } from "./shifts.ts";
+import { creditReserve, closing, onShift, shiftStatus } from "./shifts.ts";
 import {
   protectedContact,
   wardTick,
@@ -13,6 +13,8 @@ import { allocate } from "./finance.ts";
 import { logEvent } from "./journal.ts";
 import { active } from "./expedition.ts";
 import {
+  catalog,
+  pondAccess,
   gate,
   keeperSpeed,
   links,
@@ -40,6 +42,15 @@ function approach(
     (d) => ends.includes(d),
     (t, p) => vetWay(t) && p !== target && !blocked?.has(p),
   );
+}
+// Meet swimmers at a reachable bank of their own level-connected pond.
+// The clinician stays on land. Only physical adjacency starts the exam.
+function meeting(w: World, from: number, a: Animal, occupied?: Map<number,number>) {
+  if (catalog[a.species].domain !== "水生") return approach(w, from, a.p, occupied);
+  const {cells} = pondAccess(w, a.p);
+  return route(w, from, true,
+    p => w.land[p].h === w.land[a.p].h && links(w,p).some(q=>cells.has(q)),
+    (type,p)=>vetWay(type) && !occupied?.has(p));
 }
 type Animal = World["animals"][number];
 export const zones = ["全園", "西區", "東區"] as const;
@@ -202,7 +213,7 @@ export function checkStatus(w:World,a:Animal) {
   if(v.wear>=4)return "待保養";
   if(!v.stock&&a.health<100)return "需補藥";
   if(r.retry && w.time<r.retry)return "等待重派";
-  if(!approach(w,gate,a.p))return "岸線或通路阻斷";
+  if(!meeting(w,gate,a))return "岸線或通路阻斷";
   return outside ? "跨區候診" : "到期候診";
 }
 export function request(w: World, id: number) {
@@ -212,7 +223,7 @@ export function request(w: World, id: number) {
   if (climbing(a)) return "攀爬中，請等落地再預約";
   if (v.orders.includes(id) || v.target === id) return "已安排巡診";
   if (!inZone(a, v.zone)) return "超出工作區，請切換全園";
-  if (!approach(w, gate, a.p)) return "無法到達鄰格，請檢查工作門、岸線與道路";
+  if (!meeting(w, gate, a)) return "無法到達鄰格，請檢查工作門、岸線與道路";
   v.orders.push(id);
   return "";
 }
@@ -298,6 +309,7 @@ function finish(w: World, v: Vet, a: Animal) {
     condition === "健檢正常" ? "正常" : v.stock ? "已治療" : "缺藥";
   record(w, v, a, outcome);
   v.checks++;
+  creditReserve(w,"獸醫");
   if (
     v.ward?.ids.includes(a.id) &&
     outcome !== "缺藥" &&
@@ -332,7 +344,7 @@ function continueRounds(w: World, v: Vet, occupied: Map<number, number>) {
   const next = pick(w,v,v.staff.p);
   if (!next?.scheduled) return;
   const a = w.animals.find(b=>b.id===next.id)!;
-  if (!approach(w,v.staff.p,a.p,occupied)) return;
+  if (!meeting(w,v.staff.p,a,occupied)) return;
   v.target = next.id;
   v.scheduled = true;
   v.started = w.time;
@@ -366,7 +378,7 @@ function pick(w: World, v: Vet, from = gate) {
       v.history.some((r) => r.id === a.id && w.time - r.at < 300)
     )
       continue;
-    const path = approach(w, from, a.p);
+    const path = meeting(w, from, a);
     if (path)
       list.push({
         id: a.id,
@@ -395,7 +407,9 @@ export function vetTick(w: World, occupied: Map<number, number>) {
   if (!w.shifts?.獸醫 && w.time % 100 === 0 && v.duty) expense(w, 16);
   if (
     v.target !== undefined &&
-    (w.watch?.incident || w.time - v.started > 600)
+    // The timeout limits travel and waiting. A bedside exam already begun
+    // in time may finish its consecutive 20 or 40 ticks.
+    (w.watch?.incident || w.time - v.started > 600 + v.progress)
   ) {
     const r=v.scheduled && v.rounds?.[v.target];
     if (r && !w.watch?.incident) r.retry=w.time+100;
@@ -445,7 +459,8 @@ export function vetTick(w: World, occupied: Map<number, number>) {
       reset(v,"等待個體落地，回站重排");
       a=undefined;
     }
-    if (a && !a.t && !a.passage && !a.contact && links(w, s.p).includes(a.p)) {
+    if (a && !a.t && !a.passage && !a.contact && links(w, s.p).includes(a.p) &&
+        (catalog[a.species].domain !== "水生" || w.land[s.p].h === w.land[a.p].h)) {
       s.job = a.p;
       v.progress++;
       s.work = Math.floor(v.progress / (v.trained ? 2 : 4));
@@ -461,9 +476,14 @@ export function vetTick(w: World, occupied: Map<number, number>) {
     v.progress = 0;
     // A moving animal already reserves its destination. Meet it there
     // instead of running after the tile it is leaving. Never hold it mid-step.
-    const arriving = v.circuit && a?.t && !a.passage ? a.path[0] : undefined;
+    if (a && w.time - v.started > 600) {
+      reset(v,"接觸中斷，回站重排");
+      a = undefined;
+    }
+    const arriving = (v.circuit || w.time - v.started > 120) && a?.t &&
+      catalog[a.species].domain !== "水生" && !a.passage ? a.path[0] : undefined;
     let path = a
-      ? (arriving !== undefined ? approach(w,s.p,arriving,occupied) : null) ?? approach(w, s.p, a.p, occupied)
+      ? (arriving !== undefined ? approach(w,s.p,arriving,occupied) : null) ?? meeting(w, s.p, a, occupied)
       : route(
           w,
           s.p,
@@ -479,7 +499,8 @@ export function vetTick(w: World, occupied: Map<number, number>) {
       if(side!==undefined) path=[side];
     }
     if (!path?.length) {
-      if (a && !approach(w, s.p, a.p)) reset(v, "通路中斷，回站重排");
+      if (a && path && catalog[a.species].domain === "水生") v.status = "岸邊等候靠近";
+      else if (a && !meeting(w, s.p, a)) reset(v, "通路中斷，回站重排");
       else v.status = a ? "等候靠近或讓路" : "返程待讓路";
       return;
     }
@@ -566,7 +587,7 @@ export function validVet(w: World) {
     (!v.duty ||
       !byId.has(v.target) ||
       v.started > w.time ||
-      w.time - v.started > 600 ||
+      w.time - v.started > 600 + Math.max(0,v.progress - 1) ||
       v.wear >= 4 ||
       v.energy < 25)
   )
