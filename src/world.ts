@@ -1,3 +1,4 @@
+import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
 import { escortExit } from "./transfer.ts";
@@ -311,6 +312,7 @@ export type World = ReturnType<typeof initialWorld> & {
   balloon?:Balloon;
   amenities?:import("./amenities.ts").Amenities;
   society?: Society;
+  nursing?: true;
   limits?: Limits;
   quiet?: QuietPlan;
   life?: Lifetime;
@@ -1994,6 +1996,7 @@ export function tick(w: World) {
     }
   }
   encounters(w, seeking);
+  if (w.nursing) nurse(w, index);
   greet(w, index);
   hatch(w);
   if(w.society?.study)herdStudyTick(w);

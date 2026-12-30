@@ -1,3 +1,4 @@
+import { nursingPair } from "./nursing.ts";
 import {validBush} from "./shrubs.ts";
 import {validSurface} from "./surface.ts";
 import { isWood } from "./woodland.ts";
@@ -226,6 +227,7 @@ function parse(
   requireValue(validLife(w,ids));
   requireValue(validCanopy(w));
   requireValue(validTreetop(w));
+  requireValue(w.nursing === undefined || w.nursing === true);
   requireValue(validFamilies(w) && validMixing(w) && validEnrichment(w) && validClimbs(w));
   const reserved = new Set<number>();
   for (const a of w.animals) {
@@ -280,6 +282,11 @@ function parse(
   const byId = new Map(w.animals.map((a) => [a.id, a]));
   for (const a of w.animals) {
     for (const e of a.journal ?? []) {
+      if (e.kind === "哺乳給" || e.kind === "接受哺乳") {
+        const peer = byId.get(e.value) ?? w.life?.records.find(r=>r.animal.id===e.value && r.at>=e.at)?.animal;
+        requireValue(!!peer && (e.kind === "哺乳給" ? nursingPair(a,peer,e.at) : nursingPair(peer,a,e.at)));
+        continue;
+      }
       if (e.kind !== "分食給" && e.kind !== "取用留食") continue;
       const other = byId.get(e.value) ?? w.life?.records.find(r=>r.animal.id===e.value && r.at>=e.at)?.animal;
       requireValue(

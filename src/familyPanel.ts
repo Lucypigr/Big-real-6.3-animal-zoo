@@ -1,3 +1,4 @@
+import { mammalCare, hasMeal } from "./nursing.ts";
 import { populationPanel } from "./populationPanel.ts";
 import {comfortRemaining} from "./rounds.ts";
 import {isSauropod} from "./sauropods.ts";
@@ -62,6 +63,15 @@ export function familyPanel(
     action("返回營運", back);
     let manage: (() => void) | undefined;
     action("族群上限",()=>{manage=populationPanel(w,section,p,action,()=>select(undefined));});
+    if (w.nursing || w.animals.some(x=>mammalCare(x.species))) {
+      action(w.nursing ? "停用母乳照護" : "啟用母乳照護", () => {
+        if(w.nursing) delete w.nursing;
+        else w.nursing=true;
+        select(undefined);
+      });
+      p.textContent += "\n母乳照護 · " + (w.nursing ? "已開啟" : "未開啟") +
+        "。母獸進食後與需要補充的幼體接觸滿 1 秒，可分給幼體 15 點營養，每餐一次。請備足食物。";
+    }
     action("生命紀念簿",()=>memorial());
     for (const x of w.animals) {
       const d = mother(w, x);
@@ -173,16 +183,17 @@ export function familyPanel(
         })
       : undefined;
   if (last) last.className = "deck";
+  const milk = mammalCare(a.species);
   const shared = () =>
     a.journal
       ?.slice()
       .reverse()
-      .find((e) => e.kind === "分食給" || e.kind === "取用留食");
+      .find((e) => e.kind === "分食給" || e.kind === "取用留食" || e.kind === "哺乳給" || e.kind === "接受哺乳");
   const meal =
-    last && catalog[a.species].domain === "飛行"
+    last && (milk || catalog[a.species].domain === "飛行")
       ? action("近期分食", () => {
           const record = shared();
-          if (record) follow(record.value);
+          if (record && lookup(record.value)) follow(record.value);
         })
       : undefined;
   if (meal) meal.className = "deck";
@@ -254,7 +265,9 @@ export function familyPanel(
       }
     }
     if (meal) {
-      const pending = w.land.find(
+      if (milk && w.nursing && children.some(c=>c.parents?.dam===subject.id && lookup(c.id) && growth(c,w.time).stage==="幼年"))
+        p.textContent += "\n母乳照護 · " + (hasMeal(subject) ? "已有餐食，待母幼符合照護條件" : "母獸需先進食");
+      const pending = !milk && w.land.find(
         (c) => c.share?.child === subject.id || c.share?.parent === subject.id,
       )?.share;
       if (pending)
@@ -270,11 +283,11 @@ export function familyPanel(
       meal.hidden = !e;
       if (e) {
         const text =
-          "近期分食 · " +
+          (milk ? "近期哺乳 · " : "近期分食 · ") +
           Math.floor((w.time - e.at) / 10) +
           " 秒前\n" +
-          describe(e) +
-          " · 即時同框";
+          describe(e) + (lookup(e.value) ? " · 即時同框" : " · 已離世");
+        meal.disabled = !lookup(e.value);
         if (meal.textContent !== text) meal.textContent = text;
       }
     }

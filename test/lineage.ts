@@ -1,3 +1,4 @@
+import { mammalCare, hasMeal, nurse } from "../src/nursing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, type World } from "../src/world.ts";
@@ -102,4 +103,42 @@ test("病危紀錄跨園保留診斷時鐘，拒絕時間錯置、復生、重�
     mutate(q);
     assert.throws(() => reload(q));
   }
+});
+
+test("母乳照護按實際母幼接觸轉移營養，不能重用餐食、借用父親或替代原本留魚", () => {
+  assert.equal(mammalCare("灣鱷"), false);
+  assert.equal(mammalCare("黑鳶"), false);
+  assert.equal(mammalCare("異齒龍"), false);
+  const w = demo("赤狐");
+  assert.equal(begin(w, 1, 2), "");
+  while (w.time < 2271) tick(w);
+  const [dam,, child] = w.animals;
+  assert.equal(child.contact?.peer, dam.id);
+  assert.ok(hasMeal(dam));
+  const opted = reload({ ...w, nursing: true });
+  for (const issue of ["未進食", "母獸口渴", "母獸體弱", "幼體已飽"]) {
+    const bad = structuredClone(opted);
+    if (issue === "未進食") delete bad.animals[0].journal;
+    if (issue === "母獸口渴") bad.animals[0].thirst = 43;
+    if (issue === "母獸體弱") bad.animals[0].health = 80;
+    if (issue === "幼體已飽") bad.animals[2].hunger = 5;
+    tick(bad);
+    assert.notEqual(bad.animals[2].journal?.at(-1)?.kind, "接受哺乳", issue);
+  }
+  tick(w);
+  tick(opted);
+  assert.equal(child.hunger - opted.animals[2].hunger, 15);
+  assert.equal(opted.animals[0].hunger, dam.hunger + 15);
+  assert.deepEqual(w.land, opted.land);
+  const saved = reload(opted);
+  assert.equal(hasMeal(saved.animals[0]), false);
+  saved.animals[2].hunger = 25;
+  nurse(saved,new Map(saved.animals.map(a=>[a.id,a])));
+  assert.equal(saved.animals[2].hunger,25);
+  delete opted.nursing;
+  assert.deepEqual(reload(opted),opted);
+  const falseParent=structuredClone(opted);
+  falseParent.animals[2].journal!.at(-1)!.value=2;
+  assert.throws(()=>reload(falseParent));
+  assert.throws(()=>reload({...opted,nursing:1} as unknown as World));
 });

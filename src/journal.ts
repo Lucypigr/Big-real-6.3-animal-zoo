@@ -16,6 +16,8 @@ export type EventEntry = {
     | "林緣避雨"
     | "雨中潛伏"
     | "施工警戒"
+    | "哺乳給"
+    | "接受哺乳"
     | "分食給"
     | "取用留食"
     | "互動"
@@ -66,7 +68,7 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
         );
       if (e.kind === "跨架抵達" || e.kind === "登上樹架" || e.kind === "施工警戒" || e.kind === "探索富化")
         return Number.isInteger(e.value) && e.value >= 0 && e.value < N * N;
-      if (e.kind === "互動" || e.kind === "分食給" || e.kind === "取用留食")
+      if (e.kind === "哺乳給" || e.kind === "接受哺乳" || e.kind === "互動" || e.kind === "分食給" || e.kind === "取用留食")
         return Number.isSafeInteger(e.value) && e.value > 0 && e.value !== a.id;
       if (e.kind === "成年" || e.kind === "亞成年" || e.kind === "老年")
         return e.value === 0 && e.kind === milestone(a, e.at);
@@ -103,6 +105,8 @@ export function describe(e: EventEntry) {
     return (
       "施工警戒 · 聲源 (" + (x(e.value) + 1) + ", " + (z(e.value) + 1) + ")"
     );
+  if (e.kind === "哺乳給") return "哺乳給幼體 " + e.value;
+  if (e.kind === "接受哺乳") return "接受母獸 " + e.value + " 哺乳";
   if (e.kind === "分食給") return "分食給幼鳥 " + e.value;
   if (e.kind === "取用留食") return "取用親鳥 " + e.value + " 的留食";
   if (e.kind === "互動") return "與同伴 " + e.value + " 互動";
