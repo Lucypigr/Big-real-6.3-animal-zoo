@@ -1,3 +1,4 @@
+import { toggleToyRepair, toyRepairStatus } from "./personnel.ts";
 import {
   baskIssue,
   install,
@@ -20,7 +21,7 @@ export function enrichmentPanel(
   info: HTMLElement,
   btn: Button,
   pick: (s: string, fn: (p: number) => void) => void,
-  commit: (next: World, p: number) => void,
+  commit: (next: World, p: number, setting?: boolean) => void,
   look: (p: number) => void,
   back: () => void,
 ) {
@@ -82,9 +83,26 @@ export function enrichmentPanel(
         toys[s.kind].capacity +
         " · 累計使用 " +
         s.uses +
-        " 次";
+        " 次" +
+        (s.autoRepair ? "\n自動檢修 · " + toyRepairStatus(w,p) : "");
+
+      title.dataset.toySite = String(p);
       panel.append(title);
       btn("觀察 " + location(p), () => look(p));
+      if (w.personnel) {
+        btn(s.autoRepair ? "取消自動檢修" : "自動檢修 · 每次 1 零件", () => {
+          const next = structuredClone(w);
+          const error = toggleToyRepair(next,p);
+          if (error) {
+            title.setAttribute("role", "alert");
+            if (!title.textContent?.includes(error)) title.textContent += "\n" + error;
+            title.scrollIntoView({ block: "start" });
+          } else {
+            commit(next,p,true);
+            panel.querySelector('[data-toy-site="' + p + '"]')?.scrollIntoView({ block: "start" });
+          }
+        });
+      } else title.textContent += "\n營運 → 員工管理招募維護員後可自動檢修";
       btn("維護 $25", () => quote(p, "維護")).disabled = s.uses === s.serviced;
       btn("拆卸 $10", () => quote(p, "拆卸"));
     }

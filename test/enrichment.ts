@@ -259,3 +259,94 @@ test("拆除石灘後草叢復原，鄰格不變", () => {
   assert.equal(install(w, 111, "拆卸"), "");
   assert.deepEqual(grass(), before);
 });
+
+import {
+  park as repairPark,
+  advance as runRepair,
+} from "../tools/repair-park.mjs";
+import {
+  recruit,
+  recruitPartner,
+  toggleToyRepair,
+  toyRepairStatus,
+  reserved,
+  refill,
+} from "../src/personnel.ts";
+
+test("兩鱷自然用盡石灘，補給、工作區、斷路、復工、途中讀檔及再次使用", () => {
+  const w: World = repairPark();
+  assert.match(toggleToyRepair(w, 112), /招募/);
+  assert.equal(recruit(w), "");
+  assert.equal(toggleToyRepair(w, 112), "");
+  const team = w.personnel!;
+  team.zone = "西區";
+  assert.match(toyRepairStatus(w, 112), /工作區/);
+  runRepair(w, (v: World) => v.enrichment![112].uses === 16);
+  assert.ok(w.keeper!.delivered >= 2);
+  assert.equal(team.staff.job, null);
+  assert.equal(edit(w, 97, "拆除"), "");
+  team.zone = "全園";
+  assert.match(toyRepairStatus(w, 112), /不通/);
+  for (let i = 0; i < 30; i++) tick(w);
+  assert.equal(team.staff.job, null);
+  assert.equal(edit(w, 97, "員工道"), "");
+  runRepair(w, (v: World) => v.personnel!.staff.job === 112, 300);
+  assert.equal(reserved(team), 1);
+  assert.ok(install(w, 112, "拆卸"));
+  assert.ok(install(w, 112, "維護"));
+  assert.match(toggleToyRepair(w, 112), /工單/);
+  const travelling = load(w);
+  runRepair(travelling, (v: World) => v.personnel!.staff.work === 10, 400);
+  assert.equal(travelling.personnel!.staff.p, 97);
+  assert.equal(travelling.personnel!.stock, 3);
+  assert.equal(travelling.enrichment![112].serviced, 0);
+  const resumed = load(travelling);
+  runRepair(resumed, (v: World) => v.enrichment![112].uses === 17, 2200);
+  assert.equal(resumed.personnel!.stock, 2);
+  assert.equal(resumed.personnel!.repairs, 1);
+  assert.equal(resumed.enrichment![112].serviced, 16);
+  assert.deepEqual(load(resumed), resumed);
+  delete travelling.enrichment![112].autoRepair;
+  assert.throws(() => load(travelling));
+});
+
+test("四類耗盡設施分別授權，雙人不重領，缺料補貨後恢復", () => {
+  const w = fresh();
+  for (const p of [22, 37, 52, 67, 82]) assert.equal(edit(w, p, "步道"), "");
+  assert.equal(edit(w, 36, "池塘"), "");
+  assert.equal(edit(w, 65, "池塘"), "");
+  for (const [p, kind] of [
+    [21, "香草嗅聞盤"],
+    [36, "浮環"],
+    [51, "滾筒益智盒"],
+    [66, "曬背石灘"],
+  ] as const)
+    assert.equal(install(w, p, kind), "");
+  assert.equal(recruit(w), "");
+  assert.equal(recruitPartner(w), "");
+  const team = w.personnel!;
+  // Synthetic wear fixture for simultaneous failures at four different sites.
+  for (let i = 0; i < 1000; i++) tick(w);
+  for (const s of Object.values(w.enrichment!)) s.uses = toys[s.kind].capacity;
+  for (let i = 0; i < 12; i++) tick(w);
+  assert.equal(reserved(team), 0);
+  for (const p of [21, 36, 51, 66]) assert.equal(toggleToyRepair(w, p), "");
+  until(w, () => reserved(team) === 2);
+  assert.notEqual(team.staff.job, team.partner!.staff.job);
+  until(w, () => team.stock === 0);
+  const left = Object.keys(w.enrichment!)
+    .map(Number)
+    .filter((p) => !remaining(w.enrichment![p]));
+  assert.equal(left.length, 1);
+  assert.match(toyRepairStatus(w, left[0]), /零件/);
+  assert.equal(toggleToyRepair(w, left[0]), "");
+  assert.equal(refill(w), "");
+  for (let i = 0; i < 80; i++) tick(w);
+  assert.equal(team.stock, 3);
+  assert.equal(toggleToyRepair(w, left[0]), "");
+  until(w, () => team.stock === 2);
+  assert.equal(team.repairs + team.partner!.repairs, 4);
+  for (const s of Object.values(w.enrichment!))
+    assert.equal(s.serviced, s.uses);
+  assert.deepEqual(load(w), w);
+});

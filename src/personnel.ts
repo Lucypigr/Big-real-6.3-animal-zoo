@@ -1,3 +1,4 @@
+import { remaining } from "./enrichment.ts";
 import { installed } from "./incidents.ts";
 import { assigned } from "./workzones.ts";
 import { crewRoute, crewWay } from "./staffRoad.ts";
@@ -104,7 +105,7 @@ function weatherFences(w: World, a: Personnel) {
   }
 }
 export const label = (w: World, p: number) =>
-  (w.amenities?.sites[p]?.kind ?? w.land[p].type) +
+  (w.enrichment?.[p]?.kind ?? w.amenities?.sites[p]?.kind ?? w.land[p].type) +
   " (" +
   (x(p) + 1) +
   "," +
@@ -220,6 +221,33 @@ function path(w: World, from: number, p: number) {
   const ends = links(w, p);
   return crewRoute(w, from, (n) => ends.includes(n));
 }
+// Derive demand from the toy itself. No wear mirror or stale queue on removal.
+function wornToy(w: World, p: number) {
+  const toy = w.enrichment?.[p];
+  return !!toy?.autoRepair && remaining(toy) === 0;
+}
+export function toggleToyRepair(w: World, p: number) {
+  const toy = w.enrichment?.[p];
+  if (!toy) return "請先設置富化設施";
+  if (!w.personnel) return "請至營運 → 員工管理招募維護員";
+  if (claimed(w.personnel,p)) return "工單執行中，完工後可取消";
+  if (toy.autoRepair) delete toy.autoRepair;
+  else toy.autoRepair = true;
+  return "";
+}
+export function toyRepairStatus(w: World, p: number) {
+  const team = w.personnel;
+  if (!team || !w.enrichment?.[p]?.autoRepair) return "";
+  if (claimed(team,p)) return team.staff.job === p ? "維護甲 · "+team.status : "維護乙 · "+team.partner!.status;
+  if (!path(w,gate,p)) return "不通，請將步道或員工道接至相鄰格";
+  const owners = [team,team.partner].filter((m): m is Mechanic =>
+    !!m && assigned(w,m === team ? "維護員" : "維護乙",p));
+  if (!owners.length) return "未納入工作區";
+  if (!wornToy(w,p)) return "耐久歸零後自動派工";
+  if (team.stock <= reserved(team)) return "無可用零件";
+  if (!owners.some(m=>working(w,m)) && !canCover(w) && !canCover(w,true)) return "等待上班";
+  return "待派工";
+}
 export function dispatch(w: World, p: number) {
   const a = w.personnel;
   if (w.watch?.incident?.door === p) return "破口由保全接手";
@@ -256,6 +284,8 @@ export function sealFence(w: World) {
     clearWork(w, w.personnel, e.door);
 }
 function clearWork(w: World, a: Personnel, p: number) {
+  const toy = w.enrichment?.[p];
+  if (toy && wornToy(w,p)) toy.serviced = toy.uses;
   if (a.fences?.[p] !== undefined) a.fences[p] = w.time;
   delete a.wear[p];
   a.queue = a.queue.filter((n) => n !== p);
@@ -298,7 +328,7 @@ export function candidates(w: World, second = false) {
   const score = (p: number) =>
     (closedForRepair(w, p) ? 100 : 0) +
     (a.priority.startsWith(w.land[p].type) ? 20 : 0) +
-    a.wear[p];
+    (a.wear[p] ?? 8);
   const cover = canCover(w, second);
   const own = (p: number) => assigned(w, second ? "維護乙" : "維護員", p);
   const automatic = Object.keys(a.wear)
@@ -311,6 +341,14 @@ export function candidates(w: World, second = false) {
         !claimed(a, p) &&
         !a.queue.includes(p),
     );
+  if (w.enrichment) {
+    for (const key of Object.keys(w.enrichment)) {
+      const p = Number(key);
+      if (wornToy(w,p) && !claimed(a,p) &&
+          (own(p) || (cover && assigned(w, second ? "維護員" : "維護乙", p))))
+        automatic.push(p);
+    }
+  }
   return [
     ...a.queue,
     ...automatic.sort(
@@ -606,7 +644,7 @@ export function validPersonnel(w: World) {
     if (k.job === null) return !k.work && end === gate;
     return (
       !!a.stock &&
-      valid(k.job) &&
+      (valid(k.job) || (nat(k.job) && wornToy(w,k.job))) &&
       (!k.work || !k.path.length) &&
       links(w, k.job).includes(end)
     );

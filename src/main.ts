@@ -1165,9 +1165,14 @@ function render() {
         section.hidden = true;
         note(label);
       },
-      (next, p) => {
+      (next, p, setting) => {
         if (!paused || tab !== "棲地富化") return;
         edits.record(w, JSON.stringify(w), next);
+        if (setting) {
+          w = next;
+          render();
+          return;
+        }
         applyLayout(next, "富化施工完成 · 暫停中可從建造撤銷");
         observeSite(p);
         audio.build();

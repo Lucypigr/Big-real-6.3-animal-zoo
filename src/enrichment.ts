@@ -17,7 +17,7 @@ export const toys = {
   浮環: { cost: 90, terrain: "池塘", action: "探索浮環", capacity: 15 },
 } as const;
 export type Toy = keyof typeof toys;
-export type PlaySite = { kind: Toy; uses: number; serviced: number };
+export type PlaySite = { autoRepair?: true; kind: Toy; uses: number; serviced: number };
 export type PlayMemory = { at: number; kind: Toy; repeats: number };
 type Animal = World["animals"][number];
 export type Work = Toy | "維護" | "拆卸";
@@ -172,6 +172,7 @@ export function validEnrichment(w: World) {
         typeof s.kind !== "string" ||
         !Object.hasOwn(toys, s.kind) ||
         w.land[p]?.type !== toys[s.kind].terrain ||
+        (s.autoRepair !== undefined && (s.autoRepair !== true || !w.personnel)) ||
         !int(s.uses) ||
         !int(s.serviced) ||
         s.serviced > s.uses ||
