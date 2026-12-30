@@ -1,3 +1,4 @@
+import { freshwaterModels } from "../src/freshwaterAge.ts";
 import { reefModels } from "../src/catsharks.ts";
 import { chromium } from "playwright";
 import { demo, tick, catalog } from "../src/world.ts";
@@ -31,11 +32,13 @@ try {
       );
     };
   });
-  for (const species of process.argv.includes("--reef")
-    ? Object.keys(reefModels)
-    : process.argv.includes("--marine")
-      ? ["港灣鼠海豚", "普通魚龍", "蛇頸龍", "硬椎龍"]
-      : (process.env.SPECIES?.split(",") ?? Object.keys(burrows))) {
+  for (const species of process.argv.includes("--pond")
+    ? Object.keys(freshwaterModels)
+    : process.argv.includes("--reef")
+      ? Object.keys(reefModels)
+      : process.argv.includes("--marine")
+        ? ["港灣鼠海豚", "普通魚龍", "蛇頸龍", "硬椎龍"]
+        : (process.env.SPECIES?.split(",") ?? Object.keys(burrows))) {
     const w = demo(species),
       a = w.animals[0];
     for (let i = 0; i < 700 && a.t < 0.35; i++) tick(w);
@@ -100,7 +103,9 @@ try {
       [
         catalog[species].length,
         Number(process.env.DISTANCE || 1),
-        process.argv.includes("--marine") || process.argv.includes("--reef"),
+        process.argv.includes("--pond") ||
+          process.argv.includes("--marine") ||
+          process.argv.includes("--reef"),
         swim,
       ],
     );

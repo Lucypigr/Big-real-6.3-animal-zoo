@@ -1639,7 +1639,7 @@ function renderPanel() {
       id=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       note,next=>{
-        if(!approveTrees(next))return;edits.clear();applyLayout(next,next.boat?.line?"碼頭完工":"已拆除碼頭");audio.build();
+        if(!approveTrees(next))return;edits.clear();applyLayout(next,!next.boat?.line?"已拆除碼頭":next.boat.line.pavilion!==undefined?"候船廊完工":w.boat?.line?"已拆除候船廊":"碼頭完工");audio.build();
         tab="觀光船";render();
       });
   } else if (tab==="繫留氣球"){

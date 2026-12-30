@@ -1,6 +1,16 @@
 import { hold } from "./balloon.ts";
 import { prices } from "./gift.ts";
-import { gate, near, route, type World } from "./world.ts";
+import { waitingLotError } from "./waitingLot.ts";
+import { center } from "./terrain.ts";
+import {
+  breaksIsolation,
+  gate,
+  near,
+  route,
+  x,
+  z,
+  type World,
+} from "./world.ts";
 import { allocate, openLedger } from "./finance.ts";
 import { evacuating } from "./safety.ts";
 
@@ -16,6 +26,8 @@ export const board = 12,
 const limit = 8,
   maxPath = 12;
 export type Cruise = {
+  pavilion?: number;
+  embark?: [number, number][];
   stop: number;
   site: number;
   path: number[];
@@ -36,6 +48,7 @@ export type Boat = {
   cancelled: number;
   repairs: number;
   builds: number;
+  pavilions?: number;
   line?: Cruise;
 };
 export const active = (l: Cruise) => ["候船", "航行", "召回"].includes(l.mode);
@@ -75,6 +88,37 @@ function charge(w: World, amount: number, build = false) {
   w.cash -= amount;
   w.spent += amount;
   allocate(w, build ? "construction" : "transport", amount);
+}
+export const pavilionCost = 60;
+export function pavilionPlan(w: World, q?: number) {
+  const line = w.boat?.line;
+  if (!line || active(line) || evacuating(w))
+    return { error: "請先靠岸停航並解除警報" } as const;
+  const old = line.pavilion;
+  if (q === undefined && old === undefined)
+    return { error: "尚無候船廊" } as const;
+  if (q !== undefined) {
+    if (old !== undefined) return { error: "請先拆除既有候船廊" } as const;
+    if (w.cash < pavilionCost) return { error: "候船廊資金不足" } as const;
+    const error = waitingLotError(w, line.stop, q);
+    if (error) return { error } as const;
+  }
+  const world = structuredClone(w);
+  const t = world.boat!,
+    l = t.line!;
+  if (q === undefined) {
+    delete world.land[old!].wingOf;
+    delete l.pavilion;
+    if (breaksIsolation(world))
+      return { error: "請先用圍欄隔開不同物種" } as const;
+  } else {
+    openLedger(world);
+    world.land[q].wingOf = l.stop;
+    l.pavilion = q;
+    t.pavilions = (t.pavilions ?? 0) + 1;
+    charge(world, pavilionCost, true);
+  }
+  return { world } as const;
 }
 export function boatPlan(
   w: World,
@@ -117,8 +161,15 @@ export function boatPlan(
     repairs: 0,
     builds: 0,
   });
-  if (remove) delete t.line;
-  else {
+  if (remove) {
+    const q = l?.pavilion;
+    if (q !== undefined) {
+      delete next.land[q].wingOf;
+      if (breaksIsolation(next))
+        return { error: "請先用圍欄隔開不同物種" } as const;
+    }
+    delete t.line;
+  } else {
     t.builds++;
     t.line = {
       site,
@@ -135,11 +186,19 @@ export function boatPlan(
   charge(next, cost, true);
   return { world: next } as const;
 }
+function releaseQueue(w: World, l: Cruise) {
+  if (l.pavilion !== undefined) {
+    const ids = new Set(l.queue.map((q) => q.id));
+    for (const g of w.guests) if (ids.has(g.id)) delete g.walk;
+  }
+  l.queue = [];
+}
 function close(w: World, mode: Cruise["mode"]) {
   const t = w.boat!,
     l = t.line!;
   t.cancelled += l.queue.length + l.riders.length;
-  l.queue = [];
+  releaseQueue(w, l);
+  delete l.embark;
   l.riders = [];
   l.elapsed = 0;
   l.mode = mode;
@@ -152,7 +211,7 @@ export function recallBoat(w: World) {
     return;
   }
   w.boat!.cancelled += l.queue.length;
-  l.queue = [];
+  releaseQueue(w, l);
   // A double-ended launch reverses its motor. Reflect the clock, not its pose.
   l.elapsed = Math.max(l.elapsed, duration(l) - l.elapsed);
   l.mode = "召回";
@@ -224,6 +283,7 @@ export function boatTick(w: World, road?: Set<number>, lift?: Set<number>) {
       if (g.outing)
         g.outing.comfort = Math.min(100, g.outing.comfort + 8 + l.path.length);
     }
+    delete l.embark;
     l.riders = [];
     l.elapsed = 0;
     l.mode = "候船";
@@ -277,6 +337,11 @@ export function boatTick(w: World, road?: Set<number>, lift?: Set<number>) {
       return held;
     }
     l.riders = l.queue.splice(0, capacity).map((q) => q.id);
+    if (l.pavilion !== undefined)
+      l.embark = l.riders.map((id) => {
+        const walk = w.guests.find((g) => g.id === id)?.walk;
+        return walk ? [walk.x, walk.z] : [center(x(l.stop)), center(z(l.stop))];
+      });
     l.mode = "航行";
     l.elapsed = 1;
     l.wear++;
@@ -308,8 +373,10 @@ export function validBoat(w: World) {
       t.cancelled,
     ].every(nat) ||
     !t.builds ||
+    (t.pavilions !== undefined && !nat(t.pavilions)) ||
     t.costs !==
       t.builds * buildCost +
+        (t.pavilions ?? 0) * pavilionCost +
         (t.builds - Number(!!t.line)) * 10 +
         t.trips * tripCost +
         t.repairs * repairCost ||
@@ -326,6 +393,13 @@ export function validBoat(w: World) {
   if (
     !l ||
     !access(w, l.stop, l.site) ||
+    (l.pavilion !== undefined &&
+      (!t.pavilions ||
+        !nat(l.pavilion) ||
+        !near(l.stop, w).includes(l.pavilion) ||
+        w.land[l.pavilion].wingOf !== l.stop ||
+        w.land[l.stop].rear === l.pavilion ||
+        w.land[l.pavilion].h !== w.land[l.stop].h)) ||
     !Array.isArray(l.path) ||
     l.path[0] !== l.site ||
     l.path.length < 3 ||
@@ -351,6 +425,21 @@ export function validBoat(w: World) {
     l.queue.length > limit ||
     !Array.isArray(l.riders) ||
     l.riders.length > capacity ||
+    (l.embark !== undefined &&
+      (l.pavilion === undefined ||
+        !l.riders.length ||
+        !Array.isArray(l.embark) ||
+        l.embark.length !== l.riders.length ||
+        l.embark.some(
+          (pair) =>
+            !Array.isArray(pair) ||
+            pair.length !== 2 ||
+            !pair.every(Number.isFinite) ||
+            Math.hypot(
+              pair[0] - center(x(l.stop)),
+              pair[1] - center(z(l.stop)),
+            ) > 5,
+        ))) ||
     !!l.riders.length !== !!l.elapsed ||
     !!l.elapsed !== (l.mode === "航行" || l.mode === "召回") ||
     (l.elapsed && !l.wear) ||

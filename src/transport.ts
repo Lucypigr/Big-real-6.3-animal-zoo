@@ -24,8 +24,8 @@ import { weatherHold } from "./hazards.ts";
 import { slowTransit } from "./climate.ts";
 import { allocate } from "./finance.ts";
 import { evacuating } from "./safety.ts";
-import { naturalTree } from "./woodland.ts";
-import { breaksIsolation, edit, invalidate, near, gate, guestSpeed, N, route, x, z, type World } from "./world.ts";
+import { waitingLotError } from "./waitingLot.ts";
+import { breaksIsolation, invalidate, gate, guestSpeed, N, route, x, z, type World } from "./world.ts";
 
 type Guest = World["guests"][number];
 type Rider = { id: number; since: number };
@@ -170,14 +170,8 @@ export function bayError(w:World,p:number,q:number){
   if(!l || running(l) || evacuating(w))return "請先停駛並解除警報";
   if(!stopsOf(l).includes(p))return "請選接駁站";
   if(w.land[p].rear!==undefined)return "本站已有候車亭";
-  const c=w.land[q];
-  if(!near(p,w).includes(q)||c?.type!=="草地"||c.h!==w.land[p].h||
-    c.wingOf!==undefined||c.bush||c.surface||w.enrichment?.[q])return "請選站旁一格同高空地";
-  if(naturalTree(w,q))return "請保留樹木或先確認砍伐";
   if(w.cash<stopFee)return "候車亭施工資金不足";
-  const probe=structuredClone(w);
-  probe.cash+=10000;
-  return edit(probe,q,"圍欄")||"";
+  return waitingLotError(w,p,q);
 }
 export function addBay(w:World,p:number,q:number){
   const error=bayError(w,p,q);

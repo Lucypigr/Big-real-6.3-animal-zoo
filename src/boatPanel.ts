@@ -4,6 +4,8 @@ import {
   dwellOptions,
   boatFare,
   boatPlan,
+  pavilionPlan,
+  pavilionCost,
   buildCost,
   capacity,
   dispatchBoat,
@@ -23,7 +25,11 @@ export function boatStatus(w: World) {
   const l = w.boat?.line;
   if (!l) return "尚無碼頭";
   const mode =
-    l.mode === "航行" && l.elapsed > duration(l) / 2 ? "返航" : l.mode==="風停" ? (hold(w,l.stop) || "停航待命") : l.mode;
+    l.mode === "航行" && l.elapsed > duration(l) / 2
+      ? "返航"
+      : l.mode === "風停"
+        ? hold(w, l.stop) || "停航待命"
+        : l.mode;
   return (
     "觀光船 · " +
     mode +
@@ -139,6 +145,27 @@ export function boatPanel(
   const start = action("", () => run(dispatchBoat(w)));
   action("跟拍觀光船", () => follow(-13));
   action("船頭觀景", () => follow(-14));
+  const pavilion = action(
+    l.pavilion === undefined ? "增建候船廊 $" + pavilionCost : "拆除候船廊",
+    () => {
+      const applyLot = (q?: number) => {
+        const result = pavilionPlan(w, q);
+        if (!result.world) return note(result.error);
+        if (
+          confirm(
+            q === undefined
+              ? "拆除候船廊，恢復路邊候船？不退款。"
+              : location(q) + " · 增建兩排候船廊，花費 $" + pavilionCost + "？",
+          )
+        )
+          install(result.world);
+      };
+      if (l.pavilion !== undefined) return applyLot();
+      pick("點選 " + location(l.stop) + " 步道旁一格同高空地", (q) =>
+        applyLot(q),
+      );
+    },
+  );
   const prices = fares.map((f) =>
     action("船票 $" + f, () => run(boatFare(w, f)), l.fare === f),
   );
@@ -152,7 +179,13 @@ export function boatPanel(
     );
   const fix = action("檢修船機 $" + repairCost, () => run(repairBoat(w)));
   const clear = action("拆除碼頭 $10", () => {
-    if (confirm("拆除碼頭，保留池塘與步道？"))
+    if (
+      confirm(
+        l.pavilion === undefined
+          ? "拆除碼頭，保留池塘與步道？"
+          : "一併拆除碼頭與候船廊，保留池塘與步道？",
+      )
+    )
       apply(l.stop, l.site, l.path.at(-1)!, true);
   });
   action("返回營運", back);
@@ -162,6 +195,7 @@ export function boatPanel(
       boatStatus(w) +
       "\n步道 " +
       location(l.stop) +
+      (l.pavilion === undefined ? "" : " · 候船廊 " + location(l.pavilion)) +
       " · 航道 " +
       l.path.map(location).join(" → ") +
       "\n每班 " +
@@ -190,7 +224,7 @@ export function boatPanel(
     if (start.textContent !== label) start.textContent = label;
     start.disabled = l.mode === "召回";
     for (const b of prices) b.disabled = active(l);
-    clear.disabled = active(l);
+    pavilion.disabled = clear.disabled = active(l);
     fix.disabled = !l.wear || active(l);
   };
   update();

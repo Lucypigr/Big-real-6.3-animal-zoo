@@ -42,7 +42,8 @@ export function validLots(w: World) {
         !w.enrichment?.[p] &&
         c.front === undefined &&
         c.rear === undefined &&
-        w.land[c.wingOf]?.rear === p
+        (w.land[c.wingOf]?.rear === p ||
+          (w.boat?.line?.pavilion===p && w.boat.line.stop===c.wingOf))
       );
     if (c.front === undefined) {
       if(c.rear===undefined)return true;

@@ -980,13 +980,14 @@ async function seniorSkin(models,protectedRegion){
         paint(0,0,true);
         const old=mesh.getVerticesData("color");
         let changed=0,anatomy=0;
+        const pos=mesh.getVerticesData("position");
         for(let i=0;i<uv.length/2;i++){
           const u=uv[2*i],v=uv[2*i+1];
           const bare=neutralSample(neutralUV.fish,u,v);
           if(bare)anatomy++;
           let delta=0;
           for(let c=0;c<3;c++)delta=Math.max(delta,Math.abs(old[i*4+c]-adult[i*stride+c]));
-          if(bare||protectedRegion(name,u,v))assert.ok(delta<.00002,key+" protected");
+          if(bare||protectedRegion(name,u,v,pos[i*3+1]))assert.ok(delta<.00002,key+" protected");
           if(delta>.025)changed++;
         }
         assert.ok(anatomy && changed>20,key+" changed="+changed+" neutral="+anatomy);
@@ -1000,3 +1001,7 @@ async function seniorSkin(models,protectedRegion){
     }
   }finally{scene.dispose();engine.dispose()}
 }
+
+import {freshwaterModels} from "../src/freshwaterAge.ts";
+test("九種淡水魚三階老年鱗紋不覆蓋腹側、鰭、眼與口部，還原幼年和成年",()=>
+  seniorSkin(freshwaterModels,(_name,u,v,y)=>u<.16||u>.7||v<.515||v>.985||y<-.005));

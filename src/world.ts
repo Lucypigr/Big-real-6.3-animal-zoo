@@ -491,6 +491,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(w.boat?.line?.pavilion===p)return "請先至觀光船拆除候船廊";
   if(c.wingOf!==undefined)return w.land[c.wingOf].type==="步道"?"請先至遊園接駁拆除候車亭":"這是建築後場，請選正門拆除";
   if(tool==="拆除"&&near(p,w).some(q=>w.land[q].front===p))return "請保留建築入口步道";
   if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";

@@ -193,8 +193,16 @@ export function boatView(
             front * Math.cos(yaw) - side * Math.sin(yaw),
           ),
         );
+        // Walk via the road before stepping across the gangway, including after a reload.
+        const from = l.embark?.[n];
+        const berth =
+          from && t < board
+            ? phase < 0.45
+              ? V.Lerp(new V(from[0], stop.y, from[1]), stop, phase / 0.45)
+              : V.Lerp(stop, dest, (phase - 0.45) / 0.55)
+            : V.Lerp(stop, dest, phase);
         return {
-          position: V.Lerp(stop, dest, phase),
+          position: berth,
           yaw:
             phase < 1
               ? pier!.rotation.y + Math.PI

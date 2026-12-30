@@ -1,3 +1,4 @@
+import { pondFish, freshwaterAge } from "./freshwaterAge.ts";
 import { isBenthos } from "./catsharks.ts";
 import { marineAge, reefAge } from "./marineAge.ts";
 import { nursingPanel } from "./nursingPanel.ts";
@@ -252,7 +253,8 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = isBenthos(a.species) ? reefAge(a.species).cue
+  const ageCue = pondFish(a.species) ? freshwaterAge(a.species).cue
+    : isBenthos(a.species) ? reefAge(a.species).cue
     : isAirBreather(a.species) ? marineAge(a.species).cue
     : isCeratopsian(a.species) ? "頸盾外緣浮現淺色斑帶（推想）"
     : isDromaeosaur(a.species) ? "後頸羽尖轉淡（推想）"

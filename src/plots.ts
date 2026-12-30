@@ -157,6 +157,7 @@ export function trace(
     for (let col = 0; col < width; col++) {
       const pos=tileAt(left+col,front+row);
       const { type, h, house, wood, surface, bush,front:entrance,rear,wingOf } = w.land[pos];
+      if(w.boat?.line?.pavilion===pos)throw Error("請將候船廊排除於藍圖範圍");
       if((rear!==undefined&&type==="步道")||(wingOf!==undefined&&w.land[wingOf].type==="步道"))throw Error("候車亭依賴接駁線，請排除站位或先拆亭");
       const other=rear??wingOf;
       if(other!==undefined&&(x(other)<left||z(other)<front||x(other)>=left+width||z(other)>=front+height))throw Error("請框入完整建築和後場");

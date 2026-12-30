@@ -23,6 +23,15 @@ export function teaSide(w: World, p: number) {
 }
 // Keep pedestrian bins centred on the queue as it moves off the road.
 function bayAnchor(w:World,g:Guest){
+  const boat=w.boat?.line;
+  if(boat?.pavilion!==undefined && boat.stop===g.p){
+    const slot=boat.queue.findIndex(r=>r.id===g.id);
+    if(slot>=0){
+      const q=boat.pavilion;
+      const d=Math.min(slot<4?2.22:3.08,.22*(1+w.time-boat.queue[slot].since));
+      return {dx:x(q)-x(g.p),dz:z(q)-z(g.p),d,slot:slot<4?slot:7-slot};
+    }
+  }
   const q=w.land[g.p]?.rear,l=w.transport?.line;
   if(q===undefined||!l||w.land[g.p].type!=="步道")return;
   const i=l.stops?.indexOf(g.p)??(g.p===l.track[0]?0:1);
@@ -117,7 +126,7 @@ function aim(w: World, g: Guest) {
       u=front*dx+side*dz;v=front*dz-side*dx;
     }
   }
-  const bay=cell.rear===undefined?undefined:bayAnchor(w,g);
+  const bay=cell.rear===undefined&&ferry?.stop!==p?undefined:bayAnchor(w,g);
   if(bay){
     const i=bay.slot;
     ax+=bay.dx*bay.d;

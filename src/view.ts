@@ -936,6 +936,23 @@ export async function view(
       if(lot.wingOf!==undefined){
         const q=lot.wingOf;
         part.rotation.y=Math.atan2(x(p)-x(q),z(p)-z(q));
+        if(world().boat?.line?.pavilion===p){
+          // Open gangway facing the road, two rows under a slatted sail roof.
+          box("6b5848",0,.025,0,2.96,.05,2.98);
+          for(let j=-6;j<=6;j++)box(j%2?"ad855b":"bf9869",0,.063,j*.225,2.9,.07,.212);
+          for(const i of [-1,1]){
+            for(const j of [-1,1]){
+              box("4c4030",1.38*i,1.24,1.3*j,.105,2.48,.105);
+              box("d3ac6b",1.38*i,2.15,1.3*j,.15,.16,.15);
+            }
+            box("315558",1.38*i,.89,0,.095,.1,2.65);
+            box("315558",0,2.37,1.3*i,2.94,.12,.12);
+          }
+          for(let j=-5;j<=5;j++)box(j%2?"ede1bb":"368989",j*.265,2.47+.009*j*j,0,.274,.075,2.91).rotation.z=j*.068;
+          box("315558",0,.92,1.31,2.8,.12,.11);
+          for(const j of [-1,1])box("f0c360",0,.106,.44*j-.35,2.45,.016,.049);
+          return;
+        }
         if(world().land[q].type==="步道"){
           box("847663",0,.025,0,2.95,.05,2.96);
           for(let i=-5;i<=5;i++)box(i%2?"bba47c":"c5b189",0,.065,i*.26,2.86,.04,.245);
