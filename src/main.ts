@@ -1,3 +1,6 @@
+import {siteGrid} from "./siteGridView.ts";
+import {describeSite} from "./siteGrid.ts";
+import {naturalTree,treeLoss} from "./woodland.ts";
 import { teaStudyPanel } from "./teaStudyPanel.ts";
 import { siteStudyPanel } from "./siteStudyPanel.ts";
 import {isBenthos} from "./catsharks.ts";
@@ -190,6 +193,23 @@ let w = demo(),
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
 const edits = new BuildHistory();
+let grid:ReturnType<typeof siteGrid>|undefined;
+let gridOn=false;
+const gridTabs=new Set(["地景","建造","照護","路線施工","區域筆刷","自訂藍圖","模組茶屋","棲地富化","樹棲攀爬架","施工補給","引進試算","擴池","擴欄","林間旅宿","餐飲與衛生站"]);
+function syncGrid(){
+  if(!grid)return;
+  const button=$("#grid");
+  const visible=gridTabs.has(tab);
+  button.hidden=!visible;
+  button.setAttribute("aria-pressed",String(gridOn));
+  button.classList.toggle("on",gridOn);
+  grid.show(visible&&gridOn ? roads.preview??brush.preview??w:undefined,
+    visible&&gridOn&&paused&&tool&&isEdit(tool as Tool)?tool as Tool:undefined);
+}
+function approveTrees(next:World){
+  const loss=treeLoss(w,next);
+  return !loss.length||confirm("施工範圍將清除 "+loss.length+" 棵樹（"+loss.map(plotName).join("、")+"）。要繼續嗎？");
+}
 const roads = new RoadsPanel(section, {
   view: () => v,
   world: () => w,
@@ -200,6 +220,7 @@ const roads = new RoadsPanel(section, {
   },
   commit: (next) => {
     if (tab !== "路線施工" || !paused) return;
+    if (!approveTrees(next)) return;
     edits.record(w, JSON.stringify(w), next);
     applyLayout(next, "施工完成 · 暫停時可從建造撤銷整段");
     audio.build();
@@ -215,6 +236,7 @@ const brush = new BrushPanel(section, {
   },
   commit: (next) => {
     if (tab !== "區域筆刷" || !paused) return;
+    if (!approveTrees(next)) return;
     edits.record(w, JSON.stringify(w), next);
     applyLayout(next, "地景完成 · 暫停時可從地景撤銷");
     audio.build();
@@ -231,6 +253,7 @@ const workshop = new WorkshopPanel(section, {
   },
   commit: (next) => {
     if (tab !== "模組茶屋" || !paused) return;
+    if (!approveTrees(next)) return;
     edits.record(w, JSON.stringify(w), next);
     applyLayout(next, "施工完成 · 暫停中可從建造撤銷");
     audio.build();
@@ -245,6 +268,7 @@ const drafts = new DraftPanel(section, {
   },
   commit: (next) => {
     if (tab !== "自訂藍圖" || !paused) return;
+    if (!approveTrees(next)) return;
     edits.record(w, JSON.stringify(w), next);
     applyLayout(next, "藍圖完成，暫停中可從建造撤銷");
     audio.build();
@@ -372,6 +396,17 @@ function pick(p: number) {
   }
   if (tool) {
     if (!lessonSpot?.tool && isEdit(tool)) {
+      if(gridOn && gridTabs.has(tab)){
+        if(!paused)$("#pause").click();
+        syncGrid();
+        const check=describeSite(w,p,tool);
+        const again=grid?.select(check.error?-1:p);
+        if(check.error || !again)return note(check.text);
+      }else if(naturalTree(w,p) || c.type==="林木"){
+        const check=describeSite(w,p,tool);
+        if(check.error)return note(check.text);
+        if(check.clearing && !confirm(plotName(p)+" · "+tool+" 將清除 1 棵樹。要繼續嗎？"))return;
+      }
       const selected = tool;
       let risk = supplyRisk(w, p, selected);
       if (risk && !paused) {
@@ -390,6 +425,7 @@ function pick(p: number) {
     const before = paused && isEdit(tool) ? JSON.stringify(w) : undefined;
     const error = lessonSpot?.tool ? edit(w,p,tool) : edit(w, p, tool, juvenile, preference);
     if (error) return note(error);
+    grid?.clear();
     if (before) edits.record(w, before, w);
     else edits.clear();
     audio.build();
@@ -943,9 +979,12 @@ function render() {
         t + " $" + toolCost(t),
         () => {
           tool = t;
+          if(gridOn && isEdit(t) && !paused)$("#pause").click();
+          grid?.clear();
+          syncGrid();
           section.hidden = true;
           note(
-            t === "工作門"
+            gridOn&&isEdit(t)?"綠可建 · 紅受限 · 橙清樹。點一格看原因，再點施工。":t === "工作門"
               ? "點圍欄改建工作門，兩側留通道"
               : "使用 " + t + " · 請點園地",
           );
@@ -1202,6 +1241,7 @@ function render() {
       },
       (next, p, setting) => {
         if (!paused || tab !== "棲地富化") return;
+    if (!approveTrees(next)) return;
         edits.record(w, JSON.stringify(w), next);
         if (setting) {
           w = next;
@@ -2228,7 +2268,8 @@ function render() {
         const before = paused ? JSON.stringify(w) : undefined;
         const err = edit(w, i, "禮品店");
         if (err) return err;
-        if (before) edits.record(w, before, w);
+        grid?.clear();
+    if (before) edits.record(w, before, w);
         else edits.clear();
         audio.build();
         v.rebuild();
@@ -3163,6 +3204,13 @@ async function start() {
     () => !tool && !tab,
     restored?.motion,
   );
+  grid=siteGrid(v.scene);
+  bind("#grid",()=>{
+    gridOn=!gridOn;
+    if(gridOn && !paused)$("#pause").click();
+    syncGrid();
+    note(gridOn?"格線已開 · 選工具後綠可建、紅受限、橙清樹。再點同格施工。":"格線已關 · 恢復單點施工");
+  });
   access.bind(v.cam);
   syncRain();
   progress("準備園區畫面");
@@ -3359,7 +3407,10 @@ async function start() {
     paused = !resume;
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
-    if (!paused) edits.clear();
+    if (!paused) {
+      edits.clear();
+      if(gridOn&&gridTabs.has(tab)){gridOn=false;syncGrid();}
+    }
     if(tab==="引進試算"||tab==="取食比較"){tab="";render();note("已取消引進試算，沒有扣款");}
     else if(tab==="茶價試算"){tab="";render();note("已取消茶價試算，未調價");}
     else if(tab==="門店試算"){tab="";render();note("已取消門店試算，未扣款");}
@@ -3465,6 +3516,7 @@ async function start() {
     if (location.search.includes("lab") && frames.length < 60000)
       frames.push(dt);
     if (!suspended) {
+      if(gridOn||$("#grid").hidden===gridTabs.has(tab))syncGrid();
       const inspecting =
         !section.hidden && (tab === "繁育" || tab === "個體" || tab === "活動");
       const portrait = innerHeight > innerWidth;

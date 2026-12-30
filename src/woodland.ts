@@ -71,3 +71,27 @@ export function viewingGaps(w: World) {
   });
   return gaps;
 }
+
+// Reproduce the legacy per-cell grass seed, without consulting neighbours,
+// habitat membership, breeches or the simulation RNG. A removed tree is a
+// persistent exception, so rebuilding back to grass cannot respawn it.
+export function nativeOak(p:number) {
+  let seed=(Math.imul(7919,p)+321)>>>0;
+  seed=(Math.imul(seed,129736385)+1378274160)>>>0;
+  const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  if (!(((x(p)<3 || x(p)>11 || z(p)>11) && next()<.22) || p===153 || p===79)) return;
+  return {scale:.64+next()*.59,yaw:next()*6};
+}
+export function naturalTree(w:World,p:number) {
+  const c=w.land[p];
+  if(c?.type!=="草地" || c.clearedOak)return;
+  return nativeOak(p);
+}
+export function treeLoss(w:World,next:World) {
+  return w.land.flatMap((c,p)=>{
+    const after=next.land[p];
+    if(c.type==="林木" && (after.type!=="林木"||c.wood!==after.wood))return [p];
+    if(naturalTree(w,p) && (!naturalTree(next,p)||next.enrichment?.[p]&&!w.enrichment?.[p]))return [p];
+    return [];
+  });
+}

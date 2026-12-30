@@ -1,3 +1,4 @@
+import {nativeOak,naturalTree} from "./woodland.ts";
 import { recognitionTicks } from "./encounters.ts";
 import { isCetacean } from "./cetaceans.ts";
 import {serveLocal} from "./mealRun.ts";
@@ -255,6 +256,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  clearedOak?: true;
   bush?: import("./shrubs.ts").Bush;
   surface?: import("./surface.ts").Surface;
   wood?: import("./woodland.ts").Wood;
@@ -613,7 +615,7 @@ export function edit(
         !(tool === "工作門" && c.type === "圍欄")
       )
         return "請先拆除原設施";
-      if (tool === "拆除" && c.type === "草地") return "此處沒有設施";
+      if (tool === "拆除" && c.type === "草地" && !naturalTree(w,p)) return "此處沒有設施";
       delete c.sightings;
       delete c.lastView;
       delete c.lastPair;
@@ -726,6 +728,7 @@ export function edit(
       salvage(w, bill(undefined, old.house).refund);
       delete c.house;
     }
+    if ((old.type !== c.type || tool==="拆除") && nativeOak(p)) c.clearedOak = true;
     if (tool !== "林木" && tool !== "草地") construction(w, p);
   }
   if (w.land[p].type !== "林木") delete w.land[p].wood;

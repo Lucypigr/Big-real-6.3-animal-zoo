@@ -11,7 +11,7 @@ import {bindEars} from "./earMotion.ts";
 import {equipment,escortPace,handover} from "./escortVehicle.ts";
 import { moult } from "./moult.ts";
 import { undergrowth } from "./shrubMesh.ts";
-import { sampleTree } from "./woodland.ts";
+import { sampleTree, naturalTree } from "./woodland.ts";
 import {sluiceDisplay} from "./sluiceView.ts";
 import {rescueTicks} from "./staffSkill.ts";
 import {openBreach,rescueFlight} from "./safety.ts";
@@ -1051,9 +1051,6 @@ export async function view(
         waterTiles.push(pool);
       }
       if (type === "草地") {
-        // Advance the old tile seed by 8 * (2 + 4 * 5) draws.
-        // Existing saves keep their tree placements after the meadow upgrade.
-        seed = (Math.imul(seed, 129736385) + 1378274160) >>> 0;
         const span=underBridge(world(),p);
         if(span){
           if(span.from+N===p){
@@ -1075,22 +1072,15 @@ export async function view(
           beams.push([base.x,2.35,base.z,2.52,.11,2.51]);
           return;
         }
-        if (
-          ((x(p) < 3 || x(p) > 11 || z(p) > 11) && rand() < 0.22) ||
-          [153, 79].includes(p)
-        ) {
-          const edge = near(p).find(
-            (i) => i !== gap && world().land[i].type === "圍欄" && world().land[i].h === h,
-          );
-          if (zones.has(p) && edge === undefined) return;
+        const oakSite = naturalTree(world(),p);
+        if (oakSite) {
           const t = oak.createInstance("canopy");
           t.parent = part;
           localTrees.set(p, t);
+          t.metadata={cell:p,natural:true};
           t.position.setAll(0);
-          if (edge !== undefined)
-            t.position.set((x(edge) - x(p)) * 1.17, 0, (z(edge) - z(p)) * 1.17);
-          t.scaling.setAll(0.64 + rand() * 0.59);
-          t.rotation.y = rand() * 6;
+          t.scaling.setAll(oakSite.scale);
+          t.rotation.y = oakSite.yaw;
         }
       }
       if (type === "林木") {

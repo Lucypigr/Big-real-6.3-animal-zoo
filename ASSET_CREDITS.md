@@ -789,3 +789,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 0.2.145 · docs/tea-02145.jpg 為本專案 Chromium 茶屋調度橫直向實景拼版，未引入外部素材。
 0.2.146 · docs/tea-study-02146.jpg 取自本專案 Chromium 測試，無新外部素材。
+
+0.2.147 施工格線由專案程式繪製，原生林沿用既有素材。

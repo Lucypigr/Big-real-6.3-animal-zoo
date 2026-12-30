@@ -1,3 +1,4 @@
+import {nativeOak} from "./woodland.ts";
 import {underBridge} from "./treetop.ts";
 import { inUse as repairInUse } from "./personnel.ts";
 import { skyAt } from "./climate.ts";
@@ -74,6 +75,7 @@ export function install(w: World, p: number, op: Work) {
     if (!Object.keys(w.enrichment!).length) delete w.enrichment;
   } else if (op === "維護") site!.serviced = site!.uses;
   else (w.enrichment ??= {})[p] = { kind: op, uses: 0, serviced: 0 };
+  if(nativeOak(p)) w.land[p].clearedOak=true;
   construction(w, p);
   w.cash -= cost;
   w.spent += cost;

@@ -192,3 +192,46 @@ test("藍圖施工預先檢查目的園管網，不移植原園水電合約或�
   assert.equal(grid!.sites.length, 0);
   assert.equal(network(preview.world)!.sites.length, 1);
 });
+
+import { naturalTree,treeLoss } from "../src/woodland.ts";
+import { plotCheck,bearing } from "../src/siteGrid.ts";
+test("原生植被在圍欄封閉、跨區建拆與重載時固定，砍除僅影響占地，撤銷可還原",()=>{
+  const w=fresh();
+  const all=(w:World)=>w.land.map((_,p)=>naturalTree(w,p));
+  const initial=all(w);
+  assert.ok(initial[79]);
+  for(const p of [78,80,64,94,150]){
+    assert.equal(edit(w,p,"圍欄"),"");
+    assert.deepEqual(all(w),initial);
+  }
+  assert.equal(edit(w,80,"拆除"),"");
+  assert.deepEqual(all(round(w)),initial);
+  const history=new BuildHistory(),before=JSON.stringify(w);
+  assert.deepEqual(plotCheck(w,79,"圍欄"),{error:"",clearing:true});
+  assert.equal(JSON.stringify(w),before);
+  assert.equal(edit(w,79,"圍欄"),"");
+  history.record(w,before,w);
+  assert.deepEqual(treeLoss(JSON.parse(before),w),[79]);
+  assert.equal(edit(round(w),79,"拆除"),"");
+  const restored=history.step(w,"undo")!;
+  assert.deepEqual(all(restored),initial);
+  const again=history.step(restored,"redo")!;
+  assert.equal(edit(again,79,"拆除"),"");
+  assert.equal(naturalTree(round(again),79),undefined);
+  assert.equal(edit(restored,79,"拆除"),"");
+  assert.equal(naturalTree(round(restored),79),undefined);
+  assert.equal(edit(restored,79,"林木"),"");
+  assert.equal(round(restored).land[79].type,"林木");
+});
+test("逐格預覽重用施工規則，經費、入口、方向、坡地、存檔邊界",()=>{
+ const w=fresh();
+ assert.equal(edit(w,64,"圍欄"),"");
+ assert.equal(bearing(w,79,"圍欄"),"南北向");
+ assert.match(plotCheck(w,gate,"步道").error,/入口/);
+ assert.equal(plotCheck(w,79,"升高").clearing,false);
+ w.cash=0;
+ assert.match(plotCheck(w,79,"圍欄").error,/資金/);
+ const bad=fresh();
+ bad.land[78].clearedOak=true;
+ assert.throws(()=>round(bad));
+});

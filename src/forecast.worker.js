@@ -1,3 +1,4 @@
+import { plotCheck } from "./siteGrid.ts";
 import { projectTea } from "./teaStudy.ts";
 import { teaPrices } from "./tea.ts";
 import { studySpecies } from "./speciesStudy.ts";
@@ -10,6 +11,13 @@ import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if(data.kind==="grid"){
+    self.postMessage(data.world.land.map((_,p)=>{
+      const check=plotCheck(data.world,p,data.tool);
+      return check.error?1:check.clearing?2:0;
+    }));
+    return;
+  }
   if (data.kind === "tea") {
     for (const price of teaPrices)
       self.postMessage(projectTea(data.world, data.site, price));

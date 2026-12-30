@@ -4,7 +4,7 @@ import {validMeal} from "./nutrition.ts";
 import { nursingPair } from "./nursing.ts";
 import {validBush} from "./shrubs.ts";
 import {validSurface} from "./surface.ts";
-import { isWood } from "./woodland.ts";
+import { isWood, nativeOak } from "./woodland.ts";
 import { validTrends } from "./trends.ts";
 import {validDepot} from "./depot.ts";
 import { validIncidents } from "./incidents.ts";
@@ -383,6 +383,7 @@ function parse(
     requireValue(
       Object.hasOwn(price, c.type) &&
         validSurface(c.type,c.surface) && validBush(c.type,c.bush) &&
+        (c.clearedOak === undefined || (c.clearedOak === true && !!nativeOak(p))) &&
         (c.wood === undefined || (c.type === "林木" && isWood(c.wood))) &&
         (c.type!=="員工道" || (!c.service && !c.stock && !c.queue?.length)) &&
         (c.naturalPond === undefined ||
