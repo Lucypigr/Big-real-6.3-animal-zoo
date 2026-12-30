@@ -283,7 +283,10 @@ export function vetPanel(
     key = mode;
     section.replaceChildren(p);
     section.scrollTop = 0;
-    if (!v) action("聘請獸醫 $120", () => set(page, recruit(w)), true);
+    if (!v) action("聘請獸醫 $120", () => {
+      const error = recruit(w);
+      set(!error && a ? "個體" : page, error);
+    }, true);
     else if (page === "值班") {
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);

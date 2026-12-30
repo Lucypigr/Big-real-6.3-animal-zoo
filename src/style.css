@@ -774,3 +774,22 @@ section .digChart button:nth-of-type(2){left:73%;top:25%}
 section .digChart button:nth-of-type(3){left:77%;top:76%}
 section .digChart button:disabled {opacity:.85}
 section .digChart button.on {background:#75391f;color:white;opacity:1;border-color:#ffdf8f}
+
+.fish-tag:where([data-badge]:not([data-badge=""]))::before {
+  content: attr(data-badge);
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  border-radius: 7px;
+  padding: 1px 3px;
+  background: #dcf6ef;
+  color: #143932;
+  font: bold 12px/16px system-ui;
+  box-shadow: 0 1px 4px #122d2780;
+  z-index: 1;
+}
+.fish-tag[data-badge="黃"]::before { background: #ffe193; }
+.fish-tag:is([data-badge="傷"],[data-badge="餓"])::before {
+  background: #a33421;
+  color: white;
+}

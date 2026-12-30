@@ -176,3 +176,42 @@ test("同框池岸依深度銜接池底；露出水面的礫石不變，退出�
   }
   assert.deepEqual(colors, before);
 });
+
+test("同池巡查保留主角，同水位跨種選傷餓，原同框保持同種", async () => {
+  const { perchPond } = await import("../src/mixing.ts");
+  const { shoal, waterAlert } = await import("../src/observe.ts");
+  const { edit } = await import("../src/world.ts");
+  const w = perchPond();
+  for (const p of [81,83,97]) assert.equal(edit(w,p,"黃鱸"),"");
+  const first = w.animals[0], injured = w.animals[8], hungry = w.animals[7];
+  injured.health = 90;
+  injured.hunger = 85;
+  hungry.hunger = 76;
+  assert.equal(waterAlert(injured),"傷");
+  assert.equal(waterAlert(hungry),"餓");
+  const original = structuredClone(w);
+  const ids = shoal(w,first,true);
+  assert.equal(ids.length,6);
+  assert.deepEqual(ids.slice(0,3),[1,9,8]);
+  assert.deepEqual(shoal(w,first).sort(),[1,2,3]);
+  assert.deepEqual(w,original);
+  w.animals.reverse();
+  assert.deepEqual(shoal(w,first,true),ids);
+  w.land[injured.p].h++;
+  assert.ok(!shoal(w,first,true).includes(injured.id));
+});
+
+test("25 種水生池的同池巡查均可由任一尾進入，不改變世界", async () => {
+  const { catalog } = await import("../src/world.ts");
+  const { shoal } = await import("../src/observe.ts");
+  for (const s of Object.keys(catalog) as (keyof typeof catalog)[]) {
+    if(catalog[s].domain !== "水生") continue;
+    const w = demo(s,true), original = structuredClone(w);
+    for (const a of w.animals) {
+      const ids = shoal(w,a,true);
+      assert.equal(ids[0],a.id,s);
+      assert.deepEqual(ids.sort(),[1,2,3],s);
+    }
+    assert.deepEqual(w,original);
+  }
+});

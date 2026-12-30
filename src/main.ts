@@ -120,7 +120,7 @@ import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
 import { flightFrame, flightProgress, practiceStroke } from "./flight.ts";
-import { partner, shoal } from "./observe.ts";
+import { partner, shoal, waterAlert } from "./observe.ts";
 import { behaviour as activity } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
 import { guide } from "./guide.ts";
@@ -430,6 +430,7 @@ function replace(next: World, motion?: unknown) {
   edits.clear();
   audio.clear();
   w = next;
+  pondSubject = undefined;
   deckMode = "追蹤動物";
   preference = undefined;
   juvenile = false;
@@ -539,6 +540,7 @@ function showShot(i:number) {
   note("機位"+slots[i]);
 }
 let vetSelection: number | undefined;
+let pondSubject: number | undefined;
 let memorialId:number|undefined;
 function showMemorial(id?:number){
   memorialId=id;
@@ -599,8 +601,12 @@ function render() {
   rim.hidden=!!tab||!!tool||(!v.school.length&&!flyer);
   rim.classList.toggle("on",outlined);
   rim.setAttribute("aria-pressed",String(outlined));
+  if (!swimmer || swimmer.id !== v.following || v.companion) pondSubject = undefined;
+  const returning = !!swimmer && pondSubject === swimmer.id;
+  $("#regroup").textContent = returning ? "巡查" : "同框";
+  $("#pond-vet").hidden = !returning || !!tab || !!tool || v.close;
   $("#regroup").hidden=!!tab||!!tool||!!v.scope||!!v.companion||v.close||!swimmer||
-    v.following!==swimmer.id||shoal(w,swimmer).length<3;
+    v.following!==swimmer.id||shoal(w,swimmer,returning).length<3;
   $("#track").textContent = v.scope ? "換臺" : "追蹤";
   portrait.hidden =
     (!v.scope && !w.animals[focusIndex]) || !!v.companion || !!tab;
@@ -2264,6 +2270,13 @@ function render() {
       tab = "";
       render();
     });
+    const survey = action("同池巡查", () => {
+      const a = w.animals[focusIndex];
+      if (!a || shoal(w, a, true).length < 3) return;
+      v.focus(a.id, 0, false, "pond");
+      tab = "";
+      render();
+    });
     const recallTree = action("引導下架", () => {
       const a=w.animals[focusIndex];
       if(a&&recallClimber(a)){
@@ -2284,6 +2297,7 @@ function render() {
       recallTree.hidden=!a?.climb || !!a.climb.recall || a.climb.down!==undefined;
       pair.hidden = !a || !partner(a, w.animals);
       group.hidden = !a || shoal(w, a).length < 3;
+      survey.hidden = !a || shoal(w, a, true).length < 3;
     };
     refreshPair();
     const byId = new Map<number, HTMLButtonElement>();
@@ -2797,13 +2811,21 @@ async function start() {
     note((fish?v.highlightFish:v.highlightFlight)
       ? (fish?"小型魚體":"飛行動物")+"描邊已開啟" : "已關閉描邊");
   });
+  bind("#pond-vet", () => {
+    const a = w.animals[focusIndex];
+    if (!a || a.id !== pondSubject || a.id !== v.following) return;
+    vetSelection = a.id;
+    tab = "獸醫";
+    render();
+  });
   bind("#regroup", () => {
     const a=w.animals[focusIndex];
-    if (!a || a.id!==v.following || shoal(w,a).length<3) {
+    const inspect = !!a && pondSubject === a.id;
+    if (!a || a.id!==v.following || shoal(w,a,inspect).length<3) {
       render();
-      return note("同池需至少三尾同種動物");
+      return note(inspect ? "同池需至少三尾水生動物" : "同池需至少三尾同種動物");
     }
-    v.focus(a.id,0,false,true);
+    v.focus(a.id,0,false,inspect ? "pond" : true);
     render();
   });
   bind("#portrait", () => {
@@ -2982,12 +3004,21 @@ async function start() {
           const i = w.animals.findIndex((a) => a.id === id);
           if (i < 0 || !v.school.includes(id)) return;
           focusIndex = i;
+          pondSubject = v.inspectingPond ? id : undefined;
           v.focus(id);
           render();
           updateSchool();
         };
         document.querySelector("canvas")!.after(node);
         tags.set(id, node);
+      }
+      const animal = w.animals.find(a=>a.id===id);
+      const badge = v.inspectingPond && animal ?
+        waterAlert(animal) || (animal.species === "河鱸" ? "河" : animal.species === "黃鱸" ? "黃" : "") : "";
+      if (node.dataset.badge !== badge) {
+        node.dataset.badge = badge;
+        node.setAttribute("aria-label", v.inspectingPond && animal ?
+          "追蹤" + animal.species + " " + id + (badge==="傷" ? " 健康受損" : badge==="餓" ? " 飢餓" : "") : "追蹤魚隻 " + id);
       }
       node.style.transform =
         "translate(" + (x - 22) + "px," + (y - 22) + "px)";
@@ -3177,7 +3208,8 @@ async function start() {
       } else if (!tab) {
         const peer = v.companion && w.animals.find((b) => b.id === v.companion);
         if (v.school.length)
-          note(a.species + " · " + v.school.length + " 尾同框 · 點編號追蹤");
+          note(v.inspectingPond ? "巡查 " + v.school.length + " 尾 · 傷／餓優先 · 點編號看診" :
+            a.species + " · " + v.school.length + " 尾同框 · 點編號追蹤");
         else if (peer)
           note(
             a.species +

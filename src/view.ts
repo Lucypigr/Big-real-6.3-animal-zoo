@@ -818,6 +818,7 @@ export async function view(
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
+  let inspectingPond = false;
   let highlightFish=true, highlightFlight=false;
   const rimColor=new C(1,.91,.61);
   let raining = false,
@@ -1824,7 +1825,7 @@ export async function view(
   const normalFov = cam.fov;
   let close = false;
   let cheek: ReturnType<typeof contactOrbit> | undefined;
-  function focus(id = 0, peer = 0, face = false, group = false) {
+  function focus(id = 0, peer = 0, face = false, group: boolean | "pond" = false) {
     windowEnd = 0;
     lens.stop();
     guidedYaw = undefined;
@@ -1838,14 +1839,15 @@ export async function view(
     close = false;
     cheek = undefined;
     const subject = world().animals.find((a) => a.id === id);
-    school = group && subject ? shoal(world(), subject) : [];
+    school = group && subject ? shoal(world(), subject, group === "pond") : [];
     if (school.length < 3) school = [];
+    inspectingPond = school.length > 0 && group === "pond";
     if (school.length) peer = school[1];
     companion =
       subject &&
       peer !== id &&
       world().animals.some(
-        (a) => a.id === peer && (a.species === subject.species ||
+        (a) => a.id === peer && (inspectingPond || a.species === subject.species ||
           (world().mixing?.mode==="風險管理" && predatorPair(subject.species,a.species))),
       )
         ? peer
@@ -1854,8 +1856,11 @@ export async function view(
       subject?.contact?.peer === companion &&
       !subject.path.length &&
       !world().animals.find((a) => a.id === companion)?.path.length;
+    // The largest member sets the safe lens margin even when following a smaller fish.
+    const largest = inspectingPond && subject ? world().animals.reduce((best,a) =>
+      school.includes(a.id) && catalog[a.species].length > catalog[best.species].length ? a : best, subject) : subject;
     framePair =
-      subject && companion ? pairCamera(subject.species, greeting) : undefined;
+      largest && companion ? pairCamera(largest.species, greeting) : undefined;
     cache?.invalidate();
     follow = id;
     for (const timber of ["795238", "554538"])
@@ -4214,6 +4219,7 @@ export async function view(
     get close() {
       return close;
     },
+    get inspectingPond() { return inspectingPond; },
     get school() {
       return school as readonly number[];
     },

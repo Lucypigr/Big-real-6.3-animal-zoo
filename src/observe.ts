@@ -11,14 +11,24 @@ import {
 
 type Animal = World["animals"][number];
 // Fix membership on entry so passing neighbours cannot steal focus.
-export function shoal(w: World, a: Animal) {
+export function waterAlert(a: Animal) {
+  return a.health < 100 ? "傷" : a.hunger > 75 ? "餓" : "";
+}
+export function shoal(w: World, a: Animal, inspect = false) {
   if (catalog[a.species].domain !== "水生") return [];
   const { cells } = pondAccess(w, a.p);
   const distance = (b: Animal) =>
     (x(b.p) - x(a.p)) ** 2 + (z(b.p) - z(a.p)) ** 2;
   return w.animals
-    .filter((b) => b.species === a.species && cells.has(b.p))
-    .sort((b, c) => distance(b) - distance(c) || b.id - c.id)
+    .filter((b) => cells.has(b.p) && (inspect ? catalog[b.species].domain === "水生" : b.species === a.species))
+    .sort((b, c) => {
+      if (inspect) {
+        const rank = (m: Animal) => m.id === a.id ? 0 : m.health < 100 ? 1 : m.hunger > 75 ? 2 : 3;
+        const order = rank(b) - rank(c);
+        if (order) return order;
+      }
+      return distance(b) - distance(c) || b.id - c.id;
+    })
     .slice(0, 6)
     .map((b) => b.id);
 }
