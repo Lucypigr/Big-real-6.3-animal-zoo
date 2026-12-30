@@ -578,3 +578,6 @@ docs/packed-0231.jpg、docs/next-0231.jpg 為本專案觸控測試實景。docs/
 
 ## 0.2.32
 docs/challenge-0232.jpg 和 docs/pivot-0232.jpg 為本專案測試截圖拼接，docs/tea-0232.json 為原創離線情境，沿用既有專案資產。本輪無新增第三方素材。
+
+## 0.2.33
+本專案原創整備台及工具架，src/clinicView.ts 沿用診療站木材、金屬及銅色程序材質，在加裝後由場景建置。docs/bench-0233.jpg、docs/exam-0233.jpg 為本專案 Chromium 截圖拼接。未使用外部新增資產。

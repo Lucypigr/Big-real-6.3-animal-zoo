@@ -178,3 +178,105 @@ test("三批真實用藥與自動補給，站內設備停機，保養與補貨�
   r.vet!.clinic!.loads++;
   assert.throws(() => load(r));
 });
+
+import { fitBench } from "../src/clinic.ts";
+import { recruit as mechanic } from "../src/personnel.ts";
+test("維護員在職的藥房耗損、還原驛站與重新改裝都能讀檔", () => {
+  const w = setup();
+  assert.equal(mechanic(w), "");
+  assert.equal(requestPack(w), "");
+  until(w, () => w.vet!.clinic!.loads === 1);
+  assert.equal(w.personnel!.wear[21], 1);
+  assert.deepEqual(load(w), w);
+  until(w, () => home(w));
+  assert.equal(removeClinic(w), "");
+  assert.deepEqual(load(w), w);
+  const next = clinicPlan(w, 21).world!;
+  assert.deepEqual(load(next), next);
+  assert.equal(removeClinic(next), "");
+  next.land[21].priorClinicUses = 2;
+  assert.throws(() => load(next));
+});
+function withBench() {
+  const w = setup();
+  borrow(w, 600);
+  const before = w.cash;
+  assert.equal(fitBench(w), "");
+  assert.equal(w.cash, before - 130);
+  assert.ok(fitBench(w));
+  assert.match(requestPack(w, true), /無需/);
+  const a = w.animals[0];
+  a.action = "休息";
+  a.timer = 3000;
+  assert.equal(request(w, a.id), "");
+  until(w, () => w.vet!.checks === 1 && home(w));
+  return w;
+}
+test("整備台在最後一刻才扣耗材，讀檔不重扣或擠掉後續預約", () => {
+  const w = withBench();
+  assert.equal(mechanic(w), "");
+  assert.equal(requestPack(w, true), "");
+  assert.equal(request(w, w.animals[0].id), "");
+  until(w, () => w.vet!.clinic!.trip?.work === 29);
+  assert.equal(w.land[21].stock, 10);
+  assert.equal(w.vet!.wear, 1);
+  const old = w.finance!.totals.vet;
+  const copy = load(w);
+  for (const s of [w, copy]) {
+    tick(s);
+    assert.equal(s.vet!.wear, 0);
+    assert.equal(s.vet!.repairs, 1);
+    assert.equal(s.vet!.clinic!.bench!.uses, 1);
+    assert.equal(s.vet!.target, s.animals[0].id);
+    assert.equal(s.land[21].stock, 9);
+    assert.equal(s.personnel!.wear[21], 1);
+    assert.equal(
+      s.finance!.totals.vet - old,
+      15 + (s.time % 100 === 0 ? 16 : 0),
+    );
+    assert.deepEqual(load(s), s);
+    until(s, () => s.vet!.checks === 2);
+  }
+  assert.deepEqual(copy, w);
+  copy.vet!.clinic!.bench!.uses++;
+  assert.throws(() => load(copy));
+});
+test("取消或斷電保留磨損與補給，恢復供電再派工", () => {
+  const w = withBench();
+  assert.equal(upgrade(w, 0), "");
+  assert.equal(upgrade(w, 1), "");
+  const c = w.vet!.clinic!;
+  c.bench!.auto = true;
+  assert.equal(requestPack(w, true), "");
+  assert.ok(removeClinic(w));
+  recallPack(w);
+  assert.equal(c.bench!.auto, false);
+  assert.equal(requestPack(w, true), "");
+  until(w, () => c.trip?.work === 15);
+  breaker(w);
+  tick(w);
+  assert.equal(c.trip, undefined);
+  assert.equal(c.bench!.uses, 0);
+  assert.equal(w.land[21].stock, 10);
+  assert.equal(w.vet!.wear, 1);
+  breaker(w);
+  until(w, () => home(w));
+  assert.equal(requestPack(w, true), "");
+  until(w, () => c.bench!.uses === 1);
+  assert.deepEqual(load(w), w);
+});
+test("自動整備在四診後出發，關閉前不可拆除", () => {
+  const w = withBench(),
+    v = w.vet!,
+    c = v.clinic!;
+  c.bench!.auto = true;
+  for (let i = 2; i <= 4; i++) {
+    assert.equal(request(w, w.animals[0].id), "");
+    until(w, () => v.checks === i);
+  }
+  until(w, () => c.bench!.uses === 1);
+  assert.equal(v.wear, 0);
+  assert.equal(v.repairs, 1);
+  assert.ok(removeClinic(w));
+  assert.deepEqual(load(w), w);
+});

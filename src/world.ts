@@ -241,6 +241,7 @@ type Cell = {
   house?: House;
   rested?: number;
   amenityUses?:number;
+  priorClinicUses?:number;
   naturalPond?: true;
   type: Tile;
   h: number;
@@ -578,6 +579,7 @@ export function edit(
       delete c.cups;
       delete c.rested;
       delete c.amenityUses;
+      delete c.priorClinicUses;
       delete c.share;
       c.type = tool === "拆除" ? "草地" : tool;
       if (tool==="棧橋"&&bridge?.span) {

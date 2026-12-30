@@ -12,7 +12,8 @@ export type Clinic = {
   since: number;
   loads: number;
   repairs: number;
-  trip?: { start: number; work: number };
+  bench?: { auto: boolean; uses: number; since: number };
+  trip?: { start: number; work: number; tune?: true };
 };
 const convert = 170,
   shiftTicks = 30;
@@ -62,10 +63,23 @@ export function clinicPlan(w: World, p: number) {
   invalidateGrid(next);
   return { world: next, cost: next.spent - w.spent } as const;
 }
+export function fitBench(w: World) {
+  const c = w.vet?.clinic;
+  if (!c || c.bench || c.trip) return "請選尚未加裝且空閒的診療站";
+  if (w.cash < 130) return "整備台需要 $130";
+  pay(w, 130, "construction");
+  c.bench = { auto: false, uses: 0, since: w.time };
+  invalidateGrid(w);
+  return "";
+}
 export function removeClinic(w: World) {
   const v = w.vet,
     c = v?.clinic;
-  if (!v || !c || c.trip || c.auto) return "請先取消領藥並關閉自動補藥";
+  if (!v || !c || c.trip || c.auto || c.bench?.auto)
+    return "請先取消站務並關閉自動補藥與整備";
+  const tile = w.land[c.site];
+  const total = (tile.priorClinicUses ?? 0) + c.loads + (c.bench?.uses ?? 0);
+  if (total) tile.priorClinicUses = total;
   delete v.clinic;
   invalidateGrid(w);
   return "";
@@ -78,30 +92,36 @@ export function serviceClinic(w: World) {
   c.repairs++;
   return "";
 }
-export function blocked(w: World) {
+export function blocked(w: World, tune = false) {
   const v = w.vet,
     c = v?.clinic;
   if (!v || !c) return "尚未設站";
   if (w.watch?.incident) return "安全警報";
   if (!v.duty || !onShift(w, "獸醫") || closing(w, "獸醫")) return "尚未當班";
-  if (c.loads === 3 * (c.repairs + 1)) return "設備待保養";
+  if (!tune && c.loads === 3 * (c.repairs + 1)) return "設備待保養";
   if (!supplied(w, c.site)) return "缺水電";
   if (closedForRepair(w, c.site)) return "設施待維修";
+  if (tune) {
+    if (!c.bench) return "尚未加裝整備台";
+    if (!v.wear) return "器材無需保養";
+    if (w.land[c.site].stock < 1) return "補給不足";
+    return w.cash < 15 ? "整備需要 $15" : "";
+  }
   if (w.land[c.site].stock < 3) return "補給不足";
   if (w.cash < 30) return "領藥需要 $30";
   if (v.stock > 3) return "藥箱空間不足";
   return "";
 }
-export function requestPack(w: World) {
+export function requestPack(w: World, tune = false) {
   const v = w.vet,
     c = v?.clinic;
   if (!v || !c) return "尚未設站";
   if (v.target !== undefined || v.staff.p !== gate || v.staff.t || c.trip)
     return "請等獸醫回到入口";
-  const issue = blocked(w);
+  const issue = blocked(w, tune);
   if (issue) return issue;
   if (!approach(w, c.site, gate)) return "通路中斷";
-  c.trip = { start: w.time, work: 0 };
+  c.trip = { start: w.time, work: 0, ...(tune ? { tune: true } : {}) };
   v.status = "前往診療站";
   return "";
 }
@@ -109,6 +129,12 @@ export function recallPack(w: World) {
   const v = w.vet,
     c = v?.clinic;
   if (!v || !c?.trip) return;
+  if (c.trip.tune && c.bench) {
+    c.bench.auto = false;
+    delete c.trip;
+    v.status = "整備取消，返回入口";
+    return;
+  }
   delete c.trip;
   c.auto = false;
   v.status = "領藥取消，返回入口";
@@ -118,11 +144,13 @@ export function clinicTick(w: World, occupied: Map<number, number>) {
   const v = w.vet!,
     c = v.clinic!,
     s = v.staff;
+  if (!c.trip && c.bench?.auto && v.wear === 4 && w.time % 10 === 0)
+    requestPack(w, true);
   if (!c.trip && c.auto && v.stock <= 1 && w.time % 10 === 0 && v.wear < 4)
     requestPack(w);
   const job = c.trip;
   if (!job) return;
-  const reason = blocked(w);
+  const reason = blocked(w, job.tune);
   const path = approach(w, c.site, s.p, occupied);
   if (
     reason ||
@@ -130,11 +158,12 @@ export function clinicTick(w: World, occupied: Map<number, number>) {
     (!path && !approach(w, c.site, s.p))
   ) {
     delete c.trip;
-    v.status = (reason || "通路中斷或逾時") + " · 領藥中止";
+    v.status =
+      (reason || "通路中斷或逾時") + (job.tune ? " · 整備中止" : " · 領藥中止");
     return;
   }
   if (!path) {
-    v.status = "領藥待讓路";
+    v.status = job.tune ? "整備待讓路" : "領藥待讓路";
     return "busy";
   }
   if (path.length) {
@@ -144,8 +173,18 @@ export function clinicTick(w: World, occupied: Map<number, number>) {
     v.status = "前往診療站";
     return "busy";
   }
-  v.status = "站內領藥";
+  v.status = job.tune ? "整備器材" : "站內領藥";
   if (++job.work < shiftTicks) return "busy";
+  if (job.tune && c.bench) {
+    pay(w, 15, "vet");
+    w.land[c.site].stock--;
+    usedFacility(w, c.site);
+    v.wear = 0;
+    v.repairs++;
+    c.bench.uses++;
+    delete c.trip;
+    return "ready";
+  }
   pay(w, 30, "vet");
   w.land[c.site].stock -= 3;
   usedFacility(w, c.site);
@@ -191,13 +230,31 @@ export function validClinic(w: World) {
     w.guests.some((g) => g.goal === p)
   )
     return false;
+  const b = c.bench;
+  if (
+    b !== undefined &&
+    (!b ||
+      typeof b.auto !== "boolean" ||
+      !nat(b.since) ||
+      b.since < c.since ||
+      b.since > w.time ||
+      !nat(b.uses) ||
+      b.uses > v.repairs ||
+      b.uses * shiftTicks > w.time - b.since ||
+      (b.uses + c.loads) * shiftTicks > w.time - c.since ||
+      f.construction < convert + 130 ||
+      f.vet < c.loads * 30 + b.uses * 15)
+  )
+    return false;
   const j = c.trip;
   return (
     j === undefined ||
     (!!j &&
       v.duty &&
       v.target === undefined &&
-      v.stock <= 3 &&
+      (j.tune === undefined
+        ? v.stock <= 3
+        : j.tune === true && !!b && j.start >= b.since && v.wear > 0) &&
       nat(j.start) &&
       j.start >= c.since &&
       j.start <= w.time &&

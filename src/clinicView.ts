@@ -9,7 +9,12 @@ type Box = (
   h: number,
   d: number,
 ) => Mesh;
-export function clinicDisplay(p: number, box: Box, dynamic: boolean) {
+export function clinicDisplay(
+  p: number,
+  box: Box,
+  dynamic: boolean,
+  bench = false,
+) {
   const pine = "225651",
     cream = "efe1bd",
     wood = "694630",
@@ -93,6 +98,22 @@ export function clinicDisplay(p: number, box: Box, dynamic: boolean) {
   for (const s of [-1, 1])
     for (let i = 0; i < 5; i++)
       box(wood, 1.31 * s, 0.47 + i * 0.137, 0.67, 0.078, 0.123, 1.19);
+  if (bench) {
+    box(indigo, 0, 2.49, -1.34, 1.67, 0.48, 0.1);
+    for (let j = -2; j <= 2; j++) {
+      const x = 0.28 * j;
+      box(steel, x, 2.48, -1.41, 0.045, 0.27, 0.06);
+      box(copper, x, 2.36, -1.42, 0.1, 0.12, 0.068);
+      for (const dx of [-0.045, 0.045])
+        box(cream, x + dx, 2.61, -1.42, 0.048, 0.1, 0.06).rotation.z = -dx * 6;
+    }
+    box(indigo, 1.19, 1.2, 0.14, 0.21, 1.85, 1.04);
+    for (let i = 0; i < 4; i++) {
+      box(steel, 1.06, 0.55 + i * 0.27, 0.14, 0.14, 0.23, 0.94);
+      box(copper, 0.97, 0.6 + i * 0.27, 0.14, 0.06, 0.042, 0.38);
+    }
+    box(teal, 1.11, 1.75, 0.14, 0.35, 0.11, 1.12);
+  }
   const light = box("8ef8ac", 0.45, 0.802, -0.945, 1.33, 0.105, 0.063);
   light.name = "dispensary";
   if (dynamic) light.renderingGroupId = 1;

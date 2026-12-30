@@ -467,6 +467,7 @@ export function validPersonnel(w: World) {
       if (wear < Math.min(limit, periods) || wear > periods * 3) return false;
     }
   }
+  const clinic=w.vet?.clinic;
   for (const [key, n] of Object.entries(a.wear)) {
     const p = Number(key),
       c = w.land[p];
@@ -483,7 +484,8 @@ export function validPersonnel(w: World) {
             ? c.gift.cards + c.gift.carvings
             : c.type === "茶屋"
               ? (c.cups ?? 0)
-              : (c.rested ?? 0) + (c.amenityUses ?? 0)))
+              : (c.rested ?? 0) + (c.amenityUses ?? 0) + (c.priorClinicUses ?? 0) +
+                (clinic?.site===p ? clinic.loads+(clinic.bench?.uses??0) : 0)))
     )
       return false;
   }

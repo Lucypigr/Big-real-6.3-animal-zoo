@@ -249,6 +249,14 @@ function parse(
       reserved.add(a.path[i]);
     }
   }
+  let priorUses = 0;
+  for (const tile of w.land) {
+    if (tile.priorClinicUses === undefined) continue;
+    requireValue(Number.isSafeInteger(tile.priorClinicUses) && tile.priorClinicUses > 0 && tile.type === "驛站");
+    priorUses += tile.priorClinicUses;
+  }
+  if (priorUses) requireValue(!!w.vet && priorUses + (w.vet.clinic?.loads ?? 0) +
+    (w.vet.clinic?.bench?.uses ?? 0) <= w.vet.packs + w.vet.repairs);
   if (reserved.size) {
     for (const a of w.animals)
       requireValue(

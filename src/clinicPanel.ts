@@ -1,5 +1,6 @@
 import {
   blocked,
+  fitBench,
   clinicPlan,
   recallPack,
   removeClinic,
@@ -82,15 +83,28 @@ export function clinicPanel(
         "獸醫 " +
           coords(v.staff.p) +
           " · " +
-          (c.trip?.work ? "領藥 " + c.trip.work + "/30" : v.status),
+          (c.trip?.work
+            ? (c.trip.tune ? "整備 " : "領藥 ") + c.trip.work + "/30"
+            : v.status),
         "從入口到站，領藥後可直接出診。每批 $30 加 3 份補給。自動模式餘藥 ≤1 時安排。",
       );
-      if (c.trip) rows.push("取消或停機不扣款。取消領藥會關閉自動模式。");
+      if (c.bench)
+        rows.push(
+          "器材磨損 " +
+            v.wear +
+            "/4 · 已整備 " +
+            c.bench.uses +
+            " 次 · " +
+            (blocked(w, true) || "可整備"),
+          "到站 3 秒耗補給 1 份和 $15。自動整備在磨損滿時出發。",
+        );
+      else rows.push("加裝整備台用電 +1，可讓獸醫回站保養器材。");
+      if (c.trip) rows.push("取消或停機不扣款。取消會關閉對應自動模式。");
     }
     if (msg) rows.push(msg);
     const text = rows.join("\n");
     if (p.textContent !== text) p.textContent = text;
-    const mode = [!!c, c?.auto, !!c?.trip, quote?.p].join();
+    const mode = [!!c, c?.auto, !!c?.trip, c?.bench?.auto, quote?.p].join();
     if (key === mode) return;
     key = mode;
     panel.replaceChildren(p);
@@ -132,11 +146,25 @@ export function clinicPanel(
     } else {
       const site = c.site;
       if (c.trip)
-        action("取消領藥", () => {
+        action(c.trip.tune ? "取消整備" : "取消領藥", () => {
           recallPack(w);
           run("");
         });
       else {
+        if (c.bench) {
+          action("派獸醫整備 $15", () => run(requestPack(w, true)));
+          action(c.bench.auto ? "關閉自動整備" : "開啟自動整備", () => {
+            const bench = w.vet!.clinic!.bench!;
+            bench.auto = !bench.auto;
+            run("");
+          });
+        } else
+          action("加裝整備台 $130", () => {
+            const next = structuredClone(w);
+            const error = fitBench(next);
+            if (error) run(error);
+            else install(next);
+          });
         action("派獸醫領藥 $30", () => run(requestPack(w)), true);
         action(c.auto ? "關閉自動補藥" : "開啟自動補藥", () => {
           w.vet!.clinic!.auto = !w.vet!.clinic!.auto;
@@ -146,7 +174,7 @@ export function clinicPanel(
       action("查看診療站", () => focus(site));
       action("派員補給 $" + deliveryPrice(w), () => run(supply(w, site)));
       action("設備保養 $25", () => run(serviceClinic(w)));
-      if (!c.auto && !c.trip)
+      if (!c.auto && !c.trip && !c.bench?.auto)
         action("還原為驛站", () => {
           if (!confirm("拆除診療設備不退費，庫存保留。確定還原？")) return;
           const next = structuredClone(w);

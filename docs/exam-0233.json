@@ -1,0 +1,212 @@
+[
+  {
+    "species": "非洲草原象",
+    "progress": 4,
+    "count": 4384,
+    "min": 0.6082928621818471,
+    "lod": "-far"
+  },
+  {
+    "species": "非洲草原象",
+    "progress": 12,
+    "count": 4347,
+    "min": 0.626191155229217,
+    "lod": "-far"
+  },
+  {
+    "species": "非洲草原象",
+    "progress": 20,
+    "count": 10450,
+    "min": 0.6070940839830224,
+    "lod": "-mid"
+  },
+  {
+    "species": "非洲草原象",
+    "progress": 28,
+    "count": 10547,
+    "min": 0.5419479589173585,
+    "lod": "-mid"
+  },
+  {
+    "species": "非洲草原象",
+    "progress": 36,
+    "count": 10689,
+    "min": 0.5716843983469885,
+    "lod": "-mid"
+  },
+  {
+    "species": "甲龍",
+    "progress": 4,
+    "count": 12314,
+    "min": 1.7669826455827833,
+    "lod": "-mid"
+  },
+  {
+    "species": "甲龍",
+    "progress": 12,
+    "count": 12314,
+    "min": 1.6634193488877582,
+    "lod": "-mid"
+  },
+  {
+    "species": "甲龍",
+    "progress": 20,
+    "count": 12314,
+    "min": 1.6239103909445638,
+    "lod": "-mid"
+  },
+  {
+    "species": "甲龍",
+    "progress": 28,
+    "count": 12314,
+    "min": 1.6634193488877582,
+    "lod": "-mid"
+  },
+  {
+    "species": "甲龍",
+    "progress": 36,
+    "count": 12314,
+    "min": 1.7669826455827833,
+    "lod": "-mid"
+  },
+  {
+    "species": "洞熊",
+    "progress": 4,
+    "count": 11638,
+    "min": 2.1731553684009004,
+    "lod": "-mid"
+  },
+  {
+    "species": "洞熊",
+    "progress": 12,
+    "count": 11638,
+    "min": 1.3886688999188619,
+    "lod": "-mid"
+  },
+  {
+    "species": "洞熊",
+    "progress": 20,
+    "count": 11638,
+    "min": 1.0994115575052783,
+    "lod": "-mid"
+  },
+  {
+    "species": "洞熊",
+    "progress": 28,
+    "count": 11638,
+    "min": 1.3886688999188619,
+    "lod": "-mid"
+  },
+  {
+    "species": "洞熊",
+    "progress": 36,
+    "count": 11638,
+    "min": 2.1731553684009,
+    "lod": "-mid"
+  },
+  {
+    "species": "赤狐",
+    "progress": 4,
+    "count": 9239,
+    "min": 2.9387609459854973,
+    "lod": "-mid"
+  },
+  {
+    "species": "赤狐",
+    "progress": 12,
+    "count": 9239,
+    "min": 1.8409821075361674,
+    "lod": "-mid"
+  },
+  {
+    "species": "赤狐",
+    "progress": 20,
+    "count": 9239,
+    "min": 1.4225738856576735,
+    "lod": "-mid"
+  },
+  {
+    "species": "赤狐",
+    "progress": 28,
+    "count": 9239,
+    "min": 1.8409821075361674,
+    "lod": "-mid"
+  },
+  {
+    "species": "赤狐",
+    "progress": 36,
+    "count": 9239,
+    "min": 2.9387609459854973,
+    "lod": "-mid"
+  },
+  {
+    "species": "灣鱷",
+    "progress": 4,
+    "count": 9044,
+    "min": 2.124025688227742,
+    "lod": "-mid"
+  },
+  {
+    "species": "灣鱷",
+    "progress": 12,
+    "count": 9017,
+    "min": 1.412858927538358,
+    "lod": "-mid"
+  },
+  {
+    "species": "灣鱷",
+    "progress": 20,
+    "count": 9121,
+    "min": 1.1286835107345259,
+    "lod": "-mid"
+  },
+  {
+    "species": "灣鱷",
+    "progress": 28,
+    "count": 9153,
+    "min": 1.4056956940502552,
+    "lod": "-mid"
+  },
+  {
+    "species": "灣鱷",
+    "progress": 36,
+    "count": 9089,
+    "min": 2.1239047377365843,
+    "lod": "-mid"
+  },
+  {
+    "species": "平原斑馬",
+    "progress": 4,
+    "count": 10598,
+    "min": 2.748358860648568,
+    "lod": "-mid"
+  },
+  {
+    "species": "平原斑馬",
+    "progress": 12,
+    "count": 10598,
+    "min": 1.67449433113697,
+    "lod": "-mid"
+  },
+  {
+    "species": "平原斑馬",
+    "progress": 20,
+    "count": 10598,
+    "min": 1.2723876711450914,
+    "lod": "-mid"
+  },
+  {
+    "species": "平原斑馬",
+    "progress": 28,
+    "count": 10598,
+    "min": 1.67449433113697,
+    "lod": "-mid"
+  },
+  {
+    "species": "平原斑馬",
+    "progress": 36,
+    "count": 10598,
+    "min": 2.7483588606485676,
+    "lod": "-mid"
+  }
+]

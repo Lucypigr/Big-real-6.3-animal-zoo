@@ -897,7 +897,7 @@ export async function view(
       if(world().vet?.clinic?.site===p){
         facilities.set(p,[]);part.metadata=p;
         sign(part,"診療站");
-        tills.set(p,clinicDisplay(p,box,!!cache));
+        tills.set(p,clinicDisplay(p,box,!!cache,!!world().vet?.clinic?.bench));
         beams.push([base.x,3.16,base.z,2.97,.22,2.97]);
         return;
       }
@@ -3610,7 +3610,9 @@ export async function view(
           cam.fov += (portraitFov(aspect) - cam.fov) * weight;
         }
       } else if ("job" in a) {
-        const unload = Math.sin(
+        const visit = a.id === -4 ? w.vet?.clinic : undefined;
+        const stationWork = visit?.trip?.work ?? 0;
+        const unload = stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
           (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
@@ -3636,7 +3638,9 @@ export async function view(
         if (a.id === -15) { root.position.z -= .56 * (1 - unload); root.position.x += .71 * (1 - unload); }
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);
         // Separate the guard from the keeper even at their shared entrance.
-        if (a.id === -4) root.position.x -= 0.72 * (1 - unload);
+        const exam = a.id===-4 && w.vet?.progress ? w.animals.find(b=>b.id===w.vet!.target) : undefined;
+        const length = exam ? catalog[exam.species].length*growth(exam,w.time).scale : 0;
+        if (a.id === -4 && length<=4) root.position.x -= 0.72 * (1 - unload);
         if (a.id === -2) {
           root.position.x += 0.72 * (1 - unload);
           const rescue = w.watch?.incident;
@@ -3645,7 +3649,23 @@ export async function view(
             root.rotation.y = Math.atan2(facing.x, facing.z);
           }
         }
-        if (a.id === -8 && a.job !== null && a.work) {
+        if (visit && stationWork) {
+          const facing = position(visit.site).subtract(root.position);
+          root.rotation.y = Math.atan2(facing.x, facing.z);
+        } else if(exam && length>4) {
+          // Examine from the side of the adjacent tile, beyond the tusks or tail.
+          const face = position(exam.p).subtract(position(a.p));
+          face.y=0;
+          face.normalize();
+          const elapsed = w.vet!.progress + fraction;
+          const remaining = (w.vet!.trained ? 20 : 40) - elapsed;
+          const margin = Math.min(1,(length-4)/1.5) * ease(Math.min(elapsed,remaining)/4);
+          root.position.x -= .72 * (1-unload) * (1-margin);
+          root.position.x += face.z*1.16*margin + face.x*(1.48-1.27*margin)*unload;
+          root.position.z -= face.x*1.16*margin - face.z*(1.48-1.27*margin)*unload;
+          const aim=position(exam.p).subtract(root.position);
+          root.rotation.y=Math.atan2(aim.x,aim.z);
+        } else if (a.id === -8 && a.job !== null && a.work) {
           root.rotation.y=Math.PI + (w.land[a.p].house?.turn ?? 0)*Math.PI/2;
         } else if (a.job !== null && a.work) {
           const face = position(a.job).subtract(position(a.p));
