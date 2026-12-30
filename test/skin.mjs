@@ -951,10 +951,21 @@ test("三階骨架使用原始 GLB 二進位時間，補零不吞掉動作起點
 });
 
 import { marineModels } from "../src/ichthyosaurs.ts";
-test("十八種海生換氣動物三階高齡斑紋保留腹面、鰭、眼與口腔，成年與幼年可逆",async()=>{
+import { reefModels } from "../src/catsharks.ts";
+import { isSkate } from "../src/skates.ts";
+test("十八種海生換氣動物三階高齡斑紋保留腹面、鰭、眼與口腔，成年與幼年可逆",()=>
+  seniorSkin(marineModels,(_name,_u,v)=>Math.abs(v-.5)>.286));
+
+test("十種底棲魚三階高齡斑紋保留腹面與非著色區，成年與幼年可逆",()=>
+  seniorSkin(reefModels,(name,u,v)=>{
+    const s=(u-.003)/.95, side=Math.abs(v-.5);
+    return isSkate(name) ? s<.09||s>.52||side<.07 : s<.22||s>.69||side>.24;
+  }));
+
+async function seniorSkin(models,protectedRegion){
   const engine=new NullEngine(), scene=new Scene(engine);
   try {
-    for(const [name,{asset}] of Object.entries(marineModels))for(const suffix of ["","-mid","-far"]){
+    for(const [name,{asset}] of Object.entries(models))for(const suffix of ["","-mid","-far"]){
       const key=asset+suffix;
       const rig=await LoadAssetContainerAsync(new Uint8Array(fs.readFileSync("public/"+key+".glb")),scene,{pluginExtension:".glb"});
       for(const variant of [0,1,2]){
@@ -975,7 +986,7 @@ test("十八種海生換氣動物三階高齡斑紋保留腹面、鰭、眼與�
           if(bare)anatomy++;
           let delta=0;
           for(let c=0;c<3;c++)delta=Math.max(delta,Math.abs(old[i*4+c]-adult[i*stride+c]));
-          if(bare||Math.abs(v-.5)>.286)assert.ok(delta<.00002,key+" protected");
+          if(bare||protectedRegion(name,u,v))assert.ok(delta<.00002,key+" protected");
           if(delta>.025)changed++;
         }
         assert.ok(anatomy && changed>20,key+" changed="+changed+" neutral="+anatomy);
@@ -988,4 +999,4 @@ test("十八種海生換氣動物三階高齡斑紋保留腹面、鰭、眼與�
       rig.dispose();
     }
   }finally{scene.dispose();engine.dispose()}
-});
+}

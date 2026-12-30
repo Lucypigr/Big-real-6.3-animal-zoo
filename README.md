@@ -1,6 +1,6 @@
 # 萬物紀元 · BIOSPHERE ERA
 繁中、單機、瀏覽器 3D 園區經營。0.2.156 為 Goal 2 工程候選，尚未通過正式美術與效能驗收。
-[直接遊玩正式版 0.2.154](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [部署與存檔相容檢查](docs/pages-02154.md)
+[直接遊玩正式版 0.2.156](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [部署與存檔相容檢查](docs/pages-02156.md)
 ## Goal 2 · 候選分支
 0.2.156 [雙谷大園、分區擴地、旋轉建築與實測](docs/park-02156.md)。舊園從建造 → 園區擴地進入。試玩請選更多 → 示範園區 → 雙谷大園。
 
