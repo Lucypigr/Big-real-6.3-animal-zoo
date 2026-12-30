@@ -1,3 +1,4 @@
+import {type Relay,validRelay} from "./relay.ts";
 import { allocate, openLedger, supplyReserve } from "./finance.ts";
 import { closing, onShift } from "./shifts.ts";
 import { deliveryPath, orders, gate, type World } from "./world.ts";
@@ -12,6 +13,8 @@ export type Depot = {
   version: 1;
   active: boolean;
   auto: boolean;
+  relay?: Relay;
+  moved?: number;
   ahead?: true;
   rescue?: true;
   stock: number; // Includes consignments on loan to the keeper until unloading.
@@ -33,6 +36,7 @@ function spend(w: World, n: number) {
   allocate(w, "construction", n);
 }
 export function toggleDepot(w: World) {
+  if(w.depot?.relay)return "請先完成站間調撥";
   const k = w.keeper;
   if (k && (k.p !== gate || k.t || k.job !== null))
     return "請等補給員回到入口卸車";
@@ -85,6 +89,7 @@ export function rescueStatus(w: World) {
   const d = w.depot,
     k = w.keeper;
   if (!d?.active || !d.rescue) return "";
+  if(d.relay)return "等候調撥完成";
   if (d.stock) return "尚有庫存";
   if (d.order && d.order.remaining <= rushTime) return "即將到貨，免加急";
   if (!w.staff || !k || k.requested === null) return "等候手動排程";
@@ -128,7 +133,7 @@ export function validDepot(w: World) {
   const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
     !d ||
-    d.version !== 1 ||
+    d.version !== 1 || !validRelay(w) ||
     typeof d.active !== "boolean" ||
     typeof d.auto !== "boolean" ||
     (d.ahead !== undefined && (d.ahead !== true || !d.auto)) ||

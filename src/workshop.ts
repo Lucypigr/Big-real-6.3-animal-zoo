@@ -1,3 +1,4 @@
+import {lockedStore} from "./relay.ts";
 import { allocate } from "./finance.ts";
 import { construction } from "./journal.ts";
 import { safetyLock } from "./safety.ts";
@@ -203,6 +204,7 @@ export function validWorkshop(w: World) {
 // Called only on a transaction copy, also used by a multi-cell blueprint
 // after its roads have been laid.
 export function fitHouse(w: World, p: number, h: House) {
+  if (lockedStore(w,p)) return "站間調撥中，請先完成或退貨";
   const cell = w.land[p];
   if(w.amenities?.sites[p])return "請先於餐飲與衛生站還原驛站";
   if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";

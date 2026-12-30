@@ -45,7 +45,7 @@ function available(w: World, r: Role) {
     k.p !== gate ||
     k.path.length ||
     k.job !== null ||
-    (r === "補給員" && w.keeper?.cart?.returning)
+    (r === "補給員" && (w.keeper?.cart?.returning || w.depot?.relay))
   )
     return "請待返回入口";
   return "";

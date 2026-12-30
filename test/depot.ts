@@ -272,3 +272,102 @@ test("排程後封路不花快運費，恢復工作門再加急", () => {
   until(w, () => w.depot!.used === 7);
   assert.equal(w.land[37].stock, 10);
 });
+
+import { cancelRelay, relayStart } from "../src/relay.ts";
+import { setShift } from "../src/shifts.ts";
+import { trainStaff } from "../src/staffSkill.ts";
+function pair(type: "食臺" | "茶屋" = "食臺") {
+  const w = fresh();
+  hire(w, true);
+  assert.equal(toggleDepot(w), "");
+  for (const p of [37, 55]) assert.equal(edit(w, p, type), "");
+  assert.equal(edit(w, 37, "補料"), "");
+  w.land[55].stock = 4;
+  assert.equal(relayStart(w, 37, 55), "");
+  return w;
+}
+for (const type of ["食臺", "茶屋"] as const)
+  test(type + "站間調撥需到兩站，存讀及班次切換不重扣", () => {
+    const w = pair(type);
+    const initial = w.cash;
+    until(w, () => w.depot!.relay!.work === 1);
+    assert.equal(w.land[37].stock, 20);
+    assert.equal(w.land[55].stock, 4);
+    assert.match(edit(w, 37, "拆除"), /調撥/);
+    assert.match(edit(w, 55, "補料"), /調撥/);
+    assert.ok(toggleDepot(w));
+    assert.ok(setCircuit(w, true));
+    assert.ok(supply(w, 55));
+    hire(w, false);
+    assert.ok(w.staff);
+    until(w, () => w.depot!.relay!.phase === "送達");
+    assert.equal(w.land[37].stock, 15);
+    assert.equal(w.land[55].stock, 4);
+    assert.equal(w.cash, initial);
+    const live = restore(w);
+    assert.equal(setShift(live, "補給員", "停班"), "");
+    until(live, () => live.depot!.relay!.work > 0);
+    assert.equal(live.land[55].stock, 4);
+    const copy = restore(live);
+    until(copy, () => !copy.depot!.relay);
+    assert.equal(copy.land[55].stock, 9);
+    assert.equal(copy.depot!.stock, 6);
+    assert.equal(copy.depot!.used, 0);
+    assert.equal(copy.depot!.moved, 1);
+    until(copy, () => copy.keeper!.p === gate);
+    tick(copy);
+    assert.equal(copy.shifts!.補給員!.on, false);
+    assert.deepEqual(restore(copy), copy);
+  });
+test("取貨前取消及搬運中退回，退回進度可重載，擋下異常貨物", () => {
+  const w = pair();
+  assert.ok(trainStaff(w, "補給員"));
+  cancelRelay(w);
+  assert.equal(w.land[37].stock, 20);
+  assert.equal(relayStart(w, 37, 55), "");
+  until(w, () => w.depot!.relay!.phase === "送達" && w.keeper!.p === 24);
+  cancelRelay(w);
+  assert.equal(w.land[37].stock, 15);
+  const live = restore(w);
+  for (const patch of [
+    { from: 55 },
+    { phase: "已到" },
+    { work: 100 },
+    { to: -1 },
+  ]) {
+    const bad = structuredClone(live);
+    Object.assign(bad.depot!.relay!, patch);
+    assert.throws(() => restore(bad));
+  }
+  const full = structuredClone(live);
+  full.land[37].stock = 16;
+  assert.throws(() => restore(full));
+  until(live, () => !live.depot!.relay);
+  assert.equal(live.land[37].stock, 20);
+  assert.equal(live.land[55].stock, 4);
+  assert.equal(live.depot!.moved, undefined);
+});
+test("目的站封路自動退貨，原站最後一條退路不可拆", () => {
+  const w = pair();
+  until(w, () => w.depot!.relay!.phase === "送達");
+  for (const p of [36, 38, 52]) assert.equal(edit(w, p, "圍欄"), "");
+  for (const p of [40, 54, 56, 70]) assert.equal(edit(w, p, "圍欄"), "");
+  until(w, () => !w.depot!.relay);
+  assert.equal(w.land[37].stock, 20);
+  assert.equal(w.land[55].stock, 4);
+  until(w, () => w.keeper!.p === gate);
+  assert.equal(edit(w, 40, "工作門"), "");
+  assert.equal(relayStart(w, 37, 55), "");
+  assert.match(edit(w, 22, "圍欄"), /退貨通路/);
+});
+
+import { planHouse, sample } from "../src/workshop.ts";
+test("茶屋調撥鎖定兩端卸貨位置，不能在卸貨中旋轉後牆", () => {
+  const w = pair("茶屋");
+  until(w, () => w.depot!.relay!.work > 0);
+  for (const p of [37, 55])
+    assert.match(planHouse(w, p, sample).error!, /調撥/);
+  const live = restore(w);
+  until(live, () => !live.depot!.relay);
+  assert.equal(live.land[55].stock, 9);
+});

@@ -94,6 +94,7 @@ function enabled(w: World, r: Role) {
   }
 }
 function finishing(w: World, r: Role) {
+  if(r==="補給員" && w.depot?.relay)return true;
   if (r === "房務員") return w.guests.some(g=>g.outing?.room);
   if (r === "售貨員")
     return w.guests.some((g) => g.phase === 1 && w.land[g.goal]?.gift?.open);

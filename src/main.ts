@@ -1,3 +1,4 @@
+import {relayPanel} from "./relayPanel.ts";
 import {intakePanel} from "./intakePanel.ts";
 import { cashPanel } from "./cashStudyPanel.ts";
 import {coolingText} from "./earCooling.ts";
@@ -1875,6 +1876,7 @@ function render() {
     });
     action("入口倉",()=>{tab="入口倉";render()});
     action(w.staff ? "停止自動補給" : "聘請補給員", () => {
+      if(w.depot?.relay){note("請先完成站間調撥或退貨");return;}
       hire(w, !w.staff);
       render();
     });
@@ -1930,7 +1932,10 @@ function render() {
       tab = "個體";
       render();
     });
+  } else if(tab==="站間調撥"){
+    refreshCare=relayPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear(),n=>v.visitSite(n,true));
   } else if(tab==="入口倉"){
+    action("站間調撥",()=>{tab="站間調撥";render()});
     refreshCare=depotPanel(w,p,action,()=>{tab="營運";render()},()=>edits.clear(),()=>{
       focusIndex=-1;v.visitSite(7,true);tab="";render();
     });

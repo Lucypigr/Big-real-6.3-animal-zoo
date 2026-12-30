@@ -1,3 +1,4 @@
+import {lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
@@ -477,6 +478,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(lockedStore(w,p) && tool!=="治療") return "站間調撥中，請先完成或退貨";
   if(w.watch?.sluice && guardSluice(w,p,tool))return "水閘保留區，請先至安全中心拆除水閘";
   if (w.shelters?.sites[p]) return "請先於安全中心移除避難處";
   if (w.boat?.line && (w.boat.line.stop===p || w.boat.line.path.includes(p)) && tool!=="治療") return "請先於觀光船停航拆除碼頭，保留整段航道";
@@ -677,6 +679,10 @@ export function edit(
     }
     const k = w.keeper;
     if (k) {
+      const relay=w.depot?.relay;
+      if(relay && !deliveryPath(w,gate,relay.from)){
+        Object.assign(c,old);invalidate(w,p);return "請保留調撥退貨通路";
+      }
       const from = k.t > 0 ? k.path[0] : k.p;
       if (!route(w, from, true, (d) => d === gate, (t) => keeperWay(w,t))) {
         Object.assign(c, old);
@@ -800,6 +806,7 @@ export const keeperWay = (w:World,t:Tile) =>
   serviceWay(t) || (!!w.keeper?.cart && t === "觀景臺");
 export const keeperPace = (k:Keeper) => k.cart?.trips ? cartSpeed : keeperSpeed;
 export function setCircuit(w:World,on:boolean) {
+  if(w.depot?.relay)return "請先完成站間調撥";
   const k=w.keeper;
   if (!k || !w.staff) return "請先聘請補給員";
   if (on) {
@@ -826,6 +833,7 @@ export function setCircuit(w:World,on:boolean) {
   return "";
 }
 export function hire(w: World, on: boolean) {
+  if(!on && w.depot?.relay)return;
   w.staff = on;
   if (on) w.keeper ??= newKeeper();
   else if (w.keeper) {
@@ -842,6 +850,7 @@ function recall(k: Keeper) {
   k.status = "返回入口";
 }
 export function supply(w: World, p: number) {
+  if(lockedStore(w,p))return "此站調撥中";
   const k = w.keeper;
   if (!w.staff || !k) return "請先聘請補給員";
   const c = w.land[p];
@@ -921,6 +930,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock > 10)
   )
     recall(k);
+  if(w.depot?.relay){relayTick(w,occupied);return;}
   if (k.cart?.returning && k.p===gate){delete k.cart;k.status="入口待命";}
   if(w.depot?.active && w.staff && k.job===null && k.p===gate){
     if(k.cart)k.cart.load=0;
