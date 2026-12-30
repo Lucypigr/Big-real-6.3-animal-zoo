@@ -71,6 +71,8 @@ export function survey(w: World, layer: Layer) {
         const ward = sheltered(w, a.id);
         const status = c
           ? "棲熱" + (c.source ? " · 接觸 #" + c.source : " · 飲食失衡")
+          : a.waterInjury
+            ? "水質受損 · 待治療" + (from ? " · 鄰近病例 #" + from.id : "")
           : from
             ? "鄰近病例 #" + from.id
             : a.health < 100

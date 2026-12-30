@@ -289,7 +289,10 @@ export function utilitiesTick(w: World) {
       }
     if (!active(w, "福利保護"))
       for (const a of w.animals)
-        if ((u.waterLoss[a.p] ?? 0) > 50) a.health = Math.max(0, a.health - 2);
+        if ((u.waterLoss[a.p] ?? 0) > 50 && a.health > 0) {
+          a.waterInjury = { at: w.time, cell: a.p, loss: u.waterLoss[a.p] };
+          a.health = Math.max(0, a.health - 2);
+        }
   }
   // Count the current tick in full, including the final unit of backup.
   if (grid.power) {
@@ -297,6 +300,14 @@ export function utilitiesTick(w: World) {
       if (--u.backup === 0) invalidateGrid(w);
     } else if (++u.wear === lifespan) invalidateGrid(w);
   }
+}
+// Keep the original tile even if the pond is later rebuilt. Legacy grids
+// accept every integer loss, including values between normal pump steps.
+export function validWaterInjury(w: World, hit: World["animals"][number]["waterInjury"], at: number) {
+  return hit === undefined || (!!w.utilities && !!hit && !Array.isArray(hit) &&
+    Number.isSafeInteger(hit.at) && hit.at > 0 && hit.at <= at && hit.at % 100 === 0 &&
+    Number.isSafeInteger(hit.cell) && hit.cell >= 0 && hit.cell < w.land.length &&
+    Number.isSafeInteger(hit.loss) && hit.loss > 50 && hit.loss <= 100);
 }
 export function validUtilities(w: World) {
   const u = w.utilities;

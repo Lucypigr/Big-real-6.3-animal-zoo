@@ -103,6 +103,7 @@ export function care(w: World, a: World["animals"][number]) {
       issues.push("水質不佳，請復供過濾，並治療受損個體");
   }
   const waterFault = issues.length > 0;
+  if (a.waterInjury) issues.push("曾因水質受損，請至獸醫巡診的水質追蹤或手動治療");
   if (!water) issues.push("缺水，請接通可飲水的池岸");
   if (cutOff)
     issues.push(

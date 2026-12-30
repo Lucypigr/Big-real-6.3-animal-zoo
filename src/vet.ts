@@ -9,6 +9,7 @@ import {
   type Ward,
   type Clearance,
 } from "./ward.ts";
+import { validWaterInjury } from "./utilities.ts";
 import { illnessCost } from "./traits.ts";
 import { allocate } from "./finance.ts";
 import { logEvent } from "./journal.ts";
@@ -50,7 +51,7 @@ function meeting(w: World, from: number, a: Animal, occupied?: Map<number,number
   if (catalog[a.species].domain !== "水生") return approach(w, from, a.p, occupied);
   const {cells} = pondAccess(w, a.p);
   // Avoid competing with a feeding queue for the only approach to a tray.
-  if (a.health === 0 && w.life?.critical[a.id] !== undefined && !isAirBreather(a.species)) {
+  if ((a.waterInjury || (a.health === 0 && w.life?.critical[a.id] !== undefined)) && !isAirBreather(a.species)) {
     // Intercept a reserved swimming step along the same bank when possible.
     const arrival = a.t ? a.path[0] : a.p;
     const step = links(w,from).find(p => vetWay(w.land[p].type) &&
@@ -67,6 +68,15 @@ function meeting(w: World, from: number, a: Animal, occupied?: Map<number,number
     p => w.land[p].h === w.land[a.p].h && links(w,p).some(q=>cells.has(q)),
     (type,p)=>vetWay(type) && !occupied?.has(p));
 }
+// Give the swimmer the same dry destination while the clinician is still
+// en route. A blocked approach yields no call. No tile is teleported or held.
+export function visitBank(w: World, a: Animal, occupied: Map<number,number>) {
+  const v = w.vet;
+  if (!v || v.target !== a.id) return;
+  const from = v.staff.t ? v.staff.path[0] : v.staff.p;
+  const path = meeting(w,from,a,occupied);
+  return path ? (path.at(-1) ?? from) : undefined;
+}
 type Animal = World["animals"][number];
 export const zones = ["全園", "西區", "東區"] as const;
 type Zone = (typeof zones)[number];
@@ -82,6 +92,7 @@ const symptoms = [
 type Diagnosis = (typeof symptoms)[number];
 const results = ["正常", "缺藥", "已治療", "手動接手"] as const;
 type RecordRow = {
+  waterInjury?: Animal["waterInjury"];
   id: number;
   at: number;
   before: number;
@@ -245,6 +256,24 @@ export function request(w: World, id: number) {
   v.orders.push(id);
   return "";
 }
+// Keep each admission on the normal dispatch path, including reachability,
+// existing appointments, work zones and emergency precedence.
+export function bookWaterVisits(w: World) {
+  const patients = w.animals.filter(a => a.waterInjury)
+    .sort((a,b) => a.health - b.health || a.id - b.id);
+  let added = 0, existing = 0;
+  const blocked: string[] = [];
+  for (const a of patients) {
+    if (w.vet?.target === a.id || w.vet?.orders.includes(a.id)) {
+      existing++;
+      continue;
+    }
+    const reason = request(w, a.id);
+    if (reason) blocked.push("#" + a.id + " " + reason);
+    else added++;
+  }
+  return { added, existing, blocked };
+}
 export function revoke(w: World, id: number) {
   const v = w.vet!;
   v.orders = v.orders.filter((n) => n !== id);
@@ -300,7 +329,7 @@ function healthTick(w: World, v: Vet) {
 function finding(w: World, a: Animal): Diagnosis {
   if (w.vet!.cases[a.id]) return "棲熱";
   if (a.health >= 100) return "健檢正常";
-  if ((w.utilities?.waterLoss[a.p] ?? 0) > 50) return "水質受損";
+  if (a.waterInjury || (w.utilities?.waterLoss[a.p] ?? 0) > 50) return "水質受損";
   if (a.hunger > 85 && a.thirst > 85) return "飲食失衡";
   if (a.thirst > 85) return "缺水";
   if (a.hunger > 85) return "飢餓";
@@ -312,6 +341,7 @@ function record(w: World, v: Vet, a: Animal, outcome: RecordRow["outcome"]) {
     at: w.time,
     before: a.health,
     finding: finding(w, a),
+    ...(a.waterInjury ? {waterInjury: {...a.waterInjury}} : {}),
     outcome,
   });
   if (v.history.length > 12) v.history.shift();
@@ -351,7 +381,7 @@ export function cancelFollowUp(w: World, id: number) {
 export function manualVet(w: World, a: Animal) {
   const v = w.vet!;
   if (v.followUp?.[a.id]) v.followUp[a.id] = w.time + recoveryWindow;
-  if (v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
+  if (a.waterInjury || v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
     record(w, v, a, "手動接手");
   revoke(w, a.id);
   delete v.cases[a.id];
@@ -375,6 +405,7 @@ function finish(w: World, v: Vet, a: Animal) {
     v.treatments++;
     logEvent(a, w.time, "治療", a.health);
     a.health = 100;
+    delete a.waterInjury;
     delete v.cases[a.id];
   }
   if (outcome !== "缺藥") {
@@ -748,6 +779,9 @@ export function validVet(w: World) {
         Number.isFinite(r.before) &&
         r.before >= 0 &&
         r.before <= 100 &&
+        validWaterInjury(w,r.waterInjury,r.at) &&
+        (r.waterInjury === undefined || (r.before < 100 &&
+          (r.finding === "水質受損" || r.finding === "棲熱"))) &&
         symptoms.includes(r.finding) &&
         results.includes(r.outcome),
     )

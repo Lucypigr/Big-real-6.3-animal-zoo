@@ -13,7 +13,7 @@ import { active } from "./expedition.ts";
 import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
 import {
-  recentTreatments, bookFollowUp, cancelFollowUp,
+  bookWaterVisits, recentTreatments, bookFollowUp, cancelFollowUp,
   zones, toggleRelief, toggleCircuit,
   stopChecks, checkStatus, inZone,
   prioritizeVisit, visitQueue, recruit,
@@ -126,7 +126,10 @@ export function vetPanel(
     const follow = Object.keys(v?.followUp ?? {}).map(Number);
     const c = v?.cases[selected];
     const q = v?.ward;
-    const roster=page==="候診" && v
+    const affected = w.animals.filter(b => b.waterInjury);
+    if (page === "值班" && affected.length)
+      rows.push("水質受損 " + affected.length + " 隻 · 請查水電管網並安排治療");
+    const roster=page==="水質" ? affected : page==="候診" && v
       ? v.orders.flatMap(id => w.animals.find(b=>b.id===id) ?? [])
       : page==="定期" ? w.animals.filter(b=>v?.rounds?.[b.id]) : [];
     if(offset>=roster.length)offset=0;
@@ -135,6 +138,20 @@ export function vetPanel(
     const senior=a && w.time>=seniorAt(a);
     const remaining=comfortRemaining(w,selected);
     const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone)&&w.time>=seniorAt(b)):[];
+    if (v && page === "水質") {
+      rows.length = 0;
+      rows.push("水質追蹤 · 待治 " + roster.length + " 隻 · 藥料 " + v.stock,
+        "顯示最近一次受損的格位與過濾缺損。缺損超過 50 會持續傷害，請查水電管網。復供後仍需治療。");
+      for (const b of shown) {
+        const hit = b.waterInjury!;
+        const state = v.target === b.id ? "出診中" : v.orders.includes(b.id) ? "候診" :
+          !inZone(b,v.zone) ? "工作區外" : "待安排";
+        rows.push(b.species + " #" + b.id + " · 健康 " + healthText(b.health) +
+          " · " + state + "\n" + coords(hit.cell) + " 缺損 " + hit.loss +
+          " · 目前缺損 " + (w.utilities?.waterLoss[b.p] ?? 0));
+      }
+      if (!roster.length) rows.push("目前無待治個體，可至病歷查閱已完成的診察。");
+    }
     if (v && page === "候診") {
       if (!key || dispatchAt !== w.time) {
         dispatch = visitQueue(w);
@@ -246,7 +263,9 @@ export function vetPanel(
             " · 健康 " +
             healthText(r.before) +
             " · " +
-            r.outcome,
+            r.outcome +
+            (r.waterInjury ? "\n受損於 " + r.waterInjury.at / 10 + " 秒 · " +
+              coords(r.waterInjury.cell) + " 缺損 " + r.waterInjury.loss : ""),
         );
     } else if (v && page === "個體" && a) {
       rows.push(
@@ -258,6 +277,9 @@ export function vetPanel(
           " · 健康 " +
           healthText(a.health),
       );
+      if (a.waterInjury) rows.push("最近水質受損 · " + a.waterInjury.at/10 +
+        " 秒 · " + coords(a.waterInjury.cell) + " 缺損 " + a.waterInjury.loss +
+        "。請修復淨水泵並治療，接觸防護無法改善水質。");
       if (v.clearance?.[a.id] !== undefined)
         rows.push(
           "結案接觸防護剩 " +
@@ -329,6 +351,7 @@ export function vetPanel(
     else if (page === "值班") {
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
+      action("水質追蹤", () => { offset=0; set("水質"); });
       action("預約候診", () => { offset=0; set("候診"); });
       action("定期巡檢", () => set("定期"));
       if (clinic) action("園區診療站", clinic);
@@ -344,6 +367,19 @@ export function vetPanel(
         w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
         set(page, "現有出診結束後按新工作區派工");
       });
+    } else if (page === "水質") {
+      if (roster.length) action("批次預約受損個體", () => {
+        const result = bookWaterVisits(w);
+        set(page,"新增 " + result.added + " · 已安排 " + result.existing +
+          (result.blocked.length ? " · 未排 " + result.blocked.length + " · " + result.blocked[0] : ""));
+      },true);
+      for (const b of shown)
+        action("查看 #" + b.id, () => { selected=b.id; set("個體"); });
+      if (offset) action("上四筆",()=>{offset-=4;set(page);});
+      if (offset+4<roster.length) action("下四筆",()=>{offset+=4;set(page);});
+      action("預約候診",()=>{offset=0;set("候診");});
+      action("病歷",()=>set("病歷"));
+      action("藥箱整備",()=>set("整備"));
     } else if (page === "病歷") {
       for (const id of follow)
         action("取消複診 #" + id, () => {

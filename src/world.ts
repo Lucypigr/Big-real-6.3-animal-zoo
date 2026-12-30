@@ -70,7 +70,7 @@ import { bill, cutsCounter, rear, salvage, type House } from "./workshop.ts";
 import {
   manualVet,
   reserveVet,
-  vetHolds,
+  visitBank, vetHolds,
   vetTick,
   vetWay,
   type Vet,
@@ -223,6 +223,7 @@ type Animal = Mobile & {
   thirst: number;
   energy: number;
   health: number;
+  waterInjury?: { at: number; cell: number; loss: number };
   action: string;
   timer: number;
 };
@@ -542,6 +543,7 @@ export function edit(
     logEvent(a, w.time, "治療", a.health);
     if (w.life) delete w.life.critical[a.id];
     a.health = 100;
+    delete a.waterInjury;
   } else {
     if (
       (w.keeper &&
@@ -1542,15 +1544,25 @@ export function tick(w: World) {
       continue;
     }
     if (fish) {
-      // A critical swimmer may leave the standby queue to meet the waiting
+      // A spent patient can otherwise remain in the standby queue forever.
+      // Rest off the feeding cell before responding to the shore call.
+      if (a.waterInjury && w.vet?.target === a.id && a.energy < 20 &&
+          meal === undefined && !a.contact && a.hunger < 45 &&
+          !isAirBreather(a.species)) {
+        a.restEnergy = a.energy;
+        a.timer = restTicks;
+        a.action = "休息";
+        continue;
+      }
+      // A sick or critical swimmer may leave the standby queue to meet the waiting
       // vet. Finish actual meals and movement first, and yield to air needs.
-      if (a.health === 0 && w.life?.critical[a.id] !== undefined &&
-          w.vet?.target === a.id && !w.vet.staff.t && !a.contact &&
+      if ((a.waterInjury || (a.health === 0 && w.life?.critical[a.id] !== undefined)) &&
+          w.vet?.target === a.id && (a.waterInjury || !w.vet.staff.t) && !a.contact &&
           a.hunger < 85 && a.energy >= 20 && !seeking?.has(a.id) &&
           !(isAirBreather(a.species) &&
             w.time - (a.lastAir ?? 0) >= pelagic[a.species].dive)) {
-        const bank = w.vet.staff.p;
-        const water = links(w,bank).filter(p =>
+        const bank = a.waterInjury ? visitBank(w,a,occupied) : w.vet.staff.p;
+        const water = bank === undefined ? [] : links(w,bank).filter(p =>
           w.land[p].type === "池塘" && w.land[p].h === w.land[bank].h);
         const path = water.length && route(w,a.p,true,p=>water.includes(p),
           (t,p)=>allowed(t,p) && !occupied.has(p));

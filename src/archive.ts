@@ -45,7 +45,7 @@ import { validTransport } from "./transport.ts";
 import { validGroup } from "./federation.ts";
 import { validVet } from "./vet.ts";
 import { validWatch } from "./safety.ts";
-import { validUtilities } from "./utilities.ts";
+import { validWaterInjury, validUtilities } from "./utilities.ts";
 import { cashSupport, validBacking } from "./sandboxCash.ts";
 import { validExpedition, capital } from "./expedition.ts";
 import { validResearch } from "./research.ts";
@@ -220,6 +220,8 @@ function parse(
               (w.watch?.incident?.id===a.id&&w.watch.sluice?.door===p&&["越界","引導"].includes(w.watch.incident.stage))) && w.land[p].h === w.land[a.p].h,
           )) &&
         int(a.timer) &&
+        (a.waterInjury === undefined || a.health < 100) &&
+        validWaterInjury(w,a.waterInjury,w.time) &&
         [a.thirst, a.hunger, a.energy, a.health].every(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
         ),
