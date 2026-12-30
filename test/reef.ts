@@ -75,3 +75,76 @@ for (const name of catsharks) {
     }
   });
 }
+
+import shapes from "../tools/catsharks.json" with { type: "json" };
+import { catsharkModels } from "../src/catsharks.ts";
+import { deliveryPath, gate, pondAccess, fresh } from "../src/world.ts";
+import { plate } from "../src/fieldGuide.ts";
+import {
+  establish,
+  commission,
+  nextTask,
+  reserve,
+  projects,
+  supplies,
+} from "../src/institute.ts";
+
+test("貓鯊同族正規化輪廓與步態獨立，紋路不計為形態差異", () => {
+  assert.deepEqual(
+    Object.keys(shapes).sort(),
+    catsharks.map((n) => catsharkModels[n].asset).sort(),
+  );
+  const metrics = (p: typeof shapes.chaincat) => [
+    p.snout / p.girth,
+    p.bulk / p.girth,
+    p.lobe / p.girth,
+    p.height / p.tail,
+    p.first,
+    p.second,
+  ];
+  for (const [i, a] of Object.values(shapes).entries()) {
+    for (const b of Object.values(shapes).slice(i + 1)) {
+      assert.ok(
+        metrics(a).filter((v, j) => Math.abs(v / metrics(b)[j] - 1) > 0.025)
+          .length >= 2,
+      );
+      assert.notEqual(a.drive, b.drive);
+    }
+  }
+});
+
+test("鏈紋貓鯊繁育池分散餵食，三站可送達，排隊不再長期打斷配對", () => {
+  for (const seed of [1, 4, 32, 192, 444, 718, 2920]) {
+    const w = demo("鏈紋貓鯊", false, true);
+    w.seed = seed;
+    const stations = pondAccess(w, w.animals[0].p).stations;
+    assert.equal(stations.size, 3);
+    for (const p of stations) assert.ok(deliveryPath(w, gate, p));
+    assert.equal(begin(w, 1, 2), "");
+    for (let i = 0; i < 600 && !w.animals[0].brood?.laid; i++) tick(w);
+    assert.ok(w.animals[0].brood?.laid);
+    assert.equal(w.animals[0].contact?.peer, 2);
+  }
+});
+
+for (const name of catsharks)
+  test(name + "：圖鑑、救援待安置、存讀與放歸保育點只計一次", () => {
+    let w = fresh();
+    assert.equal(plate(name).latin, catsharkModels[name].latin);
+    assert.match(plate(name).era, /現代/);
+    assert.equal(establish(w), "");
+    assert.equal(nextTask(w, name), "救援");
+    for (let i = 0; i < 8 && nextTask(w, name); i++) {
+      const task = nextTask(w, name)!;
+      if (!w.institute!.materials) assert.equal(supplies(w), "");
+      assert.equal(commission(w, name, task), "");
+      for (let j = 0; j < projects[task].ticks; j++) tick(w);
+      w = reload(w);
+    }
+    assert.equal(w.institute?.current?.phase, "可安置");
+    const before = w.institute!.points;
+    assert.equal(reserve(w, "放歸"), "");
+    w = reload(w);
+    assert.ok(reserve(w, "放歸"));
+    assert.equal(w.institute!.points, before + 2);
+  });

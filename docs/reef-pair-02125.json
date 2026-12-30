@@ -1,0 +1,110 @@
+{
+  "version": "0.2.125",
+  "rows": [
+    {
+      "seed": 1,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 3302,
+          "queue": 1112
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 3302,
+          "queue": 1186
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 32,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 4802,
+          "queue": 1711
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 192,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 4802,
+          "queue": 1740
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 444,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 802,
+          "queue": 271
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 718,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 802,
+          "queue": 271
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    },
+    {
+      "seed": 2920,
+      "pair": [
+        {
+          "count": 2,
+          "laid": 802,
+          "queue": 271
+        },
+        {
+          "count": 3,
+          "laid": 238,
+          "queue": 0
+        }
+      ]
+    }
+  ]
+}

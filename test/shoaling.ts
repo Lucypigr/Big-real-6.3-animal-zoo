@@ -201,7 +201,7 @@ test("同池巡查保留主角，同水位跨種選傷餓，原同框保持同�
   assert.ok(!shoal(w,first,true).includes(injured.id));
 });
 
-test("25 種水生池的同池巡查均可由任一尾進入，不改變世界", async () => {
+test("所有登錄水生池的同池巡查均可由任一尾進入，不改變世界", async () => {
   const { catalog } = await import("../src/world.ts");
   const { shoal } = await import("../src/observe.ts");
   for (const s of Object.keys(catalog) as (keyof typeof catalog)[]) {

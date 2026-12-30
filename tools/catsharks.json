@@ -49,5 +49,39 @@
     "drive": 0.94,
     "ground": [180, 142, 98],
     "ink": [48, 31, 25]
+  },
+  "nursehound": {
+    "seed": 730,
+    "style": "mottle",
+    "bulk": 1.24,
+    "girth": 1.19,
+    "snout": 1.11,
+    "orbit": 0.94,
+    "alar": 0,
+    "tail": 1.065,
+    "first": 0.5,
+    "second": 0.652,
+    "height": 1.14,
+    "lobe": 1.13,
+    "drive": 0.88,
+    "ground": [167, 151, 123],
+    "ink": [59, 40, 26]
+  },
+  "chaincat": {
+    "seed": 864,
+    "style": "chain",
+    "bulk": 0.865,
+    "girth": 0.886,
+    "snout": 0.998,
+    "orbit": 1.23,
+    "alar": 0,
+    "tail": 0.96,
+    "first": 0.545,
+    "second": 0.695,
+    "height": 0.89,
+    "lobe": 0.87,
+    "drive": 1.09,
+    "ground": [200, 171, 122],
+    "ink": [58, 39, 29]
   }
 }

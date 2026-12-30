@@ -79,6 +79,14 @@
     },
     "source": "d77d942169e4ea59da9b7a2e7487524534e6e4812ab7ceb14ec1625b55d9b44a"
   },
+  "chaincat": {
+    "outputs": {
+      "chaincat-far.glb": "445b325463efe4e2f3155974c6aa86acd0bb8509a12b440569c2c11d9b1bde9e",
+      "chaincat-mid.glb": "c958fde7ab784abd0ce8ac50c70e411e036e1cf1d0bbf7cf3514781cd8d42f8f",
+      "chaincat.glb": "c6777ce62aa4adfb4b5fe250915271e8a090d7cefa02463076e1d2c2bc8e5534"
+    },
+    "source": "0d51870b128fac588cd9be359d3f086b47fce6bf88851a34a59b0f3bfb6233cc"
+  },
   "char": {
     "outputs": {
       "char-far.glb": "c86895e03aed73e09be5db31bf01eb8b0e518a1b00143a00e2f06355dea31bb2",
@@ -365,7 +373,7 @@
       "leopardcat-mid.glb": "7b01e4f049bc98cab934b3a3d61958209c4ddbd18f3657cf290aaf1d699154e8",
       "leopardcat.glb": "94b7e155c265d7d33df70a6964bfb452c484df17284d33228415f943d788575c"
     },
-    "source": "0c32e00e907e2860f09da04a1d4529531fb219a39ee206fc92248c6c42ec4257"
+    "source": "f2c7747aff2510f01b5db2617b2044b04331ef6bdd546fea1c559918714d2872"
   },
   "leptoceratops": {
     "outputs": {
@@ -455,6 +463,14 @@
     },
     "source": "2c1066b1967af2f894dca0dfe4f64417f565fadd6f81f5e5045bcccf9c965e92"
   },
+  "nursehound": {
+    "outputs": {
+      "nursehound-far.glb": "98edebd0c0118f680ebb14d53f344cdc168c8ad192be10ab6b7444c927e830ca",
+      "nursehound-mid.glb": "4ee999000e392e3c65bd974221ac6ca1374beb54cba30c8acff6ed7c1fcacbe5",
+      "nursehound.glb": "64cc11706ba35ef76c3817cc55befb2ddc288e681ba709e285617b4ee8b0282d"
+    },
+    "source": "5907313a7f600cf4827210363cd551c07a829bccf52889c281e3fb1d98b0c170"
+  },
   "painted": {
     "outputs": {
       "painted-far.glb": "f2fc9550f661436da31a4b269321585d8d503fea655ddb85ab7ed8f293881b3d",
@@ -525,7 +541,7 @@
       "pyjama-mid.glb": "8f5dce8db19034e8da8d87533db5f41d15351326796a6079d3e365c660a6d058",
       "pyjama.glb": "46bb425ec08489de5020b43eb9dd06239264572320ff7c2e5d6b660ea9ec897b"
     },
-    "source": "472e4d0122bb48da727dda730be69dc14254bd3c809fde83c49cc4911004b24d"
+    "source": "4a810cf62c97fabbf2bfe52a56ab1f9b32afb2dae98a0766fcc8356ab90680f9"
   },
   "rainbow": {
     "outputs": {
@@ -645,7 +661,7 @@
       "smallspotted-mid.glb": "8371a7721c083b7a3c6fc6abf436741fffd8b2a18f3b05dcc3cf1470799e19f6",
       "smallspotted.glb": "0512d466d09964f0407cf45c16838c751b15afde33e15c676f3599957bf3f09b"
     },
-    "source": "4cdb4012994a9835c1daedbe4653cd8bbca379a16c734f713f541923b0ddd885"
+    "source": "bd935390c82b3d084a6f5b59d6678b95db002d8655b23d9288ab4559af0d4b9c"
   },
   "snow-leopard": {
     "outputs": {

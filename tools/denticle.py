@@ -30,6 +30,28 @@ def skin(p):
         wave=np.cos(10.6*distance+.095*pore)
         ink=clamp((wave-.06-.21*np.sin(14*u+5*a))*4)*clamp((2.08-distance)*18)
         ink*=clamp(1.45-u*.56)
+    elif p["style"]=="chain":
+        # Sinuous paired lattices crossing the dorsal midline.
+        v=a-np.pi
+        axial=2*np.pi*(8*u+2.5*u*u)+.22*cloud+.64*np.sin(3*v+16*u)
+        wrap=3*v+.24*np.sin(28*u)+.18*cloud
+        links=np.cos(axial)+.94*np.cos(wrap)+.08*pore
+        ink=clamp((.32-np.abs(links))*7)*clamp((u+.006)*40)
+        coat*=1-.12*clamp(np.cos(axial)*.7+.3)[...,None]
+    elif p["style"]=="mottle":
+        # Broad chocolate blotches interspersed with pin spots.
+        ink=np.zeros_like(u)
+        for cols,rows,radius,opacity in [(17,6,.335,.84),(52,17,.112,1)]:
+            s=u*cols+.05*cloud
+            t=rows*a/(2*np.pi)+.074*cloud
+            ii,jj=np.floor(s).astype(int),np.floor(t).astype(int)
+            centers=rng.uniform(.18,.82,size=(rows,cols,3))
+            for dy in (-1,0,1):
+                for dx in (-1,0,1):
+                    c=centers[(jj+dy)%rows,(ii+dx)%cols]
+                    ds,dt=s-ii-dx-c[:,:,0],t-jj-dy-c[:,:,1]
+                    r=np.hypot(ds+.05*np.sin(11*dt),dt*1.14)
+                    ink=np.maximum(ink,opacity*clamp((radius*(.52+c[:,:,2])-r)*24))
     else:
         # Jittered Voronoi cells in a periodic circumferential coordinate.
         small=p["style"]=="fleck"

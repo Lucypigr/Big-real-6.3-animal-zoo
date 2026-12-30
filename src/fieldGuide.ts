@@ -286,6 +286,14 @@ const plates: Record<string, [string, string, string?]> = {
   brachyura: ["細小深斑一路延伸到胸鰭邊緣，可與鰭邊較淡的斑點鰩比較。", wiki + "Blonde_ray"],
   miraletus: ["兩側胸鰭各有一枚帶藍色環紋的眼斑，真正的眼睛位在吻部後方。", wiki + "Brown_ray"],
   montagui: ["背側散布暗色斑點，胸鰭邊緣留白。扁平身體可藏在海底。", wiki + "Raja_montagui"],
+  nursehound: [
+    "背上大小不一的褐斑之間散布黑點。白天常在東大西洋或地中海的岩礁間休息。",
+    wiki + "Nursehound",
+  ],
+  chaincat: [
+    "深色線條在背側交織成鏈狀。這種西大西洋的小型鯊魚會將卵鞘固定在海床突起物上。",
+    wiki + "Chain_catshark",
+  ],
   smallspotted: [
     "腹面較淺，背側散布小斑點。牠會產下有卷鬚的卵鞘。",
     "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scyliorhinus-canicula/",

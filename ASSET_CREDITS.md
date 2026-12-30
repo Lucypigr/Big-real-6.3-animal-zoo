@@ -715,3 +715,11 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 ### 0.2.124
 小園逐格沿用既有赤狐、設施與地景。docs/starter-{step0,step6,step25,fed}-02124.jpg 由本專案 Chromium 觸控模擬截取，無新增外部素材。
+
+### 0.2.125 · 兩種底棲貓鯊
+
+模型、蒙皮、五段動作、盾鱗材質及兩種花紋皆由本專案原創的 tools/catshark.py、catsharks.json、denticle.py 與 cavity.py 生成。Blender 4.3.2，圖鑑生態文字自行撰寫。下列連結只供物種事實參考，未取用來源圖像、模型、聲音或文字。資產沿用本專案權利聲明，沒有新增外部美術授權或費用。
+
+- 大斑貓鯊 Scyliorhinus stellaris · [Nursehound](https://en.wikipedia.org/wiki/Nursehound) · public/nursehound{,-mid,-far}.glb。大小褐斑與細黑點、寬胸、較高背鰭，供大斑貓鯊池及玩家引進。
+- 鏈紋貓鯊 Scyliorhinus retifer · [Chain catshark](https://en.wikipedia.org/wiki/Chain_catshark) · public/chaincat{,-mid,-far}.glb。交錯鏈紋、較大眼眶與偏後背鰭，供鏈紋貓鯊池及玩家引進。
+- docs/reef-02125.jpg、reef-mouth-02125.jpg、reef-park-02125.jpg 來自本次 Chromium 遊戲畫布分鏡。

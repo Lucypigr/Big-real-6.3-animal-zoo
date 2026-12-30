@@ -2464,7 +2464,7 @@ export function demo(
           w,
           i + j * N,
           // Let keepers reach the eastern feeding ledge after expanding the pool.
-          j === 4 && (i === 4 || (i === 9 && isSkate(species)))
+          j === 4 && (i === 4 || (i === 9 && (isSkate(species) || species === "鏈紋貓鯊")))
             ? "工作門"
             : (isPrimate(species) || isSauropod(species) || isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
@@ -2492,8 +2492,8 @@ export function demo(
     if (breeding && isAirBreather(species)) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
-    // The slower skates need another approach away from the queue to meet.
-    if (breeding && isSkate(species)) edit(w, 4 + 8 * N, "食臺");
+    // Slow bottom dwellers need another approach away from the queue to meet.
+    if (breeding && (isSkate(species) || species === "鏈紋貓鯊")) edit(w, 4 + 8 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])
       edit(w, p, species, juvenile && w.animals.length === 0);
     w.open = true;

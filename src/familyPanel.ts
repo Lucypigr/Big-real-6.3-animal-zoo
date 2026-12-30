@@ -12,7 +12,7 @@ import { isDenMammal } from "./foxes.ts";
 import { isGrazer } from "./equids.ts";
 import { signals } from "./nuptial.ts";
 import { isSalmonid } from "./school.ts";
-import { catalog, toolCost } from "./world.ts";
+import { catalog, toolCost, pondAccess } from "./world.ts";
 import { describe } from "./journal.ts";
 import { shelfLife } from "./sharing.ts";
 import { pigmentLabel } from "./pigment.ts";
@@ -362,6 +362,8 @@ export function familyPanel(
           "\n連續接觸 " + (courtshipTicks(w, dam) / 10).toFixed(1) +
           " / " + recognitionTicks / 10 + " 秒 · 已等 " +
           Math.floor((w.time - plan.started) / 10) + " 秒（1×）";
+      if (!laid && dam.species === "鏈紋貓鯊" && w.time - plan.started >= 600 && pondAccess(w, dam.p).stations.size < 3)
+        summary.textContent += "\n若頻繁排隊打斷配對，可在另一側同高池岸增設食臺，並保留補給通路。";
       if (isSalmonid(dam.species))
         summary.textContent += "\n繁殖色 · " + signals[dam.species];
     } else {

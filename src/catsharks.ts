@@ -35,6 +35,38 @@ export type Benthos=Skate|Catshark;
 export const isBenthos=(name:string):name is Benthos=>Object.hasOwn(reefModels,name);
 export const benthic: Record<Benthos, Life> = {
   ...sandflats,
+  大斑貓鯊: {
+    body: [0.245, 0.183, 0.109],
+    nursery: { minutes: 21, size: 0.29, head: 0.138, tail: -0.08, appetite: 0.169, fin: 0.112 },
+    care: [
+      "底棲肉食 · 螃蟹、軟體動物與魚類",
+      "常在岩礁縫隙休息。保留較長的直線泳道與兩處投餌岸。",
+    ],
+    bank: ["#756951", "#b7a16a", 0.34, 0.83],
+    soil: ["138,165,169", "185,154,112"],
+    incubation: 46,
+    space: { area: 4, line: 4, pool: 0, social: false },
+    grass: [121, 148, 115, 0.23, 0.18],
+    coats: ["灰褐大斑", "琥珀大斑", "煙灰大斑"],
+    depth: 0.684,
+    lip: -0.0324303, upperLip: -0.031477,
+  },
+  鏈紋貓鯊: {
+    body: [0.172, 0.247, 0.077],
+    nursery: { minutes: 14, size: 0.372, head: 0.158, tail: -0.094, appetite: 0.133, fin: 0.125 },
+    care: [
+      "底棲肉食 · 烏賊、小魚與甲殼類",
+      "多在碎石海床附近活動。繁育時將三座食臺分散在不同池岸，減少排隊。",
+    ],
+    bank: ["#537786", "#a88854", 0.26, 0.85],
+    soil: ["107,164,182", "197,162,113"],
+    incubation: 31,
+    space: { area: 4, line: 3, pool: 0, social: false },
+    grass: [112, 155, 102, 0.24, 0.2],
+    coats: ["黃褐鏈紋", "赤金鏈紋", "銀沙鏈紋"],
+    depth: 0.82,
+    lip: -0.0236668, upperLip: -0.0231391,
+  },
   小斑貓鯊: {
     body: [0.18, 0.22, 0.085],
     nursery: {

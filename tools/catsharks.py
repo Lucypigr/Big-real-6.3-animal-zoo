@@ -16,7 +16,7 @@ def profiles():
             *((k,.75,1.35) for k in ("bulk","girth","snout","orbit","tail","height","lobe","drive"))]:
             if type(p.get(k)) not in (float,int) or not lo<=p[k]<=hi:
                 raise ValueError(f"Invalid {key} {k}")
-        if p["style"] not in ("fleck","band","rosette") or type(p["seed"])!=int:
+        if p["style"] not in ("fleck","band","rosette","chain","mottle") or type(p["seed"])!=int:
             raise ValueError(f"Invalid {key} texture")
         for field in ("ground","ink"):
             if len(p[field])!=3 or any(type(v)!=int or not 0<=v<=255 for v in p[field]):

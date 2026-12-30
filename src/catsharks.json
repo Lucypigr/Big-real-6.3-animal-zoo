@@ -27,6 +27,24 @@
       "speed": 0.221,
       "stride": 0.754,
       "domain": "水生"
+    },
+    "大斑貓鯊": {
+      "asset": "nursehound",
+      "latin": "Scyliorhinus stellaris",
+      "cost": 510,
+      "length": 1.095,
+      "speed": 0.246,
+      "stride": 0.825,
+      "domain": "水生"
+    },
+    "鏈紋貓鯊": {
+      "asset": "chaincat",
+      "latin": "Scyliorhinus retifer",
+      "cost": 350,
+      "length": 0.51,
+      "speed": 0.157,
+      "stride": 0.406,
+      "domain": "水生"
     }
   }
 }

@@ -708,3 +708,7 @@ Stalk 家族使用 spine_4、head、mouth 與物種 lip。異動比例或動畫�
 
 ### 0.2.122 · 腹側嘴部
 鰩取 skate.py 的 lip 內圈中心，跟隨 dentary。貓鯊取 catshark.py 的 q=0 上下唇截面，分別跟隨 head 與 dentary。benthic 中座標以全長正規化。改輪廓或重匯出時執行 node tools/ventral-study.mjs，確認三階網格唇環取樣數和偏差，再用 tools/ventral-touch.mjs 批次查示範池。[對照](ventral-02122.md)
+
+### 0.2.125 · 貓鯊 3 → 5
+
+src/catsharks.json 和 tools/catsharks.json 以 asset 對應。tools/denticle.py 新增 mottle 兩尺度斑塊及 chain 周向週期鏈紋。共用生成器有變更，所以 python3 tools/factory.py --family catshark 重跑五種三階，Blender 回讀檢查尾擺、下顎、鰓裂、各鰭權重與 27 骨親緣。原三種九檔內容相同，僅提升兩種新物種六檔。Blender 報 Draco 庫不可用及共用取樣器警告，沿用原 GLB 匯出與近中遠分級。遊戲近景驗證三張材質貼圖可載入。二次 --plan 為 0/98。後續單種改參數可用 --species chaincat。新增物種在 ventral-study 沒有歷史參照時保留 old=null，仍驗證實際唇環位置。[實測](reef-02125.md)

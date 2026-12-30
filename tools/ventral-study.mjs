@@ -49,12 +49,9 @@ for (const species of Object.keys(reefModels))
       { length: L, asset: id } = catalog[species],
       base = mesh.getVerticesData("position");
     const now = ventralBite(rig, species),
-      old = surfaceBite(
-        rig,
-        L,
-        legacy[id] * 0.789,
-        (p.forward ?? 0.394) * 0.789,
-      );
+      old =
+        Object.hasOwn(legacy, id) &&
+        surfaceBite(rig, L, legacy[id] * 0.789, (p.forward ?? 0.394) * 0.789);
     // Select actual authored inner rings, counting UV seam duplicates once.
     function ring(x, y, r) {
       const found = new Map();
@@ -97,7 +94,7 @@ for (const species of Object.keys(reefModels))
               ),
             );
         errors.push(V.Distance(center, now()) * 1000);
-        baseline.push(V.Distance(center, old()) * 1000);
+        if (old) baseline.push(V.Distance(center, old()) * 1000);
       }
     }
     const stats = (a) => ({
@@ -109,11 +106,12 @@ for (const species of Object.keys(reefModels))
       key,
       rings: rings.map((a) => a.length),
       poses: errors.length,
-      old: stats(baseline),
+      old: old ? stats(baseline) : null,
       current: stats(errors),
     });
     assert.ok(
-      Math.max(...errors) < 0.2 && Math.max(...errors) < Math.max(...baseline),
+      Math.max(...errors) < 0.2 &&
+        (!old || Math.max(...errors) < Math.max(...baseline)),
       JSON.stringify(rows.at(-1)),
     );
     model.dispose();
