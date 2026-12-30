@@ -623,3 +623,6 @@ src/surface.ts 為本專案原創程序紋理與混合遮罩，src/understory.ts
 
 ## 0.2.48 · 滑翔補拍
 src/wingStroke.ts、src/flight.ts 由本專案原創，沿用既有三種猛禽與三種翼龍的骨架、動作及各自授權，無新增模型或外部依賴。docs/flight-0248.jpg 為本版實景拼圖，無新增費用。
+
+## 0.2.50 · 追蹤構圖
+docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實景拼圖。沿用原有飛行動物與 Babylon.js 描邊功能，無新增外部資產或費用。

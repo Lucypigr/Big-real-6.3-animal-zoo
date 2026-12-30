@@ -146,6 +146,22 @@ export function flightRadius(
   return (span * Math.max(vertical, horizontal / aspect)) / Math.sin(fov / 2);
 }
 
+// The membrane wing reel has a shallower vertical stroke than the raptor
+// reel. Keep the original margins for portrait, top views and side panels.
+export function membraneFit(
+  body: number, spread: number, span: number,
+  aspect: number, fov: number, beta: number, lower: number,
+) {
+  const tilt = Math.max(0, Math.min(1, (Math.sin(beta) - .58) / .32));
+  const blend = wideBlend(aspect) * tilt * tilt * (3 - 2 * tilt);
+  const sine = Math.sin(fov / 2);
+  const minimum = Math.max(lower, span * .62 / (aspect * sine),
+    span * (.48 + .18 * Math.cos(beta)) / sine);
+  const tighten = (radius: number) =>
+    radius - blend * Math.max(0, Math.min(radius * .31, radius - minimum));
+  return { body: tighten(body), spread: tighten(spread) };
+}
+
 // During a stationary feeding/drinking bout keep the same cheek in view.
 // A horizontal swipe or mouse orbit takes ownership until the next portrait.
 // Integrate on the presentation clock so paused and duplicate frames stay still.

@@ -99,6 +99,7 @@ import {
   portraitFov,
   trackingRadius,
   flightRadius,
+  membraneFit,
 } from "./portrait.ts";
 import {
   waterSheet,
@@ -817,7 +818,7 @@ export async function view(
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
   let school: number[] = [];
-  let highlightFish=true;
+  let highlightFish=true, highlightFlight=false;
   const rimColor=new C(1,.91,.61);
   let raining = false,
     dusk = false;
@@ -1733,7 +1734,7 @@ export async function view(
       asset,
       blob,
       bodyShadow,
-      fishMesh: swimmer ? root.getChildMeshes().find(m=>m.skeleton) as Mesh : undefined,
+      outlineMesh: swimmer || bird ? root.getChildMeshes().find(m=>m.skeleton) as Mesh : undefined,
       draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
@@ -2846,17 +2847,21 @@ export async function view(
       const distance = visual.positioned ? Math.hypot(dx, dz) : 0;
       if (animal) {
         const now = w.time + fraction;
-        const body=visual.fishMesh;
+        const body=visual.outlineMesh;
         if(body){
           // A narrow selection rim follows the actual skinned mesh, not a
           // second proxy. Fade it out as the real body fills the frame.
           const metresPerPixel=2*dist*Math.tan(cam.fov/2)/innerHeight;
           const span=catalog[a.species].length;
           const pixels=span*size/metresPerPixel;
-          const selected=highlightFish && school.includes(a.id) && pixels<64;
+          const selected=bird
+            ? highlightFlight && single && !close && !shot
+            : highlightFish && school.includes(a.id) && pixels<64;
           if(selected){
             body.outlineColor=rimColor;
-            body.outlineWidth=Math.min(span*.077,metresPerPixel*1.25/size)*Math.min(1,(64-pixels)/24);
+            body.outlineWidth=bird
+              ? Math.min(span * .017, metresPerPixel * 1.45 / size)
+              : Math.min(span*.077,metresPerPixel*1.25/size)*Math.min(1,(64-pixels)/24);
           }
           if(!!body.renderOutline!==selected)body.renderOutline=selected;
         }
@@ -3183,13 +3188,19 @@ export async function view(
           if (single && autoRadius !== undefined) {
             const profile = catalog[a.species];
             if ("span" in profile) {
-              const spread = flightRadius(
+              let spread = flightRadius(
                 profile.span * size,
                 aspect,
                 cam.fov,
                 cam.alpha + yaw,
                 cam.beta,
               );
+              if (isPterosaur(a.species) && !sidePanel && !portraitPanel && !shot) {
+                const fit = membraneFit(fitted, spread, profile.span * size,
+                  aspect, cam.fov, cam.beta, cam.lowerRadiusLimit ?? 0);
+                fitted = fit.body;
+                spread = fit.spread;
+              }
               const open = ease(u / 0.21) * ease((1 - u) / 0.21);
               autoRadius = cam.radius =
                 fitted + (fly ? open : 0) * Math.max(0, spread - fitted);
@@ -4244,6 +4255,8 @@ export async function view(
     focus,
     board,
     get following() { return follow; },
+    get highlightFlight(){return highlightFlight},
+    toggleFlight(){highlightFlight=!highlightFlight;cache?.invalidate()},
     get highlightFish(){return highlightFish},
     toggleFish(){highlightFish=!highlightFish;cache?.invalidate()},
     light,

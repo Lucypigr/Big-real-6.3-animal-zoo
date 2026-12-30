@@ -1,3 +1,4 @@
+import { flightRadius, trackingRadius, membraneFit } from "../src/portrait.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, edit, catalog, type World } from "../src/world.ts";
@@ -123,4 +124,31 @@ test("主拍末端連續取樣過渡至滑翔，保留著地時間", () => {
   assert.equal(flightFrame(.84).frame,106+40*(.84-.68)/.32);
   assert.ok(Math.abs(flightFrame(.84).frame-126)<1e-12);
   assert.equal(flightFrame(1).frame,146);
+});
+
+test("翼膜追蹤保留直向與俯視距離，橫向漸近且保留翼展與手動下限", () => {
+  for (const species of pterosaurs) {
+    for (const size of [growth(demo(species,true).animals[0],0).scale,1]) {
+      const span=catalog[species].span*size;
+      const limit=1.15*Math.sqrt(size);
+      for(const beta of [.08,.6,.82,1.05,1.21,1.49]){
+        for(const azimuth of [0,.65,1.04,Math.PI/2]){
+          let prior=0;
+          for(let i=42;i<=230;i++){
+            const aspect=i/100, fov=.8;
+            const base=trackingRadius(species,size,aspect,fov,beta);
+            const wing=flightRadius(span,aspect,fov,azimuth,beta);
+            const fit=membraneFit(base,wing,span,aspect,fov,beta,limit);
+            const distance=Math.max(fit.body,fit.spread);
+            if(aspect<=1||beta<=.6) assert.deepEqual(fit,{body:base,spread:wing});
+            if(aspect>=1.7 && beta>=1.21) assert.ok(distance<Math.max(base,wing));
+            assert.ok(distance>=limit-1e-8);
+            assert.ok(distance*aspect*Math.sin(fov/2)>=span*.5*Math.abs(Math.cos(azimuth)));
+            if(prior)assert.ok(Math.abs(prior-distance)<prior*.04);
+            prior=distance;
+          }
+        }
+      }
+    }
+  }
 });

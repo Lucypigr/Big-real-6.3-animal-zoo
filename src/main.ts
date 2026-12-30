@@ -592,10 +592,13 @@ function render() {
   section.classList.toggle("logbook", tab === "活動");
   const portrait = $("#portrait");
   const rim=$("#fish-rim");
-  rim.hidden=!!tab||!!tool||!v.school.length;
-  rim.classList.toggle("on",v.highlightFish);
-  rim.setAttribute("aria-pressed",String(v.highlightFish));
   const swimmer=w.animals[focusIndex];
+  const flyer=swimmer && v.following===swimmer.id && !v.companion &&
+    !v.close && catalog[swimmer.species].domain==="飛行";
+  const outlined=flyer ? v.highlightFlight : v.highlightFish;
+  rim.hidden=!!tab||!!tool||(!v.school.length&&!flyer);
+  rim.classList.toggle("on",outlined);
+  rim.setAttribute("aria-pressed",String(outlined));
   $("#regroup").hidden=!!tab||!!tool||!!v.scope||!!v.companion||v.close||!swimmer||
     v.following!==swimmer.id||shoal(w,swimmer).length<3;
   $("#track").textContent = v.scope ? "換臺" : "追蹤";
@@ -2786,9 +2789,12 @@ async function start() {
     render();
   });
   bind("#fish-rim",()=>{
-    v.toggleFish();
+    const fish=v.school.length>0;
+    if(fish) v.toggleFish();
+    else v.toggleFlight();
     render();
-    note(v.highlightFish?"小型魚體描邊已開啟":"已關閉描邊");
+    note((fish?v.highlightFish:v.highlightFlight)
+      ? (fish?"小型魚體":"飛行動物")+"描邊已開啟" : "已關閉描邊");
   });
   bind("#regroup", () => {
     const a=w.animals[focusIndex];
