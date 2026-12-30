@@ -776,3 +776,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 - 兩者由本專案 tools/stegosaur.py、stegosaurs.py、pebble.py 與 cavity.py 產生模型、蒙皮、動作及材質。沿用既有專案授權，無引用外部模型、圖片或動作。docs/plates-02139.jpg、docs/site-species-02139.jpg 為本版遊戲取樣。無新增費用。
 
 0.2.140 · docs/study-02140.jpg 由本專案 Chromium 截取，使用既有園區、赤狐及原創介面，無新增外部資源。
+
+0.2.140 · docs/pages-02140.jpg 為本專案正式網址的巨刺龍跟拍截圖，沿用既有遊戲資產。

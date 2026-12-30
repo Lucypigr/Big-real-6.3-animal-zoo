@@ -1,0 +1,73 @@
+// Read-only smoke test against the original Pages URL in a fresh profile.
+import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { catalog } from "../src/fauna.ts";
+import { extinct } from "../src/institute.ts";
+const url = "https://lucypigr.github.io/Big-real-6.3-animal-zoo/";
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+const hash = (b) => createHash("sha256").update(b).digest("hex");
+try {
+  const page = await browser.newPage({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const errors = [],
+    seen = new Map();
+  page.setDefaultTimeout(85000);
+  page.on("dialog", (d) => d.accept());
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (!r.url().startsWith(url)) return;
+    const key =
+      new URL(r.url()).pathname.slice(new URL(url).pathname.length) ||
+      "index.html";
+    if (!r.ok()) errors.push([key, r.status()]);
+    seen.set(key, r);
+  });
+  const check = async (file) => {
+    const response = seen.get(file);
+    assert.ok(response, file);
+    const actual = hash(await response.body());
+    assert.equal(actual, hash(readFileSync("dist/" + file)), file);
+    console.log(file, actual);
+  };
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await check("index.html");
+  await page.waitForFunction(() => !document.querySelector("#arrival")?.open);
+  await check("era.js");
+  const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+  await tap("暫停");
+  await tap("存檔");
+  const roster = page.locator(".roster-search small");
+  const names = Object.keys(catalog);
+  assert.equal(await roster.innerText(), names.length + " 種符合");
+  console.log(await roster.innerText());
+  await page.getByLabel("篩選物種").selectOption("史前");
+  assert.equal(
+    await roster.innerText(),
+    names.filter(extinct).length + " 種符合",
+  );
+  console.log("史前", await roster.innerText());
+  await tap("巨刺龍園");
+  await tap("追蹤");
+  await page.waitForFunction(() =>
+    performance
+      .getEntriesByType("resource")
+      .some((e) => e.name.includes("/gigantspinosaurus.glb")),
+  );
+  await check("gigantspinosaurus.glb");
+  await tap("繼續");
+  await page.waitForTimeout(3000);
+  await tap("暫停");
+  await page.screenshot({ path: process.env.OUT || "/tmp/era-live.jpg" });
+  assert.deepEqual(errors, []);
+  console.log("PASS", seen.size);
+} finally {
+  await browser.close();
+}

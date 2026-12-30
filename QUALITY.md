@@ -1253,3 +1253,7 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 ### 2026-12-30 · 0.2.140 · goal2 · 基準 a664384
 
 圖鑑 → 試算成體引進 → 選址 → 同址比較物種 → 比較兩天營運。src/speciesStudy.ts、speciesStudyPanel.ts、forecast.worker.js 與 intakeStudy.ts 共用正式模擬，分列原有和新引進動物、觀賞與現金。50 項測試、107 種同址重播、建置、靜態資源和兩條觸控路徑通過。詳見 docs/species-study-02140.md。107 候選，0 正式，未部署。下一階段持續推進史前物種和未完系統，保留正式驗收與 iPhone 缺口。
+
+### 2026-12-30 · 0.2.140 正式站
+
+goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網址 https://lucypigr.github.io/Big-real-6.3-animal-zoo/ 回讀 107 種及新版程式、模型。22 份舊版樣本升級、輪替及復原通過，詳見 docs/pages-02140.md。main、GDD 不變，Goal 2 後續候選不自動發布。
