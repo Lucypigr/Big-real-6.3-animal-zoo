@@ -1,0 +1,115 @@
+#valley {
+  position: fixed;
+  top: var(--top);
+  right: max(90px, env(safe-area-inset-right));
+  width: min(330px, 38vw);
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  color: #fffbe7;
+  background: linear-gradient(135deg, #173a33fa, #143e38f5);
+  border: 1px solid #dec48a99;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #081e2255;
+  padding: 0 9px 5px;
+  scrollbar-width: thin;
+}
+#valley .letterHead {
+  color: #f7d895;
+  font: 600 16px serif;
+  letter-spacing: 1px;
+  width: 100%;
+  text-align: left;
+  padding: 0 8px;
+}
+#valley .letterHead:after {
+  content: "−";
+  float: right;
+}
+#valley.folded .letterHead:after {
+  content: "＋";
+}
+#valley p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#valley strong {
+  display: block;
+  background: #f8f1db;
+  color: #1e453b;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 14px;
+}
+#valley .on {
+  background: #e6c886;
+  color: #163f37;
+  margin: 4px;
+}
+#valley.folded > *:not(.letterHead) {
+  display: none;
+}
+#valley.folded {
+  padding-bottom: 0;
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  #valley {
+    width: 37vw;
+    right: 78px;
+    top: calc(var(--top) + 56px);
+    max-height: calc(100dvh - 145px);
+  }
+  .learning section {
+    max-width: 46vw;
+  }
+}
+@media (orientation: portrait) {
+  #valley {
+    top: calc(var(--top) + 60px);
+    left: var(--left);
+    width: calc(100vw - 108px);
+    max-height: 30dvh;
+  }
+  .learning section {
+    max-height: calc(70dvh - 170px);
+  }
+}
+@media (orientation: landscape) {
+  .learning header b {
+    display: none;
+  }
+  #valley {
+    width: min(325px, calc(50vw - 126px));
+  }
+}
+@media (max-width: 760px) {
+  .learning output {
+    top: auto;
+    bottom: calc(var(--bottom) + 58px);
+    max-width: 72vw;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .learning section:not([hidden]) ~ output {
+    display: none;
+  }
+}
+@media (max-width: 690px) and (orientation: landscape) {
+  #valley {
+    font-size: 13px;
+    top: var(--top);
+    max-height: calc(100dvh - 84px);
+    right: 72px;
+    width: calc(50vw - 88px);
+  }
+  #valley strong,
+  #valley p {
+    font-size: 13px;
+  }
+  .learning header #info {
+    max-width: 130px;
+    font-size: 11px;
+  }
+}
+#valley .letterHead:focus-visible {
+  outline: 2px solid #f7d895;
+}

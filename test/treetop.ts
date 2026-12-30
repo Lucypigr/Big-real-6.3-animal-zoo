@@ -144,3 +144,21 @@ test("獼猴實際上橋期間兩端及棧道鎖定", () => {
   assert.equal(w.cash, cash);
   assert.deepEqual(load(w), w);
 });
+
+test("樹冠棧道和支架只清實際占地，拆除重載後原生樹不重生",async()=>{
+ const {naturalTree,treeLoss}=await import("../src/woodland.ts");
+ const before=fresh(),w=structuredClone(before);
+ for(const p of [62,92])assert.equal(buildCanopy(w,p),"");
+ assert.equal(buildBridge(w,62,92),"");
+ assert.deepEqual(treeLoss(before,w),[62]);
+ assert.equal(changeBridge(w,62,92,"拆除"),"");
+ assert.equal(changeCanopy(w,62,"拆除"),"");
+ assert.equal(naturalTree(load(w),62),undefined);
+ assert.deepEqual(naturalTree(w,79),naturalTree(before,79));
+ const span=fresh();
+ for(const p of [64,94])assert.equal(buildCanopy(span,p),"");
+ assert.equal(buildBridge(span,64,94),"");
+ assert.deepEqual(treeLoss(before,span),[79]);
+ assert.equal(changeBridge(span,64,94,"拆除"),"");
+ assert.equal(naturalTree(load(span),79),undefined);
+});

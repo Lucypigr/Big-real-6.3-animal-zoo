@@ -1,3 +1,4 @@
+import {valley as trainingValley,script,type Beat} from "./handover.ts";
 import {siteGrid} from "./siteGridView.ts";
 import {describeSite} from "./siteGrid.ts";
 import {naturalTree,treeLoss} from "./woodland.ts";
@@ -192,7 +193,8 @@ let w = demo(),
   focusIndex = -1;
 const note = (s: string) => ($("output").textContent = s);
 const section = $("section");
-const edits = new BuildHistory();
+let edits = new BuildHistory();
+let savedHistory:{edits:BuildHistory,world:World}|undefined;
 let grid:ReturnType<typeof siteGrid>|undefined;
 let gridOn=false;
 const gridTabs=new Set(["地景","建造","照護","路線施工","區域筆刷","自訂藍圖","模組茶屋","棲地富化","樹棲攀爬架","施工補給","引進試算","擴池","擴欄","林間旅宿","餐飲與衛生站"]);
@@ -200,8 +202,8 @@ function syncGrid(){
   if(!grid)return;
   const button=$("#grid");
   const visible=gridTabs.has(tab);
-  button.hidden=!visible;
-  button.setAttribute("aria-pressed",String(gridOn));
+  if(button.hidden===visible)button.hidden=!visible;
+  if(button.getAttribute("aria-pressed")!==String(gridOn))button.setAttribute("aria-pressed",String(gridOn));
   button.classList.toggle("on",gridOn);
   grid.show(visible&&gridOn ? roads.preview??brush.preview??w:undefined,
     visible&&gridOn&&paused&&tool&&isEdit(tool as Tool)?tool as Tool:undefined);
@@ -497,8 +499,170 @@ function serialize() {
     motion: v.motion(),
   });
 }
+const storyKey="biosphere.valley.v1", returnKey=storyKey+".return";
+const title="沉浸式新手教學（測試版）";
+type Lesson={chapter:number,step:number,checkpoint:string,past:string[],skips:number[]};
+type Original={raw:string,paused:boolean,speed:number,grid:boolean};
+let lesson:Lesson|undefined,original:Original|undefined;
+const letter=document.createElement("article");
+letter.id="valley";letter.hidden=true;
+document.body.append(letter);
+function pauseLesson(){
+ paused=true;$("#pause").textContent="繼續";
+}
+function archiveLesson(){
+ if(!lesson)return false;
+ try{
+  const raw=serialize();
+  decode(raw);
+  localStorage.setItem(storyKey,JSON.stringify({...lesson,raw}));
+  return true;
+ }catch{note("教學未能儲存，請確認瀏覽器空間。原園存檔未變。");return false}
+}
+function restoreOriginal(){
+ if(!original)return;
+ if(!archiveLesson()&&!confirm("本次教學進度未存下。仍要離開？"))return;
+ const back=original,d=decode(back.raw);
+ lesson=original=undefined;
+ try{sessionStorage.removeItem(returnKey)}catch{}
+ destination?.dispose(false,true);destination=undefined;
+ letter.hidden=true;document.body.classList.remove("learning");
+ gridOn=back.grid;grid?.clear();
+ paused=back.paused; speed=back.speed;
+ $("#speed").textContent=speed+"×";$("#pause").textContent=paused?"繼續":"暫停";
+ replace(savedHistory?.world??d.world,d.motion);
+ if(savedHistory){edits=savedHistory.edits;savedHistory=undefined}
+ note("已返回原園區");
+}
+function beginStory(resume:boolean){
+ try{
+  const data=resume?JSON.parse(localStorage.getItem(storyKey)??"null"):null;
+  const next:Lesson=resume?data:{chapter:0,step:0,checkpoint:"",past:[],skips:[]};
+  if(!Number.isInteger(next.chapter)||!script[next.chapter]||!Number.isInteger(next.step)||next.step<0||next.step>script[next.chapter].length-2||!Array.isArray(next.skips))throw Error();
+  if(resume){
+   decode(next.checkpoint);
+   if(!Array.isArray(next.past)||next.past.length!==next.chapter)throw Error();
+   for(const entry of next.past)decode(entry);
+  }
+  const park=resume?decode(data.raw):{world:trainingValley(),motion:undefined};
+  if(!original){
+   const back={raw:serialize(),paused,speed,grid:gridOn};
+   decode(back.raw);
+   sessionStorage.setItem(returnKey,JSON.stringify(back));
+   original=back;
+   savedHistory={edits,world:w};edits=new BuildHistory();
+  }
+  lesson=next;
+  pauseLesson();speed=1;$("#speed").textContent="1×";gridOn=false;grid?.clear();
+  replace(park.world,park.motion);
+  if(!resume)next.checkpoint=serialize();
+  document.body.classList.add("learning");letter.hidden=false;
+  showBeat();archiveLesson();
+ }catch{note("無法開啟教學，請檢查儲存空間或教學檔。原園檔案保留。")}
+}
+function startChapter(skip=false){
+ const l=lesson!;
+ if(l.chapter===script.length-1){if(skip)l.skips.push(l.chapter);restoreOriginal();return}
+ if(skip)l.skips.push(l.chapter);
+ l.past.push(l.checkpoint);
+ pauseLesson();l.chapter++;l.step=0;l.checkpoint=serialize();
+ tab="";tool=null;render();edits.clear();showBeat();archiveLesson();
+}
+let destination:ReturnType<typeof mark>|undefined;
+function locateBeat(){
+ destination?.dispose(false,true);destination=undefined;
+ if(!lesson)return;
+ const site=(script[lesson.chapter].slice(2) as Beat[])[lesson.step]?.[3];
+ if(site===undefined)return;
+ if([83,151,152,105,92,56].includes(site))destination=mark(v,[site]);
+ focusIndex=-1;v.visitSite(site);
+ v.cam.target.copyFrom(v.position(site));v.cam.radius=innerWidth>innerHeight?21:17;v.cam.beta=.52;
+}
+function showBeat(locate=true){
+ const l=lesson!;
+ const [name,success,...beats]=script[l.chapter],beat=beats[l.step];
+ if(locate)locateBeat();
+ letter.replaceChildren();
+ letter.dataset.chapter=String(l.chapter+1);letter.dataset.step=String(l.step);
+ letter.className="";
+ const control=(label:string,fn:()=>void)=>{
+  const b=document.createElement("button");b.textContent=label;b.onclick=fn;letter.append(b);return b;
+ };
+ const head=control("秋禾  ⁄  "+(l.chapter+1)+" · "+name,()=>letter.classList.toggle("folded"));
+ head.className="letterHead";head.title="收合或展開交接本";
+ const text=document.createElement("p"),guide=document.createElement("strong");
+ text.textContent=beat?beat[0]:success;
+ guide.textContent=beat?beat[1]:l.chapter===11?(l.skips.length?"巡園結束 · 跳過 "+l.skips.length+" 章":"十二章完成 · 霧溪谷交接完畢"):"✓ "+name+" · 交接完成";
+ letter.append(text,guide);
+ if(beat&&l.step&&!beat[3]&&[5,6,10,11].includes(l.chapter))guide.title="若離開原面板，可從營運重新進入。";
+ if(!beat)control(l.chapter===11?"返回原園區":"下一章",()=>startChapter()).className="on";
+ if(beat?.[3]!==undefined)control("定位",locateBeat);
+ control("交接本",()=>{pauseLesson();tab="存檔";tool=null;render()});
+ letter.scrollTop=0;
+}
+function observeStory(clicked="",zoom=false){
+ const l=lesson;
+ if(!l)return;
+ const beat=(script[l.chapter][l.step+2] as Beat|undefined);
+ if(!beat||!beat[2]({w,tab,follow:v.following,grid:gridOn,clicked,zoom}))return;
+ l.step++;
+ pauseLesson();
+ if(l.step===script[l.chapter].length-2){tab="";tool=null;render()}
+ showBeat();archiveLesson();
+}
+document.addEventListener("click",event=>{
+ if(!lesson||!(event.target instanceof Element)||letter.contains(event.target))return;
+ const label=event.target.closest("button")?.textContent??"";
+ if(label==="專員護送")locateBeat();
+ observeStory(label);
+});
+window.addEventListener("pagehide",()=>{if(lesson)archiveLesson()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&lesson)archiveLesson()});
+function storyMenu(p:HTMLElement,action:(label:string,fn:()=>void,active?:boolean)=>HTMLElement){
+ const l=lesson;
+ p.textContent="霧溪谷：園長的交接\n"+(l?"第 "+(l.chapter+1)+" 章 · "+script[l.chapter][0]+"　獨立進度":"跟著林秋禾巡園，從早班走到最後一把鑰匙。十二章另存，原園區會留在原地。");
+ if(l){
+  action("繼續教學",()=>{tab="";render();showBeat()},true);
+  action("儲存教學",()=>{if(archiveLesson())note("已儲存交接進度")});
+  action("返回原園區",restoreOriginal);
+  action("重試本章",()=>{
+   if(!confirm("回到本章開頭？本章練習將重來。"))return;
+   const d=decode(l.checkpoint);l.step=0;gridOn=false;grid?.clear();pauseLesson();replace(d.world,d.motion);showBeat();archiveLesson();
+  });
+  if(l.chapter)action("回到前章",()=>{
+   if(!confirm("還原上一章開頭的園況？這會回退教學進度。"))return;
+   const raw=l.past.at(-1)!;
+   const d=decode(raw);
+   l.chapter--;l.step=0;l.checkpoint=raw;l.past.pop();l.skips=l.skips.filter(n=>n<l.chapter);
+   gridOn=false;grid?.clear();pauseLesson();replace(d.world,d.motion);showBeat();archiveLesson();
+  });
+  action("重看對話",()=>{
+   const [name,success,...beats]=script[l.chapter];
+   const last=Math.min(l.step,beats.length-1);
+   const preview=(i:number)=>{
+    section.replaceChildren(p);
+    p.textContent=name+"　"+(i+1)+" / "+(last+1)+"\n"+beats[i][0]+"\n"+beats[i][1]+(l.step===beats.length&&i===last?"\n"+success:"");
+    if(i)action("上一段",()=>preview(i-1));
+    if(i<last)action("下一段",()=>preview(i+1));
+    action("回交接本",render);
+   };
+   preview(0)
+  });
+  action("跳過本章",()=>{if(confirm("保留現況並略過本章？後續若需要，仍須自行完成前置工作。"))startChapter(true)});
+ }
+ let exists=false;
+ try{exists=!!localStorage.getItem(storyKey)}catch{}
+ if(!l&&exists)action("繼續教學",()=>beginStory(true),true);
+ action(exists||l?"重新開始":"開始教學",()=>{
+  if((exists||l)&&!confirm("重新開始會替換教學進度，原園區不變。"))return;
+  beginStory(false);
+ },!l&&!exists);
+ if(!l)action("返回原園區",()=>{tab="";render()});
+}
+
 let pauseAutosave = false;
 function save(slot: string) {
+  if(lesson){if(slot!=="自動"){note("請先從交接本返回原園區再切換園區");return false}return archiveLesson()}
   try {
     const raw = serialize();
     rotate(localStorage, key + slot, raw);
@@ -832,6 +996,7 @@ function render() {
       action((side===undefined?"確認引進 $":"確認"+work+"及引進 $")+plan.cost,()=>{
         if(!paused||tab!=="引進試算"||candidate!==current||site!==current.site||party!==current.party||side!==current.side||second!==current.second)return;
         if(JSON.stringify(w)!==source){render();note("園況已變動，請重新確認");return;}
+        if(!approveTrees(plan.next))return;
         edits.clear();
         w=plan.next;
         focusIndex=w.animals.indexOf(plan.added[0]);
@@ -858,6 +1023,7 @@ function render() {
         : "\n" + repair.reason + "。可先另闢補給通道。");
     const commit = (next: World, intact: boolean) => {
       if (tab !== "施工補給" || !paused || source !== JSON.stringify(w)) return;
+      if(!approveTrees(next))return;
       edits.record(w, source, next);
       applyLayout(next, intact ? "施工完成，補給通路已保留" : "補給中斷 · 營運 → 補給通道檢查");
       audio.build();
@@ -1023,6 +1189,7 @@ function render() {
     }
   } else if(tab==="雙岸擴建"){
     lodgePanel(w,p,action,(next)=>{
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"氣球與旅宿已開放，營運可檢修與調價");
       audio.build();
@@ -1030,12 +1197,14 @@ function render() {
   } else if(tab==="樹冠猴園"){
     grovePanel(w,p,action,next=>{
       if(!paused||tab!=="樹冠猴園")return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"樹冠猴園完工 · 請至營運開園並繼續");
       audio.build();
     },()=>{tab="建造";render()});
   } else if(tab==="雙岸羚谷"){
     riverPanel(w,p,action,(next)=>{
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"雙岸羚谷完工 · 請至營運開園並繼續");
       audio.build();
@@ -1093,6 +1262,7 @@ function render() {
           section.scrollTop = 0;
           return;
         }
+        if(!approveTrees(result.world))return;
         audio.clear();
         w = result.world;
         v.focus();
@@ -1210,6 +1380,7 @@ function render() {
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       (next,n)=>{
         if(!paused||tab!=="樹棲攀爬架")return;
+        if(!approveTrees(next))return;
         edits.record(w,JSON.stringify(w),next);
         applyLayout(next,"樹棲設施已更新 · 暫停中可從建造撤銷");
         look(n);audio.build();
@@ -1270,7 +1441,7 @@ function render() {
       id=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       note,next=>{
-        edits.clear();applyLayout(next,next.boat?.line?"碼頭完工":"已拆除碼頭");audio.build();
+        if(!approveTrees(next))return;edits.clear();applyLayout(next,next.boat?.line?"碼頭完工":"已拆除碼頭");audio.build();
         tab="觀光船";render();
       });
   } else if (tab==="繫留氣球"){
@@ -1278,7 +1449,7 @@ function render() {
       (id)=>{tab="";tool=null;focusIndex=id;v.focus(id);render()},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       note,(next)=>{
-        edits.clear();applyLayout(next,next.balloon?.line?"繫留坪完工":"已拆除繫留坪");audio.build();
+        if(!approveTrees(next))return;edits.clear();applyLayout(next,next.balloon?.line?"繫留坪完工":"已拆除繫留坪");audio.build();
         tab="繫留氣球";render();
       });
   } else if (tab === "纜車") {
@@ -1361,6 +1532,7 @@ function render() {
   } else if(tab==="門店試算" && paused){
     closeForecast=siteStudyPanel(w,shopRole,p,action,()=>{tab="員工班表";render()},next=>{
       if(!paused||tab!=="門店試算")return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"門店方案已套用 · 暫停時可從建造撤銷");
     });
@@ -1390,7 +1562,7 @@ function render() {
     );
   } else if (tab === "園區診療站") {
     refreshCare=clinicPanel(w,p,action,()=>{tab="獸醫";render()},
-      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="園區診療站";render()},
+      next=>{if(!approveTrees(next))return;edits.clear();applyLayout(next,"施工完成");audio.build();tab="園區診療站";render()},
       n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note("園區診療站 · 藥房")},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       ()=>edits.clear());
@@ -1423,6 +1595,7 @@ function render() {
     });
     const commit = (next: World, label: string) => {
       if (!current()) return;
+      if(!approveTrees(next))return;
       edits.record(w,source,next);
       applyLayout(next,label);
       audio.build();
@@ -1473,6 +1646,7 @@ function render() {
   } else if(tab==="水閘救援站"){
     sluicePanel(w,p,action,next=>{
       if(!paused||tab!=="水閘救援站")return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,next.watch?.sluice?"水閘已啟用 · 安全中心可封園演練":"水閘與緩衝池已拆除，保留岸站通道");
       audio.build();
@@ -1610,6 +1784,7 @@ function render() {
   } else if (tab === "十天現金流" && paused) {
     closeForecast=cashPanel(w,p,action,()=>{tab="財務";render()},next=>{
       if (!paused || tab!=="十天現金流") return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"營運方案已套用 · 暫停時可從建造撤銷");
     });
@@ -1672,6 +1847,7 @@ function render() {
       const next=plan.world;
       action(species+"與梅花鹿 $"+plan.cost,()=>{
         if(!paused||tab!=="邊界演練")return;
+        if(!approveTrees(next))return;
         edits.record(w,JSON.stringify(w),next);
         applyLayout(next,"演練園完工 · 營運 → 混養管理可永久隔離");
         audio.build();
@@ -1687,6 +1863,7 @@ function render() {
       const snapshot=JSON.stringify(w);
       action("修築隔離圍欄 $"+plan.cost,()=>{
         if(!paused||tab!=="隔離試算"||JSON.stringify(w)!==snapshot)return note("園況已變，請重新試算");
+        if(!approveTrees(next))return;
         edits.record(w,snapshot,next);
         applyLayout(next,"隔離完成 · 暫停時可從建造撤銷");
         audio.build();
@@ -1750,6 +1927,7 @@ function render() {
   } else if (tab === "補給比較") {
     closeForecast=studyPanel(w,p,action,next=>{
       if(!paused||tab!=="補給比較")return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"補給方案已套用 · 暫停時可從建造撤銷");
       audio.build();
@@ -1761,6 +1939,7 @@ function render() {
       action("比較補給方案",()=>{tab="補給比較";render()});
     accessPanel(w,p,action,(next)=>{
       if(!paused||tab!=="補給通道檢查")return;
+      if(!approveTrees(next))return;
       edits.record(w,JSON.stringify(w),next);
       applyLayout(next,"補給通路施工完成 · 暫停時可從建造撤銷");
       audio.build();
@@ -1800,6 +1979,7 @@ function render() {
       render();
     },()=>edits.clear(),tab==="排水熱圖"?"排水":"福利");
   } else if (tab === "營運") {
+    if(!lesson)action(title,()=>{tab=title;render()},true);
     action("補給通道檢查",()=>{
       if(!paused)$("#pause").click();
       tab="補給通道檢查";
@@ -2110,6 +2290,7 @@ function render() {
       shoreMark = mark(v,cells);
       action("確認擴池 $" + plan.cost, () => {
         if (!paused || tab !== "擴池" || source !== JSON.stringify(w)) return;
+        if(!approveTrees(next))return;
         edits.record(w,source,next);
         applyLayout(next,"擴池完成 · 暫停時可在建造撤銷");
         audio.build();
@@ -2147,6 +2328,7 @@ function render() {
       if(!paused || tab!=="成年試算")return false;
       const draft=water?waterDraft(w,first,tile):trayDraft(w,first,tile,from);
       if(!draft)return false;
+      if(!approveTrees(draft))return false;
       edits.record(w,JSON.stringify(w),draft);
       applyLayout(draft,(water?"飲水池":"食臺")+"完工 · 尚未配對，可至建造撤銷");
       audio.build();
@@ -2242,7 +2424,7 @@ function render() {
   } else if(tab==="餐飲與衛生站"){
     refreshCare=amenityPanel(w,p,action,()=>{tab="營運";render()},
       ()=>{edits.clear();v.rebuild()},
-      next=>{edits.clear();applyLayout(next,"施工完成");audio.build();tab="餐飲與衛生站";render()},
+      next=>{if(!approveTrees(next))return;edits.clear();applyLayout(next,"施工完成");audio.build();tab="餐飲與衛生站";render()},
       n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note(w.amenities!.sites[n].kind+" · 服務現場")},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)});
   } else if (tab === "林間旅宿") {
@@ -2266,6 +2448,7 @@ function render() {
       w, p, action, () => { tab = "營運"; render(); },
       (i) => {
         const before = paused ? JSON.stringify(w) : undefined;
+        if(naturalTree(w,i)&&!confirm(plotName(i)+" 將清除 1 棵樹，繼續施工？"))return "已取消施工";
         const err = edit(w, i, "禮品店");
         if (err) return err;
         grid?.clear();
@@ -2823,7 +3006,10 @@ function render() {
         render();
       },
     );
+  } else if (tab === title || (lesson&&tab==="存檔")) {
+    storyMenu(p,action);
   } else if (tab === "存檔") {
+    action(title,()=>{tab=title;render()},true);
     action("園區與情境交換", () => {
       tab = "交換";
       render();
@@ -3195,6 +3381,15 @@ async function start() {
   } catch {
     invalid = true;
   }
+  try{
+    const raw=sessionStorage.getItem(returnKey);
+    if(raw){
+      const back:Original=JSON.parse(raw);
+      restored=decode(back.raw);w=restored.world;
+      paused=true;$("#pause").textContent="繼續";
+      sessionStorage.removeItem(returnKey);
+    }
+  }catch{note("原園區暫存無法讀取，已保留原存檔")}
   progress("啟動繪圖引擎");
   v = await view(
     document.querySelector("canvas")!,
@@ -3342,6 +3537,7 @@ async function start() {
       76,
       Math.max(v.cam.lowerRadiusLimit ?? 2, before * scale),
     );
+    if(lesson&&v.cam.radius!==before)observeStory("",true);
     if (w.training && v.cam.radius !== before) w.training.zoom = true;
   }
   bind("#zoom", () => zoomBy(0.72));
@@ -3516,6 +3712,7 @@ async function start() {
     if (location.search.includes("lab") && frames.length < 60000)
       frames.push(dt);
     if (!suspended) {
+      if(lesson)observeStory();
       if(gridOn||$("#grid").hidden===gridTabs.has(tab))syncGrid();
       const inspecting =
         !section.hidden && (tab === "繁育" || tab === "個體" || tab === "活動");
@@ -3729,7 +3926,7 @@ async function start() {
     note("自動存檔異常，暫停自動寫入。請至存檔查看。");
   }
   setInterval(() => {
-    if (!pauseAutosave) save("自動");
+    if (lesson||!pauseAutosave) save("自動");
   }, 60000);
 }
 start().catch((e) => {

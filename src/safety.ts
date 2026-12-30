@@ -204,6 +204,10 @@ function candidate(w: World, fences: boolean) {
     }
   }
 }
+// Read-only eligibility for the handover drill. Keep the real safety exclusions.
+export function drillReady(w:World){
+ return !!w.watch&&!w.watch.incident&&!!candidate(w,false);
+}
 function clearVisitors(w: World) {
   w.open = false;
   evacuateRide(w);

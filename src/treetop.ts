@@ -1,3 +1,4 @@
+import {nativeOak} from "./woodland.ts";
 import { N, type World } from "./world.ts";
 import {
   canClimb,
@@ -156,6 +157,7 @@ export function changeBridge(w: World, a: number, b: number, op: Job) {
     repairs: 0,
   });
   if (op === "搭建") {
+    for(const p of tiles) if(nativeOak(p))w.land[p].clearedOak=true;
     t[gap(a, b) === 2 ? "short" : "long"]++;
     t.lines.push({
       from: Math.min(a, b),

@@ -138,6 +138,12 @@ const operations = JSON.parse(
   fs.readFileSync("docs/estate-01116.json", "utf8"),
 );
 for (const [i, park] of baseline.entries()) {
+  // New builds remember exactly the original oak sites occupied by this
+  // blueprint. Keep the 0adafff fixture and its migration checks unchanged.
+  for (const tile of [27,62,76,79,88,151,153,163,196,198,203,205]) {
+    assert.equal(park.land[tile].type,tile===79?"池塘":"圍欄");
+    park.land[tile].clearedOak=true;
+  }
   for (const a of park.animals) {
     if (a.rearedSince !== undefined) continue;
     const phase = phases.find((q) => q.lots.some((l) => l.tool === a.species));

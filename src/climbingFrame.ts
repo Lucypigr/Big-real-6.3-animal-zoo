@@ -1,3 +1,4 @@
+import {nativeOak} from "./woodland.ts";
 import {underBridge,linked,crossing} from "./treetop.ts";
 import type { World } from "./world.ts";
 import { safetyLock } from "./safety.ts";
@@ -73,6 +74,7 @@ export function changeCanopy(w: World, p: number, op: CanopyWork) {
     openLedger(w);
     const h = (w.canopy ??= { version: 1, sites: {}, builds: 0, repairs: 0 });
     if (building) {
+      if(nativeOak(p))w.land[p].clearedOak=true;
       h.builds++;
       h.sites[p] = { open: true, uses: 0, serviced: 0 };
     } else if (op === "維護") {
