@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -103,6 +104,50 @@ try {
       ).length === 2,
   );
   await shot("會合");
+  if (process.env.WALK) {
+    assert.equal(live.time, 2004);
+    await p.evaluate(() => lab.v.engine.stopRenderLoop());
+    const samples = [];
+    for (let i = 0; i < 12; i++) {
+      const sample = await p.evaluate((w) => {
+        Object.assign(lab.world(), w);
+        const { v } = lab;
+        v.engine.beginFrame();
+        v.draw(1, 0);
+        v.engine.endFrame();
+        const actor = v.scene.transformNodes.find(
+          (m) => m.name === "actor" && m.metadata?.id === 1,
+        );
+        const rig = actor.getChildMeshes().find((m) => m.skeleton).skeleton;
+        const joint = (name) =>
+          rig.bones.find((b) => b.name === name).getTransformNode()
+            .absolutePosition;
+        return {
+          time: w.time,
+          y: actor.position.y,
+          span: joint("wing_tip_L").subtract(joint("wing_tip_R")).length(),
+          feet: ["L", "R"].map((side) => joint("Foot_" + side).y),
+          jpg: v.engine
+            .getRenderingCanvas()
+            .toDataURL("image/jpeg", 0.9)
+            .split(",")[1],
+        };
+      }, live);
+      const { jpg, ...row } = sample;
+      fs.writeFileSync(
+        process.env.WALK + "/" + i + ".jpg",
+        Buffer.from(jpg, "base64"),
+      );
+      samples.push(row);
+      tick(live);
+    }
+    fs.writeFileSync(
+      process.env.WALK + "/walk.json",
+      JSON.stringify(samples, null, 2),
+    );
+    assert.ok(samples.every((r) => Math.abs(r.y) < 0.01));
+    assert.ok(samples.some((r) => Math.abs(r.feet[0] - r.feet[1]) > 0.02));
+  }
   assert.deepEqual(errors, []);
   console.log("PASS", species, live.time);
 } finally {

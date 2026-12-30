@@ -3,6 +3,14 @@ import type { World } from "./world.ts";
 type Animal = World["animals"][number];
 export type Passage = { length: number; crossed: number; crest?: number };
 export const maxRun = 4;
+
+// Walk the last level approach to a companion. Never switch gait during
+// a reserved flight, including its last cell after crossing a ridge.
+export function flightSegment(w: World, a: Animal) {
+  const from = w.land[a.p], to = w.land[a.path[0]];
+  return from.type === "草地" && to?.type === "草地" &&
+    !(a.action === "社交" && !a.passage && a.path.length === 1 && from.h === to.h);
+}
 export function held(a: Animal) {
   return a.passage ? a.passage.length - a.passage.crossed : 1;
 }

@@ -126,7 +126,7 @@ import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { visibleGrowth as growth, proportions, seniorAt } from "./growth.ts";
 import { wingStroke } from "./wingStroke.ts";
-import { practiceStroke, flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
+import { flightSegment, practiceStroke, flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -2633,9 +2633,7 @@ export async function view(
         bird &&
         !waiting &&
         !stepping &&
-        a.path.length &&
-        w.land[a.p].type === "草地" &&
-        w.land[to].type === "草地"
+        flightSegment(w,a)
           ? flightArc(progress, a.passage?.length, a.passage?.crossed)
           : undefined;
       const current = V.Lerp(

@@ -252,12 +252,81 @@ test("同一步進食先扣健康再清空飢餓，成年試算能追溯原因�
   assert.equal(actual.cash,plan.cash);
 });
 
-test("增設食臺跳過中途透支的位置，即使該方案期末有盈餘",()=>{
- const w=demo("白腹海鵰");
- while(w.time<600)tick(w);
- const unsafe=projectRearing(trayDraft(w,1,156)!,1,2);
- assert.ok(unsafe.lowest!<0 && unsafe.cash!>0 && unsafe.minHealth===100);
- const safe=trialTrays(w,1,2);
- assert.ok(safe && safe.health===100 && safe.lowest>=0);
- assert.notEqual(safe.tile,156);
+test("增設食臺跳過中途透支的位置，即使該方案期末有盈餘", () => {
+  const w = demo("白腹海鵰");
+  while (w.time < 600) tick(w);
+  const original = projectRearing(trayDraft(w, 1, 156)!, 1, 2);
+  assert.ok(
+    original.lowest! < 0 && original.cash! < 0 && original.minHealth === 100,
+  );
+  assert.equal(trialTrays(w, 1, 2)?.tile, 157);
+  // Isolate the temporary deficit with a synthetic opening cash reserve.
+  w.cash += 220;
+  const unsafe = projectRearing(trayDraft(w, 1, 156)!, 1, 2);
+  assert.ok(unsafe.lowest! < 0 && unsafe.cash! > 0 && unsafe.minHealth === 100);
+  const safe = trialTrays(w, 1, 2);
+  assert.ok(safe && safe.health === 100 && safe.lowest >= 0);
+  assert.notEqual(safe.tile, 156);
+});
+
+import { readFileSync } from "node:fs";
+import { flightSegment } from "../src/flight.ts";
+import { inFlight, planarContact } from "../src/encounters.ts";
+
+test("舊版飛越接觸讀檔保留歷史，雙方解除即時互動，單邊偽造仍拒載", () => {
+  const raw = readFileSync(
+    new URL("./fixtures/flyby-f2ad74b.json", import.meta.url),
+    "utf8",
+  );
+  const original = JSON.parse(raw);
+  const [a, b] = original.world.animals;
+  assert.ok(planarContact(original.world, a, b));
+  assert.ok(inFlight(original.world, b));
+  assert.ok(!compatible(original.world, a, b));
+  assert.ok(a.memory && b.memory);
+  const restored = decode(raw);
+  delete a.contact;
+  assert.throws(() => decode(JSON.stringify(original)));
+  delete b.contact;
+  assert.deepEqual(restored.world, original.world);
+  assert.deepEqual(decode(JSON.stringify(restored)).world, restored.world);
+});
+
+test("哈斯特鷹最後一格步行接近，連飛跨格、巡遊和坡地仍保留飛行", () => {
+  let w = demo("哈斯特鷹");
+  while (w.time < 300) tick(w);
+  w = trayDraft(w, 1, 142)!;
+  assert.equal(begin(w, 1, 2), "");
+  while (w.time < 2004) tick(w);
+  const [a, b] = w.animals;
+  assert.equal(a.brood?.laid, w.time);
+  assert.equal(a.action, "社交");
+  assert.equal(a.path.length, 1);
+  assert.ok(a.t > 0 && !flightSegment(w, a) && compatible(w, a, b));
+  assert.equal(a.memory?.at, w.time);
+  const pass = { ...a, t: 0, passage: { length: 2, crossed: 1 } };
+  assert.ok(inFlight(w, pass) && !compatible(w, pass, b));
+  assert.ok(!compatible(w, { ...a, action: "巡遊" }, b));
+  assert.ok(inFlight(w, { ...a, path: [...a.path, a.p] }));
+  w.land[a.path[0]].h++;
+  assert.ok(inFlight(w, a));
+});
+
+test("哈斯特鷹自然落地相遇後完成一次互動，途中讀檔仍只記一次", () => {
+  const w = demo("哈斯特鷹");
+  while (w.time < 6000 && !w.animals[0].contact) tick(w);
+  const [a, b] = w.animals;
+  assert.equal(a.contact?.since, w.time);
+  assert.ok(!a.path.length && !b.path.length);
+  assert.ok(a.timer >= recognitionTicks && b.timer >= recognitionTicks);
+  const next = decode(JSON.stringify({ world: w, date: "2026-12-30" })).world;
+  for (let i = 0; i < recognitionTicks; i++) {
+    tick(next);
+    for (const actor of next.animals) assert.ok(!inFlight(next, actor));
+  }
+  for (const actor of next.animals) {
+    assert.equal(actor.memory?.at, w.time + recognitionTicks - 1);
+    assert.equal(actor.memory?.count, 1);
+    assert.equal(actor.journal?.filter((e) => e.kind === "互動").length, 1);
+  }
 });

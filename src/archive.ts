@@ -59,7 +59,7 @@ import { validFamilies } from "./family.ts";
 import { validJournal } from "./journal.ts";
 import { validWalk } from "./crowd.ts";
 import { maxRun, runway, held, validCrest } from "./flight.ts";
-import { compatible, recognitionTicks } from "./encounters.ts";
+import { inFlight, planarContact, recognitionTicks } from "./encounters.ts";
 import {
   hire,
   serviceRules,
@@ -300,7 +300,7 @@ function parse(
       const b = byId.get(a.contact?.peer);
       requireValue(
         !!b &&
-          compatible(w, a, b) &&
+          planarContact(w, a, b) &&
           b.contact?.peer === a.id &&
           b.contact.since === a.contact.since &&
           int(a.contact.since) &&
@@ -517,6 +517,14 @@ function parse(
       );
     }
     requireValue(validGroup(w) && validPassports([w,...(w.peers??[])]));
+  }
+  // Older parks could save a reciprocal contact during a fly-by.
+  // Validate both sides before clearing only the transient interaction.
+  for (const a of w.animals) {
+    if (a.contact && inFlight(w, a)) {
+      delete byId.get(a.contact.peer)!.contact;
+      delete a.contact;
+    }
   }
   return data;
 }

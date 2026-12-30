@@ -1,0 +1,134 @@
+[
+  {
+    "species": "黑鳶",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 0,
+    "airborne": 0,
+    "records": 0,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 3589
+  },
+  {
+    "species": "黑鳶",
+    "paired": true,
+    "steps": 726,
+    "contacts": 10,
+    "airborne": 0,
+    "records": 1,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 339
+  },
+  {
+    "species": "白腹海鵰",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 0,
+    "airborne": 0,
+    "records": 0,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 3589
+  },
+  {
+    "species": "白腹海鵰",
+    "paired": true,
+    "steps": 726,
+    "contacts": 10,
+    "airborne": 0,
+    "records": 1,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 339
+  },
+  {
+    "species": "哈斯特鷹",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 83,
+    "airborne": 63,
+    "records": 4,
+    "falseMemories": 4,
+    "peak": 0.48,
+    "flights": 3615
+  },
+  {
+    "species": "哈斯特鷹",
+    "paired": true,
+    "steps": 1300,
+    "contacts": 10,
+    "airborne": 0,
+    "records": 1,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 563
+  },
+  {
+    "species": "喙嘴翼龍",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 9,
+    "airborne": 6,
+    "records": 0,
+    "falseMemories": 0,
+    "peak": 0.48,
+    "flights": 3646
+  },
+  {
+    "species": "喙嘴翼龍",
+    "paired": true,
+    "steps": 1046,
+    "contacts": 10,
+    "airborne": 10,
+    "records": 1,
+    "falseMemories": 1,
+    "peak": 0.48,
+    "flights": 599
+  },
+  {
+    "species": "矛頜翼龍",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 83,
+    "airborne": 63,
+    "records": 4,
+    "falseMemories": 4,
+    "peak": 0.48,
+    "flights": 3615
+  },
+  {
+    "species": "矛頜翼龍",
+    "paired": true,
+    "steps": 1300,
+    "contacts": 10,
+    "airborne": 0,
+    "records": 1,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 563
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "paired": false,
+    "steps": 6000,
+    "contacts": 23,
+    "airborne": 18,
+    "records": 1,
+    "falseMemories": 1,
+    "peak": 0.48,
+    "flights": 3350
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "paired": true,
+    "steps": 524,
+    "contacts": 12,
+    "airborne": 0,
+    "records": 1,
+    "falseMemories": 0,
+    "peak": 0,
+    "flights": 274
+  }
+]
