@@ -133,6 +133,7 @@ export function personnelPanel(
       (w.workzones?.[effectiveCrew(w, r)] ? "自訂分區" : district(w, r));
     const status = (who: typeof m) =>
       who.status +
+      (who.spare ? " · 攜備料" : "") +
       (who.staff.job === null ? "" : " · " + label(w, who.staff.job));
     const other = second ? a : a.partner;
     const brief = () =>
@@ -291,8 +292,13 @@ export function personnelPanel(
             Math.floor((w.time % 600) / 10) +
             " 秒 · " +
             (working(w, m) ? "排班中" : "未排班") +
-            "。收班後完成在途工單並計薪至返回。故障先於區內偏好。",
+            "。收班後完成在途工單並計薪至返回。故障先於區內偏好。\n連站每趟最多兩單，有餘料才攜帶第二組。下班或疲勞滿就返站。",
         );
+      action(m.paired ? "改為單站檢修" : "啟用連站檢修", () => {
+        if (m.paired) delete m.paired;
+        else m.paired = true;
+        run("", m.paired ? "下次出發可攜備料" : "完成在手工單後返站");
+      });
       for (const shift of shifts)
         action(
           shift,

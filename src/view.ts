@@ -1,4 +1,5 @@
 import {sluiceDisplay} from "./sluiceView.ts";
+import {rescueTicks} from "./staffSkill.ts";
 import {openBreach,rescueFlight} from "./safety.ts";
 import {isFelid,felineModels} from "./felids.ts";
 import {predatorPair} from "./mixing.ts";
@@ -2455,6 +2456,12 @@ export async function view(
       const alertPair = animal && (a.action==="伏低觀察" || a.action==="追逐" || a.action==="警戒")
         ? w.mixing?.alerts.find(e=>e.hunter===a.id || e.target===a.id) : undefined;
       const rival = alertPair && w.animals.find(b=>b.id===(alertPair.hunter===a.id?alertPair.target:alertPair.hunter));
+      const rescue = w.watch?.incident;
+      // A long tail cannot sweep around within the three-metre isolation tile.
+      // Back through a straight opening, keeping the outward heading on reload.
+      const backing = animal && !aquatic && !bird && rescue?.id === a.id &&
+        catalog[a.species].length > 5 && rescue.inside + rescue.outside === 2 * rescue.door &&
+        (rescue.stage === "隔離" || rescue.stage === "引導" || rescue.stage === "檢修");
       let yaw = 0,
         turn = 0,
         bend = 0;
@@ -2523,6 +2530,7 @@ export async function view(
         }
         if (!facing && !previous && !resume && a.arrivalFrom !== undefined)
           facing = position(a.p).subtract(position(a.arrivalFrom));
+        if (backing) facing = position(rescue.outside).subtract(position(rescue.door));
         const result = steer(
           w.time + fraction,
           a.climb ? Math.PI : facing ? Math.atan2(-facing.z, facing.x) + Math.PI : undefined,
@@ -2545,7 +2553,22 @@ export async function view(
         }
         turn = result.turn;
         bend = result.bend;
-        if(crossing===undefined && !through) progress = result.travel;
+        if (backing) {
+          yaw = Math.atan2(-facing!.z, facing!.x) + Math.PI;
+          turn = bend = 0;
+        } else if (!aquatic && !bird && rescue?.id === a.id &&
+            (rescue.stage === "隔離" || rescue.stage === "引導")) {
+          // Pivot on the outside tile while the officer guides the animal.
+          // Reconstruct from the incident even after a skipped frame or reload.
+          const back = position(rescue.door).subtract(position(rescue.outside));
+          const t = rescue.stage === "隔離"
+            ? Math.min(1, (rescue.work + (rescue.work ? fraction : 0)) / rescueTicks(w))
+            : 1;
+          yaw = Math.atan2(-back.z, back.x) + Math.PI * ease(t);
+          stepping = t > 0 && t < 1;
+          turn = previous ? angleDelta(previous.root.rotation.y, yaw) : 0;
+          bend = 0;
+        } else if(crossing===undefined && !through) progress = result.travel;
       }
       const arc = crossing!==undefined ? flightArc(progress,2,crossing) :
         bird &&
@@ -3011,7 +3034,7 @@ export async function view(
         const propel = running || action === 0 || (aquatic && action === 1);
         if (propel)
           visual.phase =
-            visual.phase +
+            visual.phase + (backing ? -1 : 1) *
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
               ((running ? cat.gallop : catalog[a.species].stride) * (longNeck ? age?.scale ?? 1 : size));
         const phase =
@@ -3027,7 +3050,7 @@ export async function view(
                   ),
                 )
               : propel
-                ? visual.phase % 1
+                ? (visual.phase % 1 + 1) % 1
                 : (((w.time + fraction) * cycles[action]) / 20 + a.id * 0.37) %
                   1;
         const sample =

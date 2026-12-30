@@ -572,3 +572,6 @@ docs/fence-0227.jpg、fixed-0227.jpg 來自本專案 Chromium 模擬。gallop-02
 
 ## 0.2.30
 docs/flight-0230.jpg、docs/zones-0230.jpg、docs/linked-0230.jpg 為本專案 Chromium 實景截圖與拼圖，沿用上述美術授權，僅用於驗收。無新增外部素材。
+
+## 0.2.31
+docs/packed-0231.jpg、docs/next-0231.jpg 為本專案觸控測試實景。docs/rescue-0231.jpg 為本專案八種動物實景截圖拼接。沿用本檔既有模型與材質授權，未引入外部資產。

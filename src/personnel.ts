@@ -14,6 +14,8 @@ export const priorities = [
 ] as const;
 export const limit = 12;
 type Mechanic = {
+  paired?: true;
+  spare?: true;
   since: number;
   shift: (typeof shifts)[number];
   staff: {
@@ -121,7 +123,12 @@ export function claimed(a: Personnel, p: number) {
   return a.staff.job === p || a.partner?.staff.job === p;
 }
 export function reserved(a: Personnel) {
-  return Number(a.staff.job !== null) + Number(a.partner?.staff.job != null);
+  return (
+    Number(a.staff.job !== null) +
+    Number(a.partner?.staff.job != null) +
+    Number(!!a.spare) +
+    Number(!!a.partner?.spare)
+  );
 }
 function mechanic(w: World, id: -7 | -15): Mechanic {
   return {
@@ -289,9 +296,21 @@ export function workTime(a: Mechanic) {
 export function personnelTick(w: World) {
   const team = w.personnel!;
   weatherFences(w, team);
-  // Claim each order immediately. Reserve one part per trip until completion.
+  // Allocate first orders before packing extra parts so both shifts can depart.
+  const lead = team.paired && home(team);
+  const other = team.partner?.paired && home(team.partner);
   workTick(w, team, team);
   if (team.partner) workTick(w, team, team.partner);
+  function pack(m: Mechanic) {
+    if (
+      m.staff.job !== null &&
+      team.stock > reserved(team) &&
+      candidates(w, m !== team).some((p) => path(w, gate, p))
+    )
+      m.spare = true;
+  }
+  if (lead) pack(team);
+  if (other && team.partner) pack(team.partner);
 }
 function workTick(w: World, team: Personnel, a: Mechanic) {
   const k = a.staff;
@@ -370,6 +389,7 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
   if (k.path.length) {
     a.status = k.job === null ? "返回入口" : "前往檢修";
     move(k, keeperSpeed);
+    if (home(a)) delete a.spare;
     return;
   }
   if (k.job === null) {
@@ -386,6 +406,20 @@ function workTick(w: World, team: Personnel, a: Mechanic) {
     k.job = null;
     k.path = crewRoute(w, k.p, (n) => n === gate) ?? [];
     a.status = "檢修完成";
+    // Choose again on site: orders may have been claimed or removed en route.
+    if (a.spare && a.paired && duty && a.fatigue < 300) {
+      for (const p of candidates(w, a !== team)) {
+        const next = path(w, k.p, p);
+        if (!next) continue;
+        delete a.spare;
+        k.job = p;
+        k.path = next;
+        team.queue = team.queue.filter((n) => n !== p);
+        a.status = "連站檢修";
+        return;
+      }
+    }
+    if (home(a)) delete a.spare;
   }
 }
 export function validPersonnel(w: World) {
@@ -458,6 +492,12 @@ export function validPersonnel(w: World) {
     completed = 0;
   for (const [i, m] of workers.entries()) {
     if (
+      (m.paired !== undefined && m.paired !== true) ||
+      (m.spare !== undefined &&
+        (m.spare !== true ||
+          !m.staff ||
+          !Array.isArray(m.staff.path) ||
+          home(m))) ||
       !shifts.includes(m.shift) ||
       typeof m.status !== "string" ||
       m.status.length > 40 ||
