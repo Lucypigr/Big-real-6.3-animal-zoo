@@ -1,3 +1,4 @@
+import { pondPlan } from "./pondPlan.ts";
 import { catalog, edit, type Species, type World } from "./world.ts";
 import { begin, familySpace } from "./family.ts";
 import { room } from "./population.ts";
@@ -13,14 +14,15 @@ export function admission(
   species: Species,
   site: number,
   party: Party,
+  side?: number,
 ) {
   const pair = party === "一對";
   const issue = room(w, species, pair ? 2 : 1);
   if (issue) return { issue };
-  const next = structuredClone(w);
+  let next = structuredClone(w);
   const error = edit(next, site, species, false, party === "雄" ? "雄" : "雌");
   if (error) return { issue: error };
-  const first = next.animals.at(-1)!;
+  let first = next.animals.at(-1)!;
   const places = [site];
   if (pair) {
     if (next.cash < catalog[species].cost)
@@ -40,6 +42,19 @@ export function admission(
     if (peer === undefined)
       return { issue: "同區沒有第二個可用落腳處，請擴建或改選單隻" };
     places.push(peer);
+  }
+  const expansion: number[] = [];
+  const purchase = w.cash - next.cash;
+  if (side !== undefined) {
+    if (!Number.isInteger(side) || side < 0 || side > 3)
+      return { issue: "請選擇有效岸向" };
+    // Place both residents before planning. The expanded pond must not
+    // change the second placement or consume an extra breeding reservation.
+    const pond = pondPlan(next, first.id, side, "residents");
+    if (!pond.next) return { issue: pond.issue };
+    next = pond.next;
+    expansion.push(...pond.cells);
+    first = next.animals[w.animals.length];
   }
   const report = assess(next, first);
   const added = next.animals.slice(w.animals.length);
@@ -85,6 +100,18 @@ export function admission(
     if (["同高直線草地", "直線水道", "水陸配置", "攀爬空間"].includes(label))
       lines.push(label + " " + value);
   }
+  if (expansion.length)
+    lines.splice(
+      1,
+      0,
+      "引進 $" +
+        purchase +
+        " · 擴池 " +
+        expansion.length +
+        " 格 $" +
+        (w.cash - next.cash - purchase),
+      "淺綠框 " + expansion.map(location).join("、") + " · 黃框為落腳處",
+    );
   if (family)
     lines.push(
       "含一隻子代需 " +
@@ -93,5 +120,13 @@ export function admission(
         (begin(structuredClone(next), first.id, added[1].id) || "可另行配對"),
     );
   if (warnings.size) lines.push("照護提醒\n" + [...warnings].join("\n"));
-  return { next, places, added, lines, cost: w.cash - next.cash };
+  return {
+    next,
+    places,
+    added,
+    lines,
+    expansion,
+    gap: Math.max(0, report.reserved - report.space),
+    cost: w.cash - next.cash,
+  };
 }

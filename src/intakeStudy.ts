@@ -52,7 +52,12 @@ export function intakeStudy(source: World, cells?: Set<number>) {
   return { cohort, duration, minCash, cash: w.cash };
 }
 export type IntakeReport = ReturnType<typeof intakeStudy>;
-export type IntakeRow = IntakeReport & { places: number[] };
+export type IntakeRow = IntakeReport & {
+  places: number[];
+  side?: number;
+  expansion?: number[];
+  cost?: number;
+};
 
 export function metrics(r: IntakeReport) {
   const lost = r.cohort.filter((a) => a.left).length;
@@ -74,6 +79,7 @@ export function compareIntake(
   site: number,
   party: Party,
   progress?: (count: number) => void,
+  expand = false,
 ) {
   const plan = admission(w, species, site, party);
   if (!plan.next) throw new Error(plan.issue);
@@ -83,6 +89,38 @@ export function compareIntake(
   const selected = { places: plan.places, ...intakeStudy(plan.next, cells) };
   progress?.(2);
   const options: IntakeRow[] = [];
+  if (expand) {
+    const issues: string[] = [];
+    const seen = new Set<string>();
+    for (let side = 0; side < 4; side++) {
+      const alt = admission(w, species, site, party, side);
+      if (!alt.next) {
+        issues.push(shores[side] + "岸 · " + alt.issue);
+        continue;
+      }
+      const key = alt.expansion
+        .slice()
+        .sort((a, b) => a - b)
+        .join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      options.push({
+        side,
+        places: alt.places,
+        expansion: alt.expansion,
+        cost: alt.cost,
+        ...intakeStudy(alt.next, cells),
+      });
+      progress?.(2 + options.length);
+    }
+    return {
+      base,
+      selected,
+      options: options.sort(compareRows),
+      issues,
+      gap: plan.gap,
+    };
+  }
   // Sample separated starting areas rather than the first few adjacent cells.
   const tried = new Set(plan.places);
   const candidates = [...cells].filter(
@@ -108,3 +146,5 @@ export function compareIntake(
   return { base, selected, options: options.sort(compareRows) };
 }
 export type IntakeComparison = ReturnType<typeof compareIntake>;
+
+export const shores = ["北", "東", "南", "西"];

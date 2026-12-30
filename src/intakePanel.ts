@@ -1,5 +1,6 @@
 import {
   metrics,
+  shores,
   type IntakeReport,
   type IntakeComparison,
   type IntakeRow,
@@ -29,8 +30,11 @@ export function intakePanel(
   party: Party,
   head: HTMLElement,
   action: (name: string, fn: () => void, active?: boolean) => HTMLButtonElement,
-  back: (p?: number) => void,
+  back: (p?: number, side?: number) => void,
+  expand = false,
 ) {
+  const title = (r: IntakeRow) =>
+    r.side === undefined ? sites(r) : shores[r.side] + "岸 · 合計 $" + r.cost;
   const section = head.parentElement!;
   const snapshot = JSON.stringify(w);
   let worker: Worker | undefined;
@@ -57,15 +61,26 @@ export function intakePanel(
     function list() {
       reset(
         species +
-          " · 引進後兩天（1× 120 秒）\n同區原有個體與新成體，按方案查看每隻動物。\n不引進 · " +
+          (expand
+            ? " · 擴池 " +
+              report.gap +
+              " 格，試算兩天\n優先沿指定岸向擴建，相同範圍只列一次。"
+            : " · 引進後兩天（1× 120 秒）\n同區原有個體與新成體，按方案查看每隻動物。") +
+          "\n不引進 · " +
           summary(base),
       );
       action("返回引進試算", leave);
       action("查看原有個體", () => detail(base));
       for (const row of [selected, ...options]) {
         const btn = action(
-          (row === selected ? "原選 " : "另選 ") +
-            sites(row) +
+          (expand
+            ? row === selected
+              ? "只引進 "
+              : ""
+            : row === selected
+              ? "原選 "
+              : "另選 ") +
+            title(row) +
             "\n" +
             summary(row),
           () => detail(row),
@@ -73,15 +88,26 @@ export function intakePanel(
         );
         btn.classList.add("deck");
       }
+      if (report.issues?.length) {
+        const errors = document.createElement("p");
+        errors.textContent = report.issues.join("\n");
+        section.append(errors);
+      }
       const hint = document.createElement("small");
       hint.textContent =
-        "最多另試四處。依離園數、未進食數、最低健康與最晚首餐排序。沿用目前開園、天氣與補給設定。";
+        (expand ? "不另預留新子代空間。" : "最多另試四處。") +
+        "依離園數、未進食數、最低健康與最晚首餐排序。沿用目前開園、天氣與補給設定。";
       section.append(hint);
     }
     function detail(row: IntakeReport | IntakeRow) {
       const choice = "places" in row ? row : undefined;
       reset(
-        (choice ? sites(choice) : "不引進") +
+        (choice
+          ? title(choice) +
+            (choice.expansion
+              ? "\n新增 " + choice.expansion.map(location).join("、")
+              : "")
+          : "不引進") +
           "\n" +
           summary(row) +
           "\n全園最低現金 $" +
@@ -92,10 +118,13 @@ export function intakePanel(
       action("返回比較", list);
       if (choice)
         action(
-          "預覽 " + sites(choice),
+          "預覽 " +
+            (choice.side === undefined
+              ? sites(choice)
+              : shores[choice.side] + "岸擴池"),
           () => {
             if (snapshot !== JSON.stringify(w)) return leave();
-            back(choice.places[0]);
+            back(choice.places[0], choice.side);
           },
           true,
         );
@@ -153,7 +182,14 @@ export function intakePanel(
         if (!data.result || JSON.stringify(w) !== snapshot) return failure();
         show(data.result);
       };
-      task.postMessage({ kind: "intake", world: w, species, site, party });
+      task.postMessage({
+        kind: "intake",
+        world: w,
+        species,
+        site,
+        party,
+        expand,
+      });
     } catch {
       failure();
     }

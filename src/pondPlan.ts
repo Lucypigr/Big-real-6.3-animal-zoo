@@ -25,11 +25,24 @@ export type PondPlan = {
 
 // Only extend the current pool. Joining another basin would change its
 // population, effective area, feeding lanes and breeding reservations.
-export function pondPlan(w: World, id: number, side = 0): PondPlan {
+export function pondPlan(
+  w: World,
+  id: number,
+  side = 0,
+  goal: "breeding" | "residents" = "breeding",
+): PondPlan {
+  const gapFor = (
+    park: World,
+    animal: World["animals"][number],
+    report = assess(park, animal),
+  ) =>
+    goal === "breeding"
+      ? familySpace(park, animal, report).gap
+      : Math.max(0, report.reserved - report.space);
   const a = w.animals.find((b) => b.id === id);
   const fail = (issue: string, cost = 0) => ({ cells: [], cost, issue });
   if (!a || catalog[a.species].domain !== "水生") return fail("請選水生動物");
-  const { gap } = familySpace(w, a);
+  const gap = gapFor(w, a);
   if (!gap) return fail("目前水域面積已足夠");
   const cost = gap * toolCost("池塘");
   if (w.cash < cost) return fail("資金不足，尚缺 $" + (cost - w.cash), cost);
@@ -96,10 +109,7 @@ export function pondPlan(w: World, id: number, side = 0): PondPlan {
   if (blocked) return fail(blocked, cost);
   const animal = next.animals.find((b) => b.id === id)!;
   const report = assess(next, animal);
-  if (
-    familySpace(next, animal, report).gap ||
-    report.line < targets[a.species].line
-  )
+  if (gapFor(next, animal, report) || report.line < targets[a.species].line)
     return fail("仍缺同高直線泳道，請換方向或手動延伸水域", cost);
   if (w.cash - next.cash !== cost)
     return fail("施工費用已改變，請手動核對", cost);

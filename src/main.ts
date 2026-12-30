@@ -79,7 +79,7 @@ let journey = itineraries();
 import { admission, type Party } from "./admission.ts";
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive, dispatch, escortStatus } from "./transfer.ts";
-let candidate: {species: keyof typeof catalog; site?:number; compact?:boolean; party:Party} | undefined;
+let candidate: {species: keyof typeof catalog; site?:number; compact?:boolean; side?:number; expand?:boolean; party:Party} | undefined;
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { bears } from "./bears.ts";
@@ -320,6 +320,7 @@ function pick(p: number) {
   }
   if(tab==="引進試算" && candidate && paused){
     candidate.site=p;
+    delete candidate.side;
     candidate.compact=false;
     render();
     return;
@@ -703,37 +704,40 @@ function render() {
   };
   if(tab==="取食比較" && candidate && candidate.site!==undefined){
     const current=candidate;
-    closeForecast=intakePanel(w,current.species,candidate.site,current.party,p,action,(next)=>{
+    closeForecast=intakePanel(w,current.species,candidate.site,current.party,p,action,(next,side)=>{
       if(tab!=="取食比較"||current!==candidate||!paused)return;
-      if(next!==undefined)current.site=next;
+      if(next!==undefined){current.site=next;current.side=side;}
       tab="引進試算";render();
-    });
+    },current.expand);
   } else if(tab==="引進試算" && candidate){
     const current=candidate;
-    const {species,site,party}=current;
-    const plan=site===undefined?undefined:admission(w,species,site,party);
+    const {species,site,party,side}=current;
+    const plan=site===undefined?undefined:admission(w,species,site,party,side);
     p.textContent="成體引進試算 · 已暫停，尚未扣款\n"+
       (plan?.lines?.join("\n")??(species+" · "+catalog[species].domain+" · 每隻 $"+catalog[species].cost+
         "\n"+(plan?.issue??"點選地圖上的落腳處。一對會在同區尋找第二格。")));
     if(current.compact && plan?.next){
-      shoreMark=mark(v,plan.places);
-      p.textContent=plan.lines[0];
+      shoreMark=mark(v,[...plan.places,...plan.expansion],{changed:plan.places,errors:new Map()});
+      p.textContent=plan.lines[0]+(plan.expansion.length?" · 擴池 "+plan.expansion.length+" 格":"");
       action("展開試算",()=>{current.compact=false;render();});
       action("取消並返回圖鑑",()=>{tab="圖鑑";render();});
       return;
     }
     for(const mode of ["雌","雄","一對"] as const){
       action(mode==="一對"?"雌雄一對":"單隻"+mode,()=>{
-        current.party=mode;render();
+        current.party=mode;delete current.side;render();
       },mode===party).setAttribute("aria-pressed",String(mode===party));
     }
     if(plan?.next){
-      shoreMark=mark(v,plan.places);
-      action("比較兩天取食",()=>{tab="取食比較";render();});
+      shoreMark=mark(v,[...plan.places,...plan.expansion],{changed:plan.places,errors:new Map()});
+      if(side===undefined)action("比較兩天取食",()=>{current.expand=false;tab="取食比較";render();});
+      if(catalog[species].domain==="水生" && (plan.gap||side!==undefined))
+        action("比較擴池與取食",()=>{current.expand=true;tab="取食比較";render();});
+      if(side!==undefined)action("移除擴池",()=>{delete current.side;render();});
       action("收合看位置",()=>{current.compact=true;render();});
       const source=JSON.stringify(w);
-      action("確認引進 $"+plan.cost,()=>{
-        if(!paused||tab!=="引進試算"||candidate!==current||site!==current.site||party!==current.party)return;
+      action((side===undefined?"確認引進 $":"確認擴池及引進 $")+plan.cost,()=>{
+        if(!paused||tab!=="引進試算"||candidate!==current||site!==current.site||party!==current.party||side!==current.side)return;
         if(JSON.stringify(w)!==source){render();note("園況已變動，請重新確認");return;}
         edits.clear();
         w=plan.next;
@@ -741,10 +745,10 @@ function render() {
         v.rebuild();
         v.focus(plan.added[0].id,plan.added[1]?.id);
         tab="";render();
-        note("已引進"+species+" "+plan.added.length+" 隻 · 園區已暫停");
+        note((plan.expansion.length?"已擴池 "+plan.expansion.length+" 格 · ":"")+"已引進"+species+" "+plan.added.length+" 隻 · 園區已暫停");
       },true);
     } else if(site!==undefined)shoreMark=mark(v,[site],{changed:[],errors:new Map([[site,"無法引進"]])});
-    if(site!==undefined)action("重新選址",()=>{delete current.site;render();});
+    if(site!==undefined)action("重新選址",()=>{delete current.site;delete current.side;render();});
     action("取消並返回圖鑑",()=>{tab="圖鑑";render();});
   } else if (tab === "施工補給" && pendingRisk) {
     const { tile, selected, risk, source } = pendingRisk;
