@@ -1,0 +1,4 @@
+{
+  "歐鯽": {"asset":"crucian","latin":"Carassius carassius","length":0.38,"speed":0.212,"stride":0.343,"cost":165,"domain":"水生"},
+  "草魚": {"asset":"grasscarp","latin":"Ctenopharyngodon idella","length":1.04,"speed":0.304,"stride":0.96,"cost":245,"domain":"水生"}
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo, tick } from "../src/world.ts";
+import { demo, tick, deliveryPath, gate } from "../src/world.ts";
 import { enableHerd } from "../src/herd.ts";
 import { decode } from "../src/archive.ts";
 import { swimStep, neighbours, schooling } from "../src/shoaling.ts";
@@ -215,3 +215,64 @@ test("所有登錄水生池的同池巡查均可由任一尾進入，不改變�
     assert.deepEqual(w,original);
   }
 });
+
+import {begin,related} from "../src/family.ts";
+import {plate} from "../src/fieldGuide.ts";
+import {recipe} from "../src/trayMenu.ts";
+import {pondPlan} from "../src/pondPlan.ts";
+import {growth} from "../src/growth.ts";
+for(const species of ["歐鯽","草魚"] as const){
+  for (const breeding of [false, true])
+    test(
+      species +
+        (breeding ? "繁育池" : "一般池") +
+        "群游、配對、取食、幼魚家譜與存讀",
+      () => {
+        let w = demo(species, false, breeding);
+        for (const [p,tile] of w.land.entries())
+          if (tile.type === "食臺") assert.ok(deliveryPath(w,gate,p),species+" 食臺 "+p);
+        assert.equal(
+          plate(species).latin,
+          species === "歐鯽"
+            ? "Carassius carassius"
+            : "Ctenopharyngodon idella",
+        );
+        assert.equal(
+          recipe({ species }).name,
+          species === "歐鯽" ? "藻蟲顆粒" : "嫩草顆粒",
+        );
+        assert.ok(w.animals.every(schooling));
+        assert.equal(neighbours(w, w.animals[0]).length, 2);
+        if (species === "草魚" && !breeding) {
+          const before = structuredClone(w);
+          assert.match(begin(w, 1, 2), /擴充 1 格/);
+          assert.deepEqual(w, before);
+          w = pondPlan(w, 1).next!;
+          assert.equal(w.cash, before.cash - 80);
+        }
+        assert.equal(begin(w, 1, 2), "");
+        let meal = 0;
+        for (let i = 1; i <= 5000; i++) {
+          tick(w);
+          const child = w.animals.find((a) => a.parents);
+          if (child?.action === "進食") meal ||= w.time;
+          assert.ok(w.animals.every((a) => a.health === 100));
+          if (i % 500 === 0 || (meal && i === meal)) {
+            const replay = decode(
+              JSON.stringify({ world: w, date: "2026-12-30" }),
+            ).world;
+            assert.deepEqual(replay, w);
+            w = replay;
+          }
+        }
+        const child = w.animals.find((a) => a.parents)!;
+        assert.equal(child.parents!.dam, 1);
+        assert.equal(child.parents!.sire, 2);
+        assert.ok(child.parents!.traits);
+        assert.ok(related(w, w.animals[0], child));
+        assert.ok(meal > child.rearedSince! && meal - child.rearedSince! < 900);
+        assert.ok(w.tickets > 0 && w.views > 0);
+        assert.equal(growth(child, child.rearedSince!).stage, "幼年");
+      },
+    );
+}

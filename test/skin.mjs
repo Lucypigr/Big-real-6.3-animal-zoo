@@ -1,3 +1,4 @@
+import cyprinids from "../src/cyprinids.json" with {type:"json"};
 import { createHash } from "node:crypto";
 import { checkSkin } from "../tools/skin-check.mjs";
 import { test } from "node:test";
@@ -84,9 +85,11 @@ test("馬科腹部誤綁腿骨，即使權重總和正常也要攔截", () => {
   }
 });
 
-test("鮭科三段模型的眼位和口裂必須符合該物種設定", () => {
+import carpShapes from "../tools/cyprinids.json" with { type: "json" };
+const carpProfiles = Object.values(cyprinids).map(p => ({ ...p, ...carpShapes[p.asset] }));
+test("鮭科、歐鯽與草魚三段模型的眼位和口裂必須符合該物種設定", () => {
   const profiles = JSON.parse(fs.readFileSync("src/salmonids.json", "utf8"));
-  for (const p of Object.values(profiles))
+  for (const p of [...Object.values(profiles), ...carpProfiles])
     for (const level of ["", "-mid", "-far"]) {
       const file = "public/" + p.asset + level + ".glb";
       const raw = fs.readFileSync(file);
@@ -219,13 +222,14 @@ test("九個陸生模型共用幼體形狀，姿態權重獨立，換毛不漂�
 });
 
 import salmonids from "../src/salmonids.json" with { type: "json" };
-test("四種幼魚三階模型收腹縮腰且保留口部、背鰭高度及尾扇", async () => {
+test("六種幼魚三階模型收腹縮腰且保留口部、背鰭高度及尾扇", async () => {
   const engine = new NullEngine(),
     scene = new Scene(engine);
   try {
     for (const [species, { asset, length }] of Object.entries({
       錦鯉: { asset: "koi", length: 0.789 },
       ...salmonids,
+      ...cyprinids,
     })) {
       const scale = length / 0.789;
       for (const suffix of ["", "-mid", "-far"]) {
@@ -366,6 +370,7 @@ test("即使遠距不掛貼圖，猛禽仍須保留換羽用的 UV 分區", () =
 test("魚鰓蓋左右誤綁與漏綁，即使骨數及權重和正確亦拒收", () => {
   for (const [asset, profile] of [
     ["koi", undefined],
+    ...carpProfiles.map(p => [p.asset,p]),
     ...Object.values(salmonids).map((p) => [p.asset, p]),
   ]) {
     for (const suffix of ["", "-mid", "-far"]) {
@@ -547,12 +552,13 @@ test("猛禽三階 GLB 兩足蹬地和收翼期間接地，中段確實收足", 
   }
 });
 
-test("幼駒和四種幼魚三階 LOD 保留眼鼻、口部及中性圖集，成長後可還原", async () => {
+test("幼駒和六種幼魚三階 LOD 保留眼鼻、口部及中性圖集，成長後可還原", async () => {
   const engine = new NullEngine(),
     scene = new Scene(engine);
   try {
     for (const [species, { asset }] of Object.entries({
       ...salmonids,
+      ...cyprinids,
       錦鯉: { asset: "koi" },
       普氏野馬: { asset: "takhi" },
     })) {

@@ -38,6 +38,8 @@ type Animal = World["animals"][number];
 // "line" counts cells including takeoff. The flight controller counts steps.
 type Plan = { area: number; line: number; pool: number; social: boolean };
 export const targets: Record<Species, Plan> = {
+  歐鯽: {area:2,line:3,pool:0,social:true},
+  草魚: {area:5,line:5,pool:0,social:true},
   錦鯉: { area: 2, line: 2, pool: 0, social: true },
   ...fossils((n) => ({ area: fern[n].area, line: 0, pool: 0, social: false })),
   ...stock("space"),

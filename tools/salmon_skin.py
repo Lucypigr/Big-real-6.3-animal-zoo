@@ -56,7 +56,8 @@ def save(asset,body,norm,orm,face=None):
         img.resize((256,128),Image.Resampling.LANCZOS).save(out/(asset+'-mid-'+kind+'.png'))
 
 from percids import profiles,bars
-for p in [*json.load(open("src/salmonids.json")).values(),*profiles().values()]:
+from cyprinids import profiles as carp_profiles
+for p in [*carp_profiles().values(),*json.load(open("src/salmonids.json")).values(),*profiles().values()]:
     if len(sys.argv)>1 and p["asset"] not in sys.argv[1:]:continue
     rng = np.random.default_rng(p["seed"])
     h,w = 512,1024
@@ -79,6 +80,22 @@ for p in [*json.load(open("src/salmonids.json")).values(),*profiles().values()]:
         body=blend(body,p["flank"],.62*np.exp(-(line/.21)**2))
         body=blend(body,p["stripe"],.87*np.exp(-((line+.39)/.105)**2))
         body+=np.clip((.74-u)*16,0,1)[...,None]*np.cos(32*np.arcsin(z)+1.7*np.sin(u*5))[...,None]*[10,12,14]
+    if "carp" in p:
+        # Stagger overlapping cycloid scales. An even row count joins the UV seam.
+        c=p["carp"]
+        row=y*c["rows"]/h
+        phase=(u*c["scales"]/.75+.5*(np.floor(row)%2)-1.28*(row%1-.5)**2)%1
+        coverage=np.clip((.76-u)*22,0,1)*np.clip(u*22,0,1)
+        bump=gaussian_filter(phase**3,.9,mode="wrap")*coverage
+        glint=19*np.exp(-((line-.18)/.28)**2)-15*np.exp(-(line/.021)**2)
+        body+=(coverage*glint-c["rim"]*bump+rng.normal(0,2,(h,w)))[...,None]
+        nx=np.roll(bump,1,1)-np.roll(bump,-1,1)
+        ny=np.roll(bump,-1,0)-np.roll(bump,1,0)
+        norm=np.stack((nx,ny,np.full_like(nx,1.65)),axis=2)
+        norm/=np.linalg.norm(norm,axis=2,keepdims=True)
+        orm=np.stack((np.ones_like(nx),.28+.14*bump,.047+.083*bump),axis=2)
+        save(p["asset"],body,norm,orm,p["cranium"])
+        continue
     # Spots wrap around the seam and taper towards the operculum.
     mask = Image.new('L',(w,h))
     pen = ImageDraw.Draw(mask)

@@ -225,6 +225,15 @@ export function mark(
         b * (1 + 0.41 * coat) + down * 0.44,
       ];
     }
+    case "歐鯽": {
+      // Juvenile crucian carp carry a dark blotch on the caudal peduncle.
+      const spot = blend(.001,.00024,(x+.113)**2+(y-.002)**2);
+      return [r*(.88-.7*spot),g*(.96-.73*spot),b*(1.12-.8*spot)];
+    }
+    case "草魚": {
+      const gleam = blend(.075,.008,Math.abs(y))*blend(.37,.22,x);
+      return [r*(1-.13*gleam),g*(1+.08*gleam),b*(1+.22*gleam)];
+    }
     case "錦鯉": {
       // Cool silver flanks shade into a honey crown. The existing Kohaku
       // albedo still supplies each scale, red saddle and operculum.
@@ -365,7 +374,8 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
       ? neutralUV.plumage
       : isDenMammal(species) || isGrazer(species)
         ? neutralUV.equid
-        : species === "錦鯉" ||
+        : species === "歐鯽" || species === "草魚" ||
+            species === "錦鯉" ||
             isSalmonid(species) ||
             isPercid(species) ||
             isAirBreather(species) ||

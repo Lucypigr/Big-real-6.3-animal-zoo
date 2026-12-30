@@ -104,6 +104,8 @@ const meals: Record<Family, string | null> = {
   elephant: "草葉樹皮",
 };
 const individual: Partial<Record<Species, string>> = {
+  草魚: "嫩草顆粒",
+  歐鯽: "藻蟲顆粒",
   楔齒龍: "小肉塊",
   切齒龍: "細肉條",
   櫛椎龍: "碎肉",

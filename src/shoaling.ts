@@ -5,7 +5,7 @@ import { isPercid, percidSocial } from "./school.ts";
 type Animal = World["animals"][number];
 export function schooling(a: Animal) {
   return (
-    a.species === "錦鯉" || (isPercid(a.species) && percidSocial(a.species))
+    a.species === "歐鯽" || a.species === "草魚" || a.species === "錦鯉" || (isPercid(a.species) && percidSocial(a.species))
   );
 }
 // Water distance, not a straight line across a spit of land.

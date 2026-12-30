@@ -194,6 +194,8 @@ const plates: Record<string, [string, string, string?]> = {
     "https://www.britannica.com/animal/Dimetrodon",
     "Dimetrodon sp.",
   ],
+  crucian: ["歐鯽的背部高拱，嘴角沒有觸鬚。幼魚的尾柄有暗斑，長大後逐漸消退。", wiki+"Crucian_carp"],
+  grasscarp: ["草魚身體修長，鱗緣深色，尾鰭分叉。成魚大量取食水草，引入新水域可能改變當地生態。", wiki+"Grass_carp"],
   koi: [
     "錦鯉是經選育的觀賞鯉，嘴角有觸鬚。不可將觀賞魚放進野外水域。",
     wiki + "Koi",

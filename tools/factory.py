@@ -23,6 +23,8 @@ def entries():
     fixed = {"灣鱷":"river","異齒龍":"sail","錦鯉":"koi"}
     for name,key in fixed.items():
         yield name,key,("koi" if key=="koi" else "river"),{}
+    from cyprinids import profiles as carp
+    for name,p in carp().items():yield name,p["asset"],"koi",p
     foxes=json.loads(Path("src/foxes.json").read_text())
     coats=json.loads(Path("tools/fox/profiles.json").read_text())
     if foxes["version"]!=1 or {p["asset"] for p in foxes["species"].values()}!=set(coats):
@@ -222,7 +224,9 @@ def plan():
                 value=p["split"].get(field)
                 if type(value) not in ((int,) if lo>=1 else (int,float)) or not lo<=value<=hi:
                     raise ValueError(f"Invalid {key} {field}")
-        if family in {"school","percid"}:
+        if family=="koi" and key!="koi":
+            sources["cyprinids.py"]=source_digest(Path("tools/cyprinids.py"))
+        if family in {"school","percid"} or (family=="koi" and key!="koi"):
             face=p.get("cranium")
             limits={"eye":(.26,.30),"height":(.014,.024),"radius":(.009,.016),
                     "gill":(.17,.215),"sweep":(.02,.04),"tilt":(-.015,.015),

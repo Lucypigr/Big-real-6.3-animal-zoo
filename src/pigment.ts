@@ -34,6 +34,8 @@ export function pattern(w: World, a: Animal): Pattern {
   return value === 3 ? 1 : value === 0 ? 2 : 0;
 }
 const palettes: Record<Species, string[]> = {
+  歐鯽: ["古銅","琥珀","灰金"],
+  草魚: ["橄欖銀","青銅","青灰"],
   錦鯉: ["紅白", "墨斑紅白", "烏鞍紅白"],
   ...fossils((n) => fern[n].coats),
   ...stock("coats"),
@@ -80,7 +82,7 @@ export function tint(
   if (isTerrapin(species)) return warm ? scale(.67,1.28,1.16,.77) : scale(.79,.79,.93,1.07);
   if (isPterosaur(species))
     return warm ? scale(.75,1.23,.894,.773) : scale(.78,.79,.93,1.28);
-  if (isPercid(species) || isBenthos(species) || isAirBreather(species))
+  if (species === "歐鯽" || species === "草魚" || isPercid(species) || isBenthos(species) || isAirBreather(species))
     return warm ? scale(0.8, 1.09, 0.91, 0.73) : scale(0.8, 0.86, 1.01, 1.16);
   if (isSalmonid(species)) {
     const body = clamp((0.235 - x) * 24) * clamp((x + 0.3) * 29);

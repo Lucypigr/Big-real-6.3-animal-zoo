@@ -32,6 +32,8 @@ export type Brood = {
 export type Pedigree = { dam: number; sire: number; vigor: number; traits?: Traits };
 // Game seconds of incubation. One independent juvenile represents a clutch.
 export const incubation: Record<Species, number> = {
+  歐鯽: 19,
+  草魚: 25,
   錦鯉: 18,
   ...fossils((n) => fern[n].incubation),
   ...stock("incubation"),

@@ -35,9 +35,11 @@ for (const { species, family } of rigContracts.values()) {
       assert.equal(w.cash - q.next.cash,cost);
       w = reload(q.next);
       r.expanded = q.cells;
-      if (isSkate(species)) {
-        assert.equal(edit(w, 124, "食臺"), "");
-        r.tray = 124;
+      if (isSkate(species) || species === "鏈紋貓鯊") {
+        // The paid one-sided extension has a different shoreline than the preset.
+        const tray = isSkate(species) ? 124 : 95;
+        assert.equal(edit(w, tray, "食臺"), "");
+        r.tray = tray;
       }
     }
     if (capped) {

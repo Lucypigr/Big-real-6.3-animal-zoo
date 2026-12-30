@@ -47,6 +47,8 @@ export const nursery = {
     appetite: 0.16,
   })),
   異齒龍: { minutes: 20, size: 0.51, head: 0.13, tail: -0.12, appetite: 0.12 },
+  歐鯽: {minutes:10,size:.52,head:.15,tail:-.075,appetite:.155,fin:.09,dorsal:.12},
+  草魚: {minutes:15,size:.412,head:.17,tail:-.09,appetite:.2,fin:.125,dorsal:.08},
   錦鯉: {
     minutes: 12,
     size: 0.46,

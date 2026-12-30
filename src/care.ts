@@ -26,6 +26,8 @@ import {
 // Diet descriptions give context to a shared inventory unit. Gameplay
 // checks use the same paths, shoreline heights and stock as the animals.
 export const notes = {
+  歐鯽: ["雜食 · 水草、底棲小蟲", "留出連通的淺水區和同高食臺，讓同伴分散覓食。"],
+  草魚: ["植食 · 水草嫩葉", "成體長，留出長直水道與轉向空間，以水草顆粒供食。"],
   錦鯉: ["雜食 · 水草與小型無脊椎動物", "留一格空水道，讓同池個體輪流靠岸。"],
   ...fossils((n) => fern[n].care),
   ...stock("care"),

@@ -1,3 +1,4 @@
+import carps from "./cyprinids.json" with {type:"json"};
 import { talonMap, dromaeosaurModels } from "./dromaeosaurs.ts";
 import { isHadrosaur } from "./hadrosaurs.ts";
 import { isAnkylosaur } from "./ankylosaurs.ts";
@@ -32,7 +33,7 @@ function ramp(start: number, end: number, v: number) {
   return u * u * (3 - 2 * u);
 }
 type Section = (x: number, y: number) => [number, number];
-// tools/koi.py authors all four bodies in a common 789 mm frame.
+// tools/koi.py authors the ray-finned bodies in a common 789 mm frame.
 // Taper ventral depth and girth together with the fin sockets. Preserve
 // the cranial plates, tail fan and the dorsal hinge line.
 function fry(
@@ -151,6 +152,8 @@ const profiles: Record<Species, Section> = {
   ...pelagicMap((p, n) => fry(marineModels[n].length / 0.789, ...p.body)),
   ...reefMap((p, n) => fry(reefModels[n].length / 0.789, ...p.body)),
   ...percidMap((p, name) => fry(percidModels[name].length / 0.789, ...p.body)),
+  歐鯽: fry(carps.歐鯽.length / .789, .34, .264, .13),
+  草魚: fry(carps.草魚.length / .789, .21, .175, .084),
   錦鯉: fry(1, 0.32, 0.255, 0.119),
   ...herd(() => foal),
   ...primateMap<Section>(() => (x,y) => {

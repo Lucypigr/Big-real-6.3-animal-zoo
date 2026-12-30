@@ -712,3 +712,10 @@ Stalk 家族使用 spine_4、head、mouth 與物種 lip。異動比例或動畫�
 ### 0.2.125 · 貓鯊 3 → 5
 
 src/catsharks.json 和 tools/catsharks.json 以 asset 對應。tools/denticle.py 新增 mottle 兩尺度斑塊及 chain 周向週期鏈紋。共用生成器有變更，所以 python3 tools/factory.py --family catshark 重跑五種三階，Blender 回讀檢查尾擺、下顎、鰓裂、各鰭權重與 27 骨親緣。原三種九檔內容相同，僅提升兩種新物種六檔。Blender 報 Draco 庫不可用及共用取樣器警告，沿用原 GLB 匯出與近中遠分級。遊戲近景驗證三張材質貼圖可載入。二次 --plan 為 0/98。後續單種改參數可用 --species chaincat。新增物種在 ventral-study 沒有歷史參照時保留 old=null，仍驗證實際唇環位置。[實測](reef-02125.md)
+
+### 0.2.129 · 鯉形魚 1 → 3
+
+- [歐鯽與草魚實景](carp-02129.md)。錦鯉保留原有輸出。src/cyprinids.json 放資源鍵、學名、速度、步幅、體長、價格及移動域。tools/cyprinids.json 只供離線雕形、骨架與材質使用。tools/cyprinids.py 依資源鍵合併，拒收重複欄位、奇數鱗列、超出脊椎範圍的背鰭根部。
+- tools/koi.py 依肩背拱高、頭骨、鰓蓋位置、背鰭基底及鰭條、尾叉、骨盆位置與擺尾增益變形。兩種皆無觸鬚及脂鰭。歐鯽與原母版的骨骼父子關係相同，草魚較短背鰭的 dorsal_2、dorsal_5、dorsal_6 改掛 waist。tools/salmon_skin.py 以交錯鱗列控制鱗緣色差、微法線及粗糙度。
+- python3 tools/factory.py --species grasscarp 可單獨製作。共用程式異動先用 python3 tools/factory.py --plan 查範圍，再用 python3 tools/factory.py --resume 重建待處理檔。Blender 4.3.2 三階回讀測試見 test/dorsal.py，包含鰓蓋、下顎、鰭膜和七關節背鰭。Blender 報告環境缺少 Draco，沿用既有未啟用 Draco 的 GLB 匯出設定。
+- 新增近景歐鯽 27,168、草魚 25,968 三角形。既有七種受影響的魚各三檔重建後內容不變。兩個新物種各有三階，合計全庫 300 GLB。詳見[全庫製作對照](COVERAGE.md)。單一物種參數、程式相依與損壞檔檢查用 python3 test/factory.py。

@@ -21,6 +21,7 @@ import { reconstructions } from "./permian.ts";
 import { percidModels } from "./school.ts";
 import { bovidModels } from "./bovids.ts";
 import { equidModels, cervidModels } from "./equids.ts";
+import cyprinids from "./cyprinids.json" with { type: "json" };
 import salmonids from "./salmonids.json" with { type: "json" };
 import raptors from "./raptors.json" with { type: "json" };
 const singletons = {
@@ -55,7 +56,7 @@ const masters = {
   aviary: [raptors, "飛行", 55, "Avian"],
   school: [salmonids, "水生", 20, "SwimmerAction"],
   percid: [percidModels, "水生", 27, "SwimmerAction"],
-  koi: [{ 錦鯉: singletons.錦鯉 }, "水生", 20, "SwimmerAction"],
+  koi: [{ 錦鯉: singletons.錦鯉, ...cyprinids }, "水生", 20, "SwimmerAction"],
   fox: [vulpines, "陸地", 53, "Brush"],
   equid: [equidModels, "陸地", 56, "Steppe"],
   permian: [reconstructions, "陸地", 19, "SpineAction"],

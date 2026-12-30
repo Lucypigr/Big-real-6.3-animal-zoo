@@ -1,0 +1,227 @@
+[
+  {
+    "species": "歐鯽",
+    "checks": 40,
+    "care": 0,
+    "end": 33480,
+    "cash": 4199,
+    "visits": 933,
+    "child": {
+      "id": 21,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 53,
+        "traits": {
+          "mass": 42,
+          "fertility": 52,
+          "resilience": 51,
+          "adaptation": 45
+        }
+      },
+      "coat": 0,
+      "traits": {
+        "mass": 42,
+        "fertility": 52,
+        "resilience": 51,
+        "adaptation": 45
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        32700,
+        2,
+        "高齡"
+      ],
+      [
+        33180,
+        1,
+        "高齡"
+      ],
+      [
+        33480,
+        3,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "草魚",
+    "checks": 58,
+    "care": 0,
+    "end": 50220,
+    "cash": 4978,
+    "visits": 1369,
+    "child": {
+      "id": 20,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 53,
+        "traits": {
+          "mass": 35,
+          "fertility": 53,
+          "resilience": 36,
+          "adaptation": 51
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 35,
+        "fertility": 53,
+        "resilience": 36,
+        "adaptation": 51
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        49050,
+        2,
+        "高齡"
+      ],
+      [
+        49770,
+        1,
+        "高齡"
+      ],
+      [
+        50220,
+        3,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "赤狐",
+    "checks": 57,
+    "care": 0,
+    "end": 49770,
+    "cash": 7889,
+    "visits": 1390,
+    "child": {
+      "id": 19,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 51,
+        "traits": {
+          "mass": 47,
+          "fertility": 67,
+          "resilience": 50,
+          "adaptation": 56
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 47,
+        "fertility": 67,
+        "resilience": 50,
+        "adaptation": 56
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        49050,
+        2,
+        "高齡"
+      ],
+      [
+        49770,
+        1,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "棘背鰩",
+    "checks": 62,
+    "care": 0,
+    "end": 53568,
+    "cash": 4815,
+    "visits": 1497,
+    "child": {
+      "id": 20,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 50,
+        "traits": {
+          "mass": 49,
+          "fertility": 56,
+          "resilience": 65,
+          "adaptation": 56
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 49,
+        "fertility": 56,
+        "resilience": 65,
+        "adaptation": 56
+      }
+    },
+    "health": 100,
+    "history": [
+      [
+        52320,
+        2,
+        "高齡"
+      ],
+      [
+        53088,
+        1,
+        "高齡"
+      ],
+      [
+        53568,
+        3,
+        "高齡"
+      ]
+    ]
+  },
+  {
+    "species": "黑鳶",
+    "checks": 31,
+    "care": 0,
+    "end": 26544,
+    "cash": 4395,
+    "visits": 669,
+    "child": {
+      "id": 35,
+      "parents": {
+        "dam": 1,
+        "sire": 2,
+        "vigor": 47,
+        "traits": {
+          "mass": 64,
+          "fertility": 53,
+          "resilience": 48,
+          "adaptation": 51
+        }
+      },
+      "coat": 1,
+      "traits": {
+        "mass": 64,
+        "fertility": 53,
+        "resilience": 48,
+        "adaptation": 51
+      }
+    },
+    "health": 90.40000000000055,
+    "history": [
+      [
+        26160,
+        2,
+        "高齡"
+      ],
+      [
+        26544,
+        1,
+        "高齡"
+      ]
+    ]
+  }
+]

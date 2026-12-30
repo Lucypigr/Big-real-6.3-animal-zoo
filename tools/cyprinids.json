@@ -1,0 +1,14 @@
+{
+  "crucian": {
+    "cranium":{"eye":0.281,"height":0.021,"radius":0.015,"gill":0.212,"sweep":0.023,"tilt":0.007,"gape":0.271,"breadth":0.96,"brow":1.13,"rise":0.004,"iris":[0.77,0.41,0.08]},
+    "carp":{"front":0.125,"base":0.268,"rays":19,"arch":0.025,"scales":34,"rows":30,"rim":22},
+    "depth":1.16,"width":0.81,"hook":0.006,"fork":0.032,"dorsal":0.068,"gain":1.08,
+    "back":[68,62,35],"flank":[202,149,69],"belly":[242,217,158],"stripe":[192,135,65],"fin":[0.32,0.112,0.039],"leading":[0.52,0.213,0.051],"seed":8291
+  },
+  "grasscarp": {
+    "cranium":{"eye":0.271,"height":0.014,"radius":0.0104,"gill":0.181,"sweep":0.035,"tilt":-0.01,"gape":0.244,"breadth":1.16,"brow":0.92,"rise":-0.003,"iris":[0.51,0.45,0.25]},
+    "carp":{"front":0.049,"base":0.112,"rays":9,"arch":0.002,"scales":43,"rows":26,"rim":49},
+    "depth":0.706,"width":0.887,"hook":0.001,"fork":0.083,"dorsal":0.079,"gain":0.74,
+    "back":[39,57,48],"flank":[153,164,137],"belly":[225,226,205],"stripe":[155,164,133],"fin":[0.131,0.158,0.114],"leading":[0.23,0.247,0.189],"seed":8292
+  }
+}

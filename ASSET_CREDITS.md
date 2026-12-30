@@ -729,3 +729,11 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 2026-12-30 · 0.2.127 · src/podCare.ts 原創齒鯨母幼姿勢運算，沿用既有三種齒鯨 GLB 與動畫。docs/pod-{journal,care}-02127.jpg 為本專案 Chromium 實景截圖及同一事件五幀並排，無外部新增資產。
 
 2026-12-30 · 0.2.128 · docs/guard-rescue-02128.jpg、docs/guard-report-02128.jpg 為本專案示範園 Chromium SwiftShader 驗收截圖。沿用既有資產與署名，無新增外部素材。
+
+### 2026-12-30 · 0.2.129 · 鯉形魚
+
+以下皆由本專案原創，沿用既有授權。以 Blender 4.3.2、Python、NumPy、SciPy 及 Pillow 離線製作。tools/cyprinids.json、cyprinids.py、koi.py、salmon_skin.py 生成模型、蒙皮、動作和材質。參考頁只供圖鑑延伸閱讀，未擷取模型、貼圖或音訊。
+
+- 歐鯽 Carassius carassius · public/crucian.glb、crucian-mid.glb、crucian-far.glb。高背隆起、長背鰭、古銅鱗、幼體尾斑，供一般池、繁育池與玩家園區使用。[物種資料](https://en.wikipedia.org/wiki/Crucian_carp)
+- 草魚 Ctenopharyngodon idella · public/grasscarp.glb、grasscarp-mid.glb、grasscarp-far.glb。短背鰭、深叉尾、橄欖色深緣鱗片，供一般池、繁育池與玩家園區使用。[物種資料](https://en.wikipedia.org/wiki/Grass_carp)
+- docs/carp-02129.jpg、docs/carp-family-02129.jpg 為本專案觸控驗收畫面縮排合圖，無新增外部素材或費用。

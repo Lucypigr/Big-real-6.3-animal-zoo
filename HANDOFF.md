@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.128
+# Goal 2 · 霧溪谷 0.2.129
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -1000,3 +1000,9 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.128 · goal2 · 基準 8ce0751
 
 營運 → 安全中心聘保全 → 員工班表 → 保全替班。src/shifts.ts、safety.ts 及面板新增巡查、警報跨班處理、結案班別與個人耐力課，原報告可缺班別。66 項局部回歸、五種動物十次事故各六階段重載、觸控演練及復園售票、建置通過。見[操作與證據](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/guard-relief-02128.md)。98 候選、29 母版、26 跨種家族、正式 0。續做其餘職務的多站交接與跨家族實景。原 GDD、main 與線上版本保留，未做發布全測及 iPhone 驗收。
+
+### 2026-12-30 · 0.2.129 · goal2 · 基準 8fb0934
+
+- 存檔 → 歐鯽或草魚繁育池 → 營運 → 繁育與家譜 → 配對、追蹤與重載。鯉形魚母版新增兩種，累計 100 候選、29 母版、27 組跨種、300 GLB、正式 0。修正新示範池東岸補給及鏈紋貓鯊幼魚候食問題，保留舊園。
+- [操作、畫面與分段驗證](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/carp-02129.md)。改門前模擬等重測 364/364、蒙皮 23/23，Chromium SwiftShader 觸控看過兩種育幼與重載。改門後 28/28、成長 3/3、園區／繁育／遷園各 100/100、水域復園 37/37、五種世代、建置及靜態檢查通過。factory.py --plan 無待建項。
+- 未發布，未驗 iPhone、正式美術及大型長測，Notion 專案頁待定位。下一輪推進灣鱷、異齒龍單種母版的跨種覆蓋與多站工作調度，維持 Goal 2。

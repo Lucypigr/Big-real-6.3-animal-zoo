@@ -5,6 +5,10 @@ sys.path.insert(0,os.path.abspath("tools"))
 from percids import profiles, bars
 species=os.getenv("FISH","錦鯉")
 profile=json.load(open("src/salmonids.json")).get(species) or profiles().get(species)
+if not profile and species!="錦鯉":
+ from cyprinids import profiles as carp_profiles
+ profile=carp_profiles()[species]
+carp=profile and profile.get("carp")
 split=profile and profile.get("split")
 asset=profile["asset"] if profile else "koi"
 scale=profile["length"]/.789 if profile else 1
@@ -41,6 +45,10 @@ if profile:
   bridge=math.exp(-((x-.302)/.037)**2)*min(1,max(0,(.349-x)/.035))
   return x,r*(1+(face["breadth"]-1)*cheek),d*(1+(face["brow"]-1)*bridge),z+face["rise"]*bridge
  stations=[skull(*row) for row in stations]
+if carp:
+ # Arch the shoulder above the lateral line without lifting the belly.
+ stations=[(x,r,d+h/2,z+h/2) for x,r,d,z in stations
+           for h in [carp["arch"]*math.exp(-((x-.072)/.107)**2)]]
 if sail:
  # Shorter, deeper cheek, longer flattened flank and narrow caudal wrist.
  stations=[(x,r*(1-.10*cos(8*x)),d*(1+.14*sin(9*(.11-x))),z) for x,r,d,z in stations]
@@ -74,6 +82,9 @@ def pattern(x,a):
  return tint(vermilion if red else white,.92+.08*sin(3*a+19*x)+.055*cos(63*x))
 rings,n=(24,12) if far else (56,24) if not near else (122,56)
 xs=sorted(set([p[0] for p in stations]+[round(-.307+.663*i/rings,6) for i in range(rings+1)]))
+if carp and far:
+ # Preserve both opercular margins when the regular grid skips a cheek.
+ xs=sorted(set(xs).union(round(face["gill"]+u,6) for u in (.006,.015,.026,.037)))
 for x in xs:
  r,d,z=shape(x)
  for k in range(n+1):
@@ -208,6 +219,7 @@ else:
 # Keep the buried root on the trunk. At most two spinal and two fin
 # influences are used, including at the transition between adjacent rays.
 front,base=(sail["front"],sail["base"]) if sail else ((.063,.122) if profile else (.142,.306))
+if carp:front,base=carp["front"],carp["base"]
 if split:
  front,base=.154,.191
  rear,span=-.052,.129
@@ -226,6 +238,7 @@ def fin(fn,bone,red=False,leading=False,dorsal=False):
  paired=bone and bone!="fan"
  intervals=(18 if bone=="fan" else (13 if profile else 17) if dorsal
             else 8 if bone and bone.startswith("pelvic") else 12 if paired else 10)
+ if carp and dorsal:intervals=carp["rays"]-1
  if split and dorsal:intervals=split["rays" if dorsal==2 else "spines"]-1
  start=len(V);n=8 if far else 16 if not near else intervals*5
  rows=3 if far else 12 if near else 7
@@ -282,6 +295,13 @@ if profile:
   sys.path.insert(0,os.path.abspath("tools"))
   from dorsal import pennant
   pennant(sail,profile["dorsal"],near,far,V,shape,point,strip,hinge_weights,tint)
+ elif carp:
+  def dorsal_web(u,t):
+   q=front-base*u
+   _,d,z=shape(q)
+   height=(.54+.46*sin(pi*u)**.65) if base>.2 else (.25+.75*(1-u)**.7)
+   return q-t*(.023+.031*u),.002*t*sin(u*8),z+.89*d+t*profile["dorsal"]*height
+  fin(dorsal_web,None,dorsal=True)
  elif split:
   def spine(u,t):
    q=front-base*u
@@ -292,7 +312,7 @@ if profile:
   median(rear,span,.027,split["rear"],dorsal=2)
  else:
   median(front,base,.039,profile["dorsal"],dorsal=True)
- if not split:
+ if not split and not carp:
   # The salmonid adipose fin is fleshy and lacks supporting rays.
   # The lower arc is embedded in the back, with a rounded trailing lobe.
   start=len(V); slices=22 if near else 12 if not far else 8
@@ -316,6 +336,10 @@ if profile:
   if split:
    hip=shape(.128)[2]-.84*shape(.128)[1]
    fin(lambda u,t:(.144-.043*u-t*(.082-.03*u),side*(.019+.047*t*(1-.52*u)),hip-t*(.038+.019*sin(pi*u))),"pelvic"+str(side),leading=True)
+   continue
+  if carp:
+   hip=shape(-.044)[2]-.81*shape(-.044)[1]
+   fin(lambda u,t:(-.024-.042*u-t*(.076-.042*u),side*(.014+.056*t*(1-.6*u)),hip-t*.044),"pelvic"+str(side),leading=True)
    continue
   fin(lambda u,t:(-.024-.042*u-t*(.064-.04*u),side*(.021+.048*t*(1-.6*u)),-.055-t*.042),"pelvic"+str(side),leading=True)
 else:
@@ -373,6 +397,9 @@ for s in [-1,1]:
   add("pectoral"+str(s),(.16,.042*s,-.029),(.08,.118*s,-.05),"thorax")
   if split:
    add("pelvic"+str(s),(.128,.019*s,hip),(.056,.062*s,hip-.046),"thorax")
+   continue
+  if carp:
+   add("pelvic"+str(s),(-.026,.014*s,hip),(-.09,.07*s,hip-.044),"waist")
    continue
   add("pelvic"+str(s),(-.026,.021*s,-.055),(-.09,.07*s,-.097),"waist")
   continue

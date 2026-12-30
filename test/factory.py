@@ -12,10 +12,10 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ['src', 'docs','public']:
         (project/name).mkdir()
     shutil.copytree(root/'tools',project/'tools')
-    for file in ['src/primates.json','src/sauropods.json','src/elephants.json','src/bears.json','src/hadrosaurs.json','src/ankylosaurs.json','src/stegosaurs.json','src/skates.json','src/felids.json','src/cetaceans.json','src/mosasaurs.json','src/plesiosaurs.json','src/dromaeosaurs.json','src/ceratopsians.json','src/terrapins.json','src/pterosaurs.json','src/ichthyosaurs.json','src/bovids.json','src/cervids.json','src/catsharks.json','src/foxes.json','src/permian.json','src/percids.json','src/equids.json','src/raptors.json','src/salmonids.json','docs/build-inputs.json','package-lock.json']:
+    # Keep the runtime imports of the factory contract, including tray recipes.
+    shutil.copytree(root/"src",project/"src",dirs_exist_ok=True)
+    for file in ["docs/build-inputs.json","package-lock.json"]:
         shutil.copyfile(root/file,project/file)
-    for file in ['primates','sauropods','elephants','bears','hadrosaurs','ankylosaurs','stegosaurs','skates','felids','cetaceans','mosasaurs','plesiosaurs','dromaeosaurs','ceratopsians','terrapins','pterosaurs','ichthyosaurs','catsharks','fauna','bovids','equids','foxes','permian','school']:
-        shutil.copyfile(root/f'src/{file}.ts',project/f'src/{file}.ts')
     for path in (root/'public').glob('*.glb'):
         (project/'public'/path.name).symlink_to(path)
     total=len(json.loads((project/"docs/build-inputs.json").read_text()))
@@ -24,6 +24,12 @@ with tempfile.TemporaryDirectory() as folder:
         assert f'Rebuild: {names} of {total}' in result,result
         print(result.strip())
     check([])
+    shape=project/"tools/cyprinids.json"
+    fish=json.loads(shape.read_text())
+    fish["grasscarp"]["carp"]["rays"]+=1
+    shape.write_text(json.dumps(fish))
+    check(["grasscarp"])
+    shutil.copyfile(root/"tools/cyprinids.json",shape)
     shape=project/"tools/primates.json"
     monkeys=json.loads(shape.read_text())
     monkeys["japanese-macaque"]["tail"]+=.031
@@ -226,7 +232,7 @@ with tempfile.TemporaryDirectory() as folder:
     result=subprocess.run([sys.executable,'tools/factory.py','--plan'],cwd=project,text=True,capture_output=True)
     assert result.returncode and "Invalid display fin for grayling" in result.stderr
     shutil.copyfile(root/'src/salmonids.json',school)
-    for source, expected in [("dorsal.py", ["grayling"]), ("koi.py", ["koi","perch","yellowperch","walleye","rainbow","char","grayling"])]:
+    for source, expected in [("dorsal.py", ["grayling"]), ("koi.py", ["koi","crucian","grasscarp","perch","yellowperch","walleye","rainbow","char","grayling"])]:
         with open(project/'tools'/source,'a') as f:f.write('\n# modified\n')
         check(expected)
         shutil.copyfile(root/'tools'/source,project/'tools'/source)
@@ -286,7 +292,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(['char'])
     (project/'public/char-mid.glb').symlink_to(root/'public/char-mid.glb')
     with open(project/'tools/salmon_skin.py','a') as f:f.write('\n# modified\n')
-    check(['koi','perch','yellowperch','walleye','rainbow','char','grayling'])
+    check(['koi','crucian','grasscarp','perch','yellowperch','walleye','rainbow','char','grayling'])
     shutil.copyfile(root/'tools/salmon_skin.py',project/'tools/salmon_skin.py')
     with open(project/'tools/hide.py','a') as f:f.write('\n# modified\n')
     check(['river','sail']+synapsids)
@@ -304,7 +310,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(foxes+list(cats)+herd+[p['asset'] for p in profiles.values()]+oxen+deer)
     shutil.copyfile(root/'package-lock.json',lock)
     with open(project/'tools/cavity.py','a') as f:f.write('\n# modified\n')
-    check(['river','sail','koi']+foxes+list(cats)+list(bears)+list(monkeys)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
+    check(['river','sail','koi','crucian','grasscarp']+foxes+list(cats)+list(bears)+list(monkeys)+list(necks)+list(elephants)+synapsids+herd+['perch','yellowperch','walleye','rainbow','char','grayling','kite','sea-eagle','haast']+list(rays)+list(sharks)+oxen+deer+list(whales)+list(lobes)+list(flippers)+list(marine)+list(wings)+list(shells)+list(bills)+list(clubs)+list(plates)+list(crowns)+list(runners))
     shutil.copyfile(root/'tools/cavity.py',project/'tools/cavity.py')
     with open(project/'tools/pebble.py','a') as f:f.write('\n# modified\n')
     check(list(necks)+list(bills)+list(clubs)+list(plates)+list(crowns))

@@ -13,7 +13,9 @@ const percids = Object.values(
 const sharks = Object.values(
   JSON.parse(fs.readFileSync("src/catsharks.json", "utf8")).species,
 );
+const carpShapes = JSON.parse(fs.readFileSync("tools/cyprinids.json","utf8"));
 const extra = [
+  ...Object.values(JSON.parse(fs.readFileSync("src/cyprinids.json","utf8"))).map(p=>({...p,...carpShapes[p.asset]})),
   ...Object.values(JSON.parse(fs.readFileSync("src/hadrosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/ankylosaurs.json", "utf8")).species),
   ...Object.values(JSON.parse(fs.readFileSync("src/skates.json","utf8")).species),

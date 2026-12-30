@@ -2466,7 +2466,7 @@ export function demo(
           w,
           i + j * N,
           // Let keepers reach the eastern feeding ledge after expanding the pool.
-          j === 4 && (i === 4 || (i === 9 && (isSkate(species) || species === "鏈紋貓鯊")))
+          j === 4 && (i === 4 || (i === 9 && (isSkate(species) || species === "鏈紋貓鯊" || species === "草魚" || (breeding && species === "歐鯽"))))
             ? "工作門"
             : (isPrimate(species) || isSauropod(species) || isElephant(species) || species === "亞洲黑熊" || isBeakedGrazer(species) || isDromaeosaur(species)) && j === 4 && i === 6
               ? "觀景臺"
@@ -2482,18 +2482,21 @@ export function demo(
     if (!breeding && isBenthos(species))
       for (let i = 6; i <= 8; i++) edit(w, i + 8 * N, "池塘");
     const wide =
-      isAirBreather(species) ||
+      isAirBreather(species) || species === "草魚" ||
       (breeding &&
-        (species in salmonids || isPercid(species) || isBenthos(species)));
+        (species in salmonids || species === "歐鯽" || isPercid(species) || isBenthos(species)));
     if (wide) {
       for (let j = 8; j <= 9; j++)
         for (let i = 6; i <= 8; i++) edit(w, i + j * N, "池塘");
       for (let j = 6; j <= 9; j++) edit(w, 5 + j * N, "池塘");
     }
     // Keep both feeding ledges clear of the prescribed five-cell water run.
-    if (breeding && isAirBreather(species)) edit(w, 9 + 8 * N, "池塘");
+    if (breeding && (isAirBreather(species) || species === "草魚")) edit(w, 9 + 8 * N, "池塘");
     edit(w, 5 + 5 * N, "食臺");
     edit(w, 9 + 7 * N, "食臺");
+    // The slower juvenile needs a free approach to leave the feeding queue and rest.
+    if (juvenile && !breeding && species === "鏈紋貓鯊") edit(w, 5 + 6 * N, "食臺");
+    if (species === "歐鯽") edit(w, breeding ? 4 + 8 * N : 5 + 6 * N, "食臺");
     // Slow bottom dwellers need another approach away from the queue to meet.
     if (breeding && (isSkate(species) || species === "鏈紋貓鯊")) edit(w, 4 + 8 * N, "食臺");
     for (const p of [7 + 5 * N, 6 + 7 * N, 8 + 6 * N])

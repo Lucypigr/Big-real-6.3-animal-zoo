@@ -1317,6 +1317,192 @@
     ]
   },
   {
+    "file": "crucian.glb",
+    "sha256": "49e617b3b8a911f327cabc18fbfd59aa39f3a022eaddb42320e4847f67f32f32",
+    "size": 2055008,
+    "triangles": 27168,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "dorsal_5",
+      "dorsal_6",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "crucian-mid.glb",
+    "sha256": "b6db139cc623d6ca2e7c4fa7e907c22346a4ba3f044cd5fa647f8e90ee6d568c",
+    "size": 449152,
+    "triangles": 6288,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "dorsal_5",
+      "dorsal_6",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "crucian-far.glb",
+    "sha256": "31ba27a3b82a1c88f18bc3201ba1d3bb36a6fd8034896b16c81237b511adf5f6",
+    "size": 179032,
+    "triangles": 1680,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "dorsal_5",
+      "dorsal_6",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_3",
+      "dorsal_4",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1",
+      "dorsal_2"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "grasscarp.glb",
+    "sha256": "688e52a5307adb1ebb6bc2bbe27694b74b2a10ace85b6192ec398ce40e7a0512",
+    "size": 2098064,
+    "triangles": 25968,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_2",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "grasscarp-mid.glb",
+    "sha256": "3d23fd2efaefcdea9e39d8a6b45fb9c17309a7f9a9bc0173c0393d2b66d0aa12",
+    "size": 473964,
+    "triangles": 6288,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_2",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
+    "file": "grasscarp-far.glb",
+    "sha256": "d28328230c7b341a864ad3a466b3b7d63acaf852379b77ce9fc0daae27ad6b76",
+    "size": 178076,
+    "triangles": 1656,
+    "bones": [
+      "thorax",
+      "head",
+      "jaw",
+      "operculum-1",
+      "operculum1",
+      "waist",
+      "peduncle",
+      "caudal",
+      "fan",
+      "pelvic-1",
+      "pelvic1",
+      "dorsal_2",
+      "dorsal_3",
+      "dorsal_4",
+      "dorsal_5",
+      "dorsal_6",
+      "pectoral-1",
+      "pectoral1",
+      "dorsal_0",
+      "dorsal_1"
+    ],
+    "clips": [
+      "SwimmerAction"
+    ]
+  },
+  {
     "file": "red-fox.glb",
     "sha256": "27569b10a2c17a02df6967ca9e1b2c5dd4535ec304819c758e3a60d2b5f6fffd",
     "size": 2695948,

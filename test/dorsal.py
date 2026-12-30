@@ -9,7 +9,8 @@ wanted=set(json.loads(os.environ.get("BATCH_FISH","[]")))
 import sys
 sys.path.insert(0,os.path.abspath("tools"))
 import percids
-profiles=[*percids.profiles().values(),{"asset":"koi","length":.789},*json.loads(Path("src/salmonids.json").read_text()).values()]
+import cyprinids
+profiles=[*cyprinids.profiles().values(),*percids.profiles().values(),{"asset":"koi","length":.789},*json.loads(Path("src/salmonids.json").read_text()).values()]
 for profile in profiles:
     key=profile["asset"]
     if wanted and key not in wanted:
@@ -62,7 +63,7 @@ for profile in profiles:
             adjacency[j].append(i)
         # Salmonid adipose lobe is its own unjointed surface. A high sail
         # overlaps its X range, so a height-only check misses a deleted lobe.
-        if "split" not in profile and key!="koi":
+        if "split" not in profile and key!="koi" and "carp" not in profile:
             unit=profile["length"]/.789
             candidates={v.index for v in mesh.data.vertices
                         if -.21*unit<v.co.x<-.16*unit and v.co.z>.024*unit

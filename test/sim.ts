@@ -1923,6 +1923,10 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
   for (const sp of Object.keys(catalog) as (keyof typeof catalog)[]) {
     const w = demo(sp),
       n = w.animals.length;
+    if (sp === "草魚") {
+      assert.match(begin(w, 1, 2), /擴充 1 格/);
+      assert.equal(edit(w, 9 + 8 * N, "池塘"), "");
+    }
     if (isAirBreather(sp) && pelagic[sp].space.area * (n + 1) > 19) {
       const gap = pelagic[sp].space.area * (n + 1) - 19;
       assert.ok(begin(w, 1, 2).includes("擴充 " + gap + " 格"), sp);
@@ -1945,7 +1949,7 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
       // Extend the twelve-cell pool to the nineteen-cell nursery footprint.
       for (const p of [141, 142, 143, 95, 110, 125, 140])
         assert.equal(edit(w, p, "池塘"), "");
-      if (isSkate(sp)) assert.equal(edit(w, 4 + 8 * N, "食臺"), "");
+      if (isSkate(sp) || sp === "鏈紋貓鯊") assert.equal(edit(w, 4 + 8 * N, "食臺"), "");
     }
     if (Object.hasOwn(salmonids, sp) || isPercid(sp)) {
       assert.match(begin(w, 1, 2), /擴充/);
