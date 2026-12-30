@@ -166,3 +166,80 @@ test("planting, removal, one-step undo/redo and rectangular layout exchange", ()
   tick(redone);
   assert.equal(h.step(redone, "undo"), undefined);
 });
+
+import { arcCells } from "../src/brush.ts";
+import { pondAccess } from "../src/world.ts";
+const river: Brush = { ...stroke("蓄水", 79, 85), shape: "曲線", bend: 158 };
+test("曲線正反一致、相鄰不跳格，寬筆刷只計價一次", () => {
+  for (const a of [0, 14, 79, 112, 224])
+    for (const b of [9, 84, 140, 210]) {
+      for (let c = 0; c < 225; c += 5) {
+        const path = arcCells(a, c, b);
+        assert.deepEqual(path, arcCells(b, c, a).reverse());
+        assert.equal(path[0], a);
+        assert.equal(path.at(-1), b);
+        for (let i = 1; i < path.length; i++)
+          assert.ok(near(path[i - 1]).includes(path[i]));
+      }
+    }
+  const q = quoteBrush(fresh(), { ...river, width: 3 });
+  assert.ok(q.world);
+  assert.equal(q.price, new Set(q.cells).size * 80);
+  assert.equal(pondAccess(q.world, 79).cells.size, q.cells.length);
+  assert.equal(shiftBrush(river, 1, 1)?.bend, 174);
+  assert.equal(shiftBrush({ ...river, bend: 224 }, 1, 0), undefined);
+  assert.equal(
+    quoteBrush(fresh(), { ...river, bend: undefined }).world,
+    undefined,
+  );
+});
+test("整池重設高程、局部退水及整批還原，不接受局部斷層", () => {
+  const w = apply(fresh(), river);
+  assert.equal(pondAccess(w, 79).cells.size, 13);
+  const before = structuredClone(w);
+  const partial = quoteBrush(w, stroke("調水位", 79, 95, -1));
+  assert.match([...partial.errors.values()][0], /整片/);
+  assert.equal(partial.world, undefined);
+  assert.deepEqual(w, before);
+  const after = apply(w, stroke("調水位", 79, 130, -1));
+  assert.equal(after.spent - w.spent, 1300);
+  assert.equal(pondAccess(after, 79).cells.size, 13);
+  const h = new BuildHistory();
+  h.record(w, JSON.stringify(w), after);
+  const undo = h.step(after, "undo")!;
+  assert.deepEqual(undo, w);
+  assert.deepEqual(h.step(undo, "redo"), after);
+  const beach = apply(after, stroke("退水", 85, 85));
+  assert.equal(beach.land[85].h, -1);
+  assert.equal(beach.land[85].type, "草地");
+  assert.equal(pondAccess(beach, 79).cells.size, 12);
+});
+test("池內有動物、天然蓄水與供水異常時拒絕退水，不重置損耗", () => {
+  const w = apply(fresh(), river);
+  assert.equal(edit(w, 79, "錦鯉"), "");
+  for (const op of ["調水位", "退水"] as const) {
+    const quote = quoteBrush(w, stroke(op, 79, 130, -1));
+    assert.equal(quote.world, undefined);
+    assert.match([...quote.errors.values()][0], /動物/);
+  }
+  const v = apply(fresh(), river);
+  v.land[79].naturalPond = true;
+  assert.ok(quoteBrush(v, stroke("退水", 79, 79)).errors.has(79));
+  upgrade(v, 0);
+  v.utilities!.waterLoss[85] = 40;
+  assert.ok(quoteBrush(v, stroke("退水", 85, 85)).errors.has(85));
+  assert.equal(v.utilities!.waterLoss[85], 40);
+});
+
+test("施工前依完工後水路距離提示食臺缺口，空臺及不同岸高不列入", () => {
+  const w = fresh(),
+    b = { ...river, bend: 172 };
+  assert.match(quoteBrush(w, b).warnings.join(), /缺同高/);
+  edit(w, 86, "食臺");
+  assert.match(quoteBrush(w, b).warnings.join(), /12 格/);
+  edit(w, 78, "食臺");
+  assert.match(quoteBrush(w, b).warnings.join(), /6 格/);
+  w.land[78].stock = 0;
+  assert.match(quoteBrush(w, b).warnings.join(), /12 格/);
+  assert.match(quoteBrush(w, { ...b, level: -1 }).warnings.join(), /缺同高/);
+});

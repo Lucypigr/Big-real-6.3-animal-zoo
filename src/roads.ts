@@ -1,6 +1,6 @@
-import {estimateBridge} from "./bridge.ts";
-import {crewRoute} from "./staffRoad.ts";
-import { brushCells, compareAccess } from "./brush.ts";
+import { estimateBridge } from "./bridge.ts";
+import { crewRoute } from "./staffRoad.ts";
+import { arcCells, brushCells, compareAccess } from "./brush.ts";
 import { inUse } from "./flight.ts";
 import { inUse as staffBusy } from "./personnel.ts";
 import { safetyLock } from "./safety.ts";
@@ -21,7 +21,7 @@ import {
   type World,
 } from "./world.ts";
 
-export const modes = ["避障", "沿線", "先橫", "先直", "矩形"] as const;
+export const modes = ["避障", "沿線", "先橫", "先直", "矩形", "曲線"] as const;
 type Mode = (typeof modes)[number];
 export type Road = {
   tool: "步道" | "員工道" | "圍欄" | "棧橋";
@@ -42,7 +42,13 @@ export type Estimate = {
 const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < N * N;
 function reusable(w: World, p: number, b: Road) {
   const type = w.land[p].type;
-  if (b.tool==="員工道")return type==="員工道"||type==="入口"||type==="步道"||(publicWay(type)&&b.points.includes(p));
+  if (b.tool === "員工道")
+    return (
+      type === "員工道" ||
+      type === "入口" ||
+      type === "步道" ||
+      (publicWay(type) && b.points.includes(p))
+    );
   return b.tool === "步道"
     ? type === "步道" ||
         type === "入口" ||
@@ -88,7 +94,7 @@ function segment(w: World, a: number, b: number, plan: Road) {
   return line(a, b);
 }
 export function estimateRoad(w: World, b: Road): Estimate {
-  if(b?.tool==="棧橋")return estimateBridge(w,b);
+  if (b?.tool === "棧橋") return estimateBridge(w, b);
   const q: Estimate = {
     cells: [],
     changed: [],
@@ -125,9 +131,20 @@ export function estimateRoad(w: World, b: Road): Estimate {
     points = [a, x(d) + N * z(a), d, x(a) + N * z(d), a];
   }
   const spine = [a];
-  for (let i = 1; i < points.length; i++)
-    spine.push(...segment(w, points[i - 1], points[i], b).slice(1));
+  if (b.mode === "曲線") {
+    if (points.length % 2 !== 1) return fail(d, "每段曲線需要控制點與終點");
+    for (let i = 2; i < points.length; i += 2) {
+      const part = arcCells(points[i - 2], points[i - 1], points[i]);
+      if (!part.length) return fail(points[i], "起點與終點不能重合");
+      spine.push(...part.slice(1));
+    }
+  } else
+    for (let i = 1; i < points.length; i++)
+      spine.push(...segment(w, points[i - 1], points[i], b).slice(1));
   if (spine.length === 1) return fail(a, "請選不同的起點和終點");
+  // Handles steer the curve but are not waypoints for service entrances.
+  if (b.mode === "曲線")
+    b = { ...b, points: b.points.filter((_, i) => i % 2 === 0) };
   const footprint = new Set(spine);
   const slopes = new Set<number>();
   for (let j = 1; j < spine.length; j++) {
@@ -190,7 +207,8 @@ export function estimateRoad(w: World, b: Road): Estimate {
   }
   if (b.tool === "步道" && !route(next, gate, false, (p) => p === a))
     return fail(a, "請銜接入口，可從入口起線或追加一段");
-  if (b.tool==="員工道"&&!crewRoute(next,gate,n=>n===a))return fail(a,"員工道需銜接入口或已連通的步道");
+  if (b.tool === "員工道" && !crewRoute(next, gate, (n) => n === a))
+    return fail(a, "員工道需銜接入口或已連通的步道");
   const access = compareAccess(w, next);
   if (access) return fail(a, access);
   const grid = network(next),
@@ -199,7 +217,10 @@ export function estimateRoad(w: World, b: Road): Estimate {
     (s) => s.issue && s.issue !== before?.byCell.get(s.p)?.issue,
   );
   if (issues?.length) q.warning = issues.length + " 處新增水電異常，請檢查管網";
-  if (next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) || next.spent !== w.spent + q.price)
+  if (
+    next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) ||
+    next.spent !== w.spent + q.price
+  )
     throw Error("路線報價與施工不一致");
   q.world = next;
   return q;

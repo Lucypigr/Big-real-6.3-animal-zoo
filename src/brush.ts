@@ -7,6 +7,7 @@ import {
   edit,
   gate,
   near,
+  pondAccess,
   supplySites,
   toolCost,
   x,
@@ -15,7 +16,7 @@ import {
   type World,
 } from "./world.ts";
 
-export const shapes = ["矩形", "圓形", "連線"] as const;
+export const shapes = ["矩形", "圓形", "連線", "曲線"] as const;
 export const strokes = [
   "抬升",
   "壓低",
@@ -25,6 +26,8 @@ export const strokes = [
   "植林",
   "疏植",
   "移樹",
+  "調水位",
+  "退水",
 ] as const;
 export type Shape = (typeof shapes)[number];
 export type Stroke = (typeof strokes)[number];
@@ -34,6 +37,8 @@ export type Brush = {
   shape: Shape;
   stroke: Stroke;
   level: number;
+  bend?: number;
+  width?: 1 | 3;
 };
 export type BrushQuote = {
   cells: number[];
@@ -48,8 +53,33 @@ export type BrushQuote = {
 const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < N * N;
 const inside = (col: number, row: number) =>
   col >= 0 && col < N && row >= 0 && row < N;
-export function brushCells(a: number, b: number, shape: Shape): number[] {
+// Sample a quadratic Bezier on a reversible integer grid. Fill diagonal
+// crossings with the same orthogonal links used by walking and swimming.
+export function arcCells(a: number, bend: number, b: number) {
+  if (![a, bend, b].every(valid) || a === b) return [];
+  const path = [a],
+    steps = 4 * N;
+  for (let i = 1; i <= steps; i++) {
+    const j = steps - i;
+    const axis = (coord: (p: number) => number) =>
+      Math.round(
+        (j * j * coord(a) + 2 * i * j * coord(bend) + i * i * coord(b)) /
+          (steps * steps),
+      );
+    const p = axis(x) + N * axis(z);
+    const last = path.at(-1)!;
+    if (p !== last) path.push(...brushCells(last, p, "連線").slice(1));
+  }
+  return path;
+}
+export function brushCells(
+  a: number,
+  b: number,
+  shape: Shape,
+  bend?: number,
+): number[] {
   if (!valid(a) || !valid(b) || !shapes.includes(shape)) return [];
+  if (shape === "曲線") return [...new Set(arcCells(a, bend!, b))];
   const i = x(a),
     j = z(a),
     dx = x(b) - i,
@@ -86,11 +116,18 @@ export function shiftBrush(b: Brush, dx: number, dz: number) {
   if (
     !Number.isSafeInteger(dx) ||
     !Number.isSafeInteger(dz) ||
-    ![b.a, b.b].every((p) => inside(x(p) + dx, z(p) + dz))
+    ![b.a, b.b, ...(b.shape === "曲線" ? [b.bend!] : [])].every((p) =>
+      inside(x(p) + dx, z(p) + dz),
+    )
   )
     return;
   const step = dx + N * dz;
-  return { ...b, a: b.a + step, b: b.b + step };
+  return {
+    ...b,
+    a: b.a + step,
+    b: b.b + step,
+    ...(b.bend !== undefined ? { bend: b.bend + step } : {}),
+  };
 }
 function height(w: World, p: number, b: Brush) {
   const h = w.land[p].h;
@@ -123,8 +160,40 @@ export function compareAccess(w: World, next: World) {
       return a.species + " " + a.id + " 會失去可達食臺";
   }
 }
+// A connected lake can still leave slower swimmers hungry. Report the
+// longest shortest swim to a stocked shore without changing animal AI.
+function feedingRange(w: World, changed: number[]) {
+  const done = new Set<number>();
+  let farthest = 0,
+    missing = 0;
+  for (const p of changed) {
+    if (w.land[p].type !== "池塘" || done.has(p)) continue;
+    const { cells, stations } = pondAccess(w, p);
+    const distances = new Map<number, number>();
+    for (const cell of cells) {
+      done.add(cell);
+      if (near(cell).some((n) => stations.has(n))) distances.set(cell, 0);
+    }
+    if (!distances.size) {
+      missing++;
+      continue;
+    }
+    for (const [cell, distance] of distances) {
+      farthest = Math.max(farthest, distance);
+      for (const n of near(cell))
+        if (cells.has(n) && !distances.has(n)) distances.set(n, distance + 1);
+    }
+  }
+  if (missing) return missing + " 片水域缺同高有料食臺，養魚前請沿岸設置";
+  if (farthest)
+    return "最遠需游 " + farthest + " 格到食臺旁，長水道建議分段供餐";
+}
 export function quoteBrush(w: World, b: Brush): BrushQuote {
-  const cells = brushCells(b.a, b.b, b.shape);
+  const path = brushCells(b.a, b.b, b.shape, b.bend);
+  const wide = b.width === 3 && (b.shape === "曲線" || b.shape === "連線");
+  const cells = wide
+    ? [...new Set(path.flatMap((p) => [p, ...near(p)]))]
+    : path;
   const q: BrushQuote = {
     cells,
     changed: [],
@@ -137,6 +206,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
   if (
     !cells.length ||
     !strokes.includes(b.stroke) ||
+    (b.width !== undefined && b.width !== 1 && b.width !== 3) ||
     !Number.isSafeInteger(b.level) ||
     Math.abs(b.level) > 3
   ) {
@@ -144,6 +214,10 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     return q;
   }
   const plans = new Map<number, Tool[]>();
+  const selected = new Set(cells);
+  if (wide && path.some((p) => near(p).length < 4))
+    q.warnings.push("靠園界的筆刷已裁切");
+  const checked = new Set<number>();
   for (const p of cells) {
     const c = w.land[p];
     if (b.stroke === "疏植" && (x(p) + z(p) - x(b.a) - z(b.a)) % 2 !== 0)
@@ -151,6 +225,36 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     const target = height(w, p, b);
     if (p === gate) {
       q.errors.set(p, "入口需保留");
+      continue;
+    }
+    if (b.stroke === "調水位" || b.stroke === "退水") {
+      if (c.type === "草地") continue;
+      if (c.type !== "池塘") {
+        q.errors.set(p, c.type + " 占用，請避開設施");
+        continue;
+      }
+      const resize = b.stroke === "調水位";
+      if (resize && c.h === b.level) continue;
+      if (!checked.has(p)) {
+        const pool = pondAccess(w, p);
+        for (const tile of pool.cells) checked.add(tile);
+        if (pool.count) q.errors.set(p, "請先安置這片水域中的動物");
+        if (resize && [...pool.cells].some((tile) => !selected.has(tile)))
+          q.errors.set(p, "調水位需圈住整片同高池塘");
+      }
+      if (c.naturalPond || w.utilities?.waterLoss[p]) {
+        q.errors.set(p, "請保留天然水域，缺水池請先恢復供應");
+        continue;
+      }
+      const moves: Tool[] = ["拆除"];
+      if (resize) {
+        const delta = b.level - c.h;
+        q.earth += Math.abs(delta) * toolCost("升高");
+        for (let i = 0; i < Math.abs(delta); i++)
+          moves.push(delta > 0 ? "升高" : "降低");
+        moves.push("池塘");
+      }
+      plans.set(p, moves);
       continue;
     }
     if (b.stroke === "移樹") {
@@ -226,6 +330,8 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     }
   if (q.steep)
     q.warnings.push(q.steep + " 處新陡坡，高差超過一階，無法步行通過");
+  const feeding = feedingRange(next, q.changed);
+  if (feeding) q.warnings.push(feeding);
   const grid = network(next);
   if (grid) {
     const before = network(w);
@@ -235,7 +341,10 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
           location(site.p) + " " + site.kind + " · " + site.issue,
         );
   }
-  if (next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) || next.spent !== w.spent + q.price)
+  if (
+    next.cash !== w.cash - (w.expedition?.backing?.float ? 0 : q.price) ||
+    next.spent !== w.spent + q.price
+  )
     throw Error("地景計價與施工不一致");
   q.world = next;
   return q;

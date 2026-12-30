@@ -29,7 +29,11 @@ type Hooks = {
 
 // A single overlay mesh marks the selected cells, errors and untouched
 // gaps. Use world space so the outline stays attached during pinch and pan.
-export function mark(v: View, cells: number[], q?: Pick<BrushQuote,"errors"|"changed">) {
+export function mark(
+  v: View,
+  cells: number[],
+  q?: Pick<BrushQuote, "errors" | "changed">,
+) {
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
@@ -78,12 +82,30 @@ export function mark(v: View, cells: number[], q?: Pick<BrushQuote,"errors"|"cha
   m.renderingGroupId = 1;
   return m;
 }
+// A canvas tap can open controls beneath the releasing finger. Ignore
+// synthetic clicks on a new button unless the press began on that button.
+// Keyboard and assistive activations have no pointer click count.
+export function constructionButton(el: HTMLButtonElement, run: () => void) {
+  let pressed = false;
+  el.onpointerdown = () => {
+    pressed = true;
+  };
+  el.onpointercancel = () => {
+    pressed = false;
+  };
+  el.onclick = (event) => {
+    const accept = pressed || !event.detail;
+    pressed = false;
+    if (accept) run();
+  };
+}
 const levelName = (h: number) =>
   h === 0 ? "平地" : (h > 0 ? "+" : "") + h + " 階";
 const instruction = {
   矩形: "另一個對角",
   圓形: "圓周上的一格",
   連線: "線段終點",
+  曲線: "彎曲控制點",
 };
 export class BrushPanel {
   private panel: HTMLElement;
@@ -97,7 +119,8 @@ export class BrushPanel {
   };
   private selection?: BrushQuote;
   private marker?: Mesh;
-  private picking: 0 | 1 | 2 = 0;
+  private picking: 0 | 1 | 2 | 3 = 0;
+  private adjustBend = false;
   private active = false;
   private chosen = false;
   private generation = 0;
@@ -117,6 +140,7 @@ export class BrushPanel {
   }
   leave(commit = false) {
     if (!this.active) return;
+    this.adjustBend = false;
     this.active = false;
     this.generation++;
     this.marker?.dispose(false, true);
@@ -161,7 +185,18 @@ export class BrushPanel {
       this.hooks.notify(location(p) + " 已選 · 點選" + instruction[b.shape]);
       return;
     }
-    b.b = p;
+    if (this.picking === 2 && b.shape === "曲線") {
+      b.bend = p;
+      this.picking = 3;
+      this.marker?.dispose(false, true);
+      this.marker = mark(this.hooks.view(), [b.a, p]);
+      this.hooks.notify("再點曲線終點 · 弧線向控制點彎曲");
+      return;
+    }
+    if (this.adjustBend) {
+      b.bend = p;
+      this.adjustBend = false;
+    } else b.b = p;
     this.picking = 0;
     this.chosen = true;
     this.show();
@@ -239,9 +274,9 @@ export class BrushPanel {
     ) => {
       const el = make("button", s, parent);
       el.classList.toggle("on", active);
-      el.onclick = () => {
+      constructionButton(el, () => {
         if (this.active && generation === this.generation) fn();
-      };
+      });
       return el;
     };
     root.replaceChildren();
@@ -288,7 +323,7 @@ export class BrushPanel {
           " 格 · 變更 " +
           q.changed.length +
           " 格" +
-          (b.stroke === "平整" || b.stroke === "蓄水"
+          (b.stroke === "平整" || b.stroke === "蓄水" || b.stroke === "調水位"
             ? " · " + levelName(b.level)
             : ""),
       );
@@ -312,6 +347,13 @@ export class BrushPanel {
         btn("預覽地景", () => this.compare(true, true));
         btn("整區施工 $" + q.price, () => this.submit(), true);
       }
+      if (b.shape === "曲線")
+        btn("改彎度", () => {
+          this.picking = 3;
+          this.panel.hidden = true;
+          this.hooks.notify("點選新的彎曲控制點");
+          this.adjustBend = true;
+        });
       btn("重選範圍", () => this.listen());
       const moves = make("div", "");
       moves.className = "brush-controls";
@@ -334,7 +376,7 @@ export class BrushPanel {
           moves,
         ).disabled = !target;
       }
-      if (b.stroke === "蓄水" || b.stroke === "平整") {
+      if (b.stroke === "蓄水" || b.stroke === "平整" || b.stroke === "調水位") {
         const level = make("div", "");
         level.className = "brush-controls";
         btn(
@@ -361,7 +403,7 @@ export class BrushPanel {
       make("strong", "區域筆刷");
       make(
         "p",
-        "選工具與形狀，再點地圖兩格。平整與蓄水預設沿用第一格高度，可在報價時調整。",
+        "曲線依序點起點、控制點、終點，其他形狀點兩格。高度預設取第一格，報價時可調整。",
       );
     }
     const tools = make("div", "");
@@ -380,10 +422,34 @@ export class BrushPanel {
       btn(
         shape,
         () => {
+          if (shape !== b.shape) delete b.bend;
           b.shape = shape;
+          if (this.chosen && shape === "曲線" && b.bend === undefined) {
+            this.adjustBend = true;
+            this.picking = 3;
+            this.panel.hidden = true;
+            this.hooks.notify("點彎曲控制點，保留原起終點");
+            return;
+          }
           this.show();
         },
         b.shape === shape,
+      );
+    if (b.shape === "曲線" || b.shape === "連線") {
+      for (const width of [1, 3] as const)
+        btn(
+          width + " 格寬",
+          () => {
+            b.width = width;
+            this.show();
+          },
+          (b.width ?? 1) === width,
+        );
+    }
+    if (b.stroke === "調水位" || b.stroke === "退水")
+      make(
+        "p",
+        "只處理無動物的人工池。調水位請圈住整池，含拆除、整地與重新蓄水。退水後保留原高度。",
       );
     if (!this.chosen) btn("圈選範圍", () => this.listen(), true);
     btn("取消筆刷", () => this.hooks.back());

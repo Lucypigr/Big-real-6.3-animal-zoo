@@ -172,3 +172,27 @@ test("an enclosure cannot sever a resident's drinking point or consume reserved 
   );
   assert.deepEqual(w, before);
 });
+
+test("連續曲線支援寬路、員工道與圍欄，重疊不多扣，控制點不當成必經格", () => {
+  const w = fresh();
+  const b = path([gate, 64, 127, 160, 145], { mode: "曲線" });
+  const q = estimateRoad(w, b);
+  assert.ok(q.world);
+  assert.equal(q.price, (new Set(q.cells).size - 1) * 20);
+  assert.ok(!q.cells.includes(64));
+  assert.ok(route(q.world, gate, false, (p) => p === 145));
+  assert.deepEqual(load(q.world), q.world);
+  assert.ok(build(w, { ...b, width: 3 }).spent > q.price);
+  const staff = build(w, { ...b, tool: "員工道" });
+  assert.equal(staff.land[145].type, "員工道");
+  assert.ok(!route(staff, gate, false, (p) => p === 145));
+  assert.equal(
+    build(w, path([79, 158, 85], { mode: "曲線", tool: "圍欄" })).spent,
+    13 * 45,
+  );
+  assert.ok(estimateRoad(w, path([gate, 127], { mode: "曲線" })).errors.size);
+  assert.equal(edit(w, 81, "林木"), "");
+  const snap = structuredClone(w);
+  assert.ok(estimateRoad(w, b).errors.has(81));
+  assert.deepEqual(w, snap);
+});

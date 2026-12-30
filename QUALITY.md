@@ -17,8 +17,8 @@
 科研史前復育 | 09 | [研究與物種候補](docs/queue-0240.md)、[化石探索地圖](docs/dig-0238.md)、[培育室與專員派工](docs/hatch-0237.md)、發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 跨園研究候補、更多地圖事件
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、預約與退房、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
 工作調度 | 11 | [專員排班](docs/shift-0239.md)、[復育專員](docs/hatch-0237.jpg)、[移動會合與接診](docs/circuit-0236.md)、[逾期巡檢](docs/relief-0235.md)、[連站檢修](docs/paired-0231.md)、[雙人獨立分區](docs/zones-0230.md)、[雙人維修](docs/tandem-0229.md)、[入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 其他職別多人協作、其餘職業技能、多倉調撥、士氣與人員替班
-土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
-道路圍欄 | 12 | [圍欄巡檢](docs/fence-0227.md)、[跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 營運 → 員工管理、建造 → 路線施工 | personnel、plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
+土地水域植被 | 12 | [曲線水道、調水位、退水](docs/curve-0241.md)、[區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 連續曲岸、流動水體、瀑布與植被群落
+道路圍欄 | 12 | [多段曲線](docs/curve-0241.md)、[圍欄巡檢](docs/fence-0227.md)、[跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 營運 → 員工管理、建造 → 路線施工 | personnel、plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 連續曲面、樓梯、細分門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
 展場與服務 | 13 | 觀賞、用餐、驛站休息、[公廁](docs/wc-g2.jpg)、[飲水站](docs/drink-g2.jpg)、[雙床旅宿](docs/inn-g2.jpg)、禮品銷售 | 建造 | sim、gift、inn、riverLodge、amenities、entrance | [禮品店](docs/gift-g2.jpg) | 進行中 | 正式套組及其餘服務
 交通與路線 | 14 | [觀光船](docs/boat-g2.jpg)、[繫留氣球](docs/balloon-g2.jpg)、雙站選線、[多站接駁](docs/multistop-g2.jpg)、排隊、收費、停駛維修、[纜車轉乘](docs/cable-g2.jpg) | 營運 → 遊園接駁、雲谷纜車、觀光船 | [雙岸營運](docs/water-0219.md)、transport、cable、drive、balloon | [手動放行](docs/drive-g2.jpg)、 [乘車](docs/shuttle-g2.jpg) | 進行中 | 多線聯營及其他載具
@@ -1190,3 +1190,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 2026-12-30 · goal2 0.2.40 · 基準 c8b8df1
 營運 → 圖鑑與研究。研究樹支援候補、重排、暫停派案，進行物種委託時可從其他物種圖鑑預約五件。src/research.ts、institute.ts、federation.ts、world.ts 與兩個面板同步。20 個回歸檔、建置、靜態檢查通過。觸控模擬設施→生態、赤狐放歸→基龍入藏。tools/air-batch.mjs 取樣四家族 12 種成年動物共 60 格，水紋時序通過，絲萊龍等長身物種縮圖水紋較不明顯。詳見 docs/queue-0240.md。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續建造與地形工具、家族近岸及年齡差異，保留原 GDD、main 與存檔。
+
+## 2026-12-30 · goal2 0.2.41 · 基準 c9676fa
+地景 → 區域筆刷加入曲線、寬度、調水位、退水與食臺距離；建造 → 路線施工支援多段曲線。src/brush.ts、roads.ts 與兩個面板共用地格曲線與原施工流程。詳見 docs/curve-0241.md。相關 27 個測試檔通過，25 種水生候選三組共 75 園，觸控施工撤銷重做與存讀、建置及靜態檢查通過。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續地貌與植被群落、近岸群游。保留 GDD、main 和既有存檔。
