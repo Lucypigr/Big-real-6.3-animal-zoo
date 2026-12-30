@@ -74,6 +74,8 @@ export function meadow(
       (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     const species = zones.get(p);
     const wood=land[p].wood;
+    const cover=land[p].surface;
+    const coverHeight=!cover?1:cover.endsWith("苔地")?.76:cover.startsWith("薄")?.68:cover==="砂礫"?.24:.39;
     const [r, g, b, size, dry] = wood==="針葉"
       ? [103,133,74,.14,.57]
       : wood==="闊葉" ? [114,156,68,.24,.32] : species
@@ -108,7 +110,7 @@ export function meadow(
         });
       // Short grazed runs along the two axes between neighbouring tile centres.
       const height =
-        size *
+        size * coverHeight *
         (0.67 + 0.72 * rnd()) *
         (species
           ? Math.min(1, 0.55 + Math.min(Math.abs(dx), Math.abs(dz)) * 1.65)

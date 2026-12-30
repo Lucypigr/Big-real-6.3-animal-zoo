@@ -1,3 +1,4 @@
+import {validSurface} from "./surface.ts";
 import { isWood } from "./woodland.ts";
 import { validTrends } from "./trends.ts";
 import {validDepot} from "./depot.ts";
@@ -365,6 +366,7 @@ function parse(
     }
     requireValue(
       Object.hasOwn(price, c.type) &&
+        validSurface(c.type,c.surface) &&
         (c.wood === undefined || (c.type === "林木" && isWood(c.wood))) &&
         (c.type!=="員工道" || (!c.service && !c.stock && !c.queue?.length)) &&
         (c.naturalPond === undefined ||

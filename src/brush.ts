@@ -1,3 +1,4 @@
+import { coat, priceOf, validSurface, type Surface } from "./surface.ts";
 import {
   planting,
   validPlanting,
@@ -36,10 +37,12 @@ export const strokes = [
   "調水位",
   "退水",
   "群落",
+  "地表",
 ] as const;
 export type Shape = (typeof shapes)[number];
 export type Stroke = (typeof strokes)[number];
 export type Brush = Planting & {
+  surface?: Surface | "原貌";
   a: number;
   b: number;
   shape: Shape;
@@ -215,11 +218,36 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     !cells.length ||
     !strokes.includes(b.stroke) ||
     !validPlanting(b) ||
+    (b.surface !== "原貌" && !validSurface("草地", b.surface)) ||
     (b.width !== undefined && b.width !== 1 && b.width !== 3) ||
     !Number.isSafeInteger(b.level) ||
     Math.abs(b.level) > 3
   ) {
     q.errors.set(b.a, "選區、工具或高度無效");
+    return q;
+  }
+  if (b.stroke === "地表") {
+    const value = b.surface === "原貌" ? undefined : (b.surface ?? "苔地");
+    for (const p of cells) {
+      const c = w.land[p];
+      if ((c.type === "草地" || c.type === "林木") && c.surface !== value)
+        q.changed.push(p);
+    }
+    q.price = q.changed.length * priceOf(value);
+    q.warnings.push(
+      (value ?? "恢復原貌") +
+        " · 每格 $" +
+        priceOf(value) +
+        " · 略過設施、水面及相同地表",
+    );
+    if (!q.changed.length) q.errors.set(b.a, "沒有可變更的草地或林木");
+    else if (w.cash < q.price)
+      q.errors.set(b.a, "資金不足，尚缺 $" + (q.price - w.cash));
+    else {
+      const next = structuredClone(w);
+      for (const p of q.changed) coat(next, p, value);
+      q.world = next;
+    }
     return q;
   }
   const plans = new Map<number, Tool[]>();

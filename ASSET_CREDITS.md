@@ -611,3 +611,6 @@ docs/curve-0241.jpg 為本專案 Chromium 施工實景拼圖，沿用已有原�
 
 ### 0.2.43 · 群游
 docs/shoal-0243.jpg 和 docs/swim-0243.jpg 取自本專案 Chromium 測試，沿用原魚體、材質與環境。無新增第三方資產或費用。
+
+### 0.2.44 · 地表混合
+src/surface.ts 為本專案原創程序紋理與混合遮罩，src/understory.ts 沿用原遮蔽圖及既有 Leafy Grass 掃描材質，權利及來源沿用前記。docs/surface-0244.jpg 為本版遊戲截圖。未引入外部素材或費用。

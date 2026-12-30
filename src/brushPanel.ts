@@ -1,3 +1,4 @@
+import { finishes } from "./surface.ts";
 import { formations } from "./woodland.ts";
 import {
   Color3,
@@ -405,6 +406,36 @@ export class BrushPanel {
       make(
         "p",
         "曲線依序點起點、控制點、終點，其他形狀點兩格。高度預設取第一格，報價時可調整。",
+      );
+    }
+    if (b.stroke === "地表") {
+      make(
+        "small",
+        "草地與林下外觀 · 薄鋪 $6、厚鋪 $10、恢復原貌 $2／格。不改變棲地條件。",
+      );
+      const choices = make("div", "");
+      choices.className = "brush-tools";
+      for (const finish of finishes)
+        for (const thin of [true, false]) {
+          const value = thin ? (`薄${finish}` as const) : finish;
+          btn(
+            (thin ? "薄鋪" : "厚鋪") + finish,
+            () => {
+              b.surface = value;
+              this.show();
+            },
+            (b.surface ?? "苔地") === value,
+            choices,
+          );
+        }
+      btn(
+        "恢復原貌",
+        () => {
+          b.surface = "原貌";
+          this.show();
+        },
+        b.surface === "原貌",
+        choices,
       );
     }
     if (b.stroke === "群落") {

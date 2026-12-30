@@ -325,3 +325,67 @@ test("舊樹無需轉檔，拒絕未知樹種和非林木格的樹種欄位", ()
     );
   }
 });
+
+import { bakeSurface, finishes } from "../src/surface.ts";
+test("地表只按實際變更收費，保留林型，還原與不足額不重複扣款", () => {
+  const w = fresh();
+  openLedger(w);
+  edit(w, 81, "池塘");
+  edit(w, 82, "林木");
+  w.land[82].wood = "針葉";
+  const b: Brush = { ...stroke("地表", 81, 83), surface: "薄赤土" };
+  const v = apply(w, b);
+  assert.equal(
+    v.finance!.totals.construction - w.finance!.totals.construction,
+    12,
+  );
+  assert.equal(v.land[82].wood, "針葉");
+  assert.equal(v.land[81].surface, undefined);
+  assert.equal(quoteBrush(v, b).world, undefined);
+  assert.equal(quoteBrush({ ...w, cash: 11 }, b).world, undefined);
+  const restored = apply(v, { ...b, surface: "原貌" });
+  assert.deepEqual(restored.land, w.land);
+  assert.equal(w.cash - restored.cash, 16);
+  assert.equal(edit(v, 83, "食臺"), "");
+  assert.equal(v.land[83].surface, undefined);
+  assert.deepEqual(load(v), v);
+});
+test("平地材質藍圖旋轉與實際費用相符，拒絕異常材質", () => {
+  const w = apply(fresh(), { ...stroke("地表", 81, 82), surface: "砂礫" });
+  const d = turn(trace(w, 81, 82, "河岸", "園長"));
+  const q = quote(fresh(), d, 100);
+  assert.equal(q.cost, 20);
+  assert.equal(q.world!.cash, fresh().cash - 20);
+  for (const p of [100, 115]) assert.equal(q.world!.land[p].surface, "砂礫");
+  const v = structuredClone(w);
+  Object.assign(v.land[81], { surface: "不明" });
+  assert.throws(() => load(v));
+  for (const t of [{ surface: "不明" }, { type: "池塘", surface: "薄落葉" }])
+    assert.throws(() =>
+      decodeDrawing(JSON.stringify({ ...d, plots: [{ ...d.plots[0], ...t }] })),
+    );
+});
+test("地表混合可重現，厚薄分明，邊界漸變且保留未選區", () => {
+  const w = fresh(),
+    size = 300;
+  const atlas = () => {
+    const out = new Uint8ClampedArray(size * size * 4);
+    bakeSurface(w.land, size, out);
+    return out;
+  };
+  const at = (i: number) => 4 * (150 * size + i);
+  for (const f of finishes) {
+    w.land[112].surface = f;
+    const thick = atlas();
+    assert.deepEqual(thick, atlas());
+    assert.equal(thick[at(139) + 3], 0);
+    assert.ok(thick[at(141) + 3] < thick[at(150) + 3]);
+    w.land[112].surface = `薄${f}`;
+    assert.ok(atlas()[at(150) + 3] < thick[at(150) + 3]);
+  }
+  w.land[112].surface = "赤土";
+  w.land[113].surface = "苔地";
+  const mix = atlas();
+  assert.ok(mix[at(159) + 3] > 220);
+  assert.ok(mix[at(159)] < mix[at(150)] && mix[at(159)] > mix[at(170)]);
+});

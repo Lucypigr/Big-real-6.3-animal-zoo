@@ -1,3 +1,4 @@
+import {surfaceLayer} from "./surface.ts";
 import { substrate, type Patch } from "./habitat.ts";
 import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
 import { center, pitch, grade, verge } from "./terrain.ts";
@@ -15,6 +16,7 @@ export function shadeUV(positions: ArrayLike<number>) {
 }
 export function understory(scene: Scene) {
   const size = 512;
+  const paint=surfaceLayer(size);
   const texture = new DynamicTexture("ground occlusion", size, scene, true);
   texture.coordinatesIndex = 1;
   texture.wrapU = texture.wrapV = Texture.CLAMP_ADDRESSMODE;
@@ -110,6 +112,7 @@ export function understory(scene: Scene) {
       shade(u + a, v + b, 2.1 + b * 0.68, 1.9 + a * 0.57, 0.34, "74,118,50");
       if (a > 0) shade(u - b, v - a, 1.46, 0.94, 0.41, "228,173,102");
     });
+    paint(c,land);
     for (const { u, v, r, tint, opacity } of patches)
       shade(u, v, 1.23 * r, r, opacity ?? 0.66, tint);
     for (const [p, t] of trees) {
