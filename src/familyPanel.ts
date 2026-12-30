@@ -3,7 +3,7 @@ import { populationPanel } from "./populationPanel.ts";
 import {comfortRemaining} from "./rounds.ts";
 import {isSauropod} from "./sauropods.ts";
 import { pedigree } from "./lifetime.ts";
-import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
+import { stature, statureRange, profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
 import { isPterosaur } from "./pterosaurs.ts";
 import { isAirBreather } from "./ichthyosaurs.ts";
 import { isDenMammal } from "./foxes.ts";
@@ -152,7 +152,8 @@ export function familyPanel(
   const lines = [
     (a.parents?.traits ? "遺傳表現" : "傳代估值 · 自身維持原需求") + "（0–100）",
     describeTraits(profile(a)),
-    "體重影響成年食量，生育影響繁育期，抗病減輕患病損失，適應降低冷熱負擔。",
+    "同齡相對體長 " + percent(stature(a.parents?.traits?.mass)) + "（物種標準為 100%）",
+    "體重影響體長與成年食量，生育影響繁育期，抗病減輕患病損失，適應降低冷熱負擔。",
     "成年食量 " + percent(appetite(a)) + " · 病中損失 " + percent(illnessCost(a)) +
       " · 冷熱額外消耗 " + percent(climateLoad(a)),
   ];
@@ -163,6 +164,7 @@ export function familyPanel(
         "與 " + sex(mate) + " " + mate.id + " · " + term + " " +
           broodTime(incubation[a.species], a, mate) + " 秒",
         describeTraits(midpoint(a, mate)),
+        "子代相對體長 " + statureRange(a, mate).map(percent).join("–"),
       );
     }
   } else if (buttons.size) lines.push("排除血親後無其他對象，可引進不同血系。");

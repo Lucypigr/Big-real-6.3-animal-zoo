@@ -1,3 +1,4 @@
+import { growth } from "../src/growth.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
@@ -33,6 +34,7 @@ try {
   const prediction=await p.locator("#genetics").innerText();
   assert.match(prediction,/與 雄 2/);
   assert.match(prediction,/適應/);
+  assert.match(prediction, /子代相對體長 [0-9.]+%–[0-9.]+%/);
   assert.deepEqual(await state(),before);
   await p.locator("#genetics").scrollIntoViewIfNeeded();
   await shot("preview");
@@ -78,6 +80,8 @@ try {
   await tap("選育分析");
   const profile=await p.locator("#genetics").innerText();
   assert.match(profile,/遺傳表現/);
+  const length = Math.cbrt(1+(child.parents.traits.mass-50)/250);
+  assert.ok(profile.includes("同齡相對體長 "+(100*length).toFixed(1)+"%"));
   assert.match(profile,/排除血親/);
   assert.doesNotMatch(profile,/與 雌 1|與 雄 2/);
   assert.ok(profile.includes("抗病 "+child.parents.traits.resilience));
@@ -98,6 +102,10 @@ try {
       ) && lab.v.scene.isReady(),
     child.id,
   );
+  const actual = await p.evaluate(id => lab.v.scene.transformNodes.find(m=>m.name==="actor" && m.metadata.id===id && m.metadata.lod==="").scaling.x, child.id);
+  const expected = growth(child,born.time).scale*length;
+  console.log({actual, expected, length});
+  assert.ok(Math.abs(actual-expected)<0.0002);
   await shot("child");
   await tap("營運");
   await tap("動物清單");

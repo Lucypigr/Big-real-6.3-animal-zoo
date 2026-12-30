@@ -1,3 +1,4 @@
+import { stature } from "./traits.ts";
 import { talonMap } from "./dromaeosaurs.ts";
 import { scrubMap } from "./ceratopsians.ts";
 import { shoalsMap } from "./terrapins.ts";
@@ -147,6 +148,13 @@ export function growth(a: Animal, now: number) {
           : "幼年",
     seconds: Math.ceil(remaining * p.minutes * 60 - 1e-8),
   };
+}
+// Keep space budgets on the legacy development curve. Apply inherited
+// dimensions to the actor, camera, stride and contact geometry together.
+export function visibleGrowth(a: import("./world.ts").World["animals"][number], now: number) {
+  const shape = growth(a, now);
+  if (a.parents?.traits) shape.scale *= stature(a.parents.traits.mass);
+  return shape;
 }
 export function growthText(a: Animal, now: number) {
   const g = growth(a, now);

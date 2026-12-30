@@ -1,0 +1,34 @@
+[
+  {
+    "depot": false,
+    "cost": 400,
+    "at": 52,
+    "after": 5,
+    "firstDeficit": 8800,
+    "firstLoss": 14154,
+    "adult": 16283,
+    "cash": -727,
+    "health": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "depot": true,
+    "cost": 400,
+    "at": 364,
+    "after": 14,
+    "firstDeficit": 910,
+    "adult": 16509,
+    "cash": 414,
+    "health": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "boxes": 48
+  }
+]

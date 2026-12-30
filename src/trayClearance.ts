@@ -3,7 +3,7 @@ import { type World, x, z, near, catalog } from "./world.ts";
 import { ease } from "./motion.ts";
 import { restTicks } from "./encounters.ts";
 import { pace } from "./flight.ts";
-import { growth } from "./growth.ts";
+import { visibleGrowth as growth } from "./growth.ts";
 type Animal = World["animals"][number];
 
 // Steer the long rear chain off the approach lane. The muzzle is the pivot

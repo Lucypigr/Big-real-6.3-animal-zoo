@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { pondPlan } from "../src/pondPlan.ts";
 import { tick } from "../src/world.ts";
 const out = process.env.OUT || "/tmp/pond-touch";
 fs.mkdirSync(out, { recursive: true });
@@ -46,12 +47,15 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length >= 3);
   await tap("暫停");
   await tap("存檔");
-  await tap("細吻魚龍繁育池");
+  const depot = process.env.DEPOT === "1";
+  const cost = depot ? 400 : 320;
+  const label = "試算擴池 " + (depot ? 5 : 4) + " 格 · $" + cost;
+  await tap(depot ? "細吻魚龍池" : "細吻魚龍繁育池");
   const open = async () => {
     await tap("營運");
     await tap("繁育與家譜");
     await tap("細吻魚龍 1 · 雌 · 成年");
-    await tap("試算擴池 4 格 · $320");
+    await tap(label);
   };
   const initial = await state();
   await open();
@@ -59,17 +63,51 @@ try {
   await tap("返回繁育");
   assert.deepEqual(await state(), initial);
   await tap("追蹤個體");
-  await advance(180);
+  if (depot) {
+    await open();
+    assert.match(await p.locator("section").innerText(), /不足支付一箱/);
+    await shot("warning");
+    await tap("查看批發供應");
+    assert.deepEqual(await state(), initial);
+    await tap("建入口倉 $120");
+    assert.equal((await state()).cash, initial.cash - 120);
+    await tap("返回營運");
+    await tap("繁育與家譜");
+    await tap("細吻魚龍 1 · 雌 · 成年");
+    await tap("追蹤個體");
+  }
+  await advance(depot ? 364 : 180);
   const before = await state();
   await open();
+  if (depot) assert.match(await p.locator("section").innerText(), /補給員每箱 \$28/);
   await shot("plan");
+  const cells = pondPlan(before, 1).cells;
+  assert.equal(cells.length, depot ? 5 : 4);
+  const frame = await p.evaluate((cells) => {
+    const v = lab.v;
+    const top = document.querySelector("section").getBoundingClientRect().top;
+    const matrix = v.scene.getTransformMatrix();
+    const corners = [];
+    for (const cell of cells) {
+      for (const dx of [-1.5, 1.5]) for (const dz of [-1.5, 1.5]) {
+        const point = v.position(cell).clone();
+        point.x += dx;
+        point.z += dz;
+        const ndc = point.constructor.TransformCoordinates(point, matrix);
+        corners.push((1 - ndc.y) * innerHeight / 2);
+      }
+    }
+    return {top, first: Math.min(...corners), last: Math.max(...corners)};
+  }, cells);
+  console.log(frame);
+  assert.ok(frame.first > 60 && frame.last < frame.top);
   await tap("換方向");
   await tap("返回繁育");
   assert.deepEqual(await state(), before);
-  await tap("試算擴池 4 格 · $320");
-  await tap("確認擴池 $320");
+  await tap(label);
+  await tap("確認擴池 $" + cost);
   const after = await state();
-  assert.equal(after.cash, before.cash - 320);
+  assert.equal(after.cash, before.cash - cost);
   await tap("與 雄 2 配對");
   assert.equal((await state()).animals[0].brood.sire, 2);
   await tap("追蹤個體");

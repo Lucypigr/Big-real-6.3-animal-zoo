@@ -1,3 +1,5 @@
+import { toggleDepot } from "../src/depot.ts";
+import { pondPlan } from "../src/pondPlan.ts";
 import { isAirBreather, pelagic } from "../src/ichthyosaurs.ts";
 import { isSkate } from "../src/skates.ts";
 import { isBenthos } from "../src/catsharks.ts";
@@ -1922,9 +1924,21 @@ test("全物種實際配對、孵育重載及幼體獨立進食至成年，無�
     const w = demo(sp),
       n = w.animals.length;
     if (isAirBreather(sp) && pelagic[sp].space.area * (n + 1) > 19) {
-      // The tour pool holds three adults. Add the adjoining nursery cell.
-      assert.match(begin(w, 1, 2), /擴充 1 格/);
-      assert.equal(edit(w, 9 + 8 * N, "池塘"), "");
+      const gap = pelagic[sp].space.area * (n + 1) - 19;
+      assert.ok(begin(w, 1, 2).includes("擴充 " + gap + " 格"), sp);
+      if (gap === 1) {
+        assert.equal(edit(w, 9 + 8 * N, "池塘"), "");
+      } else {
+        // Larger adults need a paid extension. Earn the difference in the live park.
+        assert.equal(toggleDepot(w), "");
+        const cost = gap * toolCost("池塘");
+        while (w.cash < cost && w.time < 1200) tick(w);
+        const plan = pondPlan(w, 1);
+        assert.ok(plan.next, sp + plan.issue);
+        assert.equal(plan.cells.length, gap);
+        assert.equal(w.cash - plan.next.cash, cost);
+        Object.assign(w, plan.next);
+      }
     }
     if (isBenthos(sp)) {
       assert.match(begin(w, 1, 2), /擴充/);

@@ -124,7 +124,7 @@ import { pavilion } from "./pavilion.ts";
 import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
-import { growth, proportions, seniorAt } from "./growth.ts";
+import { visibleGrowth as growth, proportions, seniorAt } from "./growth.ts";
 import { wingStroke } from "./wingStroke.ts";
 import { practiceStroke, flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
@@ -2452,7 +2452,7 @@ export async function view(
       const crown=animal && isBeakedGrazer(a.species) ? catalog[a.species].length : 0;
       const shell=animal && isTerrapin(a.species) ? catalog[a.species].length : 0;
       const age =
-        animal && a.rearedSince !== undefined
+        animal && (a.rearedSince !== undefined || a.parents?.traits)
           ? growth(a, w.time + fraction)
           : null;
       const size =

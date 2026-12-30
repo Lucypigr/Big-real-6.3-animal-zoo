@@ -26,6 +26,7 @@ export function midpoint(a: Animal, b: Animal) {
     y = profile(b);
   return map((key) => Math.round((x[key] + y[key]) / 2));
 }
+const mutation = 6;
 export function offspring(dam: Animal, sire: Animal, born: number) {
   const avg = midpoint(dam, sire);
   return map((key, i) =>
@@ -37,9 +38,9 @@ export function offspring(dam: Animal, sire: Animal, born: number) {
           sample(
             dam,
             Math.imul(born, 131) ^ Math.imul(sire.passport?.number ?? sire.id, 73) ^ (i * 977),
-            13,
+            2 * mutation + 1,
           ) -
-          6,
+          mutation,
       ),
     ),
   );
@@ -66,8 +67,19 @@ export function climateLoad(a: Animal) {
 export function illnessCost(a: Animal) {
   return 1 + (50 - (a.parents?.traits?.resilience ?? 50)) / 125;
 }
+function massRatio(mass: number) {
+  return 1 + (mass - 50) / 250;
+}
 export function appetite(a: Animal) {
-  return 1 + ((a.parents?.traits?.mass ?? 50) - 50) / 250;
+  return massRatio(a.parents?.traits?.mass ?? 50);
+}
+// Game approximation at constant density. The score is not a weight in kg.
+export function stature(mass = 50) {
+  return Math.cbrt(massRatio(mass));
+}
+export function statureRange(a: Animal, b: Animal) {
+  const mid = midpoint(a,b).mass;
+  return [stature(Math.max(0, mid-mutation)), stature(Math.min(100, mid+mutation))];
 }
 export function describeTraits(t: Traits) {
   return (

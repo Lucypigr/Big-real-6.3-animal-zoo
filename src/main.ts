@@ -9,7 +9,7 @@ import { clinicPanel } from "./clinicPanel.ts";
 import {grovePanel} from "./grove.ts";
 import {climbPose,recallClimber,bridgeProgress} from "./climb.ts";
 import {depotPanel} from "./depotPanel.ts";
-import {deliveryPrice} from "./depot.ts";
+import {deliveryPrice, bulk, normal, installation} from "./depot.ts";
 import { trendsPanel } from "./trendsPanel.ts";
 import { incidentsPanel } from "./incidentsPanel.ts";
 import {amenityPanel} from "./amenityPanel.ts";
@@ -1837,6 +1837,9 @@ function render() {
       v.cam.alpha = Math.PI / 2;
       const spread = Math.max(...cells.map(c => v.position(c).subtract(center).length()));
       v.cam.radius = Math.min(72, (spread + 4) * (innerWidth < innerHeight ? 5 : 3.8));
+      // North-up pond preview. Leave the lower part of a portrait screen for costs.
+      if (innerWidth < innerHeight)
+        v.cam.target.z += 0.46 * v.cam.radius * Math.tan(v.cam.fov / 2) / Math.cos(v.cam.beta);
       shoreMark = mark(v,cells);
       action("確認擴池 $" + plan.cost, () => {
         if (!paused || tab !== "擴池" || source !== JSON.stringify(w)) return;
@@ -1849,6 +1852,17 @@ function render() {
         render();
       }, true);
     } else p.textContent += "\n" + plan.issue;
+    if (plan.cost && w.keeper) {
+      const price = deliveryPrice(w);
+      const boxes = Math.max(0, Math.floor((w.cash - plan.cost) / price));
+      p.textContent += "\n補給員每箱 $" + price + "。扣除工程款後，現金" +
+        (boxes ? "最多可付 " + boxes + " 箱" : "不足支付一箱") + "，尚未扣除薪資等支出。";
+      if (!w.depot?.active) {
+        p.textContent += "\n可先" + (w.depot ? "重啟入口倉" : "建入口倉 $" + installation) +
+          "，每箱省 $" + (normal - bulk) + "，再累積工程款。";
+        action("查看批發供應", () => { tab = "入口倉"; render(); });
+      }
+    }
     if (w.cash >= plan.cost) action("換方向",()=>{ shoreSide=(shoreSide+1)%4; render(); });
     action("返回繁育",()=>{ v.focus(subject.id); tab="繁育"; render(); });
   } else if (tab === "家譜" || tab === "繁育") {

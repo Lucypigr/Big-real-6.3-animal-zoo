@@ -148,3 +148,51 @@ test("三代赤狐實際配對，非血親引進、妊娠讀檔、再傳代與�
   assert.match(begin(w, a.id, b.id), /擴充/);
   assert.deepEqual(reload(w), w);
 });
+
+import { visibleGrowth } from "../src/growth.ts";
+import { stature, statureRange } from "../src/traits.ts";
+test("各物種的實際傳代落在選育預測內，年齡曲線與空間需求不變", () => {
+  for (const species of Object.keys(catalog) as Species[]) {
+    const [a, b] = demo(species).animals;
+    const [lo, hi] = statureRange(a, b);
+    assert.deepEqual(visibleGrowth(a, 0), growth(a, 0));
+    for (const born of [0, 1, 10, 100, 1000]) {
+      const traits = offspring(a, b, born);
+      const child = {
+        ...a,
+        rearedSince: born,
+        parents: { dam: a.id, sire: b.id, vigor: 50, traits },
+      };
+      const size = stature(traits.mass);
+      assert.ok(lo <= size && size <= hi);
+      for (const fraction of [0, 0.52, 1, 5]) {
+        const t = born + fraction * nursery[species].minutes * 600;
+        const normal = growth({ ...a, rearedSince: born }, t);
+        assert.deepEqual(growth(child, t), normal);
+        assert.deepEqual(visibleGrowth(child, t), {
+          ...normal,
+          scale: normal.scale * size,
+        });
+      }
+    }
+  }
+});
+test("體長上下限、舊譜系中性與出生存讀", () => {
+  const w = born(),
+    child = w.animals[2];
+  assert.deepEqual(
+    visibleGrowth(reload(w).animals[2], w.time),
+    visibleGrowth(child, w.time),
+  );
+  for (const score of [0, 100]) {
+    child.parents!.traits!.mass = score;
+    assert.deepEqual(
+      statureRange(child, child),
+      score === 0
+        ? [Math.cbrt(0.8), stature(6)]
+        : [stature(94), Math.cbrt(1.2)],
+    );
+  }
+  delete child.parents!.traits;
+  assert.deepEqual(visibleGrowth(child, w.time), growth(child, w.time));
+});
