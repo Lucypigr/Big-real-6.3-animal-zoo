@@ -478,6 +478,7 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(tool==="拆除" && w.depot?.branches?.[p]) return "請先在站間調撥撤除分倉";
   if(lockedStore(w,p) && tool!=="治療") return "站間調撥中，請先完成或退貨";
   if(w.watch?.sluice && guardSluice(w,p,tool))return "水閘保留區，請先至安全中心拆除水閘";
   if (w.shelters?.sites[p]) return "請先於安全中心移除避難處";

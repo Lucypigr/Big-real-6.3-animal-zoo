@@ -1,4 +1,4 @@
-import {type Relay,validRelay} from "./relay.ts";
+import { type Relay, validRelay, localStore, lockedStore } from "./relay.ts";
 import { allocate, openLedger, supplyReserve } from "./finance.ts";
 import { closing, onShift } from "./shifts.ts";
 import { deliveryPath, orders, gate, type World } from "./world.ts";
@@ -14,6 +14,7 @@ export type Depot = {
   active: boolean;
   auto: boolean;
   relay?: Relay;
+  branches?: Record<number, { received: number; issued: number }>;
   mutualAid?: true;
   moved?: number;
   ahead?: true;
@@ -36,8 +37,66 @@ function spend(w: World, n: number) {
   w.spent += n;
   allocate(w, "construction", n);
 }
+export const branchCost = 60;
+export const branchCapacity = 20;
+export function branchStock(w: World, p: number) {
+  const b = w.depot?.branches?.[p];
+  return b ? b.received - b.issued : 0;
+}
+export function toggleBranch(w: World, p: number) {
+  const d = w.depot;
+  if (!d?.active || !Number.isInteger(p) || !localStore(w, p))
+    return "請啟用入口倉並選擇食臺或茶屋";
+  if (lockedStore(w, p)) return "調撥中無法變更分倉";
+  if (d.branches?.[p]) {
+    if (branchStock(w, p)) return "請先清空分倉";
+    delete d.branches[p];
+    if (!Object.keys(d.branches).length) delete d.branches;
+  } else {
+    if (!deliveryPath(w, gate, p)) return "分倉須有補給通路";
+    if (w.cash < branchCost) return "分倉建設資金不足";
+    spend(w, branchCost);
+    (d.branches ??= {})[p] = { received: 0, issued: 0 };
+  }
+  return "";
+}
+function validBranches(w: World, d: Depot) {
+  const stores = d.branches;
+  if (stores === undefined) return true;
+  if (!stores || typeof stores !== "object" || Array.isArray(stores))
+    return false;
+  const entries = Object.entries(stores);
+  if (
+    !entries.length ||
+    w.spent <
+      installation +
+        entries.length * branchCost +
+        d.expedited * rushFee +
+        d.used * bulk
+  )
+    return false;
+  let transfers = 0;
+  for (const [key, b] of entries) {
+    const p = Number(key);
+    if (
+      !Number.isInteger(p) ||
+      String(p) !== key ||
+      !localStore(w, p) ||
+      !b ||
+      ![b.received, b.issued].every(
+        (n) => Number.isSafeInteger(n) && n >= 0 && n % 5 === 0,
+      ) ||
+      b.issued > b.received ||
+      b.received - b.issued > branchCapacity
+    )
+      return false;
+    transfers += Math.ceil(b.received / 10) + Math.ceil(b.issued / 10);
+  }
+  const pending = d.relay?.branch === "出倉" && d.relay.phase !== "取貨";
+  return transfers <= (d.moved ?? 0) + Number(pending);
+}
 export function toggleDepot(w: World) {
-  if(w.depot?.relay)return "請先完成站間調撥";
+  if (w.depot?.relay) return "請先完成站間調撥";
   const k = w.keeper;
   if (k && (k.p !== gate || k.t || k.job !== null))
     return "請等補給員回到入口卸車";
@@ -58,7 +117,10 @@ export function toggleDepot(w: World) {
     delete w.depot.rescue;
     delete w.depot.mutualAid;
   }
-  if (k?.cart) { k.cart.load = 0; delete k.cart.local; }
+  if (k?.cart) {
+    k.cart.load = 0;
+    delete k.cart.local;
+  }
   return "";
 }
 export function orderLot(w: World, express = false) {
@@ -93,7 +155,7 @@ export function rescueStatus(w: World) {
   const d = w.depot,
     k = w.keeper;
   if (!d?.active || !d.rescue) return "";
-  if(d.relay)return "等候調撥完成";
+  if (d.relay) return "等候調撥完成";
   if (d.stock) return "尚有庫存";
   if (d.order && d.order.remaining <= rushTime) return "即將到貨，免加急";
   if (!w.staff || !k || k.requested === null) return "等候手動排程";
@@ -137,7 +199,9 @@ export function validDepot(w: World) {
   const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
     !d ||
-    d.version !== 1 || !validRelay(w) ||
+    d.version !== 1 ||
+    !validBranches(w, d) ||
+    !validRelay(w) ||
     typeof d.active !== "boolean" ||
     typeof d.auto !== "boolean" ||
     (d.mutualAid !== undefined && (d.mutualAid !== true || !d.active)) ||

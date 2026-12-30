@@ -9,6 +9,7 @@ import {
   z,
   type World,
 } from "./world.ts";
+import { branchStock, branchCapacity } from "./depot.ts";
 import { assigned } from "./workzones.ts";
 import { closing, onShift } from "./shifts.ts";
 import { unloadTicks } from "./staffSkill.ts";
@@ -16,6 +17,7 @@ import { unloadTicks } from "./staffSkill.ts";
 // Local stock is already paid for. It never enters the gate's consignment balance.
 export type Relay = {
   aid?: true;
+  branch?: "入倉" | "出倉";
   amount?: 10; // Five by default, including saves from before cart relays.
   from: number;
   to: number;
@@ -41,6 +43,7 @@ export function relayStart(
   from: number,
   to: number,
   amount = portion,
+  branch?: Relay["branch"],
 ) {
   const k = w.keeper,
     d = w.depot;
@@ -58,15 +61,24 @@ export function relayStart(
     return "請等補給員當班且解除警報";
   if (
     !localStore(w, from) ||
-    from === to ||
+    (from === to && !branch) ||
     w.land[from].type !== w.land[to]?.type
   )
     return "請選兩處同類設施";
   if (orders(k).some((p) => p === from || p === to))
     return "請先取消兩站的補給排程";
-  if (w.land[from].stock < amount + 3 || w.land[from].share)
+  if (branch && !d.branches?.[branch === "入倉" ? to : from])
+    return "此站未設分倉";
+  if (branch === "入倉" && branchStock(w, to) + amount > branchCapacity)
+    return "分倉空間不足";
+  if (branch === "出倉" && branchStock(w, from) < amount) return "分倉存量不足";
+  if (
+    branch !== "出倉" &&
+    (w.land[from].stock < amount + 3 || w.land[from].share)
+  )
     return "調出站須留三份，並保留親子分享餐";
-  if (w.land[to].stock > 10) return "接收站庫存須不超過十份";
+  if (branch !== "入倉" && w.land[to].stock > 10)
+    return "接收站庫存須不超過十份";
   if (!deliveryPath(w, gate, from) || !deliveryPath(w, gate, to))
     return "請檢查兩站工作門與高差";
   k.path = [];
@@ -77,6 +89,7 @@ export function relayStart(
     k.cart.local = true;
   }
   d.relay = { from, to, phase: "取貨", work: 0 };
+  if (branch) d.relay.branch = branch;
   if (amount === 10) d.relay.amount = 10;
   k.status = "出發調撥";
   return "";
@@ -108,7 +121,7 @@ export function autoRelay(w: World, occupied: Map<number, number>) {
     if (c.stock <= 2) needs.push(p);
     else if (c.stock >= donorFloor + portion && !c.share) donors.push(p);
   });
-  if (!needs.length || !donors.length) return false;
+  if (!needs.length || (!donors.length && !w.depot?.branches)) return false;
   const priority = (p: number) =>
     (w.land[p].type === "食臺" ? 0 : 3) + w.land[p].stock;
   needs.sort((a, b) => priority(a) - priority(b) || a - b);
@@ -118,9 +131,27 @@ export function autoRelay(w: World, occupied: Map<number, number>) {
       w.land[p].type === type && !!deliveryPath(w, gate, p, occupied);
     const to = needs.find(reachable);
     if (to === undefined) continue;
-    const from = donors.find(reachable);
+    const reserve = Object.keys(w.depot?.branches ?? {})
+      .map(Number)
+      .find(
+        (p) =>
+          branchStock(w, p) >= portion &&
+          assigned(w, "補給員", p) &&
+          (k.cart?.deferred?.[p] ?? 0) <= w.time &&
+          reachable(p),
+      );
+    const from = reserve ?? donors.find(reachable);
     if (from === undefined) continue;
-    if (relayStart(w, from, to)) return false;
+    if (
+      relayStart(
+        w,
+        from,
+        to,
+        portion,
+        reserve === undefined ? undefined : "出倉",
+      )
+    )
+      return false;
     w.depot!.relay!.aid = true;
     k.status = "自動支援缺貨站";
     return true;
@@ -179,29 +210,45 @@ export function relayTick(w: World, occupied: Map<number, number>) {
       r.aid &&
       (!assigned(w, "補給員", r.from) ||
         !assigned(w, "補給員", r.to) ||
-        c.stock < donorFloor + portion)
+        (!r.branch && c.stock < donorFloor + portion))
     ) {
       cancelRelay(w);
       k.status = "工作區改變或餘量不足，取消支援";
       return;
     }
-    if (c.stock < amount + 3 || c.share) {
+    if (r.branch === "出倉") {
+      if (branchStock(w, r.from) < amount) {
+        cancelRelay(w);
+        return;
+      }
+      d.branches![r.from].issued += amount;
+    } else if (c.stock < amount + 3 || c.share) {
       cancelRelay(w);
       k.status = "存量不足或留餐，取消調撥";
       return;
-    }
-    c.stock -= amount;
+    } else c.stock -= amount;
     r.phase = "送達";
     k.status = amount === 10 ? "已取十份" : "已取五份";
   } else {
     // Never reclaim the family slot reserved after dispatch.
-    if (r.phase === "送達" && c.share && c.stock + amount === 20) {
+    if (
+      r.phase === "送達" &&
+      r.branch !== "入倉" &&
+      c.share &&
+      c.stock + amount === 20
+    ) {
       cancelRelay(w);
       k.status = "保留親子餐，退回原站";
       return;
     }
-    c.stock += amount;
-    if (c.stock === 20) delete c.share;
+    if (r.branch === "入倉" && r.phase === "送達")
+      d.branches![target].received += amount;
+    else if (r.branch === "出倉" && r.phase === "退回")
+      d.branches![target].issued -= amount;
+    else {
+      c.stock += amount;
+      if (c.stock === 20) delete c.share;
+    }
     k.status = r.phase === "退回" ? "退貨完成" : "調撥完成";
     if (r.phase === "送達") d.moved = (d.moved ?? 0) + 1;
     delete d.relay;
@@ -234,7 +281,7 @@ export function validRelay(w: World) {
   if (
     !Number.isInteger(r.from) ||
     !Number.isInteger(r.to) ||
-    r.from === r.to ||
+    (r.from === r.to && !r.branch) ||
     !localStore(w, r.from) ||
     w.land[r.from].type !== w.land[r.to]?.type ||
     orders(k).some((p) => lockedStore(w, p))
@@ -253,10 +300,31 @@ export function validRelay(w: World) {
       !receivingEdges(w, r.phase === "送達" ? r.to : r.from).includes(k.p))
   )
     return false;
+  const amount = r.amount ?? portion;
+  if (r.branch !== undefined) {
+    if (r.branch === "入倉") {
+      if (
+        r.aid ||
+        !d.branches?.[r.to] ||
+        branchStock(w, r.to) + amount > branchCapacity
+      )
+        return false;
+    } else if (r.branch === "出倉") {
+      const bin = d.branches?.[r.from];
+      if (
+        !bin ||
+        (r.phase === "取貨"
+          ? branchStock(w, r.from) < amount
+          : bin.issued < amount ||
+            branchStock(w, r.from) + amount > branchCapacity)
+      )
+        return false;
+    } else return false;
+  }
   return (
-    w.land[r.to].stock <= 10 &&
+    (r.branch === "入倉" || w.land[r.to].stock <= 10) &&
     (r.phase === "取貨" ||
-      (w.land[r.from].stock <= 20 - (r.amount ?? portion) &&
+      ((r.branch === "出倉" || w.land[r.from].stock <= 20 - amount) &&
         !!deliveryPath(w, gate, r.from)))
   );
 }

@@ -598,3 +598,143 @@ test("白腹海鵰有留魚的食臺即使補滿也不自動調出", () => {
   assert.equal(free.depot!.relay?.from,95);
   assert.equal(free.depot!.relay?.to,96);
 });
+
+import {branchStock,branchCost,toggleBranch} from "../src/depot.ts";
+function warehouse(type:"茶屋"|"食臺"="食臺",cart=false) {
+  const w=pair(type);
+  cancelRelay(w);
+  const before=w.cash, cost=w.finance!.totals.construction;
+  assert.equal(toggleBranch(w,55),"");
+  assert.equal(w.cash,before-branchCost);
+  assert.equal(w.finance!.totals.construction,cost+branchCost);
+  if(cart)assert.equal(setCircuit(w,true),"");
+  return w;
+}
+function home(w:World) {
+  until(w,()=>!w.depot!.relay&&w.keeper!.p===gate&&!w.keeper!.t);
+}
+for(const type of ["食臺","茶屋"] as const)
+  for(const cart of [false,true])
+    test(type+(cart?"推車":"徒步")+"分倉跨站備貨、同站領取、途中退貨存讀與撤除",()=>{
+      const w=warehouse(type,cart),amount=cart?10:5;
+      const cash=w.cash, ledger=structuredClone(w.finance!.totals);
+      assert.equal(relayStart(w,37,55,amount,"入倉"),"");
+      until(w,()=>w.depot!.relay!.phase==="送達");
+      assert.equal(w.land[37].stock,20-amount);
+      assert.equal(branchStock(w,55),0);
+      assert.ok(toggleBranch(w,55));
+      const returned=restore(w);
+      cancelRelay(returned);
+      home(returned);
+      assert.equal(returned.land[37].stock,20);
+      assert.equal(branchStock(returned,55),0);
+      home(w);
+      assert.equal(branchStock(w,55),amount);
+      assert.equal(w.land[55].stock,4);
+      assert.ok(toggleBranch(w,55));
+      assert.match(edit(w,55,"拆除"),/分倉/);
+      assert.equal(relayStart(w,55,55,amount,"出倉"),"");
+      until(w,()=>w.depot!.relay!.phase==="送達");
+      const back=restore(w);
+      cancelRelay(back);
+      home(back);
+      assert.equal(branchStock(back,55),amount);
+      assert.equal(back.land[55].stock,4);
+      assert.deepEqual(restore(back),back);
+      const done=restore(w);
+      home(done);
+      assert.equal(done.land[55].stock,4+amount);
+      assert.equal(branchStock(done,55),0);
+      assert.equal(done.depot!.stock,6);
+      assert.equal(done.depot!.used,0);
+      assert.equal(done.depot!.moved,2);
+      assert.equal(toggleBranch(done,55),"");
+      assert.equal(done.depot!.branches,undefined);
+      const t=done.finance!.totals;
+      assert.equal(t.supplies,ledger.supplies);
+      assert.equal(t.construction,ledger.construction);
+      assert.equal(done.cash,cash-(t.wages-ledger.wages)-(t.maintenance-ledger.maintenance));
+      assert.deepEqual(restore(done),done);
+    });
+test("分倉空間、同類限制、缺款與損壞存檔",()=>{
+  const w=warehouse();
+  assert.ok(relayStart(w,55,55,5,"出倉"));
+  assert.ok(relayStart(w,37,37,5,"入倉"));
+  assert.equal(edit(w,25,"茶屋"),"");
+  assert.ok(relayStart(w,25,55,5,"入倉"));
+  for(const data of [null,[],{}, {55:{received:5,issued:0}}, {55:{received:3,issued:1}}, {55:{received:0,issued:5}}, {55:{received:25,issued:0}}, {7:{received:0,issued:0}}]){
+    const bad=structuredClone(w);
+    Object.assign(bad.depot!,{branches:data});
+    assert.throws(()=>restore(bad));
+  }
+  w.cash=branchCost-1;
+  assert.ok(toggleBranch(w,37));
+  assert.equal(w.cash,branchCost-1);
+});
+test("缺貨互助優先領用分倉，工作區收窄會在取貨前撤單",()=>{
+  const w=warehouse();
+  assert.equal(relayStart(w,37,55,5,"入倉"),"");
+  home(w);
+  w.land[55].stock=0;
+  w.land[37].stock=20;
+  assert.ok(autoRelay(w,new Map()));
+  assert.equal(w.depot!.relay!.branch,"出倉");
+  w.workzones={補給員:[[37,37]]};
+  until(w,()=>!w.depot!.relay);
+  assert.equal(branchStock(w,55),5);
+  delete w.workzones;
+  home(w);
+  assert.ok(autoRelay(w,new Map()));
+  home(w);
+  assert.equal(w.land[55].stock,5);
+  assert.equal(branchStock(w,55),0);
+  assert.deepEqual(restore(w),w);
+});
+test("空倉由工作區分倉實際支援缺貨站，不重扣入口貨款",()=>{
+  const w=depleted();
+  assert.equal(toggleBranch(w,37),"");
+  assert.equal(relayStart(w,37,37,5,"入倉"),"");
+  home(w);
+  assert.equal(branchStock(w,37),5);
+  assert.equal(w.land[37].stock,11);
+  w.depot!.mutualAid=true;
+  const before=w.finance!.totals.supplies;
+  until(w,()=>w.depot!.relay?.phase==="送達");
+  assert.equal(w.depot!.relay?.branch,"出倉");
+  assert.equal(w.depot!.relay?.aid,true);
+  const resumed=restore(w);
+  for(const patch of [{branch:"入倉"},{branch:"其他"},{amount:10}]){
+    const bad=structuredClone(w);
+    Object.assign(bad.depot!.relay!,patch);
+    assert.throws(()=>restore(bad));
+  }
+  home(resumed);
+  assert.equal(resumed.land[55].stock,7);
+  assert.equal(resumed.land[37].stock,11);
+  assert.equal(resumed.depot!.used,6);
+  assert.equal(resumed.finance!.totals.supplies,before);
+  assert.equal(branchStock(resumed,37),0);
+  assert.deepEqual(restore(resumed),resumed);
+});
+test("分倉二十份滿倉拒絕超收，出倉退回不擠占站內庫存",()=>{
+  const w=warehouse("茶屋",true);
+  for(let i=0;i<2;i++){
+    if(i) assert.equal(edit(w,37,"補料"),"");
+    assert.equal(relayStart(w,37,55,10,"入倉"),"");
+    home(w);
+    assert.equal(branchStock(w,55),10*(i+1));
+  }
+  assert.match(relayStart(w,37,55,5,"入倉"),/空間/);
+  assert.equal(toggleDepot(w),"");
+  assert.ok(relayStart(w,55,37,5,"出倉"));
+  assert.deepEqual(restore(w),w);
+  assert.equal(toggleDepot(w),"");
+  assert.equal(relayStart(w,55,37,10,"出倉"),"");
+  until(w,()=>w.depot!.relay?.phase==="送達");
+  cancelRelay(w);
+  const live=restore(w);
+  home(live);
+  assert.equal(branchStock(live,55),20);
+  assert.equal(live.land[55].stock,4);
+  assert.deepEqual(restore(live),live);
+});
