@@ -100,8 +100,10 @@ import { serviceMap } from "./serviceMap.ts";
 import { supplyPanel } from "./supplyPanel.ts";
 import { photograph } from "./lens.ts";
 import { teaReport } from "./tea.ts";
+import { trayDraft } from "./rearing.ts";
+import { rearingPanel } from "./rearingPanel.ts";
 import { familyPanel } from "./familyPanel.ts";
-import { familyContact, familyEvent, type Sex } from "./family.ts";
+import { begin as pairAnimals, familyContact, familyEvent, type Sex } from "./family.ts";
 import { dashboard, inspection } from "./inspection.ts";
 import {
   alertable,
@@ -494,6 +496,7 @@ function read(slot: string) {
     note("找不到有效存檔，請試備份");
   }
 }
+let rearingPair: [number,number] | undefined;
 let closeForecast: (() => void) | undefined;
 let refreshCare: (() => void) | undefined;
 let screening: ReturnType<typeof tour> | undefined;
@@ -1865,6 +1868,28 @@ function render() {
     }
     if (w.cash >= plan.cost) action("換方向",()=>{ shoreSide=(shoreSide+1)%4; render(); });
     action("返回繁育",()=>{ v.focus(subject.id); tab="繁育"; render(); });
+  } else if (tab === "成年試算" && rearingPair && paused) {
+    const [first,second]=rearingPair;
+    const back=()=>{
+      focusIndex=w.animals.findIndex(a=>a.id===first);
+      tab=focusIndex<0?"家譜":"繁育";
+      render();
+    };
+    closeForecast=rearingPanel(w,first,second,p,action,()=>{
+      const error=pairAnimals(w,first,second);
+      if(!error){edits.clear();back();}
+      return error;
+    },back,tile=>{
+      if(!paused || tab!=="成年試算")return false;
+      const draft=trayDraft(w,first,tile);
+      if(!draft)return false;
+      edits.record(w,JSON.stringify(w),draft);
+      applyLayout(draft,"食臺完工 · 尚未配對，可至建造撤銷");
+      audio.build();
+      v.focus(first);
+      back();
+      return true;
+    });
   } else if (tab === "家譜" || tab === "繁育") {
     refreshCare = familyPanel(
       w,
@@ -1894,6 +1919,12 @@ function render() {
         if (!paused) $("#pause").click();
         shoreSide = 0;
         tab = "擴池";
+        render();
+      },
+      (first,second)=>{
+        if(!paused)$("#pause").click();
+        rearingPair=[first,second];
+        tab="成年試算";
         render();
       },
     );
@@ -3055,7 +3086,8 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
+    else if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

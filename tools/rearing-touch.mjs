@@ -1,0 +1,88 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  p.setDefaultTimeout(90000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("dialog", (d) => d.accept());
+  const button = (name) => p.getByRole("button", { name, exact: true });
+  const tap = async (name) => {
+    console.log(name);
+    await button(name).tap();
+  };
+  const state = () => p.evaluate(() => lab.world());
+  await p.goto(process.env.URL + "/?lab&gl2");
+  await p.waitForFunction(() => window.lab?.frames.length > 3);
+  await tap("暫停");
+  await tap("存檔");
+  await tap("南非劍羚園");
+  await tap("營運");
+  await tap("繁育與家譜");
+  const reverse = process.env.REVERSE === "1";
+  await tap(reverse ? "南非劍羚 2 · 雄 · 成年" : "南非劍羚 1 · 雌 · 成年");
+  const start = await state();
+  const preview = reverse ? "與 雌 1 試算至成年" : "與 雄 2 試算至成年";
+  await tap(preview);
+  await tap("返回繁育");
+  assert.deepEqual(await state(), start);
+  await tap(preview);
+  const section = p.locator("section");
+  await p.getByText(/已模擬至成年/).waitFor();
+  const text = await section.innerText();
+  console.log(text);
+  assert.match(text, /仍有存糧/);
+  assert.match(text, /最低健康 29.9/);
+  assert.deepEqual(await state(), start);
+  await p.screenshot({ path: "/tmp/rearing273.jpg" });
+  if (process.env.BUILD) {
+    await tap("比較增設食臺");
+    await button("建 G11 食臺 $90").waitFor();
+    assert.match(await section.innerText(), /29.9 → 100.0/);
+    assert.deepEqual(await state(), start);
+    await p.screenshot({ path: "/tmp/build273.jpg" });
+    await tap("建 G11 食臺 $90");
+    const after = await state();
+    assert.equal(after.cash, start.cash - 90);
+    assert.equal(after.land[156].type, "食臺");
+    assert.ok(!after.animals[0].brood);
+    await tap(preview);
+    await p.getByText(/已模擬至成年/).waitFor();
+    assert.match(await section.innerText(), /最低健康 100.0/);
+    await tap("確認配對");
+    assert.equal((await state()).animals[0].brood.sire, 2);
+    await tap("追蹤個體");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    const loaded = await state();
+    assert.equal(loaded.animals[0].brood.sire, 2);
+    assert.equal(loaded.cash, after.cash);
+    assert.equal(loaded.land[156].type, "食臺");
+  } else {
+    await tap("確認配對");
+    assert.equal((await state()).animals[0].brood.sire, 2);
+    await tap("取消配對");
+    assert.deepEqual(await state(), start);
+    await tap(preview);
+    await tap("繼續");
+    await p.waitForFunction(() => lab.world().time > 0);
+    await tap("暫停");
+    assert.ok(!(await state()).animals[0].brood);
+    assert.equal(await button("確認配對").count(), 0);
+  }
+  assert.deepEqual(errors, []);
+  console.log("PASS");
+} finally {
+  await browser.close();
+}

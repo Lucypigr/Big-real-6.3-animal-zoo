@@ -47,6 +47,7 @@ export function familyPanel(
   follow: (peer?: number) => void,
   memorial: (id?:number)=>void,
   extend: () => void,
+  preview: (first:number,second:number)=>void,
 ) {
   p.id = "family";
   const count = w.animals.length;
@@ -121,6 +122,7 @@ export function familyPanel(
   const pond = catalog[a.species].domain === "水生"
     ? action("試算擴池", extend)
     : undefined;
+  const forecasts = new Map<Animal, HTMLButtonElement>();
   const buttons = new Map<Animal, HTMLButtonElement>();
   let stop: HTMLButtonElement | undefined;
   if (dam) {
@@ -137,6 +139,8 @@ export function familyPanel(
         else select(a);
       });
       buttons.set(mate, button);
+      if (!related(w,a,mate))
+        forecasts.set(mate, action("與 " + sex(mate) + " " + mate.id + " 試算至成年",()=>preview(a.id,mate.id)));
     }
   }
   const genetics = document.createElement("p");
@@ -347,6 +351,8 @@ export function familyPanel(
       for (const [mate, button] of buttons) {
         const err = mother(w, mate) ? "已有配對" : condition(w, subject, mate);
         button.disabled = !!err;
+        const previewButton=forecasts.get(mate);
+        if(previewButton)previewButton.hidden=!!err;
         if (err) reasons.push(sex(mate) + " " + mate.id + " · " + err);
       }
       summary.textContent = growth(subject, w.time).remaining

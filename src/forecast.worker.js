@@ -1,7 +1,19 @@
+import { projectRearing, trialTrays } from "./rearing.ts";
 import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if(data.kind==="trays"){
+    const trial=trialTrays(data.world,data.first,data.second,n=>self.postMessage({n}));
+    self.postMessage({trial});
+    return;
+  }
+  if (data.kind === "rearing") {
+    const result = projectRearing(data.world,data.first,data.second,
+      progress=>self.postMessage({progress}));
+    self.postMessage({result});
+    return;
+  }
   if (data.kind === "supply") {
     const plans = supplyOptions(data.world);
     for (const plan of plans)
