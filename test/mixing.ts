@@ -158,3 +158,34 @@ test("雙鱸隊首被圍時逐格讓路，兩岸供食及巡診在讀檔後繼�
   assert.deepEqual(r.vet!.history.map(h => h.id), [4, 1]);
   assert.ok(r.keeper!.delivered > 0);
 });
+
+import { recruit, request } from "../src/vet.ts";
+import { visitQuote } from "../src/vetAccess.ts";
+
+test("混養接觸受傷後，獸醫換區並通過工作門治療，不解除動物隔離", () => {
+  const w = park(true);
+  run(w, 70);
+  assert.equal(w.mixing?.injuries, 1);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  w.vet!.zone = "西區";
+  assert.equal(visitQuote(w, 2).outside, true);
+  assert.match(request(w, 2), /工作區/);
+  w.vet!.zone = "東區";
+  assert.match(request(w, 2), /無法到達/);
+  const plan = visitQuote(w, 2);
+  assert.equal(plan.outside, false);
+  assert.equal(plan.cost, 45);
+  assert.equal(plan.booked, undefined);
+  const next = reload(plan.draft!);
+  assert.equal(request(next, 2), "");
+  let crossed = false;
+  for (let i = 0; i < 600 && next.vet!.orders.length; i++) {
+    tick(next);
+    if (next.vet!.staff.p === plan.doors[0]) crossed = true;
+    assert.ok(next.animals.every(a => [82, 83].includes(a.p)));
+  }
+  assert.ok(crossed);
+  assert.equal(next.vet!.treatments, 1);
+  assert.equal(reload(next).animals[1].health, 100);
+});

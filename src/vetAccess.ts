@@ -1,4 +1,4 @@
-import { vetWay } from "./vet.ts";
+import { request, inZone, vetWay } from "./vet.ts";
 import {
   catalog,
   edit,
@@ -99,4 +99,22 @@ export function vetAccess(w: World, id: number): Plan {
     }
     if (!retry) return { path, doors, cost, reason: "", draft };
   }
+}
+
+// Test the same admission rules on private queues. Only previously blocked
+// water cases made reachable by this construction can join the combined order.
+export function visitQuote(w: World, id: number) {
+  const plan = vetAccess(w, id);
+  const patient = w.animals.find((a) => a.id === id);
+  const outside = !!(patient && w.vet && !inZone(patient, w.vet.zone));
+  const added: number[] = [];
+  if (!plan.draft || outside) return { ...plan, outside, added, booked: undefined };
+  const before = structuredClone(w),
+    after = structuredClone(plan.draft);
+  for (const a of w.animals
+    .filter((a) => a.waterInjury)
+    .sort((a, b) => a.health - b.health)) {
+    if (request(before, a.id) && !request(after, a.id)) added.push(a.id);
+  }
+  return { ...plan, outside, added, booked: added.length ? after : undefined };
 }

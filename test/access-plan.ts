@@ -145,7 +145,7 @@ test("四面環水的食臺換岸保留面積、存讀和補給，保護天然�
 
 import { enclosure } from "../tools/vet-enclosure.mjs";
 import { openLedger } from "../src/finance.ts";
-import { vetAccess } from "../src/vetAccess.ts";
+import { vetAccess, visitQuote } from "../src/vetAccess.ts";
 import { recruit, request } from "../src/vet.ts";
 import { fresh, links } from "../src/world.ts";
 
@@ -234,4 +234,30 @@ test("只修通路未復供時，狹翼魚龍在治療後仍受獨立水質傷�
   assert.equal(live.vet!.stock, 1);
   assert.equal(live.animals[0].waterInjury?.at, 1200);
   assert.equal(live.animals[0].health, 98);
+});
+
+test("通路預約只加入新接通且區內的受傷個體，保留單純施工選項", () => {
+  const w = enclosure("錦鯉", 2, true);
+  assert.equal(edit(w, 67, "錦鯉"), "");
+  for (let i = 0; i < 100; i++) tick(w);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  w.vet!.zone = "西區";
+  assert.equal(visitQuote(w, 1).outside, true);
+  assert.equal(visitQuote(w, 1).booked, undefined);
+  w.vet!.zone = "全園";
+  const prior = structuredClone(w);
+  const q = visitQuote(w, 1);
+  assert.deepEqual(w, prior);
+  assert.deepEqual(q.added, [1, 2]);
+  assert.deepEqual(q.draft!.vet!.orders, []);
+  const live = load(q.booked!);
+  assert.deepEqual(live.vet!.orders, [1, 2]);
+  assert.equal(live.cash, prior.cash - 90);
+  assert.equal(visitQuote(live, 1).booked, undefined);
+  assert.match(request(live, 2), /已安排/);
+  for (let i = 0; i < 1200 && live.vet!.orders.length; i++) tick(live);
+  assert.equal(live.vet!.treatments, 2);
+  assert.equal(live.vet!.stock, 0);
+  assert.deepEqual(live.vet!.orders, []);
 });

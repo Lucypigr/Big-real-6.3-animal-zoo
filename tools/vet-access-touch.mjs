@@ -62,20 +62,34 @@ try {
   await open();
   await tap("聘請獸醫 $120");
   await tap("改為僅預約");
+  const combined = !!process.env.COMBINED;
+  if (combined) await tap("工作區 · 全園");
   await tap("水質追蹤");
   await tap("批次預約受損個體");
-  const before = await state();
+  let before = await state();
   assert.deepEqual(before.vet.orders, []);
   await shot("blocked");
   await tap("查看 #1");
   await tap("檢查巡診通路");
+  if (combined) {
+    assert.equal(before.vet.zone, "西區");
+    assert.equal(
+      await p.getByRole("button", { name: /確認加門|加門並預約/ }).count(),
+      0,
+    );
+    await shot("outside");
+    await tap("切換全園並重算");
+    before.vet.zone = "全園";
+    assert.deepEqual(await state(), before);
+  }
   await tap("查看診察點");
   await shot("preview");
   await tap("取消施工");
   assert.deepEqual(await state(), before);
   await tap("檢查巡診通路");
-  await tap("確認加門 $90");
+  await tap(combined ? "加門並預約 1 隻 $90" : "確認加門 $90");
   const built = await state();
+  assert.deepEqual(built.vet.orders, combined ? [1] : []);
   assert.equal(before.cash - built.cash, 90);
   for (const n of [37, 52]) assert.equal(built.land[n].type, "工作門");
   await tap("建造");

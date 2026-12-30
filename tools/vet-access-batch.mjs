@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { catalog, tick } from "../src/world.ts";
 import { recruit, request } from "../src/vet.ts";
-import { vetAccess } from "../src/vetAccess.ts";
+import { visitQuote } from "../src/vetAccess.ts";
 import { decode } from "../src/archive.ts";
 import { enclosure } from "./vet-enclosure.mjs";
 import { evidence, version } from "./evidence.mjs";
@@ -22,11 +22,14 @@ for (const species of Object.keys(catalog).filter(
     assert.equal(recruit(w), "");
     w.vet.auto = false;
     assert.match(request(w, 1), /無法到達/);
-    const plan = vetAccess(w, 1);
+    const plan = visitQuote(w, 1);
     assert.equal(plan.cost, 45 * layers);
-    const live = plan.draft;
+    assert.deepEqual(plan.added, [1]);
+    assert.equal(request(plan.draft, 1), "");
+    const live = plan.booked;
+    assert.deepEqual(live, plan.draft);
     assert.equal(live.cash, w.cash - plan.cost);
-    assert.equal(request(live, 1), "");
+    assert.match(request(live, 1), /已安排/);
     const seen = new Set();
     while (!live.vet.progress && live.time < 2300) {
       tick(live);
@@ -57,6 +60,6 @@ for (const species of Object.keys(catalog).filter(
 assert.ok(results.length >= 93);
 writeFileSync(
   evidence("vet-access"),
-  JSON.stringify({ version, results }, null, 2) + "\n",
+  JSON.stringify({ version, combined: true, results }, null, 2) + "\n",
 );
 console.log(results.length);

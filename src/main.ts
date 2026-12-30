@@ -28,7 +28,7 @@ import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { triagePanel } from "./triagePanel.ts";
 import { memorialPanel } from "./memorial.ts";
-import { vetAccess } from "./vetAccess.ts";
+import { visitQuote } from "./vetAccess.ts";
 import { accessPanel, supplyRisk } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
 import { settlement, supportIncome } from "./funding.ts";
@@ -1288,7 +1288,7 @@ function render() {
       ()=>edits.clear());
   } else if (tab === "巡診通路" && accessPatient !== undefined) {
     const id = accessPatient, source = JSON.stringify(w);
-    const { path, doors, draft, cost, reason } = vetAccess(w,id);
+    const { path, doors, draft, cost, reason, outside, added, booked } = visitQuote(w,id);
     const end = path.at(-1);
     if (end !== undefined) {
       shoreMark = mark(v,path,{changed:doors,wall:doors.includes(end)?[]:[end],errors:new Map()});
@@ -1297,16 +1297,33 @@ function render() {
       (end === undefined ? "" : "\n入口至診察點 " + plotName(end) + " · " + (path.length-1) + " 格") +
       (doors.length ? "\n黃框圍欄改工作門 " + doors.map(plotName).join("、") + " · 共 $" + cost : "") +
       (reason ? "\n" + reason : "") +
-      "\n只檢查地形和設施，出診仍受工作區、值班和動物位置影響。";
+      (outside ? "\n個體在" + w.vet!.zone + "工作區外。切換全園會影響後續所有派工，現有出診不變。" :
+        added.length ? "\n加門後可新增水質受損預約 " + added.length + " 隻 · #" + added.slice(0,6).join("、#") + (added.length>6?" 等":"") :
+        "\n出診仍受值班和動物位置影響。");
     const back = () => { vetSelection=id; tab="獸醫"; render(); };
-    if (draft) action("確認加門 $" + cost, () => {
-      if (!paused || tab !== "巡診通路" || accessPatient !== id) return;
-      if (JSON.stringify(w) !== source) { render(); note("園況已變動，請重新確認"); return; }
-      edits.record(w,source,draft);
-      applyLayout(draft,"已接通 · 請確認預約，暫停時可在建造撤銷");
+    const current = () => {
+      if (!paused || tab !== "巡診通路" || accessPatient !== id) return false;
+      if (JSON.stringify(w) !== source) { render(); note("園況已變動，請重新確認"); return false; }
+      return true;
+    };
+    if (outside) action("切換全園並重算",()=>{
+      if (!current()) return;
+      w.vet!.zone="全園";
+      edits.clear();
+      render();
+      note("工作區已改為全園，取消施工仍保留此設定");
+    });
+    const commit = (next: World, label: string) => {
+      if (!current()) return;
+      edits.record(w,source,next);
+      applyLayout(next,label);
       audio.build();
       back();
-    },true);
+    };
+    if (draft && !outside) action("確認加門 $" + cost, () =>
+      commit(draft,"已接通 · 請確認預約，暫停時可在建造撤銷"),true);
+    if (booked) action("加門並預約 " + added.length + " 隻 $" + cost, () =>
+      commit(booked,"已接通並新增 " + added.length + " 筆預約，暫停時可在建造撤銷"));
     if (end !== undefined) action("查看診察點",()=>v.visitSite(end));
     action(draft ? "取消施工" : "返回個體",back);
   } else if (tab === "獸醫") {
