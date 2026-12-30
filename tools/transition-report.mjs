@@ -6,7 +6,7 @@ const load = (dir) => JSON.parse(fs.readFileSync(dir + "/report.json"));
 const a = load(before),
   b = load(after);
 assert.deepEqual(Object.keys(a), Object.keys(b));
-assert.equal(Object.keys(a).length, 6);
+assert.equal(Object.keys(a).length, process.env.GROUND ? 4 : 6);
 const images = [];
 for (const [name, { asset, series }] of Object.entries(a)) {
   assert.equal(asset, b[name].asset);

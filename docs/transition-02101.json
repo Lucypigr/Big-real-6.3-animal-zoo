@@ -1,0 +1,270 @@
+{
+  "before": {
+    "棕熊": {
+      "asset": "brown-bear",
+      "series": [
+        [
+          "hind1Lower",
+          145
+        ],
+        [
+          "fore1Girdle",
+          1
+        ],
+        [
+          "hips",
+          16
+        ],
+        [
+          "hips",
+          26
+        ],
+        [
+          "spine_5",
+          29
+        ],
+        [
+          "spine_5",
+          35
+        ],
+        [
+          "spine_5",
+          36
+        ]
+      ]
+    },
+    "非洲草原象": {
+      "asset": "savanna-elephant",
+      "series": [
+        [
+          "hind1Lower",
+          218
+        ],
+        [
+          "trunk11",
+          1
+        ],
+        [
+          "hips",
+          23
+        ],
+        [
+          "hips",
+          37
+        ],
+        [
+          "trunk11",
+          14
+        ],
+        [
+          "trunk11",
+          18
+        ],
+        [
+          "trunk11",
+          19
+        ]
+      ]
+    },
+    "臺灣獼猴": {
+      "asset": "formosan-macaque",
+      "series": [
+        [
+          "hind-1Lower",
+          52
+        ],
+        [
+          "fore1Girdle",
+          1
+        ],
+        [
+          "head",
+          6
+        ],
+        [
+          "head",
+          13
+        ],
+        [
+          "head",
+          15
+        ],
+        [
+          "head",
+          11
+        ],
+        [
+          "head",
+          7
+        ]
+      ]
+    },
+    "巴西龜": {
+      "asset": "slider",
+      "series": [
+        [
+          "fore-1Foot",
+          10
+        ],
+        [
+          "neck1",
+          8
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ]
+      ]
+    }
+  },
+  "after": {
+    "棕熊": {
+      "asset": "brown-bear",
+      "series": [
+        [
+          "root",
+          0
+        ],
+        [
+          "root",
+          0
+        ],
+        [
+          "hind1Lower",
+          48
+        ],
+        [
+          "hind1Lower",
+          77
+        ],
+        [
+          "spine_5",
+          32
+        ],
+        [
+          "spine_5",
+          35
+        ],
+        [
+          "spine_5",
+          36
+        ]
+      ]
+    },
+    "非洲草原象": {
+      "asset": "savanna-elephant",
+      "series": [
+        [
+          "root",
+          0
+        ],
+        [
+          "root",
+          0
+        ],
+        [
+          "hind1Lower",
+          72
+        ],
+        [
+          "hind1Lower",
+          117
+        ],
+        [
+          "hind1Lower",
+          29
+        ],
+        [
+          "trunk11",
+          18
+        ],
+        [
+          "trunk11",
+          19
+        ]
+      ]
+    },
+    "臺灣獼猴": {
+      "asset": "formosan-macaque",
+      "series": [
+        [
+          "root",
+          0
+        ],
+        [
+          "root",
+          0
+        ],
+        [
+          "hind-1Lower",
+          17
+        ],
+        [
+          "hind-1Lower",
+          28
+        ],
+        [
+          "head",
+          17
+        ],
+        [
+          "head",
+          11
+        ],
+        [
+          "head",
+          7
+        ]
+      ]
+    },
+    "巴西龜": {
+      "asset": "slider",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "fore-1Foot",
+          3
+        ],
+        [
+          "fore-1Foot",
+          5
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ],
+        [
+          "tail3",
+          1
+        ]
+      ]
+    }
+  }
+}

@@ -269,17 +269,19 @@ export function transferPose(from: Skeleton, to: Skeleton) {
   }
 }
 function translatedRig(skeleton: Skeleton) {
-  // These dinosaur exports animate joint origins as well as rotations.
+  // These limb rigs animate joint origins as well as rotations.
   // Other rigs (especially wing membranes) retain their own timing rules.
   const names = new Set(skeleton.bones.map(b => b.name));
-  return names.has("neck_11") ||
+  return names.has("neck_11") || names.has("trunk11") ||
+    names.has("hind1Digit4") ||
+    (names.has("neck0") && names.has("fore1Inner") && names.has("hind1L")) ||
     (names.has("nape") && names.has("hind1L"));
 }
 export function poseRig(skeleton: Skeleton, bird = false) {
   const translated = translatedRig(skeleton);
   const fox = skeleton.bones.some((b) => b.name === "front_leg_tip_l" || b.name==="hind1Digit4" || b.name==="trunk11");
   const hip =
-    bird || fox
+    bird || (fox && !translated)
       ? skeleton.bones.find((b) => b.name === "hips")?.getTransformNode()
       : undefined;
   const nodes = skeleton.bones

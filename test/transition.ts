@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Quaternion, Vector3 } from "@babylonjs/core";
+import { ease } from "../src/motion.ts";
 import { poseRig, transferPose } from "../src/plant.ts";
 
 // Use actual skin joint names, with a controlled translation on each joint.
@@ -27,8 +28,12 @@ function rig(asset: string, lod: string) {
   };
   return Object.assign(sample, { bones });
 }
-test("恐龍到站後立即進食，跨 LOD 保留當前骨位且最終到達新動作", () => {
+test("四足及恐龍到站後立即進食，跨 LOD 保留當前骨位且最終到達新動作", () => {
   for (const family of [
+    "bears",
+    "elephants",
+    "primates",
+    "terrapins",
     "hadrosaurs",
     "sauropods",
     "ceratopsians",
@@ -59,7 +64,9 @@ test("恐龍到站後立即進食，跨 LOD 保留當前骨位且最終到達新
       );
       transferPose(mid, far);
       assert.ok(
-        far(state, 3, 3, 5).every((y) => y > 1 && y < 5),
+        far(state, 3, 3, 5).every(
+          (y) => y > 1 && y < 5 && Math.abs(y - (1 + 4 * ease(1 / 2.6))) < 1e-6,
+        ),
         asset,
       );
       assert.ok(

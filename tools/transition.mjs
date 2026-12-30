@@ -30,7 +30,7 @@ try {
     lab.v.quality(1);
   });
   const report = {};
-  for (const family of [
+  for (const family of process.env.GROUND ? ["bears","elephants","primates","terrapins"] : [
     "hadrosaurs",
     "sauropods",
     "stegosaurs",
