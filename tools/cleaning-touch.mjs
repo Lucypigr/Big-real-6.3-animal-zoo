@@ -59,6 +59,54 @@ try {
     await p.waitForFunction(() => lab.v.scene.isReady());
     await p.screenshot({ path: out + "/" + name + ".jpg" });
   };
+  if (process.env.COMBINE) {
+    await tap("營運");
+    await tap("禮品店營運");
+    await tap("興建禮品店 (7,3) $320");
+    await tap("招募櫃員 $55");
+    await tap("近看門面");
+    await enter();
+    await tap("啟用清潔計畫");
+    await tap(/^禮品店 /);
+    await tap("設分類桶 $32");
+    await tap("返回清潔");
+    await advance(w=>w.time===250);
+    await tap("聘清潔員 $80");
+    await tap("開啟順路清運");
+    await tap(/^茶屋 /);
+    await tap("優先清掃");
+    await tap("返回清潔");
+    await tap("跟隨清潔員");
+    const mid = await advance(w=>w.cleaning.staff.collecting && w.cleaning.staff.t>0);
+    assert.equal(mid.cleaning.staff.job,36);
+    assert.equal(mid.cleaning.staff.loose,6);
+    await scene("walk");
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("空地新園");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(),mid);
+    await enter();
+    await shot("second");
+    await tap("改回單站清運");
+    await tap("跟隨清潔員");
+    const loaded=await advance(w=>w.cleaning.extraStops===1);
+    assert.equal(loaded.cleaning.staff.sorted,2);
+    assert.equal(loaded.cleaning.trips,0);
+    await scene("loaded");
+    await p.setViewportSize({width:844,height:390});
+    const paid=await advance(w=>w.cleaning.trips===1);
+    assert.equal(paid.cleaning.disposed,6);
+    assert.equal(paid.cleaning.recycled,2);
+    assert.equal(paid.finance.totals.maintenance,loaded.finance.totals.maintenance+34);
+    await enter();
+    await shot("result");
+    await tap("開啟順路清運");
+    assert.ok((await state()).cleaning.combine);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mid.time,loaded.time,paid.time);
+  } else {
   await enter();
   await tap("啟用清潔計畫");
   await tap(/^茶屋 /);
@@ -100,6 +148,7 @@ try {
   await scene("swept");
   assert.deepEqual(errors, []);
   console.log("PASS", done.cleaning);
+  }
 } finally {
   await b.close();
 }

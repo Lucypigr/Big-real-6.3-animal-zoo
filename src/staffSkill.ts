@@ -156,7 +156,7 @@ export function validSkills(w: World) {
         (c.trips - second) * sweep[2];
       if (
         k.hours <
-        elapsed + past + k.work + (k.loose || k.sorted ? sweepTicks(w) : 0)
+        elapsed + past + k.work + ((c.extraStops ?? 0) + Number(!!(k.loose || k.sorted))) * sweepTicks(w)
       )
         return false;
     }

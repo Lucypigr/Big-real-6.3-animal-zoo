@@ -280,3 +280,125 @@ test("既有交運不抵初訓實務，排休暫停課時計薪，返班續課�
   assert.equal(trainStaff(w, "清潔員"), "實務不足");
   assert.deepEqual(copy(w), w);
 });
+
+import { combineStops } from "../src/cleaning.ts";
+import { assign } from "../src/workzones.ts";
+import { crewRoute } from "../src/staffRoad.ts";
+
+function twoStops(start=250) {
+  const w=park();
+  assert.equal(edit(w,36,"禮品店"),"");
+  assert.equal(toggleClerk(w,36),"");
+  assert.equal(installBin(w,36),"");
+  run(w,start);
+  assert.ok(combineStops(w,true));
+  assert.equal(recruitCleaner(w),"");
+  assert.equal(combineStops(w,true),"");
+  assert.equal(dispatch(w,50),"");
+  return w;
+}
+test("順路轉入同長支線，途中停用與重載不遺失貨物或重收費",()=>{
+  let w=twoStops();
+  const s=()=>w.cleaning!, k=()=>s().staff!;
+  until(w,()=>!!k().collecting);
+  assert.equal(k().p,50);
+  assert.equal(k().job,36);
+  assert.equal(k().loose,6);
+  assert.equal(k().path.length+crewRoute(w,36,p=>p===gate)!.length,
+    crewRoute(w,50,p=>p===gate)!.length);
+  tick(w);
+  assert.ok(k().t>0);
+  const bad=copy(w);
+  delete bad.cleaning!.staff!.collecting;
+  assert.throws(()=>copy(bad));
+  assert.ok(dispatch(w,36));
+  assert.equal(combineStops(w,false),"");
+  w=copy(w);
+  until(w,()=>k().work===sweepTicks(w)-1);
+  const bin=s().sites[36].sorted;
+  w=copy(w);
+  tick(w);
+  assert.equal(s().extraStops,1);
+  assert.equal(s().sites[36].sorted,bin-2);
+  assert.deepEqual([k().loose,k().sorted],[6,2]);
+  assert.equal(price(s()),0);
+  until(w,()=>k().p===gate);
+  const m=w.finance!.totals.maintenance;
+  w=copy(w);
+  tick(w);
+  assert.equal(price(s()),34);
+  assert.equal(s().trips,1);
+  assert.equal(w.finance!.totals.maintenance,m+34);
+  w=copy(w);
+  tick(w);
+  assert.equal(w.finance!.totals.maintenance,m+34);
+  assert.equal(statement(w).closing,w.cash);
+  for(const patch of [{combine:1},{extraStops:0},{extraStops:8}]){
+    const b=copy(w);
+    Object.assign(b.cleaning!,patch);
+    assert.throws(()=>copy(b));
+  }
+});
+test("工作區、收班、滿載與舊版單站模式不加站，手動優先可出區",()=>{
+  for(const mode of ["區內","跨區","收班","滿載","原版","下班"]){
+    const w=twoStops(mode==="滿載"?400:250),s=w.cleaning!,k=s.staff!;
+    if(mode==="原版")combineStops(w,false);
+    if(mode==="區內" || mode==="跨區")assert.equal(assign(w,"清潔員",[[50,50]]),"");
+    until(w,()=>k.work===1);
+    if(mode==="跨區")assert.equal(dispatch(w,36),"");
+    if(mode==="收班")assert.equal(setShift(w,"清潔員","停班"),"");
+    if(mode==="下班")k.duty=false;
+    until(w,()=>k.loose>0);
+    assert.equal(k.job,mode==="跨區"?36:null,mode);
+    if(mode==="滿載")assert.equal(k.loose,8);
+    assert.equal(s.priority,undefined);
+    assert.deepEqual(copy(w),w);
+    until(w,()=>s.trips===1);
+    assert.equal(s.extraStops,mode==="跨區"?1:undefined);
+    assert.deepEqual(copy(w),w);
+  }
+});
+
+test("非順路優先單保留至下趟，不逆行也不繞行",()=>{
+  const w=twoStops(), s=w.cleaning!, k=s.staff!;
+  assert.equal(dispatch(w,36),"");
+  until(w,()=>k.job===36);
+  assert.equal(dispatch(w,50),"");
+  until(w,()=>k.sorted>0);
+  assert.equal(k.job,null);
+  assert.equal(s.priority,50);
+  assert.deepEqual(copy(w),w);
+  until(w,()=>k.job===50);
+  assert.equal(s.trips,1);
+  assert.equal(s.priority,undefined);
+  assert.equal(k.p,gate);
+  assert.equal(k.sorted,0);
+});
+test("順收未滿桶也要逐站作業，兩站實務僅抵一次交運",()=>{
+  const w=twoStops(200),s=w.cleaning!,k=s.staff!;
+  assert.equal(trainStaff(w,"清潔員"),"");
+  until(w,()=>!!k.collecting);
+  assert.equal(sweepTicks(w),14);
+  assert.ok(trainStaff(w,"清潔員"));
+  until(w,()=>k.p===36);
+  run(w,13);
+  assert.equal(k.work,13);
+  assert.equal(w.skills!.清潔員!.practice,0);
+  tick(w);
+  assert.equal(s.extraStops,1);
+  assert.equal(k.work,0);
+  assert.ok(k.sorted>0);
+  assert.deepEqual(copy(w),w);
+  until(w,()=>s.trips===1);
+  assert.equal(w.skills!.清潔員!.practice,1);
+  assert.deepEqual(copy(w),w);
+});
+
+test("順路取走低於獨立出勤門檻的回收物",()=>{
+  const w=twoStops(200),s=w.cleaning!,k=s.staff!;
+  until(w,()=>!!k.collecting);
+  assert.equal(k.job,36);
+  assert.ok(s.sites[36].sorted>0 && s.sites[36].sorted<4);
+  assert.equal(s.sites[36].loose,0);
+  assert.deepEqual(copy(w),w);
+});

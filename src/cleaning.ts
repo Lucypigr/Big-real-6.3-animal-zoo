@@ -1,5 +1,5 @@
 import { practice, studying, sweepTicks } from "./staffSkill.ts";
-import { onShift } from "./shifts.ts";
+import { closing, onShift } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
@@ -19,6 +19,7 @@ type Cleaner = {
   path: number[];
   t: number;
   job: number | null;
+  collecting?: true; // finish an accepted stop even after the mode is disabled
   work: number;
   rest: number;
   hours: number;
@@ -38,6 +39,8 @@ export type Cleaning = {
   recycled: number;
   trips: number;
   priority?: number;
+  combine?: true;
+  extraStops?: number; // pickups after the first in a trip, including loads in transit
 };
 export const capacity = 6,
   haul = 8;
@@ -137,12 +140,65 @@ export function dispatch(w: World, p: number) {
   k.duty = true;
   return "";
 }
+export function combineStops(w: World, enabled: boolean) {
+  const s = w.cleaning;
+  if (!s?.staff) return "請先聘請清潔員";
+  if (enabled) s.combine = true;
+  else delete s.combine;
+  return "";
+}
+
+// Only collect on a shortest route home. A strictly decreasing distance
+// prevents loops even if guests discard new waste at a previous stop.
+function onReturn(w: World, s: Cleaning, k: Cleaner, home: number[]) {
+  if (!s.combine || !k.duty || closing(w,"清潔員") || w.watch?.incident ||
+      k.loose + k.sorted >= haul || home.length < 2) return;
+  const candidate = (p: number) => {
+    const d = s.sites[p];
+    return p !== k.p && d && d.loose + d.sorted > 0 &&
+      (s.priority === undefined ? assigned(w,"清潔員",p) : s.priority === p);
+  };
+  if (!Object.keys(s.sites).some(key => candidate(Number(key)))) return;
+  // Staff edges are symmetric. One bounded search from the entrance
+  // labels every alternative shortest route, independent of shop count.
+  const distance = new Map([[gate, 0]]);
+  const queue = [gate];
+  for (const p of queue) {
+    const depth = distance.get(p)!;
+    if (depth >= home.length) break;
+    for (const q of links(w,p)) {
+      if (distance.has(q) || !crewWay(w.land[q].type)) continue;
+      distance.set(q,depth+1);
+      queue.push(q);
+    }
+  }
+  const prev = new Map([[k.p, -1]]);
+  const stops = [k.p];
+  for (const p of stops) {
+    if (candidate(p)) {
+      const path = [];
+      for (let i = p; i !== k.p; i = prev.get(i)!) path.push(i);
+      k.job = p;
+      k.collecting = true;
+      k.path = path.reverse();
+      delete s.priority;
+      return;
+    }
+    const next = distance.get(p)! - 1;
+    if (!next) continue;
+    for (const q of links(w,p)) {
+      if (prev.has(q) || distance.get(q) !== next) continue;
+      prev.set(q,p);
+      stops.push(q);
+    }
+  }
+}
 export function status(s: Cleaning) {
   const k = s.staff;
   if (!k) return "未聘清潔員";
   if (k.rest) return "入口休息 · 剩 " + Math.ceil(k.rest / 10) + " 秒";
   if (k.job !== null)
-    return (k.work ? "掃拾中" : "前往清掃") + (k.duty ? "" : " · 完成後下班");
+    return (k.loose + k.sorted ? "順路收運 · " : "") + (k.work ? "掃拾中" : "前往清掃") + (k.duty ? "" : " · 完成後下班");
   if (k.loose + k.sorted) return "運回入口 · " + (k.loose + k.sorted) + " 件";
   return k.duty ? "入口待命" : "已下班";
 }
@@ -170,14 +226,22 @@ export function cleaningTick(w: World) {
   if (k.job !== null) {
     if (++k.work < sweepTicks(w)) return;
     const d = s.sites[k.job];
-    k.loose = Math.min(haul, d.loose);
-    k.sorted = Math.min(haul - k.loose, d.sorted);
-    d.loose -= k.loose;
-    d.sorted -= k.sorted;
+    const load = k.loose + k.sorted;
+    const loose = Math.min(haul - load, d.loose);
+    const sorted = Math.min(haul - load - loose, d.sorted);
+    if (load) {
+      s.extraStops = (s.extraStops ?? 0) + 1;
+      delete k.collecting;
+    }
+    k.loose += loose;
+    k.sorted += sorted;
+    d.loose -= loose;
+    d.sorted -= sorted;
     if (!d.loose && !d.bin) delete s.sites[k.job];
     k.job = null;
     k.work = 0;
     k.path = crewRoute(w, k.p, (i) => i === gate)!;
+    onReturn(w,s,k,k.path);
     return;
   }
   if (k.loose + k.sorted) {
@@ -215,6 +279,8 @@ export function validCleaning(w: World) {
     !s ||
     !ledger ||
     s.version !== 1 ||
+    (s.combine !== undefined && (s.combine !== true || !s.staff)) ||
+    (s.extraStops !== undefined && (!nat(s.extraStops) || !s.extraStops)) ||
     ![
       s.since,
       s.baseline,
@@ -265,7 +331,7 @@ export function validCleaning(w: World) {
     nat(p) && !!s.sites[p] && s.sites[p].loose + s.sites[p].sorted > 0;
   const k = s.staff;
   if (k === undefined)
-    return total === s.created && !s.trips && s.priority === undefined;
+    return !s.extraStops && total === s.created && !s.trips && s.priority === undefined;
   const access = (p: number) =>
     nat(p) && w.land[p] && crewWay(w.land[p].type);
   if (
@@ -291,16 +357,20 @@ export function validCleaning(w: World) {
   )
     return false;
   const load = k.loose + k.sorted;
+  const pickups = s.trips + Number(load > 0) + (s.extraStops ?? 0);
   if (
+    k.collecting !== (load && k.job !== null ? true : undefined) ||
+    pickups > s.disposed + s.recycled + load ||
     total + load !== s.created ||
     load > haul ||
-    (s.trips + Number(load > 0)) * sweepTicks(w) + k.work > k.hours
+    pickups * sweepTicks(w) + k.work > k.hours
   )
     return false;
   if (k.job !== null)
     return (
       !k.rest &&
-      !load &&
+      load < haul &&
+      (!load || (k.p !== gate && !k.path.includes(gate))) &&
       has(k.job) &&
       (k.path.at(-1) ?? k.p) === k.job &&
       (!k.work || !k.path.length)

@@ -3,6 +3,7 @@ import { shiftStatus } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import {
   capacity,
+  combineStops,
   dispatch,
   enableCleaning,
   installBin,
@@ -71,6 +72,9 @@ export function cleaningPanel(
           salary(state) +
           " · 處理 $" +
           price(state),
+        k && k.job !== null ? "作業站 · " + label(w,k.job) : "",
+        k && (state.combine || state.extraStops) ?
+          (state.combine ? "順路清運中" : "單站清運") + " · 累計順收 " + (state.extraStops ?? 0) + " 站" : "",
         point === undefined
           ? "地面有垃圾或桶內達 4 件自動出勤，每趟最多 8 件。一般 $5／件，分類 $2／件。每 10 秒薪資 $12，三趟休息 4 秒。"
           : label(w, point) +
@@ -96,6 +100,10 @@ export function cleaningPanel(
           k.duty = !k.duty;
           update("");
         });
+        action(s.combine ? "改回單站清運" : "開啟順路清運", () =>
+          update(combineStops(w,!s.combine) || (s.combine
+            ? "回程未滿 8 件時，沿最短路線收取區內垃圾，未滿 4 件的桶也收。優先單可跨區。"
+            : "已接工作會完成，之後每趟一站。")));
         action("跟隨清潔員", () => focus());
       }
       const sites = w.land.flatMap((c, i) =>
