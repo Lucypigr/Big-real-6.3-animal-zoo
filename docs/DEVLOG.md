@@ -1228,3 +1228,6 @@ Lucypigr/Big-real-6.3-animal-zoo 的 goal2 19e6870 已發布到 gh-pages 8ab530f
 
 ### 2026-12-31（台灣）· 0.2.167
 goal2 基準 85d5ce4。[林蔭避暑](field-02167/README.md) 接入 shade、climate、world、survey、surveyPanel、main。建置通過，氣候與相依測試 44 項、sim 關鍵字篩選 9 項均通過。直橫觸控植樹、加門、存讀及停用通過。45×45 八局共 24 次存讀，原示範園食水距離風險待處理。素材及授權不變，候選未發布，未測 iPhone。
+
+### 2026-12-31（台灣）· 0.2.168
+goal2 基準 2e30ca1。[高溫食水動線](field-02168/README.md) 修正 world.ts 進食前路程風險與候餐飲水，navigation.css 修正橫向活動紀錄。原東溪園高溫四組最低健康 88.2 → 100，增植六樹 82.8 → 98.4。舊檔沿用原行程，107 種短程高溫及四份舊檔續跑已驗。npm run build 通過，樣式修正後重建及 Chromium 觸控通過。node --test --test-isolation=none test/{climate,access,survey,hazards,elephants,expansion,traits,sim}.ts 共 375 項通過，零失敗、零跳過。未驗 iPhone 真機。無新增素材、支出或部署。

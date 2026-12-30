@@ -83,3 +83,6 @@ body:has(section:not([hidden])) aside.expanded{grid-template-columns:1fr}
 body.learning:has(section[hidden]) output:not(.quiet){display:block;top:auto;bottom:calc(var(--bottom) + var(--bar));left:var(--left);max-width:min(42vw,360px);max-height:4em}
 #lotBar:not([hidden]){display:flex;gap:5px;position:fixed;bottom:calc(var(--bottom) + var(--bar) + 50px);left:var(--left);z-index:5}
 #lotBar button{color:#fcf5d7;background:#184c43;border:1px solid #d4bf84;border-radius:12px;min-height:44px;padding:6px 10px}
+/* Let the drawer scroll all entries when the controls fill a short screen. */
+#drawer section.logbook { grid-template-rows: auto auto auto auto; }
+#drawer .logbook #journal { overflow: visible; }

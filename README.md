@@ -1,7 +1,8 @@
 # 萬物紀元 · BIOSPHERE ERA
-繁中、單機、瀏覽器 3D 園區經營。0.2.167 為 Goal 2 工程候選，尚未通過正式美術與效能驗收。
+繁中、單機、瀏覽器 3D 園區經營。0.2.168 為 Goal 2 工程候選，尚未通過正式美術與效能驗收。
 [直接遊玩正式版 0.2.166](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [部署與存檔相容檢查](docs/release-02166/README.md)
 ## Goal 2 · 候選分支
+0.2.168 [高溫食水動線](docs/field-02168/README.md)。
 0.2.167 [林蔭避暑](docs/field-02167/README.md)。
 0.2.166 [象群汲水與送水](docs/field-02166/README.md)。
 0.2.165 [東溪市集園與補給排程](docs/field-02165/README.md)。

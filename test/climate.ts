@@ -8,7 +8,7 @@ import { upgrade } from "../src/utilities.ts";
 import { decode } from "../src/archive.ts";
 import { survey } from "../src/survey.ts";
 import { shadeAt, shadeStep, groundAnimal } from "../src/shade.ts";
-import { expandPark } from "../src/expansion.ts";
+import { expandPark, marketPark } from "../src/expansion.ts";
 import { tileAt } from "../src/board.ts";
 const reload = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
@@ -206,4 +206,40 @@ test("赤狐林蔭施工預覽不扣款，合併工作門後能補貨且重載�
   assert.equal(next.keeper!.delivered, 1);
   assert.ok(next.land[83].stock > 10);
   assert.equal(reload(next).climate?.shade, true);
+});
+
+test("東溪高溫時赤狐先停靠池岸，灣鱷等候食臺期間入水，續讀後到臺才扣料", () => {
+  let w = marketPark();
+  w.climate = { version: 1, region: 4, seed: 3 };
+  w.seed = 497;
+  const stock = w.land[1026].stock;
+  tick(w);
+  assert.equal(w.animals[3].action, "找水");
+  assert.equal(w.animals[2].action, "覓食");
+  for (let i = 2; i <= 360; i++) {
+    tick(w);
+    if (i === 50 || i === 100) w = reload(w);
+    if (i === 100) {
+      assert.equal(w.land[1026].stock, stock);
+      assert.equal(w.land[w.animals[1].p].type, "池塘");
+    }
+    for (const a of w.animals) assert.equal(a.health, 100);
+  }
+  for (const i of [1, 3]) {
+    const meals = w.animals[i].journal!.filter(e => ["飲水", "進食"].includes(e.kind));
+    assert.deepEqual(meals.map(e => e.kind), ["飲水", "進食"]);
+  }
+  assert.equal(w.land[1026].stock, stock - 1);
+});
+
+test("東溪常溫維持原覓食順序，高溫缺水時仍能覓食", () => {
+  const w = marketPark();
+  const dry = structuredClone(w);
+  tick(w);
+  assert.equal(w.animals[3].action, "覓食");
+  dry.climate = { version: 1, region: 4, seed: 3 };
+  for (const cell of dry.land) if (cell.type === "池塘") cell.type = "草地";
+  for (let i = 0; i < 230; i++) tick(dry);
+  assert.ok(dry.animals[3].journal?.some(e => e.kind === "進食"));
+  assert.ok(dry.animals[3].thirst > 90);
 });

@@ -1199,6 +1199,42 @@ export function accessRules(w: World, a: Animal) {
     landOnly ? bank(p) !== undefined : w.land[p].type === "池塘";
   return { bird, fish, allowed, food, drink, bank, landOnly };
 }
+function hungerRate(a: Animal, time: number, cold: number) {
+  const young = youth(a, time);
+  return (cold ? 0.09 + cold * climateLoad(a) : 0.09) *
+    (1 + nursery[a.species].appetite * young) *
+    (young ? 1 : appetite(a)) * (a.mealPlan ? appetiteFactor(a) : 1);
+}
+
+const eatingTicks = 35, drinkingTicks = 30;
+
+// Compare actual connected routes, including the first stop's service time.
+// This predicts exposure only. Occupancy and stock are checked again at arrival.
+function waterFirst(
+  w: World, a: Animal, meal: number[], rules: ReturnType<typeof accessRules>,
+  thirstRate: number,
+) {
+  const { allowed, drink, food } = rules;
+  const step = Math.ceil(10 / catalog[a.species].speed);
+  const leg = (path: number[]) => path.length * step + 1;
+  const toWater = route(w, meal.at(-1)!, true, drink, allowed);
+  if (!toWater) return;
+  const lateDrink = a.thirst + thirstRate * (leg(meal) + eatingTicks + leg(toWater));
+  if (lateDrink <= 90) return;
+  // A bank already on the chosen path avoids a return trip around obstacles.
+  const bank = meal.findIndex((p, i) => i + 1 < meal.length && drink(p));
+  const water = bank >= 0 && a.thirst + thirstRate * leg(meal.slice(0, bank + 1)) <= 90
+    ? meal.slice(0, bank + 1)
+    : route(w, a.p, true, drink, allowed);
+  if (!water?.length) return;
+  const toMeal = route(w, water.at(-1)!, true, p => food(p) !== undefined, allowed);
+  if (!toMeal) return;
+  const lateMeal = a.hunger + hungerRate(a, w.time, 0) *
+    (leg(water) + drinkingTicks + leg(toMeal));
+  if (Math.max(lateMeal, a.thirst + thirstRate * leg(water)) < lateDrink)
+    return water;
+}
+
 export function upkeep(w: World) {
   const base = w.land.filter((l) => l.type !== "草地").length;
   return (
@@ -1309,15 +1345,8 @@ export function tick(w: World, teaAudit?: TeaAudit) {
     if (stage) logEvent(a, w.time, stage);
     if (stage === "老年" && w.vet?.rounds?.[a.id]?.autoComfort)
       seniorRounds(w, [a.id]);
-    const young = youth(a, w.time);
     const cold = danger === "寒流" ? 0.11 : sky && sky.temp < 5 ? 0.02 : 0;
-    a.hunger = Math.min(
-      100,
-      a.hunger +
-        (cold ? 0.09 + cold * climateLoad(a) : 0.09) *
-          (1 + nursery[a.species].appetite * young) *
-          (young ? 1 : appetite(a)) * (a.mealPlan ? appetiteFactor(a) : 1),
-    );
+    a.hunger = Math.min(100, a.hunger + hungerRate(a, w.time, cold));
   }
   waitForFamily(w, visits, seeking);
   const wave = danger === "熱浪";
@@ -1328,12 +1357,13 @@ export function tick(w: World, teaAudit?: TeaAudit) {
     const seekShade = shadeActive && groundAnimal(a);
     const shade = seekShade ? shadeRelief(shadeAt(w,a.p)) : 0;
     const relief = heat && isElephant(a.species) ? fanRate(a,a.species,heat,w.time).relief : 0;
+    const heatLoad = heat ? (wave ? 0.18 : 0.04) * climateLoad(a) * (1 - relief) : 0;
     a.thirst = fish
       ? 0
       : Math.min(
           100,
           a.thirst +
-            (heat ? 0.12 + (wave ? 0.18 : 0.04) * climateLoad(a) * (1 - relief) * (1 - shade) : 0.12),
+            (0.12 + heatLoad * (1 - shade)),
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
@@ -1365,7 +1395,8 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       react(w, a, index, occupied, encountersById.get(a.id))
     )
       continue;
-    const { bird, allowed, food, drink } = accessRules(w, a);
+    const rules = accessRules(w, a);
+    const { bird, allowed, food, drink } = rules;
     const crowded = !fish && groups.get(a.species)! >= 3;
     // Use a reachable water stop along a feeding trip before queuing or
     // exhausting the last stamina. Never interrupt a step or a flight.
@@ -1490,6 +1521,18 @@ export function tick(w: World, teaAudit?: TeaAudit) {
         // Opposing trips to food and water can otherwise both choose
         // the same retreat forever. Search for a free lane to the resource.
         if (!fish && (a.action === "覓食" || a.action === "找水")) {
+          // Use a nearby free water stop during an occupied feeder queue.
+          // Do not displace a neighbour or divert a starving animal.
+          if (heat && !bird && a.action === "覓食" && a.path.length === 1 &&
+              a.thirst >= 60 && a.hunger < 75 && !nesting.has(a.id)) {
+            const free = links(w, a.p).find(p => !occupied.has(p) &&
+              allowed(w.land[p].type, p) && drink(p) && food(p) === undefined);
+            if (free !== undefined) {
+              a.path = [free];
+              a.action = "找水";
+              continue;
+            }
+          }
           const alternate = route(
             w,
             a.p,
@@ -1630,7 +1673,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       if (w.life?.supplement) supplementMeal(w, a);
       a.hunger = 0;
       a.action = "進食";
-      a.timer = 35;
+      a.timer = eatingTicks;
       continue;
     }
     if (fish) {
@@ -1848,7 +1891,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       logEvent(a, w.time, "飲水", a.thirst);
       a.thirst = 0;
       a.action = "飲水";
-      a.timer = 30;
+      a.timer = drinkingTicks;
       continue;
     }
     if (
@@ -2142,6 +2185,15 @@ export function tick(w: World, teaAudit?: TeaAudit) {
           (t, p) => allowed(t, p) && !occupied.has(p),
         );
       if (path) {
+        if (heat && !fish && !bird && label === "覓食" && path.length && a.thirst >= 40) {
+          const water = waterFirst(w, a, path, rules,
+            0.12 + heatLoad);
+          if (water) {
+            a.action = "找水";
+            a.path = water;
+            break;
+          }
+        }
         a.action = label;
         // Replan courtship at each landing so a slow pair will not trade
         // places on opposite sides of the pond chasing stale positions.
