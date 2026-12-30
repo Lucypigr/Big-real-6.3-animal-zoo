@@ -1,5 +1,5 @@
 import { width as sideOf, tileAt } from "./board.ts";
-import {expandPark,largePark,roadside,planLot,directions,venue as isVenue,door} from "./expansion.ts";
+import {expandPark,largePark,marketPark,roadside,planLot,directions,venue as isVenue,door} from "./expansion.ts";
 import { validSize } from "./board.ts";
 import { resetWorkzone } from "./workzones.ts";
 import {footer, hub, filterShelf, shelves, links, routes, type Root} from "./navigation.ts";
@@ -3303,6 +3303,7 @@ function renderPanel() {
     for (const [name, fn] of [
       ["空地新園", fresh],
       ["雙谷大園",largePark],
+      ["東溪市集園",marketPark],
       [
         "八景園",
         () =>

@@ -1,5 +1,13 @@
 import { cartCapacity } from "./circuit.ts";
-import { deliveryPath, gate, orders, type World } from "./world.ts";
+import {
+  keeperWay,
+  links,
+  loadingBay,
+  receivingEdges,
+  gate,
+  orders,
+  type World,
+} from "./world.ts";
 import { deliveryPrice } from "./depot.ts";
 
 // Only plan the next load. Animal traffic is resolved by planCart at dispatch.
@@ -29,15 +37,49 @@ export function cartPlan(w: World) {
   const urgent = stops.map(
     (p) => w.land[p].type === "食臺" && w.land[p].stock <= 2,
   );
-  const legs = new Map<number, { end: number; length: number }>();
+  const targets = stops.map((p) => ({
+    bay: loadingBay(w, p),
+    edges: receivingEdges(w, p),
+  }));
+  const rows = new Map<
+    number,
+    ({ end: number; length: number } | undefined)[]
+  >();
+  // Every permutation starts its next leg on a real unloading tile. Flood once
+  // per source, preserving route() discovery order for equidistant entrances.
+  // Keep this local to the preview so edits and changes of cart never go stale.
+  const distance = new Int16Array(w.land.length);
+  const queueTiles = new Uint16Array(w.land.length);
+  const rank = new Int16Array(w.land.length);
   function leg(from: number, i: number) {
-    const key = from * cartCapacity + i;
-    if (!legs.has(key)) {
-      const path = deliveryPath(w, from, stops[i]);
-      if (!path) return;
-      legs.set(key, { end: path.at(-1) ?? from, length: path.length });
+    let row = rows.get(from);
+    if (!row) {
+      rank.fill(-1);
+      distance[from] = 0;
+      queueTiles[0] = from;
+      rank[from] = 0;
+      let tail = 1;
+      for (let head = 0; head < tail; head++) {
+        const p = queueTiles[head];
+        for (const n of links(w, p)) {
+          if (rank[n] >= 0 || !keeperWay(w, w.land[n].type)) continue;
+          rank[n] = tail;
+          queueTiles[tail++] = n;
+          distance[n] = distance[p] + 1;
+        }
+      }
+      row = targets.map(({ bay, edges }) => {
+        let end = bay !== undefined && rank[bay] >= 0 ? bay : undefined;
+        if (end === undefined) {
+          for (const n of edges)
+            if (rank[n] >= 0 && (end === undefined || rank[n] < rank[end]))
+              end = n;
+        }
+        if (end !== undefined) return { end, length: distance[end] };
+      });
+      rows.set(from, row);
     }
-    return legs.get(key)!;
+    return row[i];
   }
   let before = 0,
     end = gate;

@@ -201,3 +201,40 @@ export function largePark() {
   if (why) throw Error(why);
   return w;
 }
+
+// A second valley beyond the thirty-cell seam. Public paths circle the range,
+// with the kitchen doors and keeper gates facing the inner service lanes.
+export function marketPark() {
+  let w=expandPark(largePark());
+  function put(i:number,j:number,t:Tool) {
+    const msg=edit(w,tileAt(i,j),t);
+    if(msg)throw Error([i,j,t,msg].join(" "));
+  }
+  function lot(i:number,j:number,t:Tool,d:number){
+    const p=tileAt(i,j), result=planLot(w,p,t,d,t!=="觀景臺");
+    if(!result.world)throw Error([i,j,t,result.error].join(" "));
+    w=result.world;
+    if(t==="禮品店"){
+      const error=toggleClerk(w,p);
+      if(error)throw Error(error);
+    }
+  }
+  for(let i=28;i<=39;i++)put(i,2,"步道");
+  for(let j=3;j<=20;j++)put(39,j,"步道");
+  for(let i=38;i>=27;i--)put(i,20,"步道");
+  for(let j=15;j<20;j++)put(27,j,"步道");
+  for(const j of [5,17])for(let i=28;i<39;i++)put(i,j,"員工道");
+  for(let j=6;j<17;j++)put(38,j,"員工道");
+  for(let i=29;i<=37;i++)for(let j=7;j<=15;j++)
+    if(i===29||i===37||j===7||j===15)put(i,j,i===36&&j===7?"工作門":"圍欄");
+  put(36,6,"員工道");
+  put(36,8,"食臺");
+  for(let i=32;i<=34;i++)for(let j=10;j<=12;j++)put(i,j,"池塘");
+  put(30,10,"赤狐");
+  lot(28,10,"觀景臺",1);
+  lot(30,3,"茶屋",0);
+  lot(34,3,"禮品店",0);
+  lot(32,19,"驛站",2);
+  lot(36,19,"茶屋",2);
+  return w;
+}

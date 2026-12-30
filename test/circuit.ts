@@ -191,3 +191,33 @@ test("試算保留低存量食臺優先權，撤單後拒絕舊方案，無款�
   w.cash = 0;
   assert.equal(typeof cartPlan(w), "string");
 });
+
+import {marketPark} from "../src/expansion.ts";
+test("跨區順路試算與每段實際派送尋路一致，保留第二車順序",()=>{
+  const w=marketPark();
+  assert.equal(setCircuit(w,true),"");
+  const {added}=supplyAll(w);
+  assert.equal(added.length,11);
+  function length(stops:number[]){
+    let from=gate,total=0;
+    for(const p of stops.slice(0,10)){
+      const path=deliveryPath(w,from,p);
+      assert.ok(path);
+      from=path.at(-1)??from;
+      total+=path.length;
+    }
+    return total;
+  }
+  for(let i=0;i<added.length;i++){
+    const queue=added.slice(i).concat(added.slice(0,i));
+    w.keeper!.requested=queue[0];
+    w.keeper!.backlog=queue.slice(1);
+    const plan=cartPlan(w);
+    assert.ok(typeof plan!=="string");
+    assert.equal(plan.before,length(queue));
+    assert.equal(plan.after,length(plan.sequence));
+    assert.ok(plan.after<=plan.before);
+    assert.equal(plan.sequence[10],queue[10]);
+    assert.deepEqual([...plan.sequence].sort(),[...added].sort());
+  }
+});

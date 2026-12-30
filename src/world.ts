@@ -913,7 +913,7 @@ export function apron(w: World, p: number) {
   const d=shiftTile(r,x(r)-x(p),z(r)-z(p));
   if (w.land[d]) return d;
 }
-function loadingBay(w: World, p: number) {
+export function loadingBay(w: World, p: number) {
   const d=apron(w,p);
   if (d!==undefined && w.land[d].type==="員工道" && Math.abs(w.land[d].h-w.land[p].h)<=1) return d;
 }
