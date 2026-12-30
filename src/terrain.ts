@@ -1,4 +1,5 @@
-import { N, x, z, type World } from "./world.ts";
+import { width as sideOf, shiftTile as moveBy, tileAt } from "./board.ts";
+import { near,N, x, z, type World } from "./world.ts";
 
 export const pitch = 3,
   step = 0.52,
@@ -151,14 +152,14 @@ function join(land: World["land"], p: number, i: number, j: number) {
   if (
     land[p].type !== "草地" ||
     x(p) + i < 0 ||
-    x(p) + i >= N ||
+    x(p) + i >= sideOf(land) ||
     z(p) + j < 0 ||
-    z(p) + j >= N
+    z(p) + j >= sideOf(land)
   )
     return false;
   const high = land[p].h;
   let fixed = false;
-  for (const q of [p + i, p + j * N, p + i + j * N]) {
+  for (const q of [moveBy(p,i,0), moveBy(p,0,j), moveBy(p,i,j)]) {
     const { type, h } = land[q];
     if (type === "草地") {
       if (h !== high && h !== high - 1) return false;
@@ -179,8 +180,8 @@ function offset(land: World["land"], p: number, u: number, v: number) {
       : verge(land, p, q)
         ? -step
         : 0;
-  const a = dx ? change(p + Math.sign(u)) : 0,
-    b = dz ? change(p + N * Math.sign(v)) : 0;
+  const a = dx ? change(moveBy(p,Math.sign(u),0)) : 0,
+    b = dz ? change(moveBy(p,0,Math.sign(v))) : 0;
   if (!dx || !dz) return dx * a + dz * b;
   const corner = join(land, p, Math.sign(u), Math.sign(v)) ? -step : 0;
   const weight = u * v > 0 ? Math.min(dx, dz) : Math.max(0, dx + dz - 1);
@@ -188,10 +189,10 @@ function offset(land: World["land"], p: number, u: number, v: number) {
 }
 export function soil(land: World["land"], u: number, v: number) {
   const index = (t: number) =>
-    Math.min(N - 1, Math.max(0, Math.round((t - center(0)) / pitch)));
+    Math.min(sideOf(land) - 1, Math.max(0, Math.round((t - center(0)) / pitch)));
   const i = index(u),
     j = index(v),
-    p = i + j * N;
+    p = tileAt(i,j);
   return land[p].h * step + offset(land, p, u - center(i), v - center(j));
 }
 export function terrain(land: World["land"]) {
@@ -210,8 +211,8 @@ export function terrain(land: World["land"]) {
 
     const n =
       (type === "草地" || paving(type)) &&
-      ([1, -1, N, -N].some(
-        (d) => grade(land, p, p + d) || verge(land, p, p + d),
+      (near(p,land).some(
+        (d) => grade(land,p,d) || verge(land,p,d),
       ) ||
         [-1, 1].some((i) => [-1, 1].some((j) => join(land, p, i, j))))
         ? 4
@@ -260,14 +261,14 @@ export function terrain(land: World["land"]) {
       [0, -1],
     ]) {
       const out =
-        x(p) + i < 0 || x(p) + i >= N || z(p) + j < 0 || z(p) + j >= N;
-      const y = out ? rim : heights[p + i + j * N];
+        x(p) + i < 0 || x(p) + i >= sideOf(land) || z(p) + j < 0 || z(p) + j >= sideOf(land);
+      const y = out ? rim : heights[moveBy(p,i,j)];
       if (y === h || (!out && y > h)) continue;
       // A cliff belongs to its higher tile. At the outer boundary close
       // the forest lip too, facing back toward a lowered perimeter pond.
       const nx = h > y ? i : -i,
         nz = h > y ? j : -j;
-      const q = p + i + j * N;
+      const q = moveBy(p,i,j);
       const apron = !out && verge(land, p, q);
       const lip = apron ? land[q].h * step : h;
       const depth = Math.abs(lip - y);

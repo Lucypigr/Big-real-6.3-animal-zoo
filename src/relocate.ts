@@ -212,7 +212,7 @@ export function relocate(
   if (!to.vet) return fail("請先在接收園聘請獸醫");
   if (to.vet.ward || to.watch?.incident)
     return fail("請等接收園結束休養或救援");
-  if (to.animals.length + members.length > 225) return fail("接收園額滿");
+  if (to.animals.length + members.length > to.land.length) return fail("接收園額滿");
   const species = members[0].species,
     fish = catalog[species].domain === "水生";
   const full = room(to,species,members.length);

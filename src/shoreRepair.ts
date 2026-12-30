@@ -21,7 +21,7 @@ export function shoreRepair(w: World, site: number) {
     w.cash < cost
   )
     return;
-  const edges = near(site);
+  const edges = near(site, w);
   if (!edges.every((p) => w.land[p].type === "池塘")) return;
   const level = w.land[site].h;
   const animals = w.animals.map((a) => assess(w, a));
@@ -40,7 +40,7 @@ export function shoreRepair(w: World, site: number) {
     const { cells } = pondAccess(w, shore);
     const anchor = [...cells].find((p) => p !== shore);
     if (anchor === undefined) continue;
-    const fringe = new Set([...cells].flatMap(near));
+    const fringe = new Set([...cells].flatMap(p=>near(p,w)));
     for (const water of fringe) {
       const t = w.land[water];
       if (
@@ -52,7 +52,7 @@ export function shoreRepair(w: World, site: number) {
           (r) =>
             catalog[r.species].domain !== "水生" && r.info.cells.has(water),
         ) ||
-        near(water).some((n) => w.land[n].type === "池塘" && !cells.has(n))
+        near(water, w).some((n) => w.land[n].type === "池塘" && !cells.has(n))
       )
         continue;
       const next = structuredClone(w);

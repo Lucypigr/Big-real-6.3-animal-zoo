@@ -83,6 +83,6 @@ section:has(#workzone-grid) > small {
 }
 #zone-window{position:relative;overflow:auto;max-width:100%;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #zone-window:has(.enlarged){max-height:min(43dvh,330px)}
-#workzone-grid.enlarged{width:674px}
+#workzone-grid.enlarged{width:var(--zoom,674px)}
 #workzone-grid.enlarged button{font-size:15px}
 #workzone-grid:not(.enlarged) button.site{font-size:clamp(8px,2.4vw,11px)}

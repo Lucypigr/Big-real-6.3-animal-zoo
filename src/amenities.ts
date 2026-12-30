@@ -1,3 +1,4 @@
+import { near } from "./board.ts";
 import { creditFieldTask } from "./shifts.ts";
 import { assistedTicks, atCounter, validVendor, type Vendor } from "./vendor.ts";
 import { postSite } from "./register.ts";
@@ -71,6 +72,9 @@ export function stationPlot(w: World, p: number) {
   const next = structuredClone(w);
   openLedger(next);
   if (c.type === "草地") {
+    const entrance=near(p,w).find(q=>["步道","入口"].includes(w.land[q].type)&&Math.abs(c.h-w.land[q].h)<=1&&route(w,gate,false,n=>n===q));
+    if(w.land.length>225&&entrance!==undefined)next.land[p].front=entrance;
+    else if(w.land.length>225)return {error:"請在連通入口的步道旁設站"} as const;
     const error = edit(next, p, "驛站") || compareAccess(w, next);
     if (error) return { error } as const;
   }

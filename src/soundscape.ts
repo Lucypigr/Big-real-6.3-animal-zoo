@@ -1,3 +1,4 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { catalog, N, x, z, type World } from "./world.ts";
 import { center, pitch } from "./terrain.ts";
 export type Ear = {
@@ -20,8 +21,8 @@ export function acoustic(w: World, p: number, cam: Ear) {
   for (let i = 1; i < n; i++) {
     const u = Math.round(x(p) - (dx * i) / n / pitch),
       v = Math.round(z(p) - (dz * i) / n / pitch);
-    if (u < 0 || v < 0 || u >= N || v >= N) break;
-    const q = u + v * N;
+    if (u < 0 || v < 0 || u >= sideOf(w) || v >= sideOf(w)) break;
+    const q = tileAt(u,v);
     if (q === prev) continue;
     prev = q;
     const t = w.land[q].type;

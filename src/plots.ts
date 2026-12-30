@@ -1,3 +1,5 @@
+import { width as sideOf, shiftTile as moveBy, tileAt } from "./board.ts";
+import {door,venue as isLot,planLot} from "./expansion.ts";
 import {bushPrice,transplant,validBush,type Bush} from "./shrubs.ts";
 import {coat,priceOf,validSurface,type Surface} from "./surface.ts";
 import { isWood, type Wood } from "./woodland.ts";
@@ -42,7 +44,7 @@ const pieces = [
   "食臺",
 ] as const;
 type Piece = (typeof pieces)[number];
-type Plot = { bush?:Bush; surface?: Surface; wood?: Wood; house?: House; col: number; row: number; type: Piece; h: number };
+type Plot = { entry?:number; depth?:2; bush?:Bush; surface?: Surface; wood?: Wood; house?: House; col: number; row: number; type: Piece; h: number };
 export type Drawing = {
   format: "biosphere.layout";
   version: 1;
@@ -107,6 +109,7 @@ export function decodeDrawing(raw: string): Drawing {
   for (const p of d.plots) {
     if (
       !fields(p, [
+        ...(p?.entry===undefined?[]:["entry"]),...(p?.depth===undefined?[]:["depth"]),
         "col",
         "row",
         "type",
@@ -116,6 +119,8 @@ export function decodeDrawing(raw: string): Drawing {
         ...(p?.wood === undefined ? [] : ["wood"]),
         ...(p?.house === undefined ? [] : ["house"]),
       ]) ||
+      (p.entry!==undefined&&(!bounded(p.entry,0,3)||!isLot(p.type)))||
+      (p.depth!==undefined&&(p.depth!==2||p.entry===undefined))||
       !validBush(p.type,p.bush)||
       !validSurface(p.type,p.surface) ||
       (p.wood !== undefined && (p.type !== "林木" || !isWood(p.wood))) ||
@@ -140,22 +145,27 @@ export function trace(
   name: string,
   author: string,
 ): Drawing {
-  if (![a, b].every((i) => bounded(i, 0, N * N - 1)))
+  if (![a, b].every((i) => bounded(i,0,w.land.length-1)))
     throw Error("選取範圍超出園界");
   const left = Math.min(x(a), x(b)),
     front = Math.min(z(a), z(b));
   const width = Math.abs(x(a) - x(b)) + 1,
     height = Math.abs(z(a) - z(b)) + 1;
+  if(width>15||height>15)throw Error("單張藍圖上限 15×15，可跨區取景");
   const plots: Plot[] = [];
   for (let row = 0; row < height; row++)
     for (let col = 0; col < width; col++) {
-      const { type, h, house, wood, surface, bush } = w.land[left + col + (front + row) * N];
-      if(w.vet?.clinic?.site===left+col+(front+row)*N)throw Error("請將診療站排除在藍圖外，或先還原為一般驛站");
-      if(w.amenities?.sites[left+col+(front+row)*N])throw Error("請將餐飲與衛生站排除在藍圖外，或先還原為一般驛站");
+      const pos=tileAt(left+col,front+row);
+      const { type, h, house, wood, surface, bush,front:entrance,rear,wingOf } = w.land[pos];
+      const other=rear??wingOf;
+      if(other!==undefined&&(x(other)<left||z(other)<front||x(other)>=left+width||z(other)>=front+height))throw Error("請框入完整建築和後場");
+      const entry=entrance===undefined?undefined:[0,1,2,3].find(i=>door(pos,i)===entrance);
+      if(w.vet?.clinic?.site===tileAt(left+col,front+row))throw Error("請將診療站排除在藍圖外，或先還原為一般驛站");
+      if(w.amenities?.sites[tileAt(left+col,front+row)])throw Error("請將餐飲與衛生站排除在藍圖外，或先還原為一般驛站");
       if(type==="繫留坪")throw Error("請將繫留坪排除於藍圖範圍，至營運另行選址");
       if (type === "棧橋") throw Error("棧橋依地形施工，請將橋面排除於藍圖範圍");
       if (type === "入口" || (type === "草地" && !h && !surface && !bush)) continue;
-      plots.push({ col, row, type, h, ...(bush?{bush}:{}), ...(surface ? { surface } : {}), ...(wood ? { wood } : {}), ...(house ? { house } : {}) });
+      plots.push({ col, row, type, h,...(entry===undefined?{}:{entry}),...(rear===undefined?{}:{depth:2}), ...(bush?{bush}:{}), ...(surface ? { surface } : {}), ...(wood ? { wood } : {}), ...(house ? { house } : {}) });
     }
   if (!plots.length) throw Error("範圍內只有平地或入口，請重新取景");
   return decodeDrawing(
@@ -179,30 +189,31 @@ export function turn(d: Drawing): Drawing {
     height: d.width,
     plots: d.plots.map((p) => ({
       ...p,
+      ...(p.entry===undefined?{}:{entry:(p.entry+1)%4}),
       col: p.row,
       row: d.width - 1 - p.col,
       ...(p.house ? { house: rotateHouse(p.house) } : {}),
     })),
   };
 }
-export function site(origin: number, col: number, row: number) {
+export function site(origin: number, col: number, row: number,limit=15) {
   if (
-    !bounded(origin, 0, N * N - 1) ||
-    x(origin) + col >= N ||
-    z(origin) + row >= N
+    !bounded(origin,0,limit*limit-1) ||
+    x(origin) + col >= limit ||
+    z(origin) + row >= limit
   )
     return -1;
-  return origin + row * N + col;
+  return moveBy(origin,col,row);
 }
 export function quote(w: World, d: Drawing, origin: number) {
   const plans: { p: number; tools: Tool[] }[] = [];
   let cost = 0;
-  if (site(origin, d.width - 1, d.height - 1) < 0)
+  if (site(origin,d.width-1,d.height-1,sideOf(w)) < 0)
     return { error: "藍圖超出園界，請重新選點或旋轉" } as const;
   for (const plot of d.plots) {
-    const p = site(origin, plot.col, plot.row),
+    const p = site(origin,plot.col,plot.row,sideOf(w)),
       cell = w.land[p];
-    if (cell.type !== "草地")
+    if (cell.wingOf!==undefined||cell.type !== "草地")
       return {
         error: location(p) + "已有" + cell.type + "，請移至空地",
       } as const;
@@ -210,7 +221,7 @@ export function quote(w: World, d: Drawing, origin: number) {
     const tools: Tool[] = Array(Math.abs(delta)).fill(
       delta > 0 ? "升高" : "降低",
     );
-    if (plot.type !== "草地") tools.push(plot.type);
+    if(plot.entry!==undefined)cost+=toolCost(plot.type);else if (plot.type !== "草地") tools.push(plot.type);
     if (tools.length) plans.push({ p, tools });
     if(plot.bush && plot.bush!==cell.bush)cost+=bushPrice(plot.bush);
     if (plot.surface && plot.surface !== cell.surface) cost += priceOf(plot.surface);
@@ -220,7 +231,7 @@ export function quote(w: World, d: Drawing, origin: number) {
   if (!cost) return { error: "高度已相同，無須施工" } as const;
   if (cost > w.cash)
     return { error: "資金不足，尚缺 $" + (cost - w.cash) } as const;
-  const world = structuredClone(w);
+  let world = structuredClone(w);
   for (const { p, tools } of plans) {
     for (const t of tools) {
       const error = edit(world, p, t);
@@ -228,11 +239,20 @@ export function quote(w: World, d: Drawing, origin: number) {
     }
   }
   for (const plot of d.plots) {
-    if(plot.bush)transplant(world,site(origin,plot.col,plot.row),plot.bush);
-    if (plot.surface) coat(world,site(origin,plot.col,plot.row),plot.surface);
-    if (plot.wood) world.land[site(origin, plot.col, plot.row)].wood = plot.wood;
+    if(plot.entry!==undefined){
+      const p=site(origin,plot.col,plot.row,sideOf(w)),r=door(p,(plot.entry+2)%4);
+      if(plot.depth&&(x(r)<x(origin)||z(r)<z(origin)||x(r)>=x(origin)+d.width||z(r)>=z(origin)+d.height))return {error:"後場超出藍圖"} as const;
+      const result=planLot(world,p,plot.type,plot.entry,!!plot.depth);
+      if(!result.world)return {error:location(p)+result.error} as const;
+      world=result.world;
+    }
+  }
+  for(const plot of d.plots){
+    if(plot.bush)transplant(world,site(origin,plot.col,plot.row,sideOf(w)),plot.bush);
+    if (plot.surface) coat(world,site(origin,plot.col,plot.row,sideOf(w)),plot.surface);
+    if (plot.wood) world.land[site(origin,plot.col,plot.row,sideOf(w))].wood = plot.wood;
     if (!plot.house) continue;
-    const p = site(origin, plot.col, plot.row);
+    const p = site(origin,plot.col,plot.row,sideOf(w));
     const error = fitHouse(world, p, plot.house);
     if (error) return { error: location(p) + error } as const;
   }
@@ -278,7 +298,7 @@ export function quote(w: World, d: Drawing, origin: number) {
   return { world, cost, utilityNotice } as const;
 }
 export const location = (p: number) =>
-  String.fromCharCode(65 + x(p)) + (z(p) + 1);
+  (x(p)>=26?"A":"")+String.fromCharCode(65 + x(p)%26) + (z(p) + 1);
 export function isEdit(t: Tool) {
   return (
     t === "升高" || t === "降低" || t === "拆除" || pieces.some((k) => k === t)

@@ -60,7 +60,7 @@ export function pondPlan(
   while (added.length < gap) {
     const shore = new Set<number>();
     for (const p of cells) {
-      for (const n of near(p)) {
+      for (const n of near(p, w)) {
         const tile = w.land[n];
         if (
           cells.has(n) ||
@@ -72,7 +72,7 @@ export function pondPlan(
         )
           continue;
         if (
-          near(n).some(
+          near(n, w).some(
             (q) =>
               w.land[q].type === "池塘" &&
               w.land[q].h === level &&
@@ -84,7 +84,7 @@ export function pondPlan(
       }
     }
     const score = (p: number) =>
-      near(p).reduce(
+      near(p, w).reduce(
         (s, q) => s + (cells.has(q) ? 2 : stations.has(q) ? 1 : 0),
         0,
       );

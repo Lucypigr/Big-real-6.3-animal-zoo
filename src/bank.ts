@@ -1,3 +1,4 @@
+import { width as sideOf, shiftTile as moveBy } from "./board.ts";
 import { center, step } from "./terrain.ts";
 import { N, near, x, z, type World } from "./world.ts";
 // Distance to the nearest dry (or different-level) square, including
@@ -6,10 +7,10 @@ export function shoreline(land: World["land"], p: number) {
   const dry: number[][] = [];
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
-      const c = land[p + i + j * N];
+      const c = land[moveBy(p,i,j)];
       if (
         x(p) + i < 0 ||
-        x(p) + i >= N ||
+        x(p) + i >= sideOf(land) ||
         c?.type !== "池塘" ||
         c.h !== land[p].h
       )
@@ -32,8 +33,8 @@ export function terrace(land: World["land"], p: number) {
   const lower: number[][] = [];
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
-      const c = land[p + i + j * N];
-      if (x(p) + i < 0 || x(p) + i >= N || !c || c.h >= land[p].h) continue;
+      const c = land[moveBy(p,i,j)];
+      if (x(p) + i < 0 || x(p) + i >= sideOf(land) || !c || c.h >= land[p].h) continue;
       lower.push([3 * i, 3 * j, step * (land[p].h - c.h)]);
     }
   return (u: number, v: number, reach = 0.5) => {
@@ -69,8 +70,8 @@ export function inlet(land: World["land"], p: number) {
   }
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
-      const c = land[p + i + j * N];
-      if (x(p) + i >= 0 && x(p) + i < N && c?.type === "食臺" && c.h === h)
+      const c = land[moveBy(p,i,j)];
+      if (x(p) + i >= 0 && x(p) + i < sideOf(land) && c?.type === "食臺" && c.h === h)
         feeders.push([i * 3, j * 3]);
     }
   return (u: number, v: number) => {
@@ -203,7 +204,7 @@ export function banks(land: World["land"], natural = false) {
     // Extend the SAME mesh onto level turf. Reuse the wet edge so the
     // normals remain continuous. Ends tuck beneath the ground before
     // reaching a corner, even when two banks meet on the same dry plot.
-    for (const q of near(p)) {
+    for (const q of near(p, land)) {
       if (land[q].type !== "草地" || land[q].h !== h) continue;
       const dx = x(q) - x(p),
         dz = z(q) - z(p);

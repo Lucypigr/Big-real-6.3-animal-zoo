@@ -1,3 +1,6 @@
+import { width as sideOf, tileAt } from "./board.ts";
+import {expandPark,largePark,roadside,planLot,directions,venue as isVenue,door} from "./expansion.ts";
+import { validSize } from "./board.ts";
 import { resetWorkzone } from "./workzones.ts";
 import {footer, hub, filterShelf, shelves, links, routes, type Root} from "./navigation.ts";
 import {valley as trainingValley,script,type Beat} from "./handover.ts";
@@ -209,7 +212,22 @@ const section = $("section");
 let edits = new BuildHistory();
 let savedHistory:{edits:BuildHistory,world:World}|undefined;
 let grid:ReturnType<typeof siteGrid>|undefined;
-let gridOn=false;
+let gridOn=false,lotTurn=0,deepLot=true,lotSelection=-1;
+const lotBar=document.createElement("div");
+lotBar.id="lotBar";lotBar.hidden=true;
+const rotateLot=document.createElement("button"),depthLot=document.createElement("button");
+lotBar.append(rotateLot,depthLot);document.body.append(lotBar);
+function lotControls(){
+  lotBar.hidden=!tool||!isVenue(tool)||!section.hidden||!!lessonSpot?.tool;
+  if(lotBar.hidden){lotSelection=-1;return}
+  rotateLot.textContent="↻ 入口朝"+directions[lotTurn];
+  depthLot.textContent=deepLot?"雙格後場":"單格";
+}
+function changeLot(){
+  grid?.clear();lotSelection=-1;lotControls();syncGrid();note("先點選空地，確認入口朝向步道");
+}
+rotateLot.onclick=()=>{lotTurn=(lotTurn+1)%4;changeLot()};
+depthLot.onclick=()=>{deepLot=!deepLot;changeLot()};
 const gridTabs=new Set(["地景","建造","照護","路線施工","區域筆刷","自訂藍圖","模組茶屋","棲地富化","樹棲攀爬架","施工補給","引進試算","擴池","擴欄","林間旅宿","餐飲與衛生站"]);
 function syncGrid(){
   if(!grid)return;
@@ -219,7 +237,7 @@ function syncGrid(){
   if(button.getAttribute("aria-pressed")!==String(gridOn))button.setAttribute("aria-pressed",String(gridOn));
   button.classList.toggle("on",gridOn);
   grid.show(visible&&gridOn ? roads.preview??brush.preview??w:undefined,
-    visible&&gridOn&&paused&&tool&&isEdit(tool as Tool)?tool as Tool:undefined);
+    visible&&gridOn&&paused&&tool&&isEdit(tool as Tool)?tool as Tool:undefined,lotTurn,deepLot);
 }
 function approveTrees(next:World){
   const loss=treeLoss(w,next);
@@ -431,6 +449,20 @@ function pick(p: number) {
     note(err || "補給已排程");
     if (!err) tool = null;
     return;
+  }
+  if(tool&&!lessonSpot?.tool&&isVenue(tool)){
+    if(!paused)$("#pause").click();
+    const plan=planLot(w,p,tool,lotTurn,deepLot);
+    if(!plan.world){lotSelection=-1;grid?.select(-1);return note(plan.error)}
+    const next=plan.world,loss=treeLoss(w,next);
+    if(lotSelection!==p){
+      lotSelection=p;grid?.select(p);
+      return note(plotName(p)+" · "+tool+" "+(deepLot?"1×2":"1×1")+" · "+directions[lotTurn]+"門接 "+plotName(door(p,lotTurn))+
+        (loss.length?" · 清樹 "+loss.length+" 棵":"")+" · 再點正門施工");
+    }
+    if(!approveTrees(next))return;
+    grid?.clear();edits.record(w,JSON.stringify(w),next);
+    applyLayout(next,tool+" 完工 · "+directions[lotTurn]+"側入場");audio.build();return;
   }
   if (tool) {
     if (!lessonSpot?.tool && isEdit(tool)) {
@@ -742,7 +774,7 @@ function replace(next: World, motion?: unknown) {
 function read(slot: string) {
   try {
     const data = decode(localStorage.getItem(key + slot) ?? "null");
-    if (data?.world?.version !== 1 || data.world.land.length !== 225)
+    if (data?.world?.version !== 1 || !validSize(data.world.land.length))
       throw Error();
     if (
       confirm(
@@ -970,6 +1002,7 @@ function render(){
   updateTool();
 }
 function updateTool(){
+  lotControls();
   const b=$("#cancelTool");
   const active=!!tool&&section.hidden&&!lessonSpot?.tool;
   if(b.hidden===active)b.hidden=!active;
@@ -1056,6 +1089,24 @@ function renderPanel() {
     if(root==="更多"&&w.expedition)items.unshift("旅程目標");
     if(root==="更多"&&lesson)items.splice(0,items.length,title,"畫質與音效","閱讀與輔助","自訂鏡頭");
     hub(section,root,items,openLink);
+  }else if(tab==="園區擴地"){
+    const n=sideOf(w);
+    p.textContent=n+" × "+n+" · "+w.land.length+" 格。原有園區保留在西南側。分區可直接移動鏡頭。";
+    if(n<45)action("擴建至 "+(n+15)+"×"+(n+15),()=>{
+      if(!paused)$("#pause").click();
+      if(!confirm("免費開放東側與北側土地。暫停時可撤銷，繼續營運後保留新園界。"))return;
+      const next=expandPark(w);
+      try{decode(JSON.stringify({date:new Date().toISOString(),world:next}))}catch{return note("擴地後存檔未通過檢查，原園區保持不變")}
+      edits.record(w,JSON.stringify(w),next);
+      applyLayout(next,"已擴地 · 建造 → 園區擴地可切換分區");v.district(tileAt(n,n));
+    });
+    if(w.institute||w.depot)action("入口後勤區",()=>{closePanel();v.focus();v.cam.target.copyFrom(v.position(gate));v.cam.target.z-=3.1;v.cam.alpha=Math.PI/2;v.cam.beta=.59;v.cam.radius=innerWidth<innerHeight?36:17});
+    action("俯瞰全園",()=>{closePanel();v.focus();v.cam.target.set((n-15)*1.5,0,(n-15)*1.5);v.cam.beta=.3;v.cam.alpha=-Math.PI/2;v.cam.radius=Math.min(n>15?550:76,n*4.9/Math.min(1,innerWidth/innerHeight))});
+    for(let j=n-15;j>=0;j-=15)for(let i=0;i<n;i+=15){
+      action((i===0&&j===0?"入口區":String.fromCharCode(65+i/15)+(1+j/15))+" · "+plotName(tileAt(i+7,j+7)),()=>{
+        closePanel();v.district(tileAt(i+7,j+7))
+      });
+    }
   }else if(tab==="設施管理"){
     const n=sitePicked,c=w.land[n];
     const label=w.vet?.clinic?.site===n?"診療站":w.amenities?.sites[n]?.kind??c.type;
@@ -1291,6 +1342,7 @@ function renderPanel() {
         t + " $" + toolCost(t),
         () => {
           tool = t;
+          if(isVenue(t)){gridOn=true;lotSelection=-1;deepLot=t!=="觀景臺"}
           if(gridOn && isEdit(t) && !paused)$("#pause").click();
           grid?.clear();
           syncGrid();
@@ -2582,7 +2634,7 @@ function renderPanel() {
   } else if (tab === "林間旅宿") {
     refreshCare=innPanel(w,p,action,()=>{tab="營運";render()},(rebuild,site)=>{
       if (site!==undefined) {
-        const err=edit(w,site,"驛站");
+        const err=roadside(w,site,"驛站");
         if(err)return err;
       }
       edits.clear();
@@ -2601,7 +2653,7 @@ function renderPanel() {
       (i) => {
         const before = paused ? JSON.stringify(w) : undefined;
         if(naturalTree(w,i)&&!confirm(plotName(i)+" 將清除 1 棵樹，繼續施工？"))return "已取消施工";
-        const err = edit(w, i, "禮品店");
+        const err = roadside(w, i, "禮品店");
         if (err) return err;
         grid?.clear();
     if (before) edits.record(w, before, w);
@@ -2682,7 +2734,7 @@ function renderPanel() {
       action(
         "入口" + (i < gate ? "左" : "右") + "側建茶屋 $" + toolCost("茶屋"),
         () => {
-          const error = edit(w, i, "茶屋");
+          const error = roadside(w, i, "茶屋");
           if (error) return note(error);
           audio.build();
           v.rebuild();
@@ -3235,6 +3287,7 @@ function renderPanel() {
     const findDemo=rosterFilter(section,searchState);
     for (const [name, fn] of [
       ["空地新園", fresh],
+      ["雙谷大園",largePark],
       [
         "八景園",
         () =>
@@ -3691,7 +3744,7 @@ async function start() {
   function zoomBy(scale: number) {
     const before = v.cam.radius;
     v.cam.radius = Math.min(
-      76,
+      v.cam.upperRadiusLimit??76,
       Math.max(v.cam.lowerRadiusLimit ?? 2, before * scale),
     );
     if(lesson&&v.cam.radius!==before)observeStory("",true);

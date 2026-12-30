@@ -1,3 +1,4 @@
+import { shiftTile } from "./board.ts";
 import { N, near, x, z, visibleAnimals, type World } from "./world.ts";
 import { canopyCell } from "./climb.ts";
 
@@ -33,7 +34,7 @@ export function sampleTree(seed: number, p: number, stream: number) {
 export function planting(w: World, p: number, b: Planting): Wood | undefined {
   const c = w.land[p];
   if (c.type !== "草地" || w.enrichment?.[p]) return;
-  const edge = near(p).some(
+  const edge = near(p, w).some(
     (i) => w.land[i].type === "池塘" && Math.abs(w.land[i].h - c.h) <= 1,
   );
   if (b.formation === "濱岸林" && !edge) return;
@@ -65,7 +66,7 @@ export function viewingGaps(w: World) {
       const steps = Math.max(Math.abs(dx), Math.abs(dz));
       for (let k = 1; k < steps; k++)
         gaps.add(
-          p + Math.round((dx * k) / steps) + N * Math.round((dz * k) / steps),
+          shiftTile(p, Math.round((dx * k) / steps), Math.round((dz * k) / steps)),
         );
     }
   });
@@ -79,12 +80,12 @@ export function nativeOak(p:number) {
   let seed=(Math.imul(7919,p)+321)>>>0;
   seed=(Math.imul(seed,129736385)+1378274160)>>>0;
   const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  if (!(((x(p)<3 || x(p)>11 || z(p)>11) && next()<.22) || p===153 || p===79)) return;
+  if (!(((x(p)<3 || x(p)>11 || z(p)>11) && next()<(p<225?.22:.055+.045*Math.cos(x(p)*.7+z(p)*.43))) || p===153 || p===79)) return;
   return {scale:.64+next()*.59,yaw:next()*6};
 }
 export function naturalTree(w:World,p:number) {
   const c=w.land[p];
-  if(c?.type!=="草地" || c.clearedOak)return;
+  if(c?.wingOf!==undefined||c?.type!=="草地" || c.clearedOak)return;
   return nativeOak(p);
 }
 export function treeLoss(w:World,next:World) {

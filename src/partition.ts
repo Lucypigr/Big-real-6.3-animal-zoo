@@ -1,3 +1,4 @@
+import { tileAt } from "./board.ts";
 import {
   deliveryPath,
   edit,
@@ -45,7 +46,7 @@ export function boundaryPark(source: World, hunter: Species): Proposal {
   const jobs: [number, Tool][] = [];
   for (let j = 4; j <= 10; j++)
     for (let i = 3; i <= 11; i++) {
-      const p = j * N + i;
+      const p = tileAt(i,j);
       if (j === 4 || j === 10 || i === 3 || i === 11 || (i === 7 && j !== 7))
         jobs.push([
           p,

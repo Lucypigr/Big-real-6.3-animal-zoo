@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ, shiftTile as gridMove } from "./board.ts";
 import { N, type World } from "./world.ts";
 import {
   bridgeAt,
@@ -33,7 +34,7 @@ export function treetopPanel(
   function quote(a: number, b: number, job: Job) {
     const next = structuredClone(w),
       err = changeBridge(next, a, b, job);
-    const center = job === "拆除" ? a : Math.min(a, b) + N;
+    const center = job === "拆除" ? a : gridMove(Math.min(a,b),0,1);
     reset(
       name(a, b) +
         " · " +
@@ -65,7 +66,7 @@ export function treetopPanel(
         " · " +
         state +
         "\n全長 " +
-        ((to - from) * 3) / N +
+        (gridZ(to)-gridZ(from))*3 +
         " 公尺 · 累計通行 " +
         l.uses +
         " 次 · 耐久 " +
@@ -74,7 +75,7 @@ export function treetopPanel(
         bridgeLife +
         "\n使用中不可施工。維護後保留手動停用狀態。",
     );
-    btn("觀察棧道", () => look(from + N));
+    btn("觀察棧道", () => look(gridMove(from,0,1)));
     const toggle = l.open ? "停用" : "啟用";
     btn(toggle + "棧道", () => quote(from, to, toggle)).disabled =
       locked || (!l.open && !remaining);
@@ -85,7 +86,7 @@ export function treetopPanel(
   }
   function endpoints(a: number) {
     const ends = points.filter(
-      (b) => [2 * N, 3 * N].includes(Math.abs(a - b)) && !bridgeAt(w, a, b),
+      (b) => gridX(a)===gridX(b)&&[2,3].includes(Math.abs(gridZ(a)-gridZ(b))) && !bridgeAt(w, a, b),
     );
     reset(
       "起點 " +

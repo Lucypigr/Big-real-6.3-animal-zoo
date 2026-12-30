@@ -1,3 +1,4 @@
+import { tileAt } from "./board.ts";
 import {sound,walkers} from "./crowdNoise.ts";
 import { contactSources, exposure } from "./vet.ts";
 import { protectedContact, sheltered } from "./ward.ts";
@@ -281,7 +282,7 @@ export function survey(w: World, layer: Layer) {
   return [...spots.values()].sort((a, b) => b.level - a.level || a.p - b.p);
 }
 export const coord = (p: number) => x(p) + 1 + "・" + (z(p) + 1);
-export const cellAt = (u: number, v: number) =>
+export const cellAt = (u: number, v: number,N=15) =>
   u >= 0 && v >= 0 && u < 1 && v < 1
-    ? Math.floor(u * N) + N * Math.floor(v * N)
+    ? tileAt(Math.floor(u*N),Math.floor(v*N))
     : undefined;

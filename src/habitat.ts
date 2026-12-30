@@ -52,7 +52,7 @@ export function habitats(w: World) {
       if (map.has(p) || !["草地", "池塘", "食臺"].includes(w.land[p].type))
         continue;
       map.set(p, a.species);
-      todo.push(...near(p));
+      todo.push(...near(p, w));
     }
   }
   return map;
@@ -80,7 +80,7 @@ export function margins(
   for (const [p, cell] of w.land.entries()) {
     if (cell.type !== "圍欄" || (w.watch?.incident?.door === p &&
         w.watch.incident.stage !== "返回" && w.watch.sluice?.door !== p)) continue;
-    for (const d of near(p)) {
+    for (const d of near(p, w)) {
       const species = map.get(d);
       if (!species || cell.h !== w.land[d].h || w.land[d].type === "食臺")
         continue;
@@ -264,7 +264,7 @@ const soil = {
 
 export function substrate(land: World["land"], p: number, species: Species) {
   if (land[p].type !== "草地") return;
-  const wet = near(p).some(
+  const wet = near(p, land).some(
     (q) => land[q].type === "池塘" && land[q].h === land[p].h,
   );
   const [base, fleck] = soil[species];

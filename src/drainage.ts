@@ -137,7 +137,7 @@ export function drainTick(w: World) {
   // Simultaneous downhill transport prevents tile ordering from changing flow.
   for (const [p, c] of w.land.entries()) {
     if (c.type !== "步道") continue;
-    const ns = near(p);
+    const ns = near(p, w);
     const intake = rain
       ? rain -
         Number(ns.some((i) => w.land[i].type === "林木" && w.land[i].h === c.h))
@@ -165,7 +165,7 @@ export function drainTick(w: World) {
   for (const key of Object.keys(depth)) {
     const p = Number(key),
       gross = depth[p] + (delta[p] ?? 0);
-    const bank = near(p).some(
+    const bank = near(p, w).some(
       (i) =>
         w.land[i].h < w.land[p].h &&
         ["草地", "林木", "池塘"].includes(w.land[i].type),

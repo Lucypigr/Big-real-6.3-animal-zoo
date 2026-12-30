@@ -1,6 +1,7 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { progress } from "./boat.ts";
 import { travelTicks } from "./transport.ts";
-import { N, x, z, publicWay, type World } from "./world.ts";
+import {near, N, x, z, publicWay, type World } from "./world.ts";
 import { allocate, openLedger } from "./finance.ts";
 export type QuietPlan = {
   version: 1;
@@ -84,19 +85,19 @@ export function motors(w: World) {
 }
 export function sound(w: World) {
   const people = walkers(w);
-  const power = new Float64Array(N * N),
+  const N=sideOf(w);const power = new Float64Array(N * N),
     peak = new Float64Array(N * N),
     source = new Int16Array(N * N).fill(-1);
   const hushed = new Set<number>();
   for (const q of w.quiet?.zones ?? [])
-    for (const d of [q, q - N, q + N, q + 1, q - 1])
+    for (const d of [q,...near(q,w)])
       if (w.land[d] && distance(d, q) <= 1) hushed.add(d);
   const traffic = motors(w);
   const dominant = new Uint8Array(N * N);
   function spread(p: number, volume: number, motor: boolean) {
     for (let j = Math.max(0, z(p) - 4); j <= Math.min(N - 1, z(p) + 4); j++)
       for (let i = Math.max(0, x(p) - 4); i <= Math.min(N - 1, x(p) + 4); i++) {
-        const d = i + j * N,
+        const d = tileAt(i,j),
           span = distance(p, d);
         if (span > 4) continue;
         let n = volume * [26, 18, 11, 6, 2][span];
@@ -105,8 +106,7 @@ export function sound(w: World) {
         for (let k = 1; k < steps; k++) {
           const t =
             w.land[
-              Math.round(x(p) + ((i - x(p)) * k) / steps) +
-                N * Math.round(z(p) + ((j - z(p)) * k) / steps)
+              tileAt(Math.round(x(p)+((i-x(p))*k)/steps),Math.round(z(p)+((j-z(p))*k)/steps))
             ];
           if (t.type === "林木" || t.h > Math.max(w.land[p].h, w.land[d].h))
             n *= 0.45;
@@ -176,7 +176,7 @@ function validRecent(w: World, entries: QuietPlan["recent"]) {
       at > w.time ||
       !Array.isArray(sites) ||
       !sites.length ||
-      sites.length > N * N ||
+      sites.length > w.land.length ||
       new Set(sites).size !== sites.length ||
       !sites.every((p) => Number.isInteger(p) && !!w.land[p])
     )
@@ -200,7 +200,7 @@ export function validSound(w: World) {
         (q.traffic === undefined || typeof q.traffic === "boolean") &&
         validRecent(w, q.recent) &&
         Array.isArray(q.zones) &&
-        q.zones.length <= N * N &&
+        q.zones.length <= w.land.length &&
         new Set(q.zones).size === q.zones.length &&
         q.zones.every(
           (p) =>

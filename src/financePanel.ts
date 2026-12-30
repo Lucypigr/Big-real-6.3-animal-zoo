@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ } from "./board.ts";
 import { profitsPanel } from "./profitsPanel.ts";
 import { supportIncome } from "./funding.ts";
 import type { World } from "./world.ts";
@@ -141,9 +142,9 @@ export function financePanel(
               ...r.sites.map(
                 (s) =>
                   "(" +
-                  ((s.p % N) + 1) +
+                  (gridX(s.p) + 1) +
                   ", " +
-                  (Math.floor(s.p / N) + 1) +
+                  (gridZ(s.p) + 1) +
                   ")　" +
                   money(s.sales) +
                   " ／ " +

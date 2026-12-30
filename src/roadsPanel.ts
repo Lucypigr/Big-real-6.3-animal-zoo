@@ -266,7 +266,7 @@ export class RoadsPanel {
       }
       if (!bridge && b.mode !== "矩形") {
         button("追加一段", () => this.listen("終點")).disabled =
-          b.points.length >= 225;
+          b.points.length >= w.land.length;
         if (b.mode === "曲線")
           button("改彎度", () => {
             this.bending = true;

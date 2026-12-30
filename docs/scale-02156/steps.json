@@ -1,0 +1,52 @@
+{
+  "node": "v24.22.3",
+  "unit": "ms per 100ms simulation step",
+  "samples": 1800,
+  "rows": [
+    {
+      "tiles": 225,
+      "animals": 2,
+      "visitors": 7,
+      "peak": 11,
+      "medianMs": 0.0227,
+      "p95Ms": 0.0913,
+      "bytes": 19499
+    },
+    {
+      "tiles": 900,
+      "animals": 2,
+      "visitors": 7,
+      "peak": 11,
+      "medianMs": 0.0365,
+      "p95Ms": 0.3933,
+      "bytes": 57974
+    },
+    {
+      "tiles": 2025,
+      "animals": 2,
+      "visitors": 7,
+      "peak": 11,
+      "medianMs": 0.0508,
+      "p95Ms": 0.3464,
+      "bytes": 122099
+    },
+    {
+      "tiles": 900,
+      "animals": 3,
+      "visitors": 14,
+      "peak": 24,
+      "medianMs": 0.0679,
+      "p95Ms": 0.4596,
+      "bytes": 65648
+    },
+    {
+      "tiles": 2025,
+      "animals": 3,
+      "visitors": 14,
+      "peak": 24,
+      "medianMs": 0.0886,
+      "p95Ms": 0.5935,
+      "bytes": 129773
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { logEvent } from "./journal.ts";
 type Animal = World["animals"][number];
 export const showerTicks = 900;
 export function sheltered(w: World, p: number) {
-  return near(p).some(
+  return near(p, w).some(
     (n) => w.land[n].type === "林木" && w.land[p].h === w.land[n].h,
   );
 }
@@ -19,7 +19,7 @@ function refuge(w: World, a: Animal, p: number) {
   // animal may need this short drinking route as soon as it finishes eating.
   if (
     catalog[a.species].domain === "兩棲" &&
-    near(p).some((n) => w.land[n].type === "食臺")
+    near(p, w).some((n) => w.land[n].type === "食臺")
   )
     return false;
   return catalog[a.species].domain === "兩棲"

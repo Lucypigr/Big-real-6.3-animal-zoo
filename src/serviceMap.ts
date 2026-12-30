@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import {deliveryPrice} from "./depot.ts";
 import {issue} from "./gift.ts";
 import { closedForRepair } from "./personnel.ts";
@@ -111,7 +112,7 @@ export function serviceMap(
   });
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${N} ${N}`);
+  svg.setAttribute("viewBox", `0 0 ${sideOf(w)} ${sideOf(w)}`);
   const line = document.createElementNS(ns, "polyline");
   const pin = document.createElementNS(ns, "circle");
   pin.setAttribute("r", "0.35");

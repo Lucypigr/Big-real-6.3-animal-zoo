@@ -171,8 +171,9 @@ import {
   type Encounter,
   type Memory,
 } from "./encounters.ts";
-export const N = 15,
-  gate = 7;
+import { N, x, z, near, axis, shiftTile } from "./board.ts";
+export {N,x,z,near,atEdge} from "./board.ts";
+export const gate=7;
 export const price = {
   草地: 0,
   步道: 20,
@@ -256,6 +257,7 @@ type Guest = Mobile & {
   wait: number;
 };
 type Cell = {
+  wingOf?:number; front?:number; rear?:number;
   clearedOak?: true;
   bush?: import("./shrubs.ts").Bush;
   surface?: import("./surface.ts").Surface;
@@ -373,23 +375,13 @@ export type World = ReturnType<typeof initialWorld> & {
 export function fresh(): World {
   return initialWorld();
 }
-export const x = (p: number) => p % N,
-  z = (p: number) => Math.floor(p / N);
-export const atEdge = (p: number) =>
-  x(p) === 0 || x(p) === N - 1 || z(p) === 0 || z(p) === N - 1;
-
-export function near(p: number) {
-  return [p - 1, p + 1, p - N, p + N].filter(
-    (d) => d >= 0 && d < N * N && Math.abs(x(p) - x(d)) <= 1,
-  );
-}
 export const publicWay = (t: Tile) =>
   ["入口", "步道", "棧橋", "禮品店", "茶屋", "觀景臺", "驛站"].includes(t);
 const habitat = (t: Tile) => ["草地", "池塘", "食臺"].includes(t);
 // Each 5 x 5 region owns its outgoing arcs. A height or building change
 // can affect only the edited cell and the neighbouring regions touching it.
 const regions = new WeakMap<World, Map<number, Map<number, number[]>>>();
-const zone = (p: number) => Math.floor(x(p) / 5) + 3 * Math.floor(z(p) / 5);
+const zone = (p: number) => Math.floor(x(p) / 5) + 9 * Math.floor(z(p) / 5);
 export function links(w: World, p: number) {
   let chunks = regions.get(w);
   if (!chunks) {
@@ -404,16 +396,17 @@ export function links(w: World, p: number) {
   }
   const cached = graph.get(p);
   if (cached) return cached;
-  const edges = near(p).filter((n) => {
+  const edges = near(p, w).filter((n) => {
     const a=w.land[p],b=w.land[n];
-    return Math.abs(b.h-a.h)<=1 && (!a.span||a.span.axis===Math.abs(p-n)) && (!b.span||b.span.axis===Math.abs(p-n));
+    if(a.wingOf!==undefined||b.wingOf!==undefined||(a.front!==undefined&&a.front!==n)||(b.front!==undefined&&b.front!==p))return false;
+    return Math.abs(b.h-a.h)<=1 && (!a.span||a.span.axis===axis(p,n)) && (!b.span||b.span.axis===axis(p,n));
   });
   graph.set(p, edges);
   return edges;
 }
-function invalidate(w: World, p: number) {
+export function invalidate(w: World, p: number) {
   const graph = regions.get(w);
-  if (graph) for (const d of [p, ...near(p)]) graph.delete(zone(d));
+  if (graph) for (const d of [p, ...near(p, w)]) graph.delete(zone(d));
 }
 export function route(
   w: World,
@@ -492,6 +485,8 @@ export function edit(
 ) {
   const c = w.land[p];
   if (!c || p === gate) return "請選入口以外的園地";
+  if(c.wingOf!==undefined)return "這是建築後場，請選正門拆除";
+  if(tool==="拆除"&&near(p,w).some(q=>w.land[q].front===p))return "請保留建築入口步道";
   if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";
   if(tool==="拆除" && w.depot?.branches?.[p]) return "請先在站間調撥撤除分倉";
   const courier=w.depot?.courier;
@@ -629,7 +624,7 @@ export function edit(
       c.type = tool === "拆除" ? "草地" : tool;
       if (tool==="棧橋"&&bridge?.span) {
         c.span=bridge.span;
-        c.h=bridge.span.bed==="池塘"?c.h:w.land[p-bridge.span.axis].h;
+        c.h=bridge.span.bed==="池塘"?c.h:w.land[shiftTile(p,bridge.span.axis===1?-1:0,bridge.span.axis===N?-1:0)].h;
       } else if (tool==="拆除"&&old.span) {
         c.h=old.span.level;
         c.type=old.span.bed;
@@ -722,6 +717,11 @@ export function edit(
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
     if (tool === "禮品店") openShop(w,p);
     if (w.quiet && !publicWay(c.type)) w.quiet.zones=w.quiet.zones.filter(q=>q!==p);
+    if(tool==="拆除"&&old.front!==undefined){
+      delete c.front;delete c.rear;
+      if(old.rear!==undefined){delete w.land[old.rear].wingOf;invalidate(w,old.rear)}
+      invalidate(w,p);
+    }
     if (old.gift && tool === "拆除") closeShop(w,p);
     if (w.personnel && (tool === "拆除" || old.type === "圍欄")) removeStation(w, p);
     if (old.house && tool === "拆除") {
@@ -775,7 +775,7 @@ export function pondAccess(w: World, p: number) {
   if (w.land[p].type === "池塘") {
     cells.add(p);
     for (const d of cells)
-      for (const n of near(d)) {
+      for (const n of near(d, w)) {
         const t = w.land[n];
         if (t.h !== w.land[p].h) continue;
         if (t.type === "池塘") cells.add(n);
@@ -907,6 +907,11 @@ export function supplyAll(w: World) {
 }
 export function receivingEdges(w: World, p: number, house = w.land[p].house) {
   const linked = links(w, p);
+  if(w.land[p].front!==undefined){
+    // A separate staff walkway can receive deliveries without creating a public shortcut.
+    const side=near(p,w).filter(n=>(w.land[n].type==="員工道"||house?.後牆==="敞開"&&n===rear(p,house.turn)&&w.land[n].type==="草地"&&w.land[n].wingOf===undefined)&&Math.abs(w.land[n].h-w.land[p].h)<=1);
+    return [...side,...linked];
+  }
   if (!house || house.後牆 === "敞開") return linked;
   return linked.filter((n) => n !== rear(p, house.turn));
 }
@@ -1135,7 +1140,7 @@ export function accessRules(w: World, a: Animal) {
       : p !== w.watch?.sluice?.outside && habitat(t) && (!landOnly || t !== "池塘");
   const food = (p: number, empty = false) =>
     fish
-      ? near(p).find(
+      ? near(p, w).find(
           (n) =>
             w.land[n].h === w.land[p].h &&
             w.land[n].type === "食臺" &&
@@ -1150,7 +1155,7 @@ export function accessRules(w: World, a: Animal) {
   const bank = (p: number, levelOnly = false): number | undefined => {
     if (!landOnly) return;
     let steep: number | undefined;
-    for (const n of near(p)) {
+    for (const n of near(p, w)) {
       const tile = w.land[n];
       if (tile.type !== "池塘") continue;
       const delta = tile.h - w.land[p].h;
@@ -1381,7 +1386,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       a.hunger < 45 &&
       a.thirst < 40
     ) {
-      const waiting = near(a.path[0] ?? a.p)
+      const waiting = near(a.path[0] ?? a.p, w)
         .map((p) => index.get(occupied.get(p) ?? -1))
         .find(
           (b) =>
@@ -1548,7 +1553,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
             continue;
           }
         }
-        const spare = near(a.p).find(
+        const spare = near(a.p, w).find(
           (d) =>
             allowed(w.land[d].type, d) &&
             !occupied.has(d) &&
@@ -1637,7 +1642,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       const feeding = (p: number) => food(p) !== undefined;
       const next = route(w, a.p, true, feeding, allowed);
       const lane = meal !== undefined ? a.p : next?.at(-1);
-      const swimmers = near(a.p).filter(clear);
+      const swimmers = near(a.p, w).filter(clear);
       if (lane !== undefined && next) {
         queues ??= new Map();
         let bank = queues.get(a.p);
@@ -1679,7 +1684,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
           // time. Never pull a swimmer through the head of the queue.
           const head = members[0];
           if (!line && head && head.hunger >= 45 && !head.path.length &&
-              !near(head.p).some(clear) &&
+              !near(head.p, w).some(clear) &&
               !feeding(head.p)) {
             const block = route(w,head.p,true,feeding,allowed)?.[0];
             if (block !== undefined && occupied.has(block)) {
@@ -1754,7 +1759,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
             const away =
               swimmers.find(
                 (p) =>
-                  !feeding(p) && !block?.includes(p) && !near(lane).includes(p),
+                  !feeding(p) && !block?.includes(p) && !near(lane, w).includes(p),
               ) ??
               swimmers.find(
                 (p) =>
@@ -1778,8 +1783,8 @@ export function tick(w: World, teaAudit?: TeaAudit) {
                   block?.some(
                     (p) =>
                       occupied.has(p) &&
-                      near(p).includes(a.p) &&
-                      !near(p).some(
+                      near(p, w).includes(a.p) &&
+                      !near(p, w).some(
                         (q) => clear(q) && !feeding(q) && !block.includes(q),
                       ) &&
                       w.animals.some(
@@ -1858,7 +1863,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       a.action === "飲水" &&
       a.hunger < 45 &&
       drink(a.p) &&
-      near(a.p).some((p) => {
+      near(a.p, w).some((p) => {
         const next = index.get(occupied.get(p) ?? -1);
         return (
           next &&
@@ -1889,7 +1894,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
           allowed(w.land[p].type, p) &&
           !occupied.has(p) &&
           w.land[p].type !== "食臺" &&
-          !near(p).some((n) => w.land[n].type === "食臺"),
+          !near(p, w).some((n) => w.land[n].type === "食臺"),
       );
       if (spare !== undefined) {
         a.action = "讓出飲水點";
@@ -1933,7 +1938,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
         a.p,
         true,
         (p) =>
-          near(p).includes(rendezvous) &&
+          near(p, w).includes(rendezvous) &&
           w.land[p].h === w.land[rendezvous].h &&
           w.land[p].type !== "食臺" &&
           w.land[rendezvous].type !== "食臺",
@@ -1963,7 +1968,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       mate && catalog[a.species].domain === "陸地" &&
       w.time - (a.brood ?? mate.brood)!.started >= 600 &&
       mate.action === "社交" && mate.path.length === 1 &&
-      near(a.p).includes(mate.path[0]) &&
+      near(a.p, w).includes(mate.path[0]) &&
       w.land[mate.path[0]].h === c.h && w.land[mate.path[0]].type === "草地" &&
       c.type === "草地" && !drink(a.p) &&
       a.hunger < 45 && a.thirst < 40 && a.energy >= 20
@@ -1976,10 +1981,10 @@ export function tick(w: World, teaAudit?: TeaAudit) {
     // with a level approach, never while airborne or blocking a resource.
     if (
       bird && mate && a.brood && w.time - a.brood.started >= 3 * 600 &&
-      mate.action === "社交" && mate.path.length && near(a.p).includes(mate.path.at(-1)!) &&
+      mate.action === "社交" && mate.path.length && near(a.p, w).includes(mate.path.at(-1)!) &&
       a.hunger < 45 && a.thirst < 40 && a.energy >= 20 &&
       w.land[a.p].type === "草地" && !drink(a.p) &&
-      near(a.p).some(p => w.land[p]?.type === "草地" &&
+      near(a.p, w).some(p => w.land[p]?.type === "草地" &&
         w.land[p].h === w.land[a.p].h && (p === mate.p || !occupied.has(p)))
     ) {
       a.action = "社交";
@@ -2014,7 +2019,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       food(a.p) === undefined &&
       mate.action === "社交" &&
       mate.path.length &&
-      near(a.p).includes(mate.path.at(-1)!)
+      near(a.p, w).includes(mate.path.at(-1)!)
     ) {
       a.action = "社交";
       a.timer = 40;
@@ -2058,7 +2063,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
         friend ? 0 : -1,
         "社交",
         (p) => !!friend && w.land[p].type!=="食臺" && w.land[p].h===w.land[friend.p].h &&
-          near(p).includes(friend.p) && (p===a.p||!occupied.has(p)),
+          near(p, w).includes(friend.p) && (p===a.p||!occupied.has(p)),
       ],
       [
         social ? 0 : -1,
@@ -2067,9 +2072,9 @@ export function tick(w: World, teaAudit?: TeaAudit) {
           mate
             ? w.land[p].type !== "食臺" &&
               w.land[p].h === w.land[mate.p].h &&
-              near(p).includes(mate.p)
+              near(p, w).includes(mate.p)
             : (!crowded || w.land[p].type !== "食臺") &&
-              near(p).some((n) => {
+              near(p, w).some((n) => {
                 const other = index.get(occupied.get(n) ?? -1);
                 return (
                   other &&
@@ -2120,7 +2125,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
       }
     }
     if (a.action === "巡遊") {
-      const options = near(a.p).filter(
+      const options = near(a.p, w).filter(
         (d) =>
           allowed(w.land[d].type, d) &&
           Math.abs(w.land[d].h - c.h) <= 1 &&
@@ -2458,7 +2463,7 @@ export function clearSight(w: World, p: number, d: number) {
   for (let k = 1; k < steps; k++) {
     const tile =
       w.land[
-        p + Math.round((dx * k) / steps) + N * Math.round((dz * k) / steps)
+        shiftTile(p, Math.round((dx * k) / steps), Math.round((dz * k) / steps))
       ];
     const eye =
       (w.land[p].h * 0.52 + 1.8) * (1 - k / steps) +

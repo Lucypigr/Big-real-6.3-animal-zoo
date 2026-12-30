@@ -1,3 +1,4 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { N, x, z, type World } from "./world.ts";
 import {
   decodeDrawing,
@@ -258,17 +259,17 @@ export class DraftPanel {
       this.render();
     });
     button("取消", () => this.open());
-    const width = origin === undefined ? board.width : N,
+    const N=sideOf(world);const width = origin === undefined ? board.width : N,
       height = origin === undefined ? board.height : N;
     const grid = make("div");
     grid.className = "layout-map";
     grid.style.gridTemplateColumns = "repeat(" + width + ",1fr)";
     const plots = new Map(
-      board.plots.map((plot) => [site(origin ?? 0, plot.col, plot.row), plot]),
+      board.plots.map((plot) => [site(origin??0,plot.col,plot.row,N), plot]),
     );
     for (let row = height - 1; row >= 0; row--)
       for (let col = 0; col < width; col++) {
-        const i = row * N + col,
+        const i = tileAt(col,row),
           plot = plots.get(i),
           existing = origin === undefined ? "草地" : world.land[i].type;
         const label = plot
@@ -297,7 +298,7 @@ export class DraftPanel {
         const c = x(origin) + dx,
           r = z(origin) + dz;
         const shift = button(symbol, () => {
-          this.origin = r * N + c;
+          this.origin = tileAt(c,r);
           this.render();
           this.panel
             .querySelector<HTMLButtonElement>(

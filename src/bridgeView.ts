@@ -1,3 +1,4 @@
+import { shiftTile as moveBy } from "./board.ts";
 import type { World } from "./world.ts";
 import { x, z } from "./world.ts";
 import { center, step } from "./terrain.ts";
@@ -19,7 +20,7 @@ export function underDeck(land: World["land"]): World["land"] {
 }
 function rise(w: World, p: number, d: number) {
   const axis = w.land[p].span!.axis;
-  if (w.land[p + Math.sign(d) * axis]?.span) return 0.22;
+  if (w.land[moveBy(p,axis===1?Math.sign(d):0,axis===1?0:Math.sign(d))]?.span) return 0.22;
   return Math.max(0, Math.min(0.22, ((1.5 - Math.abs(d)) * 0.22) / 1.18));
 }
 export function deckRise(w: World, p: number, u: number, v: number) {
@@ -87,7 +88,7 @@ export function timberSpan(w: World, p: number, box: Box) {
     }
     post(cedar, side * 0.887, -below / 2, 0, 0.215, below, 0.23);
     post(iron, side * 0.887, -below + 0.05, 0, 0.29, 0.34, 0.29);
-    if (!w.land[p + side * s.axis].span) {
+    if (!w.land[moveBy(p,horizontal?side:0,horizontal?0:side)].span) {
       for (const x of [-1.09, 1.09]) {
         post(iron, x, 0.625, side * 1.422, 0.15, 1.32, 0.15);
         post("f4dda3", x, 1.178, side * 1.422, 0.166, 0.26, 0.166);

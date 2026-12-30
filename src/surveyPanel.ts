@@ -1,5 +1,6 @@
+import { width as sideOf } from "./board.ts";
 import { switchStudy, sign, signPrice, suggestion } from "./crowdNoise.ts";
-import { type World, N, publicWay } from "./world.ts";
+import {x as colOf,z as rowOf, type World, N, publicWay } from "./world.ts";
 import {
   survey,
   layers,
@@ -19,7 +20,7 @@ export function surveyPanel(
   changed: () => void,
   initial: Layer = "福利",
 ) {
-  const section = header.parentElement!;
+  const N=sideOf(w);const section = header.parentElement!;
   header.id = "survey";
   const menu = document.createElement("select");
   menu.setAttribute("aria-label", "熱圖圖層");
@@ -117,7 +118,7 @@ export function surveyPanel(
     const rect = map.getBoundingClientRect();
     const p = cellAt(
       (event.clientX - rect.left) / rect.width,
-      (event.clientY - rect.top) / rect.height,
+      (event.clientY - rect.top) / rect.height,N,
     );
     if (p !== undefined && report.some((r) => r.p === p)) select(p);
   };
@@ -163,8 +164,8 @@ export function surveyPanel(
     ctx.textBaseline = "middle";
     ctx.font = "bold 21px sans-serif";
     for (const [p, c] of w.land.entries()) {
-      const x = (p % N) * 32,
-        y = Math.floor(p / N) * 32,
+      const x = colOf(p) * 32,
+        y = rowOf(p) * 32,
         r = readings.get(p);
       ctx.fillStyle = r
         ? ["#6abab1", "#ecd477", "#ea914e", "#b83829"][r.level]

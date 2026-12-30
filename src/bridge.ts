@@ -1,3 +1,4 @@
+import { shiftTile as moveBy, tileAt } from "./board.ts";
 import { compareAccess } from "./brush.ts";
 import {
   N,
@@ -21,7 +22,7 @@ import { network } from "./utilities.ts";
 export type Span = { axis: number; bed: "草地" | "池塘"; level: number };
 const bank = (w: World, p: number) => ["步道", "入口"].includes(w.land[p].type);
 export function bridgeAnchor(w: World, p: number) {
-  return near(p).some((n) => w.land[n].span?.axis === Math.abs(p - n));
+  return near(p, w).some((n) => w.land[n].span?.axis === (x(p)===x(n)?N:1));
 }
 export function validBridges(w: World) {
   let count = 0;
@@ -45,9 +46,9 @@ export function validBridges(w: World) {
       c.queue.length
     )
       return false;
-    for (const q of [p + s.axis, p - s.axis]) {
+    for (const q of [1,-1].map(d=>moveBy(p,s.axis===1?d:0,s.axis===N?d:0))) {
       if (
-        !near(p).includes(q) ||
+        !near(p, w).includes(q) ||
         w.land[q].h !== c.h ||
         !(bank(w, q) || w.land[q].span?.axis === s.axis)
       )
@@ -96,10 +97,9 @@ export function estimateBridge(w: World, b: Road): Estimate {
     return fail(gate, "請重選兩岸");
   if (x(a) !== x(d) && z(a) !== z(d)) return fail(d, "兩岸須在同一橫列或直行");
   const axis = x(a) === x(d) ? N : 1;
-  if (Math.abs(a - d) < 2 * axis) return fail(d, "兩岸中間至少一格水域或谷地");
-  const low = Math.min(a, d),
-    high = Math.max(a, d);
-  for (let i = low; i <= high; i += axis) q.cells.push(i);
+  if (Math.abs(x(a)-x(d))+Math.abs(z(a)-z(d))<2) return fail(d, "兩岸中間至少一格水域或谷地");
+  const low=tileAt(Math.min(x(a),x(d)),Math.min(z(a),z(d))),high=low===a?d:a;
+  for(let p=low;;p=moveBy(p,+(axis===1),+(axis===N))){q.cells.push(p);if(p===high)break}
   const middle = q.cells.slice(1, -1),
     h = w.land[a].h;
   if (w.land[d].h !== h) return fail(d, "兩岸須同高，請先整地");

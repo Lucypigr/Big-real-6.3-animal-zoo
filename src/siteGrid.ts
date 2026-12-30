@@ -13,7 +13,7 @@ export function plotCheck(w: World, p: number, t: Tool) {
 }
 export function bearing(w: World, p: number, t: Tool) {
   if (t !== "圍欄" && t !== "工作門") return "";
-  const edge = near(p).filter((i) =>
+  const edge = near(p, w).filter((i) =>
     ["圍欄", "工作門"].includes(w.land[i].type),
   );
   return edge.some((i) => z(i) === z(p)) || !edge.some((i) => x(i) === x(p))

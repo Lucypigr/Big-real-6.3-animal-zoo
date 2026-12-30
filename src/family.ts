@@ -170,7 +170,7 @@ export function waitForFamily(
     if (
       !caregiver(child, parent, w.time) ||
       (!parent.path.length && !child.path.length) ||
-      !near(child.p).includes(parent.p) ||
+      !near(child.p, w).includes(parent.p) ||
       w.land[child.p].h !== w.land[parent.p].h
     )
       continue;

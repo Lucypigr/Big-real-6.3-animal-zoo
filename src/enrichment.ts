@@ -30,7 +30,7 @@ export const priceOf = (op: Work) =>
 const basks = (a: Animal) => crocodilian(a.species) || isTerrapin(a.species);
 function bankIssue(w: World, p: number) {
   if (w.land[p].bush) return "請先移除灌木";
-  return near(p).some(q => w.land[q].type === "池塘" && w.land[q].h === w.land[p].h)
+  return near(p, w).some(q => w.land[q].type === "池塘" && w.land[q].h === w.land[p].h)
     ? "" : "需緊鄰同高池塘（上下左右）";
 }
 export function baskIssue(w: World, p: number) {

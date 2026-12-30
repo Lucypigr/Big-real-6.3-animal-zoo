@@ -175,7 +175,7 @@ function canLevel(w: World, site: Shore) {
   return (
     w.land[p].type === "草地" &&
     !w.animals.some((a) => a.p === p || a.path[0] === p) &&
-    near(p).every((n) => {
+    near(p, w).every((n) => {
       const c = w.land[n];
       if (c.type === "池塘") return n === pond || Math.abs(c.h - h) <= 1;
       const linked = Math.abs(c.h - w.land[p].h) <= 1;

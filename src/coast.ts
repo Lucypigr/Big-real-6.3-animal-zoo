@@ -1,17 +1,18 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { N, type World } from "./world.ts";
 import { center, pitch, type terrain } from "./terrain.ts";
 
 // A single displacement at each four-way junction, blended to zero
 // along the grid centre lines used for travel, drinking and feeding.
 export function coast(land: World["land"]) {
-  const offsets = new Map<number, [number, number]>();
+  const N=sideOf(land);const offsets = new Map<number, [number, number]>();
   for (let row = 1; row < N; row++)
     for (let col = 1; col < N; col++) {
       const corners = [
-        row * N + col - 1 - N,
-        row * N + col - N,
-        row * N + col - 1,
-        row * N + col,
+        tileAt(col-1,row-1),
+        tileAt(col,row-1),
+        tileAt(col-1,row),
+        tileAt(col,row),
       ];
       const wet = corners.map((i) => Number(land[i].type === "池塘"));
       const count = wet.reduce((a, b) => a + b, 0);

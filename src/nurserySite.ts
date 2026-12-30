@@ -20,7 +20,7 @@ export function feedingArea(
   const trays = new Set<number>(),
     lanes = new Set<number>();
   for (const p of cells)
-    for (const q of fish ? near(p) : [p]) {
+    for (const q of fish ? near(p, w) : [p]) {
       if (
         (w.land[q].type === "食臺" || q === extra) &&
         w.land[q].h === w.land[p].h

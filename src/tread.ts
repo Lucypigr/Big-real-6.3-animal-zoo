@@ -1,3 +1,4 @@
+import { tileAt } from "./board.ts";
 import { ease } from "./motion.ts";
 import { N } from "./world.ts";
 import { center, pitch } from "./terrain.ts";
@@ -23,15 +24,15 @@ export function tread(rest: Float32Array, ends: number[], cells: number[]) {
     const pad = radius + 0.8;
     for (
       let j = Math.max(0, grid(z - pad));
-      j <= Math.min(N - 1, grid(z + pad));
+      j <= Math.min(44, grid(z + pad));
       j++
     )
       for (
         let i = Math.max(0, grid(x - pad));
-        i <= Math.min(N - 1, grid(x + pad));
+        i <= Math.min(44, grid(x + pad));
         i++
       ) {
-        const range = ranges.get(j * N + i);
+        const range = ranges.get(tileAt(i,j));
         if (!range) continue;
         const off = y - (rest[range.start + 1] + 0.013);
         if (off < -0.17 || off > 0.32) continue;

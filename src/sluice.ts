@@ -27,7 +27,7 @@ export function validSluice(w: World, l: Sluice) {
     (!Number.isInteger(access) ||
       w.land[access]?.type !== "工作門" ||
       access * 2 !== door + post ||
-      !near(access).includes(post))
+      !near(access, w).includes(post))
   )
     return false;
   if (
@@ -35,7 +35,7 @@ export function validSluice(w: World, l: Sluice) {
     inside === outside ||
     inside + outside !== 2 * door ||
     ![inside, outside, access].every(
-      (n) => near(door).includes(n) && w.land[n].h === w.land[door].h,
+      (n) => near(door, w).includes(n) && w.land[n].h === w.land[door].h,
     )
   )
     return false;
@@ -47,7 +47,7 @@ export function validSluice(w: World, l: Sluice) {
     !crewRoute(w, gate, (p) => p === post)
   )
     return false;
-  if (near(outside).some((p) => w.land[p].type === "池塘")) return false;
+  if (near(outside, w).some((p) => w.land[p].type === "池塘")) return false;
   const e = w.watch?.incident;
   return !w.animals.some(
     (a) =>
@@ -66,7 +66,7 @@ export function guardSluice(w: World, p: number, tool: string) {
   if (p === l.outside || p === l.door || p === l.post || p === l.access)
     return true;
   if (p === l.inside && (tool === "拆除" || tool === "棧橋")) return true;
-  return tool === "池塘" && near(l.outside).includes(p);
+  return tool === "池塘" && near(l.outside, w).includes(p);
 }
 export function joins(w: World, start: number, inside: number) {
   return (
@@ -97,17 +97,17 @@ export function layouts(w: World) {
   for (const [inside, c] of w.land.entries()) {
     if (c.type !== "池塘" || !origins.some((p) => joins(w, p, inside)))
       continue;
-    for (const door of near(inside)) {
+    for (const door of near(inside, w)) {
       const outside = 2 * door - inside;
       if (
-        !near(door).includes(outside) ||
+        !near(door, w).includes(outside) ||
         [door, outside].some(
           (n) => w.land[n].type !== "草地" || w.land[n].h !== c.h,
         ) ||
-        near(outside).some((n) => w.land[n].type === "池塘")
+        near(outside, w).some((n) => w.land[n].type === "池塘")
       )
         continue;
-      for (const post of near(door)) {
+      for (const post of near(door, w)) {
         if (post === inside || post === outside || w.land[post].h !== c.h)
           continue;
         const site: Sluice = { inside, door, outside, post };
@@ -117,13 +117,13 @@ export function layouts(w: World) {
           site.access = post;
           site.post = post * 2 - door;
           if (
-            !near(post).includes(site.post) ||
+            !near(post, w).includes(site.post) ||
             w.land[site.post].type !== "步道"
           )
             continue;
         } else if (kind !== "步道" && kind !== "草地" && !change) continue;
         if (
-          !near(post).some((q) =>
+          !near(post, w).some((q) =>
             ["步道", "入口", "觀景臺", "茶屋", "驛站", "員工道"].includes(
               w.land[q].type,
             ),

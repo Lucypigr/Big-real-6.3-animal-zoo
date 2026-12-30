@@ -1,3 +1,4 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { vetAccessPath } from "./vet.ts";
 import { deliveryPath, gate, links, N, x, z, type World } from "./world.ts";
 import { crewRoute } from "./staffRoad.ts";
@@ -7,8 +8,8 @@ export type Area = [number, number];
 export type Workzones = Partial<Record<Crew, Area[]>>;
 export function rectangle(a: number, b: number): Area {
   return [
-    Math.min(x(a), x(b)) + N * Math.min(z(a), z(b)),
-    Math.max(x(a), x(b)) + N * Math.max(z(a), z(b)),
+    tileAt(Math.min(x(a),x(b)),Math.min(z(a),z(b))),
+    tileAt(Math.max(x(a),x(b)),Math.max(z(a),z(b))),
   ];
 }
 export const within = (areas: Area[] | undefined, p: number) =>
@@ -38,8 +39,8 @@ export function regions(w: World, r: Crew): Area[] {
   r = effectiveCrew(w, r);
   const a = w.workzones?.[r];
   if (a) return structuredClone(a);
-  if (district(w, r) === "西區") return [[0, N * (N - 1) + 6]];
-  if (district(w, r) === "東區") return [[r==="獸醫"?8:7, N * N - 1]];
+  if (district(w, r) === "西區") return [[0, tileAt(6,sideOf(w)-1)]];
+  if (district(w, r) === "東區") return [[r==="獸醫"?8:7, w.land.length-1]];
   return [];
 }
 export function hired(w: World, r: Crew) {
@@ -51,14 +52,14 @@ export function hired(w: World, r: Crew) {
       ? !!w.personnel
       : !!w.cleaning?.staff;
 }
-const valid = (areas: Area[]) =>
+const valid = (areas: Area[],w:World) =>
   Array.isArray(areas) &&
   areas.length <= 4 &&
   areas.every(
     (a, i) =>
       Array.isArray(a) &&
       a.length === 2 &&
-      a.every((p) => Number.isSafeInteger(p) && p >= 0 && p < N * N) &&
+      a.every((p) => Number.isSafeInteger(p) && p >= 0 && p < w.land.length) &&
       x(a[0]) <= x(a[1]) &&
       z(a[0]) <= z(a[1]) &&
       !areas.slice(0, i).some((q) => q[0] === a[0] && q[1] === a[1]),
@@ -74,7 +75,7 @@ export function validWorkzones(w: World) {
     return (
       crews.includes(r) &&
       !!a?.length &&
-      valid(a) &&
+      valid(a,w) &&
       (r === "補給員" || hired(w, r)) &&
       (r !== "獸醫" || w.vet?.zone === "全園") &&
       (r !== "維護員" || w.personnel?.zone === "全園") &&
@@ -120,7 +121,7 @@ export function shareDistrict(w: World) {
 }
 export function assign(w: World, r: Crew, areas: Area[]) {
   if (!crews.includes(r) || !hired(w, r)) return "請先聘請" + r;
-  if (!valid(areas)) return "請選一至四個不同範圍";
+  if (!valid(areas,w)) return "請選一至四個不同範圍";
   if (!areas.length) {
     resetWorkzone(w, r);
     return "";

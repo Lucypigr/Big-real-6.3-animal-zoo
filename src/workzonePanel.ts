@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import { N, gate, x, z, type World } from "./world.ts";
 import {
   crews as allCrews,
@@ -20,7 +21,7 @@ export function workzonePanel(
   back: () => void,
   initial?: Crew,
 ) {
-  const root = p.parentElement!;
+  const N=sideOf(w);const root = p.parentElement!;
   const crews = allCrews.filter((c) => c !== "維護乙" || w.personnel?.partner);
   let r: Crew = initial ?? crews.find((c) => hired(w, c)) ?? crews[0],
     areas = regions(w, r),
@@ -41,7 +42,7 @@ export function workzonePanel(
       update();
     }),
   );
-  const grid = document.createElement("div");
+  const grid = document.createElement("div");grid.style.gridTemplate="repeat("+N+",1fr) / repeat("+N+",1fr)";grid.style.setProperty("--zoom",N*45-1+"px");
   grid.id = "workzone-grid";
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", "工作區地圖，選兩個對角");

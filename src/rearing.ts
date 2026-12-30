@@ -255,7 +255,7 @@ export function waterDraft(w: World, id: number, tile: number) {
     cell?.type !== "草地" ||
     cell.bush ||
     cell.surface ||
-    near(tile).some((p) => w.land[p].type === "池塘")
+    near(tile, w).some((p) => w.land[p].type === "池塘")
   )
     return;
   const before = assess(w, subject);
@@ -284,7 +284,7 @@ export function waterDraft(w: World, id: number, tile: number) {
   )
     return;
   const { drink } = accessRules(w, subject);
-  const shores = near(tile).filter(
+  const shores = near(tile, w).filter(
     (p) =>
       after.info.cells.has(p) &&
       w.land[p].type === "草地" &&
@@ -310,7 +310,7 @@ export function trialWater(
     .filter((p) => w.land[p].type === "草地" && !drink(p))
     .map((tile) => ({
       tile,
-      score: near(tile).filter(
+      score: near(tile, w).filter(
         (p) =>
           cells.has(p) &&
           w.land[p].type === "草地" &&

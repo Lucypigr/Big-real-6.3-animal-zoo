@@ -26,11 +26,11 @@ try {
   const state = () => p.evaluate(() => lab.world());
   const cell = async (i) => p.locator('[data-area="' + i + '"]').tap();
   await tap("暫停");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");
   await tap("八景園");
   const team = async () => {
     await tap("營運");
-    await tap("員工管理");
+    await tap("員工與後勤");await tap("員工管理");
   };
   await team();
   await tap("招募維護員 $90");
@@ -60,7 +60,7 @@ try {
   assert.deepEqual((await state()).workzones.維護員, [[6, 6]]);
   await tap("返回值勤");
   await tap("返回營運");
-  await tap("補給排程");
+  await tap("員工與後勤");await tap("補給排程");
   await tap("巡迴補給 $180");
   await tap("繼續");
   await p.waitForFunction(() => {
@@ -73,7 +73,7 @@ try {
   assert.equal(enroute.keeper.cart.drops, 1);
   assert.ok(enroute.land[35].stock > initial.land[35].stock);
   await snap("orders");
-  await tap("存檔");
+  await tap("更多");await tap("存檔");
   await tap("存入甲");
   await tap("載入甲");
   assert.deepEqual(await state(), enroute);

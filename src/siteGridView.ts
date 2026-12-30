@@ -8,10 +8,12 @@ import {
 } from "@babylonjs/core";
 import { soil, pitch, center } from "./terrain.ts";
 import { x, z, type World, type Tool } from "./world.ts";
+import {door,venue} from "./expansion.ts";
 import { bearing } from "./siteGrid.ts";
 import { naturalTree } from "./woodland.ts";
 
 export function siteGrid(scene: Scene) {
+  let turn=0,deep=false;
   let owner: World | undefined,
     active: Tool | undefined,
     selected = -1;
@@ -42,8 +44,8 @@ export function siteGrid(scene: Scene) {
       const cx = center(x(p)),
         cz = center(z(p)),
         c = w.land[p],
-        focus = p === selected;
-      const tint = focus
+        focus = p === selected || (selected>=0&&active&&venue(active)&&deep&&door(selected,(turn+2)%4)===p);
+      const tint = selected>=0&&active&&venue(active)&&door(selected,turn)===p?[.16,.85,1]:focus
         ? [1, 0.9, 0.22]
         : flags[p] === 1
           ? [1, 0.29, 0.18]
@@ -128,7 +130,8 @@ export function siteGrid(scene: Scene) {
       draw();
       return repeat;
     },
-    show(w?: World, t?: Tool) {
+    show(w?: World, t?: Tool,direction=0,double=false) {
+      turn=direction;deep=double;
       if (owner === w && active === t) return;
       clear();
       if (!w) return;
@@ -155,7 +158,7 @@ export function siteGrid(scene: Scene) {
           }
         };
         task.onerror = () => task.terminate();
-        task.postMessage({ kind: "grid", world: w, tool: t });
+        task.postMessage({ kind: "grid", world: w, tool: t,turn,deep });
       } catch {
         worker?.terminate();
       }

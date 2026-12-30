@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import { care } from "./care.ts";
 import {
   catalog,
@@ -37,7 +38,7 @@ export function guide(w: World) {
               a.p,
               true,
               (p) =>
-                x(p) === 0 || x(p) === N - 1 || z(p) === 0 || z(p) === N - 1,
+                x(p) === 0 || x(p) === sideOf(w) - 1 || z(p) === 0 || z(p) === sideOf(w) - 1,
             ),
         ),
       "圍好棲地。引進後檢查動物能否走到地圖邊界。",

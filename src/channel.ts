@@ -1,3 +1,4 @@
+import { allNear } from "./board.ts";
 import { near, type World } from "./world.ts";
 
 type Fish = World["animals"][number];
@@ -6,7 +7,7 @@ type Fish = World["animals"][number];
 // room for i predecessors and n-1-i successors, including around bends.
 export function channel(cells: Set<number>, residents: Fish[]) {
   if (residents.length < 2 || cells.size <= residents.length) return;
-  const adjacent = (p: number) => near(p).filter((q) => cells.has(q));
+  const adjacent = (p: number) => allNear(p).filter((q) => cells.has(q));
   let end: number | undefined;
   for (const p of cells) {
     const degree = adjacent(p).length;
@@ -98,7 +99,7 @@ export function forkReach(cells: Set<number>, residents: Fish[], fish: Fish) {
   let fork = false;
   for (const [p, parent] of toward) {
     let degree = 0;
-    for (const n of near(p)) {
+    for (const n of allNear(p)) {
       if (!cells.has(n)) continue;
       degree++;
       if (n === parent) continue;

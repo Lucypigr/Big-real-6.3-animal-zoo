@@ -83,7 +83,7 @@ export function newPark(
   const seen = new Set([gate]);
   for (const i of seen)
     for (const j of links(w, i)) if (w.land[j].type === "草地") seen.add(j);
-  if (!near(gate).every((i) => seen.has(i)) || seen.size < 30)
+  if (!near(gate, w).every((i) => seen.has(i)) || seen.size < 30)
     throw Error("入口不連通");
   return w;
 }

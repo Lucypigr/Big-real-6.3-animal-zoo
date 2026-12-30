@@ -1,3 +1,4 @@
+import { width as sideOf, shiftTile as moveBy, tileAt } from "./board.ts";
 import {
   beatsWalk,
   boardingDirection,
@@ -71,9 +72,9 @@ export function corridor(w: World, a: number, b: number) {
   if (x(a) !== x(b) && z(a) !== z(b))
     return { error: "請選一直線上的兩站" } as const;
   const step = x(a) === x(b) ? N : 1;
-  const length = Math.abs(b - a) / step + 1;
+  const length = Math.abs(x(a)-x(b))+Math.abs(z(a)-z(b)) + 1;
   if (length < 4) return { error: "接駁車需至少四格連續步道" } as const;
-  const track = Array.from({ length }, (_, i) => Math.min(a, b) + step * i);
+  const track = Array.from({ length }, (_, i) => tileAt(Math.min(x(a),x(b))+(step===1?i:0),Math.min(z(a),z(b))+(step===N?i:0)));
   if(track.some(p=>w.shelters?.sites[p]))return {error:"接駁車道須避開避難處"} as const;
   if (
     track.some((p) => w.land[p].type !== "步道" || w.land[p].h !== w.land[a].h)
@@ -90,13 +91,13 @@ export function longest(w: World) {
     for (const step of [1, N]) {
       const cells = [i];
       for (
-        let p = i + step;
-        p < N * N &&
+        let p = moveBy(i,+(step===1),+(step===N));
+        p>=0 && p < w.land.length &&
         (step === N || z(p) === z(i)) &&
         !w.shelters?.sites[p] &&
         w.land[p].type === "步道" &&
         w.land[p].h === c.h;
-        p += step
+        p=moveBy(p,+(step===1),+(step===N))
       )
         cells.push(p);
       if (
@@ -451,8 +452,8 @@ export function validTransport(w: World) {
     !l ||
     !Array.isArray(l.track) ||
     l.track.length < 4 ||
-    l.track.length > (l.stops ? maxCells : N) ||
-    !l.track.every((p) => whole(p) && p < N * N)
+    l.track.length > (l.stops ? maxCells : sideOf(w)) ||
+    !l.track.every((p) => whole(p) && p>=0 && p < w.land.length)
   )
     return false;
   if (l.stops !== undefined && (!Array.isArray(l.stops) || !validRoute(w, l)))

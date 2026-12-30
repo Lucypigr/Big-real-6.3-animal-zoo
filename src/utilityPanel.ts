@@ -1,4 +1,5 @@
-import { N, x, z, publicWay, type World } from "./world.ts";
+import { width as sideOf } from "./board.ts";
+import {x as colOf,z as rowOf, N, x, z, publicWay, type World } from "./world.ts";
 import {
   breaker,
   chargeCost,
@@ -65,7 +66,7 @@ export function utilityPanel(
     map.role = "img";
     map.style.cssText =
       "display:grid;max-width:248px;aspect-ratio:1;margin:8px auto;background:#eceddc;gap:1px;grid-template-columns:repeat(" +
-      N +
+      sideOf(w) +
       ",1fr);font-size:10px;text-align:center;";
     const lines = new Set(w.utilities!.lines);
     for (const [i, t] of w.land.entries()) {
@@ -99,7 +100,7 @@ export function utilityPanel(
                 ? "#76604a"
                 : "#d3d7bf");
       cell.textContent = symbol;
-      map.append(cell);
+      cell.style.gridColumn=String(colOf(i)+1);cell.style.gridRow=String(rowOf(i)+1);map.append(cell);
     }
     section.append(map);
     paragraph(

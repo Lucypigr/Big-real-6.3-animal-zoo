@@ -1,3 +1,5 @@
+import {fieldStation} from "./fieldStation.ts";
+import { width as sideOf, shiftTile as moveBy, tileAt } from "./board.ts";
 import { autumnLeaves } from "./leafView.ts";
 import { Snowpack } from "./snowpack.ts";
 import { shoreBite, needsShoreBite } from "./shoreBite.ts";
@@ -854,7 +856,18 @@ export async function view(
   // Rails and their shadows are baked into static batches. Rebuild only on
   // opening or sealing a breach, never for individual rescue steps.
   let gap: number | undefined;
+  const border=fringe.map(t=>t.position.clone());
+  let close = false, underside=false;
   function rebuild() {
+    const factor=sideOf(world())/15,delta=(factor-1)*22.5;
+    const ridges=scene.getMeshByName("mist ridges")!, dome=scene.getMeshByName("valley sky")!;
+    ridges.unfreezeWorldMatrix();
+    ridges.scaling.set(factor,Math.sqrt(factor),factor);ridges.position.set(delta,0,delta);ridges.freezeWorldMatrix();
+    dome.scaling.setAll(factor===1?1:factor*1.5);dome.position.set(delta,0,delta);
+    floorTexture.uScale=floorTexture.vScale=12*factor;
+    field.scaling.set(factor,1,factor);field.position.set(delta,0,delta);
+    fringe.forEach((t,i)=>{t.position.x=border[i].x*factor+delta;t.position.z=border[i].z*factor+delta});
+    if(!close)cam.upperRadiusLimit=factor>1?560:76;
     gap = openBreach(world());
     if (school.length) focus(follow);
     tintBank=undefined;
@@ -918,6 +931,22 @@ export async function view(
           beams.push([base.x + a, b, base.z + d, u, v, w]);
         return piece(part, c, [a, b, d], [u, v, w]);
       };
+      const lot=world().land[p];
+      if(lot.front!==undefined&&!lot.house)part.rotation.y=Math.atan2(x(p)-x(lot.front),z(p)-z(lot.front));
+      if(lot.wingOf!==undefined){
+        const q=lot.wingOf;
+        part.rotation.y=Math.atan2(x(p)-x(q),z(p)-z(q));
+        box("746656",0,.08,0,2.86,.16,2.94);
+        for(let k=-5;k<=5;k++)box(k%2?"a88156":"ba956c",0,.18,k*.25,2.7,.06,.235);
+        for(const i of [-1,1])for(const j of [-1,1])box("594633",i*1.2,1.22,j*1.15,.13,2.36,.13);
+        for(let k=-5;k<=5;k++)box("806949",k*.23,1.16,1.18,.18,1.96,.09);
+        for(const i of [-1,1]){
+          box("4a675f",.71*i,2.51,0,1.55,.17,2.96).rotation.z=-i*.29;
+          for(let j=0;j<3;j++)box("a47c51",i*1.2,.48+j*.25,0,.1,.11,2.3);
+        }
+        box("334c45",0,2.78,0,.19,.16,3);
+        return;
+      }
       if (type === "員工道") staffMark(world(),p,box);
       if(world().shelters?.sites[p]){
         facilities.set(p,[]);part.metadata=p;
@@ -987,7 +1016,7 @@ export async function view(
             rand() < 0.17 &&
             rim === 0 &&
             Math.min(Math.abs(u), Math.abs(v)) > (d === 0.5 ? 0.75 : 0.5) &&
-            !near(p).some(
+            !near(p, world()).some(
               (i) =>
                 world().land[i].type === "食臺" &&
                 Math.hypot(fx - axis(x(i)), fz - axis(z(i))) < 2.05,
@@ -1062,7 +1091,7 @@ export async function view(
       if (type === "草地") {
         const span=underBridge(world(),p);
         if(span){
-          if(span.from+N===p){
+          if(moveBy(span.from,0,1)===p){
             facilities.set(p,[]);part.metadata=p;
             tills.set(p,treetopDisplay(span,(c,a,b,d,u,v,w,round)=>{
               const mesh=piece(part,c,[a,b,d],[u,v,w],round?"pole":"box");
@@ -1117,12 +1146,12 @@ export async function view(
           ["圍欄", "工作門"].includes(world().land[i]?.type);
         const door = type === "工作門";
         const alongX =
-          (x(p) > 0 && vertical(p - 1)) ||
-          (x(p) < N - 1 && vertical(p + 1)) ||
-          (!vertical(p - N) && !vertical(p + N));
+          (x(p) > 0 && vertical(moveBy(p,-1,0))) ||
+          (x(p) < sideOf(world()) - 1 && vertical(moveBy(p,1,0))) ||
+          (!vertical(moveBy(p,0,-1)) && !vertical(moveBy(p,0,1)));
         if (gap === p) {
           // Two snapped rail ends, exposed wood and striped safety posts.
-          const horizontal = Math.abs(world().watch!.incident!.outside - p) !== 1;
+          const horizontal = x(world().watch!.incident!.outside)===x(p);
           for (const side of [-1,1]) {
             const rail = (color:string, offset:number, y:number, length:number, height:number, depth:number) =>
               box(color, horizontal ? side*offset : 0, y, horizontal ? 0 : side*offset,
@@ -1187,7 +1216,7 @@ export async function view(
           [1, 0],
           [-1, 0],
         ]) {
-          if (!vertical(p + dx + N * dz) || x(p) + dx < 0 || x(p) + dx >= N)
+          if (!vertical(moveBy(p,dx,dz)) || x(p) + dx < 0 || x(p) + dx >= sideOf(world()))
             continue;
           const span = door ? 0.66 : 1.56;
           for (let i = 0; i < 6; i++)
@@ -1391,7 +1420,7 @@ export async function view(
     if (ends.length) {
       const mesh = new Mesh("meadow", scene);
       Object.assign(new VertexData(), cover, {
-        uvs2: shadeUV(cover.positions),
+        uvs2: shadeUV(cover.positions,sideOf(world())),
       }).applyToMesh(mesh);
       mesh.parent = details;
       mesh.material = leavesLow;
@@ -1436,7 +1465,7 @@ export async function view(
       const plot = new Mesh("plot", scene);
       materials[key].ambientTexture = groundShade.texture;
       Object.assign(new VertexData(), data, {
-        uvs2: shadeUV(data.positions),
+        uvs2: shadeUV(data.positions,sideOf(world())),
       }).applyToMesh(plot);
       plot.metadata = data.cells;
       plot.material = materials[key];
@@ -1846,7 +1875,6 @@ export async function view(
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
   const normalFov = cam.fov;
-  let close = false, underside=false;
   let cheek: ReturnType<typeof contactOrbit> | undefined;
   function focus(id = 0, peer = 0, face:boolean|"ventral" = false, group: boolean | "pond" = false) {
     windowEnd = 0;
@@ -1859,7 +1887,7 @@ export async function view(
     cam.lowerBetaLimit = 0.08;
     cam.panningSensibility = 85;
     cam.fov = normalFov;
-    close = false;underside=false;cam.minZ=.06;cam.upperRadiusLimit=76;
+    close = false;underside=false;cam.minZ=.06;cam.upperRadiusLimit=sideOf(world())>15?560:76;
     cheek = undefined;
     const subject = world().animals.find((a) => a.id === id);
     school = group && subject ? shoal(world(), subject, group === "pond") : [];
@@ -1960,7 +1988,7 @@ export async function view(
     }
     if (id === -3) {
       const track = world().transport?.line?.track;
-      cam.alpha = track && track[1] - track[0] === 1 ? -2.04 : -0.47;
+      cam.alpha = track && z(track[0])===z(track[1]) ? -2.04 : -0.47;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 9.8 : 5.8;
       cam.beta = 1.29;
     }
@@ -2046,7 +2074,7 @@ export async function view(
     if(sluice?.door===tile){
       cam.target.y+=.64;
       cam.beta=.89;
-      cam.alpha=Math.abs(sluice.inside-tile)===1?1.04:-.52;
+      cam.alpha=z(sluice.inside)===z(tile)?1.04:-.52;
       cam.radius=engine!.getAspectRatio(cam)<.8?14:9.3;
       return;
     }
@@ -2308,6 +2336,7 @@ export async function view(
     -1,
     true,
   );
+  const drawInstitute=fieldStation(scene,!!cache,position);
   const drawDepot=depotView(scene,!!cache,position);
   const drawCourier = circuitView(scene,!!cache);
   const drawCart = circuitView(scene,!!cache);
@@ -2378,7 +2407,7 @@ export async function view(
       cam.target.set(fit?.tx ?? 0, 0, fit?.tz ?? -3);
       cam.fov = fit?.fov ?? normalFov;
       cam.radius = Math.min(
-        76,
+        cam.upperRadiusLimit??76,
         (fit?.radius ?? 46) * (1 + 0.08 * (1 - shot.approach)),
       );
     }
@@ -2582,7 +2611,7 @@ export async function view(
           facing = position(a.mealSource).subtract(origin);
         if (a.action === "飲水" && !a.path.length) {
           const land = runner || crown || fox || horse || bird || synapsid(a.species);
-          const candidates = near(a.p).filter(
+          const candidates = near(a.p, w).filter(
             (p) =>
               w.land[p].type === "池塘" &&
               Math.abs(w.land[p].h - w.land[a.p].h) <= (land && !fox && !primate && !longNeck && !elephant ? 1 : 0),
@@ -3592,8 +3621,8 @@ export async function view(
           const tip = rippleTip;
           const col = Math.round((tip.x - axis(0)) / 3),
             row = Math.round((tip.z - axis(0)) / 3);
-          const tile = col + row * N;
-          const sheet = col >= 0 && col < N ? sheets.get(tile) : undefined;
+          const tile = tileAt(col,row);
+          const sheet = col >= 0 && col < sideOf(world()) ? sheets.get(tile) : undefined;
           if (sheet) {
             const u = tip.x - axis(col),
               v = tip.z - axis(row),
@@ -3620,10 +3649,10 @@ export async function view(
                     dz = Math.round(pz / 3);
                   if (
                     col + dx >= 0 &&
-                    col + dx < N &&
-                    w.land[tile + dx + dz * N]?.h === w.land[tile].h
+                    col + dx < sideOf(world()) &&
+                    w.land[moveBy(tile,dx,dz)]?.h === w.land[tile].h
                   )
-                    height = sheets.get(tile + dx + dz * N)?.(
+                    height = sheets.get(moveBy(tile,dx,dz))?.(
                       px - 3 * dx,
                       pz - 3 * dz,
                     );
@@ -4158,6 +4187,7 @@ export async function view(
       );
     }
     drawDepot(w);
+    drawInstitute(w);
     drawCourier(null,actors.get(-19)?.root,undefined,w.depot?.courier?.qty);
     drawCart(w.keeper,actors.get(-1)?.root,w.depot?.relay);
     if (
@@ -4368,6 +4398,9 @@ export async function view(
     engine,
     scene,
     rebuild,
+    district(tile:number){
+      focus();cam.target.copyFrom(position(tile));cam.radius=39;cam.beta=.55;cam.alpha=-Math.PI/2;
+    },
     focus,
     board,
     get following() { return follow; },

@@ -83,7 +83,7 @@ function buildGrid(w: World, u: Utilities): Grid {
     if (w.land[p].type !== "池塘" || visited.has(p)) continue;
     const pond = new Set([p]);
     for (const i of pond)
-      for (const n of near(i))
+      for (const n of near(i, w))
         if (w.land[n].type === "池塘" && w.land[i].h === w.land[n].h)
           pond.add(n);
     for (const i of pond) visited.add(i);
@@ -94,7 +94,7 @@ function buildGrid(w: World, u: Utilities): Grid {
         (i) =>
           w.land[i].naturalPond &&
           !u.waterLoss[i] &&
-          !near(i).some((n) => w.land[n].type === "食臺"),
+          !near(i, w).some((n) => w.land[n].type === "食臺"),
       )
     )
       continue;

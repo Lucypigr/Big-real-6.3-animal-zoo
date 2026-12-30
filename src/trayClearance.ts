@@ -21,7 +21,7 @@ export function trayClearance(
     w.land[a.p].type !== "食臺" ||
     (!crocodilian(a.species) && !synapsid(a.species)) ||
     a.action === "進食" ||
-    !near(a.p).includes(rear)
+    !near(a.p, w).includes(rear)
   )
     return;
   const dx = x(a.p) - x(rear),
@@ -46,7 +46,7 @@ export function trayClearance(
     }
   }
   if (!pressure) return;
-  const side = near(a.p).find(
+  const side = near(a.p, w).find(
     (p) =>
       (x(p) - x(a.p)) * dx + (z(p) - z(a.p)) * dz === 0 &&
       w.land[p].h === w.land[a.p].h &&

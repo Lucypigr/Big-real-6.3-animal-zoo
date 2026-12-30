@@ -1,3 +1,4 @@
+import { x as col, z as row } from "./board.ts";
 import { isGrazer } from "./equids.ts";
 import { subject } from "./observation.ts";
 import { catalog, serviceRules, visibleAnimals, type World } from "./world.ts";
@@ -153,7 +154,7 @@ export function counterPose(
   const c = w.land[g.p];
   if ((c.type !== "茶屋" && c.type !== "禮品店") || index < 0) return { yaw: 0, reach: 0 };
   const side = teaSide(w, g.p);
-  const turn = (c.house?.turn ?? 0) * Math.PI / 2;
+  const turn = c.front===undefined?(c.house?.turn ?? 0) * Math.PI / 2:Math.atan2(col(g.p)-col(c.front),row(g.p)-row(c.front));
   if (index > 0) {
     const heading = (index < 3 ? 1 : index === 3 ? 0 : -1) * side;
     return { yaw: turn + heading * 1.15, reach: 0 };

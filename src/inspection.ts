@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import { extension, extend, type Extension } from "./perimeter.ts";
 import { catalog, N, x, z, toolCost, type World } from "./world.ts";
 import {
@@ -56,7 +57,7 @@ function habitatMap(
   report: ReturnType<typeof assess>,
   plan?: Project,
 ) {
-  const { info, coverage } = report;
+  const N=sideOf(w);const { info, coverage } = report;
   const c = map.getContext("2d")!;
   const reach = new Set(info.reach);
   for (const [i, t] of w.land.entries()) {
@@ -127,7 +128,7 @@ export function inspection(
     map = document.createElement("canvas"),
     readings = document.createElement("dl");
   grid.className = "habitat-grid";
-  map.width = map.height = N * 20;
+  map.width = map.height = sideOf(w) * 20;
   map.setAttribute("role", "img");
   grid.append(map, readings);
   section.append(grid);

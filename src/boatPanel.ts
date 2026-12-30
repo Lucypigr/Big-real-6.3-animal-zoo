@@ -76,7 +76,7 @@ export function boatPanel(
     }
     function select(site: number, end: number) {
       reset();
-      const stops = near(site).filter((n) => w.land[n].type === "步道");
+      const stops = near(site, w).filter((n) => w.land[n].type === "步道");
       let msg = "需緊鄰步道";
       for (const stop of stops) {
         const q = boatPlan(w, stop, site, end);
@@ -108,7 +108,7 @@ export function boatPanel(
       pick("點選步道旁的池塘", (site) => {
         if (
           w.land[site].type !== "池塘" ||
-          !near(site).some((n) => w.land[n].type === "步道")
+          !near(site, w).some((n) => w.land[n].type === "步道")
         )
           return note("請選緊鄰步道的池塘");
         pick("碼頭 " + location(site) + " · 點選水路折返點", (end) =>
@@ -119,7 +119,7 @@ export function boatPanel(
     action("推薦水路", () => {
       const water = w.land.flatMap((c, p) => (c.type === "池塘" ? [p] : []));
       for (const site of water)
-        for (const stop of near(site)) {
+        for (const stop of near(site, w)) {
           if (w.land[stop].type !== "步道") continue;
           for (const end of water)
             if (boatPlan(w, stop, site, end).world) return select(site, end);

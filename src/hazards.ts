@@ -97,7 +97,7 @@ function runoff(w: World) {
   if (w.drainage) return wetRoads(w).slice(0,8);
   return w.land
     .flatMap((l, p) =>
-      l.type === "步道" && near(p).every((n) => w.land[n].h >= l.h) ? [p] : [],
+      l.type === "步道" && near(p, w).every((n) => w.land[n].h >= l.h) ? [p] : [],
     )
     .sort((a, b) => w.land[a].h - w.land[b].h || a - b)
     .slice(0, 8);

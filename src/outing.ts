@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ } from "./board.ts";
 import {detour,amenityTick,type Detour} from "./amenities.ts";
 import { offer, stay, type Booking } from "./inn.ts";
 import { usedFacility, closedForRepair } from "./personnel.ts";
@@ -268,9 +269,9 @@ export function outingReport(w: World) {
       c.type === "驛站" && !w.inns?.sites[p] && !w.amenities?.sites[p] && w.vet?.clinic?.site!==p
         ? [
             "(" +
-              ((p % N) + 1) +
+              (gridX(p) + 1) +
               "," +
-              (Math.floor(p / N) + 1) +
+              (gridZ(p) + 1) +
               ") " +
               (!route(w, gate, false, (d) => d === p)
                 ? "未連通"

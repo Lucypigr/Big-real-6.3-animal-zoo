@@ -1,3 +1,4 @@
+import { shiftTile as moveBy } from "./board.ts";
 import {lockedStore} from "./relay.ts";
 import { allocate } from "./finance.ts";
 import { construction } from "./journal.ts";
@@ -154,14 +155,14 @@ export function salvage(w: World, amount: number) {
 // In local space the serving bench occupies +Z. The two side openings
 // and the front stay passable. No road may lead into the back counter.
 export function rear(p: number, turn: number) {
-  return p + [N, 1, -N, -1][turn];
+  return moveBy(p,[0,1,0,-1][turn],[1,0,-1,0][turn]);
 }
 function clearBack(w: World, p: number, h: House) {
   const n = rear(p, h.turn);
-  return !near(p).includes(n) || !publicWay(w.land[n].type);
+  return !near(p, w).includes(n) || !publicWay(w.land[n].type);
 }
 export function cutsCounter(w: World, p: number) {
-  return near(p).some((n) => {
+  return near(p, w).some((n) => {
     const h = w.land[n].house;
     return h && rear(n, h.turn) === p;
   });
@@ -170,7 +171,7 @@ export function align(w: World, p: number, initial: House) {
   for (let i = 0; i < 4; i++) {
     const h = { ...initial, turn: (initial.turn + i) % 4 };
     const n = rear(p, (h.turn + 2) % 4);
-    if (near(p).includes(n) && publicWay(w.land[n].type) && clearBack(w, p, h))
+    if (near(p, w).includes(n) && publicWay(w.land[n].type) && clearBack(w, p, h))
       return h;
   }
   for (let i = 0; i < 4; i++) {
@@ -209,6 +210,7 @@ export function fitHouse(w: World, p: number, h: House) {
   if(w.amenities?.sites[p])return "請先於餐飲與衛生站還原驛站";
   if (w.inns?.sites[p]) return "請先於林間旅宿還原驛站";
   if (!isHouse(h) || cell?.type !== venue(h)) return "需要同類建築的有效部件";
+  if(cell.front!==undefined&&rear(p,(h.turn+2)%4)!==cell.front)return "模組正門須朝向原入口";
   if (!clearBack(w, p, h)) return "櫃台背面擋住道路，請旋轉或移位";
   if (!route(w, gate, false, (n) => n === p))
     return "請在入口連通的步道旁放置，檢查高差";
@@ -256,6 +258,11 @@ export function planHouse(w: World, p: number, h: House, remove = false) {
     return { error: "顧客或員工使用中，請待離開後再施工" } as const;
   const world = structuredClone(w);
   if (remove || fresh) {
+    if(fresh){
+      const entrance=rear(p,(h.turn+2)%4);
+      if(["入口","步道"].includes(w.land[entrance]?.type))world.land[p].front=entrance;
+      else if(w.land.length>225)return {error:"請將正門轉向步道"} as const;
+    }
     const error = edit(world, p, remove ? "拆除" : venue(h));
     if (error) return { error } as const;
   }

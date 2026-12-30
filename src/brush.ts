@@ -1,3 +1,4 @@
+import { shiftTile as moveBy, tileAt } from "./board.ts";
 import { sound } from "./crowdNoise.ts";
 import { bushPrice, transplant, validBush, type Bush } from "./shrubs.ts";
 import { coat, priceOf, validSurface, type Surface } from "./surface.ts";
@@ -65,7 +66,7 @@ export type BrushQuote = {
   warnings: string[];
   world?: World;
 };
-const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < N * N;
+const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < 2025;
 const inside = (col: number, row: number) =>
   col >= 0 && col < N && row >= 0 && row < N;
 // Sample a quadratic Bezier on a reversible integer grid. Fill diagonal
@@ -81,7 +82,7 @@ export function arcCells(a: number, bend: number, b: number) {
         (j * j * coord(a) + 2 * i * j * coord(bend) + i * i * coord(b)) /
           (steps * steps),
       );
-    const p = axis(x) + N * axis(z);
+    const p = tileAt(axis(x),axis(z));
     const last = path.at(-1)!;
     if (p !== last) path.push(...brushCells(last, p, "連線").slice(1));
   }
@@ -91,7 +92,7 @@ export function brushCells(
   a: number,
   b: number,
   shape: Shape,
-  bend?: number,
+  bend?: number,limit=225,
 ): number[] {
   if (!valid(a) || !valid(b) || !shapes.includes(shape)) return [];
   if (shape === "曲線") return [...new Set(arcCells(a, bend!, b))];
@@ -109,13 +110,13 @@ export function brushCells(
     const w = Math.abs(dx),
       h = Math.abs(dz);
     while (true) {
-      cells.push(i + u * Math.sign(dx) + N * (j + v * Math.sign(dz)));
+      cells.push(tileAt(i+u*Math.sign(dx),j+v*Math.sign(dz)));
       if (u === w && v === h) break;
       if ((2 * u + 1) * h < (2 * v + 1) * w) u++;
       else v++;
     }
   } else
-    for (let p = 0; p < N * N; p++) {
+    for (let p = 0; p < limit; p++) {
       const u = x(p) - i,
         v = z(p) - j;
       if (
@@ -127,21 +128,21 @@ export function brushCells(
     }
   return cells;
 }
-export function shiftBrush(b: Brush, dx: number, dz: number) {
+export function shiftBrush(b: Brush, dx: number, dz: number,limit=15) {
   if (
     !Number.isSafeInteger(dx) ||
     !Number.isSafeInteger(dz) ||
     ![b.a, b.b, ...(b.shape === "曲線" ? [b.bend!] : [])].every((p) =>
-      inside(x(p) + dx, z(p) + dz),
+      tileAt(x(p)+dx,z(p)+dz)>=0&&x(p)+dx<limit&&z(p)+dz<limit,
     )
   )
     return;
   const step = dx + N * dz;
   return {
     ...b,
-    a: b.a + step,
-    b: b.b + step,
-    ...(b.bend !== undefined ? { bend: b.bend + step } : {}),
+    a: moveBy(b.a,dx,dz),
+    b: moveBy(b.b,dx,dz),
+    ...(b.bend !== undefined ? { bend: moveBy(b.bend,dx,dz) } : {}),
   };
 }
 function height(w: World, p: number, b: Brush) {
@@ -152,7 +153,7 @@ function height(w: World, p: number, b: Brush) {
   if (b.stroke === "柔化") {
     // Read all neighbours from the same original surface. A pass reduces
     // peaks and hollows by at most one level, without directional bias.
-    const ns = near(p),
+    const ns = near(p, w),
       sum = ns.reduce((n, q) => n + w.land[q].h - h, 0);
     return h + (Math.abs(sum) * 2 >= ns.length ? Math.sign(sum) : 0);
   }
@@ -187,7 +188,7 @@ function feedingRange(w: World, changed: number[]) {
     const distances = new Map<number, number>();
     for (const cell of cells) {
       done.add(cell);
-      if (near(cell).some((n) => stations.has(n))) distances.set(cell, 0);
+      if (near(cell, w).some((n) => stations.has(n))) distances.set(cell, 0);
     }
     if (!distances.size) {
       missing++;
@@ -195,7 +196,7 @@ function feedingRange(w: World, changed: number[]) {
     }
     for (const [cell, distance] of distances) {
       farthest = Math.max(farthest, distance);
-      for (const n of near(cell))
+      for (const n of near(cell, w))
         if (cells.has(n) && !distances.has(n)) distances.set(n, distance + 1);
     }
   }
@@ -204,10 +205,11 @@ function feedingRange(w: World, changed: number[]) {
     return "最遠需游 " + farthest + " 格到食臺旁，長水道建議分段供餐";
 }
 export function quoteBrush(w: World, b: Brush): BrushQuote {
-  const path = brushCells(b.a, b.b, b.shape, b.bend);
+  const path = brushCells(b.a, b.b, b.shape, b.bend,w.land.length);
+  if(path.some(p=>!w.land[p]))path.length=0;
   const wide = b.width === 3 && (b.shape === "曲線" || b.shape === "連線");
   const cells = wide
-    ? [...new Set(path.flatMap((p) => [p, ...near(p)]))]
+    ? [...new Set(path.flatMap((p) => [p, ...near(p, w)]))]
     : path;
   const q: BrushQuote = {
     cells,
@@ -231,6 +233,8 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
     q.errors.set(b.a, "選區、工具或高度無效");
     return q;
   }
+  for(const p of cells)if(w.land[p].wingOf!==undefined)q.errors.set(p,"建築後場不可施工");
+  if(q.errors.size)return q;
   if (b.stroke === "灌叢") {
     const value = b.bush === "移除灌叢" ? undefined : (b.bush ?? "山蕨");
     for (const p of cells) {
@@ -306,7 +310,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
   }
   const plans = new Map<number, Tool[]>();
   const selected = new Set(cells);
-  if (wide && path.some((p) => near(p).length < 4))
+  if (wide && path.some((p) => near(p, w).length < 4))
     q.warnings.push("靠園界的筆刷已裁切");
   const wood = new Map<number, Wood>();
   const gaps = b.stroke === "群落" ? viewingGaps(w) : new Set<number>();
@@ -448,7 +452,7 @@ export function quoteBrush(w: World, b: Brush): BrushQuote {
   const diff = (park: World, a: number, b: number) =>
     Math.abs(park.land[a].h - park.land[b].h);
   for (const p of q.changed)
-    for (const n of near(p)) {
+    for (const n of near(p, w)) {
       if (plans.has(n) && n < p) continue;
       if (diff(next, p, n) > 1 && diff(w, p, n) <= 1) q.steep++;
     }

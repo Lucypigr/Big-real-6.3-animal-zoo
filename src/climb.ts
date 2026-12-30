@@ -1,3 +1,4 @@
+import { z as gridZ, shiftTile as gridMove } from "./board.ts";
 import {
   canClimb,
   wearCanopy,
@@ -30,7 +31,7 @@ const actions = ["攀上樹架", "高臺觀望", "攀下樹架", "穿越樹冠"]
 const launch = deck + 16,
   pivot = 9;
 function travel(c: Climb, to: number) {
-  return (Math.abs(to - c.site) / 15) * 24;
+  return Math.abs(gridZ(to)-gridZ(c.site)) * 24;
 }
 export function bridgeProgress(c: Climb, dt = 0) {
   if (!c.cross) return 0;
@@ -39,7 +40,7 @@ export function bridgeProgress(c: Climb, dt = 0) {
 export function canopyCell(a: Animal) {
   const c = a.climb;
   return c?.cross
-    ? c.site + 15 * Math.round(((c.cross.to - c.site) / 15) * bridgeProgress(c))
+    ? gridMove(c.site,0,Math.round((gridZ(c.cross.to)-gridZ(c.site))*bridgeProgress(c)))
     : a.p;
 }
 export function crossingTurn(c: Climb, dt = 0) {
@@ -251,7 +252,7 @@ export function climbPose(c: Climb, dt: number, size: number) {
     return {
       x: -0.83,
       y: bridgeY(c.site, c.cross.to, u),
-      z: ((c.cross.to - c.site) / 15) * 3 * u,
+      z: (gridZ(c.cross.to)-gridZ(c.site)) * 3 * u,
       climbing: false,
       frame: 0,
       walking: u > 0 && u < 1,

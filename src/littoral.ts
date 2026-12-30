@@ -18,7 +18,7 @@ export function littoral(land: World["land"], mesh: ReturnType<typeof marsh>) {
     if (cell.type !== "池塘") continue;
     const sample = inlet(land, p),
       h = cell.h * step;
-    for (const q of near(p)) {
+    for (const q of near(p, land)) {
       if (land[q].h !== cell.h || !["草地", "圍欄"].includes(land[q].type))
         continue;
       const dx = x(q) - x(p),

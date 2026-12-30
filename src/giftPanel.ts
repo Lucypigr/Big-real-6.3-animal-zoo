@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ } from "./board.ts";
 import {deliveryPrice} from "./depot.ts";
 import {
   damage,
@@ -70,9 +71,9 @@ export function giftPanel(
         continue;
       action(
         "興建禮品店 (" +
-          ((i % N) + 1) +
+          (gridX(i) + 1) +
           "," +
-          (1 + Math.floor(i / N)) +
+          (1 + gridZ(i)) +
           ") $" +
           toolCost("禮品店"),
         () => {

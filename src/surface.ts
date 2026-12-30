@@ -1,3 +1,4 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { N, type World } from "./world.ts";
 import { allocate } from "./finance.ts";
 
@@ -55,7 +56,7 @@ export function bakeSurface(
   size: number,
   out: Uint8ClampedArray,
 ) {
-  const cells = land.map((c) => {
+  const N=sideOf(land);const cells = land.map((c) => {
     if (!c.surface) return;
     const kind = c.surface.slice(-2) as Finish;
     return {
@@ -70,7 +71,7 @@ export function bakeSurface(
         v = ((j + 0.5) * N) / size;
       const x = Math.floor(u),
         y = Math.floor(v);
-      if (!cells[x + y * N]) continue;
+      if (!cells[tileAt(x,y)]) continue;
       const grain = noise(i, j);
       const fleck = noise(i >> 1, j >> 1);
       const clump = patch(i / 9, j / 9) - 0.5;
@@ -90,7 +91,7 @@ export function bakeSurface(
         const col = x + (t & 1 ? Math.sign(du) : 0),
           row = y + (t & 2 ? Math.sign(dv) : 0);
         if (col < 0 || col >= N || row < 0 || row >= N) continue;
-        const f = cells[col + row * N];
+        const f = cells[tileAt(col,row)];
         if (!f) continue;
         const w = (t & 1 ? wx : 1 - wx) * (t & 2 ? wy : 1 - wy) * f.amount;
         const tone =

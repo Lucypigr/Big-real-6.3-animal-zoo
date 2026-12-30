@@ -1,3 +1,4 @@
+import { shiftTile as moveBy, tileAt } from "./board.ts";
 import { estimateBridge } from "./bridge.ts";
 import { crewRoute } from "./staffRoad.ts";
 import { arcCells, brushCells, compareAccess } from "./brush.ts";
@@ -39,8 +40,9 @@ export type Estimate = {
   warning?: string;
   world?: World;
 };
-const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < N * N;
+const valid = (p: number) => Number.isSafeInteger(p) && p >= 0 && p < 2025;
 function reusable(w: World, p: number, b: Road) {
+  if(w.land[p].front!==undefined)return false;
   const type = w.land[p].type;
   if (b.tool === "員工道")
     return (
@@ -56,6 +58,7 @@ function reusable(w: World, p: number, b: Road) {
     : type === "工作門" || type === "圍欄";
 }
 function obstacle(w: World, p: number, b: Road) {
+  if (w.land[p].wingOf!==undefined)return "建築後場占用";
   if (reusable(w, p, b)) return "";
   const t = w.land[p].type;
   if (t !== "草地") return t + " 占用";
@@ -88,7 +91,7 @@ function segment(w: World, a: number, b: number, plan: Road) {
     if (path) return [a, ...path];
   }
   if (plan.mode === "先橫" || plan.mode === "先直") {
-    const bend = plan.mode === "先橫" ? x(b) + N * z(a) : x(a) + N * z(b);
+    const bend = plan.mode === "先橫" ? tileAt(x(b),z(a)) : tileAt(x(a),z(b));
     return [...line(a, bend), ...line(bend, b).slice(1)];
   }
   return line(a, b);
@@ -110,8 +113,8 @@ export function estimateRoad(w: World, b: Road): Estimate {
     !b ||
     !Array.isArray(b.points) ||
     b.points.length < 2 ||
-    b.points.length > N * N ||
-    !b.points.every(valid) ||
+    b.points.length > 2025 ||
+    !b.points.every(p=>valid(p)&&!!w.land[p]) ||
     !modes.includes(b.mode) ||
     !["步道", "員工道", "圍欄"].includes(b.tool) ||
     ![1, 3].includes(b.width) ||
@@ -128,7 +131,7 @@ export function estimateRoad(w: World, b: Road): Estimate {
       Math.abs(z(a) - z(d)) < 2
     )
       return fail(d, "矩形需至少三格寬、三格長");
-    points = [a, x(d) + N * z(a), d, x(a) + N * z(d), a];
+    points = [a, tileAt(x(d),z(a)), d, tileAt(x(a),z(d)), a];
   }
   const spine = [a];
   if (b.mode === "曲線") {
@@ -152,13 +155,13 @@ export function estimateRoad(w: World, b: Road): Estimate {
       n = spine[j],
       h = Math.abs(w.land[n].h - w.land[p].h);
     if (h > 1) fail(n, "高差超過一階，請先整地或改道");
-    else if (h) slopes.add(Math.min(p, n) * N * N + Math.max(p, n));
+    else if (h) slopes.add(Math.min(p, n) * 2025 + Math.max(p, n));
     if (b.width === 3) {
       const side = x(p) === x(n) ? 1 : N;
       for (const tile of [p, n])
         for (const sign of [-1, 1]) {
-          const edge = tile + side * sign;
-          if (!near(tile).includes(edge)) {
+          const edge = moveBy(tile,side===1?sign:0,side===N?sign:0);
+          if (!near(tile, w).includes(edge)) {
             fail(tile, "加寬超出園界");
             continue;
           }
@@ -173,10 +176,10 @@ export function estimateRoad(w: World, b: Road): Estimate {
   const doors = b.door;
   if (doors !== undefined) {
     if (!footprint.has(doors)) fail(doors, "工作門須在選線上");
-    const sides = near(doors).filter(
+    const sides = near(doors, w).filter(
       (n) => footprint.has(n) || ["工作門", "圍欄"].includes(w.land[n].type),
     );
-    if (sides.length !== 2 || sides[0] + sides[1] !== 2 * doors)
+    if (sides.length !== 2 || (x(sides[0])!==x(sides[1])&&z(sides[0])!==z(sides[1])))
       fail(doors, "工作門需在直段中間，避開轉角與交叉處");
     if (
       links(w, doors).filter(

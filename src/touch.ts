@@ -69,7 +69,7 @@ export function bindTouch(
         after = Math.max(24, distance(e, other));
       cam.radius = Math.max(
         cam.lowerRadiusLimit ?? 2,
-        Math.min(76, (cam.radius * before) / after),
+        Math.min(cam.upperRadiusLimit??76, (cam.radius * before) / after),
       );
       if (!following()) {
         const k = (cam.radius * Math.tan(cam.fov / 2)) / canvas.clientHeight;

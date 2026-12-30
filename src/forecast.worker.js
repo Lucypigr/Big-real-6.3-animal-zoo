@@ -1,3 +1,5 @@
+import {lotError,venue,door} from "./expansion.ts";
+import {naturalTree} from "./woodland.ts";
 import { plotCheck } from "./siteGrid.ts";
 import { projectTea } from "./teaStudy.ts";
 import { teaPrices } from "./tea.ts";
@@ -13,6 +15,7 @@ import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
   if(data.kind==="grid"){
     self.postMessage(data.world.land.map((_,p)=>{
+      if(venue(data.tool)){if(lotError(data.world,p,data.tool,data.turn,data.deep))return 1;return naturalTree(data.world,p)||data.deep&&naturalTree(data.world,door(p,(data.turn+2)%4))?2:0}
       const check=plotCheck(data.world,p,data.tool);
       return check.error?1:check.clearing?2:0;
     }));

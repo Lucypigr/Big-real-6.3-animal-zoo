@@ -70,7 +70,7 @@ export function balloonPanel(
     function select(site: number) {
       for (const el of options) el.remove();
       options.length = 0;
-      const stops = near(site).filter((n) => w.land[n].type === "步道");
+      const stops = near(site, w).filter((n) => w.land[n].type === "步道");
       if (!stops.length || w.land[site]?.type !== "草地")
         return note("請點步道旁的空地");
       let error = "";
@@ -97,7 +97,7 @@ export function balloonPanel(
     action("推薦坪位", () => {
       for (const [p, c] of w.land.entries())
         if (c.type === "步道")
-          for (const site of near(p))
+          for (const site of near(p, w))
             if (w.land[site].type === "草地" && groundPlan(w, site, p).world)
               return select(site);
       note("找不到可用坪位，請確認天候、資金與步道旁的平地");

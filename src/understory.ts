@@ -1,3 +1,4 @@
+import { width as sideOf, shiftTile as moveBy } from "./board.ts";
 import {surfaceLayer} from "./surface.ts";
 import { substrate, type Patch } from "./habitat.ts";
 import { DynamicTexture, Texture, type Scene } from "@babylonjs/core";
@@ -6,11 +7,11 @@ import { N, x, z, type Species, type World } from "./world.ts";
 
 // The first UV set scales per material. The second UV set instead spans the
 // entire park, including vertical faces at the edge of raised plots.
-export function shadeUV(positions: ArrayLike<number>) {
+export function shadeUV(positions: ArrayLike<number>,size=N as number) {
   const uv = new Float32Array((positions.length / 3) * 2);
   for (let i = 0; i < positions.length; i += 3) {
-    uv[(i / 3) * 2] = 0.5 + positions[i] / (pitch * N);
-    uv[(i / 3) * 2 + 1] = 0.5 + positions[i + 2] / (pitch * N);
+    uv[(i / 3) * 2] = 7.5/size + positions[i] / (pitch * size);
+    uv[(i / 3) * 2 + 1] = 7.5/size + positions[i + 2] / (pitch * size);
   }
   return uv;
 }
@@ -63,26 +64,26 @@ export function understory(scene: Scene) {
       trees: { x: number; z: number; scale: number; yaw: number }[],
     ) => void,
   ) {
-    const scale = size / (pitch * N);
-    c.setTransform(scale, 0, 0, scale, size / 2, size / 2);
+    const N=sideOf(land), scale = size / (pitch * N),origin=size*7.5/N;
+    c.setTransform(scale, 0, 0, scale, origin, origin);
     c.fillStyle = "#fff";
     c.fillRect(-pitch * N, -pitch * N, pitch * N * 2, pitch * N * 2);
     // Carry the perimeter shade across the apron seam, on the existing UV2
     // layer. Leave the south entrance legible and all navigation unchanged.
-    const boundary = pitch * N * 0.5;
+    const boundary = pitch * N * 0.5, middle=boundary-22.5;
     for (const t of fringe) {
       const { x, z } = t.position;
       const radius = 3.5 * t.scaling.y;
-      if (Math.max(Math.abs(x), Math.abs(z)) < boundary + radius)
+      if (Math.max(Math.abs(x-middle), Math.abs(z-middle)) < boundary + radius)
         shade(x, z, radius, radius, 0.78, "9,19,27");
     }
     for (let i = 0; i < N * 2; i++) {
-      const along = (i + 0.5) * pitch * 0.5 - boundary;
+      const along = (i + 0.5) * pitch * 0.5 - boundary + middle;
       for (const sign of [-1, 1]) {
         const width = 4.6 + Math.sin(i * 1.32 + sign) * 1.15;
-        shade(sign * boundary, along, width, 2.9, 0.49, "30,66,45");
+        shade(middle+sign * boundary, along, width, 2.9, 0.49, "30,66,45");
         if (sign === 1 || Math.abs(along) > 2.8)
-          shade(along, sign * boundary, 2.9, width, 0.49, "30,66,45");
+          shade(along, middle+sign * boundary, 2.9, width, 0.49, "30,66,45");
       }
     }
     // Break up the scan repeat without a new texture or an extra draw.
@@ -150,7 +151,7 @@ export function understory(scene: Scene) {
         [0, -1],
       ]) {
         if (x(p) + dx < 0 || x(p) + dx >= N) continue;
-        const q = p + dx + dz * N,
+        const q = moveBy(p,dx,dz),
           next = land[q];
         if (!next) continue;
         const bank = next.type === "池塘" && next.h === h && type !== "池塘";

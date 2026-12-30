@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import { bushes } from "./shrubs.ts";
 import { finishes } from "./surface.ts";
 import { formations } from "./woodland.ts";
@@ -366,7 +367,7 @@ export class BrushPanel {
         ["↓", 0, -1],
         ["→", 1, 0],
       ] as const) {
-        const target = shiftBrush(b, dx, dz);
+        const target = shiftBrush(b,dx,dz,sideOf(this.hooks.world()));
         btn(
           label,
           () => {

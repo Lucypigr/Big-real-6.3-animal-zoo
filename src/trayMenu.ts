@@ -49,7 +49,7 @@ export function trayMenus(w: World) {
     visited.add(a.p);
     for (const p of todo) {
       if (fish) {
-        for (const n of near(p)) if (w.land[n].h === w.land[p].h) add(n);
+        for (const n of near(p, w)) if (w.land[n].h === w.land[p].h) add(n);
       } else add(p);
       for (const n of links(w, p)) {
         if (visited.has(n) || !allowed(w.land[n].type, n)) continue;

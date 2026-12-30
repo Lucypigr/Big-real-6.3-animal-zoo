@@ -1,5 +1,6 @@
+import { shiftTile as moveBy } from "./board.ts";
 import {underBridge} from "./treetop.ts";
-import type { World } from "./world.ts";
+import {x,z,type World} from "./world.ts";
 type Animal = World["animals"][number];
 export type Passage = { length: number; crossed: number; crest?: number };
 export const maxRun = 4;
@@ -28,13 +29,13 @@ export function runway(w: World, a: Animal, occupied: Map<number, number>) {
   let length = 0;
   let low = w.land[a.p].h,
     high = low;
-  const step = a.path[0] - a.p;
+  const dx=x(a.path[0])-x(a.p),dz=z(a.path[0])-z(a.p);
   for (const d of a.path) {
     low = Math.min(low, w.land[d].h);
     high = Math.max(high, w.land[d].h);
     if (
       length === maxRun ||
-      d !== a.p + step * (length + 1) ||
+      d !== moveBy(a.p,dx*(length+1),dz*(length+1)) ||
       occupied.has(d) ||
       (w.treetop&&underBridge(w,d)) ||
       w.canopy?.sites[d] ||

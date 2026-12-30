@@ -1,3 +1,4 @@
+import { z as gridZ } from "./board.ts";
 import type { World } from "./world.ts";
 import { N } from "./world.ts";
 import {
@@ -13,7 +14,7 @@ type Piece = Parameters<typeof canopyDisplay>[1];
 // Anchor this mesh on the first clear grass cell. All beams use the same
 // deck curve as the animal so downward deflection stays in phase on reload.
 export function treetopDisplay(l: Walkway, make: Piece, dynamic: boolean) {
-  const length = (3 * (l.to - l.from)) / N,
+  const length = 3*(gridZ(l.to)-gridZ(l.from)),
     span = length - 2 * landing,
     n = Math.round(span / 0.213),
     step = span / n;

@@ -54,7 +54,7 @@ function access(w: World, stop: number, site: number) {
     w.land[stop]?.type === "步道" &&
     w.land[site]?.type === "池塘" &&
     w.land[site].h === w.land[stop].h &&
-    near(stop).includes(site) &&
+    near(stop, w).includes(site) &&
     !!route(w, gate, false, (n) => n === stop)
   );
 }
@@ -336,7 +336,7 @@ export function validBoat(w: World) {
         !nat(p) ||
         w.land[p]?.type !== "池塘" ||
         w.land[p].h !== w.land[l.site].h ||
-        (i > 0 && !near(l.path[i - 1]).includes(p)),
+        (i > 0 && !near(l.path[i - 1], w).includes(p)),
     ) ||
     (l.dwell !== undefined && !dwellOptions.includes(l.dwell)) ||
     !fares.includes(l.fare) ||

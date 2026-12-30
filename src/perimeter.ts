@@ -1,3 +1,4 @@
+import { shiftTile as moveBy } from "./board.ts";
 import {
   N,
   atEdge,
@@ -13,15 +14,16 @@ import { care } from "./care.ts";
 type Animal = World["animals"][number];
 // A one-cell bay keeps both end posts and adds a continuous U of three rails.
 // The same topology recognises renovated blueprint plots after a save/load.
+const by=(p:number,d:number)=>moveBy(p,Math.abs(d)===1?d:0,Math.abs(d)===N?d/N:0);
 function bay(p: number, out: number) {
   const across = Math.abs(out) === 1 ? N : 1;
-  const ends = [p - across, p + across];
-  const wall = [p + out - across, p + out, p + out + across];
+  const ends = [by(p,-across),by(p,across)];
+  const wall = [by(by(p,out),-across),by(p,out),by(by(p,out),across)];
   return { ends, wall };
 }
 const directions = () => [-1, 1, -N, N];
 export function extended(w: World, p: number) {
-  if (atEdge(p) || w.land[p].type !== "草地") return false;
+  if (atEdge(p, w) || w.land[p].type !== "草地") return false;
   return directions().some((out) => {
     const { ends, wall } = bay(p, out);
     return [...ends, ...wall].every(
@@ -39,11 +41,11 @@ export type Extension = {
 function* options(w: World, a: Animal) {
   if (catalog[a.species].domain === "水生") return;
   const { cells } = care(w, a);
-  if ([...cells].some(atEdge)) return;
+  if ([...cells].some(p=>atEdge(p,w))) return;
   for (const [tile, c] of w.land.entries()) {
-    if (c.type !== "圍欄" || atEdge(tile)) continue;
+    if (c.type !== "圍欄" || atEdge(tile, w)) continue;
     for (const out of directions()) {
-      if (!cells.has(tile - out) || w.land[tile - out].h !== c.h) continue;
+      if (!cells.has(by(tile,-out)) || w.land[by(tile,-out)].h !== c.h) continue;
       const { ends, wall } = bay(tile, out);
       if (!ends.every((i) => w.land[i].type === "圍欄" && w.land[i].h === c.h))
         continue;

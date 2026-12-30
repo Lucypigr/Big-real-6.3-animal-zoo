@@ -15,7 +15,7 @@ export function planarContact(w: World, a: Animal, b: Animal) {
   if (
     a.id === b.id ||
     a.species !== b.species ||
-    !near(a.p).includes(b.p) ||
+    !near(a.p, w).includes(b.p) ||
     w.land[a.p].h !== w.land[b.p].h ||
     (a.action !== "社交" && b.action !== "社交")
   )
@@ -108,13 +108,13 @@ export function encounters(w: World, seeking?: Map<number, Animal>) {
   // Retain a partner ahead of a new candidate entering the same group.
   for (const a of w.animals)
     if (a.contact && !paired.has(a.id))
-      for (const n of near(a.p)) {
+      for (const n of near(a.p, w)) {
         const b = cells.get(n);
         if (b?.id === a.contact.peer && pair(a, b)) break;
       }
   for (const a of w.animals)
     if (a.action === "社交" && !paired.has(a.id))
-      for (const n of near(a.p)) if (pair(a, cells.get(n))) break;
+      for (const n of near(a.p, w)) if (pair(a, cells.get(n))) break;
   for (const a of w.animals) if (!paired.has(a.id)) delete a.contact;
 }
 

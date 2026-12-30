@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ } from "./board.ts";
 import { N, type World } from "./world.ts";
 import { openLedger } from "./finance.ts";
 import {
@@ -237,9 +238,9 @@ export function profitsPanel(
             const lines = rows.map(
               (a) =>
                 "(" +
-                ((a.p % N) + 1) +
+                (gridX(a.p) + 1) +
                 "," +
-                (Math.floor(a.p / N) + 1) +
+                (gridZ(a.p) + 1) +
                 ") " +
                 [
                   line("茶", a.sales),

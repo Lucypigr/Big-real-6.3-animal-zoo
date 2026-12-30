@@ -13,7 +13,7 @@ function water(w: World, start: number, radius: number) {
   const map = new Map([[start, 0]]);
   for (const [p, d] of map)
     if (d < radius)
-      for (const n of near(p))
+      for (const n of near(p, w))
         if (
           !map.has(n) &&
           w.land[n].type === "池塘" &&
@@ -55,7 +55,7 @@ export function swimStep(w: World, a: Animal, options: number[], roll: number) {
           (z(p) - z(a.p)) * (z(next) - z(b.p));
       }
     }
-    const exits = near(p).filter((n) => distance.get(n) === 1).length;
+    const exits = near(p, w).filter((n) => distance.get(n) === 1).length;
     return (
       Math.exp((1.3 * pull + heading * 0.9) / peers.length) *
       (exits === 1 ? 0.25 : 1)
@@ -73,7 +73,7 @@ export function feedingAlert(w: World, a: Animal) {
   const line = channel(cells, residents);
   const lanes = new Set(
     [...cells].filter((p) =>
-      near(p).some(
+      near(p, w).some(
         (n) =>
           w.land[n].type === "食臺" &&
           w.land[n].h === w.land[p].h &&

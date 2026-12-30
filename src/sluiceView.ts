@@ -1,3 +1,4 @@
+import { z as sameRow } from "./board.ts";
 import { Mesh } from "@babylonjs/core";
 import type { World } from "./world.ts";
 import type { Sluice } from "./sluice.ts";
@@ -12,7 +13,7 @@ type Box = (
   d: number,
 ) => Mesh;
 export function sluiceDisplay(l: Sluice, box: Box, dynamic: boolean) {
-  const across = Math.abs(l.door - l.inside) === 1;
+  const across = sameRow(l.door)===sameRow(l.inside);
   const pieces: Mesh[] = [];
   const part = (
     color: string,

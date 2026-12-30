@@ -1,3 +1,4 @@
+import { shiftTile as moveBy } from "./board.ts";
 import {canClimb} from "./climbingFrame.ts";
 import {isPrimate} from "./primates.ts";
 import {companions} from "./bonds.ts";
@@ -77,9 +78,9 @@ function longest(w: World, cells: Set<number>, water: boolean) {
       w.land[q].type === (water ? "池塘" : "草地");
     if (!matches(p)) continue;
     for (const step of [1, N]) {
-      if ((step === N || x(p) > 0) && matches(p - step)) continue;
+      if ((step === N || x(p) > 0) && matches(moveBy(p,step===1?-1:0,step===N?-1:0))) continue;
       let n = 1;
-      while ((step === N || x(p) + n < N) && matches(p + n * step)) n++;
+      while ((step === N || x(p) + n < 45) && matches(moveBy(p,step===1?n:0,step===N?n:0))) n++;
       best = Math.max(best, n);
     }
   }
@@ -140,7 +141,7 @@ export function assess(w: World, a: Animal) {
       if (risk) issues.push("分隔獵食者並補足食臺");
     }
   }
-  const boundary = [...cells].filter(atEdge);
+  const boundary = [...cells].filter(p=>atEdge(p,w));
   rows.push([
     "園界通達",
     boundary.length ? boundary.length + " 格臨界" : "未通園界",
@@ -363,7 +364,7 @@ export function suggest(w: World, a: Animal) {
   if (w.cash < toolCost(kind)) return;
   const candidates = new Set<number>();
   for (const p of info.cells)
-    for (const q of near(p))
+    for (const q of near(p, w))
       if (w.land[q].type === "草地" && Math.abs(w.land[p].h - w.land[q].h) <= 1)
         candidates.add(q);
   const fish = catalog[a.species].domain === "水生";
@@ -373,7 +374,7 @@ export function suggest(w: World, a: Animal) {
     if (
       info.reach &&
       !info.reach.some(
-        (p) => near(p).includes(tile) && w.land[p].h === w.land[tile].h,
+        (p) => near(p, w).includes(tile) && w.land[p].h === w.land[tile].h,
       )
     )
       continue;

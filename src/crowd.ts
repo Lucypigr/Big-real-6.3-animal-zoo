@@ -1,3 +1,4 @@
+import { shiftTile as moveBy } from "./board.ts";
 import { N, near, x, z, publicWay, type World } from "./world.ts";
 import { center, pitch } from "./terrain.ts";
 
@@ -15,10 +16,10 @@ const clamp = (n: number, r: number) => Math.min(r, Math.max(-r, n));
 export function teaSide(w: World, p: number) {
   const turn = w.land[p].house?.turn;
   if (turn) {
-    const left = p + [-1, N, 1, -N][turn];
-    return near(p).includes(left) && publicWay(w.land[left].type) ? -1 : 1;
+    const left = moveBy(p,[-1,0,1,0][turn],[0,1,0,-1][turn]);
+    return near(p, w).includes(left) && publicWay(w.land[left].type) ? -1 : 1;
   }
-  return x(p) > 0 && publicWay(w.land[p - 1].type) ? -1 : 1;
+  return x(p) > 0 && publicWay(w.land[moveBy(p,-1,0)].type) ? -1 : 1;
 }
 function aim(w: World, g: Guest) {
   const p = g.p,
@@ -67,14 +68,21 @@ function aim(w: World, g: Guest) {
     v = Math.min(v, -0.25); // Put the head of the line next to the open side of the counter.
     if (k >= 0) u *= -teaSide(w, p);
   }
+  if(cell.front!==undefined){
+    const fx=x(cell.front)-x(p),fz=z(cell.front)-z(p);
+    const row=k<0?.86:.53+Math.floor(k/3)*.59;
+    const lane=k<0?.87:(k<3?k-1:4-k)*.58;
+    u=(row*fx-lane*fz)*(1-g.t);v=(row*fz+lane*fx)*(1-g.t);
+  }else if(w.land[q].front===p){u=-dx*.7*g.t;v=-dz*.7*g.t}
   const line = w.transport?.line;
   if (line?.track.includes(p)) {
     const index=line.track.indexOf(p);
     const station=line.stops?line.stops.indexOf(p):index===0?0:1;
     const waiting = line.queue[station]?.findIndex((r) => r.id === g.id)??-1;
-    const delta=index+1<line.track.length?line.track[index+1]-p:p-line.track[index-1];
+    const start=line.track[index+1]===undefined?line.track[index-1]:p,end=line.track[index+1]??p;
+    const delta=x(end)-x(start)||N*(z(end)-z(start));
     const sign= Math.sign(delta);
-    const offset = waiting < 0 ? 0.76 : 0.98;
+    const offset = waiting < 0 ? (line.queue[station]?.length ? -.73:.76) : .98;
     if (Math.abs(delta) === 1) {
       v = -offset*sign;
       if (waiting >= 0) u = (waiting - 1.5) * 0.6;

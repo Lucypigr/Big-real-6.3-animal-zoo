@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ, shiftTile as gridMove } from "./board.ts";
 import {nativeOak} from "./woodland.ts";
 import { N, type World } from "./world.ts";
 import {
@@ -30,7 +31,7 @@ export type Treetop = {
   repairs: number;
 };
 export type Job = "搭建" | "停用" | "啟用" | "維護" | "拆除";
-const gap = (a: number, b: number) => Math.abs(b - a) / N;
+const gap = (a: number, b: number) => gridX(a)===gridX(b)?Math.abs(gridZ(a)-gridZ(b)):Infinity;
 export const price = (a: number, b: number, op: Job = "搭建") =>
   op === "搭建"
     ? 100 * (gap(a, b) - 1)
@@ -55,7 +56,7 @@ export function bridgeAt(w: World, from: number, to: number) {
 }
 export function underBridge(w: World, p: number) {
   return w.treetop?.lines.find(
-    (l) => p > l.from && p < l.to && (p - l.from) % N === 0,
+    (l) => gridX(p)===gridX(l.from)&&gridZ(p)>gridZ(l.from)&&gridZ(p)<gridZ(l.to),
   );
 }
 export function linked(w: World, p: number) {
@@ -93,7 +94,7 @@ function validEnds(w: World, a: number, b: number) {
 function points(a: number, b: number) {
   return Array.from(
     { length: gap(a, b) + 1 },
-    (_, i) => Math.min(a, b) + i * N,
+    (_, i) => gridMove(Math.min(a,b),0,i),
   );
 }
 function clear(w: World, a: number, p: number) {

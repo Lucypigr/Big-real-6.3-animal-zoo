@@ -1,3 +1,4 @@
+import { x as gridX, z as gridZ } from "./board.ts";
 import {isPrimate} from "./primates.ts";
 import { prepare, relocate, kin } from "./relocate.ts";
 import { describe } from "./journal.ts";
@@ -394,7 +395,7 @@ export function groupPanel(
             "安置座標 " +
             result
               .positions!.map(
-                (p) => 1 + (p % 15) + "・" + (1 + Math.floor(p / 15)),
+                (p) => 1 + gridX(p) + "・" + (1 + gridZ(p)),
               )
               .join("、") +
             "。原有同區動物也須參與檢疫。到站後請按繼續，在獸醫巡診確認結案。"),

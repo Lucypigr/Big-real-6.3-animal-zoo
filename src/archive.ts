@@ -1,3 +1,5 @@
+import {validLots} from "./expansion.ts";
+import { validSize } from "./board.ts";
 import { validTea } from "./tea.ts";
 import { validPantry } from "./pantry.ts";
 import {validMeal} from "./nutrition.ts";
@@ -80,7 +82,7 @@ import {
   type World,
 } from "./world.ts";
 const int = (n: number) => Number.isSafeInteger(n) && n >= 0;
-const cell = (n: number) => int(n) && n < N * N;
+
 function requireValue(ok: boolean) {
   if (!ok) throw Error("存檔格式無效，原有進度不變");
 }
@@ -98,11 +100,12 @@ function parse(
   requireValue(raw.length <= 3000000);
   const data = JSON.parse(raw),
     w: World = data.world;
+  const cell = (n:number)=>int(n) && n<w.land.length;
   requireValue(
     typeof data.date === "string" && Number.isFinite(Date.parse(data.date)),
   );
   requireValue(
-    w.version === 1 && w.land.length === N * N && w.land[gate].type === "入口",
+    w.version === 1 && Array.isArray(w.land) && validSize(w.land.length) && w.land[gate].type === "入口",
   );
   requireValue(
     w.rainUntil === undefined ||
@@ -120,6 +123,7 @@ function parse(
   }
   for (const key of Object.keys(fresh()) as (keyof World)[])
     requireValue(typeof w[key] === typeof fresh()[key]);
+  requireValue(validLots(w));
   upgradeLedger(w);
   requireValue(
     [w.next, w.time, w.seed, w.sales, w.tickets, w.views, w.spent].every(int) &&
@@ -149,7 +153,7 @@ function parse(
   requireValue(
     Array.isArray(w.animals) &&
       Array.isArray(w.guests) &&
-      w.animals.length <= 225 &&
+      w.animals.length <= w.land.length &&
       w.guests.length <= 200,
   );
   const ids = new Set<number>();
@@ -166,18 +170,18 @@ function parse(
     );
     ids.add(a.id);
     requireValue(
-      w.land[a.p].type !== "員工道" && Array.isArray(a.path) &&
-        a.path.length < N * N &&
+      w.land[a.p].wingOf===undefined && w.land[a.p].type !== "員工道" && Array.isArray(a.path) &&
+        a.path.length < w.land.length &&
         (a.t === 0 || a.path.length > 0) &&
         a.path.every(
-          (d, i) => cell(d) && w.land[d].type !== "員工道" && near(i ? a.path[i - 1] : a.p).includes(d),
+          (d, i) => cell(d) && w.land[d].wingOf===undefined && w.land[d].type !== "員工道" && near(i ? a.path[i - 1] : a.p, w).includes(d),
         ),
     );
   }
   for (const a of w.animals)
     requireValue(
       Object.hasOwn(catalog, a.species) &&
-        validMeal(a) && validJournal(a, w.time, catalog[a.species].domain === "水生") &&
+        validMeal(a) && validJournal(a,w.time,catalog[a.species].domain==="水生",w.land.length) &&
         (a.lastAir === undefined ||
           (isAirBreather(a.species) &&
             int(a.lastAir) &&
@@ -204,7 +208,7 @@ function parse(
               (p===w.watch.incident.door||p===w.watch.incident.outside)),
           )) &&
         typeof a.action === "string" &&
-        (a.arrivalFrom === undefined || near(a.p).includes(a.arrivalFrom)) &&
+        (a.arrivalFrom === undefined || near(a.p, w).includes(a.arrivalFrom)) &&
         (a.mealPortion === undefined ||
           (int(a.mealPortion) &&
             a.mealPortion < 20 &&
@@ -214,7 +218,7 @@ function parse(
         (a.mealSource === undefined ||
           (catalog[a.species].domain === "水生" &&
             a.action === "進食" &&
-            near(a.p).includes(a.mealSource) &&
+            near(a.p, w).includes(a.mealSource) &&
             w.land[a.mealSource].type === "食臺" &&
             w.land[a.mealSource].h === w.land[a.p].h)) &&
         (catalog[a.species].domain !== "水生" ||
@@ -439,7 +443,7 @@ function parse(
       const rest = k.backlog;
       requireValue(
         Array.isArray(rest) &&
-          rest.length < N * N &&
+          rest.length < w.land.length &&
           k.requested !== null &&
           new Set(rest).size === rest.length &&
           rest.every(
@@ -456,7 +460,7 @@ function parse(
         k.t >= 0 &&
         k.t < 1 &&
         Array.isArray(k.path) &&
-        k.path.length < N * N &&
+        k.path.length < w.land.length &&
         (!k.t || k.path.length > 0) &&
         k.path.every(
           (d, i) =>

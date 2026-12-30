@@ -1,3 +1,4 @@
+import { width as sideOf, tileAt } from "./board.ts";
 import { ease } from "./motion.ts";
 import { center, step } from "./terrain.ts";
 import { N, type World } from "./world.ts";
@@ -15,8 +16,8 @@ export function openWater(
 ): Surface | undefined {
   const col = Math.round((x - center(0)) / 3),
     row = Math.round((z - center(0)) / 3);
-  if (col < 0 || col >= N || row < 0 || row >= N) return;
-  const p = col + row * N;
+  if (col < 0 || col >= sideOf(land) || row < 0 || row >= sideOf(land)) return;
+  const p = tileAt(col,row);
   const t = margins.get(p)?.(x - center(col), z - center(row));
   if (!t || t.rim || t.margin <= 0.26 || t.height >= t.water) return;
   return {

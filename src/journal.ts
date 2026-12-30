@@ -45,7 +45,7 @@ export function logEvent(
   if (list.length > limit) list.shift();
 }
 
-export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSince"|"adultSince">, now: number, aquatic: boolean) {
+export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSince"|"adultSince">, now: number, aquatic: boolean,tileCount=2025) {
   if (a.journal === undefined) return true;
   let prev = a.rearedSince ?? 0;
   return (
@@ -61,7 +61,7 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
       )
         return false;
       prev = e.at;
-      if(e.kind==="食臺加強餐")return Number.isInteger(e.value)&&e.value>=0&&e.value<N*N;
+      if(e.kind==="食臺加強餐")return Number.isInteger(e.value)&&e.value>=0&&e.value<tileCount;
       if(e.kind==="倉儲加強餐")return e.value===1;
       if(e.kind==="加強餐缺款")return e.value===0;
       if(e.kind==="加強餐")return e.value===recipe(a).price;
@@ -75,10 +75,10 @@ export function validJournal(a: Pick<Animal,"id"|"species"|"journal"|"rearedSinc
           (e.kind === "雨中潛伏") === (catalog[a.species].domain === "兩棲") &&
           Number.isInteger(e.value) &&
           e.value >= 0 &&
-          e.value < N * N
+          e.value < tileCount
         );
       if (e.kind === "跨架抵達" || e.kind === "登上樹架" || e.kind === "施工警戒" || e.kind === "探索富化")
-        return Number.isInteger(e.value) && e.value >= 0 && e.value < N * N;
+        return Number.isInteger(e.value) && e.value >= 0 && e.value < tileCount;
       if (e.kind === "哺乳給" || e.kind === "接受哺乳" || e.kind === "互動" || e.kind === "分食給" || e.kind === "取用留食")
         return Number.isSafeInteger(e.value) && e.value > 0 && e.value !== a.id;
       if (e.kind === "成年" || e.kind === "亞成年" || e.kind === "老年")

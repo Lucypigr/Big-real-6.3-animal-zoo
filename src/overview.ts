@@ -1,3 +1,4 @@
+import { width as sideOf } from "./board.ts";
 import { center, pitch, step } from "./terrain.ts";
 import { x, z, type World } from "./world.ts";
 
@@ -25,6 +26,7 @@ export function overview(w: World, aspect: number, beta: number, fov: number) {
       for (const h of [0, roof])
         points.push({ x: cx, z: cz + dz, y: c.h * step + h });
   }
+  if(sideOf(w)>15){const n=sideOf(w),t=(n-15)*1.5;return {tx:t,tz:t,radius:Math.min(550,n*3*(.5+.62/Math.min(1,aspect)/Math.tan(fov/2))),fov}}
   if (decks < 2) return;
   const tx = (left + right) / 2,
     tz = (front + back) / 2 - (back - front) * 0.085;

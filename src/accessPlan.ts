@@ -165,7 +165,7 @@ export function accessPanel(
   const flooded = plan.blocked.filter(
     (site) =>
       w.land[site].type === "食臺" &&
-      near(site).every((n) => w.land[n].type === "池塘"),
+      near(site, w).every((n) => w.land[n].type === "池塘"),
   );
   const unresolved = plan.blocked.filter((site) => !flooded.includes(site));
   p.textContent =

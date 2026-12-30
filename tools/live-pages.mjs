@@ -81,6 +81,10 @@ try {
   await page.waitForTimeout(3000);
   await tap("暫停");
   await page.screenshot({ path: process.env.OUT || "/tmp/era-live.jpg" });
+  await tap("更多");await tap("示範園區");await tap("雙谷大園");await tap("建造");await tap("園區擴地");
+  await tap("擴建至 45×45");await tap("建造");await tap("園區擴地");assert.match(await page.locator("section").innerText(),/2025/);
+  await tap("俯瞰全園");await page.waitForTimeout(1500);await page.screenshot({path:(process.env.OUT||"/tmp/era-live.jpg")+".park.jpg"});
+  console.log("PASS live 30 to 45");
   assert.deepEqual(errors, []);
   console.log("PASS", seen.size);
 } finally {
