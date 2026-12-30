@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { safeHarbour, riverPark } from "../src/riverPark.ts";
 import { decode } from "../src/archive.ts";
-import { toggleDepot, orderLot, deliveryPrice, cargo } from "../src/depot.ts";
-import { statement } from "../src/finance.ts";
+import { installation, toggleDepot, orderLot, deliveryPrice, cargo } from "../src/depot.ts";
+import { borrow, statement } from "../src/finance.ts";
 import { drillForecast } from "../src/drillForecast.ts";
 import {
   fresh,
@@ -737,4 +737,144 @@ test("分倉二十份滿倉拒絕超收，出倉退回不擠占站內庫存",()=
   assert.equal(branchStock(live,55),20);
   assert.equal(live.land[55].stock,4);
   assert.deepEqual(restore(live),live);
+});
+
+import { balance, cancelPack, feeds, packPrice, requestPack, reservePack } from "../src/pantry.ts";
+import { orderMeal } from "../src/nutrition.ts";
+
+test("入口倉食材訂貨、撤單、停倉到貨及容量限制，照護費只在到貨時入帳", () => {
+  let w = fresh();
+  assert.match(requestPack(w,"植物"),/啟用/);
+  assert.equal(toggleDepot(w),"");
+  const cash=w.cash;
+  for(const f of feeds) {
+    assert.equal(requestPack(w,f),"");
+    assert.match(requestPack(w,f),/在途/);
+    assert.equal(cancelPack(w,f),"");
+    assert.match(cancelPack(w,f),/沒有/);
+    assert.equal(requestPack(w,f),"");
+  }
+  assert.equal(toggleDepot(w),"");
+  until(w,()=>w.time===29);
+  assert.equal(w.cash,cash);
+  w=restore(w);
+  tick(w);
+  const total=feeds.reduce((n,f)=>n+packPrice(f),0);
+  assert.equal(w.cash,cash-total);
+  assert.equal(statement(w,true)?.delta("care"),total);
+  assert.equal(w.depot!.stock,6);
+  w=restore(w);
+  assert.equal(toggleDepot(w),"");
+  assert.equal(requestPack(w,"植物"),"");
+  until(w,()=>balance(w,"植物").free===8);
+  assert.match(requestPack(w,"植物"),/空間/);
+  assert.equal(restore(w).cash,cash-total-packPrice("植物"));
+});
+
+test("到貨時缺款不發貨，補款重訂，拒載超額庫存與偽造進度",()=>{
+  const w=fresh();
+  toggleDepot(w);
+  requestPack(w,"魚料");
+  const cash=w.cash;
+  w.cash=0;
+  until(w,()=>w.time===30);
+  assert.ok(w.depot!.pantry!.魚料!.declined);
+  assert.equal(balance(w,"魚料").stock,0);
+  assert.match(requestPack(w,"魚料"),/經費不足/);
+  w.cash=cash;
+  requestPack(w,"魚料");
+  until(w,()=>w.time===60);
+  assert.equal(restore(w).depot!.pantry!.魚料!.received,4);
+  for(const bad of [{remaining:31},{received:8},{received:3},{issued:5},{issued:-1},{remaining:0},{declined:false}]) {
+    const copy=structuredClone(w);
+    Object.assign(copy.depot!.pantry!.魚料!,bad);
+    assert.throws(()=>restore(copy));
+  }
+});
+
+test("錦鯉只用對應食材，保留與撤回不扣庫存，取食後不重複扣錢",()=>{
+  let w=demo("錦鯉");
+  toggleDepot(w);
+  requestPack(w,"顆粒");
+  requestPack(w,"植物");
+  until(w,()=>w.time===30);
+  assert.equal(reservePack(w,"植物"),0);
+  assert.equal(reservePack(w,"顆粒"),3);
+  assert.equal(reservePack(w,"顆粒"),0);
+  w=restore(w);
+  assert.deepEqual(balance(w,"顆粒"),{stock:4,held:3,free:1,eligible:0});
+  const corrupt=structuredClone(w);
+  corrupt.depot!.pantry!.顆粒!.issued=2;
+  assert.throws(()=>restore(corrupt));
+  delete corrupt.depot!.pantry!.顆粒;
+  assert.throws(()=>restore(corrupt));
+  assert.match(orderMeal(w,w.animals[0]),/取消/);
+  assert.equal(balance(w,"顆粒").free,2);
+  assert.match(orderMeal(w,w.animals[0]),/已保留/);
+  until(w,()=>balance(w,"顆粒").stock===1);
+  w=restore(w);
+  assert.equal(statement(w,true)?.delta("care"),54);
+  assert.equal(balance(w,"植物").stock,4);
+  for(const a of w.animals) {
+    assert.ok(!a.pantryMeal);
+    assert.equal(a.journal?.filter(e=>e.kind==="倉儲加強餐").length,1);
+  }
+});
+
+import {releasePack} from "../src/pantry.ts";
+import {catalog,type Species} from "../src/world.ts";
+import {feedFor} from "../src/trayMenu.ts";
+
+test("批次釋出只歸還庫存的預留份數，不撤回零購或退還已付照護費",()=>{
+  const w=demo("錦鯉");
+  toggleDepot(w);
+  orderMeal(w,w.animals[0]);
+  requestPack(w,"顆粒");
+  until(w,()=>w.time===30);
+  assert.equal(reservePack(w,"顆粒"),2);
+  const cash=w.cash;
+  assert.equal(releasePack(w,"顆粒"),2);
+  assert.equal(releasePack(w,"顆粒"),0);
+  assert.equal(w.cash,cash);
+  assert.equal(w.animals[0].mealPlan,-1);
+  assert.equal(balance(w,"顆粒").free,4);
+  until(w,()=>w.animals[0].mealPlan!>0);
+  assert.equal(statement(w,true)?.delta("care"),40);
+  assert.equal(balance(w,"顆粒").free,4);
+});
+
+test("全物種加強餐逐隻兌現，飼料庫與照護費守恆",()=>{
+  for (const species of Object.keys(catalog) as Species[]) {
+    const w=demo(species), f=feedFor(species);
+    if(w.cash<installation+packPrice(f)) assert.equal(borrow(w,600),"",species);
+    assert.equal(toggleDepot(w),"",species);
+    assert.equal(requestPack(w,f),"",species);
+    until(w,()=>w.time===30);
+    const a=w.animals[0];
+    assert.match(orderMeal(w,a),/已保留/,species);
+    assert.equal(balance(w,f).held,1,species);
+    until(w,()=>!a.pantryMeal,2400);
+    assert.equal(a.action,"進食",species);
+    assert.equal(a.mealPlan,300,species);
+    assert.equal(balance(w,f).stock,3,species);
+    assert.equal(statement(w,true)?.delta("care"),packPrice(f),species);
+    assert.equal(balance(restore(w),f).free,3,species);
+  }
+});
+
+test("三類食材同刻到貨超過預算，缺款批次不阻擋較便宜的下一批",()=>{
+  const w=demo("絲萊龍");
+  w.open=false;
+  hire(w,false);
+  assert.equal(edit(w,17,"圍欄"),"");
+  assert.equal(w.cash,installation+55);
+  assert.equal(toggleDepot(w),"");
+  for(const f of ["顆粒","魚料","植物"] as const) assert.equal(requestPack(w,f),"");
+  until(w,()=>w.time===30);
+  assert.equal(w.cash,1);
+  assert.equal(statement(w,true)?.delta("care"),54);
+  assert.equal(balance(w,"植物").stock,4);
+  assert.equal(balance(w,"魚料").stock,0);
+  assert.equal(balance(w,"顆粒").stock,4);
+  assert.ok(restore(w).depot!.pantry!.魚料!.declined);
 });

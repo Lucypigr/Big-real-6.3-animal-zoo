@@ -207,3 +207,19 @@ test("已用餐保留剩餘飽足時間，遷園不帶走未付款的餐單", ()
   assert.equal(moved.animals[1].mealPlan,undefined);
   assert.equal(w.animals[1].mealPlan,-1);
 });
+
+import { toggleDepot } from "../src/depot.ts";
+import { requestPack, reservePack, balance } from "../src/pantry.ts";
+test("搬家釋出原園預留的加強餐，食材不隨個體複製",()=>{
+  const w=family();
+  assert.equal(toggleDepot(w),"");
+  assert.equal(requestPack(w,"魚料"),"");
+  for(let i=0;i<30;i++)tick(w);
+  assert.equal(reservePack(w,"魚料"),3);
+  const offer=prepare(w,1,3);
+  assert.equal(offer.error,"");
+  const next=reload(offer.world!);
+  assert.equal(balance(next.peers![0],"魚料").free,4);
+  assert.equal(balance(next,"魚料").free,0);
+  assert.ok(next.animals.every(a=>!a.pantryMeal && !a.mealPlan));
+});

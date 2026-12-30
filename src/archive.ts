@@ -1,3 +1,4 @@
+import { validPantry } from "./pantry.ts";
 import {validMeal} from "./nutrition.ts";
 import { nursingPair } from "./nursing.ts";
 import {validBush} from "./shrubs.ts";
@@ -504,7 +505,7 @@ function parse(
   requireValue(validTransport(w));
   requireValue(validCable(w));
   requireValue(validBoat(w));
-  requireValue(validDepot(w));
+  requireValue(validDepot(w) && validPantry(w));
   requireValue(validBalloon(w));
   requireValue(validWorkshop(w));
   requireValue(validBridges(w));

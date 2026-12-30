@@ -223,6 +223,7 @@ type Animal = Mobile & {
   lastAir?: number;
   hunger: number;
   mealPlan?: number; // -1 ordered, positive = remaining ticks after consumption
+  pantryMeal?: true;
   thirst: number;
   energy: number;
   health: number;

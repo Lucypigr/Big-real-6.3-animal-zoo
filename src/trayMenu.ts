@@ -120,7 +120,7 @@ const individual: Partial<Record<Species, string>> = {
   長毛象: "禾草莎草",
   日本獼猴: "堅果鮮果",
 };
-const mealPrices = { 植物: 8, 魚料: 12, 顆粒: 10 };
+export const mealPrices = { 植物: 8, 魚料: 12, 顆粒: 10 };
 export function recipe({ species }: { species: Species }) {
   const name =
     individual[species] ?? meals[rigContract(catalog[species].asset).family];

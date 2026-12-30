@@ -1,0 +1,139 @@
+import { allocate } from "./finance.ts";
+import { feedFor, mealPrices, type Feed } from "./trayMenu.ts";
+import type { World } from "./world.ts";
+
+export const feeds = Object.keys(mealPrices) as Feed[];
+export const pack = 4,
+  transit = 30;
+export const packPrice = (f: Feed) => mealPrices[f] * 3;
+type Bin = {
+  received: number;
+  issued: number;
+  remaining?: number;
+  declined?: true;
+};
+export type Pantry = Partial<Record<Feed, Bin>>;
+
+export function balance(w: World, f: Feed) {
+  const b = w.depot?.pantry?.[f];
+  const stock = b ? b.received - b.issued : 0;
+  let held = 0,
+    eligible = 0;
+  for (const a of w.animals) {
+    if (feedFor(a.species) !== f) continue;
+    if (a.pantryMeal) held++;
+    if (!a.mealPlan) eligible++;
+  }
+  return { stock, held, free: stock - held, eligible };
+}
+
+// A consignment is independent of keeper cargo. The supplier settles at
+// the entrance, even if the player switches back to regular supply in transit.
+export function requestPack(w: World, f: Feed) {
+  const d = w.depot;
+  if (!d?.active) return "請先啟用入口倉";
+  const current = d.pantry?.[f];
+  if (current?.remaining) return "已有在途食材";
+  if (current && current.received - current.issued > pack)
+    return "請先騰出四份空間";
+  if (w.cash < packPrice(f)) return "食材經費不足";
+  const b = ((d.pantry ??= {})[f] ??= { received: 0, issued: 0 });
+  delete b.declined;
+  b.remaining = transit;
+  return "";
+}
+export function cancelPack(w: World, f: Feed) {
+  const b = w.depot?.pantry?.[f];
+  if (!b?.remaining) return "沒有在途食材";
+  delete b.remaining;
+  return "";
+}
+export function receivePacks(w: World) {
+  const pantry = w.depot!.pantry!;
+  for (const f of feeds) {
+    const b = pantry[f];
+    if (!b?.remaining || --b.remaining) continue;
+    delete b.remaining;
+    const price = packPrice(f);
+    if (w.cash < price) {
+      b.declined = true;
+      continue;
+    }
+    w.cash -= price;
+    w.spent += price;
+    allocate(w, "care", price);
+    b.received += pack;
+  }
+}
+export function reservePack(w: World, f: Feed) {
+  let count = 0;
+  const { free } = balance(w, f);
+  for (const a of w.animals) {
+    if (count >= free) break;
+    if (a.mealPlan || feedFor(a.species) !== f) continue;
+    a.mealPlan = -1;
+    a.pantryMeal = true;
+    count++;
+  }
+  return count;
+}
+// Only release unpaid service reservations for stock already on hand.
+// Retail orders and meals already served are separate commitments.
+export function releasePack(w: World, f: Feed) {
+  let count = 0;
+  for (const a of w.animals) {
+    if (!a.pantryMeal || feedFor(a.species) !== f) continue;
+    delete a.pantryMeal;
+    delete a.mealPlan;
+    count++;
+  }
+  return count;
+}
+export function validPantry(w: World) {
+  const pantry = w.depot?.pantry;
+  if (pantry === undefined)
+    return !w.animals.some((a) => a.pantryMeal !== undefined);
+  if (
+    !pantry ||
+    typeof pantry !== "object" ||
+    Array.isArray(pantry) ||
+    Object.keys(pantry).some((k) => !feeds.includes(k as Feed))
+  )
+    return false;
+  let cost = 0;
+  for (const f of feeds) {
+    const b = pantry[f];
+    if (b === undefined) {
+      if (w.animals.some((a) => a.pantryMeal && feedFor(a.species) === f))
+        return false;
+      continue;
+    }
+    if (
+      !b ||
+      typeof b !== "object" ||
+      !Number.isSafeInteger(b.received) ||
+      !Number.isSafeInteger(b.issued) ||
+      b.received < 0 ||
+      b.issued < 0 ||
+      b.received % pack !== 0 ||
+      (b.declined !== undefined &&
+        (b.declined !== true || b.remaining !== undefined)) ||
+      (b.remaining !== undefined &&
+        (!Number.isSafeInteger(b.remaining) ||
+          b.remaining < 1 ||
+          b.remaining > transit))
+    )
+      return false;
+    const { free, stock } = balance(w, f);
+    if (
+      free < 0 ||
+      stock > (b.remaining ? pack : 2 * pack) ||
+      (b.received / pack) * transit +
+        (b.remaining ? transit - b.remaining : 0) >
+        w.time
+    )
+      return false;
+    cost += (b.received / pack) * packPrice(f);
+  }
+  return cost <= w.spent && (!w.finance || cost <= w.finance.totals.care);
+}

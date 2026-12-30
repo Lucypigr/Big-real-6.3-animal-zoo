@@ -1,3 +1,4 @@
+import {pantryPanel} from "./pantryPanel.ts";
 import {mealLabel,orderMeal} from "./nutrition.ts";
 import {relayPanel} from "./relayPanel.ts";
 import {intakePanel} from "./intakePanel.ts";
@@ -1935,7 +1936,10 @@ function render() {
     });
   } else if(tab==="站間調撥"){
     refreshCare=relayPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear(),n=>v.visitSite(n,true));
+  } else if(tab==="加強餐食材"){
+    refreshCare=pantryPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear());
   } else if(tab==="入口倉"){
+    action("加強餐食材",()=>{tab="加強餐食材";render()});
     action("站間調撥",()=>{tab="站間調撥";render()});
     refreshCare=depotPanel(w,p,action,()=>{tab="營運";render()},()=>edits.clear(),()=>{
       focusIndex=-1;v.visitSite(7,true);tab="";render();
@@ -2322,8 +2326,9 @@ function render() {
       render();
     });
     const list = document.createElement("ol");
-    const meal = action(mealLabel(a), () => {
+    const meal = action(mealLabel(w,a), () => {
       note(orderMeal(w,a));
+      edits.clear();
       refreshCare?.();
     });
     meal.className = "meal-order";
@@ -2331,7 +2336,7 @@ function render() {
     section.append(list);
     let previous = "";
     refreshCare = () => {
-      const label = mealLabel(a);
+      const label = mealLabel(w,a);
       if (meal.textContent !== label) meal.textContent = label;
       meal.disabled = (a.mealPlan ?? 0) > 0;
       const goal = a.path.at(-1);

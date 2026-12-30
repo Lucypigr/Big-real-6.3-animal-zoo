@@ -1,3 +1,4 @@
+import { receivePacks, type Pantry } from "./pantry.ts";
 import { type Relay, validRelay, localStore, lockedStore } from "./relay.ts";
 import { allocate, openLedger, supplyReserve } from "./finance.ts";
 import { closing, onShift } from "./shifts.ts";
@@ -13,6 +14,7 @@ export type Depot = {
   version: 1;
   active: boolean;
   auto: boolean;
+  pantry?: Pantry;
   relay?: Relay;
   branches?: Record<number, { received: number; issued: number }>;
   mutualAid?: true;
@@ -175,6 +177,7 @@ export function rescueStatus(w: World) {
 }
 export function depotTick(w: World) {
   const d = w.depot!;
+  if (d.pantry) receivePacks(w);
   if (d.order) {
     if (--d.order.remaining === 0) {
       d.stock += lot;

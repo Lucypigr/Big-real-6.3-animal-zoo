@@ -991,3 +991,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.115 · goal2 · 基準 cd0006e
 
 營運 → 動物清單 → 個體 → 活動紀錄 → 預約加強餐。src/nutrition.ts 與 world、journal、archive、relocate 串接到臺扣款、缺款回復普通餐、飢餓增速減半 300 刻、取消與跨園。src/trayMenu.ts 與 tools/contract.mjs 核對 29 母版及物種配方，96 種無需重建。docs/meal-02115.md 記錄全種取食測試、建置與 Chromium 橫直向觸控、甲槽及舊檔重載。正式合格仍 0，未發布。下一步補齊食材供應及跨家族實景驗收，保留 iPhone 實機待驗。
+
+### 2026-12-30 · 0.2.116 · goal2 · 基準 4619ff6
+
+營運 → 入口倉 → 加強餐食材。src/pantry、pantryPanel 接入 depot、nutrition、journal、archive 與 main。三類食材到貨才扣照護費，庫存預約、取消、遷園及實際進食分開核算。docs/pantry-02116.md 記錄全 96 種兌現、44 項入口倉測試、11 檔相依回歸和建置。無模型變更，正式合格 0。未發布。加強餐原料在園區集中管理，倉至食臺實體配送、跨家族實景及 iPhone 實測待辦。
