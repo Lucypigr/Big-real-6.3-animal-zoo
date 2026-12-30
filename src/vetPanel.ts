@@ -94,6 +94,7 @@ export function vetPanel(
   focus: (id: number) => void,
   initial = 0,
   clinic?: () => void,
+  access?: (id: number) => void,
 ) {
   const section = p.parentElement!;
   let page = initial && w.vet ? "個體" : "值班",
@@ -459,6 +460,7 @@ export function vetPanel(
           b.health < 100,
         );
     } else if (page === "個體" && a) {
+      if (access) action("檢查巡診通路", () => access(a.id));
       if (v.orders.includes(selected))
         action("取消預約", () => {
           revoke(w, selected);

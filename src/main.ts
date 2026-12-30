@@ -28,6 +28,7 @@ import { remainingDens } from "./blueprint.ts";
 import {site,type Spot} from "./lessonSite.ts";
 import { triagePanel } from "./triagePanel.ts";
 import { memorialPanel } from "./memorial.ts";
+import { vetAccess } from "./vetAccess.ts";
 import { accessPanel, supplyRisk } from "./accessPlan.ts";
 import { fundingPanel } from "./fundingPanel.ts";
 import { settlement, supportIncome } from "./funding.ts";
@@ -583,6 +584,7 @@ function showShot(i:number) {
   note("機位"+slots[i]);
 }
 let vetSelection: number | undefined;
+let accessPatient: number | undefined;
 let pondSubject: number | undefined;
 let memorialId:number|undefined;
 function attendCritical(id:number) {
@@ -1284,6 +1286,29 @@ function render() {
       n=>{v.visitSite(n,true);focusIndex=-1;tab="";render();note("園區診療站 · 藥房")},
       (label,choose)=>{tool="車站";stationPick=choose;v.focus();focusIndex=-1;section.hidden=true;note(label)},
       ()=>edits.clear());
+  } else if (tab === "巡診通路" && accessPatient !== undefined) {
+    const id = accessPatient, source = JSON.stringify(w);
+    const { path, doors, draft, cost, reason } = vetAccess(w,id);
+    const end = path.at(-1);
+    if (end !== undefined) {
+      shoreMark = mark(v,path,{changed:doors,wall:doors.includes(end)?[]:[end],errors:new Map()});
+    }
+    p.textContent = "巡診通路 · #" + id + " · 已暫停" +
+      (end === undefined ? "" : "\n入口至診察點 " + plotName(end) + " · " + (path.length-1) + " 格") +
+      (doors.length ? "\n黃框圍欄改工作門 " + doors.map(plotName).join("、") + " · 共 $" + cost : "") +
+      (reason ? "\n" + reason : "") +
+      "\n只檢查地形和設施，出診仍受工作區、值班和動物位置影響。";
+    const back = () => { vetSelection=id; tab="獸醫"; render(); };
+    if (draft) action("確認加門 $" + cost, () => {
+      if (!paused || tab !== "巡診通路" || accessPatient !== id) return;
+      if (JSON.stringify(w) !== source) { render(); note("園況已變動，請重新確認"); return; }
+      edits.record(w,source,draft);
+      applyLayout(draft,"已接通 · 請確認預約，暫停時可在建造撤銷");
+      audio.build();
+      back();
+    },true);
+    if (end !== undefined) action("查看診察點",()=>v.visitSite(end));
+    action(draft ? "取消施工" : "返回個體",back);
   } else if (tab === "獸醫") {
     refreshCare = vetPanel(
       w,
@@ -1302,6 +1327,15 @@ function render() {
       },
       vetSelection,
       () => { tab="園區診療站"; render(); },
+      id => {
+        if (!paused) $("#pause").click();
+        accessPatient=id;
+        tab="巡診通路";
+        tool=null;
+        focusIndex=-1;
+        v.focus();
+        render();
+      },
     );
     vetSelection = undefined;
   } else if (tab === "事故調查") {
@@ -3182,7 +3216,7 @@ async function start() {
     else if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
     else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
     else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}
-    else if (tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
+    else if (tab==="巡診通路" || tab==="施工補給" || tab==="擴池" || tab==="補給比較" || tab==="水閘救援站" || tab==="樹冠猴園" || tab==="雙岸擴建" || tab==="雙岸羚谷" || tab === "補給通道檢查" || tab === "路線施工" || tab === "棲地富化" || tab==="樹棲攀爬架" || tab === "自訂藍圖" || tab === "模組茶屋" || tab === "區域筆刷") {
       tab = "";
       render();
       note("已結束施工編輯");

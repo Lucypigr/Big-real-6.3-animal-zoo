@@ -142,3 +142,96 @@ test("四面環水的食臺換岸保留面積、存讀和補給，保護天然�
   for (const p of [113, 115, 99, 129]) w.land[p].naturalPond = true;
   assert.equal(shoreRepair(w, 114), undefined);
 });
+
+import { enclosure } from "../tools/vet-enclosure.mjs";
+import { openLedger } from "../src/finance.ts";
+import { vetAccess } from "../src/vetAccess.ts";
+import { recruit, request } from "../src/vet.ts";
+import { fresh, links } from "../src/world.ts";
+
+test("多重圍欄從入口接通同高岸線，原園不扣款，診察及存讀只用一份藥", () => {
+  const w = enclosure("錦鯉", 2, true);
+  openLedger(w);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  assert.match(request(w, 1), /無法到達/);
+  const prior = structuredClone(w);
+  const plan = vetAccess(w, 1);
+  assert.deepEqual(w, prior);
+  assert.deepEqual(plan.path, [7, 22, 37, 52]);
+  assert.deepEqual(plan.doors, [37, 52]);
+  assert.equal(plan.cost, 90);
+  const live = load(plan.draft!);
+  assert.equal(live.cash, w.cash - 90);
+  assert.equal(live.spent, w.spent + 90);
+  assert.equal(
+    live.finance!.totals.construction - w.finance!.totals.construction,
+    90,
+  );
+  assert.equal(vetAccess(live, 1).cost, 0);
+  assert.equal(request(live, 1), "");
+  const steps = new Set<number>();
+  while (live.time < 1500 && !live.vet!.progress) {
+    tick(live);
+    steps.add(live.vet!.staff.p);
+  }
+  assert.ok(live.vet!.progress);
+  assert.ok(plan.doors.every((p) => steps.has(p)));
+  assert.ok(links(live, live.vet!.staff.p).includes(live.animals[0].p));
+  const copy = load(live);
+  for (let i = 0; i < 40; i++) {
+    tick(copy);
+    tick(live);
+  }
+  assert.deepEqual(copy, live);
+  assert.equal(copy.vet!.stock, 1);
+  assert.equal(copy.vet!.treatments, 1);
+  assert.equal(copy.animals[0].health, 100);
+});
+
+test("巡診施工不足一元不動工，繞行比增門優先，不可穿越水域", () => {
+  const w = enclosure("錦鯉", 2);
+  assert.ok(!vetAccess(w, 1).draft);
+  recruit(w);
+  assert.ok(!vetAccess(w, 99).draft);
+  const broke = structuredClone(w);
+  broke.cash = 89;
+  const plan = vetAccess(broke, 1);
+  assert.match(plan.reason, /尚缺 \$1/);
+  assert.equal(plan.draft, undefined);
+  assert.equal(broke.cash, 89);
+  for (const door of [97, 112]) assert.equal(edit(w, door, "工作門"), "");
+  const free = vetAccess(w, 1);
+  assert.equal(free.cost, 0);
+  assert.ok(free.path.length > 4);
+  assert.ok(free.path.every((p) => w.land[p].type !== "池塘"));
+  assert.equal(request(w, 1), "");
+});
+
+test("高岸不能隔高差診察，打通同高岸線才可預約", () => {
+  const w = fresh();
+  for (const p of [67, 68]) {
+    assert.equal(edit(w, p, "升高"), "");
+    assert.equal(edit(w, p, "池塘"), "");
+  }
+  assert.equal(edit(w, 67, "錦鯉"), "");
+  recruit(w);
+  assert.match(vetAccess(w, 1).reason, /同高岸線/);
+  assert.ok(request(w, 1));
+  assert.equal(edit(w, 52, "升高"), "");
+  assert.equal(vetAccess(w, 1).path.at(-1), 52);
+  assert.equal(request(w, 1), "");
+});
+
+test("只修通路未復供時，狹翼魚龍在治療後仍受獨立水質傷害", () => {
+  const w = enclosure("狹翼魚龍", 1, true);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  const live = vetAccess(w, 1).draft!;
+  assert.equal(request(live, 1), "");
+  while (live.time < 1201) tick(live);
+  assert.equal(live.vet!.treatments, 1);
+  assert.equal(live.vet!.stock, 1);
+  assert.equal(live.animals[0].waterInjury?.at, 1200);
+  assert.equal(live.animals[0].health, 98);
+});
