@@ -864,3 +864,50 @@ test("兩種鱷類三階吻寬符合模型參數，拒絕相同骨架錯配", ()
     }
   }
 });
+
+import { pterosaurModels } from "../src/pterosaurs.ts";
+import { neutralSample, neutralUV } from "../src/atlas.ts";
+test("五種長尾翼龍三階高齡斑紋保留翼膜、眼、吻、爪與尾帆", async () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  try {
+    for (const [name,{asset,span}] of Object.entries(pterosaurModels)) {
+      for(const suffix of ["","-mid","-far"]) {
+        const key = asset + suffix;
+        const rig = await LoadAssetContainerAsync(
+          new Uint8Array(fs.readFileSync("public/" + key + ".glb")),scene,
+          { pluginExtension: ".glb" },
+        );
+        const instance=rig.instantiateModelsToScene();
+        const mesh=instance.rootNodes[0].getChildMeshes().find(m=>m.skeleton);
+        const uv=mesh.getVerticesData("uv"), pos=mesh.getVerticesData("position");
+        for (const variant of [0,1,2]) {
+          const copy=rig.instantiateModelsToScene();
+          const bird=copy.rootNodes[0].getChildMeshes().find(m=>m.skeleton);
+          const paint=coat(bird,name,variant);
+          paint(0);
+          const adult=bird.getVerticesData("color"), width=adult.length*2/uv.length;
+          paint(0,0,true);
+          const senior=bird.getVerticesData("color");
+          let changed=0;
+          for (let i=0;i<uv.length/2;i++) {
+            const u=uv[2*i], v=uv[2*i+1], x=pos[3*i]*3.5/span;
+            const protectedPart=neutralSample(neutralUV.plumage,u,v)||u>=.5||x<.26||x>.87;
+            let peak=0;
+            for(let j=0;j<3;j++)peak=Math.max(peak,Math.abs(senior[i*4+j]-adult[i*width+j]));
+            if(protectedPart)assert.ok(peak<.00002,key+" protected");
+            if(peak>.03)changed++;
+          }
+          assert.ok(changed>20,key+" missing nape "+changed);
+          paint(0);
+          assert.deepEqual(bird.getVerticesData("color"),adult);
+          copy.dispose();
+        }
+        instance.dispose();
+        rig.dispose();
+      }
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

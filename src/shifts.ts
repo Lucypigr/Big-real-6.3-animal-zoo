@@ -27,6 +27,7 @@ export const rates = {
 type Morale = { start: number; points: number; recovering: boolean; awards: number; last: number };
 type FieldTraining = { start: number; baseline: number; taskAt?: number };
 type Reserve = {
+  siteTicks?: number;
   training?: FieldTraining;
   morale?: Morale;
   since: number;
@@ -128,9 +129,9 @@ function meter(w: World, r: Role) {
     case "導覽員":
       return w.docent?.hours ?? 0;
     case "房務員":
-      return w.inns?.hours ?? 0;
+      return (w.inns?.hours ?? 0) - (w.shifts?.房務員?.reserve?.siteTicks ?? 0);
     case "售貨員":
-      return w.retail?.hours ?? 0;
+      return (w.retail?.hours ?? 0) - (w.shifts?.售貨員?.reserve?.siteTicks ?? 0);
     default:
       return undefined;
   }
@@ -200,8 +201,18 @@ export function paidSince(w: World, r: Role) {
     : 0;
 }
 export const standbyFee = 90;
-export const supportsReserve = (r: Role) =>
-  r === "保全" || r === "補給員" || r === "獸醫" || r === "清潔員" || r === "導覽員" || r === "果攤員";
+export const supportsReserve = (r: Role) => roles.includes(r);
+export const siteTeam = (r: Role) => r === "售貨員" || r === "房務員";
+// One attendance tick can cover several counters. Keep the aggregate meter
+// for service validation and debit only the team that worked each counter.
+export function sitePayDue(w: World, r: "售貨員" | "房務員", total: number) {
+  const b = w.shifts?.[r]?.reserve;
+  if (b?.active) return ++b.siteTicks! % 100 === 0;
+  return (total - (b?.siteTicks ?? 0)) % 100 === 0;
+}
+export function siteWages(w: World, r: "售貨員" | "房務員") {
+  return Math.floor(meter(w, r)! / 100) * rates[r] + reservePay(w,r);
+}
 export function toggleReserve(w: World, r: Role) {
   if (!supportsReserve(r)) return "此職務沒有替班員";
   const e = w.shifts?.[r];
@@ -214,11 +225,12 @@ export function toggleReserve(w: World, r: Role) {
   w.cash -= standbyFee;
   w.spent += standbyFee;
   allocate(w, "wages", standbyFee);
-  e.reserve = {since:w.time, enabled:true, active:false, worked:0, fatigue:0, rest:0, completed:0};
+  e.reserve = {...(siteTeam(r) ? {siteTicks:0} : {}),since:w.time, enabled:true, active:false, worked:0, fatigue:0, rest:0, completed:0};
   return "";
 }
 export function reservePay(w: World, r: Role) {
-  return Math.floor((w.shifts?.[r]?.reserve?.worked ?? 0) / 100) * rates[r];
+  const b = w.shifts?.[r]?.reserve;
+  return Math.floor((b?.siteTicks ?? b?.worked ?? 0) / 100) * rates[r];
 }
 export const fieldFee = 80;
 const fieldHours = 100;
@@ -292,7 +304,7 @@ function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
   e.on = true;
   e.closing = !available;
   workTick(b);
-  if (b.worked % 100 === 0) {
+  if (!siteTeam(r) && b.worked % 100 === 0) {
     const amount = rates[r];
     w.cash -= amount;
     w.spent += amount;
@@ -339,6 +351,7 @@ export function shiftStatus(w: World, r: Role) {
   if (!e) return "沿用原班";
   if (r === "保全" && w.watch?.incident) return e.reserve?.active ? "替班救援中" : "警報召回";
   if (r === "清潔員" && e.closing && !finishing(w,r)) return e.reserve?.active ? "替班交接" : "正班交接";
+  if (siteTeam(r) && e.closing) return (e.reserve?.active ? "替班" : "正班") + (r==="房務員"?"等待退房":"收銀中");
   if (e.reserve?.active) return e.closing ? "替班返程" : "替班值勤";
   if (e.closing) return "收班返程";
   if (e.rest) return "排休 " + Math.ceil(e.rest / 10) + " 秒";
@@ -426,8 +439,14 @@ export function validShifts(w: World) {
           b.since < e.since || b.since + b.worked > w.time || b.worked > e.off ||
           b.fatigue > Math.min(300,b.worked) || b.rest > 60 ||
           (b.active && (!b.worked || !e.on)) ||
+          (siteTeam(r) ? !Number.isSafeInteger(b.siteTicks) ||
+            b.siteTicks! < b.worked || b.siteTicks! > b.worked * (r === "售貨員" ? w.retail!.hires : w.inns!.builds) ||
+            meter(w,r)! < e.base + e.worked ||
+            (r === "售貨員" ? b.completed > w.retail!.cards + w.retail!.carvings :
+              b.completed * 18 > w.inns!.income)
+            : b.siteTicks !== undefined) ||
           // A vendor can arrive for the last tick of a self-service order.
-          b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : r === "獸醫" ? 20 : 1) > b.worked ||
+          (siteTeam(r) ? b.completed > b.siteTicks! : b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : r === "獸醫" ? 20 : 1) > b.worked) ||
           (r === "保全" && (!w.watch || b.completed > w.watch.rounds + w.watch.drills + w.watch.accidents)) ||
           (r === "清潔員" && b.completed > (w.cleaning?.trips ?? 0)) ||
           (r === "獸醫" && b.completed > (w.vet?.checks ?? 0))) return false;

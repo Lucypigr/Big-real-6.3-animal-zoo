@@ -51,6 +51,41 @@ try {
   await tap("暫停");
   await tap("存檔");
   await tap(process.env.POND ? "河鱸池" : "示範園");
+  if (process.argv.includes("--shops")) {
+    const {edit}=await import("../src/world.ts");
+    const {upgradeInn}=await import("../src/inn.ts");
+    const {toggleClerk}=await import("../src/gift.ts");
+    const w=await state();
+    w.parties=true;
+    assert.equal(edit(w,21,"驛站"),"");
+    assert.equal(upgradeInn(w,21),"");
+    assert.equal(edit(w,36,"禮品店"),"");
+    assert.equal(toggleClerk(w,36),"");
+    await p.evaluate(world=>Object.assign(lab.world(),world),w);
+    for(const role of ["售貨員","房務員"]){
+      for(const name of ["營運","員工班表","排班 · "+role,"晚班","增聘替班員 $90","替班耐力課 $80"])await tap(name);
+      assert.ok((await state()).shifts[role].reserve.training);
+    }
+    const mid=await advance(s=>s.time===308);
+    assert.ok(mid.shifts.房務員.reserve.active);
+    assert.ok(mid.shifts.售貨員.reserve.completed);
+    await shot("handover");
+    for(const name of ["存檔","存入甲","空地新園","存檔","載入甲"])await tap(name);
+    assert.deepEqual(await state(),mid);
+    const done=await advance(s=>s.time===641);
+    assert.ok(done.shifts.房務員.reserve.completed);
+    for(const role of ["房務員","售貨員"]){
+      for(const name of ["營運","員工班表","排班 · "+role])await tap(name);
+      assert.match(await p.locator("section").innerText(),/替班耐力結訓/);
+      await shot(role);
+      await tap("暫停替班");
+      assert.equal((await state()).shifts[role].reserve.enabled,false);
+      await tap("恢復替班");
+      assert.equal((await state()).shifts[role].reserve.enabled,true);
+    }
+    assert.deepEqual(errors,[]);
+    console.log("PASS",done.retail.income,done.inns.income);
+  } else {
   await tap("營運");
   if (process.env.GUARD) {
     const panel = ["員工班表","排班 · 保全"];
@@ -316,6 +351,7 @@ try {
     await shot("wide");
     assert.deepEqual(errors, []);
     console.log("PASS", active.shifts, active.cleaning.trips);
+  }
   }
   }
 } finally {

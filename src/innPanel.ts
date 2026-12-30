@@ -9,7 +9,7 @@ import {
   bill,
   morning,
 } from "./inn.ts";
-import { closing } from "./shifts.ts";
+import { closing, siteWages } from "./shifts.ts";
 type Action = (
   name: string,
   run: () => void,
@@ -140,7 +140,7 @@ export function innPanel(
             s.lost +
             " 人",
           "全園房務薪資 $" +
-            Math.floor(w.inns!.hours / 100) * 4 +
+            siteWages(w,"房務員") +
             " · 現金 $" +
             w.cash,
           "調價只影響新訂房。停接後留守至最後一人退房。水電或警報中斷免房費，已用寢具不退。停接且空房才可還原，不退款。",

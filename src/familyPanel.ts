@@ -242,7 +242,8 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = a.species === "黑鳶" ? "頭頂與後頸泛淺金"
+  const ageCue = isPterosaur(a.species) ? "後頸出現淡色斑紋（推想）"
+    : a.species === "黑鳶" ? "頭頂與後頸泛淺金"
     : a.species === "白腹海鵰" ? "後頸轉為暖灰色"
     : a.species === "哈斯特鷹" ? "冠羽出現淺色羽紋（推想）"
     : isPrimate(a.species) ? "頰毛與眉冠轉銀"

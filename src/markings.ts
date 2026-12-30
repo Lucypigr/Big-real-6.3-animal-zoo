@@ -371,6 +371,19 @@ function mantle(species:keyof typeof raptors,x:number,y:number,z:number,rgb:numb
   const target=sea?[.45,.397,.332]:kite?[.64,.53,.375]:[.58,.481,.36];
   for(let c=0;c<3;c++)rgb[c]+=(target[c]-rgb[c])*amount;
 }
+// Only the left atlas island contains the long-tailed pterosaur body.
+function nape(species: keyof typeof pterosaurModels, x:number, y:number, z:number, rgb:number[]) {
+  const {span,head}=pterosaurModels[species];
+  const scale=3.5/span, front=x*scale, h=y*scale, side=Math.abs(z)*scale;
+  if(front<.26 || front>.87 || h<.395 || side>.2)return;
+  const hood=blend(.26,.53,front)*blend(.87,.68,front)*blend(.395,.61,h);
+  const stripe=.5+.5*Math.sin(68*front-49*h+95*side+Math.cos(22*front));
+  const fade=hood*(.39+.36*stripe)*blend(.2,.14,side);
+  for(let j=0;j<3;j++){
+    const target=.57-.062*j+.39*head[j];
+    rgb[j]+=Math.max(0,target-rgb[j])*fade;
+  }
+}
 function silver(species:Species, x:number,y:number,z:number,rgb:number[]){
   if(species in raptors)return mantle(species as keyof typeof raptors,x,y,z,rgb);
   if(isPrimate(species)||isElephant(species))return elderFace(species,z,y,x,rgb);
@@ -409,7 +422,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   return (remaining: number, display: Display = 0, senior=false, seasonBand=0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
-    const grey = senior && !band && (species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
+    const grey = senior && !band && (isPterosaur(species) || species in raptors || isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species) || isPrimate(species) || isElephant(species));
     const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;
@@ -466,7 +479,11 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
           rgb[1] *= 1 - amount*(fox ? .84 : deer ? .32 : .12);
           rgb[2] *= 1 + amount*(fox ? -.86 : deer ? .04 : .19);
         }
-        if(grey && !bare)silver(species,pos[i],pos[i+1],pos[i+2],rgb);
+        if (grey && !bare) {
+          if (isPterosaur(species)) {
+            if (u < .5) nape(species,pos[i],pos[i+1],pos[i+2],rgb);
+          } else silver(species,pos[i],pos[i+1],pos[i+2],rgb);
+        }
         if (role && isSalmonid(species))
           spawning(species, pos[i], pos[i + 1], rgb, role);
         const dest = (i / 3) * 4;

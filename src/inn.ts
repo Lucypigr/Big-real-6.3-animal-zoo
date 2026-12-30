@@ -1,7 +1,7 @@
 import { postSite } from "./register.ts";
 import { gate, route, type World } from "./world.ts";
 import { openLedger, allocate } from "./finance.ts";
-import { onShift, closing } from "./shifts.ts";
+import { onShift, closing, sitePayDue, siteWages, creditFieldTask } from "./shifts.ts";
 import { closedForRepair } from "./personnel.ts";
 import { invalidateGrid, supplied } from "./utilities.ts";
 type Guest = World["guests"][number];
@@ -95,7 +95,7 @@ export function roomTick(w: World) {
   const s = w.inns!;
   if (!onShift(w, "房務員")) return;
   for (const [key, b] of Object.entries(s.sites))
-    if ((b.open || residents(w, +key).length) && ++s.hours % 100 === 0)
+    if ((b.open || residents(w, +key).length) && sitePayDue(w,"房務員",++s.hours))
       spend(w, 4, "wages");
 }
 export function issue(w: World, p: number) {
@@ -187,6 +187,7 @@ export function stay(w: World, g: Guest) {
   g.budget -= b.rate;
   w.cash += b.rate;
   s.income += b.rate;
+  creditFieldTask(w,"房務員");
   postSite(w,"rooms",p,b.rate);
   if (b.rate === 18) h.budget++;
   else h.premium++;
@@ -223,7 +224,7 @@ export function validInns(w: World) {
     receipts > s.income ||
     s.retired % 2 ||
     s.builds * 180 > w.finance.totals.construction ||
-    s.builds * 60 + Math.floor(s.hours / 100) * 4 > w.finance.totals.wages ||
+    s.builds * 60 + siteWages(w,"房務員") > w.finance.totals.wages ||
     s.repairs * 36 > w.finance.totals.maintenance
   )
     return false;

@@ -1,0 +1,110 @@
+{
+  "version": "0.2.135",
+  "ticks": 6000,
+  "rows": [
+    {
+      "role": "售貨員",
+      "sites": 1,
+      "reserve": false,
+      "first": 375,
+      "primary": 3020,
+      "relief": 0,
+      "tasks": 0,
+      "primaryPay": 240,
+      "reservePay": 0,
+      "income": 180,
+      "cash": 1799
+    },
+    {
+      "role": "售貨員",
+      "sites": 1,
+      "reserve": true,
+      "first": 235,
+      "primary": 2960,
+      "relief": 3040,
+      "tasks": 4,
+      "primaryPay": 232,
+      "reservePay": 240,
+      "income": 180,
+      "cash": 1477
+    },
+    {
+      "role": "售貨員",
+      "sites": 2,
+      "reserve": false,
+      "first": 375,
+      "primary": 3086,
+      "relief": 0,
+      "tasks": 0,
+      "primaryPay": 488,
+      "reservePay": 0,
+      "income": 360,
+      "cash": 1261
+    },
+    {
+      "role": "售貨員",
+      "sites": 2,
+      "reserve": true,
+      "first": 235,
+      "primary": 2997,
+      "relief": 3003,
+      "tasks": 8,
+      "primaryPay": 472,
+      "reservePay": 480,
+      "income": 360,
+      "cash": 707
+    },
+    {
+      "role": "房務員",
+      "sites": 1,
+      "reserve": false,
+      "first": 640,
+      "primary": 3160,
+      "relief": 0,
+      "tasks": 0,
+      "primaryPay": 124,
+      "reservePay": 0,
+      "income": 144,
+      "cash": 1774
+    },
+    {
+      "role": "房務員",
+      "sites": 1,
+      "reserve": true,
+      "first": 640,
+      "primary": 2140,
+      "relief": 3680,
+      "tasks": 6,
+      "primaryPay": 84,
+      "reservePay": 144,
+      "income": 144,
+      "cash": 1580
+    },
+    {
+      "role": "房務員",
+      "sites": 2,
+      "reserve": false,
+      "first": 640,
+      "primary": 3589,
+      "relief": 0,
+      "tasks": 0,
+      "primaryPay": 284,
+      "reservePay": 0,
+      "income": 288,
+      "cash": 1183
+    },
+    {
+      "role": "房務員",
+      "sites": 2,
+      "reserve": true,
+      "first": 640,
+      "primary": 1347,
+      "relief": 4293,
+      "tasks": 9,
+      "primaryPay": 104,
+      "reservePay": 340,
+      "income": 270,
+      "cash": 915
+    }
+  ]
+}

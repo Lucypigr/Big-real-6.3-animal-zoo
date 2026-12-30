@@ -1,7 +1,7 @@
 import { hatchStatus } from "./hatch.ts";
 import {
   enrollField, fieldFee, trainingStatus,
-  standbyFee, toggleReserve, reservePay, supportsReserve,
+  standbyFee, toggleReserve, siteTeam, reservePay, supportsReserve,
   hired,
   roles,
   rates,
@@ -15,6 +15,7 @@ import {
 import { shifts } from "./personnel.ts";
 import type { World } from "./world.ts";
 const taskLabel = (role: Role) =>
+  role === "房務員" ? "退房結帳" : role === "售貨員" ? "收銀" :
   role === "保全" ? "巡查或結案" : role === "導覽員" ? "完課" : role === "果攤員" ? "協助取餐" :
   role === "獸醫" ? "診察" : role === "清潔員" ? "交運" : "送達";
 type Action = (
@@ -84,14 +85,14 @@ export function shiftsPanel(
         );
       const b = e?.reserve;
       if (b) {
-        const state = b.active ? (e?.closing ? (shiftStatus(w,role)==="替班交接" ? "交接" : "返程") : "出勤") :
+        const state = b.active ? (e?.closing ? siteTeam(role) ? "收尾" : (shiftStatus(w,role)==="替班交接" ? "交接" : "返程") : "出勤") :
           !b.enabled ? "未啟用" : b.rest ? "休息" : b.morale?.recovering ? "恢復中" : "待命";
         text.push("替班" + state + " · 疲勞 " + Math.floor(b.fatigue / 3) +
           "% · 出勤 " + b.worked / 10 + " 秒 · 已發 $" + reservePay(w,role) +
           " · " + taskLabel(role) + " " + b.completed + " 次" + (b.rest ? " · 排休 " + Math.ceil(b.rest/10) + " 秒" : ""));
       }
       if (e && (!b || details) && supportsReserve(role))
-        text.push("正班下班或休息時在入口交接，各自計薪。" + (role === "保全" ? "停班仍須救援。" : "停班雙方停派。"));
+        text.push((siteTeam(role)?"全店同班。每班分別累計各店工時，每滿 10 秒發薪。":"正班下班或休息時在入口交接，各自計薪。") + (role === "保全" ? "停班仍須救援。" : "停班雙方停派。"));
       if (e?.training) text.push("正班" + trainingStatus(e));
       if (b?.training) text.push("替班" + trainingStatus(b));
       const m = e?.morale;
@@ -118,7 +119,7 @@ export function shiftsPanel(
             "，之後每 5 步出勤只累積 4 步疲勞。原有疲勞不變。");
         }
         if (b && role === "清潔員") text.push("共用清運車，交運後才換班。順收多站仍計一趟，每三趟在入口短休 4 秒。");
-        if (b) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和職務技術，交接須等返站。");
+        if (b && !siteTeam(role)) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和職務技術，交接須等返站。");
         if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
         if (role === "保全")
           text.push("警報由在勤替班員處理，否則召回正班。全員返站結案後才交班，救援照付。下班期間門閂仍會磨損。");

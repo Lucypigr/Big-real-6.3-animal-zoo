@@ -1,5 +1,5 @@
 import { postSite } from "./register.ts";
-import { onShift, closing } from "./shifts.ts";
+import { onShift, closing, sitePayDue, siteWages, creditFieldTask } from "./shifts.ts";
 import { discard } from "./cleaning.ts";
 import { allocate, openLedger } from "./finance.ts";
 import { limit, usedFacility } from "./personnel.ts";
@@ -103,7 +103,7 @@ export function payroll(w: World) {
   if (!onShift(w,"售貨員")) return;
   const r = w.retail!;
   for (const p of r.sites)
-    if (w.land[p].gift!.open && ++r.hours % 100 === 0) {
+    if (w.land[p].gift!.open && sitePayDue(w,"售貨員",++r.hours)) {
       r.wages += 8;
       charge(w, 8, "wages");
     }
@@ -181,6 +181,7 @@ export function checkout(w: World, g: Guest) {
     w.cash += price;
     const item = s.product === "棲地明信片" ? "cards" : "carvings";
     r[item]++;
+    creditFieldTask(w,"售貨員");
     s[item]++;
     if (w.cleaning) discard(w,g.p);
     g.visit!.gift = s.product;
@@ -235,7 +236,7 @@ export function validRetail(w: World) {
     ].every(nat) ||
     r.income !== receipts(r) ||
     r.hours > w.time * r.hires ||
-    r.wages !== 8 * Math.floor(r.hours / 100) ||
+    r.wages !== siteWages(w,"售貨員") ||
     r.wages + 55 * r.hires > w.finance.totals.wages
   )
     return false;

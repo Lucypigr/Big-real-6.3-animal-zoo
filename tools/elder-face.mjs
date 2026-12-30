@@ -1,3 +1,4 @@
+import { pterosaurs, pterosaurModels } from "../src/pterosaurs.ts";
 import raptors from "../src/raptors.json" with { type: "json" };
 import { elephants, isElephant } from "../src/elephants.ts";
 import { primates } from "../src/primates.ts";
@@ -35,7 +36,7 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of process.argv.includes("--raptors") ? Object.keys(raptors) : [...primates, ...elephants]) {
+  for (const name of process.argv.includes("--cliff") ? pterosaurs : process.argv.includes("--raptors") ? Object.keys(raptors) : [...primates, ...elephants]) {
     if (process.env.SPECIES && !process.env.SPECIES.split(",").includes(name))
       continue;
     const { asset } = catalog[name];
@@ -117,7 +118,7 @@ try {
         }
         return images;
       },
-      { samples, big: isElephant(name), span: raptors[name]?.span },
+      { samples, big: isElephant(name), span: raptors[name]?.span ?? pterosaurModels[name]?.span * 1.24 },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(
