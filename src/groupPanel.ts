@@ -8,6 +8,8 @@ import {
   install,
   equipment,
   studyTime,
+  enqueueStudy,
+  editStudyQueue,
   ready,
   launch,
   discovered,
@@ -245,12 +247,14 @@ export function groupPanel(
             researchStatus(w)
           : "請先設置本地研究站",
         "採用對方自研紀錄可免取樣，工時減半。仍需本地專長、先修及兩份耗材。完成後在本園生效。",
+        "合作候補不預扣。只在目前園區派案，可在研究樹調整順序、暫停或取消。",
         ...(!published.length
           ? ["來源園尚無自研成果"]
           : published.map(({ topic: t }) => {
               const d = researchTree[t];
               return (
                 d.title +
+                (w.research?.queueSources?.[t]===source ? "（已候補）" : "") +
                 " · " +
                 (discovered(w, t)
                   ? "已應用"
@@ -281,8 +285,16 @@ export function groupPanel(
         if (!w.research.roles.includes(role))
           action("培訓" + role + " $" + training, () => apply(train(w, role)));
       for (const { topic: t } of published) {
-        if (active || discovered(w, t)) continue;
+        if (active?.topic === t || discovered(w, t)) continue;
         const d = researchTree[t];
+        if (w.research.queue?.includes(t)) {
+          if (w.research.queueSources?.[t]!==source) continue;
+          action("取消合作候補 · "+d.title,()=>apply(editStudyQueue(w,t)||"已取消，未扣款"));
+        } else {
+          action("候補引進"+d.title+" $"+d.fund,()=>
+            apply(enqueueStudy(w,t,source)||"已加入合作候補，立案才扣款"));
+        }
+        if (active) continue;
         action("引進" + d.title + " $" + d.fund, () =>
           apply(
             launch(w, t, source) || "已立案 · 可在園區研究樹暫停與查看進度",
@@ -296,14 +308,13 @@ export function groupPanel(
       notice = "";
       detail(to);
     });
-    if (active) {
-      const update = refresh;
-      refresh = () => {
-        if (w.research?.current) return update();
-        notice = researchTree[active.topic].title + " · 已在本園生效";
-        cooperate(to);
-      };
-    }
+    const update = refresh;
+    refresh = () => {
+      if (w.research?.current === active) return update();
+      notice = active ? researchTree[active.topic].title + " · 已在本園生效"
+        : "候補已立案，可至研究樹查看進度";
+      cooperate(to);
+    };
   }
   function joint(to: World) {
     page(

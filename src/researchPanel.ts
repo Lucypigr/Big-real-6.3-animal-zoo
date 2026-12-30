@@ -36,6 +36,7 @@ const countText = (topic: Discipline, n: number) =>
     環保: "水電費 $" + n,
     遺傳: "交接及入園 " + n + " 次",
   })[topic];
+const originName = (id:number) => id === 0 ? "霧溪谷本園" : "分園 " + id;
 export function researchStatus(w: World) {
   const c = w.research?.current;
   if (!c) {
@@ -98,7 +99,10 @@ export function researchPanel(
           " 秒",
       );
     if (r?.queue) {
-      lines.push((r.holdQueue ? "暫停派案" : "自動派案") + " · " + r.queue.join(" → "));
+      lines.push((r.holdQueue ? "暫停派案" : "自動派案") + " · " + r.queue.map(t=>{
+        const source=r.queueSources?.[t];
+        return source===undefined?t:t+"（"+originName(source)+"）";
+      }).join(" → "));
       if (!c && !selected && !r.holdQueue) {
         const next = nextStudy(w);
         lines.push(next ? "下一項 · " + next : "等待條件 · " + r.queue[0] + " · " + ready(w,r.queue[0]));
@@ -116,16 +120,15 @@ export function researchPanel(
         proof = evidence(w, selected);
       lines.push(selected + "　／　" + d.title, d.impact);
       const source =
-        completed?.source ?? (c?.topic === selected ? c.source : undefined);
+        completed?.source ?? (c?.topic === selected ? c.source : r.queueSources?.[selected]);
       if (source !== undefined)
         lines.push(
           "合作來源 · " +
-            (source ? "分園 " + source : "本園") +
+            originName(source) +
             " · 複核工時減半",
         );
       else if (
         !completed &&
-        !c &&
         w.peers?.some((p) => publication(w, selected, p.district!.id))
       )
         lines.push(
@@ -159,9 +162,10 @@ export function researchPanel(
           (d.needs.length ? "前置 · " + d.needs.join("、") : "起始研究") +
             "　" +
             d.role,
+          source !== undefined ? "原研紀錄 · " + countText(selected, publication(w,selected,source)!.sample) :
           proof.count ? "✓ " + countText(selected, proof.count) : proof.source,
           "工時 " +
-            studyTime(w, selected) / 10 +
+            studyTime(w, selected) / (source === undefined ? 10 : 20) +
             " 秒 · 耗材 1 + 1" +
             (d.points ? " · " + d.points + " 保育點" : ""),
           "候補不預扣，條件齊備時自動立案並扣款。複核需另 1 份耗材。",
@@ -260,6 +264,12 @@ export function researchPanel(
           action("取消候補", () => show(selected, editStudyQueue(w, selected) || "已移除，未扣款"));
         } else {
           action("候補 · 立案扣 $" + d.fund, () => show(selected, enqueueStudy(w, selected)));
+          for (const peer of w.peers ?? []) {
+            const id = peer.district!.id;
+            if (publication(w,selected,id))
+              action("合作候補 · "+originName(id)+" $"+d.fund,() =>
+                show(selected,enqueueStudy(w,selected,id)||"已保留來源，立案才扣款"));
+          }
         }
         for (const t of d.needs)
           if (!discovered(w, t)) action("前往" + t, () => show(t));

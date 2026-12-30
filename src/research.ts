@@ -103,6 +103,7 @@ export type Research = {
   completed: Done[];
   current?: Study;
   queue?: Discipline[];
+  queueSources?: Partial<Record<Discipline, number>>;
   holdQueue?: true;
   cancelled: number;
   expenses: number;
@@ -191,13 +192,15 @@ export function publication(w: World, topic: Discipline, id: number) {
       (r) => r.topic === topic && r.source === undefined,
     );
 }
-export function ready(w: World, topic: Discipline, source?: number) {
+export function ready(w: World, topic: Discipline, source = w.research?.queueSources?.[topic]) {
   const s = w.institute,
     r = w.research,
     d = researchTree[topic];
   if (!s || !r) return "請先設置研究站及分析室";
   if (discovered(w, topic)) return "已應用於園區";
   if (r.current) return "分析室已有專案";
+  if (r.queue?.includes(topic) && r.queueSources?.[topic] !== source)
+    return "候補來源不同，請先取消原候補";
   const missing = d.needs.filter((n) => !discovered(w, n));
   if (missing.length) return "前置研究 · " + missing.join("、");
   if (!r.roles.includes(d.role)) return "缺少專長 · " + d.role;
@@ -215,11 +218,15 @@ export function ready(w: World, topic: Discipline, source?: number) {
 }
 // A reservation spends nothing. Recheck evidence, staff and shared supplies
 // at dispatch so a blocked high priority topic cannot stall independent work.
-export function enqueueStudy(w: World, topic: Discipline) {
+export function enqueueStudy(w: World, topic: Discipline, source?: number) {
   const r = w.research;
   if (!r || !disciplines.includes(topic)) return "請先設置分析室並選擇研究";
   if (discovered(w, topic) || r.current?.topic === topic || r.queue?.includes(topic))
     return "此項研究已受理";
+  if (source !== undefined) {
+    if (!publication(w, topic, source)) return "查無來源園的原始成果";
+    (r.queueSources ??= {})[topic] = source;
+  }
   (r.queue ??= []).push(topic);
   return "";
 }
@@ -228,6 +235,10 @@ export function editStudyQueue(w: World, topic: Discipline, first = false) {
   if (!r || !q || !q.includes(topic)) return "此項研究不在候補中";
   q.splice(q.indexOf(topic), 1);
   if (first) q.unshift(topic);
+  else if (r.queueSources) {
+    delete r.queueSources[topic];
+    if (!Object.keys(r.queueSources).length) delete r.queueSources;
+  }
   if (!q.length) {
     delete r.queue;
     delete r.holdQueue;
@@ -239,7 +250,7 @@ export function nextStudy(w: World) {
   if (!r?.queue || r.current || r.holdQueue) return;
   return r.queue.find(topic => !ready(w, topic));
 }
-export function launch(w: World, topic: Discipline, source?: number) {
+export function launch(w: World, topic: Discipline, source = w.research?.queueSources?.[topic]) {
   if (!disciplines.includes(topic)) return "找不到研究項目";
   const issue = ready(w, topic, source);
   if (issue) return issue;
@@ -335,6 +346,15 @@ export function validResearch(w: World) {
     r.queue.some(t => !disciplines.includes(t) || t === r.current?.topic ||
       r.completed.some(d => d?.topic === t))
   )) return false;
+  // Child parks do not carry peers. Check the original publication in validAlliance.
+  if (r.queueSources !== undefined) {
+    const sources = r.queueSources;
+    if (!sources || typeof sources !== "object" || Array.isArray(sources) ||
+        !r.queue || !w.district || !Object.keys(sources).length ||
+        Object.entries(sources).some(([topic, id]) =>
+          !r.queue!.includes(topic as Discipline) || !nat(id) || id === w.district!.id))
+      return false;
+  }
   if (r.holdQueue !== undefined && (r.holdQueue !== true || !r.queue)) return false;
   const seen = new Set<Discipline>();
   let last = r.installed,

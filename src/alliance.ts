@@ -91,6 +91,12 @@ export function validAlliance(all: World[]) {
     const d = w.district;
     const source = w.institute?.current?.sponsor;
     if (!d && source !== undefined) return false;
+    for (const [topic, id] of Object.entries(w.research?.queueSources ?? {})) {
+      const origin = byId(id);
+      if (!d || origin === w || !origin?.research?.completed.some(
+        r => r.topic === topic && r.source === undefined
+      )) return false;
+    }
     const records = w.research?.completed ?? [];
     for (const a of [
       ...records,

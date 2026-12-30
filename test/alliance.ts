@@ -220,3 +220,92 @@ test("家養錦鯉跨園重檢後只能轉交保護區，點數與履歷跨園�
   assert.equal(home.institute!.points, 1);
   assert.equal(home.peers![0].institute!.points, 1);
 });
+
+import {
+  enqueueStudy,
+  editStudyQueue,
+  nextStudy,
+  ready,
+} from "../src/research.ts";
+
+test("合作候補保留本園編號零，跨園存讀、暫停、補貨與複核各扣一次", () => {
+  let w = published();
+  const cash = w.cash;
+  assert.equal(enqueueStudy(w, "生態"), "");
+  assert.equal(enqueueStudy(w, "設施", 0), "");
+  assert.ok(enqueueStudy(w, "設施"));
+  assert.equal(editStudyQueue(w, "設施", true), "");
+  assert.match(ready(w, "設施"), /專長/);
+  run(w, 10);
+  assert.equal(w.cash, cash);
+  assert.equal(w.institute!.materials, 5);
+  const frozen = structuredClone(w.research);
+  const source = visit(load(w), 0)!;
+  run(source, 50);
+  assert.deepEqual(source.peers![0].research, frozen);
+  w = visit(load(source), 1)!;
+  assert.equal(w.research!.queueSources!.設施, 0);
+  assert.equal(train(w, "技術研究員"), "");
+  w.research!.holdQueue = true;
+  assert.equal(nextStudy(w), undefined);
+  delete w.research!.holdQueue;
+  w.institute!.materials = 0;
+  run(w, 5);
+  assert.equal(nextStudy(w), undefined);
+  assert.equal(supplies(w), "");
+  assert.equal(editStudyQueue(w, "生態", true), "");
+  assert.equal(nextStudy(w), "設施");
+  const start = w.cash;
+  run(w, 41);
+  assert.equal(w.cash, start - 100);
+  assert.equal(w.institute!.materials, 4);
+  assert.equal(w.research!.current!.source, 0);
+  assert.equal(w.research!.current!.progress, 40);
+  assert.equal(w.research!.queueSources, undefined);
+  assert.deepEqual(w.research!.queue, ["生態"]);
+  w = load(w);
+  run(w, 40);
+  assert.equal(w.institute!.materials, 3);
+  assert.equal(w.research!.completed[0].source, 0);
+  assert.equal(w.research!.completed[0].duration, 80);
+  assert.deepEqual(load(w), w);
+});
+
+test("禁止捏造合作來源、自我引進與轉抄，取消後可重新選擇來源", () => {
+  let w = published();
+  assert.ok(enqueueStudy(w, "設施", 1));
+  assert.ok(enqueueStudy(w, "醫療", 0));
+  assert.ok(enqueueStudy(w, "設施", 3));
+  assert.equal(enqueueStudy(w, "設施", 0), "");
+  const before = structuredClone(w);
+  for (const sources of [
+    null,
+    [],
+    {},
+    { 設施: 1 },
+    { 設施: 3 },
+    { 設施: "0" },
+    { 醫療: 0 },
+    { 設施: 0, 生態: 0 },
+  ]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.research!, { queueSources: sources });
+    assert.throws(() => load(bad));
+  }
+  assert.equal(train(w, "技術研究員"), "");
+  assert.match(launch(w, "設施", 2), /來源不同/);
+  assert.equal(editStudyQueue(w, "設施"), "");
+  assert.equal(w.research!.queueSources, undefined);
+  assert.equal(w.institute!.materials, before.institute!.materials);
+  assert.equal(enqueueStudy(w, "設施", 0), "");
+  assert.equal(launch(w, "設施"), "");
+  run(w, 80);
+  assert.equal(found(w, 2), "");
+  w = visit(load(w), 2)!;
+  establish(w);
+  install(w);
+  assert.match(enqueueStudy(w, "設施", 1), /原始成果/);
+  assert.equal(enqueueStudy(w, "設施", 0), "");
+  w.research!.queueSources!.設施 = 1;
+  assert.throws(() => load(w));
+});

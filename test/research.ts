@@ -336,3 +336,74 @@ test("兩邊同時待派只剩一份耗材，先救援，補貨後研究再接�
   assert.equal(w.research!.current?.topic,"生態");
   assert.deepEqual(load(w),w);
 });
+
+import { found, visit, remit } from "../src/federation.ts";
+import { disciplines, specialists, researchTree } from "../src/research.ts";
+test("六項跨園逆序候補按先修、耗材和保育點續派，完成後實際降低醫療與培育時間", () => {
+  const home = park();
+  assert.equal(borrow(home, 1800), "");
+  for (const role of specialists) assert.equal(train(home, role), "");
+  assert.equal(startWatch(home), "");
+  assert.equal(recruit(home), "");
+  assert.equal(request(home, 1), "");
+  run(home, 700);
+  complete(home, "生態");
+  complete(home, "設施");
+  assert.equal(supplies(home), "");
+  complete(home, "醫療");
+  complete(home, "安全");
+  assert.equal(upgrade(home, 0), "");
+  run(home, 100);
+  complete(home, "環保");
+  assert.equal(supplies(home), "");
+  for (const task of ["救援", "檢疫", "康復"] as const) {
+    if (home.institute!.current?.phase === "可安置") break;
+    assert.equal(commission(home, "赤狐", task), "");
+    run(home, home.institute!.current!.due! - home.time);
+  }
+  assert.equal(reserve(home, "放歸"), "");
+  complete(home, "遺傳");
+  for (let i = 0; i < 7200 && home.cash < 1200; i++) tick(home);
+  assert.equal(found(home, 3), "");
+  const w = visit(load(home), 1)!;
+  assert.equal(establish(w), "");
+  assert.equal(install(w), "");
+  for (const role of specialists) assert.equal(train(w, role), "");
+  for (const topic of [...disciplines].reverse())
+    assert.equal(enqueueStudy(w, topic, 0), "");
+  assert.equal(nextStudy(w), "設施");
+  const cost = w.research!.expenses;
+  run(w, 500);
+  assert.equal(
+    w.research!.current!.progress,
+    w.research!.current!.duration / 2,
+  );
+  assert.equal(w.institute!.materials, 0);
+  assert.equal(supplies(w), "");
+  run(w, 500);
+  assert.equal(w.research!.completed.length, 5);
+  assert.deepEqual(w.research!.queue, ["遺傳"]);
+  assert.equal(supplies(w), "");
+  assert.equal(nextStudy(w), undefined);
+  const back = visit(load(w), 0)!;
+  assert.equal(remit(back, back.peers![0], "保育點"), "");
+  const dest = visit(load(back), 1)!;
+  run(dest, 121);
+  const r = dest.research!;
+  assert.equal(r.completed.length, 6);
+  assert.equal(r.queueSources, undefined);
+  assert.equal(r.queue, undefined);
+  assert.equal(
+    r.expenses - cost,
+    disciplines.reduce((sum, t) => sum + researchTree[t].fund, 0),
+  );
+  assert.equal(dest.institute!.materials, 3);
+  assert.equal(dest.institute!.points, 0);
+  for (const record of r.completed) {
+    assert.equal(record.source, 0);
+    assert.equal(record.duration, researchTree[record.topic].ticks / 2);
+  }
+  assert.equal(duration(dest, "赤狐", "檢疫"), 53);
+  assert.equal(duration(dest, "楔齒龍", "培育"), 113);
+  assert.deepEqual(load(dest), dest);
+});
