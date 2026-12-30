@@ -7,6 +7,7 @@ import { openLedger, statement } from "../src/finance.ts";
 import { startWatch, alarm } from "../src/safety.ts";
 import {
   request,
+  visitQueue, prioritizeVisit,
   recruit,
   provision,
   shift,
@@ -130,6 +131,7 @@ test("缺藥會留單與記錄，排休補藥後完成；器材耗損須保養�
   book();
   assert.equal(v.stock, 0);
   assert.equal(v.history.at(-1)?.outcome, "缺藥");
+  assert.match(visitQueue(w).get(1)!, /缺藥/);
   assert.deepEqual(v.orders, [1]);
   assert.equal(patient.health, 66);
   shift(w);
@@ -278,4 +280,45 @@ test("已在時限內接觸的診察不因返程計時取消，存讀保留連�
   run(copy,38);run(w,38);
   assert.deepEqual(w,copy);
   assert.equal(v.checks,1);
+});
+
+test("候診提前可存讀，出診中調序不改目標，完成後依序消單", () => {
+  let w = park();
+  for (const id of [1,2]) assert.equal(request(w,id), "");
+  const before = structuredClone(w);
+  assert.equal(visitQueue(w).get(1), "候選 1");
+  assert.deepEqual(w,before);
+  assert.ok(prioritizeVisit(w,99));
+  assert.equal(prioritizeVisit(w,2), "");
+  assert.ok(prioritizeVisit(w,2));
+  w = load(w);
+  const v = w.vet!;
+  assert.deepEqual(v.orders,[2,1]);
+  assert.equal(visitQueue(w).get(2),"候選 1");
+  wait(w,()=>v.target !== undefined);
+  assert.equal(v.target,2);
+  assert.equal(prioritizeVisit(w,1),"");
+  assert.ok(prioritizeVisit(w,2));
+  assert.equal(v.target,2);
+  assert.equal(visitQueue(w).get(2),"已出診");
+  wait(w,()=>v.checks===2);
+  assert.deepEqual(v.history.map(r=>r.id),[2,1]);
+  assert.deepEqual(v.orders,[]);
+  assert.equal(v.stock,2);
+  assert.ok(prioritizeVisit(w,1));
+  load(w);
+});
+test("區外候診說明和急診派工一致，切回全園恢復", () => {
+  const w = park(), v=w.vet!;
+  for(const id of [1,2]) assert.equal(request(w,id),"");
+  v.zone="西區";
+  assert.match(visitQueue(w).get(2)!,/區外/);
+  v.zone="全園";
+  w.animals[1].health=38;
+  assert.equal(visitQueue(w).get(2),"候選 1");
+  wait(w,()=>!!v.target);
+  assert.equal(v.target,2);
+  wait(w,()=>v.treatments===1);
+  assert.equal(v.stock,1);
+  assert.deepEqual(v.orders,[1]);
 });

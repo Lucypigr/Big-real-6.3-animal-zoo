@@ -1,7 +1,7 @@
 import {blocked as clinicBlock} from "./clinic.ts";
 import {seniorAt} from "./growth.ts";
 import { scheduleChecks,seniorRounds,comfortRemaining } from "./rounds.ts";
-import { shiftStatus } from "./shifts.ts";
+import { onShift, shiftStatus } from "./shifts.ts";
 import {
   closeWard,
   openWard,
@@ -15,7 +15,7 @@ import { gate, x, z, type World } from "./world.ts";
 import {
   zones, toggleRelief, toggleCircuit,
   stopChecks, checkStatus, inZone,
-  recruit,
+  prioritizeVisit, visitQueue, recruit,
   request,
   revoke,
   shift,
@@ -100,6 +100,7 @@ export function vetPanel(
     key = "",
     offset = 0,
     selected = initial;
+  let dispatch = new Map<number,string>(), dispatchAt = -1;
   let lastCheck = -1,
     warning = "";
   function set(next: string, info = "") {
@@ -122,13 +123,30 @@ export function vetPanel(
     const a = w.animals.find((a) => a.id === selected);
     const c = v?.cases[selected];
     const q = v?.ward;
-    const roster=page==="定期" ? w.animals.filter(b=>v?.rounds?.[b.id]) : [];
+    const roster=page==="候診" && v
+      ? v.orders.flatMap(id => w.animals.find(b=>b.id===id) ?? [])
+      : page==="定期" ? w.animals.filter(b=>v?.rounds?.[b.id]) : [];
     if(offset>=roster.length)offset=0;
     const shown=roster.slice(offset,offset+4);
     const entry=v?.rounds?.[selected];
     const senior=a && w.time>=seniorAt(a);
     const remaining=comfortRemaining(w,selected);
     const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone)&&w.time>=seniorAt(b)):[];
+    if (v && page === "候診") {
+      if (!key || dispatchAt !== w.time) {
+        dispatch = visitQueue(w);
+        dispatchAt = w.time;
+      }
+      rows.length = 0;
+      rows.push("單次預約 · " + roster.length + " 隻 · " + v.zone,
+        w.watch?.incident ? "安全警報，暫停派工" :
+        !v.duty ? "排休中" : !onShift(w,"獸醫") ? shiftStatus(w,"獸醫") :
+        v.wear >= 4 ? "器材待保養" : v.energy < 25 ? "體力不足" : v.status,
+        "候選依入口派工試算，含自動急診和定巡。提前只改預約順序，危急優先，不中斷出診。");
+      if (!shown.length) rows.push("尚無預約，請從個體名單安排。");
+      shown.forEach((b,i) => rows.push((offset+i+1) + ". " + b.species + " #" + b.id +
+        (b.health < 50 ? " · 危急" : "") + " · " + dispatch.get(b.id)));
+    }
     if(v && page==="定期"){
       rows.length=0;
       rows.push("定期巡檢 · "+roster.length+" 隻 · "+v.zone,
@@ -270,6 +288,7 @@ export function vetPanel(
       v?.trained,
       v?.orders.includes(selected),
       v?.target === selected,
+      page === "候診" ? v?.target : "",
       senior,entry?.comfortSince,elders.length,entry?.days, shown.map(b=>b.id).join(),roster.length,
       page === "名單"
         ? w.animals.map((b) => [b.id, b.health < 100]).join()
@@ -290,6 +309,7 @@ export function vetPanel(
     else if (page === "值班") {
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
+      action("預約候診", () => { offset=0; set("候診"); });
       action("定期巡檢", () => set("定期"));
       if (clinic) action("園區診療站", clinic);
       action("追蹤獸醫", () => focus(-4));
@@ -303,6 +323,20 @@ export function vetPanel(
         w.vet!.zone = zones[(zones.indexOf(w.vet!.zone) + 1) % zones.length];
         set(page, "現有出診結束後按新工作區派工");
       });
+    } else if (page === "候診") {
+      for (const b of shown) {
+        action("查看 #" + b.id, () => { selected=b.id; set("個體"); });
+        if (v.orders[0] !== b.id && v.target !== b.id)
+          action("提前 #" + b.id, () => {
+            const error = prioritizeVisit(w,b.id);
+            offset=0;
+            set(page,error || "已將 #" + b.id + " 移至預約首位");
+          });
+      }
+      if (offset) action("上四筆",()=>{offset-=4;set(page);});
+      if (offset+4<roster.length) action("下四筆",()=>{offset+=4;set(page);});
+      action("個體名單",()=>set("名單"));
+      action("藥箱整備",()=>set("整備"));
     } else if (page === "定期") {
       action(v.circuit?"關閉連續巡檢":"開啟連續巡檢",()=>{
         toggleCircuit(v);
@@ -371,6 +405,7 @@ export function vetPanel(
             set(page, request(w, selected) || "已加入預約，請確認當班與工作區"),
           true,
         );
+      action("預約候診", () => { offset=0; set("候診"); });
       if (q) action("休養區進度", () => set("休養區"));
       else
         action("全區休養 $" + quoteWard(w, a.id).cost, () => {

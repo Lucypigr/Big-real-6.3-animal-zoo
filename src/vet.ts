@@ -354,14 +354,43 @@ export function vetHolds(w: World, a: Animal) {
   const v = w.vet;
   return v?.target === a.id && v.progress > 0;
 }
-function pick(w: World, v: Vet, from = gate) {
+// Keep the current visit in progress. The next dispatch still applies acuity,
+// access, work zone and medication checks before comparing appointment order.
+export function prioritizeVisit(w: World, id: number) {
+  const v = w.vet;
+  if (!v || !v.orders.includes(id)) return "預約已失效";
+  if (v.target === id) return "已出診";
+  if (v.orders[0] === id) return "已是首筆預約";
+  v.orders.splice(v.orders.indexOf(id), 1);
+  v.orders.unshift(id);
+  return "";
+}
+
+export function visitQueue(w: World) {
+  const status = new Map<number,string>();
+  const v = w.vet;
+  if (v?.orders.length) {
+    pick(w, v, gate, status);
+    if (v.target !== undefined)
+      status.set(v.target, v.progress ? "診察中" : "已出診");
+  }
+  return status;
+}
+
+function pick(w: World, v: Vet, from = gate, status?: Map<number,string>) {
   const list = [];
   for (const a of w.animals) {
-    if (climbing(a) || w.watch?.incident?.id === a.id) continue;
+    if (climbing(a) || w.watch?.incident?.id === a.id) {
+      status?.set(a.id, climbing(a) ? "待落地" : "救援中");
+      continue;
+    }
     const outside = !inZone(a, v.zone);
     const r=v.rounds?.[a.id];
     const due=!!r && r.due<=w.time && (r.retry??0)<=w.time;
-    if (outside && (!v.relief || !due || w.time < r.due + reliefDelay)) continue;
+    if (outside && (!v.relief || !due || w.time < r.due + reliefDelay)) {
+      status?.set(a.id, "區外，請改全園");
+      continue;
+    }
     // A pre-existing local appointment can be satisfied by the same visit,
     // but must not promote an outside round ahead of local appointments.
     const order = outside ? -1 : v.orders.indexOf(a.id);
@@ -371,15 +400,18 @@ function pick(w: World, v: Vet, from = gate) {
       !v.stock &&
       (order < 0 ||
         v.history.some((r) => r.id === a.id && r.outcome === "缺藥"))
-    )
+    ) {
+      status?.set(a.id, "缺藥，請補藥");
       continue;
+    }
     if (
       order < 0 && !due &&
       v.history.some((r) => r.id === a.id && w.time - r.at < 300)
     )
       continue;
     const path = meeting(w, from, a);
-    if (path)
+    if (!path) status?.set(a.id, "不通，請查工作門與岸線");
+    else
       list.push({
         id: a.id,
         order: order < 0 ? (due ? v.orders.length : Infinity) : order,
@@ -397,6 +429,13 @@ function pick(w: World, v: Vet, from = gate) {
       a.score - b.score ||
       a.id - b.id,
   );
+  if (status) {
+    let n = 0;
+    for (const item of list) {
+      if (item.id === v.target) continue;
+      status.set(item.id, "候選 " + ++n + (item.scheduled ? " · 定巡" : ""));
+    }
+  }
   return list[0];
 }
 export function vetTick(w: World, occupied: Map<number, number>) {

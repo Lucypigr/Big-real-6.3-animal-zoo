@@ -1,0 +1,17 @@
+{
+  "version": "0.2.67",
+  "localOnly": true,
+  "bytes": 441707683,
+  "count": 274,
+  "largest": "era.js",
+  "maxBytes": 9328266,
+  "models": 258,
+  "runtime": {
+    "assets/index--FeOOEbg.css": "1b2734becbedc2f5ed8b5d99d6e594ae185a93cd49602af3f4ed46cf5d2f814a",
+    "assets/index-D77ZGUun.js": "582ccc10abf5684a303aea7f48622919ad4647470997018a97210b8ee25075f5",
+    "era.js": "de09510cb99f674917dd8c868e9f5091c5f438fdbba852386699c480824f2488",
+    "forecast.worker.js": "b362a260b25bfe1bc38be9edf749f87e0ac02fec61fe55dc40496b0739e08a5a",
+    "index.html": "ec10723b13a8df51126021fbe3444fec5f5a874c7cbb0e649cecdb63ecf21e3d"
+  },
+  "tree": "7e09219a1fb575cc1ec0bd5e7407e3470ab4c0a6fdcaa73dcfa3ba8140614323"
+}

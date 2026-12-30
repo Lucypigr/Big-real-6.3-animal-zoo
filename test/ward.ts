@@ -16,7 +16,7 @@ import {
   protectedContact,
   protection,
 } from "../src/ward.ts";
-import { recruit, request, shift } from "../src/vet.ts";
+import { recruit, request, shift, prioritizeVisit } from "../src/vet.ts";
 import { decode } from "../src/archive.ts";
 import { begin } from "../src/family.ts";
 import { openLedger } from "../src/finance.ts";
@@ -144,4 +144,17 @@ test("檢疫熱圖區分來源病例、接觸警示、保護和二次病例", ()
   assert.equal(closeWard(w, true), "");
   run(w, 100);
   assert.match(readings()[1].detail, /棲熱 · 接觸 #1/);
+});
+
+test("提前休養區排單再讀檔，取消時只撤回區內新增的預約", () => {
+  const w = demo();
+  recruit(w);
+  assert.equal(request(w, 1), "");
+  assert.equal(openWard(w, 1), "");
+  assert.equal(prioritizeVisit(w, 2), "");
+  const saved = load(w);
+  assert.deepEqual(saved.vet!.orders, [2, 1]);
+  assert.deepEqual(saved.vet!.ward!.queued, [2]);
+  assert.equal(closeWard(saved, true), "");
+  assert.deepEqual(load(saved).vet!.orders, [1]);
 });
