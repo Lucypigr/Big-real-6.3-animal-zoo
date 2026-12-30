@@ -5,11 +5,11 @@
 ---|---|---|---|---|---|---|---
 核心循環與原創性 | 01–02 | [雙岸羚谷](docs/river-g2.jpg)、建園與看動物 | 首頁 | sim | 待實機 | 進行中 | 深度與品質
 生涯、挑戰、沙盒、多園區、地圖 | 03 | [八項沙盒開關](docs/sandbox-g2.jpg)、六站通關、重試、八地形、[策略年鑑](docs/trends-g2.jpg)、同檔四園、撥款、[家系遷園](docs/relocate-g2.jpg)、[跨園紀念](docs/lineage-g2.jpg)、聯合保育與原研複核 | 存檔 → 新遊戲、營運 → 多園區 | trends、sandbox、journey、parks、alliance | [模式](docs/journey-g2.jpg)、[分園](docs/parks-g2.jpg) | 進行中 | 多年營運實景、地域深化與沙盒細項
-社群及藍圖交換 | 03、12 | 署名、藍圖、完整園區和挑戰情境 JSON | 建造、存檔 | plots、exchange | [觸控交換](docs/exchange-g2.jpg) | 進行中 | 線上持久服務未確認、任務自由編輯
+社群及藍圖交換 | 03、12 | [八類自訂目標](docs/challenge-0232.md)、署名、藍圖、完整園區和挑戰情境 JSON | 建造、存檔 | plots、exchange | [觸控交換](docs/exchange-g2.jpg) | 進行中 | 線上持久服務未確認、多人任務與自訂事件腳本
 物種及正式美術 | 04、20–22 | 近觀 | 追蹤 | [252 個 GLB](docs/park-batch-0226.json) | [獵豹與雪豹](docs/felids-0222.jpg)、[攀爬靈長類](docs/primates-g2.jpg)、[長頸蜥腳](docs/sauropods-g2.jpg)、[長鼻象類](docs/elephants-g2.jpg)、[蹠行熊科](docs/bears-g2.jpg)、[鴨嘴龍科](docs/hadrosaurs-g2.jpg)、[甲龍類](docs/ankylosaurs-g2.jpg)、[荒漠羚羊](docs/bovids-g2.jpg)、[劍龍類](docs/stegosaurs-g2.jpg)、[底棲鰩科](docs/skates-g2.jpg)、 [大型貓科](docs/felids-g2.jpg)、 [小型齒鯨](docs/cetaceans-g2.jpg)、[滄龍類](docs/mosasaurs-g2.jpg)、[蛇頸龍類](docs/plesiosaurs-g2.jpg)、 [馳龍](docs/dromaeosaurs-g2.jpg)、 [角龍](docs/ceratopsians-g2.jpg)、[淡水龜](docs/terrapins-g2.jpg)、[長尾翼龍](docs/pterosaurs-g2.jpg)、[魚龍](docs/ichthyosaurs-g2.jpg)、[鹿科](docs/cervids-g2.jpg)、[三種底棲貓鯊](docs/catsharks-g2.jpg)、[雙狐](docs/foxes-01116.jpg)、[低伏合弓類](docs/permian-01114.jpg)、 [雙背鰭](docs/percids-01113.jpg)、 [斑馬三園](docs/herd-01112.jpg)、 [馬科與猛禽分齡](docs/age-0187.jpg)、四足、[四種魚鰭膜](docs/fins-01109.jpg)、[分齡背鰭](docs/fin-age-0177.jpg)與[鰓蓋](docs/gills-0191.jpg)、[猛禽足部](docs/grip-0193.jpg) | 進行中 | 84 種待驗、獨立骨架與正式音景
 動物 AI／生態 | 05 | [富化](docs/enrichment-g2.jpg)、[取食](docs/meal-0195.jpg)、[食水讓路](docs/lanes-01106.jpg)、飲水、休息、[避開人群](docs/quiet-0222.json)、[施工警戒](docs/startle-01100.jpg) | 照護、福利巡查 | sim、[水面接觸](docs/contact-0186.jpg)、[單列水道](docs/channel-0178.jpg) | 追蹤 | 進行中 | 完整氣候、日夜與動作同步
 個體／社群 | 05 | [個性與熟伴](docs/bonds-g2.jpg)、[群體帶隊](docs/herd-g2.jpg)、[觀察紀錄](docs/herd-study-g2.jpg)、接近同伴、互動紀錄、魚群同框 | 營運 → 動物清單 | sim、memory、bonds、herd | [先後回望](docs/greetings-0188.jpg) | 進行中 | 跨群移動、物種特定階序、身體避讓
-移動域 | 05 | [破口轉身與倒退](docs/rescue-0231.jpg)、[六種飛行淨空](docs/flight-0230.jpg)、[跨架通行](docs/grove-0222.md)、[大貓疾跑](docs/gallop-0226.md)、[攀爬與折返](docs/canopy-0221.md)、[四足草坡](docs/grade-01105.jpg)、涉水、魚群游動與[猛禽起落](docs/flight-adult-01104.jpg)、[越坡](docs/ridge-01110.jpg) | 追蹤 | sim | 高度插值與動作取樣 | 進行中 | 游泳步態、空中轉向、多向分岔與足部接觸、潛水
+移動域 | 05 | [隔離點與茶屋](docs/pivot-0232.jpg)、[破口轉身與倒退](docs/rescue-0231.jpg)、[六種飛行淨空](docs/flight-0230.jpg)、[跨架通行](docs/grove-0222.md)、[大貓疾跑](docs/gallop-0226.md)、[攀爬與折返](docs/canopy-0221.md)、[四足草坡](docs/grade-01105.jpg)、涉水、魚群游動與[猛禽起落](docs/flight-adult-01104.jpg)、[越坡](docs/ridge-01110.jpg) | 追蹤 | sim | 高度插值與動作取樣 | 進行中 | 游泳步態、空中轉向、多向分岔與足部接觸、潛水
 棲地混養 | 06 | [六種雙區演練與隔離試算](docs/boundary-0223.md)、[樹棲攀爬架](docs/canopy-g2.jpg)、隔離、草食共棲、追逐預警暫停、逃避與分流 | 福利巡查、混養管理 | canopy、climb、extension、mixing、partition | [隔離](docs/boundary-g2.jpg)、 [追逐](docs/mixing-g2.jpg) | 進行中 | 完整圍護安全性、跨域混養與長期關係
 福利與獸醫 | 07 | [診療站](docs/clinic-g2.jpg)、[定期巡檢](docs/rounds-g2.jpg)、補給、[巡診](docs/vet-g2.jpg)、緊急照護、治療與[全區休養](docs/ward-g2.jpg) | 照護檢查、獸醫巡診 | clinic、rounds、ward、vet、sim、recovery-touch | [姿勢](docs/recovery-0196.jpg) | 進行中 | 獨立醫療建築、診斷種類、臨終照護
 救援放歸 | 07 | 委託救援、檢疫、康復、安置或送返、[交接追蹤](docs/monitor-g2.jpg) | 圖鑑與研究 | institute、monitor | [救援](docs/research-g2.jpg) | 進行中 | 運輸路線、長期野外個體模擬
@@ -1163,3 +1163,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 0.2.31
 [連站檢修及回欄](docs/paired-0231.md)。22 個相關測試檔通過，無失敗或跳過。連站另補改區案例後單檔四項通過。Chromium SwiftShader 390×844 觸控派工及讀檔通過。最後調整回欄步態後建置及 268 檔靜態檢查通過，740×420 八種 184 幀近景抽樣通過朝向及破口範圍檢查。未跑正式版全庫回歸、長測或實機。
+
+## 0.2.32
+[自訂挑戰](docs/challenge-0232.md) 14 個相關測試檔通過，零失敗或跳過。補充指標實績後 custom 單檔四項通過。建置、268 檔靜態核對、390×844 觸控編輯至重試通過。沿用上版動物場景，三物種轉身與建物抽樣 165 幀通過。未測全庫、長時效能與 iPhone。

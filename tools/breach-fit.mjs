@@ -38,6 +38,7 @@ try {
   });
   const rows = [];
   const herd = !!process.env.HERD && !wings;
+  const interval = process.env.PIVOT ? 1 : 5;
   for (const species of dense
     ? [dense]
     : wings
@@ -58,7 +59,7 @@ try {
     while (!w.watch.report && w.time < 2200) {
       tick(w);
       const e = w.watch.incident;
-      if (herd && e?.stage === "隔離" && e.work && e.work % 5 === 0)
+      if (herd && e?.stage === "隔離" && e.work && e.work % interval === 0)
         frames.push({ key: "轉身" + e.work, w: structuredClone(w) });
       if (!e || !["越界", "引導"].includes(e.stage)) continue;
       const a = w.animals.find((a) => a.id === e.id);
@@ -72,7 +73,7 @@ try {
       assert.ok(
         frames.length >= 16 && frames.some((f) => f.key.startsWith("引導")),
       );
-    else assert.equal(frames.length, herd ? 23 : 16, species);
+    else assert.equal(frames.length, herd ? 15 + 40 / interval : 16, species);
     await p.evaluate(
       ({ w, herd }) => {
         const { v } = lab;
@@ -109,15 +110,20 @@ try {
         key.endsWith("4") ||
         key.endsWith("3") ||
         key === "轉身20" ||
+        key === "轉身15" ||
+        key === "轉身25" ||
         key === "引導2";
       const { jpg, ...data } = await p.evaluate(
-        ({ w, capture }) => {
+        ({ w, capture, checkGround }) => {
           const v = lab.v;
           Object.assign(lab.world(), w);
           const root = pose(w.watch.incident.id),
             c = v.position(w.watch.incident.door);
           const bounds = [];
-          if (new URLSearchParams(location.search).has("wings")) {
+          if (
+            checkGround ||
+            new URLSearchParams(location.search).has("wings")
+          ) {
             for (const tile of [50, 52]) {
               const boxes = v.structures.get(tile);
               if (!boxes?.length) throw Error("missing geometry " + tile);
@@ -179,7 +185,7 @@ try {
                 .split(",")[1],
           };
         },
-        { w: s, capture },
+        { w: s, capture, checkGround: herd },
       );
       assert.ok(data.vertices > 0 && data.lod === "");
       rows.push({ species, key, time: s.time, ...data });

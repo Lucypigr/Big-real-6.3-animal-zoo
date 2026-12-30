@@ -575,3 +575,6 @@ docs/flight-0230.jpg、docs/zones-0230.jpg、docs/linked-0230.jpg 為本專案 C
 
 ## 0.2.31
 docs/packed-0231.jpg、docs/next-0231.jpg 為本專案觸控測試實景。docs/rescue-0231.jpg 為本專案八種動物實景截圖拼接。沿用本檔既有模型與材質授權，未引入外部資產。
+
+## 0.2.32
+docs/challenge-0232.jpg 和 docs/pivot-0232.jpg 為本專案測試截圖拼接，docs/tea-0232.json 為原創離線情境，沿用既有專案資產。本輪無新增第三方素材。

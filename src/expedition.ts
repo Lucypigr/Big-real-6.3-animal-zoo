@@ -1,3 +1,8 @@
+import {
+  type Challenge,
+  validateChallenge,
+  objectives,
+} from "./customChallenge.ts";
 import type { World } from "./world.ts";
 import { catalog } from "./fauna.ts";
 import { extinct } from "./institute.ts";
@@ -60,6 +65,7 @@ export const aides = [
 export type Aid = (typeof aides)[number];
 export type Expedition = {
   version: 1;
+  custom?: Challenge;
   mode: Mode;
   stage: number;
   region: number;
@@ -73,6 +79,8 @@ export type Expedition = {
   best: number;
 };
 export const limits = [1500, 2100, 1100, 3600, 1800, 12500];
+export const deadline = (e: Expedition) =>
+  e.custom ? e.custom.seconds * 10 : limits[e.stage];
 export function capital(e?: Expedition) {
   return e?.mode === "沙盒" && e.rules.includes("創作資金") ? 1000000 : 6000;
 }
@@ -83,6 +91,7 @@ type Objective = [string, number, number];
 export function tasks(w: World): Objective[] {
   const e = w.expedition;
   if (!e || e.mode === "沙盒") return [];
+  if (e.custom) return objectives(w, e.custom);
   const rows: Objective[] = [];
   const cases = w.institute?.cases ?? [];
   const required = (name: string, now: number, target: number) =>
@@ -158,7 +167,7 @@ export function tasks(w: World): Objective[] {
 export function judge(w: World) {
   const e = w.expedition;
   if (!e || e.result || e.mode === "沙盒" || w.time % 10 !== 0) return;
-  const limit = limits[e.stage];
+  const limit = deadline(e);
   const success = tasks(w).every(([, value, goal]) => value >= goal);
   if (!success && (e.mode === "生涯" || w.time < limit)) return;
   e.result = success ? "過關" : "逾時";
@@ -195,11 +204,19 @@ export function validExpedition(w: World) {
     !num(e.best, 1500)
   )
     return false;
+  if (e.custom !== undefined) {
+    if (e.mode !== "挑戰" || e.stage !== 0) return false;
+    try {
+      validateChallenge(e.custom);
+    } catch {
+      return false;
+    }
+  }
   if (e.result === undefined)
     return (
       e.finished === undefined &&
       e.score === undefined &&
-      (e.mode !== "挑戰" || w.time < limits[e.stage])
+      (e.mode !== "挑戰" || w.time < deadline(e))
     );
   if (
     e.mode === "沙盒" ||
@@ -212,8 +229,8 @@ export function validExpedition(w: World) {
   )
     return false;
   return e.result === "逾時"
-    ? e.mode === "挑戰" && e.finished === limits[e.stage] && e.score === 0
+    ? e.mode === "挑戰" && e.finished === deadline(e) && e.score === 0
     : e.result === "過關" &&
         e.score >= 100 &&
-        (e.mode === "生涯" || e.finished <= limits[e.stage]);
+        (e.mode === "生涯" || e.finished <= deadline(e));
 }

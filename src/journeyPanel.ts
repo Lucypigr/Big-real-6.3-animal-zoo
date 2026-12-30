@@ -3,6 +3,7 @@ import {
   chapters,
   regions,
   limits,
+  deadline,
   tasks,
   type Mode,
   type Aid,
@@ -169,14 +170,14 @@ export function journeyPanel(
     return;
   }
   if (!e) return;
-  const [title, story, hint] = chapters[e.stage];
+  const [title, story, hint] = e.custom ? ["自訂任務","在時限內同時達成所有目標。","同一組目標、地圖與種子可重試，保留最佳成績。"] : chapters[e.stage];
   const summary = () =>
     [
       e.mode + "　／　" + (e.mode === "沙盒" ? regions[e.region] : title),
       e.result
         ? e.result + " · " + e.score + " 分 · 最佳 " + e.best + " 分"
         : e.mode === "挑戰"
-          ? "剩餘 " + Math.ceil((limits[e.stage] - w.time) / 10) + " 秒"
+          ? "剩餘 " + Math.ceil((deadline(e) - w.time) / 10) + " 秒"
           : "種子 " + e.seed,
     ].join("\n");
   p.textContent = summary();

@@ -31,6 +31,7 @@ export function newPark(
   rules: Aid[] = [],
   history: number[] = [],
   best = 0,
+  custom?: Expedition["custom"],
 ) {
   const w = fresh();
   const e: Expedition = {
@@ -42,6 +43,7 @@ export function newPark(
     rules: [...rules],
     history: [...history],
     best,
+    ...(custom !== undefined ? {custom:structuredClone(custom)} : {}),
   };
   w.expedition = e;
   if (!validExpedition(w)) throw Error("無效的任務或地圖");
@@ -96,6 +98,7 @@ export function replay(w: World, advance = false) {
       e.rules,
       e.history,
       e.best,
+      e.custom,
     ), false);
   if (
     e.mode !== "生涯" ||

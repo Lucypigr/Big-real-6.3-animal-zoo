@@ -756,3 +756,4 @@ section:has(#companions) select {
 }
 #companions button {width:calc(100% - 6px);text-align:left;line-height:1.45;}
 section:has(#companions) small {display:block;margin:9px 3px;line-height:1.5;}
+.exchange label[hidden] { display:none; }

@@ -1,3 +1,4 @@
+import { type Challenge, validateChallenge } from "./customChallenge.ts";
 import { decode } from "./archive.ts";
 import { catalog, type World } from "./world.ts";
 import { chapters, regions } from "./expedition.ts";
@@ -7,7 +8,12 @@ import { fits } from "./storage.ts";
 const stamp = "biosphere.exchange";
 const modes = ["完整園區", "挑戰情境"] as const;
 export type Format = (typeof modes)[number];
-type Scenario = { stage: number; region: number; seed: number };
+export type Scenario = {
+  custom?: Challenge;
+  stage: number;
+  region: number;
+  seed: number;
+};
 type Document = {
   format: typeof stamp;
   version: 1;
@@ -126,15 +132,29 @@ export function unpack(raw: string) {
     new Date(m.date).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" }) +
     "\n";
   if (m.kind === "挑戰情境") {
-    exact(m.data, ["stage", "region", "seed"]);
+    const custom = m.data?.custom;
+    exact(m.data, [
+      "stage",
+      "region",
+      "seed",
+      ...(custom !== undefined ? ["custom"] : []),
+    ]);
+    if (custom !== undefined) validateChallenge(custom);
     if (m.species.length) throw Error("情境不應帶入動物");
     const { stage, region, seed } = m.data as Scenario;
-    const world = newPark("挑戰", stage, region, seed);
+    const world = newPark("挑戰", stage, region, seed, [], [], 0, custom);
     return {
       world,
       info:
         head +
-        chapters[stage][0] +
+        (custom
+          ? "自訂任務 · " +
+            custom.seconds +
+            " 秒\n" +
+            world
+              .expedition!.custom!.goals.map(([k, n]) => k + " " + n)
+              .join("、")
+          : chapters[stage][0]) +
         " · " +
         regions[region] +
         " · 種子 " +

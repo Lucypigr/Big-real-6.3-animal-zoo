@@ -1,5 +1,6 @@
+import { metrics, type Metric } from "./customChallenge.ts";
 import { fileLimit } from "./storage.ts";
-import { exchange, unpack } from "./exchange.ts";
+import { exchange, unpack, type Scenario } from "./exchange.ts";
 import { chapters, regions } from "./expedition.ts";
 import type { World } from "./world.ts";
 
@@ -30,11 +31,7 @@ export function exchangePanel(
   const msg = document.createElement("p");
   msg.setAttribute("role", "status");
   form.after(msg);
-  function download(scenario?: {
-    stage: number;
-    region: number;
-    seed: number;
-  }) {
+  function download(scenario?: Scenario) {
     try {
       version++;
       candidate = undefined;
@@ -71,25 +68,92 @@ export function exchangePanel(
   }
   const stage = choose(
     "挑戰",
-    chapters.map((c) => c[0]),
-    w.expedition?.stage ?? 0,
+    [...chapters.map((c) => c[0]), "自訂任務"],
+    w.expedition?.custom ? chapters.length : (w.expedition?.stage ?? 0),
   );
   const region = choose("地圖", regions, w.expedition?.region ?? 0);
   const seed = field("種子", String(w.expedition?.seed ?? w.seed >>> 0), 10);
   settings.append(seed.parentElement!);
-  settings.append(
-    action("匯出挑戰情境", () => {
-      if (!/^\d{1,10}$/.test(seed.value) || Number(seed.value) > 0xffffffff) {
-        msg.textContent = "種子請填 0 至 4294967295 的整數";
-        return;
-      }
-      download({
+  const current = w.expedition?.custom;
+  const editor = document.createElement("div");
+  settings.append(editor);
+  const seconds = field("限時秒數", String(current?.seconds ?? 180), 4);
+  seconds.inputMode = "numeric";
+  editor.append(seconds.parentElement!);
+  const note = document.createElement("p");
+  note.textContent = "30–1250 秒內同時完成一至三項。請試玩確認難度後再分享。";
+  editor.append(note);
+  const keys = Object.keys(metrics) as Metric[];
+  const rows = [0, 1, 2].map((i) => {
+    const g = current?.goals[i];
+    const choice = choose(
+      "目標" + (i + 1),
+      ["不使用", ...keys],
+      g ? keys.indexOf(g[0]) + 1 : i ? 0 : 1,
+    );
+    const amount = field("數量" + (i + 1), String(g?.[1] ?? (i ? 1 : 8)), 4);
+    amount.inputMode = "numeric";
+    editor.append(choice.parentElement!, amount.parentElement!);
+    const sync = () => {
+      amount.parentElement!.hidden = !choice.selectedIndex;
+      amount.disabled = !choice.selectedIndex;
+      if (choice.selectedIndex)
+        amount.placeholder = "1–" + metrics[keys[choice.selectedIndex - 1]];
+    };
+    choice.onchange = sync;
+    sync();
+    return { choice, amount };
+  });
+  stage.onchange = () => {
+    editor.hidden = stage.selectedIndex !== chapters.length;
+  };
+  editor.hidden = stage.selectedIndex !== chapters.length;
+  function design(play: boolean) {
+    ++version;
+    candidate = undefined;
+    confirmButton.hidden = true;
+    try {
+      if (!/^\d{1,10}$/.test(seed.value) || Number(seed.value) > 0xffffffff)
+        throw Error("種子請填 0 至 4294967295 的整數");
+      const scenario: Scenario = {
         stage: stage.selectedIndex,
         region: region.selectedIndex,
         seed: Number(seed.value),
-      });
-    }),
+      };
+      if (stage.selectedIndex === chapters.length) {
+        const integer = (v: string) => (/^\d+$/.test(v) ? Number(v) : 0);
+        scenario.stage = 0;
+        scenario.custom = {
+          seconds: integer(seconds.value),
+          goals: rows
+            .filter((r) => r.choice.selectedIndex)
+            .map((r) => [
+              keys[r.choice.selectedIndex - 1],
+              integer(r.amount.value),
+            ]),
+        };
+      }
+      if (!play) return download(scenario);
+      const output = unpack(exchange(w, title.value, author.value, scenario));
+      candidate = output.world;
+      msg.textContent =
+        output.info + "\n開啟會更新「切換前」備份，手動存檔保留。";
+      settings.open = false;
+      confirmButton.hidden = false;
+    } catch (e) {
+      msg.textContent = (e as Error).message;
+    }
+  }
+  settings.append(
+    action("預覽試玩", () => design(true)),
+    action("匯出挑戰情境", () => design(false)),
   );
+  form.addEventListener("input", () => {
+    ++version;
+    candidate = undefined;
+    confirmButton.hidden = true;
+    msg.textContent = "";
+  });
   let candidate: World | undefined,
     version = 0;
   const confirmButton = action(
