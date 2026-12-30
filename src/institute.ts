@@ -1,3 +1,4 @@
+import { rangeTick, rangeReport } from "./range.ts";
 import {holdDig,validDig,odds,isSite,type Dig,type DigRecord} from "./dig.ts";
 import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
 import { fastTrack } from "./trends.ts";
@@ -256,6 +257,7 @@ export function caseHold(w: World) {
 }
 export function fieldTick(w: World) {
   if (w.institute?.monitor?.live) fieldSurvey(w);
+  if (w.institute?.monitor?.range) rangeTick(w);
   const c = w.institute?.current;
   const waiting = w.institute?.waiting?.[0];
   if (!c && waiting) commission(w,waiting,extinct(waiting) ? "發掘" : "救援");
@@ -384,6 +386,8 @@ export function validInstitute(w: World) {
   if (!validDig(w,extinct)) return false;
   if (!validMonitor(w) || !validCourse(w)) return false;
   credit += s.monitor?.completed ?? 0;
+  const study = s.monitor?.range;
+  if (study) credit += study.prior + Number(rangeReport(study,w.time,s.seed).success);
   credit += Math.floor((s.course?.completed ?? 0) / 4);
   if (!validLetters(s, w.time)) return false;
   for (const item of s.letters?.history ?? [])

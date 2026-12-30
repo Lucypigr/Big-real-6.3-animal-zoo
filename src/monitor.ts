@@ -1,3 +1,4 @@
+import { validRange, type RangeStudy } from "./range.ts";
 // Optional field work follows a single handover. The park never creates a
 // second resident or rolls its visitor RNG to simulate the field team.
 import { catalog, type World, type Species, gate } from "./world.ts";
@@ -17,6 +18,7 @@ type Mission = {
   records: Observation[];
 };
 export type Monitoring = {
+  range?: RangeStudy;
   completed: number;
   aborted: number;
   live?: Mission;
@@ -166,5 +168,5 @@ export function validMonitor(w: World) {
     )
       return false;
   }
-  return !(b.live && b.last && b.live.serial <= b.last.serial);
+  return !(b.live && b.last && b.live.serial <= b.last.serial) && validRange(w);
 }

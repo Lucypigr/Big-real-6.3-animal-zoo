@@ -1,3 +1,4 @@
+import { ageDays, enrollRange, intervene, rangeReport, responses } from "./range.ts";
 import {digPanel} from "./digPanel.ts";
 import {pending,sites,eventFor} from "./dig.ts";
 import { hatchStatus, recallHatch } from "./hatch.ts";
@@ -126,6 +127,36 @@ export function fieldPanel(
     const m = book?.live;
     const previous = book?.last;
     const summary = add("p", "");
+    const study = book?.range;
+    const day = study && ageDays(study,w.time);
+    const report = study && rangeReport(study,w.time,s.seed);
+    if (previous && previous.score>=80 && previous.records.length>=3 &&
+        previous.serial!==study?.serial && (!study || report?.done)) {
+      action("年度觀察 $50",()=>run(()=>enrollRange(w),"已啟用 12 日觀察，使用 1 份耗材"));
+      add("small","觀察上次成功追蹤的個體。下次交接結案將更新候選，新觀察會替換舊報告。");
+    }
+    let countdown: HTMLElement | undefined;
+    if(study && report && day!==undefined){
+      const location=canRelease(study.species)?"原棲地":"保護區";
+      add("p",location+" · "+study.species+" #"+study.serial+" · "+report.place+
+        "\n體況 "+report.health+" · 體力 "+report.energy+" · 到訪 "+[1,2,4].filter(bit=>bit&report.visited).length+"/3 區");
+      if(!report.done){
+        countdown=add("small","");
+        add("p","第 "+(day+1)+" 日預報 · "+report.forecast+(report.action?" · 已派 "+report.action:""));
+        if(!report.action)for(const task of responses)
+          action(task+" $30",()=>run(()=>intervene(w,task),"已派出巡護隊"));
+        add("small","每日可派一次，耗材 1。短缺時恢復食源，受阻時清理通道，庇護受損時修復。每天 60 秒，野外活動不因研究站斷電停止。第 12 日結束時到訪三區、體況至少 80 且體力至少 50，得 1 保育點。");
+      }else add("p",report.success?"年度適應成功 · 已得 1 保育點":"年度未達標 · 合作單位接手照護");
+      if(report.rows.length){
+        const detail=add("details","");
+        const title=document.createElement("summary");
+        title.textContent="逐日行蹤 · "+report.rows.length+" 日";
+        detail.append(title);
+        for(const row of [...report.rows].reverse()){
+          const line=document.createElement("p");line.textContent=row;detail.append(line);
+        }
+      }
+    }
     const waiting = !!m?.remaining;
     if (m) {
       if (!waiting)
@@ -149,14 +180,19 @@ export function fieldPanel(
       );
     add(
       "small",
-      "每 30 秒一次觀察，天候會延長調查，停電時暫停。依跡象選擇行動，每次 $25 和耗材 1。吻合 +20，偏離 −10。至少 3 次且穩定度達 80 得 1 保育點，最多 6 次。",
+      "交接初期每 30 秒一次觀察，天候會延長調查，停電時暫停。依跡象選擇行動，每次 $25 和耗材 1。吻合 +20，偏離 −10。至少 3 次且穩定度達 80 得 1 保育點，最多 6 次。",
     );
     for (const r of [...((m ?? previous)?.records ?? [])].reverse())
       add("p", r.at / 10 + " 秒 · " + r.measure + " · 穩定度 " + r.score);
     const update = () => {
-      if (waiting !== !!m?.remaining) {
+      if (waiting !== !!m?.remaining || (study && ageDays(study,w.time)!==day)) {
+        state.message = "";
         refresh();
         return;
+      }
+      if (countdown && study) {
+        const label="下次回報剩 "+Math.ceil((600-(w.time-study.start)%600)/10)+" 秒";
+        if(countdown.textContent!==label)countdown.textContent=label;
       }
       p.textContent = header();
       summary.textContent =

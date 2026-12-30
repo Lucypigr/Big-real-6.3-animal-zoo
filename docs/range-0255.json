@@ -1,0 +1,1010 @@
+[
+  {
+    "species": "黑鳶",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      26,
+      22,
+      false
+    ]
+  },
+  {
+    "species": "白腹海鵰",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      26,
+      22,
+      false
+    ]
+  },
+  {
+    "species": "哈斯特鷹",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      18,
+      38,
+      false
+    ]
+  },
+  {
+    "species": "虹鱒",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "北極紅點鮭",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "北極茴魚",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "河鱸",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "黃鱸",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "玻璃梭鱸",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "錦鯉",
+    "mode": "保護區",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "赤狐",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      56,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "北極狐",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "普氏野馬",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "平原斑馬",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "格氏斑馬",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "山斑馬",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "楔齒龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "切齒龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "櫛椎龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "基龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "異齒龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "灣鱷",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "小斑貓鯊",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "條紋貓鯊",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "豹紋貓鯊",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "梅花鹿",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "印度花鹿",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "白尾鹿",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "普通魚龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "狹翼魚龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "混魚龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "喙嘴翼龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      60,
+      47,
+      false
+    ]
+  },
+  {
+    "species": "矛頜翼龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      60,
+      47,
+      false
+    ]
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 98,
+    "unaided": [
+      6,
+      38,
+      false
+    ]
+  },
+  {
+    "species": "巴西龜",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "錦龜",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "鑽紋龜",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      56,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "祖尼角龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "原角龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "纖角龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "迅猛龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "恐爪龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "振元龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "蛇頸龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "海洋龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "絲萊龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "硬椎龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "龍骨齒龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "磷酸鹽龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "港灣鼠海豚",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      56,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "黑白海豚",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "赫氏矮海豚",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "釘狀龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "華陽龍",
+    "mode": "保護區",
+    "serial": 7,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "重慶龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "棘背鰩",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "波紋鰩",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "斑點鰩",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "虎",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "花豹",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      56,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "美洲獅",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "獵豹",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "雪豹",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "南非劍羚",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "彎角劍羚",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "旋角羚",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "甲龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "包頭龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      78,
+      56,
+      false
+    ]
+  },
+  {
+    "species": "祖魯龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "棕熊",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "亞洲黑熊",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "洞熊",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "副櫛龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "冠龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "臺灣獼猴",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "日本獼猴",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      56,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "獅尾獼猴",
+    "mode": "放歸",
+    "serial": 3,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      81,
+      56,
+      true
+    ]
+  },
+  {
+    "species": "歐羅巴龍",
+    "mode": "保護區",
+    "serial": 6,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "馬扎爾龍",
+    "mode": "保護區",
+    "serial": 4,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "阿馬加龍",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  },
+  {
+    "species": "非洲草原象",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      44,
+      40,
+      false
+    ]
+  },
+  {
+    "species": "亞洲象",
+    "mode": "放歸",
+    "serial": 2,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      68,
+      46,
+      false
+    ]
+  },
+  {
+    "species": "長毛象",
+    "mode": "保護區",
+    "serial": 5,
+    "health": 100,
+    "energy": 100,
+    "unaided": [
+      75,
+      62,
+      false
+    ]
+  }
+]

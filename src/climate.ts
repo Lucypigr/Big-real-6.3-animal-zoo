@@ -74,7 +74,10 @@ export function skyAt(c: Climate, time: number) {
   };
 }
 export function slowTransit(w: World, time = w.time) {
-  if (!w.climate || time % 4 !== 0) return false;
+  return time % 4 === 0 && adverseWeather(w,time);
+}
+export function adverseWeather(w: World, time = w.time) {
+  if (!w.climate) return false;
   const { weather } = skyAt(w.climate, time);
   return (
     (weather === "暴雨" && !!w.rainUntil) ||
