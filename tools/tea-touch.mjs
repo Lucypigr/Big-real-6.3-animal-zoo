@@ -53,6 +53,15 @@ try {
     assert.match(results[1],/8 杯（-5）/);
     await shot("detail");
     await tap("比較其他茶價");
+    await tap("試算三園日");
+    await plan.tap();
+    const daily=await p.locator("[data-tea-daily]").innerText();
+    assert.equal(daily.match(/第 [1-3] 日/g)?.length,3);
+    console.log(daily);
+    assert.deepEqual(await state(),original);
+    await shot("three");
+    await tap("比較其他茶價");
+    await tap("改看一園日");
     await p.setViewportSize({width:844,height:390});
     await plan.tap();
     await tap("套用每杯 $16");

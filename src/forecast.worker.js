@@ -20,7 +20,7 @@ self.onmessage = ({ data }) => {
   }
   if (data.kind === "tea") {
     for (const price of teaPrices)
-      self.postMessage(projectTea(data.world, data.site, price));
+      self.postMessage(projectTea(data.world, data.site, price, data.days));
     return;
   }
   if (data.kind === "species") {

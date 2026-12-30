@@ -456,3 +456,21 @@ test("漲價試算保留在途折扣，不重算開店前的歷史收入", () =>
   assert.equal(row.revenue, real.sales - w.sales);
   assert.ok(row.revenue < 16 * row.cups);
 });
+
+test("茶屋跨三日試算不重置庫存或在途報價，各日收入與缺貨逐格相符",()=>{
+ const w=demo();
+ assert.equal(edit(w,6,"茶屋"),"");
+ run(w,235);
+ const raw=JSON.stringify(w),row=projectTea(w,50,16,3);
+ assert.equal(JSON.stringify(w),raw);
+ assert.equal(setTeaPrice(w,50,16),"");
+ assert.equal(row.daily.length,3);
+ for(const day of row.daily){
+  const before=w.sales,own=teaRevenue(w.land[50]),cups=(w.land[6].cups??0)+(w.land[50].cups??0);
+  let empty=0;
+  for(let i=0;i<dayTicks;i++){tick(w);if(!w.land[50].stock)empty++}
+  assert.deepEqual(day,{revenue:w.sales-before,own:teaRevenue(w.land[50])-own,cups:(w.land[6].cups??0)+(w.land[50].cups??0)-cups,empty,end:w.cash});
+ }
+ assert.equal(row.daily.reduce((n,d)=>n+d.revenue,0),row.revenue);
+ assert.equal(row.daily.reduce((n,d)=>n+d.empty,0),row.details.find(d=>d.p===50)!.empty);
+});
