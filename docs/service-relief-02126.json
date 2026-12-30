@@ -1,0 +1,66 @@
+{
+  "version": "0.2.126",
+  "ticks": 6000,
+  "rows": [
+    {
+      "role": "導覽員",
+      "cover": false,
+      "reloads": 20,
+      "first": 389,
+      "primary": 4512,
+      "relief": 0,
+      "primaryPay": 630,
+      "reliefPay": 0,
+      "assisted": 64,
+      "reliefTasks": 0,
+      "all": 64,
+      "income": 384,
+      "cash": 1606
+    },
+    {
+      "role": "導覽員",
+      "cover": true,
+      "reloads": 20,
+      "first": 109,
+      "primary": 2931,
+      "relief": 3069,
+      "primaryPay": 406,
+      "reliefPay": 420,
+      "assisted": 72,
+      "reliefTasks": 33,
+      "all": 72,
+      "income": 432,
+      "cash": 1368
+    },
+    {
+      "role": "果攤員",
+      "cover": false,
+      "reloads": 20,
+      "first": 363,
+      "primary": 3459,
+      "relief": 0,
+      "primaryPay": 136,
+      "reliefPay": 0,
+      "assisted": 25,
+      "reliefTasks": 0,
+      "all": 62,
+      "income": 248,
+      "cash": 1747
+    },
+    {
+      "role": "果攤員",
+      "cover": true,
+      "reloads": 20,
+      "first": 258,
+      "primary": 2949,
+      "relief": 3051,
+      "primaryPay": 116,
+      "reliefPay": 120,
+      "assisted": 44,
+      "reliefTasks": 25,
+      "all": 62,
+      "income": 248,
+      "cash": 1557
+    }
+  ]
+}

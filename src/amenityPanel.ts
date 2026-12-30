@@ -54,7 +54,7 @@ export function amenityPanel(
           waste = w.cleaning?.sites[n];
         const text = [
           msg,
-          s.kind!=="鮮果攤"?"":!v?"自助 2 秒，果攤員到場後 1.4 秒。全園可聘一人。":
+          s.kind!=="鮮果攤"?"":!v?"自助 2 秒，果攤員到場後 1.4 秒。每園一名正班，替班可至員工班表增聘。":
           (v.circuit?"自動巡攤 · ":"果攤員 · ")+(v.site===undefined?(v.circuit?"等候開攤":"召回"):location(v.site)+(atCounter(w,v.site)?" 在攤":" 未到崗"))+" · "+shiftStatus(w,"果攤員")+
           " · 協助 "+v.served+" 人 · $"+rates.果攤員+"/10 秒（員工班表可調班）",
           s.kind==="鮮果攤" && v ? "本攤協助 "+(s.assisted??0)+" 人（自 0.2.83 起）"+(v.circuit?"。先完成原攤預訂，再按趕得上的訂單數與步行時間派工。":""):"",

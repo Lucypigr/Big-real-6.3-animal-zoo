@@ -1,3 +1,4 @@
+import { creditFieldTask } from "./shifts.ts";
 import { assistedTicks, atCounter, validVendor, type Vendor } from "./vendor.ts";
 import { postSite } from "./register.ts";
 import {
@@ -205,6 +206,7 @@ export function amenityTick(w: World, g: Guest) {
     if (++c.service < (assisted?assistedTicks:rule.ticks)) return "等待";
     if (assisted) {
       a.vendor!.served++;
+      creditFieldTask(w,"果攤員");
       s.assisted=(s.assisted??0)+1;
     }
     c.stock--;

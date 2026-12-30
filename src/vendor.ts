@@ -1,7 +1,7 @@
 import { gate, links, move, keeperSpeed, type World } from "./world.ts";
 import { allocate } from "./finance.ts";
 import { crewRoute, crewWay } from "./staffRoad.ts";
-import { setShift, closing, onShift, rates } from "./shifts.ts";
+import { setShift, closing, onShift, rates, standbyFee, reservePay } from "./shifts.ts";
 
 export type Vendor = {
   site?: number;
@@ -68,7 +68,7 @@ export function atCounter(w: World, p: number) {
 export function vendorTick(w: World) {
   const v = w.amenities!.vendor!;
   if (!onShift(w, "果攤員")) return;
-  if (++v.hours % 100 === 0) {
+  if (!w.shifts?.果攤員?.reserve?.active && ++v.hours % 100 === 0) {
     const pay = rates.果攤員;
     w.cash -= pay;
     w.spent += pay;
@@ -101,9 +101,12 @@ export function validVendor(w: World) {
     e.worked === v.hours &&
     Number.isSafeInteger(v.served) &&
     v.served >= 0 &&
-    v.served <= Math.min(v.hours, w.amenities!.served) &&
+    v.served <= w.amenities!.served &&
+    (e.reserve?.completed ?? 0) <= v.served &&
+    v.served - (e.reserve?.completed ?? 0) <= v.hours &&
     w.finance!.totals.wages >=
-      hireFee + Math.floor(v.hours / 100) * rates.果攤員 &&
+      hireFee + Math.floor(v.hours / 100) * rates.果攤員 +
+      (e.reserve ? standbyFee + reservePay(w,"果攤員") : 0) &&
     (v.site === undefined ||
       (Number.isInteger(v.site) &&
         w.amenities!.sites[v.site]?.kind === "鮮果攤")) &&

@@ -1,4 +1,4 @@
-import { onShift } from "./shifts.ts";
+import { onShift, creditFieldTask, reservePay, standbyFee } from "./shifts.ts";
 import {
   gate,
   serviceRules,
@@ -47,6 +47,9 @@ type Guide = {
 export type GuideService = Guide;
 export const attendance = (s: Guide) => 8 + 8 * s.packs - s.books;
 export const payrollGuide = (s: Guide) => 100 + Math.floor(s.hours / 100) * 14;
+export function guidePayroll(w: World) {
+  return payrollGuide(w.docent!) + (w.shifts?.導覽員?.reserve ? standbyFee + reservePay(w,"導覽員") : 0);
+}
 export const atBase = (s: Guide) =>
   s.staff.p === gate && !s.staff.path.length && s.staff.job === null;
 export const dwell = (s: Guide) => (s.trained ? 240 : 180);
@@ -177,7 +180,7 @@ export function guideTick(w: World) {
   }
   if (!onShift(w,"導覽員")) { if(s.rest)s.rest--; return; }
   if (!s.duty && atBase(s)) return;
-  if (++s.hours % 100 === 0) spend(w, 14, "wages");
+  if (!w.shifts?.導覽員?.reserve?.active && ++s.hours % 100 === 0) spend(w, 14, "wages");
   if (k.path.length) {
     move(k, keeperSpeed);
     if (!k.path.length && k.job !== null) s.arrived = w.time;
@@ -240,6 +243,7 @@ export function guided(w: World, g: World["guests"][number], n: Species) {
     return false;
   if (!lesson(w, n, true)) return false;
   s.books--;
+  creditFieldTask(w,"導覽員");
   s.last = n;
   s.taught[n] = (s.taught[n] ?? 0) + 1;
   if (s.fee) {
@@ -254,6 +258,7 @@ export function guided(w: World, g: World["guests"][number], n: Species) {
 }
 export function validGuide(w: World) {
   const s = w.docent;
+  const reserve = w.shifts?.導覽員?.reserve;
   const visits = [
     ...w.reviews,
     ...w.guests.flatMap((g) => (g.visit ? [g.visit] : [])),
@@ -276,7 +281,7 @@ export function validGuide(w: World) {
       s.paid,
       s.income,
     ].every(nat) ||
-    s.since + s.hours > w.time ||
+    s.since + s.hours + (reserve?.worked ?? 0) > w.time ||
     s.rest > 30 ||
     s.books > 24 ||
     s.paid > attendance(s) ||
@@ -293,7 +298,7 @@ export function validGuide(w: World) {
     !s.stops.every((p) => nat(p) && w.land[p]?.type === "觀景臺") ||
     (s.duty && !s.stops.length) ||
     s.next >= Math.max(1, s.stops.length) ||
-    w.finance.totals.wages < payrollGuide(s) ||
+    w.finance.totals.wages < guidePayroll(w) ||
     w.finance.totals.research < s.packs * 24 + Number(s.trained) * 65
   )
     return false;
@@ -311,7 +316,9 @@ export function validGuide(w: World) {
   }
   if (
     sum !== attendance(s) ||
-    sum * serviceRules.觀景臺.ticks > s.hours ||
+    (reserve?.completed ?? 0) > sum ||
+    (reserve?.completed ?? 0) * serviceRules.觀景臺.ticks > (reserve?.worked ?? 0) ||
+    (sum - (reserve?.completed ?? 0)) * serviceRules.觀景臺.ticks > s.hours ||
     sum > w.views ||
     (sum === 0
       ? s.last !== undefined

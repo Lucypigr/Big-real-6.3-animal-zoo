@@ -52,7 +52,43 @@ try {
   await tap("存檔");
   await tap(process.env.POND ? "河鱸池" : "示範園");
   await tap("營運");
-  if (process.env.RESERVE) {
+  if (process.env.SERVICE) {
+    const fruit = process.env.SERVICE === "fruit";
+    const role = fruit ? "果攤員" : "導覽員";
+    if (fruit) {
+      await p.setViewportSize({ width: 844, height: 390 });
+      for (const name of ["餐飲與衛生站","開放分組入園","選址建鮮果攤"]) await tap(name);
+      const [x,y] = await p.evaluate(() => {
+        const v=lab.v, a=v.position(36);
+        const r=a.constructor.Project(a,v.cam.getWorldMatrix().constructor.Identity(),
+          v.scene.getTransformMatrix(),v.cam.viewport.toGlobal(innerWidth,innerHeight));
+        return [r.x,r.y];
+      });
+      await p.touchscreen.tap(x,y);
+      for (const name of ["確認鮮果攤 $360","鮮果攤 G3","聘果攤員 $40","返回餐飲與衛生站","返回營運"]) await tap(name);
+    } else {
+      for (const name of ["現場導覽","設置研究站 $260","聘導覽員 $100","加入觀景臺 8,4","開始導覽","返回營運"]) await tap(name);
+    }
+    const open = ["員工班表","排班 · "+role];
+    for (const name of [...open,"晚班","增聘替班員 $90","替班耐力課 $80"]) await tap(name);
+    const mid = await advance(w=>fruit ? w.land[36].service===13 : w.time===100);
+    assert.ok(mid.shifts[role].reserve.active);
+    assert.equal(mid.shifts[role].reserve.completed,0);
+    for(const name of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(name);
+    assert.deepEqual(await state(),mid);
+    const taught = await advance(w=>w.shifts[role].reserve.completed===1);
+    assert.equal(taught.shifts[role].worked,0);
+    assert.ok(fruit ? taught.amenities.vendor.served===1 : taught.docent.income===6);
+    for(const name of ["營運",...open]) await tap(name);
+    assert.match(await p.locator("section").innerText(),/替班耐力結訓/);
+    await shot(role);
+    await tap("暫停替班");
+    await tap("全天");
+    const home=await advance(w=>!w.shifts[role].reserve.active);
+    assert.equal(home.shifts[role].worked,1);
+    assert.deepEqual(errors,[]);
+    console.log("PASS", role,mid.time,taught.time,home.time,home.shifts[role].reserve);
+  } else if (process.env.RESERVE) {
     for(const name of ["獸醫巡診","聘請獸醫 $120","改為僅預約","個體名單",/#1$/,"預約巡診","返回值班","返回營運","員工班表","排班 · 獸醫","晚班","增聘替班員 $90"]) await tap(name);
     const start=await state();
     assert.ok(start.shifts.獸醫.reserve.enabled);

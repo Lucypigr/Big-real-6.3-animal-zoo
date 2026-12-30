@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   demo,
+  hire,
   tick,
   edit,
   gate,
@@ -680,3 +681,105 @@ test("耐力課未到職、餘額不足、無替班與未付費或越界的進�
     assert.throws(()=>reload(bad));
   }
 });
+
+import { guidePayroll, attendance, atBase } from "../src/docent.ts";
+import { atCounter } from "../src/vendor.ts";
+function serviceShift(role: "導覽員" | "果攤員") {
+  let w = demo();
+  hire(w, false); // 隔離示範園原有的補給員薪資。
+  if (role === "導覽員") {
+    assert.equal(establish(w), "");
+    assert.equal(recruitGuide(w), "");
+    assert.equal(planGuide(w, 52), "");
+    assert.equal(duty(w), "");
+  } else {
+    w.parties = true;
+    w = amenityPlan(w, 36, "鮮果攤").world!;
+    assert.equal(hireVendor(w, 36), "");
+  }
+  assert.equal(setShift(w, role, "晚班"), "");
+  assert.equal(toggleReserve(w, role), "");
+  assert.equal(enrollField(w, role, true), "");
+  return w;
+}
+for (const r of ["導覽員", "果攤員"] as const) {
+  test(r + "替班本人完成服務才結訓，正班返勤不拆單，重載不重扣", () => {
+    let w = serviceShift(r);
+    const guide = r === "導覽員";
+    const originals = w.finance!.totals.wages;
+    until(w, () => (guide ? w.time === 100 : w.land[36].service === 13));
+    assert.equal(w.shifts![r]!.reserve!.completed, 0);
+    assert.match(trainingStatus(w.shifts![r]!.reserve!), /待完成/);
+    const stock = guide ? w.docent!.books : w.land[36].stock;
+    const sale = guide ? w.docent!.income : w.amenities!.income;
+    const control = structuredClone(w);
+    w = reload(w);
+    until(w, () => w.shifts![r]!.reserve!.completed === 1);
+    run(control, w.time - control.time);
+    assert.deepEqual(w, control);
+    const e = w.shifts![r]!,
+      b = e.reserve!;
+    assert.equal(e.worked, 0);
+    assert.equal(b.worked, w.time);
+    assert.equal(guide ? w.docent!.books : w.land[36].stock, stock - 1);
+    assert.equal(
+      (guide ? w.docent!.income : w.amenities!.income) - sale,
+      guide ? 6 : 4,
+    );
+    assert.match(trainingStatus(b), /結訓/);
+    assert.equal(paidSince(w, r), 0);
+    assert.equal(w.finance!.totals.wages - originals, reservePay(w, r));
+    const bad = structuredClone(w);
+    bad.shifts![r]!.reserve!.completed++;
+    assert.throws(() => reload(bad));
+    assert.equal(setShift(w, r, "全天"), "");
+    run(w, 1);
+    assert.ok(b.active && e.closing);
+    const trip = reload(w);
+    until(w, () => !b.active);
+    run(trip, w.time - trip.time);
+    assert.deepEqual(trip, w);
+    assert.equal(e.worked, 1);
+    assert.equal(b.worked + e.worked, w.time);
+    if (guide) {
+      assert.ok(atBase(w.docent!));
+      assert.equal(b.completed, attendance(w.docent!));
+      assert.equal(guidePayroll(w), 190 + reservePay(w, r));
+    } else {
+      assert.equal(atCounter(w, 36), false);
+      assert.equal(b.completed, w.amenities!.vendor!.served);
+    }
+    const prior = b.worked;
+    run(w, 99);
+    assert.equal(b.worked, prior);
+    assert.equal(e.worked, 100);
+    assert.equal(
+      w.finance!.totals.wages - originals,
+      reservePay(w, r) + paidSince(w, r),
+    );
+    assert.deepEqual(reload(w), w);
+  });
+  test(r + "招募失敗保留原狀，停班雙方不派工，恢復後正常接班", () => {
+    const w = serviceShift(r);
+    const e = w.shifts![r]!;
+    setShift(w, r, "停班");
+    run(w, 120);
+    assert.equal(e.worked + e.reserve!.worked, 0);
+    const poor = structuredClone(w);
+    delete poor.shifts![r]!.reserve;
+    poor.cash = 89;
+    const before = structuredClone(poor);
+    assert.match(toggleReserve(poor, r), /不足/);
+    assert.deepEqual(poor, before);
+    setShift(w, r, "晚班");
+    toggleReserve(w, r);
+    run(w, 1);
+    assert.equal(e.on, false);
+    const cash = w.cash;
+    toggleReserve(w, r);
+    assert.equal(w.cash, cash);
+    run(w, 1);
+    assert.ok(e.reserve!.active);
+    assert.deepEqual(reload(w), w);
+  });
+}

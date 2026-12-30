@@ -201,7 +201,7 @@ export function paidSince(w: World, r: Role) {
 }
 export const standbyFee = 90;
 export const supportsReserve = (r: Role) =>
-  r === "補給員" || r === "獸醫" || r === "清潔員";
+  r === "補給員" || r === "獸醫" || r === "清潔員" || r === "導覽員" || r === "果攤員";
 export function toggleReserve(w: World, r: Role) {
   if (!supportsReserve(r)) return "此職務沒有替班員";
   const e = w.shifts?.[r];
@@ -423,7 +423,8 @@ export function validShifts(w: World) {
           b.since < e.since || b.since + b.worked > w.time || b.worked > e.off ||
           b.fatigue > Math.min(300,b.worked) || b.rest > 60 ||
           (b.active && (!b.worked || !e.on)) ||
-          b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : 20) > b.worked ||
+          // A vendor can arrive for the last tick of a self-service order.
+          b.completed * (r === "補給員" ? 5 : r === "清潔員" ? 10 : r === "獸醫" ? 20 : 1) > b.worked ||
           (r === "清潔員" && b.completed > (w.cleaning?.trips ?? 0)) ||
           (r === "獸醫" && b.completed > (w.vet?.checks ?? 0))) return false;
       wages += standbyFee;

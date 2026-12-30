@@ -723,3 +723,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 - 大斑貓鯊 Scyliorhinus stellaris · [Nursehound](https://en.wikipedia.org/wiki/Nursehound) · public/nursehound{,-mid,-far}.glb。大小褐斑與細黑點、寬胸、較高背鰭，供大斑貓鯊池及玩家引進。
 - 鏈紋貓鯊 Scyliorhinus retifer · [Chain catshark](https://en.wikipedia.org/wiki/Chain_catshark) · public/chaincat{,-mid,-far}.glb。交錯鏈紋、較大眼眶與偏後背鰭，供鏈紋貓鯊池及玩家引進。
 - docs/reef-02125.jpg、reef-mouth-02125.jpg、reef-park-02125.jpg 來自本次 Chromium 遊戲畫布分鏡。
+
+2026-12-30 · 0.2.126 · docs/guide-relief-02126.jpg、docs/vendor-relief-02126.jpg 為本專案示範園 Chromium SwiftShader 觸控測試擷取，沿用原資產與署名，僅作驗收紀錄，無新增外部素材。

@@ -7,7 +7,7 @@ import {
   attendance,
   duty,
   dwell,
-  payrollGuide,
+  guidePayroll,
   planGuide,
   prepare,
   recruitGuide,
@@ -113,7 +113,7 @@ export function docentPanel(
         start.textContent = a.duty ? "停止導覽" : "開始導覽";
         update(
           [
-            "現場導覽 · " + guideStatus(w),
+            "現場導覽 · " + (w.shifts?.導覽員?.reserve?.active ? "替班 · " : "") + guideStatus(w),
             "路線 " +
               (a.stops.map(coord).join(" → ") || "請指定一至三座觀景臺"),
             (a.fee ? "每人 $6" : "公益場") +
@@ -125,7 +125,7 @@ export function docentPanel(
             "收入 $" +
               a.income +
               " · 聘薪 $" +
-              payrollGuide(a) +
+              guidePayroll(w) +
               " · 現金 $" +
               w.cash,
             a.finish ? "末堂只等當前隊首，最長延時 3.5 秒，照常計薪。停班返站後可更改。" : "準時離站 · 停班返站後可選講完本堂。",

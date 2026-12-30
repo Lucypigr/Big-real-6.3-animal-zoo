@@ -14,6 +14,9 @@ import {
 } from "./shifts.ts";
 import { shifts } from "./personnel.ts";
 import type { World } from "./world.ts";
+const taskLabel = (role: Role) =>
+  role === "導覽員" ? "完課" : role === "果攤員" ? "協助取餐" :
+  role === "獸醫" ? "診察" : role === "清潔員" ? "交運" : "送達";
 type Action = (
   name: string,
   run: () => void,
@@ -85,7 +88,7 @@ export function shiftsPanel(
           !b.enabled ? "未啟用" : b.rest ? "休息" : b.morale?.recovering ? "恢復中" : "待命";
         text.push("替班" + state + " · 疲勞 " + Math.floor(b.fatigue / 3) +
           "% · 出勤 " + b.worked / 10 + " 秒 · 已發 $" + reservePay(w,role) +
-          (role === "獸醫" ? " · 診察 " : role === "清潔員" ? " · 交運 " : " · 送達 ") + b.completed + " 次" + (b.rest ? " · 排休 " + Math.ceil(b.rest/10) + " 秒" : ""));
+          " · " + taskLabel(role) + " " + b.completed + " 次" + (b.rest ? " · 排休 " + Math.ceil(b.rest/10) + " 秒" : ""));
       }
       if (e && (!b || details) && supportsReserve(role))
         text.push("正班下班或休息時在入口交接，各自計薪。停班雙方停派。");
@@ -110,7 +113,7 @@ export function shiftsPanel(
           "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
         );
         if (supportsReserve(role)) {
-          const task = role === "清潔員" ? "交運" : role === "獸醫" ? "診察" : "送達";
+          const task = taskLabel(role);
           text.push("耐力課按人計算。報名後出勤滿 10 秒且親自完成一次" + task +
             "，之後每 5 步出勤只累積 4 步疲勞。原有疲勞不變。");
         }
@@ -125,7 +128,8 @@ export function shiftsPanel(
             "全店同班，服務完正在前往或排隊的顧客後休店。出勤列班次秒數，薪資合計各開店櫃員。",
           );
         if (role === "導覽員")
-          text.push("本輪全線走完才休息。另需在現場導覽開始路線。");
+          text.push("在現場導覽開始路線。本輪走完才交接，遊客聽完才計一次完課。");
+        if (role === "果攤員") text.push("到攤並協助交餐才計一次。交接空檔由遊客自助取餐。");
         if (role === "補給員")
           text.push("停班仍可排補給，巡迴車送完目前一站返程。");
       }
