@@ -1,3 +1,4 @@
+import { assistedTicks, atCounter, validVendor, type Vendor } from "./vendor.ts";
 import { postSite } from "./register.ts";
 import {
   edit,
@@ -30,6 +31,7 @@ export type Station = Recordings & {
 };
 export type Amenities = Recordings & {
   version: 1;
+  vendor?: Vendor;
   sites: Record<number, Station>;
   retired: Recordings;
   installed: number;
@@ -56,7 +58,7 @@ export function stationPlot(w: World, p: number) {
       w.keeper,
       w.personnel?.staff, w.personnel?.partner?.staff,
       w.cleaning?.staff,
-      w.docent?.staff,
+      w.docent?.staff, w.amenities?.vendor?.staff,
       w.vet?.staff,
       w.watch?.officer,
     ].some((k) => k && (k.p === p || k.path.includes(p))) ||
@@ -114,6 +116,8 @@ export function revert(w: World, p: number) {
     const why = cleaningLock(w, p);
     if (why) return why;
   }
+  const v=a.vendor;
+  if(v && (v.site===p || v.staff.p===p || v.staff.path.includes(p))) return "請先召回果攤員並等待離開";
   a.retired.income += s.income;
   a.retired.served += s.served;
   delete a.sites[p];
@@ -163,7 +167,7 @@ export function detour(w: World, g: Guest, exclude = -1) {
     const path = route(w, g.p, false, (d) => d === p);
     if (!path) continue;
     const score =
-      path.length / guestSpeed + (n + 1) * rule.ticks + s.fee * 5 - need * 2;
+      path.length / guestSpeed + (n + 1) * (atCounter(w,p)?assistedTicks:rule.ticks) + s.fee * 5 - need * 2;
     if (!best || best.score > score) best = { score, path, p };
   }
   if (!best) return false;
@@ -196,7 +200,9 @@ export function amenityTick(w: World, g: Guest) {
       o.waited++;
       return "等待";
     }
-    if (++c.service < rule.ticks) return "等待";
+    const assisted=atCounter(w,p);
+    if (++c.service < (assisted?assistedTicks:rule.ticks)) return "等待";
+    if(assisted) a.vendor!.served++;
     c.stock--;
     c.amenityUses = (c.amenityUses ?? 0) + 1;
     s.served++;
@@ -293,7 +299,7 @@ export function validAmenities(w: World) {
       !fees.includes(s.fee) ||
       ![2, 4].includes(s.limit) ||
       typeof s.open !== "boolean" ||
-      s.served * services[s.kind].ticks > w.time ||
+      s.served * services[s.kind].ticks > w.time + (s.kind==="鮮果攤" ? Math.min(s.served,a.vendor?.served??0)*(services.鮮果攤.ticks-assistedTicks) : 0) ||
       s.served > (c.amenityUses ?? 0) ||
       c.queue.length > s.limit ||
       c.service >= services[s.kind].ticks ||
@@ -304,6 +310,7 @@ export function validAmenities(w: World) {
     served += s.served;
     cost += services[s.kind].cost;
   }
+  if (!validVendor(w)) return false;
   if (cost > a.installed || income !== a.income || served !== a.served)
     return false;
   for (const g of w.guests) {

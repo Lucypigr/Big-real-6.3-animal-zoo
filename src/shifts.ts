@@ -10,6 +10,7 @@ export const roles = [
   "導覽員",
   "售貨員",
   "房務員",
+  "果攤員",
 ] as const;
 export type Role = (typeof roles)[number];
 type Shift = (typeof shifts)[number];
@@ -21,6 +22,7 @@ export const rates = {
   導覽員: 14,
   售貨員: 8,
   房務員: 4,
+  果攤員: 4,
 };
 type Reserve = {
   since: number;
@@ -57,6 +59,7 @@ export function hired(w: World, r: Role) {
       return !!w.cleaning?.staff;
     case "導覽員":
       return !!w.docent;
+    case "果攤員": return !!w.amenities?.vendor;
     case "房務員":
       return !!w.inns && Object.keys(w.inns.sites).length>0;
     case "售貨員":
@@ -75,6 +78,10 @@ function enabled(w: World, r: Role) {
       return !!w.cleaning?.staff?.duty;
     case "導覽員":
       return !!w.docent?.duty && !!w.docent.books && !w.watch?.incident;
+    case "果攤員": {
+      const site=w.amenities?.vendor?.site;
+      return site!==undefined && !!w.amenities?.sites[site]?.open && !w.watch?.incident;
+    }
     case "房務員":
       return !!w.inns && Object.values(w.inns.sites).some(s=>s.open);
     case "售貨員":
@@ -94,7 +101,7 @@ function finishing(w: World, r: Role) {
           ? w.watch?.officer
           : r === "清潔員"
             ? w.cleaning?.staff
-            : w.docent?.staff;
+            : r==="果攤員" ? w.amenities?.vendor?.staff : w.docent?.staff;
   return (
     !!k &&
     (k.p !== gate ||
@@ -105,10 +112,11 @@ function finishing(w: World, r: Role) {
         !!(w.cleaning?.staff?.loose || w.cleaning?.staff?.sorted)))
   );
 }
-// The last three jobs already have accumulated paid-time counters. Keep their
+// Some jobs already have accumulated paid-time counters. Keep their
 // partial pay intervals intact, including aggregate clerk hours across tills.
 function meter(w: World, r: Role) {
   switch (r) {
+    case "果攤員": return w.amenities?.vendor?.hours ?? 0;
     case "清潔員":
       return w.cleaning?.staff?.hours ?? 0;
     case "導覽員":

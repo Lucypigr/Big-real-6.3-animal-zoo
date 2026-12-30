@@ -38,6 +38,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "43af9c",
       "4366ac",
       "deb066",
+      "ef7944",
     ][style];
     const pants = [
       "414952",
@@ -51,6 +52,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "25444b",
       "343752",
       "243a4c",
+      "204944",
     ][style];
     const skin = [
       "a5603c",
@@ -64,6 +66,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "995234",
       "b7744c",
       "be8052",
+      "b77853",
     ][style];
     const hair = [
       "342723",
@@ -77,6 +80,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "212120",
       "302827",
       "402c20",
+      "34221c",
     ][style];
     const trim = "e4dbc3",
       boot = "46362c";
@@ -521,6 +525,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
       "288d80",
       "415fa0",
       "a06832",
+      "328879",
       ][style];
       loft(coat, [
         [1.196, 0.337, 0.295, -0.049],
@@ -631,7 +636,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
   ) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
       const item = source(
-        id === -17 || id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
+        id === -18 ? 11 : id === -17 || id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
         kind,
         near,
         distant,

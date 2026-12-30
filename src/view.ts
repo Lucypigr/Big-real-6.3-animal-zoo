@@ -2047,6 +2047,7 @@ export async function view(
       amenityTarget=tile;
       cam.target.y+=1.4;cam.radius=engine!.getAspectRatio(cam)<.8?10:6.8;
       cam.beta=1.28;cam.alpha=-1.82;
+      if(world().amenities?.sites[tile]?.kind==="鮮果攤"){cam.beta=1.53;cam.alpha=-1.47;}
     } else if (world().inns?.sites[tile]) {
       cam.target.y += 2.49;
       cam.radius = engine!.getAspectRatio(cam)<.8 ? 10.3 : 8.6;
@@ -2413,6 +2414,7 @@ export async function view(
       ...(w.personnel?.partner ? [w.personnel.partner.staff] : []),
       ...(w.cleaning?.staff ? [w.cleaning.staff] : []),
       ...(w.docent ? [w.docent.staff] : []),
+      ...(w.amenities?.vendor ? [w.amenities.vendor.staff] : []),
     ]) {
       seen.add(a.id);
       const animal = "species" in a;
@@ -3739,6 +3741,15 @@ export async function view(
           root.position.x+=.59*side;
         }
         let teaching = 0;
+        if(a.id===-18){
+          const stage=(w.amenities?.sites[a.p]?.kind==="鮮果攤"?1-progress:0)+(w.amenities?.sites[to]?.kind==="鮮果攤"?progress:0);
+          root.position.x+=.72;
+          root.position.z+=1.08*stage;
+          if(a.job===a.p){
+            root.rotation.y=Math.PI+.32;
+            if(w.land[a.p].service) teaching=.48+.26*Math.sin((w.time+fraction)*.56);
+          }
+        }
         if (a.id === -9) {
           const rise=ease((progress-.42)/.16);
           const stage=(w.land[a.p].type==="觀景臺"?1-rise:0)+(w.land[to].type==="觀景臺"?rise:0);

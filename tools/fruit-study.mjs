@@ -1,3 +1,6 @@
+import { hireVendor } from "../src/vendor.ts";
+import { paidSince } from "../src/shifts.ts";
+const staffed=!!process.env.VENDOR;
 import assert from "node:assert/strict";
 import { demo, tick } from "../src/world.ts";
 import {
@@ -17,6 +20,7 @@ for (const fee of fees)
     assert.equal(configure(w, 36, fee, limit), "");
     assert.equal(enableCleaning(w), "");
     assert.equal(recruitCleaner(w), "");
+    if(staffed) assert.equal(hireVendor(w,36),"");
     let peak = 0;
     for (let i = 1; i <= 3600; i++) {
       tick(w);
@@ -44,6 +48,8 @@ for (const fee of fees)
       deliveries: w.finance.totals.deliveries[36] ?? 0,
       stock: w.land[36].stock,
       cash: w.cash,
+      ...(process.env.LEDGER?{wages:w.finance.totals.wages,maintenance:w.finance.totals.maintenance}:{}),
+      ...(staffed?{assisted:w.amenities.vendor.served,pay:paidSince(w,"果攤員")} : {}),
     });
   }
 console.log(JSON.stringify(rows, null, 2));

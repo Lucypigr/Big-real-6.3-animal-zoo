@@ -1,3 +1,5 @@
+import { atCounter, assignVendor, hireVendor, hireFee, assistedTicks } from "./vendor.ts";
+import { shiftStatus, rates } from "./shifts.ts";
 import {deliveryPrice} from "./depot.ts";
 import { entrancePlan } from "./entrance.ts";
 import {
@@ -45,19 +47,22 @@ export function amenityPanel(
       show(err);
     };
     if (s && n !== undefined) {
-      const c = w.land[n];
+      const c = w.land[n], v=w.amenities?.vendor;
       refresh = () => {
         const booked = reservations(w, n),
           waste = w.cleaning?.sites[n];
         const text = [
           msg,
+          s.kind!=="鮮果攤"?"":!v?"自助 2 秒，果攤員到場後 1.4 秒。全園可聘一人。":
+          "果攤員 · "+(v.site===undefined?"召回":location(v.site)+(atCounter(w,v.site)?" 在攤":" 未到崗"))+" · "+shiftStatus(w,"果攤員")+
+          " · 協助 "+v.served+" 人 · $"+rates.果攤員+"/10 秒（員工班表可調班）",
           s.kind +
             " " +
             location(n) +
             " · " +
             (problem(w, n) || "服務中") +
             " · 每人 " +
-            services[s.kind].ticks / 10 +
+            (atCounter(w,n)?assistedTicks:services[s.kind].ticks) / 10 +
             " 秒",
           s.kind === "鮮果攤" ? "離園前飢餓達 48 才選購。取餐後飢餓歸零，耗一份庫存。" : "",
           "在途 " +
@@ -88,6 +93,11 @@ export function amenityPanel(
           .join("\n");
         if (text !== p.textContent) p.textContent = text;
       };
+      if(s.kind==="鮮果攤"){
+        if(!v) action("聘果攤員 $"+hireFee,()=>run(hireVendor(w,n)));
+        else if(v.site===n) action("召回果攤員",()=>run(assignVendor(w)));
+        else action("派駐此攤",()=>run(assignVendor(w,n)));
+      }
       action("查看現場", () => focus(n));
       action(s.open ? "暫停服務" : "恢復服務", () => {
         s.open = !s.open;

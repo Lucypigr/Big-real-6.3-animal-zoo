@@ -1,3 +1,6 @@
+import { borrow } from "../src/finance.ts";
+import { hireVendor } from "../src/vendor.ts";
+import { amenityPlan } from "../src/amenities.ts";
 import { upgradeInn } from "../src/inn.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -165,7 +168,7 @@ test("售貨員停班完成收銀後休店，重新排班開張；導覽員完�
   assert.equal(w.docent!.hours, hours);
   assert.deepEqual(reload(w), w);
 });
-test("七職同園跨日、警報、試算及不合法班表拒載", () => {
+test("八職同園跨日、警報、試算及不合法班表拒載", () => {
   const w = demo();
   enableCleaning(w);
   recruitCleaner(w);
@@ -179,6 +182,9 @@ test("七職同園跨日、警報、試算及不合法班表拒載", () => {
   duty(w);
   assert.equal(edit(w, 21, "驛站"), "");
   assert.equal(upgradeInn(w, 21), "");
+  assert.equal(borrow(w,600),"");
+  Object.assign(w,amenityPlan(w,23,"鮮果攤").world!);
+  assert.equal(hireVendor(w,23),"");
   for (const r of roles) assert.equal(setShift(w, r, "全天"), "");
   run(w, 852);
   assert.equal(alarm(w), "");
@@ -253,7 +259,7 @@ test("團隊獎金入帳、冷卻、存讀與錯誤回復", () => {
   assert.deepEqual(reload(copy),copy);
 });
 
-test("七職同園士氣恢復期間保全優先處理警報，工資與獎金進入預測帳本", () => {
+test("八職同園士氣恢復期間保全優先處理警報，工資與獎金進入預測帳本", () => {
   const w = demo();
   enableCleaning(w);
   recruitCleaner(w);
@@ -267,6 +273,9 @@ test("七職同園士氣恢復期間保全優先處理警報，工資與獎金�
   duty(w);
   assert.equal(edit(w, 21, "驛站"), "");
   assert.equal(upgradeInn(w, 21), "");
+  assert.equal(borrow(w,600),"");
+  Object.assign(w,amenityPlan(w,23,"鮮果攤").world!);
+  assert.equal(hireVendor(w,23),"");
   for (const r of roles) assert.equal(setShift(w, r, "全天"), "");
 
   for (const r of roles) {

@@ -20,7 +20,7 @@ export function crewRoute(
   return route(w, from, true, match, crewWay);
 }
 export function crewExit(w: World) {
-  for (const k of [w.docent?.staff, w.cleaning?.staff, w.personnel?.staff, w.personnel?.partner?.staff, w.watch?.officer]) {
+  for (const k of [w.amenities?.vendor?.staff, w.docent?.staff, w.cleaning?.staff, w.personnel?.staff, w.personnel?.partner?.staff, w.watch?.officer]) {
     if (k && k.p !== gate && !crewRoute(w, k.p, (n) => n === gate))
       return false;
   }

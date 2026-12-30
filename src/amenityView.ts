@@ -84,7 +84,7 @@ export function amenityDisplay(
       oval("568042", [x + 0.055, 1.49, 0.7], [0.165, 0.045, 0.074]).rotation.z =
         0.52;
     }
-    for (const x of [-0.91, 0.91]) {
+    for (const x of [-1.15, 1.15]) {
       box(cedar, x, 2.05, 0.52, 0.034, 0.61, 0.034);
       oval("f6bf60", [x, 1.83, 0.52], [0.25, 0.28, 0.25]);
     }

@@ -30,6 +30,7 @@ import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { vendorTick } from "./vendor.ts";
 import { guideTick, guided, lockGuide, liveGuide, type GuideService } from "./docent.ts";
 import { drainTick, type Drainage } from "./drainage.ts";
 import { discard, cleaningLock, cleaningTick, type Cleaning } from "./cleaning.ts";
@@ -485,6 +486,8 @@ export function edit(
   if(escort && (escort.p===p||escort.path.includes(p)))return "護送專員正在通行";
   const specialist=w.vet?.clinic?.hatch?.staff;
   if(specialist && tool!=="治療" && tool!=="補料" && (specialist.p===p||specialist.path.includes(p)))return "復育專員正在通行";
+  const vendor=w.amenities?.vendor?.staff;
+  if(vendor && tool!=="治療" && tool!=="補料" && (vendor.p===p||vendor.path.includes(p))) return "果攤員正在通行";
   if (w.docent && tool !== "治療" && tool !== "補料" && lockGuide(w,p))
     return "導覽路線使用中，請等返程並移除排定的站點";
   if (w.personnel && tool !== "治療" && tool !== "補料" && repairInUse(w, p))
@@ -1147,6 +1150,7 @@ export function tick(w: World) {
   if (w.inns) roomTick(w);
   if (w.cleaning?.staff) cleaningTick(w);
   if (w.docent) guideTick(w);
+  if(w.amenities?.vendor) vendorTick(w);
   if (w.quiet && w.time % 10 === 0) hear(w);
   let soundMap: Float64Array | undefined;
   const occupied = new Map<number, number>();

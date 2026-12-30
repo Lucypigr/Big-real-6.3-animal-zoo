@@ -254,3 +254,88 @@ test("鮮果不搶購物行程，未達門檻或預算不足不訂位，同距�
   assert.equal(g.budget,8);
   assert.equal(w.amenities!.income,0);
 });
+
+import { hireVendor, assignVendor, atCounter } from "../src/vendor.ts";
+import { paidSince, setShift } from "../src/shifts.ts";
+import { gate } from "../src/world.ts";
+
+test("果攤員到攤才加速，取餐前讀檔只收單筆，工資含路程",()=>{
+  const w=fruitStand(), base=save(w);
+  assert.equal(hireVendor(w,36),"");
+  assert.ok(hireVendor(w,36));
+  assert.equal(atCounter(w,36),false);
+  tick(w);
+  assert.deepEqual(save(w),w);
+  until(w,()=>atCounter(w,36));
+  const arrival=w.time;
+  until(w,()=>w.land[36].service===13);
+  const live=save(w);
+  tick(live);
+  until(base,()=>base.amenities!.served===1);
+  assert.equal(live.time,base.time-6);
+  assert.equal(live.amenities!.vendor!.served,1);
+  assert.equal(live.amenities!.income,4);
+  assert.equal(live.land[36].stock,base.land[36].stock);
+  assert.equal(paidSince(live,"果攤員"),8);
+  assert.equal(live.finance!.totals.wages,base.finance!.totals.wages+48);
+  console.log({arrival,staffed:live.time,self:base.time});
+  assert.deepEqual(save(live),live);
+  until(live,()=>live.shifts!.果攤員!.closing);
+  assert.equal(atCounter(live,36),false);
+  until(live,()=>!live.shifts!.果攤員!.on);
+  until(live,()=>atCounter(live,36));
+  assert.deepEqual(save(live),live);
+});
+test("調派不中斷半步，休班回入口，召回後才可拆攤",()=>{
+  const w=build(fruitStand(),38,"鮮果攤");
+  assert.equal(hireVendor(w,36),"");
+  tick(w);
+  const v=w.amenities!.vendor!, k=structuredClone(v.staff);
+  assert.equal(assignVendor(w,38),"");
+  assert.deepEqual(k,v.staff);
+  until(w,()=>atCounter(w,38));
+  assert.equal(atCounter(w,36),false);
+  assert.equal(setShift(w,"果攤員","停班"),"");
+  until(w,()=>v.staff.p===gate);
+  const h=v.hours;
+  tick(w);
+  assert.equal(v.hours,h);
+  w.amenities!.sites[38].open=false;
+  assert.ok(revert(w,38));
+  assert.equal(assignVendor(w),"");
+  assert.equal(revert(w,38),"");
+  assert.deepEqual(save(w),w);
+});
+test("果攤員拒絕超支、錯誤職場、偽造工時及非法移動",()=>{
+  const w=fruitStand();
+  assert.ok(hireVendor(w,gate));
+  const poor=save(w);
+  poor.cash=39;
+  assert.ok(hireVendor(poor,36));
+  assert.equal(poor.amenities!.vendor,undefined);
+  assert.equal(hireVendor(w,36),"");
+  tick(w);
+  for(const patch of [{site:gate},{served:1},{hours:2},{staff:null},{staff:{...w.amenities!.vendor!.staff,path:[36]}}]){
+    const bad=save(w);
+    Object.assign(bad.amenities!.vendor!,patch);
+    assert.throws(()=>save(bad));
+  }
+});
+
+test("停業與警報期間果攤員返程，恢復營業重新到場",()=>{
+  const w=fruitStand();
+  assert.equal(startWatch(w),"");
+  assert.equal(hireVendor(w,36),"");
+  until(w,()=>atCounter(w,36));
+  w.amenities!.sites[36].open=false;
+  assert.equal(atCounter(w,36),false);
+  until(w,()=>w.amenities!.vendor!.staff.p===gate);
+  w.amenities!.sites[36].open=true;
+  until(w,()=>atCounter(w,36));
+  assert.equal(alarm(w),"");
+  assert.equal(atCounter(w,36),false);
+  tick(w);
+  assert.equal(w.shifts!.果攤員!.closing,true);
+  assert.deepEqual(save(w),w);
+  until(w,()=>atCounter(w,36));
+});

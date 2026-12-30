@@ -89,14 +89,17 @@ try {
     await shot("quote");
     assert.deepEqual(await p.evaluate(() => window.strayClicks), []);
     assert.equal((await state()).amenities, undefined);
+    const vendor = !!process.env.VENDOR;
     await tap("確認鮮果攤 $360");
     await tap("鮮果攤 G3");
+    if(vendor) await tap("聘果攤員 $40");
     await tap("預訂 2 人");
     await tap("啟用清潔計畫");
     await tap("聘清潔員 $80");
     await shot("counter");
     await tap("查看現場");
-    const before = await advance((w) => w.land[36].service === 19);
+    const before = await advance((w) => w.land[36].service === (vendor ? 13 : 19));
+    if(vendor) assert.equal(before.amenities.vendor.staff.job,36);
     const id = before.land[36].queue[0];
     const buyer = (w) => w.guests.find((g) => g.id === id);
     assert.ok(buyer(before).outing.hunger >= 48);
@@ -110,6 +113,7 @@ try {
     assert.equal(buyer(after).outing.hunger, 0);
     assert.equal(after.land[36].stock, before.land[36].stock - 1);
     assert.equal(after.finance.register.amenities[36], 4);
+    if(vendor) assert.equal(after.amenities.vendor.served,1);
     const later = await advance(
       (w) => w.amenities.served >= 3 && w.cleaning.trips > 0,
     );
