@@ -1,6 +1,6 @@
 # Goal 2 · 霧溪谷 0.2.148
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
-基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.140，後續候選另見末尾。
+基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.148，後續候選另見末尾。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
@@ -1098,3 +1098,5 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 
 ## 2026-12-30 · 0.2.148 · goal2 · 基準 6bcaa95
 [霧溪谷：園長的交接](docs/valley-02148.md) 從存檔或營運進入。十二章經 Chromium 844×390 觸控模擬，390×844 驗重試、跳章、重整與接續。獨立教學檔，一般存檔與原實習手冊保留。src/handover.ts、main.ts、safety.ts、樹冠設施與存檔比較已更新。22 份舊園、八景園和 30 棵樹復測通過。尚未取得 iPhone 實機與玩家驗收，不能自動取代正式流程。正式部署結果另記。
+
+0.2.148 正式網址已核對。程式 a61f183、gh-pages 94a17d4、Pages 52760327597 成功。教學測試入口、返回原園與 107 種清單已驗，詳見 docs/pages-02148.md。
