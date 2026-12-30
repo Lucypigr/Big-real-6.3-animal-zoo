@@ -2373,6 +2373,12 @@ function render() {
         tab="成年試算";
         render();
       },
+      (subject) => {
+        if (!w.animals.includes(subject)) return note("個體已離園，請重開家譜");
+        vetSelection = subject.id;
+        tab = "獸醫";
+        render();
+      },
     );
     if (tab === "繁育")
       action("棲地評估", () => {

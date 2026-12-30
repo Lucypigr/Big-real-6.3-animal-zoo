@@ -1,3 +1,5 @@
+import {isCeratopsian} from "./ceratopsians.ts";
+import {isDromaeosaur} from "./dromaeosaurs.ts";
 import { crocodilian } from "./fauna.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { recognitionTicks } from "./encounters.ts";
@@ -53,6 +55,7 @@ export function familyPanel(
   memorial: (id?:number)=>void,
   extend: () => void,
   preview: (first:number,second:number)=>void,
+  visit: (a: Animal) => void,
 ) {
   p.id = "family";
   const count = w.animals.length;
@@ -118,6 +121,7 @@ export function familyPanel(
   );
   action("家譜清單", () => select(undefined));
   action("追蹤個體", () => follow());
+  action("個體巡診與高齡照護", () => visit(a));
   if (dam?.brood) {
     const peer = dam === a ? dam.brood.sire : dam.id;
     action("觀察配對雙方", () => follow(peer));
@@ -242,7 +246,9 @@ export function familyPanel(
       select(a);
     });
   const label = pigmentLabel(w, a);
-  const ageCue = isPterosaur(a.species) ? "後頸出現淡色斑紋（推想）"
+  const ageCue = isCeratopsian(a.species) ? "頸盾外緣浮現淺色斑帶（推想）"
+    : isDromaeosaur(a.species) ? "後頸羽尖轉淡（推想）"
+    : isPterosaur(a.species) ? "後頸出現淡色斑紋（推想）"
     : a.species === "黑鳶" ? "頭頂與後頸泛淺金"
     : a.species === "白腹海鵰" ? "後頸轉為暖灰色"
     : a.species === "哈斯特鷹" ? "冠羽出現淺色羽紋（推想）"

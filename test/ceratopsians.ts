@@ -116,3 +116,89 @@ for (const name of ceratopsians) {
     assert.deepEqual(reload(w), w);
   });
 }
+
+import { readFileSync } from "node:fs";
+import {
+  NullEngine,
+  Scene,
+  LoadAssetContainerAsync,
+  type Mesh,
+} from "@babylonjs/core";
+import "@babylonjs/loaders/glTF/index.js";
+import { catalog } from "../src/world.ts";
+import { dromaeosaurs } from "../src/dromaeosaurs.ts";
+import { coat } from "../src/markings.ts";
+import { neutralSample, neutralUV } from "../src/atlas.ts";
+test("角龍與馳龍十八個實際 LOD 老年紋理限於頸盾和後頸，不污染五官與同模型個體", async () => {
+  const engine = new NullEngine(),
+    scene = new Scene(engine);
+  try {
+    for (const name of [...ceratopsians, ...dromaeosaurs])
+      for (const lod of ["", "-mid", "-far"]) {
+        const key = catalog[name].asset + lod;
+        const asset = await LoadAssetContainerAsync(
+          new Uint8Array(readFileSync("public/" + key + ".glb")),
+          scene,
+          { pluginExtension: ".glb" },
+        );
+        const inst = asset.instantiateModelsToScene(),
+          mesh = inst.rootNodes[0]
+            .getChildMeshes()
+            .find((m) => m.skeleton) as Mesh;
+        const base = mesh.geometry!,
+          old = Array.from(base.getVerticesData("color")!),
+          uv = mesh.getVerticesData("uv")!,
+          pos = mesh.getVerticesData("position")!;
+        const paint = coat(mesh, name, 0);
+        paint(0, 0, true);
+        const c = mesh.getVerticesData("color")!,
+          stride = (3 * old.length) / pos.length;
+        let changed = 0;
+        for (let i = 0; i < pos.length / 3; i++) {
+          const diff = Math.max(
+            ...[0, 1, 2].map((j) =>
+              Math.abs(c[i * 4 + j] - old[i * stride + j]),
+            ),
+          );
+          if (diff < 0.001) continue;
+          assert.ok(
+            !neutralSample(neutralUV.plumage, uv[2 * i], uv[2 * i + 1]),
+            key,
+          );
+          if (ceratopsians.some((n) => n === name))
+            assert.ok(uv[2 * i] > 0.8, key);
+          else
+            assert.ok(
+              pos[i * 3 + 1] > 0.3 * catalog[name].length &&
+                pos[i * 3] > 0.1 * catalog[name].length,
+              key,
+            );
+          changed++;
+        }
+        assert.ok(changed > 10, key + " " + changed);
+        const aged = mesh.geometry!;
+        const peer = asset.instantiateModelsToScene();
+        const other = peer.rootNodes[0]
+          .getChildMeshes()
+          .find((m) => m.skeleton) as Mesh;
+        assert.ok(other.geometry === base, key);
+        const second = coat(other, name, 0);
+        second(0, 0, true);
+        assert.ok(other.geometry === aged, key);
+        paint(0);
+        assert.equal(mesh.geometry, base);
+        assert.deepEqual(Array.from(base.getVerticesData("color")!), old);
+        paint(0, 0, true);
+        assert.ok(mesh.geometry === aged, key);
+        paint(0);
+        second(0);
+        assert.ok(aged.isDisposed(), key);
+        peer.dispose();
+        inst.dispose();
+        asset.dispose();
+      }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

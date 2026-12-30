@@ -1,3 +1,5 @@
+import { ceratopsians, ceratopsianModels } from "../src/ceratopsians.ts";
+import { dromaeosaurs, dromaeosaurModels } from "../src/dromaeosaurs.ts";
 import { pterosaurs, pterosaurModels } from "../src/pterosaurs.ts";
 import raptors from "../src/raptors.json" with { type: "json" };
 import { elephants, isElephant } from "../src/elephants.ts";
@@ -36,7 +38,13 @@ try {
     lab.v.engine.stopRenderLoop();
     lab.v.quality(1);
   });
-  for (const name of process.argv.includes("--cliff") ? pterosaurs : process.argv.includes("--raptors") ? Object.keys(raptors) : [...primates, ...elephants]) {
+  for (const name of process.argv.includes("--crowns")
+    ? [...ceratopsians, ...dromaeosaurs]
+    : process.argv.includes("--cliff")
+      ? pterosaurs
+      : process.argv.includes("--raptors")
+        ? Object.keys(raptors)
+        : [...primates, ...elephants]) {
     if (process.env.SPECIES && !process.env.SPECIES.split(",").includes(name))
       continue;
     const { asset } = catalog[name];
@@ -105,7 +113,7 @@ try {
           v.cam.alpha = Math.PI - root.rotation.y + 0.69;
           v.cam.beta = 1.42;
           v.cam.lowerRadiusLimit = 0.08;
-          v.cam.radius = span ? span * .253 : big ? 3.52 : 0.326;
+          v.cam.radius = span ? span * 0.253 : big ? 3.52 : 0.326;
           v.engine.beginFrame();
           v.scene.render();
           v.engine.endFrame();
@@ -118,7 +126,15 @@ try {
         }
         return images;
       },
-      { samples, big: isElephant(name), span: raptors[name]?.span ?? pterosaurModels[name]?.span * 1.24 },
+      {
+        samples,
+        big: isElephant(name),
+        span:
+          ceratopsianModels[name]?.length * 1.96 ||
+          dromaeosaurModels[name]?.length * 1.33 ||
+          raptors[name]?.span ||
+          pterosaurModels[name]?.span * 1.24,
+      },
     );
     images.forEach((img, i) =>
       fs.writeFileSync(
