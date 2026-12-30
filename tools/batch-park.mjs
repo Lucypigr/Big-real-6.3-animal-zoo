@@ -57,9 +57,18 @@ for (const [asset, { family, species }] of rigContracts) {
     }));
   const { latin, source } = plate(species);
   let w = demo(species);
-  assert.ok(
-    w.animals.length > 0 && w.animals.every((a) => a.species === species),
-  );
+  // Construction and hiring can succeed only partially on a starter budget.
+  // Check both layouts before a missing parent skews later breeding evidence.
+  for (const [layout, park] of [
+    ["一般", w],
+    ["繁育", demo(species, false, true)],
+  ]) {
+    const label = species + layout + "園";
+    const expected = catalog[species].domain === "水生" ? 3 : 2;
+    assert.equal(park.animals.length, expected, label + "引進數量");
+    assert.ok(park.animals.every((a) => a.species === species), label);
+    assert.ok(park.keeper && park.cash >= 0, label + "飼育員與預算");
+  }
   const subjects = w.animals.map((a) => ({
     id: a.id,
     ate: 0,

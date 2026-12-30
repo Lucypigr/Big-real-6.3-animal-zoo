@@ -665,3 +665,7 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 完成增量匯出後同步 docs/build-inputs.json 與 public 中異動的 GLB。工具 tools/rig-urls.mjs 要求每筆有近、中、遠三個輸出。npm run build 逐檔驗證 SHA256，將相對路徑與摘要前 16 碼寫入 era.js，取代 0.2.26 貓科手動 gait 參數。更改工廠腳本但輸出位元組相同時沿用原網址。日常建置不呼叫 Blender。重新匯出後重啟 Vite 開發伺服器以更新對照表。
 
 執行 node tools/verify-static.mjs 核對 dist，再以 node tools/rig-cache.mjs 驗證子路徑與重開園區。清單與 GLB 不符時先恢復同批輸出或重做受影響物種，避免只為通過檢查而覆寫摘要。[驗收紀錄](rig-cache-0271.md)
+
+### 0.2.76 · 四鰭母版擴至五種
+
+python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更新兩種的三階成品。以 python3 tools/factory.py --plan 核對快取。node test/plesiosaurs.ts 檢查頭骨對應的眼鼻定位、肩胯、軀幹、前後鰭比例與拍動相位差。node tools/batch-park.mjs 現在也檢查每種一般園及繁育園的開局預算、雇用與引進數量，避免因引進費或造價超出預算，只有部分動物入園卻未報錯。[實景和經營](paddles-0276.md)

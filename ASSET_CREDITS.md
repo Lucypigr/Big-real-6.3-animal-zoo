@@ -654,3 +654,10 @@ docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實
 
 - [細吻魚龍 Leptonectes tenuirostris](https://en.wikipedia.org/wiki/Leptonectes) · 長吻、窄胸鰭、較淺尾葉。園區與追蹤使用 public/leptonectes.glb、public/leptonectes-mid.glb、public/leptonectes-far.glb。
 - [豪夫魚龍 Hauffiopteryx typicus](https://en.wikipedia.org/wiki/Hauffiopteryx) · 深腹、較大的眼眶、寬前肢。園區與追蹤使用 public/hauffiopteryx.glb、public/hauffiopteryx-mid.glb、public/hauffiopteryx-far.glb。
+
+### 0.2.76 · 四鰭蛇頸龍
+
+兩種均為本專案原創，沿用專案資產授權。Blender 4.3.2、Python、NumPy、SciPy、Pillow 依 tools/plesiosaur.py、tools/plesiosaurs.py、tools/pelagic.py 與 tools、src 的 plesiosaurs.json 製作幾何、骨架、蒙皮、動畫及表皮。無外部模型、貼圖或新增費用。連結為圖鑑延伸閱讀。中文採遊戲名稱，軟組織、配色與游姿為推測。
+
+- [小鎖龍 Microcleidus homalospondylus](https://en.wikipedia.org/wiki/Microcleidus) · 長頸、小頭、細長前鰭。遊戲使用 public/microcleidus.glb、public/microcleidus-mid.glb、public/microcleidus-far.glb。
+- [始蛇頸龍 Eoplesiosaurus antiquior](https://en.wikipedia.org/wiki/Eoplesiosaurus) · 頭骨未保存，依近親推測。遊戲使用 public/eoplesiosaurus.glb、public/eoplesiosaurus-mid.glb、public/eoplesiosaurus-far.glb。

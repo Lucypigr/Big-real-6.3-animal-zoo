@@ -30,6 +30,26 @@
       "stride": 1.54,
       "domain": "水生",
       "extinct": true
+    },
+    "小鎖龍": {
+      "asset": "microcleidus",
+      "latin": "Microcleidus homalospondylus",
+      "length": 3.55,
+      "cost": 750,
+      "speed": 0.435,
+      "stride": 1.86,
+      "domain": "水生",
+      "extinct": true
+    },
+    "始蛇頸龍": {
+      "asset": "eoplesiosaurus",
+      "latin": "Eoplesiosaurus antiquior",
+      "length": 2.39,
+      "cost": 665,
+      "speed": 0.397,
+      "stride": 1.31,
+      "domain": "水生",
+      "extinct": true
     }
   }
 }

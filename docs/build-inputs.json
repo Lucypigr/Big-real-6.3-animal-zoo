@@ -191,6 +191,14 @@
     },
     "source": "7f717070a61fe81ff677664a7272cef59ab4eaac868ae2e9cb63757f530da052"
   },
+  "eoplesiosaurus": {
+    "outputs": {
+      "eoplesiosaurus-far.glb": "0a586c5064d040558444f0df3f98615995d58c6ab890826affd701d84d6caa4f",
+      "eoplesiosaurus-mid.glb": "a498bb771f088efba0725429336e731ff3815815c7eb1839bddfcf8cbcac312b",
+      "eoplesiosaurus.glb": "9bddc0d825d864cbd1e0f4d24551e617a91d2154c6e15f40408cd151e76c3909"
+    },
+    "source": "b2dc1870aa9d8cbaa337b6519e043909dd7eea12675b42506e8bf881133962b8"
+  },
   "eudimorphodon": {
     "outputs": {
       "eudimorphodon-far.glb": "e2fff68ab53bfcbac5ae3532408a0830a743008537874ab140109e0c1258059f",
@@ -366,6 +374,14 @@
       "magyarosaurus.glb": "3ca92ea3bd41a74c7d9df228227554ed300d69ddfe86e5f6dc0ad7a25c46813d"
     },
     "source": "7f154593d1b72c27bf06efad0fe946654909c726cb0ce12a6697ed386a7f20aa"
+  },
+  "microcleidus": {
+    "outputs": {
+      "microcleidus-far.glb": "1af0628f237349da391ca4a2ccb580f657a9634c4ab56d51f764960b3efb7f12",
+      "microcleidus-mid.glb": "222acbe3c454c461d43b61652b59fdca0075c258a98d06e42ae57d7b0a904fd8",
+      "microcleidus.glb": "f3eb81ef29e0639e32dd84c8524113e3a3ce0d875030c6386ee93fc1ab176ddb"
+    },
+    "source": "4e24528180635709542ed340cd7ac56c4a39ab450656283c8cfc9c0a115f007a"
   },
   "miraletus": {
     "outputs": {

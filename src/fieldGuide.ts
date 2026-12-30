@@ -120,6 +120,14 @@ const plates: Record<string, [string, string, string?]> = {
     "絲萊龍正模出土於德國，曾保存軟組織痕跡。尾端輪廓及身體色帶採推測復原。",
     wiki + "Seeleyosaurus",
   ],
+  microcleidus: [
+    "小鎖龍生活在早侏羅世的海洋。牠以四肢划水，長頸前端的小頭可探向魚群。橫帶是推測配色。",
+    wiki + "Microcleidus",
+  ],
+  eoplesiosaurus: [
+    "始蛇頸龍出自英國早侏羅世地層。化石保留長頸和軀幹，頭骨缺失，遊戲中的頭形依近親推測。",
+    wiki + "Eoplesiosaurus",
+  ],
   ichthyosaurus: [
     "魚龍是以肺呼吸的海生爬行動物。寬闊的前肢由多列指骨支撐，尾鰭左右擺動。",
     wiki + "Ichthyosaurus",

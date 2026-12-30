@@ -52,5 +52,41 @@
     "pattern": "cape",
     "ground": [122, 145, 170],
     "ink": [31, 53, 92]
+  },
+  "microcleidus": {
+    "skull": 0.073,
+    "shoulder": 0.527,
+    "hip": 0.774,
+    "girth": 0.093,
+    "depth": 0.072,
+    "throat": 0.022,
+    "fore": 0.224,
+    "hind": 0.198,
+    "chord": 0.077,
+    "sweep": 0.117,
+    "lag": 1.12,
+    "rudder": 0.006,
+    "seed": 482,
+    "pattern": "bars",
+    "ground": [83, 119, 147],
+    "ink": [25, 43, 66]
+  },
+  "eoplesiosaurus": {
+    "skull": 0.088,
+    "shoulder": 0.516,
+    "hip": 0.738,
+    "girth": 0.114,
+    "depth": 0.09,
+    "throat": 0.029,
+    "fore": 0.17,
+    "hind": 0.179,
+    "chord": 0.097,
+    "sweep": 0.076,
+    "lag": 1.58,
+    "rudder": 0.003,
+    "seed": 483,
+    "pattern": "slate",
+    "ground": [116, 139, 97],
+    "ink": [39, 54, 51]
   }
 }
