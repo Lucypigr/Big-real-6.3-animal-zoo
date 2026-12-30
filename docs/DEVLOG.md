@@ -1163,3 +1163,8 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 - 五大主頁、分組搜尋、返回與關閉、情境點選及教學改道。[入口與證據](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/ui/README.md)。主選單底列的更多 → 沉浸式新手教學（測試版）仍為獨立選修。未動 GDD 或存檔格式。
 - npm run build，Node 邏輯 1392/1392，skin 28/28，無跳過。verify-static 核對 337 檔及 321 GLB。107 份上一版生成存檔與三份園區匯入通過。Chromium 觸控模擬橫向 844×390、直向 390×844，55 個狀態、12 章交接和復原、圍欄與植被、員工、調價、補料及調查回覆。真機、所有進度組合及逐園長玩未驗。費用 NT$0。
 - 部署來源為本次程式提交，發布結果另記。後續接續母幼巡查邊界驗證與 Goal 2 物種品質缺口。
+
+### 0.2.154 上線與 Goal 2 後續 · 2026-12-30
+- [正式站驗收](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pages-02154.md)。goal2 003ef4d → gh-pages c9462d9，[Pages 52769150534](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52769150534) 成功。原網址載入、六個檔案雜湊、教學返回、史前篩選和巨刺龍園甲槽存讀已核對。
+- 後續僅測試與文件。node tools/nursing-batch.mjs 29 種母幼成功重播、209 個不應轉移的情境及同一時間點重載通過。tools/nursing-touch.mjs --rounds 赤狐幼體 19 預約、取消、重新預約核對實際候診 ID，讀回甲槽恢復原狀。
+- 繼續原 Goal 2。下一批依 docs/QUALITY_GAPS.md 處理近景與跨物種驗收，維持 GDD、舊檔與正式教學。未確認 Notion 專案日誌頁，部署紀錄可直接貼入。

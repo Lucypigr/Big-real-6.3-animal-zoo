@@ -1,10 +1,10 @@
 # Goal 2 · 霧溪谷 0.2.154
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
-基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.148，後續候選另見末尾。
+基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。正式站已發布 0.2.154，後續候選另見末尾。
 
 Node 24.22.3，npm ci，npm test，npm run build，npm exec vite preview。自動化使用 /usr/bin/chromium，localhost:4173。node tools/play.mjs 以觸控建園，node tools/measure.mjs 量 60 秒，node tools/bench.mjs 量合成負載。node tools/record.mjs 另需 Playwright ffmpeg。不要把軟體渲染數字視為真機。
 
-首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。存檔 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員由入口步行到設施旁卸貨。
+首頁示範園，單指轉向、雙指縮放平移、追蹤切換個體。更多 → 示範園區 → 空地新園，入口正前連步道與觀景臺，旁接茶屋，臺前三格內設食臺、水和灣鱷，圍欄限制活動，營運 → 開園。暖色按鏡頭 → 暮色。觀景臺按格距和格網視線判斷，未精算模型遮擋。補給員由入口步行到設施旁卸貨。
 
 目前接續位置見末尾，優先推進新家族、遊戲接入與批次驗收。手持裝置與主觀審查未取得。GDD 其餘缺口詳見 QUALITY。本輪接續 Goal 2，詳見末尾。
 
@@ -1118,3 +1118,8 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 - 五大主頁、分組搜尋、返回與關閉、情境點選及教學改道。[入口與證據](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/ui/README.md)。主選單底列的更多 → 沉浸式新手教學（測試版）仍為獨立選修。未動 GDD 或存檔格式。
 - npm run build，Node 邏輯 1392/1392，skin 28/28，無跳過。verify-static 核對 337 檔及 321 GLB。107 份上一版生成存檔與三份園區匯入通過。Chromium 觸控模擬橫向 844×390、直向 390×844，55 個狀態、12 章交接和復原、圍欄與植被、員工、調價、補料及調查回覆。真機、所有進度組合及逐園長玩未驗。費用 NT$0。
 - 部署來源為本次程式提交，發布結果另記。後續接續母幼巡查邊界驗證與 Goal 2 物種品質缺口。
+
+### 0.2.154 上線與 Goal 2 後續 · 2026-12-30
+- [正式站驗收](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/pages-02154.md)。goal2 003ef4d → gh-pages c9462d9，[Pages 52769150534](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52769150534) 成功。原網址載入、六個檔案雜湊、教學返回、史前篩選和巨刺龍園甲槽存讀已核對。
+- 後續僅測試與文件。node tools/nursing-batch.mjs 29 種母幼成功重播、209 個不應轉移的情境及同一時間點重載通過。tools/nursing-touch.mjs --rounds 赤狐幼體 19 預約、取消、重新預約核對實際候診 ID，讀回甲槽恢復原狀。
+- 繼續原 Goal 2。下一批依 docs/QUALITY_GAPS.md 處理近景與跨物種驗收，維持 GDD、舊檔與正式教學。未確認 Notion 專案日誌頁，部署紀錄可直接貼入。

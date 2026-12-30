@@ -17,6 +17,7 @@ try {
     isMobile: true,
     hasTouch: true,
   });
+  page.setDefaultTimeout(90000);
   const errors = [],
     seen = new Map();
   page.setDefaultTimeout(85000);
@@ -41,6 +42,9 @@ try {
   await check("index.html");
   await page.waitForFunction(() => !document.querySelector("#arrival")?.open);
   await check("era.js");
+  for(const file of seen.keys())if(file.startsWith("assets/"))await check(file);
+  await page.evaluate(async()=>{const r=await fetch("./forecast.worker.js");await r.arrayBuffer()});
+  await check("forecast.worker.js");
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
   await tap("暫停");
   await tap("更多");
@@ -66,6 +70,7 @@ try {
   console.log("史前", await roster.innerText());
   await tap("巨刺龍園");
   await tap("追蹤");
+  await tap("更多");await tap("存檔");await tap("存入甲");await tap("載入甲");
   await page.waitForFunction(() =>
     performance
       .getEntriesByType("resource")

@@ -113,6 +113,11 @@ try {
     const id=fed.animals.find(a=>a.parents).id;
     assert.match(await p.locator("section").innerText(),new RegExp(species+" #"+id));
     await tap("預約巡診");
+    assert.deepEqual((await state()).vet.orders,[id]);
+    await tap("取消預約");
+    assert.deepEqual((await state()).vet.orders,[]);
+    await tap("預約巡診");
+    assert.deepEqual((await state()).vet.orders,[id]);
     await shot("clinic");
     await tap("更多");await tap("存檔");
     await tap("載入甲");

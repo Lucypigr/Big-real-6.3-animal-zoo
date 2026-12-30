@@ -1,6 +1,6 @@
 # 萬物紀元 · BIOSPHERE ERA
 繁中、單機、瀏覽器 3D 園區經營。0.2.154 為 Goal 2 工程候選，尚未通過正式美術與效能驗收。
-[直接遊玩正式版 0.2.148](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [部署與存檔相容檢查](docs/pages-02148.md)
+[直接遊玩正式版 0.2.154](https://lucypigr.github.io/Big-real-6.3-animal-zoo/) · [部署與存檔相容檢查](docs/pages-02154.md)
 ## Goal 2 · 候選分支
 0.2.154 [手機操作手冊、前後截圖與完整入口表](docs/ui/README.md)。更多 → 沉浸式新手教學（測試版）。
 

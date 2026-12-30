@@ -4,11 +4,40 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { demo, tick, catalog, edit } from "../src/world.ts";
 import { begin } from "../src/family.ts";
-import { mammalCare, hasMeal, nursingStatus } from "../src/nursing.ts";
+import { mammalCare, hasMeal, nursingStatus, nurse } from "../src/nursing.ts";
 import { decode } from "../src/archive.ts";
 import { evidence } from "./evidence.mjs";
 
 const rows = [];
+// Start one tick before a real successful transfer. Vary only the disqualifying
+// condition, and check both the visible explanation and the authoritative state.
+function exceptions(saved,id) {
+  const cases = [
+    [/未開啟/, w => delete w.nursing],
+    [/健康不足/, (_,d) => d.health=89],
+    [/口渴/, (_,d) => d.thirst=40],
+    [/體力不足/, (_,d) => d.energy=19],
+    [/需要進食/, (_,d) => d.hunger=42],
+    [/吃飽/, (_,d,c) => c.hunger=14.99],
+    [/下一餐/, (_,d) => d.journal=[]],
+  ];
+  if (isCetacean(saved.animals[0].species)) {
+    cases.push([/母豚需先換氣/, (_,d)=>d.lastAir=0]);
+    cases.push([/幼豚需先換氣/, (_,d,c)=>c.lastAir=0]);
+  }
+  for(const [reason,change] of cases){
+    const w=structuredClone(saved);
+    const index=new Map(w.animals.map(a=>[a.id,a]));
+    const d=w.animals[0], c=index.get(id);
+    change(w,d,c);
+    w.time++;
+    assert.match(nursingStatus(w,d,c),reason,d.species);
+    const before=structuredClone([d,c]);
+    nurse(w,index);
+    assert.deepEqual([d,c],before,d.species+" "+reason);
+  }
+  return cases.length;
+}
 const reload = (world) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
 for (const species of Object.keys(catalog).filter(mammalCare)) {
@@ -32,9 +61,13 @@ for (const species of Object.keys(catalog).filter(mammalCare)) {
     const status=nursingStatus(w,dam,child);
     assert.match(status,/本次已哺乳/,species);
     const pending=nursingStatus(saved,saved.animals[0],saved.animals.find(a=>a.id===child.id));
+    const blocked=exceptions(saved,child.id);
     const replay = reload(saved);
     tick(replay);
     assert.deepEqual(replay, w);
+    const after=reload(w);
+    nurse(after,new Map(after.animals.map(a=>[a.id,a])));
+    assert.deepEqual(after,w,species+" 重載同一秒不得再次哺乳");
     delete saved.nursing;
     tick(saved);
     const prior = saved.animals.find((a) => a.id === child.id);
@@ -48,7 +81,7 @@ for (const species of Object.keys(catalog).filter(mammalCare)) {
     assert.deepEqual(reload(w), w);
     rows.push({
       species,
-      pending, status,
+      pending, status, blocked,
       at: w.time,
       dam: dam.id,
       child: child.id,
