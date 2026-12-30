@@ -1,3 +1,4 @@
+import { moultText } from "./moult.ts";
 import { fishTags } from "./fishTags.ts";
 import {pending as surveyPending,sites as digSites} from "./dig.ts";
 import {studyPanel} from "./supplyStudyPanel.ts";
@@ -1219,7 +1220,7 @@ function render() {
         bulletin(w) +
         "\n" +
         hazardText(w) +
-        "\n每 60 秒一天，三天一季。熱天加快口渴，寒天加快飢餓。夜間、降雪或暴雨時來客減半，夜間照明及冷暖設備耗電。大霧、雪、暴雨會影響接駁。";
+        "\n每 60 秒一天，三天一季。動物清單可查看鹿角生長和換毛。熱天加快口渴，寒天加快飢餓。夜間、降雪或暴雨時來客減半，夜間照明及冷暖設備耗電。大霧、雪、暴雨會影響接駁。";
       if (p.textContent !== value) p.textContent = value;
     };
     refreshCare();
@@ -3194,7 +3195,7 @@ async function start() {
         $("#needs").textContent =
           line +
           "\n" +
-          growthText(a, w.time) +
+          growthText(a, w.time) + moultText(w,a) +
           "\n" +
           (a.memory
             ? "最近互動 · 同伴 " +

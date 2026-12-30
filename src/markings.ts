@@ -328,11 +328,11 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
           ? neutralUV.fish
           : null;
   let state = -1;
-  return (remaining: number, display: Display = 0, senior=false) => {
+  return (remaining: number, display: Display = 0, senior=false, seasonBand=0) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
     const grey = senior && !band && (isDenMammal(species) || isEquid(species) || isCervid(species) || isBovid(species));
-    const key = variant * 3 + band + 9 * role + (grey?27:0);
+    const key = variant * 3 + band + 9 * role + (grey?27:0) + seasonBand*54;
     if (key === state) return;
     const previous = mesh.geometry!;
     let next = key ? cache.get(key) : base;
@@ -376,6 +376,18 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
               color[j + 1] + weight * (c[1] - color[j + 1]),
               color[j + 2] + weight * (c[2] - color[j + 2]),
             );
+        // Keep bare anatomy, white underparts and the inherited base pigment.
+        // Dark guard hairs develop first on the back and outer flanks.
+        if (seasonBand && !bare) {
+          const fox = species==="北極狐";
+          const deer = species==="梅花鹿";
+          const y = pos[i+1];
+          const guard = blend(fox ? .48 : .74, fox ? .95 : 1.22, y);
+          const amount = (seasonBand/8) * (.16 + .84*guard);
+          rgb[0] *= 1 - amount*(fox ? .81 : deer ? .57 : .42);
+          rgb[1] *= 1 - amount*(fox ? .84 : deer ? .32 : .12);
+          rgb[2] *= 1 + amount*(fox ? -.86 : deer ? .04 : .19);
+        }
         if(grey && !bare)silver(species,pos[i],pos[i+1],pos[i+2],rgb);
         if (role && isSalmonid(species))
           spawning(species, pos[i], pos[i + 1], rgb, role);

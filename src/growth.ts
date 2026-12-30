@@ -206,7 +206,7 @@ export function proportions(rig: Skeleton, species: Species) {
         return node;
       })
     : [];
-  return (young: number, flare = 0, male = false) => {
+  return (young: number, flare = 0, male = false, antler = 1) => {
     nose?.scaling.setAll(1/(1+p.head*young));
     for(const tusk of tusks) tusk.scaling.setAll(Math.max(.005,(1-1.14*young)*(male?1:species==="亞洲象"?.06:.78)));
     // Does lack antlers. These oryx and addax retain horns in both sexes.
@@ -214,7 +214,7 @@ export function proportions(rig: Skeleton, species: Species) {
       node.scaling.setAll(
         permanent
           ? Math.max(.001,(1-1.09*young)*(male ? 1 : .92))
-          : male ? Math.max(0.001, 1 - young * 2.4) : 0.001,
+          : male ? Math.max(0.001, (1 - young * 2.4)*antler) : 0.001,
       );
     for (const [i, joint] of dorsal.entries())
       joint.scaling.y =

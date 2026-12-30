@@ -646,3 +646,6 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 ## 0.2.26 · Stalk 第六段
 保留前五段。src/felids.json 的 gallop 表示母版座標每循環的前進距離（2.5–3.25），會影響個別物種快取、足端反解及顯示端步相。調整單一物種後以 python3 tools/factory.py --plan 核對範圍，再用 python3 tools/factory.py --family felid --resume 匯出三階及更新雜湊紀錄。修改共用曲線須重驗全族。更換已發布動畫時同步更新 src/view.ts 的 gait 查詢版本以避免舊快取。
 執行 python3 test/factory.py 核對增量失效範圍、node tools/gallop-check.mjs 核對三階動作，按 [實景程序](gallop-0226.md) 觀察追逐。骨端位移檢查不能替代掌墊接地目視。
+
+### 0.2.54 · 鹿科與北極狐的季節層
+保留三階 antler_l／antler_r 角根及 neutralUV.equid 中性材質取樣，季節不另匯出模型。src/moult.ts 從園區時鐘與護照來源編號推導角長和毛色，src/markings.ts 將季節加入既有幾何快取索引，沿用骨架和 UV。鹿科母版變更後跑 node test/cervids.ts，永久角對照用 node test/bovids.ts。製作與設備限制見 [驗證紀錄](moult-0254.md)。

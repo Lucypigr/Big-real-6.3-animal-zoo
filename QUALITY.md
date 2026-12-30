@@ -25,7 +25,7 @@
 逃逸撤離修復 | 15 | [圍欄破裂與改善](docs/breach-0228.md)、[水閘救援](docs/sluice-0224.md)、[飛行救援](docs/air-rescue-g2.jpg)、[分區避難](docs/shelter-g2.jpg)、[風險試算](docs/harbour-0220.md)、[事故調查](docs/incidents-g2.jpg)、巡檢、疏散、隔離、修門、復園、[防災](docs/storm-g2.jpg) | 營運 → 安全中心、園區氣象 | sluice、shelter、depot、incidents、safety、hazards | [演練](docs/safety-g2.jpg) | 進行中 | 大型水生動物淨空、多站調度、飛行障礙避讓、一般牆體破損、戶外避難動線
 供應財務 | 16 | [物種招客](docs/marketing-g2.jpg)、[倉儲與運費](docs/harbour-0222.json)、[跨園損益](docs/profits-g2.jpg)、房費、空運、補貨、門票試算、帳本、貸款、三種合約及捐款 | 營運 | finance、funding、marketing、profits | [結算](docs/funding-g2.jpg)、 [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | 管線、容量、備援、停機、修復、水質、[雨水排水](docs/drainage-g2.jpg)、[清運回收](docs/cleaning-g2.jpg) | 水電管網、環境清潔 | cleaning、utilities | utilities-touch | 進行中 | 多區清運、暖通
-季節與氣候 | 17 | [四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 落葉與積雪、連續水位與跨區排水網
+季節與氣候 | 17 | [鹿角與季毛](docs/moult-0254.md)、[四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 落葉與積雪、連續水位與跨區排水網
 手機操作與鏡頭 | 18 | [同池巡查與巡診](docs/pond-0253.md)、[魚群標籤與描邊](docs/fish-0245.md)、點選、旋轉、縮放、特寫景深與拍照、三個固定機位 | 畫布與營運 → 自然導覽、自訂鏡頭 | play、lens-touch、tour、[機位](docs/bookmarks-g2.jpg) | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測

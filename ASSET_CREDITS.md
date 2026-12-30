@@ -626,3 +626,6 @@ src/wingStroke.ts、src/flight.ts 由本專案原創，沿用既有三種猛禽�
 
 ## 0.2.50 · 追蹤構圖
 docs/framing-0250.jpg、docs/rim-0250.jpg 為本專案 0.2.48、0.2.50 遊戲實景拼圖。沿用原有飛行動物與 Babylon.js 描邊功能，無新增外部資產或費用。
+
+### 0.2.54 · 2026-12-30
+梅花鹿、白尾鹿、印度花鹿沿用 0.2.1 鹿科三階 GLB、原始動作與既有授權。北極狐沿用既有 arctic-fox 三階模型。新增專案原創 src/moult.ts 週期、src/growth.ts 骨骼比例、src/markings.ts 季節性色彩調整，不修改來源資產或引入外部素材。曆法及色階為遊戲表現設定。

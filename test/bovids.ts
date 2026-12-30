@@ -177,7 +177,9 @@ test("九份實際 GLB 的幼羚逐步長角，成年雌雄均有永久角，重
         const fit = proportions(rig, name);
         const group = inst.animationGroups[0];
         group.start(true, 1, group.from, group.to).pause();
-        for (const [young, male, expected] of [
+        for (const [young, male, expected, phase] of [
+          [0, true, 1, 0],
+          [0, false, 0.92, 0],
           [1, true, 0.001],
           [0.25, true, 0.7275],
           [0, true, 1],
@@ -185,7 +187,7 @@ test("九份實際 GLB 的幼羚逐步長角，成年雌雄均有永久角，重
           [0, true, 1],
         ] as const) {
           group.goToFrame(group.from + 0.14 * (group.to - group.from));
-          fit(young, 0, male);
+          fit(young, 0, male, phase);
           for (const side of ["l", "r"]) {
             const node = rig.bones
               .find((b) => b.name === "horn_" + side)!

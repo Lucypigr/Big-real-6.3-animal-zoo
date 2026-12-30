@@ -1,3 +1,4 @@
+import { moult } from "./moult.ts";
 import { undergrowth } from "./shrubMesh.ts";
 import { sampleTree } from "./woodland.ts";
 import {sluiceDisplay} from "./sluiceView.ts";
@@ -2876,7 +2877,8 @@ export async function view(
           if (young) visual.develop = development(mesh, a.species);
         }
         const display = colors.get(a.id) ?? 0;
-        visual.coat(age?.remaining ?? 0, display, w.time>=seniorAt(a));
+        const cycle = w.climate ? moult(a, w.time + fraction) : undefined;
+        visual.coat(age?.remaining ?? 0, display, w.time>=seniorAt(a), cycle?.band);
         visual.develop?.(young);
         if (
           age ||
@@ -3350,6 +3352,7 @@ export async function view(
                   ? 0.13 + 0.045 * Math.sin(now * 0.23)
                   : 0,
                 sex(a) === "雄",
+                cycle?.antler,
               );
               if(stalk) aimHead(instance!.skeletons[0],yaw,-.21*stalk,0,"spine_4");
               if (terrace && visual.bite)
