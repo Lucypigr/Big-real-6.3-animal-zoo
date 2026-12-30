@@ -801,3 +801,6 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 ## 0.2.151 · 2026-12-30
 src/snowpack.ts 為本專案撰寫的 Babylon.js 積雪著色器，沿用原有草地及外圍林地紋理、法線與遮蔽，未新增外部素材。docs/snow-02151.jpg 為本版遊戲實景。
+
+## 0.2.152 · 2026-12-30
+本專案原創折葉幾何、飄落動作及樹冠積雪材質（src/leafFall.ts、leafView.ts、snowpack.ts），重用闊葉與針葉原紋理。docs/leaf-02152.jpg 為遊戲實景，無新增外部資產。

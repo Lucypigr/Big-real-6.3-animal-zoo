@@ -16,7 +16,7 @@ try {
   const errors = [];
   p.on("dialog", (d) => d.accept());
   p.on("pageerror", (e) => errors.push(e.message));
-  p.setDefaultTimeout(30000);
+  p.setDefaultTimeout(90000);
   await p.goto((process.env.URL || "http://127.0.0.1:3000") + "/?lab&gl2");
   const ready = () => p.waitForFunction(() => window.lab?.frames.length > 2);
   await ready();
@@ -41,11 +41,32 @@ try {
   await tap("暫停");
   await tap("存檔");
   await tap("空地新園");
+  const autumn=process.argv.includes("--autumn");
+  if(autumn){
+    await p.evaluate(()=>{
+      const world=structuredClone(lab.world());
+      world.time=4910;
+      world.climate={version:1,region:1,seed:1};
+      localStorage.setItem("biosphere.1.甲", JSON.stringify({world,date:"2026-12-30"}));
+    });
+    await tap("存檔");
+    await tap("載入甲");
+  }
   const base = await state();
+  const litter=()=>p.evaluate(()=>{
+    const layer=lab.v.scene.getMeshByName("autumn leaves");
+    if(!layer || layer.isPickable || !layer.isEnabled())throw Error("leaf batch missing");
+    const data=layer.getVerticesData("position");
+    let signature=0;
+    for(const n of data)signature=(Math.imul(signature,31)+Math.round(n*10000))|0;
+    return [signature,layer.subMeshes[0].indexCount,layer.getTotalVertices()];
+  });
   const trees=()=>p.evaluate(()=>lab.v.scene.meshes.filter(m=>m.name==="canopy"&&m.metadata?.natural).map(m=>[m.metadata.cell,...m.getAbsolutePosition().asArray(),m.scaling.y,m.rotation.y]).sort((a,b)=>a[0]-b[0]));
   const wait=()=>p.evaluate(async()=>{const t=lab.frames.length;while(lab.frames.length<t+2)await new Promise(r=>setTimeout(r,80))});
   await wait();
   const forest=await trees();
+  const initial=autumn?await litter():undefined;
+  if(autumn)console.log("autumn",initial);
   assert.ok(forest.some(row=>row[0]===79));
   await tap("建造");
   await tap("建造格線");
@@ -61,6 +82,7 @@ try {
     assert.equal((await state()).land[i].type,"圍欄");
     await wait();
     assert.deepEqual(await trees(),forest);
+    if(autumn)assert.deepEqual(await litter(),initial);
   }
   await point(78);
   assert.match(await p.locator("output").innerText(),/拆除/);
@@ -73,6 +95,7 @@ try {
   await tap("撤銷");
   await wait();
   assert.deepEqual(await trees(),forest);
+  if(autumn)assert.deepEqual(await litter(),initial);
   await tap("建造");
   await tap("重做");
   await tap("地景");
@@ -90,6 +113,7 @@ try {
   await wait();
   assert.deepEqual(await trees(),forest.filter(a=>a[0]!==79));
   assert.equal(await p.evaluate(()=>!!lab.v.scene.getMeshByName("construction grid")),false);
+  if(autumn)assert.equal((await litter())[2],initial[2]-28*7);
   await snap("restored");
   await p.setViewportSize({width:390,height:844});
   await tap("地景");

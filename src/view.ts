@@ -1,3 +1,4 @@
+import { autumnLeaves } from "./leafView.ts";
 import { Snowpack } from "./snowpack.ts";
 import { shoreBite, needsShoreBite } from "./shoreBite.ts";
 import { crocodilian, crocodileScale } from "./fauna.ts";
@@ -526,6 +527,7 @@ export async function view(
   leaves.hasAlpha = true;
   leaves.update();
   const foliage = mat("a0ae84");
+  const oakSnow = new Snowpack(foliage, true);
   foliage.diffuseTexture = leaves;
   foliage.backFaceCulling = false;
   foliage.twoSidedLighting = true;
@@ -647,6 +649,7 @@ export async function view(
   needles.update();
   mat("503c2d").diffuseTexture = reeds.diffuseTexture;
   const evergreen = mat("abc4ab");
+  const firSnow = new Snowpack(evergreen, true);
   evergreen.diffuseTexture = needles;
   evergreen.backFaceCulling = false;
   evergreen.twoSidedLighting = true;
@@ -834,6 +837,7 @@ export async function view(
   let updateSluice:ReturnType<typeof sluiceDisplay>|undefined;
   const doors = new Map<number, TransformNode>();
   const localTrees = new Map<number, ReturnType<typeof oak.createInstance>>();
+  const autumn = autumnLeaves(scene, !!cache, localTrees);
   let school: number[] = [];
   let inspectingPond = false;
   let highlightFish=true, highlightFlight=false;
@@ -854,6 +858,7 @@ export async function view(
     if (school.length) focus(follow);
     tintBank=undefined;
     doors.clear();
+    autumn.reset();
     localTrees.clear();
     facilities.clear();
     structures?.clear();
@@ -2172,6 +2177,8 @@ export async function view(
     const depth = Math.floor((w.climate?.snow ?? 0)/10)/60;
     if (pack.depth !== depth) {
       pack.depth = forestPack.depth = depth;
+      oakSnow.depth = depth * 0.9;
+      firSnow.depth = depth;
       cache?.invalidate();
     }
     const info = w.climate && skyAt(w.climate, w.time);
@@ -2193,6 +2200,7 @@ export async function view(
       tree.rotation.z = lean*Math.cos(tree.rotation.y);
       tree.rotation.x = -lean*Math.sin(tree.rotation.y);
     }
+    autumn.draw(w, fraction, info?.wind ?? 0, reduced);
     const flakes = info?.weather === "降雪" && !raining;
     const id = info ? [info.light, info.weather, raining].join("/") : "";
     if (lastSky !== id) {
