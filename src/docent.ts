@@ -33,6 +33,8 @@ type Guide = {
     work: 0;
   };
   arrived?: number;
+  finish?: true;
+  extension?: { guest: number; until: number };
   fee: 0 | 6;
   packs: number;
   books: number;
@@ -119,6 +121,26 @@ export function prepare(w: World, op: "教材" | "訓練" | "改價") {
   }
   return "";
 }
+export function toggleFinish(w: World) {
+  const s = w.docent;
+  if (!s || s.duty || !atBase(s)) return "停班並回入口後才能改離站方式";
+  if (s.finish) delete s.finish;
+  else s.finish = true;
+  return "";
+}
+
+// Only the guest already observing at the deadline can finish. The next
+// visitor may start on the same tick as checkout and must not extend again.
+function finishing(w: World, s: Guide) {
+  if (!s.finish || s.staff.job === null) return false;
+  const c = w.land[s.staff.job];
+  if (!s.extension) {
+    const g = w.guests.find(g=>g.id===c.queue[0]);
+    if (!c.service || !g?.visit || g.visit.learned || g.budget < s.fee) return false;
+    s.extension = { guest:g.id, until:w.time-1+serviceRules.觀景臺.ticks-c.service };
+  }
+  return s.extension.until >= w.time && c.queue[0] === s.extension.guest;
+}
 function back(w: World, s: Guide) {
   const k = s.staff;
   if (k.job !== null) {
@@ -128,6 +150,7 @@ function back(w: World, s: Guide) {
     k.job = null;
     delete s.arrived;
   }
+  delete s.extension;
   s.next = 0;
 }
 export function duty(w: World) {
@@ -166,7 +189,8 @@ export function guideTick(w: World) {
     return;
   }
   if (s.arrived !== undefined) {
-    if (w.time - s.arrived <= dwell(s)) return;
+    if (w.time - s.arrived <= dwell(s) || finishing(w,s)) return;
+    delete s.extension;
     if (++s.next >= s.stops.length) {
       s.circuits++;
       s.rest = 30;
@@ -185,12 +209,13 @@ export function guideTick(w: World) {
   k.job = p;
   delete s.arrived;
 }
-export function liveGuide(w: World, p: number) {
+export function liveGuide(w: World, p: number, guest?: number) {
   const s = w.docent;
   return (
     !!s?.duty &&
     s.books > 0 &&
     s.staff.job === p &&
+    (!s.extension || s.extension.guest === guest) &&
     !w.watch?.incident &&
     s.arrived !== undefined
   );
@@ -206,7 +231,7 @@ export function guided(w: World, g: World["guests"][number], n: Species) {
     !v ||
     v.learned ||
     !v.views ||
-    !liveGuide(w, g.p) ||
+    !liveGuide(w, g.p, g.id) ||
     w.land[g.p].queue[0] !== g.id ||
     w.land[g.p].service !== serviceRules.觀景臺.ticks ||
     w.time - s.arrived! + 1 < serviceRules.觀景臺.ticks ||
@@ -316,6 +341,18 @@ export function validGuide(w: World) {
     )
   )
     return false;
+  if (s.finish !== undefined && s.finish !== true) return false;
+  if (s.extension !== undefined) {
+    const e = s.extension;
+    if (!e || !s.finish || k.job===null || s.arrived===undefined ||
+      !nat(e.guest) || !e.guest || !nat(e.until) || e.until<w.time ||
+      w.time<=s.arrived+dwell(s) || e.until>=s.arrived+dwell(s)+serviceRules.觀景臺.ticks)
+      return false;
+    const c=w.land[k.p];
+    if (e.until>w.time && (c.queue[0]!==e.guest ||
+        c.service+e.until-w.time!==serviceRules.觀景臺.ticks)) return false;
+    if (e.until===w.time && c.queue[0]===e.guest) return false;
+  }
   if (k.job === null)
     return (
       s.next === 0 && s.arrived === undefined && (k.path.at(-1) ?? k.p) === gate
@@ -328,6 +365,6 @@ export function validGuide(w: World) {
     nat(s.arrived) &&
     s.arrived > s.since &&
     w.time - s.arrived >= 0 &&
-    w.time - s.arrived <= dwell(s)
+    (w.time - s.arrived <= dwell(s) || !!s.extension)
   );
 }

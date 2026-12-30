@@ -5,6 +5,8 @@ import { decode } from "../src/archive.ts";
 import { establish, exhibit } from "../src/institute.ts";
 import {
   atBase,
+  liveGuide,
+  toggleFinish,
   attendance,
   duty,
   planGuide,
@@ -206,4 +208,87 @@ test("拒絕竄改排站、路徑、導覽收入、教材與訪客物種", () =>
   reject((x) => (x.docent!.income += 6));
   reject((x) => (x.reviews.find((v) => v.guided)!.guided = "赤狐"));
   reject((x) => x.docent!.taught["灣鱷"]!++);
+});
+
+test("末堂延時只完成當下隊首，存讀不重收，後排不可接續延時", () => {
+  const regular = school(),
+    w = school();
+  assert.equal(toggleFinish(w), "");
+  duty(regular);
+  duty(w);
+  assert.ok(toggleFinish(w));
+  run(regular, 232);
+  run(w, 232);
+  assert.equal(w.land[52].service, 19);
+  const id = w.land[52].queue[0],
+    before = w.docent!.income,
+    books = w.docent!.books;
+  run(regular, 17);
+  assert.equal(regular.docent!.income, before);
+  assert.equal(regular.docent!.books, books);
+  tick(w);
+  assert.deepEqual(w.docent!.extension, { guest: id, until: 249 });
+  assert.equal(liveGuide(w, 52), false);
+  assert.equal(liveGuide(w, 52, id), true);
+  for (const e of [
+    { guest: id + 1, until: 249 },
+    { guest: id, until: 251 },
+    { guest: id, until: 233 },
+  ]) {
+    const bad = structuredClone(w);
+    bad.docent!.extension = e;
+    assert.throws(() => reload(bad));
+  }
+  const restored = reload(w);
+  run(w, 16);
+  run(restored, 16);
+  assert.deepEqual(restored, w);
+  assert.equal(w.docent!.income, before + 6);
+  assert.equal(w.docent!.books, books - 1);
+  assert.equal(w.guests.find((g) => g.id === id)!.visit!.guided, "灣鱷");
+  assert.notEqual(w.land[52].queue[0], id);
+  const after = reload(w);
+  tick(after);
+  assert.equal(after.docent!.extension, undefined);
+  assert.equal(after.docent!.circuits, 1);
+  assert.equal(after.docent!.income, before + 6);
+  assert.deepEqual(reload(after), after);
+});
+test("末堂公益場停講無扣書，返站可改回準時離站", () => {
+  const w = school();
+  prepare(w, "改價");
+  toggleFinish(w);
+  duty(w);
+  until(w, () => !!w.docent!.extension);
+  const books = w.docent!.books,
+    completed = reload(w);
+  run(completed, 16);
+  assert.equal(completed.docent!.income, 0);
+  assert.equal(completed.docent!.books, books - 1);
+  assert.equal(duty(w), "");
+  assert.equal(w.docent!.extension, undefined);
+  assert.ok(toggleFinish(w));
+  until(w, () => atBase(w.docent!));
+  assert.equal(w.docent!.books, books);
+  assert.equal(toggleFinish(w), "");
+  assert.equal(w.docent!.finish, undefined);
+  assert.deepEqual(reload(w), w);
+});
+
+test("末堂遇警報立即撤課，保留教材並沿路返站", () => {
+  const w = school();
+  toggleFinish(w);
+  duty(w);
+  startWatch(w);
+  until(w, () => !!w.docent!.extension);
+  const { books, income } = w.docent!;
+  assert.equal(alarm(w), "");
+  tick(w);
+  assert.equal(w.docent!.duty, false);
+  assert.equal(w.docent!.extension, undefined);
+  assert.ok(w.docent!.staff.path.length);
+  until(w, () => atBase(w.docent!));
+  assert.equal(w.docent!.books, books);
+  assert.equal(w.docent!.income, income);
+  assert.deepEqual(reload(w), w);
 });

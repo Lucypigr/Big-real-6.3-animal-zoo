@@ -11,6 +11,7 @@ import {
   planGuide,
   prepare,
   recruitGuide,
+  toggleFinish,
 } from "./docent.ts";
 type Action = (
   name: string,
@@ -28,6 +29,8 @@ export function guideStatus(w: World) {
   if (!s.duty) return "入口待命";
   if (s.rest) return "入口休息 · " + Math.ceil(s.rest / 10) + " 秒";
   if (k.job === null) return "準備出發";
+  if (s.extension) return s.extension.until===w.time ? "末堂結束 · 準備離站" :
+    "末堂延時 · 遊客 #" + s.extension.guest + " · 剩 " + (s.extension.until-w.time)/10 + " 秒";
   if (s.arrived === undefined) return "前往觀景臺 " + coord(k.job);
   return (
     "解說站 " +
@@ -91,6 +94,7 @@ export function docentPanel(
         s.fee ? "改為公益場" : "改為收費 $6",
         change(() => prepare(w, "改價")),
       );
+      action(s.finish ? "改回準時離站" : "講完本堂再離站", change(()=>toggleFinish(w)), !!s.finish);
       if (!s.trained)
         action(
           "進階培訓 $65",
@@ -124,6 +128,7 @@ export function docentPanel(
               payrollGuide(a) +
               " · 現金 $" +
               w.cash,
+            a.finish ? "末堂只等當前隊首，最長延時 3.5 秒，照常計薪。停班返站後可更改。" : "準時離站 · 停班返站後可選講完本堂。",
             note,
             last
               ? "上堂課 · " +

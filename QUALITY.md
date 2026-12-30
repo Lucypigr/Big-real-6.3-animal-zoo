@@ -30,7 +30,7 @@
 園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | [現地指引](docs/lesson-g2.jpg)、十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 非標準園地逐步施工提示
-敘事與物種圖鑑 | 19 | [兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
+敘事與物種圖鑑 | 19 | [導覽末堂延時](docs/last-class-0263.md)、[兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
 平台及架構 | 23–24 | 雙圖形 API | 啟動 | build | WebGL2 | 進行中 | WebGPU、分區串流及路徑預算
 存檔與匯出 | 25 | 重載、異常復原、校驗與切換備份 | 存檔 | sim、exchange | restore-touch | 進行中 | 跨平台容量與真機故障恢復
 實機效能 | 26 | [長時營運](docs/DEVICE.md) | 營運 → 效能實測 | benchmark、meter-touch | [軟體渲染](docs/meter-0217.json) | 受阻 | 無 iPhone 或實體 GPU
