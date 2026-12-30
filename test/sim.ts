@@ -5578,7 +5578,7 @@ test("二疊紀兩期用實際收入擴建，重載後保留展區、觀景、�
 
 import { fossilNames } from "../src/permian.ts";
 import { levelShore } from "../src/care.ts";
-test("二疊紀四種在陡岸舊園仍能飲水，整平後繞至同高水岸，途中重載不改變目標", () => {
+test("二疊紀衍生物種在陡岸舊園仍能飲水，整平後繞至同高水岸，途中重載不改變目標", () => {
   for (const species of fossilNames)
     for (const rise of [-1, 1]) {
       const w = demo(species);

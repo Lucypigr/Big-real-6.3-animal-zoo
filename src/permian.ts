@@ -98,6 +98,20 @@ export const fern: Record<Permian, Life> = {
     incubation: 33,
     crest: 0.34,
   },
+  盧佩龍: {
+    care: ["植食 · 遊戲推測", "頭骨與食性仍不明。遊戲採用植物餐，飲水區旁宜留平地。"],
+    grass: [148, 142, 78, 0.21, 0.32],
+    bank: ["#697449", "#90613d", 0.48, 0.71],
+    soil: ["217,165,96", "177,132,71"],
+    coats: ["苔綠金帆", "琥珀帆", "灰綠帆"],
+    minutes: 21,
+    size: 0.48,
+    head: 0.16,
+    tail: -0.11,
+    area: 7,
+    incubation: 36,
+    crest: 0.35,
+  },
   基龍: {
     care: [
       "植食 · 推測取食陸生植物",

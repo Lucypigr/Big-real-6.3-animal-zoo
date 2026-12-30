@@ -731,3 +731,9 @@ tools/lint.mjs 在工廠換檔前呼叫 tools/spine-action.mjs，核對關節父
 src/crocodilians.json 定義遊戲體長與四公尺母版步幅。tools/crocodilians.json 只放製作端造型，tools/crocodilians.py 依資產鍵配對並核對範圍。river.py 的上顎、下顎、口腔、齒列及鼻孔共用吻部截面。保留灣鱷原參數與 river 檔名。渲染端按體長除以四調整尺寸，同步進食讓路、追蹤與步頻。產製工具無需隨遊戲部署。
 
 共用程式有變動時用 python3 tools/factory.py --resume。單筆造型改變先用 --plan 檢查。test/factory.py 調整 freshie 背甲只重建 freshie。tools/lint.mjs 從輸出的四個吻部截面核對半寬，test/skin.mjs 交換兩種規格應遭拒絕。新增兩種仍計同一個 river 母版，共用 18 骨，沒有新增父子樹。詳見[兩種實景與測試](croc-02131.md)。
+
+### 0.2.132 · 背帆合弓類第二種
+
+盧佩龍以 tools/permian.py 的參數與頭骨轉換進入 tools/river.py。directHead 使用異齒龍的 18 骨拓撲，頭直接掛在身體，頭顎共同調整樞軸。其餘四種仍採 19 骨、頸頭分配俯角。盧佩龍用 20 組背脊起伏，沒有基龍的長橫突，胸廓與尾根、腿部肌肉、顎幅、齒列、尾擺振幅和步幅另定。冒用同族肉餐會造成照護文字與庫存不符，故背帆類須明定每種餐名。src/fauna.ts 註冊 sail，tools/contract.mjs 分辨原始 river 和新參數來源 permian。
+
+共用匯出變更用 python3 tools/factory.py --resume，重驗九種，僅三個新增 GLB 有差異。test/factory.py 本次執行相關五項增量檢查，變更帆傾角只重建 lupeosaurus，變更基龍背棘只重建 edaphosaurus，變更貼圖或肢帶工具各重建九種。重建後 --plan 無待建。29 組形態母版均已跨種，與 31 組具名關節樹分開統計。

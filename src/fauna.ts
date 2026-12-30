@@ -54,6 +54,7 @@ const singletons = {
 };
 
 // The order also determines the order of the adoption menu in existing parks.
+const { 盧佩龍, ...necked } = reconstructions;
 const masters = {
   aviary: [raptors, "飛行", 55, "Avian"],
   school: [salmonids, "水生", 20, "SwimmerAction"],
@@ -61,8 +62,8 @@ const masters = {
   koi: [{ 錦鯉: singletons.錦鯉, ...cyprinids }, "水生", 20, "SwimmerAction"],
   fox: [vulpines, "陸地", 53, "Brush"],
   equid: [equidModels, "陸地", 56, "Steppe"],
-  permian: [reconstructions, "陸地", 19, "SpineAction"],
-  sail: [{ 異齒龍: singletons.異齒龍 }, "陸地", 18, "SpineAction"],
+  permian: [necked, "陸地", 19, "SpineAction"],
+  sail: [{ 異齒龍: singletons.異齒龍, 盧佩龍 }, "陸地", 18, "SpineAction"],
   river: [{ 灣鱷: singletons.灣鱷, ...crocodilians }, "兩棲", 18, "SpineAction"],
   catshark: [catsharkModels, "水生", 27, "BenthicAction"],
   cervid: [cervidModels, "陸地", 66, "Cervid"],

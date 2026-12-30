@@ -1,4 +1,4 @@
-import { trayCost } from "./rearing.ts";
+import { trayCost, waterTrialEligible } from "./rearing.ts";
 import { familySpace } from "./family.ts";
 import { toolCost, catalog } from "./world.ts";
 import { location } from "./plots.ts";
@@ -212,12 +212,12 @@ export function rearingPanel(
         head.textContent = title + description;
         baseline = r.minHealth;
         water =
-          catalog[species].domain === "飛行" &&
+          waterTrialEligible(species) &&
           !!r.warning &&
           r.warning.thirst > 90;
         cost = water ? toolCost("池塘") : trayCost(move);
         if (water) {
-          if (space <= demand)
+          if (space < demand + Number(catalog[species].domain === "飛行"))
             head.textContent += "\n請先擴建棲地，預留飲水池空間。";
           else if (w.cash < cost)
             head.textContent += "\n增設飲水池需 $" + cost + "，請先累積資金。";

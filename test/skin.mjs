@@ -724,7 +724,7 @@ test("跨家族製作表拒收重複、漏登、錯掛及交換物種鍵", () =>
   const rows = [...rigContracts].map(([asset, m]) => [
     m.species,
     asset,
-    m.family === "sail" ? "river" : m.family,
+    m.family === "sail" ? (asset === "sail" ? "river" : "permian") : m.family,
   ]);
   checkPlan(rows);
   assert.throws(() => checkPlan(rows.slice(1)), /缺少製作項目/);

@@ -12,7 +12,7 @@ export function checkPlan(rows) {
     // The original sail rig is produced by the river script.
     assert.equal(
       producer,
-      master.family === "sail" ? "river" : master.family,
+      master.family === "sail" ? (asset === "sail" ? "river" : "permian") : master.family,
       asset + " 製作家族",
     );
     const meal = recipe(master);

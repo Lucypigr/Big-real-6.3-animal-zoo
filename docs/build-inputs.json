@@ -13,7 +13,7 @@
       "alligator-mid.glb": "c66ae6c47e7652309e2b220aed74908d3a71231ed97538f2d21eea4360e9ed18",
       "alligator.glb": "11fe8dfaf9978da69fde4e21d8bb1bba613100f78f4b255ecc4452153bf03792"
     },
-    "source": "3ab4b7e85783ea1d3ecef45d0162159ad2d6f80d73e384056d9fb0b4cef0576c"
+    "source": "175f60df7813103d10acc66789255e17b77295861100790423fbefb2d4e3daf1"
   },
   "amargasaurus": {
     "outputs": {
@@ -181,7 +181,7 @@
       "ctenospondylus-mid.glb": "e1d82fd5a836e8a7404a25f5f0feb92e1818699d53850ed9c95af22ca90ec726",
       "ctenospondylus.glb": "071c7e513ddcd619b3965ec71ca3719d8c455e5dbe859ce3712abe90c2140d15"
     },
-    "source": "4a355a7b70962fb2ee65d22f8f21fbdadedba26a2d2c3211aeeb79768a98fad2"
+    "source": "d0201d928bc607b10e5e9473357a4bae0ca3d2740773d6cda6986572ac652357"
   },
   "deinonychus": {
     "outputs": {
@@ -221,7 +221,7 @@
       "edaphosaurus-mid.glb": "8379ae9a2b43a11ea5809101879db1a65e105991332c8df2c9dbc0d920f0a9e4",
       "edaphosaurus.glb": "d0a2f8917096ba689439d4d4c5b89940cd10a9eabc20cb03e96ef5c728777db3"
     },
-    "source": "ba28ceadf5e7520213b85481f14a5a7acd1d41baf674aada5fe75d5570ee57f6"
+    "source": "edb5e97d43ed7b50c47a179aab0639d6d453a19956241540e9497a1d3b281a49"
   },
   "edmontosaurus": {
     "outputs": {
@@ -277,7 +277,7 @@
       "freshie-mid.glb": "4378b2ec7bc6b807ef465b10d2f28cdd7070a3476d075f197cfed0ce241c6e81",
       "freshie.glb": "7fe0f9615feff8322f4799dc22e2c6ea590435d103fa84d3ac9953da5978441f"
     },
-    "source": "bb5a4fa3c5b40699632fc0ab8e64776ff0ecab34946cb5067d6696196920bcd6"
+    "source": "ad1aeadc7d58c24fde3ea777639c7a6cdb2a4852953fefd898eed78eda331fab"
   },
   "gemsbok": {
     "outputs": {
@@ -430,6 +430,14 @@
       "lion-tailed-macaque.glb": "33f66f0726556eaedef600466cd6e9359caa122d98bc3f2f45bb2d5fdeae121f"
     },
     "source": "7a1a74878203c57b1ded1d2f43d06f661c349df4f7e0fe3b055004f22c9ba391"
+  },
+  "lupeosaurus": {
+    "outputs": {
+      "lupeosaurus-far.glb": "ed46d35738dc92f99a32b4aa71998199a7c79839d5a4d29496be2c193579b51f",
+      "lupeosaurus-mid.glb": "3d94e3ef6129a562d5b330ec51d1d3105e0c9451111fc7a19f4c3b66f20d9248",
+      "lupeosaurus.glb": "0aaaa8a7f91293843b9a22983fbe5833abfd8c321441cc0010386927d18f4f05"
+    },
+    "source": "fe45054cfd8146455c962c4d9f9e8ba4d17ea038408f3ada23c787cd05bb7ab4"
   },
   "magyarosaurus": {
     "outputs": {
@@ -613,7 +621,7 @@
       "river-mid.glb": "e575c60980733a0304cf58159dd1d627fdd8fe126bbb771bd112df5d0045de66",
       "river.glb": "833a51b8c85f1f828248868c06d255c190d2bbad937bf75ee99e26701afca371"
     },
-    "source": "476ac4928abe2af1b1d320c6b8df72c99e7ba7daa973066c3d13d43de4c1b82a"
+    "source": "17a4bdf4bd3ca2e7082c192b9174aa673f5ccc52829c6bf7f4b6adb8db6045c1"
   },
   "sail": {
     "outputs": {
@@ -621,7 +629,7 @@
       "sail-mid.glb": "5e00cc36325241cdc25642a402e1c270d2dceb43289a009b7977527529395a49",
       "sail.glb": "04b4c574d59bff585994a7e0390f3b758b53760705a6025d8789b791accac704"
     },
-    "source": "2f175531c6dc124f9a4203861e664238c5d3de65854bbd433c9dc8d193c0a9ce"
+    "source": "6de88d76e2ced1a36ea27c2a19e8fba2ec7e827c94c55c91ef6208ab34f59ee0"
   },
   "savanna-elephant": {
     "outputs": {
@@ -661,7 +669,7 @@
       "secodontosaurus-mid.glb": "d94869995aaced8eb364388f02a3d10e3bfb41498c91860e3786bba02a57a1b6",
       "secodontosaurus.glb": "0bc4f1e66131bf296e3e36d4ccfbe93b8d5785ae36b347e044c5c36b8edf0ff4"
     },
-    "source": "dee72463f4a872b47e04eb68ff1e91f0c3b54988102f2e001c8fbf4a1c71359b"
+    "source": "0970533254134ae77ff1cbe511dca7de6bc97ad82e341fd46477b15ead7187ff"
   },
   "seeleyosaurus": {
     "outputs": {
@@ -709,7 +717,7 @@
       "sphenacodon-mid.glb": "64b926249113f05077748b14fe62622e85971a88ed3cd3b50605656f8be23542",
       "sphenacodon.glb": "ea6c9555b40b66752b7d89c5edb9f5209a586999348a52314d1e97b2e557a13d"
     },
-    "source": "22dbe7d0dd8fb0b0c309a49fc9cee77cda87fad22955dd4345253a1d32f63bde"
+    "source": "733505007c71b6fdc6c21b8957490f3c19f90b8390a6101b69968cea7d836e48"
   },
   "stenopterygius": {
     "outputs": {

@@ -3138,6 +3138,93 @@
     ]
   },
   {
+    "file": "lupeosaurus.glb",
+    "sha256": "0aaaa8a7f91293843b9a22983fbe5833abfd8c321441cc0010386927d18f4f05",
+    "size": 2496808,
+    "triangles": 45240,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "lupeosaurus-mid.glb",
+    "sha256": "3d94e3ef6129a562d5b330ec51d1d3105e0c9451111fc7a19f4c3b66f20d9248",
+    "size": 821352,
+    "triangles": 12074,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
+    "file": "lupeosaurus-far.glb",
+    "sha256": "ed46d35738dc92f99a32b4aa71998199a7c79839d5a4d29496be2c193579b51f",
+    "size": 293644,
+    "triangles": 5614,
+    "bones": [
+      "body",
+      "head",
+      "mandible",
+      "tail1",
+      "tail2",
+      "tail3",
+      "fore-1",
+      "fore-1L",
+      "fore-1Foot",
+      "hind-1",
+      "hind-1L",
+      "hind-1Foot",
+      "fore1",
+      "fore1L",
+      "fore1Foot",
+      "hind1",
+      "hind1L",
+      "hind1Foot"
+    ],
+    "clips": [
+      "SpineAction"
+    ]
+  },
+  {
     "file": "river.glb",
     "sha256": "833a51b8c85f1f828248868c06d255c190d2bbad937bf75ee99e26701afca371",
     "size": 2601288,

@@ -740,3 +740,32 @@ test("三區存檔須符合已走訪順序，不能插隊、跳站或偽造試�
     assert.throws(() => copy(bad));
   }
 });
+
+import { recipe, feedFor } from "../src/trayMenu.ts";
+import { predatorPair } from "../src/mixing.ts";
+test("盧佩龍與異齒龍共用背帆母版，復育食譜與混養角色獨立", () => {
+  const species = "盧佩龍";
+  assert.equal(feedFor(species), "植物");
+  assert.equal(recipe({species}).name, "嫩蕨葉");
+  assert.equal(recipe({species:"異齒龍"}).name, "肉塊");
+  assert.ok(predatorPair("異齒龍",species));
+  assert.ok(!predatorPair(species,"異齒龍"));
+  const w=demo(species);
+  assert.equal(establish(w),"");
+  for(let i=0;i<12 && nextTask(w,species);i++){
+    if(!w.institute!.materials)assert.equal(supplies(w),"");
+    run(w,species);
+  }
+  assert.equal(w.institute!.current!.phase,"可安置");
+  assert.ok(reserve(w,"放歸"));
+  const before=copy(w);
+  assert.ok(receive(w,1));
+  assert.deepEqual(w,before);
+  const plot=w.land.findIndex((c,i)=>i%15===5 && i>=95 && i<=155 && c.type==="草地" &&
+    !w.animals.some(a=>a.p===i||a.path.includes(i)));
+  assert.equal(receive(w,plot),"");
+  assert.equal(w.animals.at(-1)?.species,species);
+  assert.equal(w.animals.at(-1)?.rearedSince,w.time);
+  assert.ok(receive(w,plot));
+  assert.deepEqual(copy(w),w);
+});

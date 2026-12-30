@@ -241,12 +241,17 @@ export function trialTrays(
 
 import { accessRules, near } from "./world.ts";
 
+export function waterTrialEligible(species: keyof typeof catalog) {
+  const domain = catalog[species].domain;
+  return domain === "飛行" || domain === "兩棲";
+}
+
 export function waterDraft(w: World, id: number, tile: number) {
   const subject = w.animals.find((a) => a.id === id);
   const cell = w.land[tile];
   if (
     !subject ||
-    catalog[subject.species].domain !== "飛行" ||
+    !waterTrialEligible(subject.species) ||
     cell?.type !== "草地" ||
     cell.bush ||
     cell.surface ||
@@ -255,7 +260,7 @@ export function waterDraft(w: World, id: number, tile: number) {
     return;
   const before = assess(w, subject);
   const { space, demand } = familySpace(w, subject, before);
-  if (!before.info.cells.has(tile) || space <= demand) return;
+  if (!before.info.cells.has(tile) || space < demand + Number(catalog[subject.species].domain === "飛行")) return;
   // A new pond must not divide the walkable area or shrink a neighbour's habitat.
   if (
     w.animals.some(
@@ -270,11 +275,12 @@ export function waterDraft(w: World, id: number, tile: number) {
     w.cash - draft.cash !== toolCost("池塘")
   )
     return;
-  const bird = draft.animals[w.animals.indexOf(subject)];
-  const after = assess(draft, bird);
+  const resident = draft.animals[w.animals.indexOf(subject)];
+  const after = assess(draft, resident);
   if (
-    after.info.cells.size !== before.info.cells.size - 1 ||
-    familySpace(draft, bird, after).gap
+    after.info.cells.size !== before.info.cells.size - (catalog[resident.species].domain === "兩棲" ? 0 : 1) ||
+    !after.dry ||
+    familySpace(draft, resident, after).gap
   )
     return;
   const { drink } = accessRules(w, subject);
@@ -296,7 +302,7 @@ export function trialWater(
   progress?: (n: number) => void,
 ): ReturnType<typeof trialTrays> {
   const a = w.animals.find((a) => a.id === first);
-  if (!a || catalog[a.species].domain !== "飛行" || w.cash < toolCost("池塘"))
+  if (!a || !waterTrialEligible(a.species) || w.cash < toolCost("池塘"))
     return;
   const { cells } = assess(w, a).info;
   const { drink } = accessRules(w, a);

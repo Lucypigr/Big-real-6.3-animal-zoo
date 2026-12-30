@@ -135,7 +135,7 @@ test("三座滿額園區移設、撤銷、重做，親子全程健康且成年�
 });
 
 import { trialWater, waterDraft } from "../src/rearing.ts";
-import { accessRules } from "../src/world.ts";
+import { accessRules, edit } from "../src/world.ts";
 
 test("新增飲水岸不合併池塘、不佔用設施或預支工程款", () => {
   const w = demo("黑鳶");
@@ -347,3 +347,38 @@ for (const species of ["長毛象", "基龍", "南非劍羚"] as const) {
     assert.equal(w.animals[2]?.parents?.sire, sire.id);
   });
 }
+
+test("半水棲幼體缺水，增建分離池後重載至成年，施工可復原", () => {
+  const w=demo("澳洲淡水鱷");
+  assert.equal(edit(w,83,"拆除"),"");
+  const before=structuredClone(w);
+  const base=projectRearing(w,1,2);
+  assert.equal(base.firstLoss,920);
+  assert.ok(base.warning!.thirst>90);
+  const plan=trialWater(w,1,2)!;
+  assert.equal(plan.tile,125);
+  assert.equal(plan.health,100);
+  assert.equal(waterDraft(w,1,96),undefined);
+  const draft=waterDraft(w,1,plan.tile)!;
+  assert.deepEqual(w,before);
+  assert.equal(w.cash-draft.cash,toolCost("池塘"));
+  assert.equal(waterDraft(draft,1,plan.tile),undefined);
+  const h=new BuildHistory();
+  h.record(w,JSON.stringify(w),draft);
+  const undo=h.step(draft,"undo")!;
+  assert.deepEqual(undo,before);
+  const next=h.step(undo,"redo")!;
+  assert.equal(begin(next,1,2),"");
+  const real=decode(JSON.stringify({world:next,date:"2026-12-30"})).world;
+  let low=real.cash;
+  while(real.time<15000 && (!real.animals[2]||growth(real.animals[2],real.time).remaining)){
+    tick(real);
+    low=Math.min(low,real.cash);
+    assert.ok(real.animals.every(a=>a.health===100));
+  }
+  assert.ok(real.time<15000);
+  assert.equal(real.cash,plan.cash);
+  assert.equal(low,plan.lowest);
+  w.cash=toolCost("池塘")-1;
+  assert.equal(waterDraft(w,1,plan.tile),undefined);
+});

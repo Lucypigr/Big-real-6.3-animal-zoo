@@ -2934,7 +2934,7 @@ export async function view(
           age ||
           fox ||
           longNeck || elephant || isCervid(a.species) || isBovid(a.species) ||
-          isPermian(a.species) ||
+          isPermian(a.species) || crocodilian(a.species) ||
           a.species === "北極茴魚"
         ) {
           root.scaling.setAll(size);
@@ -3651,7 +3651,7 @@ export async function view(
                       : runner ? .261*runner : crown ? .225*crown : shell ? .16*shell : 0.36) * size;
           }
         }
-        if (age || fox || longNeck || elephant || isCervid(a.species) || isBovid(a.species) || isPermian(a.species))
+        if (age || fox || longNeck || elephant || isCervid(a.species) || isBovid(a.species) || isPermian(a.species) || crocodilian(a.species))
           visual.blob.position.y /= size;
         // At medium and far LODs the bird casts a single quad. Its parent
         // only yaws, so local Y can be solved without an inverse matrix.

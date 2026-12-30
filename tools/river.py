@@ -16,6 +16,7 @@ if asset not in ("river","sail"):
 if asset not in ("river","sail") and not croc:
  from permian import stock,skull
  variant=next(p for _,k,_,p in stock() if k==asset)
+direct=bool(variant and variant.get("directHead"))
 sail=asset!="river" and croc is None
 random.seed(17)
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -93,7 +94,7 @@ def pigment(x,a):
   c=mix(c,variant["stripe"],.81*bell(up,.37,.17)*smooth((x-.76)*4))
  return c
 def weight(x):
- if variant and x>=.43:
+ if variant and not direct and x>=.43:
   a=smooth((x-.43)/.25)
   h=smooth((x-.68)/.26)
   return {'body':1-a,'cervical':a*(1-h),'head':h}
@@ -337,7 +338,7 @@ if sail:
   a=back+j*stride+spans
   d=start+j*stride+spans
   F.append((a,a+stride,d+stride,d))
- if variant and variant["grazer"]:
+ if variant and variant["grazer"] and not direct:
   # Transverse processes on Edaphosaurus spines. Vary the lengths by row
   # and taper at both sides of the membrane.
   for j in range(2,variant["ribs"]-1):
@@ -627,8 +628,11 @@ def add(name,a,d,parent=None):
 add('body',(-.55,0,.26),(.68,0,.35))
 if variant:
  anchor=skull(.94,0,lip(.94),variant)
- add("cervical",(.52,0,.39),anchor,"body")
- add("head",anchor,(1.62,0,.35),"cervical")
+ if direct:
+  add("head",(.68,0,.35),(1.62,0,.35),"body")
+ else:
+  add("cervical",(.52,0,.39),anchor,"body")
+  add("head",anchor,(1.62,0,.35),"cervical")
  add("mandible",anchor,(1.61,0,lip(1.61)),"head")
 else:
  add('head',(.68,0,.35),(1.62,0,.35),'body')
@@ -696,11 +700,11 @@ for index,mode in enumerate(['walk','swim','rest','feed','drink']):
    sip=envelope(0,13,34,48)
    opening+=(.012+.009*cos(phase*3))*sip
    dip=((.321 if sail else .032)+(.015 if sail else .017)*cos(phase*3))*sip
-  if variant:
+  if variant and not direct:
    nod=.013*sin(phase*2) if mode=="walk" else 0
    key("cervical",yaw(-sway*wave*.41)@pitch(dip*.67+nod),f)
    dip*=.33
-   opening*=1.16 if variant["grazer"] else 1
+  if variant and variant["grazer"]:opening*=1.16
   key('head',yaw(-sway*wave)@pitch(dip),f)
   key('mandible',pitch(opening),f)
   for n in legs:

@@ -32,7 +32,7 @@ export type Mixing = {
 };
 const hunters = new Set<Species>(["棕熊", ...felids, ...dromaeosaurs, "異齒龍", "櫛椎龍", "楔齒龍", "切齒龍"]);
 const prey = (s: Species) =>
-  (isGrazer(s) && !isElephant(s) && !isSauropod(s)) || isBeakedGrazer(s) || s === "基龍" || s === "赤狐" || s === "北極狐";
+  (isGrazer(s) && !isElephant(s) && !isSauropod(s)) || isBeakedGrazer(s) || s === "基龍" || s === "盧佩龍" || s === "赤狐" || s === "北極狐";
 export const predatorPair=(hunter:Species,target:Species)=>hunters.has(hunter)&&prey(target);
 const adultArea = percidMap(p=>p.space.area);
 const isPerch = (s: Species) => s === "河鱸" || s === "黃鱸";
@@ -299,7 +299,7 @@ export function mixingText(w: World, brief=false) {
       : "") +
     (m?.mode==="雙鱸共棲" || m?.mode==="風險管理" ? perchReport(w)+"\n" : "") +
     "雙鱸共棲允許河鱸與黃鱸同池，每尾預留 3 格，分岸供食。風險管理也允許雙鱸。\n" +
-    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許大型貓科、棕熊、馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐或基龍同區。飢餓達 55 可能追逐。大型貓科先觀察，預警兩秒後可加速接近。先分區並保持供食，緊急分流暫停追逐 30 秒。"
+    "草食共棲允許鹿、馬科與小型角龍類。風險管理另允許大型貓科、棕熊、馳龍類、異齒龍、楔齒龍、櫛椎龍或切齒龍與鹿、馬、小型角龍、狐、盧佩龍或基龍同區。飢餓達 55 可能追逐。大型貓科先觀察，預警兩秒後可加速接近。先分區並保持供食，緊急分流暫停追逐 30 秒。"
   );
 }
 export function validMixing(w: World) {

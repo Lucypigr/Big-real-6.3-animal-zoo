@@ -2,7 +2,7 @@ import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-const out = process.env.OUT || "/tmp/croc131";
+const out = process.env.OUT || "/tmp/lowland132";
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -25,10 +25,13 @@ try {
   await p.goto((process.env.URL || "http://127.0.0.1:4835") + "/?lab&gl2");
   await p.waitForFunction(() => window.lab?.frames.length > 2);
   await tap("暫停");
-  for (const [name, asset] of [
-    ["密西西比短吻鱷", "alligator"],
-    ["澳洲淡水鱷", "freshie"],
-  ]) {
+  const sail = process.env.SAIL === "1";
+  for (const [name, asset, length] of sail
+    ? [["盧佩龍", "lupeosaurus", 2.48]]
+    : [
+        ["密西西比短吻鱷", "alligator", 3.55],
+        ["澳洲淡水鱷", "freshie", 2.65],
+      ]) {
     console.log(name);
     await tap("存檔");
     await tap(name + "園");
@@ -63,29 +66,56 @@ try {
                 ),
           ),
       );
-      const data = await p.evaluate((key) => {
-        const v = lab.v,
-          actor = v.scene.transformNodes.find(
-            (n) => n.name === "actor" && n.metadata?.id === 1,
-          );
-        v.cam.alpha = -Math.PI / 2 - actor.rotation.y + (key === "feed" ? 0.72 : 0.16);
-        v.cam.beta = 1.08;
-        v.cam.radius = lab.world().animals[0].species === "密西西比短吻鱷" ? 4.7 : 3.55;
-        return lab.frames.length;
-      },key);
+      const data = await p.evaluate(
+        ({ key, length }) => {
+          const v = lab.v,
+            actor = v.scene.transformNodes.find(
+              (n) => n.name === "actor" && n.metadata?.id === 1,
+            );
+          if (Math.abs(actor.scaling.x - length / 4) > 0.0001)
+            throw new Error(
+              "actor scale " + actor.scaling.x + " expected " + length / 4,
+            );
+          v.cam.alpha =
+            -Math.PI / 2 - actor.rotation.y + (key === "feed" ? 0.72 : 0.16);
+          v.cam.beta = 1.08;
+          v.cam.radius = length * 1.48;
+          return lab.frames.length;
+        },
+        { key, length },
+      );
       await p.waitForFunction((n) => lab.frames.length > n + 2, data);
       await p.screenshot({ path: out + "/" + asset + "-" + key + ".jpg" });
     };
     for (let i = 0; i < 1800 && !(w.animals[0].t > 0.15); i++) tick(w);
     assert.ok(w.animals[0].t > 0.15);
+    if (process.env.SCALE_ONLY === "1") {
+      await draw("adult");
+      console.log("PASS", name, length / 4);
+      await tap("全園");
+      continue;
+    }
     for (let i = 0; i < 3; i++) {
       await draw(i);
       tick(w);
       tick(w);
     }
-    for (let i=0;i<1500 && !(w.land[w.animals[0].p].type==="池塘" && w.animals[0].t>.1);i++) tick(w);
-    assert.equal(w.land[w.animals[0].p].type,"池塘");
-    await draw("water");
+    if (sail) {
+      for (let i = 0; i < 1800 && w.animals[0].action !== "飲水"; i++) tick(w);
+      assert.equal(w.animals[0].action, "飲水");
+      for (let j = 0; j < 12; j++) tick(w);
+      await draw("drink");
+    } else {
+      for (
+        let i = 0;
+        i < 1500 &&
+        !(w.land[w.animals[0].p].type === "池塘" && w.animals[0].t > 0.1);
+        i++
+      )
+        tick(w);
+      assert.equal(w.land[w.animals[0].p].type, "池塘");
+      await draw("water");
+    }
     for (let i = 0; i < 1800 && w.animals[0].action !== "進食"; i++) tick(w);
     assert.equal(w.animals[0].action, "進食");
     for (let j = 0; j < 14; j++) tick(w);

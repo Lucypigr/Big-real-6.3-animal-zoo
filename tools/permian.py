@@ -16,6 +16,7 @@ def stock():
               ("stride",.48,.62),("length",1.9,4),("frequency",8,30),("curl",.6,1.3)]:
             if type(spec.get(attr)) not in (float,int) or not lo<=spec[attr]<=hi:
                 raise ValueError(f"Invalid {key} {attr}")
+        if type(spec.get("directHead",False))!=bool:raise ValueError(key)
         if type(spec["ribs"])!=int or type(spec["grazer"])!=bool:
             raise ValueError(key)
         for field in ["hide","stripe","edge"]:

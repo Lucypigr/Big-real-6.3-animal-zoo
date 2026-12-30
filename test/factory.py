@@ -166,9 +166,13 @@ with tempfile.TemporaryDirectory() as folder:
     profile.write_text(json.dumps(brushes))
     check(["arctic-fox"])
     shutil.copyfile(root/'tools/fox/profiles.json',profile)
-    synapsids=["sphenacodon","secodontosaurus","ctenospondylus","edaphosaurus"]
+    synapsids=["sphenacodon","secodontosaurus","ctenospondylus","edaphosaurus","lupeosaurus"]
     spec=project/"tools/permian.json"
     fossils=json.loads(spec.read_text())
+    fossils["lupeosaurus"]["lean"]+=.02
+    spec.write_text(json.dumps(fossils))
+    check(["lupeosaurus"])
+    fossils=json.loads((root/"tools/permian.json").read_text())
     fossils["edaphosaurus"]["ribs"]=16
     spec.write_text(json.dumps(fossils))
     check(["edaphosaurus"])

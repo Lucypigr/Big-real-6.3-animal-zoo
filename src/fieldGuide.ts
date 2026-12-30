@@ -287,6 +287,10 @@ const plates: Record<string, [string, string, string?]> = {
     "深厚的頭骨與伸長的神經棘是重建線索，背帆軟組織尚不確定。",
     wiki + "Ctenospondylus",
   ],
+  lupeosaurus: [
+    "已知化石保存了伸長的神經棘，未見基龍那樣的長橫突。頭部、背帆外形與植物食性均為遊戲推測。",
+    wiki + "Lupeosaurus",
+  ],
   edaphosaurus: [
     "相對小的頭部與帶橫突的背部神經棘，可與異齒龍區分。",
     wiki + "Edaphosaurus",

@@ -1,3 +1,4 @@
+import { edit } from "../src/world.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -24,16 +25,32 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 3);
   await tap("暫停");
   await tap("存檔");
-  const water = process.env.WATER === "1";
+  const swamp = process.env.SWAMP === "1";
+  const water = swamp || process.env.WATER === "1";
   const move = process.env.MOVE === "1";
-  const species = water ? "黑鳶" : move ? "甲龍" : "南非劍羚";
-  const confirm = water
-    ? "建 F10 飲水池 $80"
-    : move
-      ? "拆 E9 建 H11 $100"
-      : "建 G11 食臺 $90";
-  const tile = water ? 140 : move ? 157 : 156;
+  const species = swamp
+    ? "澳洲淡水鱷"
+    : water
+      ? "黑鳶"
+      : move
+        ? "甲龍"
+        : "南非劍羚";
+  const confirm = swamp
+    ? "建 F9 飲水池 $80"
+    : water
+      ? "建 F10 飲水池 $80"
+      : move
+        ? "拆 E9 建 H11 $100"
+        : "建 G11 食臺 $90";
+  const tile = swamp ? 125 : water ? 140 : move ? 157 : 156;
   await tap(species + "園");
+  if (swamp) {
+    const park = await state();
+    assert.equal(edit(park, 83, "拆除"), "");
+    await p.evaluate((w) => {
+      Object.assign(lab.world(), w);
+    }, park);
+  }
   await tap("營運");
   await tap("繁育與家譜");
   const reverse = process.env.REVERSE === "1";
@@ -51,15 +68,23 @@ try {
   assert.match(text, water ? /飲水路線/ : /仍有存糧/);
   assert.match(
     text,
-    water ? /最低健康 98.4/ : move ? /最低健康 97.5/ : /最低健康 29.9/,
+    swamp
+      ? /最低健康 98\.0/
+      : water
+        ? /最低健康 98.4/
+        : move
+          ? /最低健康 97.5/
+          : /最低健康 29.9/,
   );
   assert.deepEqual(await state(), start);
   await p.screenshot({
-    path: water
-      ? "/tmp/rearing275.jpg"
-      : move
-        ? "/tmp/rearing274.jpg"
-        : "/tmp/rearing273.jpg",
+    path: swamp
+      ? "/tmp/swamp132.jpg"
+      : water
+        ? "/tmp/rearing275.jpg"
+        : move
+          ? "/tmp/rearing274.jpg"
+          : "/tmp/rearing273.jpg",
   });
   if (process.env.BUILD || move || water) {
     await tap(
@@ -68,15 +93,23 @@ try {
     await button(confirm).waitFor();
     assert.match(
       await section.innerText(),
-      water ? /98.4 → 100.0/ : move ? /97.5 → 100.0/ : /29.9 → 100.0/,
+      swamp
+        ? /98\.0 → 100\.0/
+        : water
+          ? /98.4 → 100.0/
+          : move
+            ? /97.5 → 100.0/
+            : /29.9 → 100.0/,
     );
     assert.deepEqual(await state(), start);
     await p.screenshot({
-      path: water
-        ? "/tmp/build275.jpg"
-        : move
-          ? "/tmp/build274.jpg"
-          : "/tmp/build273.jpg",
+      path: swamp
+        ? "/tmp/swamp-build132.jpg"
+        : water
+          ? "/tmp/build275.jpg"
+          : move
+            ? "/tmp/build274.jpg"
+            : "/tmp/build273.jpg",
     });
     await tap(confirm);
     const after = await state();

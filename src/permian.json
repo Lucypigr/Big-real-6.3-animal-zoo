@@ -48,6 +48,19 @@
       "width": 0.73,
       "height": 0.58,
       "grazer": true
+    },
+    "盧佩龍": {
+      "asset": "lupeosaurus",
+      "latin": "Lupeosaurus kayi",
+      "cost": 665,
+      "speed": 0.294,
+      "stride": 0.525,
+      "length": 2.48,
+      "jaw": 0.68,
+      "width": 0.87,
+      "height": 0.78,
+      "grazer": true,
+      "directHead": true
     }
   }
 }

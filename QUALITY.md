@@ -1,5 +1,5 @@
 # 霧溪谷 · Goal 2 驗收
-目前 102 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
+目前 103 種可玩候選，0 種完成正式驗收。[獨立品質缺口](docs/QUALITY_GAPS.md)。按 GDD 01–30 設計，階段策略依 AGENTS 更新。下列未開始項保留原規格。
 
 功能類別 | 章 | 玩家行為 | 入口 | 證據 | 動態與效能 | 狀態 | 缺口
 ---|---|---|---|---|---|---|---
@@ -1208,3 +1208,10 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 - [實景與重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/croc-02131.md)。102 候選，現代 56、史前 46，29 母版中 28 組跨種，306 GLB，正式 0。工廠增量測試 55 次計畫，僅改淡水鱷背甲時只重建該種。全庫園區、繁殖、遷園各 102/102。七種世代模擬及建置通過。
 - node --test --test-isolation=none test/{admission,lineage,traits,relocate,institute}.ts 59/59。test/sim.ts 鱷類篩選 5/5。node test/skin.mjs 24/24，其後擴大幼體案例及新增吻寬錯配案例各自單測通過。最終 lint 輸出與 docs/assets.json 相同。觸控模擬 844×390 看過兩種分幀動作及甲槽重載。未驗 iPhone、長測與完整咬合。未部署，Notion 專案頁待定位。
 - 接續背帆合弓類單種母版與半水棲動物的取食、照護動線。保留 GDD 和 main，未達 Goal 2 完成條件。
+
+### 2026-12-30 · 0.2.132 · goal2 · 基準 202c19e
+
+- 存檔 → 盧佩龍園。18 骨背帆母版跨種，新增物種可由研究院復育、檢疫、安置及培育子代。103 候選（現代 56、史前 47）、309 GLB，29 組母版皆有多種候選。正式 0。
+- src/view.ts 修正兩種成年鱷類未套用體長及陰影尺度。src/rearing.ts、rearingPanel.ts 支援半水棲飲水池試算。澳洲淡水鱷單食臺負例可選 F9 建池，健康最低值 98 → 100，期末現金 3,770 → 3,272，保留選擇。詳見[操作、畫面及重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/sail-02132.md)。
+- node --test --test-isolation=none test/{rearing,mixing,institute,admission}.ts 65/65，另補盧佩龍復育 1/1，sim 鱷類、盧佩龍與陡岸等 5/5，skin 25/25。工廠相關五項增量檢查通過。全庫營運、繁育、遷園各 103/103、八種世代模擬、建置、靜態檢查、觸控實測通過。未做發布全回歸、iPhone 或長測，未部署，Notion 專案頁待定位。
+- 續作以跨物種實景品質、取食接觸及 GDD 未閉環的經營系統為主。保留 GDD、main、既有存檔，未進入 Goal 3。

@@ -742,3 +742,7 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 - 密西西比短吻鱷 alligator、澳洲淡水鱷 freshie 各三階 public/{asset}{,-mid,-far}.glb。專案原創，沿用專案內灣鱷鱗片貼圖與骨架工具。tools/crocodilians.py、tools/crocodilians.json、tools/river.py 對各物種製作四段吻寬、下齒偏移、肌肉輪廓、體色、背甲、步幅與尾擺。Blender 4.3.2、tools/hide.py。製作來源與逐檔雜湊見 docs/build-inputs.json。
 - 圖鑑延伸閱讀 [Alligator mississippiensis](https://animaldiversity.org/accounts/Alligator_mississippiensis/) 與 [Crocodylus johnstoni](https://animaldiversity.org/accounts/Crocodylus_johnstoni/)。未匯入其文字、照片或模型。docs/croc-02131.jpg 與 docs/croc-family-02131.jpg 為本專案測試截圖合併，沿用原資產授權。無新增付費服務。
+
+### 2026-12-30 · 0.2.132
+- 盧佩龍 public/lupeosaurus.glb、lupeosaurus-mid.glb、lupeosaurus-far.glb。專案原創模型、色帶、蒙皮與動作，沿用 tools/hide.py 生成的背帆合弓類材質，Blender 4.3.2。來源與變更見 tools/river.py、tools/permian.py、tools/permian.json 和 src/permian.json，各階雜湊見 docs/build-inputs.json。頭部、軟組織、色彩及植食設定屬推測，圖鑑延伸閱讀 https://en.wikipedia.org/wiki/Lupeosaurus 。無外部模型、圖像或新增授權條件。
+- docs/sail-02132.jpg、docs/croc-02132.jpg、docs/swamp-02132.jpg 為專案 Chromium 觸控驗收截圖合併，沿用既有資產授權。新增支出 NT$0。
