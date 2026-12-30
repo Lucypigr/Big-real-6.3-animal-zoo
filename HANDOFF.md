@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.121
+# Goal 2 · 霧溪谷 0.2.122
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -972,3 +972,7 @@ npm run build、verify-static、16 個相關測試檔、access-plan 11/11 通過
 ### 2026-12-30 · 0.2.121 · goal2 · 基準 ed4f912
 
 營運 → 入口倉 → 分倉互調。src/branchRun、branchRunPanel、courier、depot、relay 新增同類分倉五份／十份取送、原倉退貨及雙車分工作業，沿用外援車每趟園內 $12。修正巡迴車及外援車在員工身後與雙手脫把。相關 15 檔、384 個掌心位置、觸控存讀召回與完成調撥、建置及靜態檢查通過，詳見 docs/cross-02121.md。96 種可玩候選、0 正式。未發行或實機驗收。待補獨立倉庫、坡面與窄路會車，接續 QUALITY 其他骨架及玩法缺口。
+
+### 2026-12-30 · 0.2.122 · goal2 · 基準 f56bf7c
+
+營運 → 動物清單 → 鰩或貓鯊 → 腹側觀察。src/ventral、surfaceFeed、view 和 main 接入跟隨下顎的雙段吸餌。八池觸控模擬、三階 432 姿勢、8 檔與一般魚餌回歸、建置及靜態檢查通過。詳見 docs/ventral-02122.md。96 候選、0 正式。未發布，幼體靠岸、實機及完整回歸待驗。接續園區系統與跨家族品質缺口。

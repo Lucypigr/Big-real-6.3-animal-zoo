@@ -706,3 +706,6 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ### 0.2.121 · 分倉調撥
 
 沿用原創 src/visitor.ts、src/circuitView.ts，調整手臂、軀幹與推車相對位置。docs/cross-{before,ride,loaded,complete}-02121.jpg 由專案在本機渲染截取，沒有新增外部素材。
+
+### 0.2.122
+腹側觀察沿用既有原創 skate、catshark 八種 GLB 與遊戲內餌料材質。docs/ventral-02122.jpg 是本專案遊戲引擎在 Chromium 軟體渲染的分鏡，未引入外部資產或費用。

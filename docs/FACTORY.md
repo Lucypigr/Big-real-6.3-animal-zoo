@@ -705,3 +705,6 @@ src/trayMenu.ts 的 meals 依 rigContract 的 family 給預設配方。跨食性
 ### 大型貓科食臺接觸 · 0.2.118
 
 Stalk 家族使用 spine_4、head、mouth 與物種 lip。異動比例或動畫時，先跑 `node tools/jaw-study.mjs`，對三階 GLB 的幼年、中間比例與成年檢查 20 盤位四方向。檢查餌魚從盤位到顎間的交接，另核對前掌支撐高度。可在本機 Vite preview 設定 URL、OUT 後跑 `node tools/jaw-touch.mjs`，SPECIES 可用逗號分隔繁中物種名，省略則測整族。辨識餌魚以 recipient 對應動物，避免同園其他個體混入。詳見[取食分鏡與限制](jaw-02118.md)。
+
+### 0.2.122 · 腹側嘴部
+鰩取 skate.py 的 lip 內圈中心，跟隨 dentary。貓鯊取 catshark.py 的 q=0 上下唇截面，分別跟隨 head 與 dentary。benthic 中座標以全長正規化。改輪廓或重匯出時執行 node tools/ventral-study.mjs，確認三階網格唇環取樣數和偏差，再用 tools/ventral-touch.mjs 批次查示範池。[對照](ventral-02122.md)

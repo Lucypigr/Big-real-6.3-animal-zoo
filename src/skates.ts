@@ -27,7 +27,7 @@ export const sandflats: Record<Skate, Life> = {
     grass: [118, 157, 106, 0.2, 0.2],
     coats: ["沙褐原色", "古銅背", "霧灰背"],
     depth: 0.68,
-    lip: -0.0223,
+    lip: -0.029969,
     forward: 0.345,
   },
   波紋鰩: {
@@ -51,7 +51,7 @@ export const sandflats: Record<Skate, Life> = {
     grass: [118, 157, 106, 0.2, 0.21],
     coats: ["金褐原色", "古銅背", "霧灰背"],
     depth: 0.67,
-    lip: -0.0235,
+    lip: -0.032737,
     forward: 0.324,
   },
   斑點鰩: {
@@ -75,7 +75,7 @@ export const sandflats: Record<Skate, Life> = {
     grass: [118, 157, 106, 0.2, 0.22],
     coats: ["米黃原色", "古銅背", "霧灰背"],
     depth: 0.66,
-    lip: -0.0187,
+    lip: -0.025840,
     forward: 0.336,
   },
   金斑鰩: {
@@ -99,7 +99,7 @@ export const sandflats: Record<Skate, Life> = {
     grass: [116, 156, 108, 0.2, 0.23],
     coats: ["金砂密斑", "赭棕密斑", "銀砂密斑"],
     depth: 0.705,
-    lip: -0.023,
+    lip: -0.031596,
     forward: 0.331,
   },
   藍眼斑鰩: {
@@ -123,7 +123,7 @@ export const sandflats: Record<Skate, Life> = {
     grass: [121, 155, 107, 0.21, 0.19],
     coats: ["栗褐藍環", "赤褐藍環", "霧灰藍環"],
     depth: 0.636,
-    lip: -0.0198,
+    lip: -0.026981,
     forward: 0.34,
   },
 };

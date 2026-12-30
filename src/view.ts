@@ -1,3 +1,4 @@
+import {ventralBite,ventralPhase} from "./ventral.ts";
 import {courierSpeed} from "./courier.ts";
 import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
 declare const __RIG_URLS__: Readonly<Record<string, string>>;
@@ -1520,6 +1521,7 @@ export async function view(
   contact.diffuseTexture = shade;
   contact.useAlphaFromDiffuseTexture = true;
   const hull = VertexData.CreateSphere({ segments: 1, diameter: 2 });
+  const closeGrains = VertexData.CreateSphere({ segments: 5, diameter: 2 });
   const grains = mat("e3a358");
   const { t: ringMap, ctx: rings } = surface("surface tension", 128);
   // Bake broken specular crests and their darker troughs once. Vary
@@ -1677,8 +1679,9 @@ export async function view(
     blob.parent = root;
     blob.position.y = 0.018;
     let ration: Mesh | undefined;
+    const grain = swimmer && lod === "" && isBenthos(binding!.species) ? closeGrains : hull;
     const pellets = swimmer
-      ? pelletBatch(hull.positions!, hull.indices!)
+      ? pelletBatch(grain.positions!, grain.indices!)
       : undefined;
     if (pellets) {
       ration = new Mesh("floating feed", scene);
@@ -1686,8 +1689,8 @@ export async function view(
       data.positions = pellets.positions;
       data.indices = pellets.indices;
       data.normals = new Float32Array(pellets.positions.length);
-      for (let j = 0; j < data.normals.length; j += hull.normals!.length)
-        data.normals.set(hull.normals!, j);
+      for (let j = 0; j < data.normals.length; j += grain.normals!.length)
+        data.normals.set(grain.normals!, j);
       data.applyToMesh(ration, true);
       ration.material = grains;
       ration.metadata = { recipient: id };
@@ -1828,9 +1831,9 @@ export async function view(
   let companion = 0,
     framePair: ReturnType<typeof pairCamera> | undefined;
   const normalFov = cam.fov;
-  let close = false;
+  let close = false, underside=false;
   let cheek: ReturnType<typeof contactOrbit> | undefined;
-  function focus(id = 0, peer = 0, face = false, group: boolean | "pond" = false) {
+  function focus(id = 0, peer = 0, face:boolean|"ventral" = false, group: boolean | "pond" = false) {
     windowEnd = 0;
     lens.stop();
     guidedYaw = undefined;
@@ -1841,7 +1844,7 @@ export async function view(
     cam.lowerBetaLimit = 0.08;
     cam.panningSensibility = 85;
     cam.fov = normalFov;
-    close = false;
+    close = false;underside=false;cam.minZ=.06;cam.upperRadiusLimit=76;
     cheek = undefined;
     const subject = world().animals.find((a) => a.id === id);
     school = group && subject ? shoal(world(), subject, group === "pond") : [];
@@ -1960,6 +1963,12 @@ export async function view(
       cam.radius = shot.distance * framing * foxSize(subject.species);
       cam.lowerRadiusLimit = cam.radius * 0.64;
       cam.beta = shot.beta;
+      if(face==="ventral"&&isBenthos(subject.species)){
+        underside=true;cheek=undefined;
+        cam.minZ=.014;cam.upperBetaLimit=2.97;cam.beta=2.67;
+        cam.radius=.265*catalog[subject.species].length*framing;
+        cam.lowerRadiusLimit=.52*cam.radius;cam.upperRadiusLimit=1.4*cam.radius;
+      }
       autoRadius = undefined;
     }
     if (!id) {
@@ -3061,7 +3070,7 @@ export async function view(
             portion.scaling.setAll((size * catalog[a.species].length) / 0.789);
             portion.updateVerticesData(
               "position",
-              visual.pellets!.update(35 - a.timer + fraction),
+              visual.pellets!.update(35 - a.timer + fraction,!!bottom),
               true,
             );
           }
@@ -3145,7 +3154,7 @@ export async function view(
             (distance + Math.abs(turn) * (aquatic ? 0.15 : 0.78)) /
               ((running ? cat.gallop : catalog[a.species].stride) * (longNeck ? age?.scale ?? 1 : size));
         const phase =
-          !aquatic && action === 3
+          aquatic && action===3 && a.mealSource!==undefined && isBenthos(a.species) ? ventralPhase(35-a.timer+fraction) : !aquatic && action === 3
             ? Math.min(1, (35 - a.timer + fraction) / 35)
             : !aquatic && action === 4
               ? Math.max(
@@ -3421,21 +3430,10 @@ export async function view(
             const bottom = isBenthos(a.species)
               ? benthic[a.species]
               : undefined;
-            visual.lip ??= surfaceBite(
-              instance!.skeletons[0],
-              profile.length,
-              isAirBreather(a.species)
-                ? 0.0013
-                : bottom
-                  ? bottom.lip * 0.789
-                  : "hook" in profile
-                    ? 0.008 + profile.hook
-                    : -0.03,
-              isAirBreather(a.species)
-                ? 0.435 * 0.789
-                : bottom
-                  ? (bottom.forward ?? 0.394) * 0.789
-                  : undefined,
+            visual.lip ??= isBenthos(a.species)?ventralBite(instance!.skeletons[0],a.species):surfaceBite(
+              instance!.skeletons[0], profile.length,
+              isAirBreather(a.species) ? 0.0013 : "hook" in profile ? 0.008 + profile.hook : -0.03,
+              isAirBreather(a.species) ? 0.435 * 0.789 : undefined,
             );
             const mouth = visual.lip();
             const feed = visual.ration!.position;
@@ -3448,7 +3446,10 @@ export async function view(
               feed.z - origin.z,
             );
             // Sink the ration for the ventral mouth and keep the snout submerged.
-            if (level !== undefined) feed.y = level + (bottom?.forward ? -0.198 : bottom ? -0.115 : 0.004);
+            if (level !== undefined) {
+              const sink = ease((35 - a.timer + fraction) / 8);
+              feed.y = level + (bottom ? .056 - sink * (bottom.forward ? .254 : .171) : .004);
+            }
             const correction = (feed.y - mouth.y) * rise;
             root.position.y += correction;
             visual.blob.position.y -= correction;
@@ -3684,7 +3685,11 @@ export async function view(
             ground,
           );
         }
-        if (single && close) {
+        if(single&&underside&&isBenthos(a.species)){
+          visual.lip??=ventralBite(instance!.skeletons[0],a.species);
+          cam.target.copyFrom(visual.lip());
+          cam.fov=portraitFov(aspect);
+        }else if (single && close) {
           if (cheek)
             cam.alpha = cheek(
               cam.alpha,

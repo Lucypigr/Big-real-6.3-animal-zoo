@@ -1,3 +1,4 @@
+import {isBenthos} from "./catsharks.ts";
 import {branchRunPanel} from "./branchRunPanel.ts";
 import {mealRunPanel} from "./mealRunPanel.ts";
 import {pantryPanel} from "./pantryPanel.ts";
@@ -2570,6 +2571,11 @@ function render() {
       tab = "繁育";
       render();
     });
+    const ventral = action("腹側觀察",()=>{
+      const a=w.animals[focusIndex];
+      if(!a||!isBenthos(a.species))return;
+      v.focus(a.id,0,"ventral");tab="";render();
+    });
     const close = action("頭部特寫", () => {
       const a = w.animals[focusIndex];
       if (!a) return;
@@ -2617,6 +2623,7 @@ function render() {
         journal.hidden =
         inspect.hidden =
           !a;
+      ventral.hidden=!a||!isBenthos(a.species);
       recallTree.hidden=!a?.climb || !!a.climb.recall || a.climb.down!==undefined;
       pair.hidden = !a || !partner(a, w.animals);
       group.hidden = !a || shoal(w, a).length < 3;

@@ -27,6 +27,7 @@ export type Life = {
   coats: [string, string, string];
   depth: number;
   lip: number;
+  upperLip?:number;
 };
 import {skateModels,sandflats,type Skate} from "./skates.ts";
 export const reefModels={...catsharkModels,...skateModels};
@@ -55,7 +56,7 @@ export const benthic: Record<Benthos, Life> = {
     grass: [123, 154, 115, 0.2, 0.19],
     coats: ["沙褐細斑", "赭黃細斑", "冷灰細斑"],
     depth: 0.703,
-    lip: -0.023,
+    lip: -0.024718, upperLip:-.024140,
   },
   條紋貓鯊: {
     body: [0.22, 0.18, 0.093],
@@ -78,7 +79,7 @@ export const benthic: Record<Benthos, Life> = {
     grass: [106, 152, 101, 0.27, 0.21],
     coats: ["米灰縱紋", "金褐縱紋", "銀灰縱紋"],
     depth: 0.621,
-    lip: -0.028,
+    lip: -0.030327, upperLip:-.029476,
   },
   豹紋貓鯊: {
     body: [0.21, 0.235, 0.097],
@@ -101,7 +102,7 @@ export const benthic: Record<Benthos, Life> = {
     grass: [133, 161, 108, 0.26, 0.15],
     coats: ["褐底環斑", "金底環斑", "銀底環斑"],
     depth: 0.793,
-    lip: -0.026,
+    lip: -0.027219, upperLip:-.026519,
   },
 };
 export function reefMap<T>(fn: (p: Life, n: Benthos) => T) {
