@@ -7,7 +7,7 @@ import { toggleLife, lifespan, windowTicks } from "../src/lifetime.ts";
 import { decode } from "../src/archive.ts";
 import { found } from "../src/federation.ts";
 import { prepare } from "../src/relocate.ts";
-import { recruit } from "../src/vet.ts";
+import { recruit, vetHolds } from "../src/vet.ts";
 import { openWard } from "../src/ward.ts";
 const reload = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
@@ -184,4 +184,26 @@ test("病危剩一個步進，排序不會延長期限，仍可暫停時手動�
   tick(w);
   assert.equal(w.life!.records.length,0);
   assert.equal(w.animals[1].health,100);
+});
+
+test("危重黑鳶落地等候最後一步，讀檔後仍須到場診察才用藥", () => {
+  const w = twoPatients("黑鳶");
+  expedite(w);
+  for (let i = 0; i < windowTicks; i++) {
+    tick(w);
+    const v = w.vet!;
+    const bird = w.animals.find(a => a.id === v.target);
+    if (!bird || v.progress || !vetHolds(w, bird)) continue;
+    assert.equal(bird.t, 0);
+    assert.ok(!bird.passage && v.staff.t > 0);
+    assert.equal(v.stock, 2);
+    assert.equal(vetHolds(w, { ...bird, t: 0.2 }), false);
+    assert.equal(vetHolds(w, { ...bird, health: 100 }), false);
+    const copy = reload(w);
+    for (let j = 0; j < 100 && !copy.vet!.treatments; j++) tick(copy);
+    assert.equal(copy.vet!.stock, 1);
+    assert.equal(copy.vet!.history.at(-1)?.id, bird.id);
+    return;
+  }
+  assert.fail("未觀察到危重個體落地等候");
 });

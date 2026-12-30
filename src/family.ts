@@ -310,6 +310,11 @@ export function cancel(w: World, id: number) {
   delete dam.brood;
   return true;
 }
+export function courtshipTicks(w: World, dam: Animal) {
+  const plan = dam.brood;
+  if (!plan || dam.contact?.peer !== plan.sire) return 0;
+  return Math.min(recognitionTicks, w.time - Math.max(plan.started + 1, dam.contact.since) + 1);
+}
 export function hatch(w: World) {
   // Runs after movement. Newborns begin moving on the next tick.
   for (const dam of w.animals) {
@@ -317,12 +322,7 @@ export function hatch(w: World) {
     if (!plan) continue;
     const sire = w.animals.find((b) => b.id === plan.sire)!;
     if (plan.laid === undefined) {
-      if (
-        dam.contact?.peer !== sire.id ||
-        w.time - Math.max(plan.started + 1, dam.contact.since) + 1 <
-          recognitionTicks
-      )
-        continue;
+      if (courtshipTicks(w, dam) < recognitionTicks) continue;
       if (!condition(w, dam, sire)) plan.laid = w.time;
       continue;
     }

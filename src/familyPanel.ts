@@ -1,3 +1,4 @@
+import { recognitionTicks } from "./encounters.ts";
 import { mammalCare, hasMeal } from "./nursing.ts";
 import { populationPanel } from "./populationPanel.ts";
 import {comfortRemaining} from "./rounds.ts";
@@ -16,6 +17,7 @@ import { shelfLife } from "./sharing.ts";
 import { pigmentLabel } from "./pigment.ts";
 import {
   begin,
+  courtshipTicks,
   familyPolicy,
   founderBalance,
   energyCost,
@@ -113,6 +115,10 @@ export function familyPanel(
   );
   action("家譜清單", () => select(undefined));
   action("追蹤個體", () => follow());
+  if (dam?.brood) {
+    const peer = dam === a ? dam.brood.sire : dam.id;
+    action("觀察配對雙方", () => follow(peer));
+  }
   section.append(summary);
   const bar = document.createElement("progress");
   bar.setAttribute("aria-label", term + "進度");
@@ -344,6 +350,12 @@ export function familyPanel(
             : plan.elapsed === bar.max
               ? "請留出未占用的幼體落腳處"
               : term + "中 · 尚餘 " + (bar.max - plan.elapsed) + " 秒（1×）");
+      if (!laid)
+        summary.textContent +=
+          "\n雌 " + dam.action + " · 雄 " + sire.action +
+          "\n連續接觸 " + (courtshipTicks(w, dam) / 10).toFixed(1) +
+          " / " + recognitionTicks / 10 + " 秒 · 已等 " +
+          Math.floor((w.time - plan.started) / 10) + " 秒（1×）";
       if (isSalmonid(dam.species))
         summary.textContent += "\n繁殖色 · " + signals[dam.species];
     } else {

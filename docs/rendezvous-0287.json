@@ -1,0 +1,2866 @@
+[
+  {
+    "species": "黑鳶",
+    "family": "aviary",
+    "delay": 0,
+    "met": 726,
+    "born": 1026,
+    "health": 100
+  },
+  {
+    "species": "黑鳶",
+    "family": "aviary",
+    "delay": 100,
+    "met": 626,
+    "born": 926,
+    "health": 100
+  },
+  {
+    "species": "黑鳶",
+    "family": "aviary",
+    "delay": 300,
+    "met": 1559,
+    "born": 1859,
+    "health": 100
+  },
+  {
+    "species": "黑鳶",
+    "family": "aviary",
+    "delay": 450,
+    "met": 1046,
+    "born": 1346,
+    "health": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "delay": 0,
+    "met": 726,
+    "born": 1086,
+    "health": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "delay": 100,
+    "met": 626,
+    "born": 986,
+    "health": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "delay": 300,
+    "met": 1559,
+    "born": 1919,
+    "health": 100
+  },
+  {
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "delay": 450,
+    "met": 1046,
+    "born": 1406,
+    "health": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "delay": 0,
+    "met": 1300,
+    "born": 1700,
+    "health": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "delay": 100,
+    "met": 1200,
+    "born": 1600,
+    "health": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "delay": 300,
+    "met": 3944,
+    "born": 4344,
+    "health": 100
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "delay": 450,
+    "met": 1367,
+    "born": 1767,
+    "health": 100
+  },
+  {
+    "species": "虹鱒",
+    "family": "school",
+    "delay": 0,
+    "met": 223,
+    "born": 463,
+    "health": 100
+  },
+  {
+    "species": "虹鱒",
+    "family": "school",
+    "delay": 100,
+    "met": 123,
+    "born": 363,
+    "health": 100
+  },
+  {
+    "species": "虹鱒",
+    "family": "school",
+    "delay": 300,
+    "met": 421,
+    "born": 661,
+    "health": 100
+  },
+  {
+    "species": "虹鱒",
+    "family": "school",
+    "delay": 450,
+    "met": 271,
+    "born": 511,
+    "health": 100
+  },
+  {
+    "species": "北極紅點鮭",
+    "family": "school",
+    "delay": 0,
+    "met": 859,
+    "born": 1119,
+    "health": 100
+  },
+  {
+    "species": "北極紅點鮭",
+    "family": "school",
+    "delay": 100,
+    "met": 759,
+    "born": 1019,
+    "health": 100
+  },
+  {
+    "species": "北極紅點鮭",
+    "family": "school",
+    "delay": 300,
+    "met": 69,
+    "born": 329,
+    "health": 100
+  },
+  {
+    "species": "北極紅點鮭",
+    "family": "school",
+    "delay": 450,
+    "met": 336,
+    "born": 596,
+    "health": 100
+  },
+  {
+    "species": "北極茴魚",
+    "family": "school",
+    "delay": 0,
+    "met": 384,
+    "born": 604,
+    "health": 100
+  },
+  {
+    "species": "北極茴魚",
+    "family": "school",
+    "delay": 100,
+    "met": 284,
+    "born": 504,
+    "health": 100
+  },
+  {
+    "species": "北極茴魚",
+    "family": "school",
+    "delay": 300,
+    "met": 10,
+    "born": 230,
+    "health": 100
+  },
+  {
+    "species": "北極茴魚",
+    "family": "school",
+    "delay": 450,
+    "met": 318,
+    "born": 538,
+    "health": 100
+  },
+  {
+    "species": "河鱸",
+    "family": "percid",
+    "delay": 0,
+    "met": 323,
+    "born": 533,
+    "health": 100
+  },
+  {
+    "species": "河鱸",
+    "family": "percid",
+    "delay": 100,
+    "met": 223,
+    "born": 433,
+    "health": 100
+  },
+  {
+    "species": "河鱸",
+    "family": "percid",
+    "delay": 300,
+    "met": 24,
+    "born": 234,
+    "health": 100
+  },
+  {
+    "species": "河鱸",
+    "family": "percid",
+    "delay": 450,
+    "met": 405,
+    "born": 615,
+    "health": 100
+  },
+  {
+    "species": "黃鱸",
+    "family": "percid",
+    "delay": 0,
+    "met": 316,
+    "born": 516,
+    "health": 100
+  },
+  {
+    "species": "黃鱸",
+    "family": "percid",
+    "delay": 100,
+    "met": 216,
+    "born": 416,
+    "health": 100
+  },
+  {
+    "species": "黃鱸",
+    "family": "percid",
+    "delay": 300,
+    "met": 52,
+    "born": 252,
+    "health": 100
+  },
+  {
+    "species": "黃鱸",
+    "family": "percid",
+    "delay": 450,
+    "met": 357,
+    "born": 557,
+    "health": 100
+  },
+  {
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "delay": 0,
+    "met": 213,
+    "born": 483,
+    "health": 100
+  },
+  {
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "delay": 100,
+    "met": 113,
+    "born": 383,
+    "health": 100
+  },
+  {
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "delay": 300,
+    "met": 20,
+    "born": 290,
+    "health": 100
+  },
+  {
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "delay": 450,
+    "met": 374,
+    "born": 644,
+    "health": 100
+  },
+  {
+    "species": "錦鯉",
+    "family": "koi",
+    "delay": 0,
+    "met": 754,
+    "born": 934,
+    "health": 100
+  },
+  {
+    "species": "錦鯉",
+    "family": "koi",
+    "delay": 100,
+    "met": 654,
+    "born": 834,
+    "health": 100
+  },
+  {
+    "species": "錦鯉",
+    "family": "koi",
+    "delay": 300,
+    "met": 454,
+    "born": 634,
+    "health": 100
+  },
+  {
+    "species": "錦鯉",
+    "family": "koi",
+    "delay": 450,
+    "met": 847,
+    "born": 1027,
+    "health": 100
+  },
+  {
+    "species": "赤狐",
+    "family": "fox",
+    "delay": 0,
+    "met": 188,
+    "born": 448,
+    "health": 100
+  },
+  {
+    "species": "赤狐",
+    "family": "fox",
+    "delay": 100,
+    "met": 88,
+    "born": 348,
+    "health": 100
+  },
+  {
+    "species": "赤狐",
+    "family": "fox",
+    "delay": 300,
+    "met": 27,
+    "born": 287,
+    "health": 100
+  },
+  {
+    "species": "赤狐",
+    "family": "fox",
+    "delay": 450,
+    "met": 880,
+    "born": 1140,
+    "health": 100
+  },
+  {
+    "species": "北極狐",
+    "family": "fox",
+    "delay": 0,
+    "met": 196,
+    "born": 476,
+    "health": 100
+  },
+  {
+    "species": "北極狐",
+    "family": "fox",
+    "delay": 100,
+    "met": 96,
+    "born": 376,
+    "health": 100
+  },
+  {
+    "species": "北極狐",
+    "family": "fox",
+    "delay": 300,
+    "met": 16,
+    "born": 296,
+    "health": 100
+  },
+  {
+    "species": "北極狐",
+    "family": "fox",
+    "delay": 450,
+    "met": 1589,
+    "born": 1869,
+    "health": 100
+  },
+  {
+    "species": "普氏野馬",
+    "family": "equid",
+    "delay": 0,
+    "met": 220,
+    "born": 680,
+    "health": 100
+  },
+  {
+    "species": "普氏野馬",
+    "family": "equid",
+    "delay": 100,
+    "met": 120,
+    "born": 580,
+    "health": 100
+  },
+  {
+    "species": "普氏野馬",
+    "family": "equid",
+    "delay": 300,
+    "met": 750,
+    "born": 1210,
+    "health": 100
+  },
+  {
+    "species": "普氏野馬",
+    "family": "equid",
+    "delay": 450,
+    "met": 981,
+    "born": 1441,
+    "health": 100
+  },
+  {
+    "species": "平原斑馬",
+    "family": "equid",
+    "delay": 0,
+    "met": 212,
+    "born": 662,
+    "health": 100
+  },
+  {
+    "species": "平原斑馬",
+    "family": "equid",
+    "delay": 100,
+    "met": 112,
+    "born": 562,
+    "health": 100
+  },
+  {
+    "species": "平原斑馬",
+    "family": "equid",
+    "delay": 300,
+    "met": 4249,
+    "born": 4699,
+    "health": 100
+  },
+  {
+    "species": "平原斑馬",
+    "family": "equid",
+    "delay": 450,
+    "met": 632,
+    "born": 1082,
+    "health": 100
+  },
+  {
+    "species": "格氏斑馬",
+    "family": "equid",
+    "delay": 0,
+    "met": 208,
+    "born": 698,
+    "health": 100
+  },
+  {
+    "species": "格氏斑馬",
+    "family": "equid",
+    "delay": 100,
+    "met": 108,
+    "born": 598,
+    "health": 100
+  },
+  {
+    "species": "格氏斑馬",
+    "family": "equid",
+    "delay": 300,
+    "met": 1593,
+    "born": 2083,
+    "health": 100
+  },
+  {
+    "species": "格氏斑馬",
+    "family": "equid",
+    "delay": 450,
+    "met": 627,
+    "born": 1117,
+    "health": 100
+  },
+  {
+    "species": "山斑馬",
+    "family": "equid",
+    "delay": 0,
+    "met": 1060,
+    "born": 1530,
+    "health": 100
+  },
+  {
+    "species": "山斑馬",
+    "family": "equid",
+    "delay": 100,
+    "met": 960,
+    "born": 1430,
+    "health": 100
+  },
+  {
+    "species": "山斑馬",
+    "family": "equid",
+    "delay": 300,
+    "met": 806,
+    "born": 1276,
+    "health": 100
+  },
+  {
+    "species": "山斑馬",
+    "family": "equid",
+    "delay": 450,
+    "met": 1099,
+    "born": 1569,
+    "health": 100
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "delay": 0,
+    "met": 204,
+    "born": 514,
+    "health": 100
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "delay": 100,
+    "met": 104,
+    "born": 414,
+    "health": 100
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "delay": 300,
+    "met": 5196,
+    "born": 5506,
+    "health": 100
+  },
+  {
+    "species": "楔齒龍",
+    "family": "permian",
+    "delay": 450,
+    "met": 558,
+    "born": 868,
+    "health": 100
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "delay": 0,
+    "met": 196,
+    "born": 556,
+    "health": 100
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "delay": 100,
+    "met": 96,
+    "born": 456,
+    "health": 100
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "delay": 300,
+    "met": 16,
+    "born": 376,
+    "health": 100
+  },
+  {
+    "species": "切齒龍",
+    "family": "permian",
+    "delay": 450,
+    "met": 1589,
+    "born": 1949,
+    "health": 100
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "delay": 0,
+    "met": 212,
+    "born": 542,
+    "health": 100
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "delay": 100,
+    "met": 112,
+    "born": 442,
+    "health": 100
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "delay": 300,
+    "met": 4249,
+    "born": 4579,
+    "health": 100
+  },
+  {
+    "species": "櫛椎龍",
+    "family": "permian",
+    "delay": 450,
+    "met": 579,
+    "born": 909,
+    "health": 100
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "delay": 0,
+    "met": 244,
+    "born": 664,
+    "health": 100
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "delay": 100,
+    "met": 144,
+    "born": 564,
+    "health": 100
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "delay": 300,
+    "met": 27,
+    "born": 447,
+    "health": 100
+  },
+  {
+    "species": "基龍",
+    "family": "permian",
+    "delay": 450,
+    "met": 3948,
+    "born": 4368,
+    "health": 100
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "delay": 0,
+    "met": 319,
+    "born": 699,
+    "health": 100
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "delay": 100,
+    "met": 219,
+    "born": 599,
+    "health": 100
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "delay": 300,
+    "met": 10,
+    "born": 390,
+    "health": 100
+  },
+  {
+    "species": "異齒龍",
+    "family": "sail",
+    "delay": 450,
+    "met": 548,
+    "born": 928,
+    "health": 100
+  },
+  {
+    "species": "灣鱷",
+    "family": "river",
+    "delay": 0,
+    "met": 1373,
+    "born": 1713,
+    "health": 100
+  },
+  {
+    "species": "灣鱷",
+    "family": "river",
+    "delay": 100,
+    "met": 1273,
+    "born": 1613,
+    "health": 100
+  },
+  {
+    "species": "灣鱷",
+    "family": "river",
+    "delay": 300,
+    "issue": "請先照護雙親，恢復健康並補足飲食"
+  },
+  {
+    "species": "灣鱷",
+    "family": "river",
+    "delay": 450,
+    "issue": "請先照護雙親，恢復健康並補足飲食"
+  },
+  {
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "delay": 0,
+    "met": 295,
+    "born": 625,
+    "health": 100
+  },
+  {
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "delay": 100,
+    "met": 195,
+    "born": 525,
+    "health": 100
+  },
+  {
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "delay": 300,
+    "met": 995,
+    "born": 1325,
+    "health": 100
+  },
+  {
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "delay": 450,
+    "met": 845,
+    "born": 1175,
+    "health": 100
+  },
+  {
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "delay": 0,
+    "met": 271,
+    "born": 691,
+    "health": 100
+  },
+  {
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "delay": 100,
+    "met": 171,
+    "born": 591,
+    "health": 100
+  },
+  {
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "delay": 300,
+    "met": 51,
+    "born": 471,
+    "health": 100
+  },
+  {
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "delay": 450,
+    "met": 821,
+    "born": 1241,
+    "health": 100
+  },
+  {
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "delay": 0,
+    "met": 283,
+    "born": 653,
+    "health": 100
+  },
+  {
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "delay": 100,
+    "met": 183,
+    "born": 553,
+    "health": 100
+  },
+  {
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "delay": 300,
+    "met": 555,
+    "born": 925,
+    "health": 100
+  },
+  {
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "delay": 450,
+    "met": 398,
+    "born": 768,
+    "health": 100
+  },
+  {
+    "species": "梅花鹿",
+    "family": "cervid",
+    "delay": 0,
+    "met": 1566,
+    "born": 1946,
+    "health": 100
+  },
+  {
+    "species": "梅花鹿",
+    "family": "cervid",
+    "delay": 100,
+    "met": 1466,
+    "born": 1846,
+    "health": 100
+  },
+  {
+    "species": "梅花鹿",
+    "family": "cervid",
+    "delay": 300,
+    "met": 790,
+    "born": 1170,
+    "health": 100
+  },
+  {
+    "species": "梅花鹿",
+    "family": "cervid",
+    "delay": 450,
+    "met": 671,
+    "born": 1051,
+    "health": 100
+  },
+  {
+    "species": "印度花鹿",
+    "family": "cervid",
+    "delay": 0,
+    "met": 192,
+    "born": 592,
+    "health": 100
+  },
+  {
+    "species": "印度花鹿",
+    "family": "cervid",
+    "delay": 100,
+    "met": 92,
+    "born": 492,
+    "health": 100
+  },
+  {
+    "species": "印度花鹿",
+    "family": "cervid",
+    "delay": 300,
+    "met": 746,
+    "born": 1146,
+    "health": 100
+  },
+  {
+    "species": "印度花鹿",
+    "family": "cervid",
+    "delay": 450,
+    "met": 536,
+    "born": 936,
+    "health": 100
+  },
+  {
+    "species": "白尾鹿",
+    "family": "cervid",
+    "delay": 0,
+    "met": 192,
+    "born": 532,
+    "health": 100
+  },
+  {
+    "species": "白尾鹿",
+    "family": "cervid",
+    "delay": 100,
+    "met": 92,
+    "born": 432,
+    "health": 100
+  },
+  {
+    "species": "白尾鹿",
+    "family": "cervid",
+    "delay": 300,
+    "met": 746,
+    "born": 1086,
+    "health": 100
+  },
+  {
+    "species": "白尾鹿",
+    "family": "cervid",
+    "delay": 450,
+    "met": 536,
+    "born": 876,
+    "health": 100
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "delay": 0,
+    "met": 173,
+    "born": 623,
+    "health": 100
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "delay": 100,
+    "met": 127,
+    "born": 577,
+    "health": 100
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "delay": 300,
+    "met": 1027,
+    "born": 1477,
+    "health": 100
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "delay": 450,
+    "met": 451,
+    "born": 901,
+    "health": 100
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "delay": 0,
+    "met": 163,
+    "born": 643,
+    "health": 100
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "delay": 100,
+    "met": 157,
+    "born": 637,
+    "health": 100
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "delay": 300,
+    "met": 10,
+    "born": 490,
+    "health": 100
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "delay": 450,
+    "met": 264,
+    "born": 744,
+    "health": 100
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "delay": 0,
+    "met": 240,
+    "born": 610,
+    "health": 100
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "delay": 100,
+    "met": 140,
+    "born": 510,
+    "health": 100
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "delay": 300,
+    "met": 10,
+    "born": 380,
+    "health": 100
+  },
+  {
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "delay": 450,
+    "met": 428,
+    "born": 798,
+    "health": 100
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "delay": 0,
+    "met": 121,
+    "born": 631,
+    "health": 100
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "delay": 100,
+    "met": 48,
+    "born": 558,
+    "health": 100
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "delay": 300,
+    "met": 30,
+    "born": 540,
+    "health": 100
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "delay": 450,
+    "met": 198,
+    "born": 708,
+    "health": 100
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "delay": 0,
+    "met": 183,
+    "born": 603,
+    "health": 100
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "delay": 100,
+    "met": 139,
+    "born": 559,
+    "health": 100
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "delay": 300,
+    "met": 110,
+    "born": 530,
+    "health": 100
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "delay": 450,
+    "met": 314,
+    "born": 734,
+    "health": 100
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "delay": 0,
+    "met": 1046,
+    "born": 1406,
+    "health": 100
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "delay": 100,
+    "met": 2157,
+    "born": 2517,
+    "health": 100
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "delay": 300,
+    "met": 1978,
+    "born": 2338,
+    "health": 100
+  },
+  {
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "delay": 450,
+    "met": 1889,
+    "born": 2249,
+    "health": 100
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "delay": 0,
+    "met": 1300,
+    "born": 1640,
+    "health": 100
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "delay": 100,
+    "met": 1200,
+    "born": 1540,
+    "health": 100
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "delay": 300,
+    "met": 3944,
+    "born": 4284,
+    "health": 100
+  },
+  {
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "delay": 450,
+    "met": 1367,
+    "born": 1707,
+    "health": 100
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "delay": 0,
+    "met": 524,
+    "born": 804,
+    "health": 100
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "delay": 100,
+    "met": 414,
+    "born": 694,
+    "health": 100
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "delay": 300,
+    "met": 1120,
+    "born": 1400,
+    "health": 100
+  },
+  {
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "delay": 450,
+    "met": 3842,
+    "born": 4122,
+    "health": 100
+  },
+  {
+    "species": "巴西龜",
+    "family": "terrapin",
+    "delay": 0,
+    "met": 1002,
+    "born": 1352,
+    "health": 100
+  },
+  {
+    "species": "巴西龜",
+    "family": "terrapin",
+    "delay": 100,
+    "met": 902,
+    "born": 1252,
+    "health": 100
+  },
+  {
+    "species": "巴西龜",
+    "family": "terrapin",
+    "delay": 300,
+    "met": 111,
+    "born": 461,
+    "health": 100
+  },
+  {
+    "species": "巴西龜",
+    "family": "terrapin",
+    "delay": 450,
+    "met": 715,
+    "born": 1065,
+    "health": 100
+  },
+  {
+    "species": "錦龜",
+    "family": "terrapin",
+    "delay": 0,
+    "met": 1330,
+    "born": 1640,
+    "health": 100
+  },
+  {
+    "species": "錦龜",
+    "family": "terrapin",
+    "delay": 100,
+    "met": 1230,
+    "born": 1540,
+    "health": 100
+  },
+  {
+    "species": "錦龜",
+    "family": "terrapin",
+    "delay": 300,
+    "met": 1675,
+    "born": 1985,
+    "health": 100
+  },
+  {
+    "species": "錦龜",
+    "family": "terrapin",
+    "delay": 450,
+    "met": 1200,
+    "born": 1510,
+    "health": 100
+  },
+  {
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "delay": 0,
+    "met": 433,
+    "born": 853,
+    "health": 100
+  },
+  {
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "delay": 100,
+    "met": 333,
+    "born": 753,
+    "health": 100
+  },
+  {
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "delay": 300,
+    "met": 16,
+    "born": 436,
+    "health": 100
+  },
+  {
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "delay": 450,
+    "met": 592,
+    "born": 1012,
+    "health": 100
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "delay": 0,
+    "met": 250,
+    "born": 800,
+    "health": 100
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "delay": 100,
+    "met": 150,
+    "born": 700,
+    "health": 100
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "delay": 300,
+    "met": 263,
+    "born": 813,
+    "health": 100
+  },
+  {
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "delay": 450,
+    "met": 571,
+    "born": 1121,
+    "health": 100
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "delay": 0,
+    "met": 255,
+    "born": 735,
+    "health": 100
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "delay": 100,
+    "met": 155,
+    "born": 635,
+    "health": 100
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "delay": 300,
+    "met": 633,
+    "born": 1113,
+    "health": 100
+  },
+  {
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "delay": 450,
+    "met": 585,
+    "born": 1065,
+    "health": 100
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "delay": 0,
+    "met": 201,
+    "born": 651,
+    "health": 100
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "delay": 100,
+    "met": 100,
+    "born": 550,
+    "health": 100
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "delay": 300,
+    "met": 4900,
+    "born": 5350,
+    "health": 100
+  },
+  {
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "delay": 450,
+    "met": 1394,
+    "born": 1844,
+    "health": 100
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "delay": 0,
+    "met": 189,
+    "born": 609,
+    "health": 100
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "delay": 100,
+    "met": 88,
+    "born": 508,
+    "health": 100
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "delay": 300,
+    "met": 27,
+    "born": 447,
+    "health": 100
+  },
+  {
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "delay": 450,
+    "met": 491,
+    "born": 911,
+    "health": 100
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "delay": 0,
+    "met": 205,
+    "born": 715,
+    "health": 100
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "delay": 100,
+    "met": 104,
+    "born": 614,
+    "health": 100
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "delay": 300,
+    "met": 2651,
+    "born": 3161,
+    "health": 100
+  },
+  {
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "delay": 450,
+    "met": 1407,
+    "born": 1917,
+    "health": 100
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "delay": 0,
+    "met": 197,
+    "born": 597,
+    "health": 100
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "delay": 100,
+    "met": 96,
+    "born": 496,
+    "health": 100
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "delay": 300,
+    "met": 16,
+    "born": 416,
+    "health": 100
+  },
+  {
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "delay": 450,
+    "met": 75,
+    "born": 475,
+    "health": 100
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 0,
+    "met": 168,
+    "born": 678,
+    "health": 100
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 100,
+    "met": 166,
+    "born": 676,
+    "health": 100
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 300,
+    "met": 11,
+    "born": 521,
+    "health": 100
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 450,
+    "met": 270,
+    "born": 780,
+    "health": 100
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "delay": 0,
+    "met": 183,
+    "born": 593,
+    "health": 100
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "delay": 100,
+    "met": 139,
+    "born": 549,
+    "health": 100
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "delay": 300,
+    "met": 109,
+    "born": 519,
+    "health": 100
+  },
+  {
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "delay": 450,
+    "met": 362,
+    "born": 772,
+    "health": 100
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "delay": 0,
+    "met": 163,
+    "born": 633,
+    "health": 100
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "delay": 100,
+    "met": 211,
+    "born": 681,
+    "health": 100
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "delay": 300,
+    "met": 10,
+    "born": 480,
+    "health": 100
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "delay": 450,
+    "met": 264,
+    "born": 734,
+    "health": 100
+  },
+  {
+    "species": "小鎖龍",
+    "family": "plesiosaur",
+    "delay": 0,
+    "met": 163,
+    "born": 693,
+    "health": 100
+  },
+  {
+    "species": "小鎖龍",
+    "family": "plesiosaur",
+    "delay": 100,
+    "met": 157,
+    "born": 687,
+    "health": 100
+  },
+  {
+    "species": "小鎖龍",
+    "family": "plesiosaur",
+    "delay": 300,
+    "met": 10,
+    "born": 540,
+    "health": 100
+  },
+  {
+    "species": "小鎖龍",
+    "family": "plesiosaur",
+    "delay": 450,
+    "met": 264,
+    "born": 794,
+    "health": 100
+  },
+  {
+    "species": "始蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 0,
+    "met": 178,
+    "born": 618,
+    "health": 100
+  },
+  {
+    "species": "始蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 100,
+    "met": 133,
+    "born": 573,
+    "health": 100
+  },
+  {
+    "species": "始蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 300,
+    "met": 530,
+    "born": 970,
+    "health": 100
+  },
+  {
+    "species": "始蛇頸龍",
+    "family": "plesiosaur",
+    "delay": 450,
+    "met": 807,
+    "born": 1247,
+    "health": 100
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "delay": 0,
+    "met": 158,
+    "born": 648,
+    "health": 100
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "delay": 100,
+    "met": 148,
+    "born": 638,
+    "health": 100
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "delay": 300,
+    "met": 10,
+    "born": 500,
+    "health": 100
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "delay": 450,
+    "met": 258,
+    "born": 748,
+    "health": 100
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "delay": 0,
+    "met": 193,
+    "born": 573,
+    "health": 100
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "delay": 100,
+    "met": 151,
+    "born": 531,
+    "health": 100
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "delay": 300,
+    "met": 110,
+    "born": 490,
+    "health": 100
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "delay": 450,
+    "met": 328,
+    "born": 708,
+    "health": 100
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "delay": 0,
+    "met": 173,
+    "born": 603,
+    "health": 100
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "delay": 100,
+    "met": 231,
+    "born": 661,
+    "health": 100
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "delay": 300,
+    "met": 19,
+    "born": 449,
+    "health": 100
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "delay": 450,
+    "met": 276,
+    "born": 706,
+    "health": 100
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "delay": 0,
+    "met": 173,
+    "born": 633,
+    "health": 100
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "delay": 100,
+    "met": 193,
+    "born": 653,
+    "health": 100
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "delay": 300,
+    "met": 19,
+    "born": 479,
+    "health": 100
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "delay": 450,
+    "met": 405,
+    "born": 865,
+    "health": 100
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "delay": 0,
+    "met": 163,
+    "born": 643,
+    "health": 100
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "delay": 100,
+    "met": 179,
+    "born": 659,
+    "health": 100
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "delay": 300,
+    "met": 390,
+    "born": 870,
+    "health": 100
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "delay": 450,
+    "met": 903,
+    "born": 1383,
+    "health": 100
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "delay": 0,
+    "met": 205,
+    "born": 715,
+    "health": 100
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "delay": 100,
+    "met": 210,
+    "born": 720,
+    "health": 100
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "delay": 300,
+    "met": 56,
+    "born": 566,
+    "health": 100
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "delay": 450,
+    "met": 307,
+    "born": 817,
+    "health": 100
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "delay": 0,
+    "met": 250,
+    "born": 870,
+    "health": 100
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "delay": 100,
+    "met": 150,
+    "born": 770,
+    "health": 100
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "delay": 300,
+    "met": 263,
+    "born": 883,
+    "health": 100
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "delay": 450,
+    "met": 571,
+    "born": 1191,
+    "health": 100
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "delay": 0,
+    "met": 240,
+    "born": 840,
+    "health": 100
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "delay": 100,
+    "met": 140,
+    "born": 740,
+    "health": 100
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "delay": 300,
+    "met": 134,
+    "born": 734,
+    "health": 100
+  },
+  {
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "delay": 450,
+    "met": 351,
+    "born": 951,
+    "health": 100
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "delay": 0,
+    "met": 240,
+    "born": 820,
+    "health": 100
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "delay": 100,
+    "met": 140,
+    "born": 720,
+    "health": 100
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "delay": 300,
+    "met": 134,
+    "born": 714,
+    "health": 100
+  },
+  {
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "delay": 450,
+    "met": 351,
+    "born": 931,
+    "health": 100
+  },
+  {
+    "species": "棘背鰩",
+    "family": "skate",
+    "delay": 0,
+    "met": 311,
+    "born": 701,
+    "health": 100
+  },
+  {
+    "species": "棘背鰩",
+    "family": "skate",
+    "delay": 100,
+    "met": 211,
+    "born": 601,
+    "health": 100
+  },
+  {
+    "species": "棘背鰩",
+    "family": "skate",
+    "delay": 300,
+    "met": 1011,
+    "born": 1401,
+    "health": 100
+  },
+  {
+    "species": "棘背鰩",
+    "family": "skate",
+    "delay": 450,
+    "met": 861,
+    "born": 1251,
+    "health": 100
+  },
+  {
+    "species": "波紋鰩",
+    "family": "skate",
+    "delay": 0,
+    "met": 287,
+    "born": 697,
+    "health": 100
+  },
+  {
+    "species": "波紋鰩",
+    "family": "skate",
+    "delay": 100,
+    "met": 187,
+    "born": 597,
+    "health": 100
+  },
+  {
+    "species": "波紋鰩",
+    "family": "skate",
+    "delay": 300,
+    "met": 559,
+    "born": 969,
+    "health": 100
+  },
+  {
+    "species": "波紋鰩",
+    "family": "skate",
+    "delay": 450,
+    "met": 403,
+    "born": 813,
+    "health": 100
+  },
+  {
+    "species": "斑點鰩",
+    "family": "skate",
+    "delay": 0,
+    "met": 283,
+    "born": 713,
+    "health": 100
+  },
+  {
+    "species": "斑點鰩",
+    "family": "skate",
+    "delay": 100,
+    "met": 183,
+    "born": 613,
+    "health": 100
+  },
+  {
+    "species": "斑點鰩",
+    "family": "skate",
+    "delay": 300,
+    "met": 555,
+    "born": 985,
+    "health": 100
+  },
+  {
+    "species": "斑點鰩",
+    "family": "skate",
+    "delay": 450,
+    "met": 398,
+    "born": 828,
+    "health": 100
+  },
+  {
+    "species": "金斑鰩",
+    "family": "skate",
+    "delay": 0,
+    "met": 299,
+    "born": 759,
+    "health": 100
+  },
+  {
+    "species": "金斑鰩",
+    "family": "skate",
+    "delay": 100,
+    "met": 199,
+    "born": 659,
+    "health": 100
+  },
+  {
+    "species": "金斑鰩",
+    "family": "skate",
+    "delay": 300,
+    "met": 999,
+    "born": 1459,
+    "health": 100
+  },
+  {
+    "species": "金斑鰩",
+    "family": "skate",
+    "delay": 450,
+    "met": 849,
+    "born": 1309,
+    "health": 100
+  },
+  {
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "delay": 0,
+    "met": 275,
+    "born": 635,
+    "health": 100
+  },
+  {
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "delay": 100,
+    "met": 175,
+    "born": 535,
+    "health": 100
+  },
+  {
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "delay": 300,
+    "met": 475,
+    "born": 835,
+    "health": 100
+  },
+  {
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "delay": 450,
+    "met": 825,
+    "born": 1185,
+    "health": 100
+  },
+  {
+    "species": "虎",
+    "family": "felid",
+    "delay": 0,
+    "met": 176,
+    "born": 686,
+    "health": 100
+  },
+  {
+    "species": "虎",
+    "family": "felid",
+    "delay": 100,
+    "met": 76,
+    "born": 586,
+    "health": 100
+  },
+  {
+    "species": "虎",
+    "family": "felid",
+    "delay": 300,
+    "met": 1034,
+    "born": 1544,
+    "health": 100
+  },
+  {
+    "species": "虎",
+    "family": "felid",
+    "delay": 450,
+    "met": 96,
+    "born": 606,
+    "health": 100
+  },
+  {
+    "species": "花豹",
+    "family": "felid",
+    "delay": 0,
+    "met": 168,
+    "born": 598,
+    "health": 100
+  },
+  {
+    "species": "花豹",
+    "family": "felid",
+    "delay": 100,
+    "met": 68,
+    "born": 498,
+    "health": 100
+  },
+  {
+    "species": "花豹",
+    "family": "felid",
+    "delay": 300,
+    "met": 202,
+    "born": 632,
+    "health": 100
+  },
+  {
+    "species": "花豹",
+    "family": "felid",
+    "delay": 450,
+    "met": 898,
+    "born": 1328,
+    "health": 100
+  },
+  {
+    "species": "美洲獅",
+    "family": "felid",
+    "delay": 0,
+    "met": 176,
+    "born": 636,
+    "health": 100
+  },
+  {
+    "species": "美洲獅",
+    "family": "felid",
+    "delay": 100,
+    "met": 76,
+    "born": 536,
+    "health": 100
+  },
+  {
+    "species": "美洲獅",
+    "family": "felid",
+    "delay": 300,
+    "met": 1034,
+    "born": 1494,
+    "health": 100
+  },
+  {
+    "species": "美洲獅",
+    "family": "felid",
+    "delay": 450,
+    "met": 96,
+    "born": 556,
+    "health": 100
+  },
+  {
+    "species": "獵豹",
+    "family": "felid",
+    "delay": 0,
+    "met": 164,
+    "born": 604,
+    "health": 100
+  },
+  {
+    "species": "獵豹",
+    "family": "felid",
+    "delay": 100,
+    "met": 64,
+    "born": 504,
+    "health": 100
+  },
+  {
+    "species": "獵豹",
+    "family": "felid",
+    "delay": 300,
+    "met": 39,
+    "born": 479,
+    "health": 100
+  },
+  {
+    "species": "獵豹",
+    "family": "felid",
+    "delay": 450,
+    "met": 441,
+    "born": 881,
+    "health": 100
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "delay": 0,
+    "met": 180,
+    "born": 660,
+    "health": 100
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "delay": 100,
+    "met": 80,
+    "born": 560,
+    "health": 100
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "delay": 300,
+    "met": 590,
+    "born": 1070,
+    "health": 100
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "delay": 450,
+    "met": 107,
+    "born": 587,
+    "health": 100
+  },
+  {
+    "species": "南非劍羚",
+    "family": "bovid",
+    "delay": 0,
+    "met": 1566,
+    "born": 2006,
+    "health": 100
+  },
+  {
+    "species": "南非劍羚",
+    "family": "bovid",
+    "delay": 100,
+    "met": 1466,
+    "born": 1906,
+    "health": 100
+  },
+  {
+    "species": "南非劍羚",
+    "family": "bovid",
+    "delay": 300,
+    "met": 790,
+    "born": 1230,
+    "health": 100
+  },
+  {
+    "species": "南非劍羚",
+    "family": "bovid",
+    "delay": 450,
+    "met": 671,
+    "born": 1111,
+    "health": 100
+  },
+  {
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "delay": 0,
+    "met": 1010,
+    "born": 1430,
+    "health": 100
+  },
+  {
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "delay": 100,
+    "met": 910,
+    "born": 1330,
+    "health": 100
+  },
+  {
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "delay": 300,
+    "met": 677,
+    "born": 1097,
+    "health": 100
+  },
+  {
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "delay": 450,
+    "met": 2065,
+    "born": 2485,
+    "health": 100
+  },
+  {
+    "species": "旋角羚",
+    "family": "bovid",
+    "delay": 0,
+    "met": 795,
+    "born": 1195,
+    "health": 100
+  },
+  {
+    "species": "旋角羚",
+    "family": "bovid",
+    "delay": 100,
+    "met": 860,
+    "born": 1260,
+    "health": 100
+  },
+  {
+    "species": "旋角羚",
+    "family": "bovid",
+    "delay": 300,
+    "met": 715,
+    "born": 1115,
+    "health": 100
+  },
+  {
+    "species": "旋角羚",
+    "family": "bovid",
+    "delay": 450,
+    "met": 3351,
+    "born": 3751,
+    "health": 100
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "delay": 0,
+    "met": 250,
+    "born": 870,
+    "health": 100
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "delay": 100,
+    "met": 150,
+    "born": 770,
+    "health": 100
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "delay": 300,
+    "met": 263,
+    "born": 883,
+    "health": 100
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "delay": 450,
+    "met": 571,
+    "born": 1191,
+    "health": 100
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "delay": 0,
+    "met": 245,
+    "born": 845,
+    "health": 100
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "delay": 100,
+    "met": 145,
+    "born": 745,
+    "health": 100
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "delay": 300,
+    "met": 251,
+    "born": 851,
+    "health": 100
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "delay": 450,
+    "met": 584,
+    "born": 1184,
+    "health": 100
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "delay": 0,
+    "met": 245,
+    "born": 825,
+    "health": 100
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "delay": 100,
+    "met": 145,
+    "born": 725,
+    "health": 100
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "delay": 300,
+    "met": 251,
+    "born": 831,
+    "health": 100
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "delay": 450,
+    "met": 584,
+    "born": 1164,
+    "health": 100
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "delay": 0,
+    "met": 184,
+    "born": 994,
+    "health": 100
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "delay": 100,
+    "met": 84,
+    "born": 894,
+    "health": 100
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "delay": 300,
+    "met": 524,
+    "born": 1334,
+    "health": 100
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "delay": 450,
+    "met": 778,
+    "born": 1588,
+    "health": 100
+  },
+  {
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "delay": 0,
+    "met": 552,
+    "born": 1292,
+    "health": 100
+  },
+  {
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "delay": 100,
+    "met": 452,
+    "born": 1192,
+    "health": 100
+  },
+  {
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "delay": 300,
+    "met": 167,
+    "born": 907,
+    "health": 100
+  },
+  {
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "delay": 450,
+    "met": 1632,
+    "born": 2372,
+    "health": 100
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "delay": 0,
+    "met": 192,
+    "born": 1082,
+    "health": 100
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "delay": 100,
+    "met": 92,
+    "born": 982,
+    "health": 100
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "delay": 300,
+    "met": 746,
+    "born": 1636,
+    "health": 100
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "delay": 450,
+    "met": 536,
+    "born": 1426,
+    "health": 100
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "delay": 0,
+    "met": 215,
+    "born": 835,
+    "health": 100
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "delay": 100,
+    "met": 228,
+    "born": 848,
+    "health": 100
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "delay": 300,
+    "met": 596,
+    "born": 1216,
+    "health": 100
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "delay": 450,
+    "met": 502,
+    "born": 1122,
+    "health": 100
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "delay": 0,
+    "met": 200,
+    "born": 800,
+    "health": 100
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "delay": 100,
+    "met": 201,
+    "born": 801,
+    "health": 100
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "delay": 300,
+    "met": 167,
+    "born": 767,
+    "health": 100
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "delay": 450,
+    "met": 386,
+    "born": 986,
+    "health": 100
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "delay": 0,
+    "met": 215,
+    "born": 795,
+    "health": 100
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "delay": 100,
+    "met": 228,
+    "born": 808,
+    "health": 100
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "delay": 300,
+    "met": 596,
+    "born": 1176,
+    "health": 100
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "delay": 450,
+    "met": 502,
+    "born": 1082,
+    "health": 100
+  },
+  {
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "delay": 0,
+    "met": 198,
+    "born": 778,
+    "health": 100
+  },
+  {
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "delay": 100,
+    "met": 376,
+    "born": 956,
+    "health": 100
+  },
+  {
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "delay": 300,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "delay": 450,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "日本獼猴",
+    "family": "primate",
+    "delay": 0,
+    "met": 204,
+    "born": 814,
+    "health": 100
+  },
+  {
+    "species": "日本獼猴",
+    "family": "primate",
+    "delay": 100,
+    "met": 389,
+    "born": 999,
+    "health": 100
+  },
+  {
+    "species": "日本獼猴",
+    "family": "primate",
+    "delay": 300,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "日本獼猴",
+    "family": "primate",
+    "delay": 450,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "delay": 0,
+    "met": 198,
+    "born": 828,
+    "health": 100
+  },
+  {
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "delay": 100,
+    "met": 376,
+    "born": 1006,
+    "health": 100
+  },
+  {
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "delay": 300,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "delay": 450,
+    "issue": "請等雙方回到地面再配對"
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "delay": 0,
+    "met": 1011,
+    "born": 2291,
+    "health": 100
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "delay": 100,
+    "met": 911,
+    "born": 2191,
+    "health": 100
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "delay": 300,
+    "met": 651,
+    "born": 1931,
+    "health": 100
+  },
+  {
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "delay": 450,
+    "met": 1072,
+    "born": 2352,
+    "health": 100
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "delay": 0,
+    "met": 1079,
+    "born": 2289,
+    "health": 100
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "delay": 100,
+    "met": 979,
+    "born": 2189,
+    "health": 100
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "delay": 300,
+    "met": 677,
+    "born": 1887,
+    "health": 100
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "delay": 450,
+    "met": 469,
+    "born": 1679,
+    "health": 100
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "delay": 0,
+    "met": 1006,
+    "born": 2246,
+    "health": 100
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "delay": 100,
+    "met": 906,
+    "born": 2146,
+    "health": 100
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "delay": 300,
+    "met": 575,
+    "born": 1815,
+    "health": 100
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "delay": 450,
+    "met": 453,
+    "born": 1693,
+    "health": 100
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "delay": 0,
+    "met": 1079,
+    "born": 2359,
+    "health": 100
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "delay": 100,
+    "met": 979,
+    "born": 2259,
+    "health": 100
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "delay": 300,
+    "met": 677,
+    "born": 1957,
+    "health": 100
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "delay": 450,
+    "met": 469,
+    "born": 1749,
+    "health": 100
+  },
+  {
+    "species": "亞洲象",
+    "family": "elephant",
+    "delay": 0,
+    "met": 1011,
+    "born": 2221,
+    "health": 100
+  },
+  {
+    "species": "亞洲象",
+    "family": "elephant",
+    "delay": 100,
+    "met": 911,
+    "born": 2121,
+    "health": 100
+  },
+  {
+    "species": "亞洲象",
+    "family": "elephant",
+    "delay": 300,
+    "met": 651,
+    "born": 1861,
+    "health": 100
+  },
+  {
+    "species": "亞洲象",
+    "family": "elephant",
+    "delay": 450,
+    "met": 1072,
+    "born": 2282,
+    "health": 100
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "delay": 0,
+    "met": 1101,
+    "born": 2341,
+    "health": 100
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "delay": 100,
+    "met": 1001,
+    "born": 2241,
+    "health": 100
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "delay": 300,
+    "met": 790,
+    "born": 2030,
+    "health": 100
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "delay": 450,
+    "met": 5201,
+    "block": "孕育中",
+    "health": 100
+  }
+]

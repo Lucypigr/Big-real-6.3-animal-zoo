@@ -408,7 +408,15 @@ function continueRounds(w: World, v: Vet, occupied: Map<number, number>) {
 }
 export function vetHolds(w: World, a: Animal) {
   const v = w.vet;
-  return v?.target === a.id && v.progress > 0;
+  if (v?.target !== a.id) return false;
+  if (v.progress > 0) return true;
+  // A critical bird can wait on landing when the medic is one step
+  // from an examination site. Never interrupt flight or hold it across
+  // a blocked route. Only the normal on-site exam can dispense medicine.
+  if (a.health !== 0 || w.life?.critical[a.id] === undefined ||
+      catalog[a.species].domain !== "飛行" || a.t || a.passage ||
+      a.timer || a.contact || !v.staff.t) return false;
+  return links(w, a.p).includes(v.staff.path[0]);
 }
 // Keep the current visit in progress. The next dispatch still applies acuity,
 // access, work zone and medication checks before comparing appointment order.

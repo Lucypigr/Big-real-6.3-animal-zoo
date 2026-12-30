@@ -1418,6 +1418,15 @@ export function tick(w: World) {
               if (waitForLane(w, a, blocker, occupied, alternate)) continue;
             }
           }
+          // A social approach must yield to a hungry partner. Keep the
+          // feeding route while the partner steps aside, avoiding a cycle
+          // where both retreat and immediately converge again.
+          if (!crowded && a.action === "覓食" && a.hunger >= 45 && catalog[a.species].domain === "陸地") {
+            const peer = seeking?.get(a.id);
+            if (peer && occupied.get(dest) === peer.id &&
+                (a.hunger >= 60 || w.time - (a.brood ?? peer.brood)!.started >= 600) &&
+                waitForLane(w, a, peer, occupied, alternate)) continue;
+          }
           // Also account for a departing animal’s last reserved cell.
           // Keep the existing group and courtship routing priorities.
           if (
@@ -1877,6 +1886,21 @@ export function tick(w: World) {
       seekCover(w, a, occupied)
     )
       continue;
+    // Once a land pair has spent a day pursuing each other, let the
+    // stationary partner keep the destination stable for the last step.
+    // Reconsider on every tick rather than blocking a trip for food or water.
+    if (
+      mate && catalog[a.species].domain === "陸地" &&
+      w.time - (a.brood ?? mate.brood)!.started >= 600 &&
+      mate.action === "社交" && mate.path.length === 1 &&
+      near(a.p).includes(mate.path[0]) &&
+      w.land[mate.path[0]].h === c.h && w.land[mate.path[0]].type === "草地" &&
+      c.type === "草地" && !drink(a.p) &&
+      a.hunger < 45 && a.thirst < 40 && a.energy >= 20
+    ) {
+      a.action = "社交";
+      continue;
+    }
     // After three park days without contact, give a flying partner a
     // stationary target between feeding trips. Only wait on a free perch
     // with a level approach, never while airborne or blocking a resource.

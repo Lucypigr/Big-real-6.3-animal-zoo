@@ -197,9 +197,9 @@ test("黑鳶飲水試算保持原狀，施工撤銷、重做、重載後真實�
 });
 
 import { compatible, recognitionTicks } from "../src/encounters.ts";
-import { cancel } from "../src/family.ts";
-for(const species of ["哈斯特鷹","矛頜翼龍"] as const){
-  test(species+" 遲配對能在試算內會合，接觸中讀檔保留認親時間，取消不產卵",()=>{
+import { cancel, courtshipTicks } from "../src/family.ts";
+for(const species of ["哈斯特鷹","矛頜翼龍","普氏野馬","印度花鹿","恐爪龍","洞熊"] as const){
+  test(species+" 遲配對能在試算內會合，接觸中讀檔保留認親時間，取消不繁育",()=>{
     let w=demo(species);
     while(w.time<300) tick(w);
     const prediction=projectRearing(w,1,2);
@@ -217,6 +217,7 @@ for(const species of ["哈斯特鷹","矛頜翼龍"] as const){
         tick(stopped);
         assert.ok(!stopped.animals[0].brood);
         w=decode(snapshot).world;
+        assert.equal(courtshipTicks(w,w.animals[0]),recognitionTicks-1);
         reloaded=true;
       }
     }
@@ -330,3 +331,19 @@ test("哈斯特鷹自然落地相遇後完成一次互動，途中讀檔仍只�
     assert.equal(actor.journal?.filter((e) => e.kind === "互動").length, 1);
   }
 });
+
+for (const species of ["長毛象", "基龍", "南非劍羚"] as const) {
+  test(species + " 食臺前交會時保留覓食通道，雙親健康至幼體出生", () => {
+    const w = demo(species);
+    while (w.time < 450) tick(w);
+    assert.equal(begin(w, 1, 2), "");
+    const [dam, sire] = w.animals;
+    while (dam.brood && w.time < 7650) {
+      tick(w);
+      assert.equal(Math.min(dam.health, sire.health), 100);
+      assert.notEqual(dam.p, sire.p);
+    }
+    assert.equal(w.animals[2]?.parents?.dam, dam.id);
+    assert.equal(w.animals[2]?.parents?.sire, sire.id);
+  });
+}
