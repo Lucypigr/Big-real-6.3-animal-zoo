@@ -719,3 +719,9 @@ src/catsharks.json 和 tools/catsharks.json 以 asset 對應。tools/denticle.py
 - tools/koi.py 依肩背拱高、頭骨、鰓蓋位置、背鰭基底及鰭條、尾叉、骨盆位置與擺尾增益變形。兩種皆無觸鬚及脂鰭。歐鯽與原母版的骨骼父子關係相同，草魚較短背鰭的 dorsal_2、dorsal_5、dorsal_6 改掛 waist。tools/salmon_skin.py 以交錯鱗列控制鱗緣色差、微法線及粗糙度。
 - python3 tools/factory.py --species grasscarp 可單獨製作。共用程式異動先用 python3 tools/factory.py --plan 查範圍，再用 python3 tools/factory.py --resume 重建待處理檔。Blender 4.3.2 三階回讀測試見 test/dorsal.py，包含鰓蓋、下顎、鰭膜和七關節背鰭。Blender 報告環境缺少 Draco，沿用既有未啟用 Draco 的 GLB 匯出設定。
 - 新增近景歐鯽 27,168、草魚 25,968 三角形。既有七種受影響的魚各三檔重建後內容不變。兩個新物種各有三階，合計全庫 300 GLB。詳見[全庫製作對照](COVERAGE.md)。單一物種參數、程式相依與損壞檔檢查用 python3 test/factory.py。
+
+### 0.2.130 · 低伏四足動作共用範圍
+
+tools/river.py 以解剖軸向烘焙 SpineAction。灣鱷與異齒龍各有 18 骨，頭直接掛在軀幹，游泳時前者收肢、後者使用抬肢求解。楔齒龍等四種 permian 在頭與軀幹間插入 cervical，俯首量由頸、頭分配。新增物種應依目標骨長及軸向重算四足 IK，保留獨立的步幅、尾擺和頭頸輪廓。共用骨名不能證明動作可直接互換。
+
+tools/lint.mjs 在工廠換檔前呼叫 tools/spine-action.mjs，核對關節父子、每秒 24 幀共 249 幀的旋轉軌、五段首尾、步行四肢、游泳尾鏈、咬合與飲水。node --test --test-isolation=none --test-name-pattern=低伏四足 test/skin.mjs 比對每種三階關節旋轉，並用記憶體副本模擬錯接與下顎停動。動作時間表若改版須同步更新匯出與驗證。這些條件無法判斷足底滑移、穿模與動作自然度。

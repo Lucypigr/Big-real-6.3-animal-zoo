@@ -776,3 +776,59 @@ test("全庫模型內容版本逐階獨立，換一個中景只改一個網址",
   delete index.koi.outputs["koi-mid.glb"];
   assert.throws(()=>rigUrls(index), /koi/);
 });
+
+import { checkSpineAction } from "../tools/spine-action.mjs";
+test("低伏四足母版三階動作一致，攔截頸骨錯接與凍結的下顎", () => {
+  for (const [asset, { family }] of rigContracts) {
+    if (!["river", "sail", "permian"].includes(family)) continue;
+    let near;
+    for (const suffix of ["", "-mid", "-far"]) {
+      const file = asset + suffix + ".glb",
+        data = fs.readFileSync("public/" + file);
+      const model = JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)));
+      const tree = jointTree(model, file);
+      const cycles = checkSpineAction(data, model, tree, family, file);
+      near ??= cycles;
+      assert.deepEqual(cycles, near, file);
+      if (suffix !== "-far") continue;
+      if (family === "permian") {
+        assert.throws(
+          () =>
+            checkSpineAction(
+              data,
+              model,
+              { ...tree, head: "body" },
+              family,
+              file,
+            ),
+          /parent roles/,
+        );
+      }
+      const a = model.animations[0];
+      const c = a.channels.find(
+        (c) =>
+          model.nodes[c.target.node].name === "mandible" &&
+          c.target.path === "rotation",
+      );
+      const acc = model.accessors[a.samplers[c.sampler].output],
+        v = model.bufferViews[acc.bufferView];
+      const start =
+        28 +
+        data.readUInt32LE(12) +
+        (v.byteOffset ?? 0) +
+        (acc.byteOffset ?? 0);
+      const stride = v.byteStride ?? 16;
+      for (let i = 151; i <= 198; i++)
+        data.copy(
+          data,
+          start + i * stride,
+          start + 150 * stride,
+          start + 150 * stride + 16,
+        );
+      assert.throws(
+        () => checkSpineAction(data, model, tree, family, file),
+        /bite/,
+      );
+    }
+  }
+});

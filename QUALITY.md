@@ -1198,3 +1198,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 - [觸控畫面](docs/cart-02130.jpg) · [兩園四次配送](docs/cart-02130.json) · [本地靜態包](docs/static-02130.json)。先暫停，在八景園租推車並批次派送，再點順路試算。只重排入口可負擔的首批最多十站，其餘保留。沿用實際卸貨鄰格，動態規劃以已訪站點與所在格區分狀態，優先處理這批餘量兩份以下的食臺。只有縮短路程才提出重排。未計返程、動物讓路及後續訂單。
 - node tools/cart-study.mjs 兩份原存檔各比較七站，每 50 刻讀回。從派單至最後卸貨，41 格 398 刻及 31 格 318 刻均縮至 22 格 246 刻。逐站時間見 JSON，總時間縮短仍可能讓部分站較晚收到貨。第一站茶屋就在入口旁，原模擬在入口再次裝車，兩次裝車均計入趟數。
 - node --test --test-isolation=none test/{circuit,depot,supplyStudy}.ts 通過 61/61。npm run build、node tools/verify-static.mjs 通過。OPTIMIZE=1 node tools/circuit-touch.mjs 對本地 preview 使用 Chromium SwiftShader 390×844，驗證取消不動原園、確認後順序及現金、跟拍、存讀、退車。未開啟 OPTIMIZE 時保留舊路線測例。非 iPhone 或發布全回歸。
+
+### 2026-12-30 · 0.2.130 · 製作端補驗 · 基準 8397260
+tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生模型共 18 個 GLB，逐幀核對三階旋轉一致。test/skin.mjs 低伏四足案例 1/1，成功攔截錯掛頸骨及凍結咬合。node tools/lint.mjs 全庫 300 檔輸出與 docs/assets.json 一致。重現方式見 docs/FACTORY.md。遊戲程式基準 8397260，未修改資產、增加物種或提升正式驗收等級。兩個單種母版仍待各自擴種。

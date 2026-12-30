@@ -1,3 +1,4 @@
+import { checkSpineAction } from "./spine-action.mjs";
 import { jointTree } from "./rig-tree.mjs";
 import { rigContract, rigContracts, verifyClips } from "../src/fauna.ts";
 import { checkSkin } from "./skin-check.mjs";
@@ -127,6 +128,7 @@ function inspect(file, dir, trees) {
     }
   }
   if (contract.family === "permian") assert.ok(bones.includes("cervical"));
+  if (["river","sail","permian"].includes(contract.family)) checkSpineAction(raw,g,trees.get(file),contract.family,file);
   const primate = contract.family === "primate";
   const sauropod = contract.family === "sauropod";
   const elephant = contract.family === "elephant";
