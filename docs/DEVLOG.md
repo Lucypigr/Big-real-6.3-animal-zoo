@@ -1225,3 +1225,6 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 
 ## 2026-12-31（台灣）0.2.166 · 大型園區正式更新
 Lucypigr/Big-real-6.3-animal-zoo 的 goal2 19e6870 已發布到 gh-pages 8ab530f。[Pages 工作 52793295248](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/actions/runs/52793295248)成功。[正式站](https://lucypigr.github.io/Big-real-6.3-animal-zoo/)已核對新版檔案和操作。更多 → 示範園區 → 東溪市集園可體驗 45×45 跨區經營、獨立後場及 11 站巡迴排程。新增候車亭、候船廊、避難用地、備藥庫、獸醫照護及動物動作。1,421 項遊戲回歸和 33 項模型與骨架測試全過，107 份物種舊檔、8 份營運中舊園及十二章獨立教學通過。107 種可玩候選，含 49 種史前，0 種正式驗收。觸控採 Chromium 模擬，iPhone 實機待驗。main 和 GDD 未改，額外支出 NT$0。繼續 Goal 2。[詳細紀錄](release-02166/README.md)
+
+### 2026-12-31（台灣）· 0.2.167
+goal2 基準 85d5ce4。[林蔭避暑](field-02167/README.md) 接入 shade、climate、world、survey、surveyPanel、main。建置通過，氣候與相依測試 44 項、sim 關鍵字篩選 9 項均通過。直橫觸控植樹、加門、存讀及停用通過。45×45 八局共 24 次存讀，原示範園食水距離風險待處理。素材及授權不變，候選未發布，未測 iPhone。

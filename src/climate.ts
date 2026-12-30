@@ -1,6 +1,6 @@
 import {canopy} from "./phenology.ts";
 import type { World } from "./world.ts";
-export type Climate = { version: 1; seed: number; region: number; snow?: number };
+export type Climate = { version: 1; seed: number; region: number; shade?: true; snow?: number };
 const seasons = ["春", "夏", "秋", "冬"];
 const normal = [20, 16, 28, 22, 31, -4, 24, 10];
 const amplitude = [10, 11, 3, 8, 10, 14, 5, 12];
@@ -24,6 +24,7 @@ export function validClimate(w: World) {
     c === undefined ||
     (!!c &&
       c.version === 1 &&
+      (c.shade === undefined || c.shade === true) &&
       Number.isInteger(c.region) &&
       c.region >= 0 &&
       c.region < 8 &&

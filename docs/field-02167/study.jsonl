@@ -1,0 +1,8 @@
+{"seed":497,"enabled":false,"sunny":600,"shaded":251,"meanCover":0.1831,"peak":30,"sales":432,"minHealth":100}
+{"seed":497,"enabled":true,"sunny":600,"shaded":251,"meanCover":0.1831,"peak":30,"sales":432,"minHealth":100}
+{"seed":1241,"enabled":false,"sunny":600,"shaded":264,"meanCover":0.1851,"peak":30,"sales":348,"minHealth":100}
+{"seed":1241,"enabled":true,"sunny":600,"shaded":264,"meanCover":0.1851,"peak":30,"sales":348,"minHealth":100}
+{"seed":3051,"enabled":false,"sunny":600,"shaded":260,"meanCover":0.1853,"peak":25,"sales":372,"minHealth":100}
+{"seed":3051,"enabled":true,"sunny":600,"shaded":274,"meanCover":0.1983,"peak":29,"sales":408,"minHealth":100}
+{"seed":8069,"enabled":false,"sunny":600,"shaded":246,"meanCover":0.17,"peak":20,"sales":336,"minHealth":100}
+{"seed":8069,"enabled":true,"sunny":600,"shaded":246,"meanCover":0.17,"peak":20,"sales":336,"minHealth":100}

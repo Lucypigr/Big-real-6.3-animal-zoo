@@ -7,6 +7,7 @@ import {canReturn,courierTick} from "./courier.ts";
 import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
 import { holdTicks, nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
+import {groundAnimal,shadeAt,shadeRelief,shadeStep,sunnyHeat} from "./shade.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
 import { escortExit } from "./transfer.ts";
 import { swimStep } from "./shoaling.ts";
@@ -1321,15 +1322,18 @@ export function tick(w: World, teaAudit?: TeaAudit) {
   waitForFamily(w, visits, seeking);
   const wave = danger === "熱浪";
   const heat = heatLevel(sky?.temp ?? 0,wave);
+  const shadeActive = w.climate?.shade && sunnyHeat(w,sky,wave);
   for (const a of w.animals) {
     const fish = catalog[a.species].domain === "水生";
+    const seekShade = shadeActive && groundAnimal(a);
+    const shade = seekShade ? shadeRelief(shadeAt(w,a.p)) : 0;
     const relief = heat && isElephant(a.species) ? fanRate(a,a.species,heat,w.time).relief : 0;
     a.thirst = fish
       ? 0
       : Math.min(
           100,
           a.thirst +
-            (heat ? 0.12 + (wave ? 0.18 : 0.04) * climateLoad(a) * (1 - relief) : 0.12),
+            (heat ? 0.12 + (wave ? 0.18 : 0.04) * climateLoad(a) * (1 - relief) * (1 - shade) : 0.12),
         );
     if (Math.max(a.hunger, a.thirst) > 90 && !active(w, "福利保護"))
       a.health = Math.max(0, a.health - 0.1);
@@ -2163,7 +2167,7 @@ export function tick(w: World, teaAudit?: TeaAudit) {
         : legal;
       if (pool.length) {
         const roll = random(w);
-        a.path = [fish ? swimStep(w,a,pool,roll) : pool[Math.floor(roll * pool.length)]];
+        a.path = [fish ? swimStep(w,a,pool,roll) : seekShade ? shadeStep(w,pool,roll) : pool[Math.floor(roll * pool.length)]];
       }
       else a.action = "受困";
     }

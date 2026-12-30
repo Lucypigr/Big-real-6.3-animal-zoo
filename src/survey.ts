@@ -1,3 +1,4 @@
+import {groundAnimal,shadeAt,shadeRelief,sunnyHeat,shadeLayer} from "./shade.ts";
 import { tileAt } from "./board.ts";
 import {sound,walkers} from "./crowdNoise.ts";
 import { contactSources, exposure } from "./vet.ts";
@@ -29,6 +30,7 @@ export const layers = [
   "干擾",
   "噪音",
   "氣候",
+  shadeLayer,
   "補給",
   "檢疫",
   "清潔",
@@ -230,6 +232,19 @@ export function survey(w: World, layer: Layer) {
         const g=w.drainage?.inlets[p],v=w.drainage?.depth[p]??0;
         add(p,submerged(w,p)||g?.used===300?3:v>=6?2:v?1:0,
           !w.drainage?"尚未啟用雨水排水":v+" mm"+(g?" · "+(g.pump?"抽水泵":"截水溝")+" · 淤積 "+g.used+"/300":""),"雨水排水");
+      }
+      break;
+    }
+    case shadeLayer: {
+      const sky=w.climate && skyAt(w.climate,w.time);
+      const hot=sunnyHeat(w,sky,extreme(w)==="熱浪");
+      for(const a of w.animals){
+        if(!groundAnimal(a))continue;
+        const cover=shadeAt(w,a.p);
+        const level=hot ? (a.thirst>75?3:cover===0?2:cover<.5?1:0) : 0;
+        const effect=hot && w.climate?.shade ? "高溫額外口渴減少 "+Math.round(shadeRelief(cover)*100)+"%" : "遮蔭潛力 "+Math.round(cover*100)+"%";
+        add(a.p,level,a.species+" #"+a.id+" · 口渴 "+Math.round(a.thirst)+" · "+effect,
+          w.climate?"評估":"氣象",a.id);
       }
       break;
     }

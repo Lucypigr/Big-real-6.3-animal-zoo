@@ -1,3 +1,6 @@
+import {shadeLayer,shadeAt,sunnyHeat} from "./shade.ts";
+import {skyAt} from "./climate.ts";
+import {extreme} from "./hazards.ts";
 import { width as sideOf } from "./board.ts";
 import { switchStudy, sign, signPrice, suggestion } from "./crowdNoise.ts";
 import {x as colOf,z as rowOf, type World, N, publicWay } from "./world.ts";
@@ -16,7 +19,7 @@ export function surveyPanel(
   header: HTMLElement,
   action: (name: string, fn: () => void) => HTMLButtonElement,
   go: (tab: string, id?: number) => void,
-  locate: (p: number) => void,
+  locate: (p: number, shade: boolean) => void,
   changed: () => void,
   initial: Layer = "福利",
 ) {
@@ -32,7 +35,7 @@ export function surveyPanel(
   map.setAttribute("aria-label", "園區熱圖，可點選地點或使用下方選單");
   const ctx = map.getContext("2d")!;
   const key = document.createElement("small");
-  key.textContent = "● 穩定　1 留意　2 警示　3 優先處理";
+  const normalKey = "● 穩定　1 留意　2 警示　3 優先處理";
   const info = document.createElement("p");
   info.id = "spot";
   const list = document.createElement("select");
@@ -51,7 +54,7 @@ export function surveyPanel(
     last = -1,
     report: Reading[] = [];
   const jump = action("前往現場", () => {
-    if (current) locate(current.p);
+    if (current) locate(current.p, layer===shadeLayer);
   });
   const handle = action("處理", () => {});
   let quote = 0;
@@ -63,6 +66,14 @@ export function surveyPanel(
     refresh(true);
   });
   const help = document.createElement("small");
+  const shade = action("啟用林蔭避暑",()=>{
+    if(!w.climate)return go("氣象");
+    if(w.climate.shade)delete w.climate.shade;
+    else w.climate.shade=true;
+    changed();
+    message.textContent=w.climate.shade?"已啟用，保留飲水優先":"已停用，恢復原巡遊規則";
+    refresh(true);
+  });
   const study = action("啟用噪音模擬", () => {
     const error = switchStudy(w);
     if (!error) changed();
@@ -93,7 +104,7 @@ export function surveyPanel(
     if (suggested !== undefined) select(suggested);
   });
   const back = action("返回營運", () => go("營運"));
-  group.append(help, quiet, pinpoint, study, vehicles, jump, handle, repair, back);
+  group.append(shade,help, quiet, pinpoint, study, vehicles, jump, handle, repair, back);
   function select(p: number) {
     selected = p;
     tracked = report.find((r) => r.p === p)?.animal;
@@ -157,6 +168,10 @@ export function surveyPanel(
             ? String(current.p)
             : "a" + current.animal;
     }
+    const trees=layer===shadeLayer;
+    key.textContent=trees?"深綠樹蔭 · 淺褐開闊 · 數字為動物警示":normalKey;
+    shade.hidden=!trees;
+    shade.textContent=!w.climate?"前往氣象啟用四季":w.climate.shade?"停用林蔭避暑":"啟用林蔭避暑";
     const readings = new Map(report.map((r) => [r.p, r]));
     ctx.fillStyle = "#183e35";
     ctx.fillRect(0, 0, map.width, map.height);
@@ -176,6 +191,10 @@ export function surveyPanel(
             : c.type === "圍欄"
               ? "#28352d"
               : "#365b48";
+      if(trees&&!r&&c.type==="草地"&&c.wingOf===undefined){
+        const coverage=shadeAt(w,p);
+        ctx.fillStyle=coverage>=.5?"#236447":coverage>0?"#79a968":"#d6be93";
+      }
       ctx.fillRect(x + 1, y + 1, 30, 30);
       if (r) {
         ctx.fillStyle = r.level === 3 ? "#fff" : "#16332c";
@@ -210,13 +229,20 @@ export function surveyPanel(
         destination === "補給排程" && !w.staff ? "營運" : destination,
         current?.animal,
       );
-    study.hidden = help.hidden = layer !== "噪音";
+    study.hidden = layer !== "噪音";
+    help.hidden = study.hidden && !trees;
     vehicles.hidden=layer!=="噪音"||!w.quiet;
     vehicles.textContent=w.quiet?.traffic?"只計人聲":"納入交通噪音";
     study.textContent = w.quiet ? "停用並清除壓力" : "啟用噪音模擬";
     help.textContent = w.quiet
       ? "音量指數達 22 會累積壓力，壓力達 25 時巡遊會避開聲源。告示讓本格和上下左右的人聲減少 75%。"
       : "目前僅預覽。啟用後動物會避開持續的喧鬧聲。";
+    if(trees){
+      const sky=w.climate&&skyAt(w.climate,w.time);
+      const active=sunnyHeat(w,sky,extreme(w)==="熱浪");
+      help.textContent=(sky?sky.temp+"°C · "+sky.light+" · "+(active?"高溫":"目前無日曬加成"):"未啟用四季")+
+        "。啟用後，炎熱無雨的白天陸生動物巡遊偏好樹蔭，高溫額外口渴最多減半。建造 → 地景 → 林木，可在相鄰空地植樹。";
+    }
     const hot = layer === "噪音" ? suggestion(w) : undefined;
     suggested = hot?.[0];
     pinpoint.hidden = !hot;

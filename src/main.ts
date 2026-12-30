@@ -2177,9 +2177,15 @@ function renderPanel() {
       if(next==="補給通道檢查"&&!paused)$("#pause").click();
       tab=next;
       render();
-    },(tile)=>{
+    },(tile,shade)=>{
       focusIndex=-1;
       v.visitSite(tile);
+      if(shade){
+        // Keep the surrounding planting cells in reach even on a narrow phone.
+        v.cam.alpha=-Math.PI/2;
+        v.cam.beta=.48;
+        v.cam.radius=Math.max(14,12*innerHeight/innerWidth);
+      }
       tab="";
       render();
     },()=>edits.clear(),tab==="排水熱圖"?"排水":"福利");

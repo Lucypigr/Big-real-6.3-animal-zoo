@@ -29,7 +29,7 @@
 水電環境 | 16 | [水質受損後續照護](docs/water-0298.md)、管線、容量、備援、停機、修復、水質、[雨水排水](docs/drainage-g2.jpg)、[清運回收](docs/cleaning-g2.jpg) | 水電管網、環境清潔 | cleaning、utilities | utilities-touch | 進行中 | 多區清運、暖通
 季節與氣候 | 17 | [秋季落葉與樹冠覆雪](docs/leaf-02152.md)、[草地與林地積雪](docs/snow-02151.md)、[象群扇耳](docs/ears-0258.md)、[鹿角與季毛](docs/moult-0254.md)、[四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 屋頂積雪與林冠疏密變化、連續水位與跨區排水網
 手機操作與鏡頭 | 18 | [五類導覽與情境操作](docs/ui/README.md)、[腹側觀察](docs/ventral-02122.md)、[地圖點擊穿透修正](docs/fruit-0279.md)、[同池巡查與巡診](docs/pond-0253.md)、[魚群標籤與描邊](docs/fish-0245.md)、點選、旋轉、縮放、特寫景深與拍照、三個固定機位 | 畫布與營運 → 自然導覽、自訂鏡頭 | play、lens-touch、tour、[機位](docs/bookmarks-g2.jpg) | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
-園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
+園區熱圖 | 18 | 十四層含[林蔭](docs/field-02167/README.md)、[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 溫濕度分布、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | [側翼小園](docs/wing-02133.md)、[沙盒小園逐格](docs/starter-02124.md)、[現地指引](docs/lesson-g2.jpg)、十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 非平坦地形、既有動物展區的施工教學
 敘事與物種圖鑑 | 19 | [暫緩發冊](docs/course-02142.md)、[雙狐觀察課](docs/fox-course-02141.md)、[同址比較](docs/plates-02139.md)、[物種搜尋與選址](docs/admission-0288.md)、[導覽末堂延時](docs/last-class-0263.md)、[兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
@@ -1333,3 +1333,6 @@ node test/skin.mjs 全 30 項通過。10 種底棲魚 × 近中遠 × 3 種遺�
 
 ### 0.2.166 · 大型園區正式站
 [建置、存檔相容及正式站證據](docs/release-02166/README.md)。1,421 項遊戲回歸、33 項資產與骨架測試、107 份物種舊檔、8 份營運中舊園與十二章教學通過。正式網址已核對新版檔案、觸控排程與存讀。無 iPhone 真機證據，正式物種認定仍為 0。
+
+### 0.2.167 · 地面遮蔭
+[林蔭避暑](docs/field-02167/README.md) 已接巡遊、口渴、熱圖、施工和存讀。45×45 四組對照，健康結果限雙區食水充足的測試園。待測更多布局及 iPhone。
