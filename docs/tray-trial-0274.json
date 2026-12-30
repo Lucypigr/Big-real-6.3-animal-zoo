@@ -1,0 +1,75 @@
+[
+  {
+    "species": "釘狀龍",
+    "before": 97.50000000000014,
+    "trial": {
+      "tile": 157,
+      "from": 83,
+      "health": 100,
+      "lowest": 162,
+      "cash": 2985
+    }
+  },
+  {
+    "species": "雪豹",
+    "before": 77.70000000000127,
+    "trial": {
+      "tile": 156,
+      "health": 100,
+      "lowest": 506,
+      "cash": 1233
+    }
+  },
+  {
+    "species": "南非劍羚",
+    "before": 29.90000000000156,
+    "trial": {
+      "tile": 156,
+      "health": 100,
+      "lowest": 590,
+      "cash": 1241
+    }
+  },
+  {
+    "species": "甲龍",
+    "before": 97.50000000000014,
+    "trial": {
+      "tile": 157,
+      "from": 124,
+      "health": 100,
+      "lowest": 52,
+      "cash": 3907
+    }
+  },
+  {
+    "species": "祖魯龍",
+    "before": 79.70000000000115,
+    "trial": {
+      "tile": 157,
+      "from": 83,
+      "health": 100,
+      "lowest": 30,
+      "cash": 3200
+    }
+  },
+  {
+    "species": "亞洲象",
+    "before": 53.8000000000019,
+    "trial": {
+      "tile": 156,
+      "health": 100,
+      "lowest": 529,
+      "cash": 2818
+    }
+  },
+  {
+    "species": "長毛象",
+    "before": 76.40000000000134,
+    "trial": {
+      "tile": 156,
+      "health": 100,
+      "lowest": 231,
+      "cash": 231
+    }
+  }
+]

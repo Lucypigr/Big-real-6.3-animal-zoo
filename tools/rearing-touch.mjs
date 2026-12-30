@@ -24,11 +24,15 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 3);
   await tap("暫停");
   await tap("存檔");
-  await tap("南非劍羚園");
+  const move = process.env.MOVE === "1";
+  const species = move ? "甲龍" : "南非劍羚";
+  const confirm = move ? "拆 E9 建 H11 $100" : "建 G11 食臺 $90";
+  const tile = move ? 157 : 156;
+  await tap(species + "園");
   await tap("營運");
   await tap("繁育與家譜");
   const reverse = process.env.REVERSE === "1";
-  await tap(reverse ? "南非劍羚 2 · 雄 · 成年" : "南非劍羚 1 · 雌 · 成年");
+  await tap(species + (reverse ? " 2 · 雄 · 成年" : " 1 · 雌 · 成年"));
   const start = await state();
   const preview = reverse ? "與 雌 1 試算至成年" : "與 雄 2 試算至成年";
   await tap(preview);
@@ -40,19 +44,27 @@ try {
   const text = await section.innerText();
   console.log(text);
   assert.match(text, /仍有存糧/);
-  assert.match(text, /最低健康 29.9/);
+  assert.match(text, move ? /最低健康 97.5/ : /最低健康 29.9/);
   assert.deepEqual(await state(), start);
-  await p.screenshot({ path: "/tmp/rearing273.jpg" });
-  if (process.env.BUILD) {
-    await tap("比較增設食臺");
-    await button("建 G11 食臺 $90").waitFor();
-    assert.match(await section.innerText(), /29.9 → 100.0/);
+  await p.screenshot({
+    path: move ? "/tmp/rearing274.jpg" : "/tmp/rearing273.jpg",
+  });
+  if (process.env.BUILD || move) {
+    await tap(move ? "比較移設食臺" : "比較增設食臺");
+    await button(confirm).waitFor();
+    assert.match(
+      await section.innerText(),
+      move ? /97.5 → 100.0/ : /29.9 → 100.0/,
+    );
     assert.deepEqual(await state(), start);
-    await p.screenshot({ path: "/tmp/build273.jpg" });
-    await tap("建 G11 食臺 $90");
+    await p.screenshot({
+      path: move ? "/tmp/build274.jpg" : "/tmp/build273.jpg",
+    });
+    await tap(confirm);
     const after = await state();
-    assert.equal(after.cash, start.cash - 90);
-    assert.equal(after.land[156].type, "食臺");
+    assert.equal(after.cash, start.cash - (move ? 100 : 90));
+    assert.equal(after.land[tile].type, "食臺");
+    if (move) assert.equal(after.land[124].type, "草地");
     assert.ok(!after.animals[0].brood);
     await tap(preview);
     await p.getByText(/已模擬至成年/).waitFor();
@@ -68,7 +80,7 @@ try {
     const loaded = await state();
     assert.equal(loaded.animals[0].brood.sire, 2);
     assert.equal(loaded.cash, after.cash);
-    assert.equal(loaded.land[156].type, "食臺");
+    assert.equal(loaded.land[tile].type, "食臺");
   } else {
     await tap("確認配對");
     assert.equal((await state()).animals[0].brood.sire, 2);

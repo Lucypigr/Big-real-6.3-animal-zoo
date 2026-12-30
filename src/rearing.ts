@@ -1,5 +1,5 @@
 import { assess } from "./welfare.ts";
-import { begin, sex } from "./family.ts";
+import { begin, sex, familySpace } from "./family.ts";
 import { nursery } from "./growth.ts";
 import { tick, type World } from "./world.ts";
 
@@ -104,9 +104,30 @@ export function projectRearing(
 
 import { compareAccess } from "./brush.ts";
 import { feedingArea } from "./nurserySite.ts";
-import { deliveryPath, edit, gate, toolCost } from "./world.ts";
+import {
+  deliveryPath,
+  edit,
+  gate,
+  toolCost,
+  scheduled,
+  catalog,
+} from "./world.ts";
 
-export function trayDraft(w: World, id: number, tile: number) {
+export function trayCost(move: boolean) {
+  return toolCost("食臺") + (move ? toolCost("拆除") : 0);
+}
+
+function movable(w: World, from: number) {
+  const c = w.land[from];
+  return (
+    c?.type === "食臺" &&
+    !c.share &&
+    !scheduled(w, from) &&
+    !w.animals.some((a) => a.mealSource === from || a.path.includes(from))
+  );
+}
+
+export function trayDraft(w: World, id: number, tile: number, from?: number) {
   const a = w.animals.find((a) => a.id === id);
   if (
     !a ||
@@ -118,10 +139,18 @@ export function trayDraft(w: World, id: number, tile: number) {
     return;
   const draft = structuredClone(w);
   if (
+    from !== undefined &&
+    (catalog[a.species].domain === "水生" ||
+      !assess(w, a).coverage.trays.has(from) ||
+      !movable(w, from) ||
+      edit(draft, from, "拆除"))
+  )
+    return;
+  if (
     edit(draft, tile, "食臺") ||
     !deliveryPath(draft, gate, tile) ||
     compareAccess(w, draft) ||
-    w.cash - draft.cash !== toolCost("食臺")
+    w.cash - draft.cash !== trayCost(from !== undefined)
   )
     return;
   return draft;
@@ -137,7 +166,22 @@ export function trialTrays(
 ) {
   const subject = w.animals.find((a) => a.id === first);
   if (!subject) return;
-  const { cells } = assess(w, subject).info;
+  const report = assess(w, subject);
+  const { cells } = report.info;
+  const { space, demand } = familySpace(w, subject, report);
+  const move = space === demand;
+  if (
+    space < demand ||
+    w.cash < trayCost(move) ||
+    catalog[subject.species].domain === "水生"
+  )
+    return;
+  const sources: (number | undefined)[] = move
+    ? [...report.coverage.trays]
+        .filter((t) => movable(w, t))
+        .sort((a, b) => w.land[a].stock - w.land[b].stock || a - b)
+    : [undefined];
+  if (!sources.length) return;
   const ranked = [...cells]
     .filter((p) => w.land[p].type === "草地")
     .map((tile) => {
@@ -148,16 +192,36 @@ export function trialTrays(
       (a, b) => a.longest - b.longest || a.total - b.total || a.tile - b.tile,
     );
   let best:
-    { tile: number; health: number; lowest: number; cash: number } | undefined;
+    | {
+        tile: number;
+        from?: number;
+        health: number;
+        lowest: number;
+        cash: number;
+      }
+    | undefined;
   let count = 0;
-  for (const { tile } of ranked) {
-    const draft = trayDraft(w, first, tile);
-    if (!draft) continue;
-    progress?.(++count);
-    const r = projectRearing(draft, first, second);
-    if (r.outcome === "已模擬至成年" && (!best || r.minHealth > best.health))
-      best = { tile, health: r.minHealth, lowest: r.lowest, cash: r.cash };
-    if (best?.health === 100 || count >= 3) break;
-  }
+  // Try alternative sources at each target before moving farther away.
+  // Never auto-select a relocation that overdraws the park.
+  for (const { tile } of ranked)
+    for (const from of sources) {
+      const draft = trayDraft(w, first, tile, from);
+      if (!draft) continue;
+      progress?.(++count);
+      const r = projectRearing(draft, first, second);
+      if (
+        r.outcome === "已模擬至成年" &&
+        (!move || r.lowest >= 0) &&
+        (!best || r.minHealth > best.health)
+      )
+        best = {
+          tile,
+          from,
+          health: r.minHealth,
+          lowest: r.lowest,
+          cash: r.cash,
+        };
+      if (best?.health === 100 || count >= (move ? 6 : 3)) return best;
+    }
   return best;
 }

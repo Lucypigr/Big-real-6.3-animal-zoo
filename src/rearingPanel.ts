@@ -1,3 +1,4 @@
+import { trayCost } from "./rearing.ts";
 import { familySpace } from "./family.ts";
 import { toolCost, catalog } from "./world.ts";
 import { location } from "./plots.ts";
@@ -14,7 +15,7 @@ export function rearingPanel(
   action: (s: string, f: () => void) => HTMLButtonElement,
   confirm: () => string,
   back: () => void,
-  build: (tile: number) => boolean,
+  build: (tile: number, from?: number) => boolean,
 ) {
   let task: Worker | undefined;
   const close = () => {
@@ -36,9 +37,18 @@ export function rearingPanel(
   let trial: ReturnType<typeof trialTrays>,
     baseline = 0;
   let description = "";
-  const compare = action("比較增設食臺", () => run(true));
+  const { space, demand } = familySpace(w, subject);
+  const move = space === demand;
+  const cost = trayCost(move);
+  const compare = action(move ? "比較移設食臺" : "比較增設食臺", () =>
+    run(true),
+  );
   const construct = action("建食臺", () => {
-    if (!trial || JSON.stringify(w) !== snapshot || !build(trial.tile))
+    if (
+      !trial ||
+      JSON.stringify(w) !== snapshot ||
+      !build(trial.tile, trial.from)
+    )
       fail("施工條件已變動，請返回重試。");
   });
   const retry = action("重新試算", () => run());
@@ -81,16 +91,31 @@ export function rearingPanel(
           if (!trial || trial.health <= baseline) {
             head.textContent =
               title +
-              "未找到可施工且提升最低健康的配置。請檢查空間與資金。\n" +
+              (move
+                ? "未找到能提高最低健康且全程不透支的移設方案。請檢查配送或先擴建。\n"
+                : "未找到可施工且提升最低健康的配置。請檢查空間與資金。\n") +
               description;
             return;
           }
+          const from = trial.from;
+          const dest = location(trial.tile);
           head.textContent =
             title +
-            "增設 " +
-            location(trial.tile) +
-            " 食臺 · $" +
-            toolCost("食臺") +
+            (from === undefined
+              ? "增設 " + dest + " 食臺 · $" + cost
+              : "食臺 " +
+                location(from) +
+                " → " +
+                dest +
+                " · $" +
+                cost +
+                "\n拆除 $" +
+                toolCost("拆除") +
+                "，重建 $" +
+                toolCost("食臺") +
+                "。原有 " +
+                w.land[from].stock +
+                " 份飼料不移轉。") +
             "\n最低健康 " +
             baseline.toFixed(1) +
             " → " +
@@ -102,7 +127,11 @@ export function rearingPanel(
             "\n施工後請另行配對。\n原配置 · " +
             description;
           construct.textContent =
-            "建 " + location(trial.tile) + " 食臺 $" + toolCost("食臺");
+            (from === undefined
+              ? "建 " + dest + " 食臺"
+              : "拆 " + location(from) + " 建 " + dest) +
+            " $" +
+            cost;
           construct.hidden = false;
         };
         worker.postMessage({ kind: "trays", world: w, first, second });
@@ -179,14 +208,19 @@ export function rearingPanel(
           r.warning.hunger > 90 &&
           r.warning.stock > 0
         ) {
-          const { space, demand } = familySpace(w, subject);
-          if (space <= demand)
+          if (space < demand) head.textContent += "\n請先擴建棲地。";
+          else if (w.cash < cost)
             head.textContent +=
-              "\n現有棲地剛好足夠，增設食臺前請先擴建至少一格。";
-          else if (w.cash < toolCost("食臺"))
+              "\n" +
+              (move ? "移設" : "增設") +
+              "食臺需 $" +
+              cost +
+              "，請先累積資金。";
+          else if (move) {
             head.textContent +=
-              "\n增設食臺需 $" + toolCost("食臺") + "，請先累積資金。";
-          else compare.hidden = false;
+              "\n活動空間剛好足夠，可試算移設食臺，保留成年空間。";
+            compare.hidden = false;
+          } else compare.hidden = false;
         }
         yes.disabled = false;
       };

@@ -1879,9 +1879,9 @@ function render() {
       const error=pairAnimals(w,first,second);
       if(!error){edits.clear();back();}
       return error;
-    },back,tile=>{
+    },back,(tile,from)=>{
       if(!paused || tab!=="成年試算")return false;
-      const draft=trayDraft(w,first,tile);
+      const draft=trayDraft(w,first,tile,from);
       if(!draft)return false;
       edits.record(w,JSON.stringify(w),draft);
       applyLayout(draft,"食臺完工 · 尚未配對，可至建造撤銷");
