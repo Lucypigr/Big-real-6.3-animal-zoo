@@ -1,3 +1,4 @@
+import { room } from "./population.ts";
 import {buildCanopy} from "./climbingFrame.ts";
 import {isPrimate} from "./primates.ts";
 import { forgetCheck } from "./rounds.ts";
@@ -210,6 +211,8 @@ export function relocate(
   if (to.animals.length + members.length > 225) return fail("接收園額滿");
   const species = members[0].species,
     fish = catalog[species].domain === "水生";
+  const full = room(to,species,members.length);
+  if (full) return fail("接收園 · "+full);
   const seen = new Set<number>();
   let reason = "接收園需要封閉棲地、食水與獸醫通路";
   for (const [p, c] of to.land.entries()) {

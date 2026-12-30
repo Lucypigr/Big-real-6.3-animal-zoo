@@ -1,3 +1,4 @@
+import { populationPanel } from "./populationPanel.ts";
 import {comfortRemaining} from "./rounds.ts";
 import {isSauropod} from "./sauropods.ts";
 import { pedigree } from "./lifetime.ts";
@@ -59,6 +60,8 @@ export function familyPanel(
         ? "選擇成年雌雄，確認空間與照護。每次計畫只培育一隻。"
         : "請先從照護引進同種雌雄。");
     action("返回營運", back);
+    let manage: (() => void) | undefined;
+    action("族群上限",()=>{manage=populationPanel(w,section,p,action,()=>select(undefined));});
     action("生命紀念簿",()=>memorial());
     for (const x of w.animals) {
       const d = mother(w, x);
@@ -75,6 +78,7 @@ export function familyPanel(
       .map((x) => [growth(x, w.time).stage, x.brood?.laid].join())
       .join();
     return () => {
+      if (manage) return manage();
       if (
         count !== w.animals.length ||
         snapshot !==

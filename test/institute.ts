@@ -1,3 +1,4 @@
+import { census, setLimit } from "../src/population.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -580,4 +581,25 @@ test("無耗材可試掘，停電與資金不足保留現場，斷電不計入�
   breaker(w);
   steps(w,80);
   assert.equal(w.institute!.digs![0].decision,"試掘");
+});
+
+test("護送預留至交接，召回釋出，額滿禁止重派和直接安置", () => {
+  const w = escortPark();
+  assert.ok(setLimit(w, "赤狐", 2));
+  assert.equal(setLimit(w, "赤狐", 3), "");
+  const inbound = copy(w);
+  assert.equal(census(w, "赤狐").arriving, 1);
+  assert.match(edit(w, 110, "赤狐"), /族群上限/);
+  assert.equal(recallEscort(w), "");
+  assert.equal(setLimit(w, "赤狐", 2), "");
+  for (let i = 0; i < 500; i++) {
+    tick(w);
+    tick(inbound);
+  }
+  assert.equal(census(inbound, "赤狐").arriving, 0);
+  assert.equal(copy(inbound).animals.length, 3);
+  const before = copy(w);
+  assert.match(dispatch(w, 110), /族群上限/);
+  assert.match(receive(w, 110), /族群上限/);
+  assert.deepEqual(w, before);
 });

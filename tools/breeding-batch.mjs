@@ -9,6 +9,8 @@ import { midpoint, offspring } from "../src/traits.ts";
 import { decode } from "../src/archive.ts";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { census, setLimit } from "../src/population.ts";
+const capped = process.argv.includes("--capped");
 const rows = [];
 function reload(world) {
   const restored = decode(JSON.stringify({ world, date: "2026-12-30" })).world;
@@ -40,7 +42,18 @@ for (const { species, family } of rigContracts.values()) {
         r.tray = 124;
       }
     }
+    if (capped) {
+      assert.equal(setLimit(w, species, initial), "");
+      const before = structuredClone(w);
+      assert.match(begin(w, 1, 2), /族群上限/);
+      assert.deepEqual(w, before);
+      assert.equal(setLimit(w, species, initial + 1), "");
+    }
     assert.equal(begin(w, 1, 2), "");
+    if (capped) {
+      assert.equal(census(w, species).used, initial + 1);
+      assert.ok(setLimit(w, species, initial));
+    }
     while (!w.animals[0].brood?.laid && w.time < 3000) tick(w);
     assert.ok(w.animals[0].brood?.laid, "未進入孕育期");
     r.laid = w.time;
@@ -52,6 +65,14 @@ for (const { species, family } of rigContracts.values()) {
     assert.equal(a.parents.dam, dam.id);
     assert.equal(a.parents.sire, sire.id);
     r.born = w.time;
+    if (capped) {
+      assert.deepEqual(census(w, species), {
+        used: initial + 1, limit: initial + 1, live: initial + 1,
+        broods: 0, arriving: 0,
+      });
+      assert.equal(setLimit(w, species), "");
+      assert.equal(w.limits, undefined);
+    }
     r.estimate = midpoint(dam, sire);
     r.actual = a.parents.traits;
     assert.deepEqual(r.actual, offspring(dam, sire, w.time));
@@ -69,7 +90,7 @@ for (const { species, family } of rigContracts.values()) {
   }
 }
 fs.writeFileSync(
-  process.env.OUT || evidence("breeding"),
+  process.env.OUT || evidence(capped ? "breeding-capped" : "breeding"),
   JSON.stringify(rows, null, 2) + "\n",
 );
 console.log(rows.length, rows.filter((r) => r.issue).length);

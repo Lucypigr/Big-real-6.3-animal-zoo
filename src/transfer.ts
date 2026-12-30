@@ -25,6 +25,8 @@ function admission(w: World, p: number, commit: boolean) {
   if (c.sponsor !== undefined) return "聯合保育個體僅能放歸或轉送保護區";
   if (w.animals.length >= 225) return "園區已滿";
   const draft = structuredClone(w);
+  // The arriving animal replaces its own reservation in this admission probe.
+  if(draft.institute?.escort) delete draft.institute.escort;
   draft.cash = Math.max(0, w.cash) + catalog[c.species].cost;
   const reason = edit(draft, p, c.species, true);
   if (reason) return reason;

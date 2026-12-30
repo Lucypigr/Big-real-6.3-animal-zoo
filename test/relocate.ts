@@ -1,3 +1,5 @@
+import { census, setLimit } from "../src/population.ts";
+import {cancel} from "../src/family.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demo, tick, edit, type Species, type World } from "../src/world.ts";
@@ -144,3 +146,52 @@ for (const name of [
     assert.equal(next.vet!.checks, 1);
     assert.equal(next.peers![0].animals.length, w.animals.length - 1);
   });
+
+test("族群上限保留新生兒名額，取消釋出，重載後出生只計一隻", () => {
+  let w = demo("赤狐");
+  const used = () => census(w, "赤狐").used;
+  assert.equal(setLimit(w, "赤狐", 2), "");
+  const snapshot = structuredClone(w);
+  assert.match(begin(w, 1, 2), /族群上限/);
+  assert.match(edit(w, 110, "赤狐"), /族群上限/);
+  assert.deepEqual(w, snapshot);
+  assert.equal(setLimit(w, "赤狐", 3), "");
+  assert.equal(begin(w, 1, 2), "");
+  assert.equal(used(), 3);
+  assert.ok(setLimit(w, "赤狐", 2));
+  assert.match(edit(w, 110, "赤狐"), /族群上限/);
+  assert.equal(cancel(w, 1), true);
+  assert.equal(used(), 2);
+  assert.equal(begin(w, 1, 2), "");
+  w = reload(w);
+  for (let i = 0; i < 1500 && w.animals.length === 2; i++) tick(w);
+  assert.equal(w.animals.length, 3);
+  assert.equal(used(), 3);
+  assert.equal(census(w, "赤狐").broods, 0);
+  assert.deepEqual(reload(w), w);
+  for (const limits of [
+    { 赤狐: 2 },
+    { 赤狐: 3.5 },
+    { 赤狐: 226 },
+    { 未知: 3 },
+    {},
+    [],
+    null,
+  ]) {
+    assert.throws(() => reload({ ...w, limits } as World));
+  }
+  assert.equal(setLimit(w, "赤狐"), "");
+  assert.equal(w.limits, undefined);
+});
+test("跨園遷入整個家系須有足額名額，拒絕不動兩園資金", () => {
+  const w = family();
+  assert.equal(setLimit(w.peers![0], "赤狐", 2), "");
+  const before = reload(w);
+  assert.match(prepare(w, 1, 3).error, /接收園.*族群上限/);
+  assert.deepEqual(w, before);
+  setLimit(w.peers![0], "赤狐", 3);
+  const target = reload(prepare(w, 1, 3).world!);
+  assert.equal(census(target, "赤狐").used, 3);
+  assert.equal(target.limits!.赤狐, 3);
+  assert.equal(target.peers![0].limits, undefined);
+});

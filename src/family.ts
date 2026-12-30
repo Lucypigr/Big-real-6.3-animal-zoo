@@ -1,3 +1,4 @@
+import { room, validLimits } from "./population.ts";
 import {comfortRemaining} from "./rounds.ts";
 import { pedigree } from "./lifetime.ts";
 import { type Traits, broodTime, offspring, matches } from "./traits.ts";
@@ -270,6 +271,10 @@ export function condition(w: World, a: Animal, b: Animal) {
     b.brood?.sire !== a.id
   )
     return "高齡個體停止新配對";
+  if (a.brood?.sire !== b.id && b.brood?.sire !== a.id) {
+    const issue = room(w,a.species);
+    if(issue)return issue;
+  }
   if (related(w, a, b)) return "有共同血親，請選其他個體";
   const report = assess(w, a);
   if (!report.info.cells.has(b.p)) return "請接通雙方棲地";
@@ -340,6 +345,7 @@ export function hatch(w: World) {
 }
 
 export function validFamilies(w: World) {
+  if (!validLimits(w)) return false;
   const byId = new Map(pedigree(w).map((a) => [a.id, a]));
   const assigned = new Set<number>();
   const validTime = (t: number) =>

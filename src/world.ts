@@ -1,3 +1,4 @@
+import { room, type Limits } from "./population.ts";
 import {fanRate,heatLevel} from "./earCooling.ts";
 import { escortExit } from "./transfer.ts";
 import { swimStep } from "./shoaling.ts";
@@ -310,6 +311,7 @@ export type World = ReturnType<typeof initialWorld> & {
   balloon?:Balloon;
   amenities?:import("./amenities.ts").Amenities;
   society?: Society;
+  limits?: Limits;
   quiet?: QuietPlan;
   life?: Lifetime;
   personnel?: Personnel;
@@ -501,6 +503,8 @@ export function edit(
   const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {
+    const issue = room(w,tool);
+    if(issue)return issue;
     if (w.keeper && (w.keeper.p === p || w.keeper.path[0] === p))
       return "補給員正在通行";
     if (!habitat(c.type) || w.animals.some((a) => inUse(a, p)))
