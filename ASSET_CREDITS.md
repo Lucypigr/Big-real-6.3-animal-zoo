@@ -798,3 +798,6 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 ## 0.2.150 · 2026-12-30
 六種恐龍高齡斑紋為本專案原創程序配色（src/elderCrown.ts），沿用角龍、馳龍原模型與材質。docs/crowns-02150.jpg、docs/crown-care-02150.jpg 為遊戲實景紀錄，無新增外部素材。
+
+## 0.2.151 · 2026-12-30
+src/snowpack.ts 為本專案撰寫的 Babylon.js 積雪著色器，沿用原有草地及外圍林地紋理、法線與遮蔽，未新增外部素材。docs/snow-02151.jpg 為本版遊戲實景。

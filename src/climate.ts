@@ -1,6 +1,6 @@
 import {canopy} from "./phenology.ts";
 import type { World } from "./world.ts";
-export type Climate = { version: 1; seed: number; region: number };
+export type Climate = { version: 1; seed: number; region: number; snow?: number };
 const seasons = ["春", "夏", "秋", "冬"];
 const normal = [20, 16, 28, 22, 31, -4, 24, 10];
 const amplitude = [10, 11, 3, 8, 10, 14, 5, 12];
@@ -29,7 +29,8 @@ export function validClimate(w: World) {
       c.region < 8 &&
       Number.isInteger(c.seed) &&
       c.seed >= 0 &&
-      c.seed <= 0xffffffff)
+      c.seed <= 0xffffffff &&
+      (c.snow === undefined || (Number.isInteger(c.snow) && c.snow >= 0 && c.snow <= 600)))
   );
 }
 // Deterministic daily weather independent of visits, view position and rendering.
@@ -95,6 +96,13 @@ export function climateTick(w: World) {
     (sky.weather === "暴雨" || sky.weather === "陣雨")
   )
     w.rainUntil = w.time + 200;
+  // One snow event deposits two thirds of a full layer. Track elapsed
+  // simulation steps only, including when a park is off camera.
+  const change = w.rainUntil ? -4 : sky.weather === "降雪" ? 2
+    : sky.temp > 0 ? -Math.min(4, Math.ceil(sky.temp / 4)) : w.time % 10 === 0 ? -1 : 0;
+  const pack = Math.min(600, (c.snow ?? 0) + change);
+  if (pack > 0) c.snow = pack;
+  else if (c.snow !== undefined) delete c.snow;
   return sky;
 }
 export function bulletin(w: World) {
@@ -125,6 +133,8 @@ export function bulletin(w: World) {
     next.forecast +
     " · " +
     next.temp +
-    "°C"
+    "°C" +
+    (w.climate.snow ? "\n草地積雪 · " + (w.climate.snow < 150 ? "薄雪" : w.climate.snow < 400 ? "覆雪" : "厚雪") +
+      (w.rainUntil || now.temp > 0 ? " · 消融中" : now.weather === "降雪" ? " · 堆積中" : " · 緩慢消退") : "")
   );
 }

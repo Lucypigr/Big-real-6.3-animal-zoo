@@ -74,3 +74,46 @@ test("夜間降低新入園流量，既有遊客繼續活動", () => {
   assert.ok(r.views > 0);
   assert.equal(reload(r).tickets, r.tickets);
 });
+
+test("寒帶草地積雪隨降雪、停雪與降雨改變，重載不重算舊雪", () => {
+  const w = newPark("沙盒", 0, 5, 1);
+  enableClimate(w);
+  assert.equal(skyAt(w.climate!, 100).weather, "降雪");
+  run(w, 99);
+  assert.equal(reload(w).climate!.snow, undefined);
+  run(w, 100);
+  assert.equal(w.climate!.snow, 200);
+  assert.match(bulletin(w), /覆雪 · 堆積中/);
+  const restored = reload(w);
+  run(w, 100);
+  run(restored, 100);
+  assert.deepEqual(restored, w);
+  assert.equal(w.climate!.snow, 400);
+  run(w, 1);
+  assert.equal(w.climate!.snow, 399);
+  assert.match(bulletin(w), /緩慢消退/);
+  w.rainUntil = w.time + 110;
+  run(w, 100);
+  assert.equal(w.climate!.snow, undefined);
+  assert.doesNotMatch(bulletin(w), /積雪/);
+});
+
+test("雪量上限、氣溫回升、停用與舊版缺欄位", () => {
+  const w = newPark("沙盒", 0, 5, 1);
+  enableClimate(w);
+  w.climate!.snow = 590;
+  w.time = 99;
+  run(w, 10);
+  assert.equal(w.climate!.snow, 600);
+  for (const invalid of [-1, 601, 0.5, null, "50"]) {
+    assert.throws(() => reload({ ...w, climate: { ...w.climate!, snow: invalid as number } }));
+  }
+  w.climate!.region = 2;
+  run(w, 1);
+  assert.equal(w.climate!.snow, 596);
+  assert.match(bulletin(w), /消融中/);
+  enableClimate(w);
+  assert.equal(reload(w).climate, undefined);
+  enableClimate(w);
+  assert.equal(reload(w).climate!.snow, undefined);
+});

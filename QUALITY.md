@@ -27,7 +27,7 @@
 逃逸撤離修復 | 15 | [跨班救援](docs/guard-relief-02128.md)、[圍欄破裂與改善](docs/breach-0228.md)、[水閘救援](docs/sluice-0224.md)、[飛行救援](docs/air-rescue-g2.jpg)、[分區避難](docs/shelter-g2.jpg)、[風險試算](docs/harbour-0220.md)、[事故調查](docs/incidents-g2.jpg)、巡檢、疏散、隔離、修門、復園、[防災](docs/storm-g2.jpg) | 營運 → 安全中心、園區氣象 | sluice、shelter、depot、incidents、safety、hazards | [演練](docs/safety-g2.jpg) | 進行中 | 大型水生動物淨空、多站調度、飛行障礙避讓、一般牆體破損、戶外避難動線
 供應財務 | 16 | [分店試算](docs/tea-study-02146.jpg)、[分店茶價](docs/tea-02145.md)、[同址營運比較](docs/species-study-02140.md)、[雙車分倉調撥](docs/cross-02121.md)、[外援車](docs/courier-02120.md)、[限次自動補貨](docs/refill-02119.md)、[食材收回](docs/parcel-02117.md)、[加強餐食材](docs/pantry-02116.md)、[四種補給政策](docs/marsh-02113.md)、[分倉進出庫](docs/branch-02112.md)、[同類庫存互調](docs/relay-02103.md)、[入口倉排程訂貨](docs/depot-02102.md)、[十天現金流](docs/cash-study-0286.md)、[施工斷路預警與岸路修復](docs/access-0270.md)、[物種招客](docs/marketing-g2.jpg)、[倉儲與運費](docs/harbour-0222.json)、[跨園損益](docs/profits-g2.jpg)、房費、空運、補貨、門票試算、帳本、貸款、三種合約及捐款 | 營運 | finance、funding、marketing、profits | [結算](docs/funding-g2.jpg)、 [帳本](docs/ledger-g2.jpg) | 進行中 | 更多商店與實體供應鏈
 水電環境 | 16 | [水質受損後續照護](docs/water-0298.md)、管線、容量、備援、停機、修復、水質、[雨水排水](docs/drainage-g2.jpg)、[清運回收](docs/cleaning-g2.jpg) | 水電管網、環境清潔 | cleaning、utilities | utilities-touch | 進行中 | 多區清運、暖通
-季節與氣候 | 17 | [象群扇耳](docs/ears-0258.md)、[鹿角與季毛](docs/moult-0254.md)、[四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 落葉與積雪、連續水位與跨區排水網
+季節與氣候 | 17 | [草地與林地積雪](docs/snow-02151.md)、[象群扇耳](docs/ears-0258.md)、[鹿角與季毛](docs/moult-0254.md)、[四季林相](docs/season-g2.jpg)、晝夜、降水、溫度、用電與客流、風暴、熱浪、寒流 | 營運 → 園區氣象 | climate、[地面投影](docs/sun-0192.jpg) | climate-touch | 進行中 | 落葉與樹冠積雪、連續水位與跨區排水網
 手機操作與鏡頭 | 18 | [腹側觀察](docs/ventral-02122.md)、[地圖點擊穿透修正](docs/fruit-0279.md)、[同池巡查與巡診](docs/pond-0253.md)、[魚群標籤與描邊](docs/fish-0245.md)、點選、旋轉、縮放、特寫景深與拍照、三個固定機位 | 畫布與營運 → 自然導覽、自訂鏡頭 | play、lens-touch、tour、[機位](docs/bookmarks-g2.jpg) | 待真機 | 進行中 | iOS 真機、多點邊界與無障礙
 園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
@@ -1296,3 +1296,6 @@ goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網�
 
 ### 2026-12-30 · 0.2.150 · goal2 · 基準 db27e4a
 [六種恐龍高齡外觀與家譜巡診](docs/crowns-02150.md)。elderCrown、markings、familyPanel、main 接入。建置、62 項回歸、六種覓食近景、兩園觸控安排與重載完診通過。107 種候選，正式 0。後續驗證中遠景與 iPhone。未部署，原站 0.2.148。
+
+### 2026-12-30 · 0.2.151 · goal2 · 基準 2b084c8
+[積雪與融雪](docs/snow-02151.md) 從營運 → 園區氣象啟用四季。climate、snowpack、view 接入草地與林地雪況、舊檔預設及重載。建置、50 項回歸、844×390 模擬觸控與降雨融雪通過。樹冠、落葉、WebGPU、iPhone 待驗。原站 0.2.148，未部署。

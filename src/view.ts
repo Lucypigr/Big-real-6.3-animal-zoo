@@ -1,3 +1,4 @@
+import { Snowpack } from "./snowpack.ts";
 import { shoreBite, needsShoreBite } from "./shoreBite.ts";
 import { crocodilian, crocodileScale } from "./fauna.ts";
 import { podCare } from "./podCare.ts";
@@ -362,6 +363,7 @@ export async function view(
   }
   const groundShade = understory(scene);
   const turf = mat("a8bb77");
+  const pack = new Snowpack(turf);
   const setGroundDetail = groundCover(scene, turf, mat("857463"));
   const water = mat("276c68");
   water.specularColor = new C(0.23, 0.27, 0.29);
@@ -742,6 +744,7 @@ export async function view(
       (order.get(a.getMesh().name) ?? 0) - (order.get(b.getMesh().name) ?? 0),
   );
   const earth = mat("819052");
+  const forestPack = new Snowpack(earth);
   const floorTexture = new Texture("./grass.jpg", scene);
   floorTexture.uScale = floorTexture.vScale = 12;
   earth.diffuseTexture = floorTexture;
@@ -2165,7 +2168,12 @@ export async function view(
   let leafPhase = "";
   const springOak = foliage.diffuseColor.clone(), springFir = evergreen.diffuseColor.clone();
   function season(w: World, fraction: number, reduced:boolean) {
-    if (!w.climate && !lastSky) return;
+    if (!w.climate && !lastSky && !pack.depth) return;
+    const depth = Math.floor((w.climate?.snow ?? 0)/10)/60;
+    if (pack.depth !== depth) {
+      pack.depth = forestPack.depth = depth;
+      cache?.invalidate();
+    }
     const info = w.climate && skyAt(w.climate, w.time);
     const phase = w.climate ? w.climate.region + "/" + Math.floor(w.time%7200/10) : "";
     if(phase !== leafPhase){
