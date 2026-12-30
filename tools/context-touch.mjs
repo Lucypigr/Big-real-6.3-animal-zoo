@@ -1,0 +1,58 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {fresh,tick} from "../src/world.ts";
+import {establish,explore} from "../src/institute.ts";
+import {pending} from "../src/dig.ts";
+const out=process.env.OUT;fs.mkdirSync(out,{recursive:true});
+const b=await chromium.launch({executablePath:"/usr/bin/chromium",args:["--no-sandbox","--enable-unsafe-swiftshader"]});
+const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+const errors=[];
+p.on("pageerror",e=>errors.push(e.message));
+p.on("dialog",d=>d.accept());
+p.setDefaultTimeout(60000);
+const tap=async(...names)=>{for(const name of names){console.log(name);await p.getByRole("button",{name,exact:true}).tap()}};
+const shot=name=>p.screenshot({path:out+"/"+name+".jpg"});
+const title=()=>p.locator("#heading").textContent();
+const settle=()=>p.evaluate(async()=>{for(let i=0;i<5;i++)await new Promise(requestAnimationFrame)});
+const hit=async(kind,id)=>{
+ const [x,y]=await p.evaluate(([kind,id])=>{
+  const {v}=lab;
+  const actor=v.scene.transformNodes.find(n=>n.name==="actor"&&n.metadata?.id===id&&n.isEnabled());
+  const a=kind==="actor"?actor.position.clone():v.position(id);
+  a.y+=kind==="actor"?(id<0?.7:.26):.65;
+  const s=a.constructor.Project(a,v.cam.getWorldMatrix().constructor.Identity(),v.scene.getTransformMatrix(),v.cam.viewport.toGlobal(innerWidth,innerHeight));
+  return [s.x,s.y];
+ },[kind,id]);console.log(kind,id,x,y);await p.touchscreen.tap(x,y);
+};
+try{
+ await p.goto(process.env.URL+"/?lab&gl2");
+ await p.waitForFunction(()=>window.lab?.frames.length>3);
+ await tap("暫停","全園");await settle();
+ const tea=await p.evaluate(()=>lab.world().land.findIndex(c=>c.type==="茶屋"));
+ await hit("tile",tea);await shot("tea");
+ assert.equal(await title(),"設施管理");
+ await tap("茶屋調度","茶屋 1 每杯 $16");
+ assert.equal(await p.evaluate(i=>lab.world().land[i].teaPrice,tea),16);
+ await tap("關閉面板","全園");await settle();
+ await hit("actor",-1);await shot("employee");assert.equal(await title(),"員工與後勤");
+ await tap("員工班表","關閉面板","全園");await settle();
+ await hit("actor",1);await settle();await shot("animal");assert.equal(await title(),"個體");
+ await tap("棲地評估","關閉面板","全園");
+ await tap("營運");
+ await p.getByRole("searchbox").fill("茶屋");
+ assert.equal(await p.locator(".choices button:visible").count(),1);
+ await tap("遊客與服務","茶屋調度","上一層");assert.equal(await title(),"遊客與服務");
+ await tap("關閉面板","更多","實習手冊");
+ for(let i=0;i<3;i++)await tap(await p.getByRole("button",{name:"下一課",exact:true}).isEnabled()?"下一課":"跳過本課");
+ await tap("前往補料");
+ await tap("補料 $35");await tap("補料 × 完成");
+ const w=fresh();establish(w);assert.equal(explore(w,"基龍",0),"");
+ for(let i=0;i<60;i++)tick(w);
+ assert.ok(pending(w));
+ await p.evaluate(world=>localStorage.setItem("biosphere.1.乙",JSON.stringify({world,date:"2026-12-30"})),w);
+ await tap("更多","存檔","載入乙","營運","營運報表","回覆調查隊");
+ await shot("dig");
+ assert.match(await p.locator("section").innerText(),/赤杉谷/);
+ assert.deepEqual(errors,[]);console.log("PASS");
+}catch(e){await shot("error");throw e}finally{await b.close()}

@@ -75,7 +75,7 @@ export function grovePanel(
   back: () => void,
 ) {
   p.textContent =
-    "樹冠猴園 · 三座攀架連接兩段棧道，西岸步道可看猴群穿越。含一對成年獼猴、補給員、茶屋及三座觀景臺。開園後在建造 → 樹棲攀爬架巡查耐久。";
+    "樹冠猴園 · 三座攀架連接兩段棧道，西岸步道可看猴群穿越。含一對成年獼猴、補給員、茶屋及三座觀景臺。開園後在建造 → 棲地與富化 → 樹棲攀爬架巡查耐久。";
   for (const species of primates) {
     const plan = grove(w, species);
     if (plan.world) {

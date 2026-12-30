@@ -43,7 +43,7 @@ try {
   await check("era.js");
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
   await tap("暫停");
-  await tap("存檔");
+  await tap("更多");
   await tap("沉浸式新手教學（測試版）");
   await tap("開始教學");
   await page.waitForSelector("#valley[data-chapter='1']");
@@ -53,7 +53,7 @@ try {
   await tap("返回原園區");
   await page.waitForSelector("#valley",{state:"hidden"});
   console.log("PASS live handover and return");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");
   const roster = page.locator(".roster-search small");
   const names = Object.keys(catalog);
   assert.equal(await roster.innerText(), names.length + " 種符合");

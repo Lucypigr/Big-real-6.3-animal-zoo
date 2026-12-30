@@ -39,7 +39,7 @@ try {
     await p.touchscreen.tap(x, y);
   };
   await tap("暫停");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");
   await tap("空地新園");
   const autumn=process.argv.includes("--autumn");
   if(autumn){
@@ -49,7 +49,7 @@ try {
       world.climate={version:1,region:1,seed:1};
       localStorage.setItem("biosphere.1.甲", JSON.stringify({world,date:"2026-12-30"}));
     });
-    await tap("存檔");
+    await tap("更多");await tap("存檔");
     await tap("載入甲");
   }
   const base = await state();
@@ -70,7 +70,7 @@ try {
   assert.ok(forest.some(row=>row[0]===79));
   await tap("建造");
   await tap("建造格線");
-  await tap("圍欄 $45");
+  await tap("道路與圍欄");await tap("圍欄 $45");
   await wait();
   assert.ok(await p.evaluate(()=>lab.v.scene.getMeshByName("construction grid")?.isPickable===false));
   await snap("grid");
@@ -98,16 +98,16 @@ try {
   if(autumn)assert.deepEqual(await litter(),initial);
   await tap("建造");
   await tap("重做");
-  await tap("地景");
+  await tap("建造");await tap("地景");
   await tap("拆除 $10");
   await point(79);
   await point(79);
   const built=await state();
   assert.equal(built.land[79].type,"草地");
-  await tap("存檔");
+  await tap("更多");await tap("存檔");
   await tap("存入甲");
-  await tap("空地新園");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");await tap("空地新園");
+  await tap("更多");await tap("存檔");
   await tap("載入甲");
   assert.deepEqual(await state(),built);
   await wait();
@@ -116,7 +116,7 @@ try {
   if(autumn)assert.equal((await litter())[2],initial[2]-28*7);
   await snap("restored");
   await p.setViewportSize({width:390,height:844});
-  await tap("地景");
+  await tap("建造");await tap("地景");
   await tap("升高 $10");
   await wait();
   await snap("portrait");

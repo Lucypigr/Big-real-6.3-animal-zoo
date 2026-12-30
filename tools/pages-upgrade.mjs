@@ -1,4 +1,4 @@
-// Point this at the extracted 0.1.117 src directory's parent, never at live player data.
+// Point this at the extracted previous release src directory's parent, never at live player data.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ const {
   tick: advance,
   catalog,
 } = await import(pathToFileURL(resolve(process.argv[2], "src/world.ts")));
-assert.equal(Object.keys(catalog).length, 22);
+assert.equal(Object.keys(catalog).length, Number(process.argv[3] ?? 22));
 const key = "biosphere.1.自動";
 assert.equal(saveKey + "自動", key);
 for (const species of Object.keys(catalog)) {

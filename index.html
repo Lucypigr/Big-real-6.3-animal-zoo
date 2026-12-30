@@ -47,10 +47,11 @@
   </script>
   <canvas></canvas>
   <header>
-    <b>萬物紀元</b><span id="info">正在載入霧溪谷…</span
+    <span id="info">正在載入霧溪谷…</span
     ><button id="pause">暫停</button><button id="speed">1×</button>
   </header>
-  <aside>
+  <aside aria-label="鏡頭工具">
+    <button id="camera" aria-expanded="false">鏡頭</button>
     <button id="home">全園</button><button id="track">追蹤</button
     ><button id="dusk">暮色</button><button id="zoom">放大</button
     ><button id="grid" hidden aria-label="建造格線" aria-pressed="false">格線</button><button id="out">縮小</button><button id="portrait" hidden>特寫</button>
@@ -67,12 +68,15 @@
     </div>
     <div id="timeline"></div>
   </div>
-  <section hidden></section>
+  <div id="drawer">
+    <nav aria-label="面板導覽"><button id="previous" aria-label="上一層">‹</button><strong id="heading"></strong><button id="dismiss" aria-label="關閉面板">×</button></nav>
+    <div role="status" id="feedback" hidden></div>
+    <section hidden></section>
+  </div>
+  <button id="cancelTool" hidden></button>
   <output>單指旋轉 · 雙指縮放與平移 · 點地塊查看</output>
   <button id="rigNotice" hidden aria-live="polite"></button>
-  <footer>
-    <button>地景</button><button>建造</button><button>照護</button
-    ><button>營運</button><button>存檔</button>
-  </footer>
+  <footer aria-label="園區管理"></footer>
+  <link rel="stylesheet" href="./src/navigation.css" />
   <script type="module" src="./src/main.ts"></script>
 </html>

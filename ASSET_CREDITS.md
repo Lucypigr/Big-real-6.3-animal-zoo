@@ -804,3 +804,6 @@ src/snowpack.ts 為本專案撰寫的 Babylon.js 積雪著色器，沿用原有�
 
 ## 0.2.152 · 2026-12-30
 本專案原創折葉幾何、飄落動作及樹冠積雪材質（src/leafFall.ts、leafView.ts、snowpack.ts），重用闊葉與針葉原紋理。docs/leaf-02152.jpg 為遊戲實景，無新增外部資產。
+
+## 0.2.154 · 手機導覽
+src/navigation.ts 的園舍、足跡、營運圖、葉片放大鏡與四格選單為本專案原創 SVG 路徑。無新增字型、素材套件或外部服務。

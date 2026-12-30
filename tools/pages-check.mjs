@@ -46,7 +46,7 @@ try {
   await page.goto(base.href + "?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 3);
   await tap("暫停");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");
   const count = () => page.locator(".roster-search small").innerText();
   assert.equal(await count(), Object.keys(catalog).length + " 種符合");
   await page.getByLabel("篩選物種").selectOption("史前");
@@ -55,7 +55,9 @@ try {
     Object.keys(catalog).filter(extinct).length + " 種符合",
   );
   for (const id of ["river", "entrance", "outer"]) {
-    if (id !== "river") await tap("存檔");
+    if (id === "river") await tap("上一層");
+    else await tap("更多");
+    await tap("存檔");
     const file = "docs/device-" + id + ".json",
       expected = JSON.parse(readFileSync(file)).world;
     const handle = page.waitForEvent("filechooser");
@@ -69,7 +71,7 @@ try {
     assert.deepEqual(await page.evaluate(() => lab.world()), expected);
     if (id === "entrance") {
       await tap("營運");
-      await tap("餐飲與衛生站");
+      await tap("遊客與服務");await tap("餐飲與衛生站");
       await tap("入口雙站方案");
       await tap("巡迴雙站 $780");
       const next = await page.evaluate(() => lab.world());

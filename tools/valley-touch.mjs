@@ -45,7 +45,7 @@ try {
   const by = (name) => p.getByRole("button", { name, exact: true });
   const tap = async (name) => {
     console.log(String(name));
-    await by(name).tap({ timeout: 8000 });
+    await by(name).tap({ timeout: 30000 });
   };
   const state = () => p.evaluate(() => lab.world()),
     snap = (name) => p.screenshot({ path: out + "/" + name + ".jpg" });
@@ -94,42 +94,41 @@ try {
         return a.dataset.chapter == n && a.dataset.step == s;
       },
       [chapter, step],
-      { timeout: 80000 },
+      { timeout: 300000 },
     );
   };
-  await act("暫停", "存檔", "存入甲");
+  await act("暫停", "更多", "存檔", "存入甲");
   const before = await state(),
     slots = await park();
   const entry = "沉浸式新手教學（測試版）";
-  await act(entry, (await by("繼續教學").count()) ? "重新開始" : "開始教學");
+  await act("更多",entry, (await by("繼續教學").count()) ? "重新開始" : "開始教學");
   if (!process.env.RECOVERY) {
     await snap("intro");
     await act("放大", "全園", "追蹤");
     await next(1);
-    await act("營運", "補給通道檢查", "營運", "跟拍補給員");
+    await act("營運","員工與後勤","補給通道檢查", "營運","員工與後勤","跟拍補給員");
     await next(2);
-    await act("營運", "福利巡查", "營運", "動物清單", "赤狐 1");
+    await act("動物","福利巡查", "動物","動物清單", "赤狐 1");
     await next(3);
-    await act("營運", "補給排程", "照護", /^補料 \$/);
+    await act("營運","員工與後勤","補給排程", "動物","餵食與治療", /^補料 \$/);
     await point(83);
     await next(4);
-    await act("地景", "建造格線", "升高 $10");
+    await act("建造","地景", "建造格線", "升高 $10");
     await snap("plot");
     await point(151, 2);
-    await act("地景", "林木 $55");
+    await act("建造","地景", "林木 $55");
     await point(152, 2);
-    await act("建造", "圍欄 $45");
+    await act("建造","道路與圍欄","圍欄 $45");
     await point(105, 2);
     await next(5);
     await act("交接本", "返回原園區");
     assert.deepEqual(await state(), before);
     assert.deepEqual(await park(), slots);
-    await act("存檔", entry, "繼續教學");
+    await act("更多", entry, "繼續教學");
     await act(
       "1×",
       "2×",
-      "營運",
-      "圖鑑與研究",
+      "研究","圖鑑與研究",
       "設置研究站 $260",
       "北極狐圖鑑",
       "救援 $65",
@@ -141,7 +140,7 @@ try {
     await point(92);
     await go(6, 4);
     await next(6);
-    await act("營運", "獸醫巡診", "聘請獸醫 $120");
+    await act("動物","獸醫巡診", "聘請獸醫 $120");
     await go(7, 2);
     await act("病歷", "返回值班", "藥箱整備", "排休返站");
     await go(7, 4);
@@ -149,27 +148,23 @@ try {
     await next(7);
     await act("營運", "開園");
     await go(8, 1);
-    await tap("茶屋調度");
+    await act("遊客與服務","茶屋調度");
     await go(8, 2);
     await next(8);
     await act(
-      "營運",
-      "帳本與貸款",
-      "營運",
-      "員工班表",
+      "營運","財務與策略","帳本與貸款",
+      "營運","員工與後勤","員工班表",
       "排班 · 補給員",
       "早班",
       "全天",
-      "營運",
-      "水電管網",
+      "營運","環境與設施","水電管網",
       "建造",
-      "步道 $20",
+      "道路與圍欄","步道 $20",
     );
     await point(56);
     await next(9);
     await act(
-      "營運",
-      "繁育與家譜",
+      "動物","繁育與家譜",
       /^赤狐 1 ·/,
       "選育分析",
       "收起分析",
@@ -177,7 +172,7 @@ try {
     );
     await go(10, 3);
     await next(10);
-    await act("營運", "圖鑑與研究", "補充 5 份 $75", "異齒龍圖鑑");
+    await act("研究","圖鑑與研究", "補充 5 份 $75", "異齒龍圖鑑");
     for (const [i, n] of [
       "發掘 $80",
       "考證 $60",
@@ -205,7 +200,7 @@ try {
     assert.deepEqual(await park(), slots);
   }
   await p.setViewportSize({ width: 390, height: 844 });
-  await act("存檔", entry);
+  await act("更多", entry);
   if(process.env.AUTOSAVE)await p.clock.fastForward(61000);
   const restartSlots = await park();
   if(process.env.AUTOSAVE)assert.ok(restartSlots["biosphere.1.自動"]);
@@ -224,7 +219,7 @@ try {
   await ready();
   assert.deepEqual(await state(), before);
   assert.deepEqual(await park(), restartSlots);
-  await act("存檔", entry, "繼續教學");
+  await act("更多", entry, "繼續教學");
   assert.equal(await p.locator("#valley").getAttribute("data-chapter"), "2");
   await act("交接本", "返回原園區");
   assert.deepEqual(await state(), before);

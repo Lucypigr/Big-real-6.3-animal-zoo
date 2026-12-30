@@ -102,7 +102,7 @@ export function enrichmentPanel(
             panel.querySelector('[data-toy-site="' + p + '"]')?.scrollIntoView({ block: "start" });
           }
         });
-      } else title.textContent += "\n營運 → 員工管理招募維護員後可自動檢修";
+      } else title.textContent += "\n營運 → 員工與後勤 → 員工管理招募維護員後可自動檢修";
       btn("維護 $25", () => quote(p, "維護")).disabled = s.uses === s.serviced;
       btn("拆卸 $10", () => quote(p, "拆卸"));
     }

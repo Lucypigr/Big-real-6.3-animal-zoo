@@ -222,6 +222,7 @@ export async function view(
   progress: (text: string) => void,
   browse: () => boolean,
   initialMotion?: unknown,
+  inspectActor?: (id:number)=>void,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   if (!location.search.includes("gl2") && (await WebGPUEngine.IsSupportedAsync))
@@ -1509,6 +1510,7 @@ export async function view(
       shadow.addShadowCaster(m);
       if (facility && world().land[tile]?.type === "觀景臺")
         m.metadata = { deck: tile };
+      if(facility)m.metadata={...m.metadata,building:tile};
       facility?.push(m);
     }
     makeGrass(blades);
@@ -1677,6 +1679,7 @@ export async function view(
     }
     root.metadata = { lod, id };
     const pose = instance ? null : visitor(root, id, lod === "", lod === "-far");
+    if(animal||id<0)for(const part of root.getChildMeshes())part.metadata={...part.metadata,actorId:id};
     const bodyShadow = animal ? M.CreateGround("contact", {
       width: 4.6, height: 1.65, updatable: bird && lod !== "",
     }, scene) : undefined;
@@ -1912,7 +1915,8 @@ export async function view(
       cam.inertialRadiusOffset =
         0;
     cam.inertialPanningX = cam.inertialPanningY = 0;
-    if (!id) cam.target.set(0, 0, -3);
+    // Reserve the lower left for the mobile dock. Keep the entrance touchable.
+    if (!id) cam.target.set(engine!.getAspectRatio(cam)>1.45 ? -5 : 0, 0, -5);
     cam.radius = aquatic
       ? 1.32
       : bird
@@ -2123,8 +2127,12 @@ export async function view(
       (m) =>
         m.name === "plot" ||
         m.name === "pondSurface" ||
-        (inspect && m.isVisible && m.metadata?.deck !== undefined),
+        (inspect && m.isVisible && m.isEnabled() && (m.metadata?.deck !== undefined || m.metadata?.actorId !== undefined || m.metadata?.building !== undefined)),
     );
+    if (hit.pickedMesh?.metadata?.actorId !== undefined && inspectActor)
+      return inspectActor(hit.pickedMesh.metadata.actorId);
+    if (hit.pickedMesh?.metadata?.building !== undefined)
+      return select(hit.pickedMesh.metadata.building);
     if (hit.pickedMesh?.metadata?.deck !== undefined)
       return select(hit.pickedMesh.metadata.deck);
     if (hit.pickedMesh?.name === "pondSurface") {

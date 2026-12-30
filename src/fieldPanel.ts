@@ -469,9 +469,9 @@ export function fieldPanel(
         if(t==="培育"){
           if(w.vet?.clinic?.hatch){
             add("small","園內培育成功率 85%，含專員工資。到站才計時，完成時再耗診療站補給 1 份。中途可轉回入口。");
-            add("small","復育專員 · "+(w.vet?.clinic?.hatch?.shift??"全天")+"。未到班會候班，可至營運 → 員工班表改班。");
+            add("small","復育專員 · "+(w.vet?.clinic?.hatch?.shift??"全天")+"。未到班會候班，可至營運 → 員工與後勤 → 員工班表改班。");
             action("園內培育 $"+fee,()=>run(()=>commission(w,n,t,false,true),"已受理園內培育"));
-          }else add("small","可從營運 → 獸醫巡診 → 園區診療站加裝培育室。");
+          }else add("small","可從動物 → 獸醫巡診 → 園區診療站加裝培育室。");
         }
         if (odds < 100)
           action("覆核 " + chance(t, true) + "% · 1 點 + $" + fee, () =>

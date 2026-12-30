@@ -229,7 +229,7 @@ function wornToy(w: World, p: number) {
 export function toggleToyRepair(w: World, p: number) {
   const toy = w.enrichment?.[p];
   if (!toy) return "請先設置富化設施";
-  if (!w.personnel) return "請至營運 → 員工管理招募維護員";
+  if (!w.personnel) return "請至營運 → 員工與後勤 → 員工管理招募維護員";
   if (claimed(w.personnel,p)) return "工單執行中，完工後可取消";
   if (toy.autoRepair) delete toy.autoRepair;
   else toy.autoRepair = true;

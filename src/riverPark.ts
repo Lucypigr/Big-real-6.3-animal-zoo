@@ -208,7 +208,7 @@ export function riverPanel(
   const herd = herdPark(w);
   const detail = document.createElement("p");
   detail.textContent =
-    "群居方案含管理及南側第三座食臺，再引進第三隻旋角羚，啟用群體帶隊。先到營運開園，再從營運 → 動物清單 → 同伴關係追蹤。" +
+    "群居方案含管理及南側第三座食臺，再引進第三隻旋角羚，啟用群體帶隊。先到營運開園，再從動物 → 動物清單 → 同伴關係追蹤。" +
     (herd.error ?? "");
   section.append(detail);
   if (herd.world)

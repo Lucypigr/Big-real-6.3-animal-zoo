@@ -23,7 +23,7 @@ export function sluicePanel(
       "每園一座，含升降閘、緩衝池與岸站。需要水生動物、從主池向外延伸兩格等高空草地，第一格旁有可接通步道的岸站。緩衝池不可連到其他池塘。";
     if (!choices.length)
       p.textContent +=
-        "\n無可施工位置。請保留 $125 至 $155 並檢查占用和通路。可從存檔 → 錦鯉池開始。";
+        "\n無可施工位置。請保留 $125 至 $155 並檢查占用和通路。可從更多 → 示範園區 → 錦鯉池開始。";
     for (const plan of choices) {
       const label =
         address(plan.site) +

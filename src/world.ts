@@ -524,9 +524,9 @@ export function edit(
   )
     return "獸醫正在通行";
   if (w.treetop && tool!=="治療" && underBridge(w,p))return "請先拆除樹冠棧道";
-  if (w.canopy?.sites[p] && tool !== "治療") return "請先在建造 → 樹棲攀爬架拆卸設施";
+  if (w.canopy?.sites[p] && tool !== "治療") return "請先在建造 → 棲地與富化 → 樹棲攀爬架拆卸設施";
   if (w.enrichment?.[p] && tool !== "治療")
-    return "請先在照護 → 棲地富化拆卸設施";
+    return "請先在建造 → 棲地與富化 → 棲地富化拆卸設施";
   const cost = toolCost(tool);
   if (w.cash < cost) return "資金不足";
   if (isSpecies(tool)) {

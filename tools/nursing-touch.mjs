@@ -49,11 +49,11 @@ try {
   await p.goto((process.env.URL || "http://127.0.0.1:3000") + "/?lab&gl2");
   await p.waitForFunction(() => window.lab?.frames.length >= 3);
   await tap("暫停");
-  await tap("存檔");
+  await tap("更多");await tap("示範園區");
   const species = process.env.POD ? "黑白海豚" : "赤狐";
   await tap(process.env.POD ? species+"池" : "赤狐園");
   const family = async () => {
-    await tap("營運");
+    await tap("動物");
     await tap("繁育與家譜");
   };
   await family();
@@ -79,7 +79,7 @@ try {
       tick(next);
       return next.animals.find(a=>a.parents)?.journal?.at(-1)?.kind==="接受哺乳";
     });
-    await tap("存檔");
+    await tap("更多");await tap("存檔");
     await tap("存入甲");
     await tap("載入甲");
     await family();
@@ -92,7 +92,7 @@ try {
   const fed = await advance(
     (w) => w.animals.find(a=>a.parents)?.journal?.at(-1)?.kind === "接受哺乳",
   );
-  await tap("存檔");
+  await tap("更多");await tap("存檔");
   await tap("存入甲");
   await tap("載入甲");
   assert.deepEqual(await state(), fed);
@@ -114,7 +114,7 @@ try {
     assert.match(await p.locator("section").innerText(),new RegExp(species+" #"+id));
     await tap("預約巡診");
     await shot("clinic");
-    await tap("存檔");
+    await tap("更多");await tap("存檔");
     await tap("載入甲");
     assert.deepEqual(await state(),fed);
     await family();

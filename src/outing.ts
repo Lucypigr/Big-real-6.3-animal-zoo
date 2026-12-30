@@ -263,7 +263,7 @@ export function outingReport(w: World) {
       avg("comfort") +
       "　等同伴 " +
       groups.filter((a) => a.regroup).length,
-    "建造 → 驛站。每次免費休息、飲水、點心及如廁消耗一份補給，滿四人時改道。",
+    "建造 → 遊客服務設施 → 驛站。每次免費休息、飲水、點心及如廁消耗一份補給，滿四人時改道。",
     ...w.land.flatMap((c, p) =>
       c.type === "驛站" && !w.inns?.sites[p] && !w.amenities?.sites[p] && w.vet?.clinic?.site!==p
         ? [
