@@ -1,0 +1,402 @@
+{
+  "before": {
+    "副櫛龍": {
+      "asset": "parasaurolophus",
+      "series": [
+        [
+          "fore-1Foot",
+          100
+        ],
+        [
+          "body",
+          1
+        ],
+        [
+          "head",
+          9
+        ],
+        [
+          "head",
+          21
+        ],
+        [
+          "head",
+          30
+        ],
+        [
+          "head",
+          37
+        ],
+        [
+          "head",
+          41
+        ]
+      ]
+    },
+    "歐羅巴龍": {
+      "asset": "europasaurus",
+      "series": [
+        [
+          "hind-1Lower",
+          130
+        ],
+        [
+          "root",
+          0
+        ],
+        [
+          "neck_1",
+          3
+        ],
+        [
+          "neck_1",
+          15
+        ],
+        [
+          "neck_1",
+          14
+        ],
+        [
+          "neck_9",
+          9
+        ],
+        [
+          "neck_1",
+          5
+        ]
+      ]
+    },
+    "釘狀龍": {
+      "asset": "kentrosaurus",
+      "series": [
+        [
+          "fore1L",
+          66
+        ],
+        [
+          "body",
+          10
+        ],
+        [
+          "head",
+          3
+        ],
+        [
+          "head",
+          6
+        ],
+        [
+          "head",
+          9
+        ],
+        [
+          "head",
+          11
+        ],
+        [
+          "head",
+          12
+        ]
+      ]
+    },
+    "甲龍": {
+      "asset": "ankylosaurus",
+      "series": [
+        [
+          "hind1L",
+          70
+        ],
+        [
+          "body",
+          16
+        ],
+        [
+          "head",
+          5
+        ],
+        [
+          "head",
+          10
+        ],
+        [
+          "head",
+          15
+        ],
+        [
+          "head",
+          18
+        ],
+        [
+          "head",
+          20
+        ]
+      ]
+    },
+    "祖尼角龍": {
+      "asset": "zuniceratops",
+      "series": [
+        [
+          "fore1Foot",
+          47
+        ],
+        [
+          "body",
+          7
+        ],
+        [
+          "body",
+          1
+        ],
+        [
+          "atlas",
+          2
+        ],
+        [
+          "atlas",
+          3
+        ],
+        [
+          "head",
+          4
+        ],
+        [
+          "atlas",
+          4
+        ]
+      ]
+    },
+    "迅猛龍": {
+      "asset": "velociraptor",
+      "series": [
+        [
+          "hind-1L",
+          90
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          2
+        ],
+        [
+          "body",
+          3
+        ],
+        [
+          "body",
+          4
+        ],
+        [
+          "body",
+          5
+        ],
+        [
+          "body",
+          5
+        ]
+      ]
+    }
+  },
+  "after": {
+    "副櫛龍": {
+      "asset": "parasaurolophus",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "fore-1Foot",
+          33
+        ],
+        [
+          "fore-1Foot",
+          54
+        ],
+        [
+          "head",
+          34
+        ],
+        [
+          "head",
+          37
+        ],
+        [
+          "head",
+          41
+        ]
+      ]
+    },
+    "歐羅巴龍": {
+      "asset": "europasaurus",
+      "series": [
+        [
+          "root",
+          0
+        ],
+        [
+          "root",
+          0
+        ],
+        [
+          "hind-1Lower",
+          43
+        ],
+        [
+          "hind-1Lower",
+          70
+        ],
+        [
+          "hind-1Lower",
+          18
+        ],
+        [
+          "neck_9",
+          9
+        ],
+        [
+          "neck_1",
+          5
+        ]
+      ]
+    },
+    "釘狀龍": {
+      "asset": "kentrosaurus",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "fore1L",
+          24
+        ],
+        [
+          "fore1L",
+          38
+        ],
+        [
+          "head",
+          11
+        ],
+        [
+          "head",
+          11
+        ],
+        [
+          "head",
+          12
+        ]
+      ]
+    },
+    "甲龍": {
+      "asset": "ankylosaurus",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "hind1L",
+          19
+        ],
+        [
+          "hind1L",
+          34
+        ],
+        [
+          "head",
+          17
+        ],
+        [
+          "head",
+          18
+        ],
+        [
+          "head",
+          20
+        ]
+      ]
+    },
+    "祖尼角龍": {
+      "asset": "zuniceratops",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "fore1Foot",
+          16
+        ],
+        [
+          "fore1Foot",
+          25
+        ],
+        [
+          "fore1Foot",
+          6
+        ],
+        [
+          "head",
+          4
+        ],
+        [
+          "atlas",
+          4
+        ]
+      ]
+    },
+    "迅猛龍": {
+      "asset": "velociraptor",
+      "series": [
+        [
+          "body",
+          0
+        ],
+        [
+          "body",
+          0
+        ],
+        [
+          "hind-1L",
+          30
+        ],
+        [
+          "hind-1L",
+          47
+        ],
+        [
+          "hind-1L",
+          12
+        ],
+        [
+          "body",
+          5
+        ],
+        [
+          "body",
+          5
+        ]
+      ]
+    }
+  }
+}

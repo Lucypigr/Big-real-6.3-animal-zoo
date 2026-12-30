@@ -253,8 +253,30 @@ export type Blend = {
   begin: number;
   source: Map<string, Q>;
   shoreHip?: V;
+  offsets?: Map<string, V>;
 };
+// An action can change on the same draw as the LOD. Seed the replacement
+// before dispose so poseRig captures the visible pose, not its bind pose.
+export function transferPose(from: Skeleton, to: Skeleton) {
+  if (!translatedRig(from)) return;
+  const previous = new Map(from.bones.map(b => [b.name, b.getTransformNode()]));
+  for (const b of to.bones) {
+    const src = previous.get(b.name), dst = b.getTransformNode();
+    if (!src || !dst) continue;
+    dst.position.copyFrom(src.position);
+    if (src.rotationQuaternion)
+      dst.rotationQuaternion?.copyFrom(src.rotationQuaternion);
+  }
+}
+function translatedRig(skeleton: Skeleton) {
+  // These dinosaur exports animate joint origins as well as rotations.
+  // Other rigs (especially wing membranes) retain their own timing rules.
+  const names = new Set(skeleton.bones.map(b => b.name));
+  return names.has("neck_11") ||
+    (names.has("nape") && names.has("hind1L"));
+}
 export function poseRig(skeleton: Skeleton, bird = false) {
+  const translated = translatedRig(skeleton);
   const fox = skeleton.bones.some((b) => b.name === "front_leg_tip_l" || b.name==="hind1Digit4" || b.name==="trunk11");
   const hip =
     bird || fox
@@ -286,10 +308,19 @@ export function poseRig(skeleton: Skeleton, bird = false) {
           ? hip.position.clone()
           : undefined;
       state.source.clear();
-      if (state.action !== -1)
-        for (const { key, node } of nodes)
+      if (state.action === -1 || !translated) state.offsets = undefined;
+      if (state.action !== -1) {
+        if (translated) state.offsets ??= new Map();
+        for (const { key, node } of nodes) {
           if (node.rotationQuaternion)
             state.source.set(key, node.rotationQuaternion.clone());
+          if (state.offsets) {
+            const saved = state.offsets.get(key);
+            if (saved) saved.copyFrom(node.position);
+            else state.offsets.set(key, node.position.clone());
+          }
+        }
+      }
       state.action = action;
       state.begin = now;
     }
@@ -314,6 +345,8 @@ export function poseRig(skeleton: Skeleton, bird = false) {
       if (mix >= 1) state.source.clear();
       else
         for (const { key, node } of nodes) {
+          const offset = state.offsets?.get(key);
+          if (offset) V.LerpToRef(offset, node.position, mix, node.position);
           const prior = state.source.get(key);
           if (prior && node.rotationQuaternion)
             node.rotationQuaternion = Q.Slerp(

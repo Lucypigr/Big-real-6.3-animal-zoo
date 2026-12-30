@@ -141,7 +141,7 @@ import {
   waterDepth,
   trayRise,
 } from "./motion.ts";
-import { contactRig, type Supports, poseRig, type Blend } from "./plant.ts";
+import { contactRig, type Supports, poseRig, transferPose, type Blend } from "./plant.ts";
 import {
   terraceStance,
   terraceNeck,
@@ -2857,6 +2857,8 @@ export async function view(
           next.supports = previous.supports;
           next.gaze = previous.gaze;
           next.blend = previous.blend;
+          if (previous.instance && next.instance)
+            transferPose(previous.instance.skeletons[0], next.instance.skeletons[0]);
           next.root.rotation.copyFrom(previous.root.rotation);
           next.root.position.copyFrom(previous.root.position);
           next.phase = previous.phase;
