@@ -669,3 +669,7 @@ tools/family-plan.mjs 由 tools/coverage.mjs 輸出原 26 組及額外形態覆�
 ### 0.2.76 · 四鰭母版擴至五種
 
 python3 tools/factory.py --species microcleidus --species eoplesiosaurus 僅更新兩種的三階成品。以 python3 tools/factory.py --plan 核對快取。node test/plesiosaurs.ts 檢查頭骨對應的眼鼻定位、肩胯、軀幹、前後鰭比例與拍動相位差。node tools/batch-park.mjs 現在也檢查每種一般園及繁育園的開局預算、雇用與引進數量，避免因引進費或造價超出預算，只有部分動物入園卻未報錯。[實景和經營](paddles-0276.md)
+
+## 0.2.93 · 坡地足掌檢查
+
+象、熊與蜥腳類保留 Blender 局部 +Z 足底朝上、前後肢 Upper → Lower → Heel → Foot 的原始關節與權重。src/plant.ts 在既有足鎖後使用體型縮放後的掌半徑取樣地形，按腳掌高度釋放傾角校正。其他骨架須先確認局部座標、承重關節、腳掌尺寸與骨架節點，勿只靠物種名稱套用。更改體型或重定向後可用 [量測程序](stance-0293.md) 重跑，記錄最深穿地與整體離地，並另核對象鼻、尾端、膝蓋及踏步動態。

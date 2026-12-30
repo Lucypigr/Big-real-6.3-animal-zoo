@@ -120,6 +120,27 @@ export function contactRig(skeleton: Skeleton) {
               offset.scale((1 - ease((gap - 0.022) / 0.044)) * 0.82),
             );
         }
+        // Broad pads cannot follow the body's pitch at the crest or foot
+        // of a ramp. Fit the sole to its own patch after horizontal locking.
+        // These rigs share Blender's local +Z pad normal. Keep swing/toe-off.
+        if (ground && (elephant || (bear && !primate)) && gap < 0.10) {
+          const radius = (elephant ? (byName.has("neck_11") ? .22 : .31) : .14) * size;
+          const x = point.x + delta.x, z = point.z + delta.z;
+          const west = ground(x-radius,z), east = ground(x+radius,z);
+          const north = ground(x,z-radius), south = ground(x,z+radius);
+          const normal = new V(west-east,2*radius,north-south).normalize();
+          const pad = V.TransformNormal(new V(0,0,1),hoof.getWorldMatrix()).normalize();
+          const weight = 1 - ease((gap - .035) / .065);
+          const up = V.Lerp(pad, normal, weight).normalize();
+          if (pad.y > .5 && normal.y > .75) {
+            align(hoof,pad,up);
+            const highest = Math.max(ground(x,z),
+              west-radius*up.x/up.y, east+radius*up.x/up.y,
+              north-radius*up.z/up.y, south+radius*up.z/up.y);
+            const thickness = (elephant ? .156 : .089) * size;
+            delta.y = Math.max(0, highest + thickness/up.y - point.y);
+          }
+        }
         if (delta.lengthSquared() > 1e-6)
           solve(hip, knee, ankle, ankle.getAbsolutePosition().add(delta));
       }
