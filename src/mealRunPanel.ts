@@ -1,3 +1,4 @@
+import { courierFee, sendCourier, recallCourier } from "./courier.ts";
 import { startMealRun } from "./mealRun.ts";
 import { balance, feeds } from "./pantry.ts";
 import { cancelRelay, label } from "./relay.ts";
@@ -11,6 +12,7 @@ export function mealRunPanel(
   back: () => void,
   changed: () => void,
   focus: (p: number) => void,
+  follow: () => void,
 ) {
   const menus = trayMenus(w);
   const sites = w.land.flatMap((c, i) => (c.type === "食臺" ? [i] : []));
@@ -21,6 +23,13 @@ export function mealRunPanel(
     cancelRelay(w);
     changed();
     message = "";
+    refresh();
+  });
+  const track = action("跟拍外援車", follow);
+  const recall = action("召回外援車", () => {
+    recallCourier(w);
+    changed();
+    message = "車資不退，帶回食材到倉後釋出";
     refresh();
   });
   let message = "";
@@ -39,8 +48,16 @@ export function mealRunPanel(
       // A stock change must never turn the same tap into an opposite operation.
       const send = action("", () => run(false));
       const take = action("", () => run(true));
-      send.className = take.className = "deck";
-      return [{ i, feed, send, take }];
+      const extra = action("", () => {
+        message = sendCourier(w, i, feed);
+        if (!message) {
+          changed();
+          focus(gate);
+        }
+        refresh();
+      });
+      send.className = take.className = extra.className = "deck";
+      return [{ i, feed, send, take, extra }];
     }),
   );
   function refresh() {
@@ -68,8 +85,30 @@ export function mealRunPanel(
             : !rows.length
               ? "請設置動物能到達的食臺"
               : "每趟至多四份。未預約的動物到臺進食時自動取用，仍需普通飼料。";
+    const c = d?.courier;
+    track.hidden = !c;
+    recall.hidden = !c || c.job === null;
+    const info = c
+      ? "外援車 " +
+        (x(c.p) + 1) +
+        "," +
+        (z(c.p) + 1) +
+        " · " +
+        (c.job === null
+          ? c.qty
+            ? "退貨回倉"
+            : "空車回倉"
+          : (c.work ? "卸貨" : "配送") + " → " + label(w, c.job)) +
+        " · " +
+        c.feed +
+        " " +
+        c.qty +
+        " 份"
+      : "外援車可並行配送，派車即付 $" + courierFee + "，召回不退費。";
     const title =
       (message ? message + "\n" : "") +
+      info +
+      "\n" +
       state +
       (k
         ? "\n補給員 " + (x(k.p) + 1) + "," + (z(k.p) + 1) + " · " + k.status
@@ -80,7 +119,7 @@ export function mealRunPanel(
     const cancelLabel = r?.phase === "取貨" ? "取消收回" : "取消配送";
     if (cancel.textContent !== cancelLabel) cancel.textContent = cancelLabel;
     const free = new Map(feeds.map((f) => [f, balance(w, f).free]));
-    for (const { i, feed, send, take } of rows) {
+    for (const { i, feed, send, take, extra } of rows) {
       const at = d?.pantry?.[feed]?.sites?.[i] ?? 0;
       const qty = Math.min(4, free.get(feed)!);
       const caption = label(w, i) + " · " + feed + "\n";
@@ -90,7 +129,13 @@ export function mealRunPanel(
       if (take.textContent !== recall) take.textContent = recall;
       send.hidden = !!at || !menus.get(i)?.includes(feed);
       take.hidden = !at;
+      const offer = caption + "外援車送 " + qty + " 份 $" + courierFee;
+      if (extra.textContent !== offer) extra.textContent = offer;
+      extra.hidden = send.hidden || !qty || !!c;
+      extra.disabled =
+        !d?.active || !!(r?.parcel && r.to === i) || w.cash < courierFee;
       const busy =
+        c?.job === i ||
         !!r ||
         !d?.active ||
         !w.staff ||

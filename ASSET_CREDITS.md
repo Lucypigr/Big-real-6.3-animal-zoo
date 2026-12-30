@@ -698,3 +698,7 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ### 0.2.118 · 大型貓科銜魚
 
 沿用專案虎、花豹、美洲獅、獵豹及雪豹三階模型與既有餌魚。src/felineMeal.ts 在播放時調整取食姿勢，未修改 GLB 或新增外部素材。docs/jaw-tiger-02118.jpg、docs/jaw-02118.jpg 為本專案本機遊戲渲染截圖排版，供回歸比較。
+
+### 0.2.120 · 外援車
+
+沿用本專案 src/visitor.ts 補給員和 src/circuitView.ts 巡迴車，分別實例化外援車與載貨箱。docs/courier-02120.jpg、courier-unload-02120.jpg、courier-meal-02120.jpg 為本機遊戲截圖。未引入第三方資產。

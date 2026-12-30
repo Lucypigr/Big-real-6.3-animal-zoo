@@ -39,8 +39,17 @@ export function circuitView(scene: Scene, dynamic: boolean) {
     }
     return body;
   }
-  return (k: Keeper | null, worker?: TransformNode, relay?: Relay) => {
-    if (!worker?.isEnabled() || !k?.cart || (!k.cart.trips && !k.cart.local)) {
+  return (
+    k: Keeper | null,
+    worker?: TransformNode,
+    relay?: Relay,
+    extraLoad?: number,
+  ) => {
+    if (
+      !worker?.isEnabled() ||
+      (extraLoad === undefined &&
+        (!k?.cart || (!k.cart.trips && !k.cart.local)))
+    ) {
       body?.setEnabled(false);
       return;
     }
@@ -48,7 +57,8 @@ export function circuitView(scene: Scene, dynamic: boolean) {
     mesh.setEnabled(true);
     mesh.position.copyFrom(worker.position);
     mesh.rotation.y = worker.rotation.y;
-    const crates = k.cart.local ? carried(relay) / 5 : k.cart.load;
+    const crates =
+      extraLoad ?? (k?.cart?.local ? carried(relay) / 5 : (k?.cart?.load ?? 0));
     for (const [i, box] of boxes.entries()) box.setEnabled(i < crates);
   };
 }

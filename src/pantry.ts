@@ -30,10 +30,12 @@ export function balance(w: World, f: Feed) {
   }
   const r = w.depot?.relay;
   const away = r?.parcel?.feed === f && r.phase !== "取貨" ? r.parcel.qty : 0;
+  const extra = w.depot?.courier;
+  const cargo = extra?.feed === f ? extra.qty : 0;
   const staged = b?.sites
     ? Object.values(b.sites).reduce((n, x) => n + x, 0)
     : 0;
-  return { stock, held, free: stock - held - away - staged, eligible };
+  return { stock, held, free: stock - held - away - cargo - staged, eligible };
 }
 
 export const refillLimit = 3;

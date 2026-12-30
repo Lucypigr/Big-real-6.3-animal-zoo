@@ -636,7 +636,7 @@ export function visitors(scene: Scene, dynamic: boolean) {
   ) {
     function attach(kind: string, parent: TransformNode, x = 0, y = 0) {
       const item = source(
-        id === -18 ? 11 : id === -17 || id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 ? 4 : id % 4,
+        id === -18 ? 11 : id === -17 || id === -16 ? 10 : id === -9 ? 9 : id === -8 ? 8 : id === -7 || id === -15 ? 7 : id === -4 ? 6 : id === -2 ? 5 : id === -1 || id === -19 ? 4 : id % 4,
         kind,
         near,
         distant,

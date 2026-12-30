@@ -1,5 +1,6 @@
 import {serveLocal} from "./mealRun.ts";
 import {appetiteFactor, serveMeal} from "./nutrition.ts";
+import {canReturn,courierTick} from "./courier.ts";
 import {autoRelay,carried,lockedStore,relayTick} from "./relay.ts";
 import { nurse } from "./nursing.ts";
 import { room, type Limits } from "./population.ts";
@@ -484,6 +485,8 @@ export function edit(
   if (!c || p === gate) return "請選入口以外的園地";
   if(tool==="拆除" && w.depot?.pantry && Object.values(w.depot.pantry).some(b=>b.sites?.[p]))return "請先在加強餐食材收回臺上庫存";
   if(tool==="拆除" && w.depot?.branches?.[p]) return "請先在站間調撥撤除分倉";
+  const courier=w.depot?.courier;
+  if(courier && tool!=="治療" && (courier.job===p || courier.p===p || (courier.t && courier.path[0]===p)))return "外援車配送中，請先等候或召回";
   if(lockedStore(w,p) && tool!=="治療") return "站間調撥中，請先完成或退貨";
   if(w.watch?.sluice && guardSluice(w,p,tool))return "水閘保留區，請先至安全中心拆除水閘";
   if (w.shelters?.sites[p]) return "請先於安全中心移除避難處";
@@ -683,6 +686,9 @@ export function edit(
       invalidate(w, p);
       return "請保留獸醫返程通道";
     }
+    if(courier && !canReturn(w,courier)){
+      Object.assign(c,old);invalidate(w,p);return "請保留外援車返程通道";
+    }
     const k = w.keeper;
     if (k) {
       const relay=w.depot?.relay;
@@ -699,6 +705,7 @@ export function edit(
       if (k.job === p) recall(k);
       removeOrder(k, p);
     }
+    if(courier) courier.path=courier.t?courier.path.slice(0,1):[];
     for (const a of [...w.animals, ...w.guests])
       if (a.path.includes(p))
         a.path = a.path.slice(0, "species" in a ? held(a) : 1);
@@ -1211,6 +1218,7 @@ export function tick(w: World) {
     vetTick(w, occupied);
     reserveVet(w, occupied);
   }
+  if(w.depot?.courier)courierTick(w,occupied);
   if (w.keeper) {
     occupied.set(w.keeper.p, -1);
     if (w.keeper.t > 0) occupied.set(w.keeper.path[0], -1);

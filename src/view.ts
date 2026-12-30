@@ -1,3 +1,4 @@
+import {courierSpeed} from "./courier.ts";
 import {felineReach,felineContact,traySupport} from "./felineMeal.ts";
 declare const __RIG_URLS__: Readonly<Record<string, string>>;
 import { foxCare } from "./foxCare.ts";
@@ -1908,7 +1909,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -17 || id === -16 || id === -15 || id === -7 || id === -8 || id===-9) {
+    if (id === -19 || id === -17 || id === -16 || id === -15 || id === -7 || id === -8 || id===-9) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2271,6 +2272,7 @@ export async function view(
     true,
   );
   const drawDepot=depotView(scene,!!cache,position);
+  const drawCourier = circuitView(scene,!!cache);
   const drawCart = circuitView(scene,!!cache);
   const drawEnrichment = enrichmentView(scene, !!cache, position, contact);
   const drawRunoff = runoffView(scene, !!cache);
@@ -2372,6 +2374,11 @@ export async function view(
       pool.retain(active);
     }
     for (const asset of active) pool.request(asset + "-far");
+    if (w.depot?.courier) {
+      const c=w.depot.courier;
+      reserved.add(c.p);
+      if(c.t)reserved.add(c.path[0]);
+    }
     if (w.keeper) {
       reserved.add(w.keeper.p);
       if (w.keeper.t > 0) reserved.add(w.keeper.path[0]);
@@ -2407,6 +2414,7 @@ export async function view(
     for (const a of [
       ...w.animals,
       ...w.guests,
+      ...(w.depot?.courier ? [w.depot.courier] : []),
       ...(w.keeper ? [w.keeper] : []),
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
@@ -2439,7 +2447,7 @@ export async function view(
                   (animal
                     ? pace(a, catalog[a.species].speed) / 10
                     : "job" in a
-                      ? a.id===-17 ? escortPace(w.institute!.escort!) : a.id===-1 && w.keeper ? keeperPace(w.keeper) : keeperSpeed
+                      ? a.id===-19 ? courierSpeed : a.id===-17 ? escortPace(w.institute!.escort!) : a.id===-1 && w.keeper ? keeperPace(w.keeper) : keeperSpeed
                       : 0.065),
             )
           : 0;
@@ -3739,6 +3747,10 @@ export async function view(
         const unload = vehicle ? (vehicle==="提箱"?.55:.12)*Math.sin(Math.PI*Math.min(1,a.work/handover[vehicle])) : a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
           (Math.PI * a.work) / (a.id === -8 ? sweepTicks(w) : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
+        if (a.id===-19) {
+          root.position.x-=1.16*Math.cos(root.rotation.y);
+          root.position.z+=1.16*Math.sin(root.rotation.y);
+        }
         if (a.id===-1 && w.keeper?.cart) {
           const rise=ease((progress-.42)/.16);
           const side=(w.land[a.p].type==="觀景臺"?1-rise:0)+(w.land[to].type==="觀景臺"?rise:0);
@@ -3821,7 +3833,7 @@ export async function view(
           unload,
           teaching,
           !!w.rainUntil,
-          false, vehicle, a.id===-17 && !!a.delivered,
+          false, vehicle, a.id===-17 && "delivered" in a && !!a.delivered,
         );
         if (a.id === follow && !companion) {
           cam.target.copyFrom((axle??root.position).add(new V(0, 1, 0)));
@@ -4110,6 +4122,7 @@ export async function view(
       );
     }
     drawDepot(w);
+    drawCourier(null,actors.get(-19)?.root,undefined,w.depot?.courier?.qty);
     drawCart(w.keeper,actors.get(-1)?.root,w.depot?.relay);
     if (
       inspected !== undefined &&

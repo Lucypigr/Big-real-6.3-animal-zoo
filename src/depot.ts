@@ -1,3 +1,4 @@
+import { validCourier, type Courier } from "./courier.ts";
 import { receivePacks, type Pantry } from "./pantry.ts";
 import { type Relay, validRelay, localStore, lockedStore } from "./relay.ts";
 import { allocate, openLedger, supplyReserve } from "./finance.ts";
@@ -15,6 +16,7 @@ export type Depot = {
   active: boolean;
   auto: boolean;
   pantry?: Pantry;
+  courier?: Courier;
   relay?: Relay;
   branches?: Record<number, { received: number; issued: number }>;
   mutualAid?: true;
@@ -98,6 +100,7 @@ function validBranches(w: World, d: Depot) {
   return transfers <= (d.moved ?? 0) + Number(pending);
 }
 export function toggleDepot(w: World) {
+  if (w.depot?.courier) return "請先等外援車回倉";
   if (w.depot?.relay) return "請先完成站間調撥";
   const k = w.keeper;
   if (k && (k.p !== gate || k.t || k.job !== null))
@@ -205,6 +208,7 @@ export function validDepot(w: World) {
     d.version !== 1 ||
     !validBranches(w, d) ||
     !validRelay(w) ||
+    !validCourier(w) ||
     typeof d.active !== "boolean" ||
     typeof d.auto !== "boolean" ||
     (d.mutualAid !== undefined && (d.mutualAid !== true || !d.active)) ||

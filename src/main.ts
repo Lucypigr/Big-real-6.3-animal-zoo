@@ -1938,7 +1938,10 @@ function render() {
   } else if(tab==="站間調撥"){
     refreshCare=relayPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear(),n=>v.visitSite(n,true));
   } else if(tab==="食材配送"){
-    refreshCare=mealRunPanel(w,p,action,()=>{tab="加強餐食材";render()},()=>edits.clear(),i=>v.visitSite(i,true));
+    refreshCare=mealRunPanel(w,p,action,()=>{tab="加強餐食材";render()},()=>edits.clear(),i=>v.visitSite(i,true),()=>{
+      if(!w.depot?.courier)return;
+      tab="";tool=null;focusIndex=-19;v.focus(-19);render();
+    });
   } else if(tab==="加強餐食材"){
     action("食臺配送",()=>{tab="食材配送";render()});
     refreshCare=pantryPanel(w,p,action,()=>{tab="入口倉";render()},()=>edits.clear());
@@ -3439,6 +3442,11 @@ async function start() {
     if (tab === "客流") updateTraffic();
     if (tab === "茶屋調度") updateTea();
     refreshCare?.();
+    if (focusIndex===-19 && !tool && !tab) {
+      const c=w.depot?.courier;
+      if(c) note("外援車 · "+(c.job===null?(c.qty?"退貨回倉":"空車回倉"):c.work?"卸貨":"配送")+" · "+c.feed+" "+c.qty+" 份");
+      else { focusIndex=-1;v.focus();note("外援車已回倉"); }
+    }
     if ((focusIndex===-13||focusIndex===-14)&&!tool&&!tab)note(boatStatus(w));
     if ((focusIndex===-11||focusIndex===-12)&&!tool&&!tab)note(balloonStatus(w));
     if ((focusIndex === -5 || focusIndex === -6) && !tool && !tab) {

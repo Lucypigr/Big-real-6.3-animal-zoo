@@ -277,6 +277,8 @@ function parse(
         !reserved.has(w.vet.staff.p) &&
           (!w.vet.staff.t || !reserved.has(w.vet.staff.path?.[0])),
       );
+    if (w.depot?.courier)
+      requireValue(!reserved.has(w.depot.courier.p) && (!w.depot.courier.t || !reserved.has(w.depot.courier.path?.[0])));
     if (w.keeper)
       requireValue(
         !reserved.has(w.keeper.p) &&

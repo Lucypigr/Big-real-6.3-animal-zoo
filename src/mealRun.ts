@@ -19,6 +19,7 @@ export function startMealRun(w: World, p: number, feed: Feed, collect = false) {
   const k = w.keeper,
     d = w.depot;
   if (!k || !w.staff || !d?.active) return "請啟用入口倉並聘請補給員";
+  if (d.courier?.job === p) return "外援車正在此臺配送";
   if (d.relay || k.job !== null || k.p !== gate || k.t || k.cart?.returning)
     return "請等補給員回到入口";
   if (
