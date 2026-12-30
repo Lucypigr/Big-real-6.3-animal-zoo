@@ -712,13 +712,14 @@ function render() {
   } else if(tab==="引進試算" && candidate){
     const current=candidate;
     const {species,site,party,side}=current;
+    const work=catalog[species].domain==="陸地"?"擴欄":"擴池";
     const plan=site===undefined?undefined:admission(w,species,site,party,side);
     p.textContent="成體引進試算 · 已暫停，尚未扣款\n"+
       (plan?.lines?.join("\n")??(species+" · "+catalog[species].domain+" · 每隻 $"+catalog[species].cost+
         "\n"+(plan?.issue??"點選地圖上的落腳處。一對會在同區尋找第二格。")));
     if(current.compact && plan?.next){
-      shoreMark=mark(v,[...plan.places,...plan.expansion],{changed:plan.places,errors:new Map()});
-      p.textContent=plan.lines[0]+(plan.expansion.length?" · 擴池 "+plan.expansion.length+" 格":"");
+      shoreMark=mark(v,[...plan.places,...plan.expansion,...plan.wall],{changed:plan.places,errors:new Map(),wall:plan.wall});
+      p.textContent=plan.lines[0]+(plan.expansion.length?" · "+work+" "+plan.expansion.length+" 格":"");
       action("展開試算",()=>{current.compact=false;render();});
       action("取消並返回圖鑑",()=>{tab="圖鑑";render();});
       return;
@@ -729,14 +730,14 @@ function render() {
       },mode===party).setAttribute("aria-pressed",String(mode===party));
     }
     if(plan?.next){
-      shoreMark=mark(v,[...plan.places,...plan.expansion],{changed:plan.places,errors:new Map()});
+      shoreMark=mark(v,[...plan.places,...plan.expansion,...plan.wall],{changed:plan.places,errors:new Map(),wall:plan.wall});
       if(side===undefined)action("比較兩天取食",()=>{current.expand=false;tab="取食比較";render();});
-      if(catalog[species].domain==="水生" && (plan.gap||side!==undefined))
-        action("比較擴池與取食",()=>{current.expand=true;tab="取食比較";render();});
-      if(side!==undefined)action("移除擴池",()=>{delete current.side;render();});
+      if(["水生","陸地"].includes(catalog[species].domain) && (plan.gap||side!==undefined))
+        action("比較"+work+"與取食",()=>{current.expand=true;tab="取食比較";render();});
+      if(side!==undefined)action("移除"+work,()=>{delete current.side;render();});
       action("收合看位置",()=>{current.compact=true;render();});
       const source=JSON.stringify(w);
-      action((side===undefined?"確認引進 $":"確認擴池及引進 $")+plan.cost,()=>{
+      action((side===undefined?"確認引進 $":"確認"+work+"及引進 $")+plan.cost,()=>{
         if(!paused||tab!=="引進試算"||candidate!==current||site!==current.site||party!==current.party||side!==current.side)return;
         if(JSON.stringify(w)!==source){render();note("園況已變動，請重新確認");return;}
         edits.clear();
@@ -745,7 +746,7 @@ function render() {
         v.rebuild();
         v.focus(plan.added[0].id,plan.added[1]?.id);
         tab="";render();
-        note((plan.expansion.length?"已擴池 "+plan.expansion.length+" 格 · ":"")+"已引進"+species+" "+plan.added.length+" 隻 · 園區已暫停");
+        note((plan.expansion.length?"已"+work+" "+plan.expansion.length+" 格 · ":"")+"已引進"+species+" "+plan.added.length+" 隻 · 園區已暫停");
       },true);
     } else if(site!==undefined)shoreMark=mark(v,[site],{changed:[],errors:new Map([[site,"無法引進"]])});
     if(site!==undefined)action("重新選址",()=>{delete current.site;delete current.side;render();});

@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.90
+# Goal 2 · 霧溪谷 0.2.91
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -840,3 +840,7 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 ### 2026-12-30 · 0.2.90 · goal2 · 基準 94f1efd
 
 圖鑑 → 試算成體引進 → 比較擴池與取食。src/pondPlan、admission、intakeStudy、intakePanel、forecast.worker、main 共用成體空間、四岸試算及一次付款。17 個水域案例有 11 園立即取得 44 個方案，6 園靠正常營運後可重試。虹鱒北岸最低健康從 86.2 提高到 100。10 個相關測試檔、建置、靜態檢查、觸控模擬購買和存讀通過，見 docs/pond-admission-0290.md。仍需既有落腳處，下一步檢查 24 個非水生空間案例及跨家族實景。90 候選、0 正式，素材未變，未部署，iPhone 待驗。
+
+### 2026-12-30 · 0.2.91 · goal2 · 基準 fe746de
+
+圖鑑 → 試算成體引進 → 比較擴欄與取食。src/penPlan、admission、intakeStudy、intakePanel、brushPanel、main 支援外移圍欄、落腳與施工預覽及一次付款。24 園 72 案補足成年面積，其中 17 園需先營運籌款。5 園再改落腳處均提高兩天最低健康，普氏野馬與平原斑馬仍低於 100，後續檢查取食競爭與跨家族實景。14 個測試檔、建置、靜態檢查及普氏野馬觸控模擬存讀通過。指令與限制見 docs/pen-admission-0291.md。90 候選、0 正式，資產不變。未部署，iPhone 待驗。

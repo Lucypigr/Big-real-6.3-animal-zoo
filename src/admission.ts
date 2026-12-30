@@ -1,3 +1,4 @@
+import { penPlan } from "./penPlan.ts";
 import { pondPlan } from "./pondPlan.ts";
 import { catalog, edit, type Species, type World } from "./world.ts";
 import { begin, familySpace } from "./family.ts";
@@ -44,15 +45,20 @@ export function admission(
     places.push(peer);
   }
   const expansion: number[] = [];
+  const wall: number[] = [];
   const purchase = w.cash - next.cash;
   if (side !== undefined) {
     if (!Number.isInteger(side) || side < 0 || side > 3)
       return { issue: "請選擇有效岸向" };
     // Place both residents before planning. The expanded pond must not
     // change the second placement or consume an extra breeding reservation.
-    const pond = pondPlan(next, first.id, side, "residents");
+    const pond =
+      catalog[species].domain === "陸地"
+        ? penPlan(next, first.id, side)
+        : pondPlan(next, first.id, side, "residents");
     if (!pond.next) return { issue: pond.issue };
     next = pond.next;
+    if ("wall" in pond && pond.wall) wall.push(...pond.wall);
     expansion.push(...pond.cells);
     first = next.animals[w.animals.length];
   }
@@ -106,12 +112,14 @@ export function admission(
       0,
       "引進 $" +
         purchase +
-        " · 擴池 " +
+        (wall.length ? " · 擴欄 " : " · 擴池 ") +
         expansion.length +
         " 格 $" +
         (w.cash - next.cash - purchase),
       "淺綠框 " + expansion.map(location).join("、") + " · 黃框為落腳處",
     );
+  if (wall.length)
+    lines.splice(3, 0, "藍框為外移圍欄  " + wall.map(location).join("、"));
   if (family)
     lines.push(
       "含一隻子代需 " +
@@ -125,6 +133,7 @@ export function admission(
     places,
     added,
     lines,
+    wall,
     expansion,
     gap: Math.max(0, report.reserved - report.space),
     cost: w.cash - next.cash,

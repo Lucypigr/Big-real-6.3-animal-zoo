@@ -35,7 +35,7 @@ type Hooks = {
 export function mark(
   v: View,
   cells: number[],
-  q?: Pick<BrushQuote, "errors" | "changed">,
+  q?: Pick<BrushQuote, "errors" | "changed"> & {wall?:number[]},
 ) {
   const positions: number[] = [],
     indices: number[] = [],
@@ -45,7 +45,7 @@ export function mark(
     const base = v.position(p);
     const tint = q?.errors.has(p)
       ? [1, 0.18, 0.11]
-      : affected.has(p)
+      : q?.wall?.includes(p) ? [0.42,0.66,1] : affected.has(p)
         ? [1, 0.81, 0.24]
         : [0.63, 0.89, 0.83];
     const offset = positions.length / 3;

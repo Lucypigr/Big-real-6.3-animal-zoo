@@ -1,6 +1,6 @@
 import { admission, type Party } from "./admission.ts";
 import { care } from "./care.ts";
-import { tick, x, z, type Species, type World } from "./world.ts";
+import { catalog, tick, x, z, type Species, type World } from "./world.ts";
 import { dayTicks } from "./finance.ts";
 
 // Snapshot the original cohort. Later births still move and consume food,
@@ -95,7 +95,11 @@ export function compareIntake(
     for (let side = 0; side < 4; side++) {
       const alt = admission(w, species, site, party, side);
       if (!alt.next) {
-        issues.push(shores[side] + "岸 · " + alt.issue);
+        issues.push(
+          shores[side] +
+            (catalog[species].domain === "陸地" ? "側 · " : "岸 · ") +
+            alt.issue,
+        );
         continue;
       }
       const key = alt.expansion

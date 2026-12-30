@@ -6,7 +6,7 @@ import {
   type IntakeRow,
 } from "./intakeStudy.ts";
 import { location } from "./plots.ts";
-import type { World, Species } from "./world.ts";
+import { catalog, type World, type Species } from "./world.ts";
 import type { Party } from "./admission.ts";
 
 const sites = (r: IntakeRow) => r.places.map(location).join("、");
@@ -33,8 +33,11 @@ export function intakePanel(
   back: (p?: number, side?: number) => void,
   expand = false,
 ) {
+  const land = catalog[species].domain === "陸地";
   const title = (r: IntakeRow) =>
-    r.side === undefined ? sites(r) : shores[r.side] + "岸 · 合計 $" + r.cost;
+    r.side === undefined
+      ? sites(r)
+      : shores[r.side] + (land ? "側優先 · 合計 $" : "岸 · 合計 $") + r.cost;
   const section = head.parentElement!;
   const snapshot = JSON.stringify(w);
   let worker: Worker | undefined;
@@ -62,9 +65,11 @@ export function intakePanel(
       reset(
         species +
           (expand
-            ? " · 擴池 " +
+            ? (land ? " · 擴欄 " : " · 擴池 ") +
               report.gap +
-              " 格，試算兩天\n優先沿指定岸向擴建，相同範圍只列一次。"
+              (land
+                ? " 格，試算兩天\n先建新欄再拆舊欄。指定側不足時由其他側補足。"
+                : " 格，試算兩天\n優先沿指定岸向擴建，相同範圍只列一次。")
             : " · 引進後兩天（1× 120 秒）\n同區原有個體與新成體，按方案查看每隻動物。") +
           "\n不引進 · " +
           summary(base),
@@ -121,7 +126,7 @@ export function intakePanel(
           "預覽 " +
             (choice.side === undefined
               ? sites(choice)
-              : shores[choice.side] + "岸擴池"),
+              : shores[choice.side] + (land ? "側擴欄" : "岸擴池")),
           () => {
             if (snapshot !== JSON.stringify(w)) return leave();
             back(choice.places[0], choice.side);
