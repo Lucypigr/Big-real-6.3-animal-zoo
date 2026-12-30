@@ -1,3 +1,4 @@
+import { protect, type WeatherInjury } from "./hazards.ts";
 import { resetWorkzone } from "./workzones.ts";
 import { workzonePanel } from "./workzonePanel.ts";
 import {blocked as clinicBlock} from "./clinic.ts";
@@ -15,7 +16,7 @@ import { active } from "./expedition.ts";
 import { healthText } from "./journal.ts";
 import { gate, x, z, type World } from "./world.ts";
 import {
-  bookWaterVisits, recentTreatments, bookFollowUp, cancelFollowUp,
+  bookInjuries, recentTreatments, bookFollowUp, cancelFollowUp,
   zones, toggleRelief, toggleCircuit,
   stopChecks, checkStatus, inZone,
   prioritizeVisit, visitQueue, recruit,
@@ -31,6 +32,10 @@ type Action = (
   run: () => void,
   active?: boolean,
 ) => HTMLButtonElement;
+function weatherNote(hit: WeatherInjury) {
+  return hit.kind + " · " + hit.at/10 + " 秒 · " + coords(hit.cell) +
+    (hit.kind === "熱浪" ? " 口渴 " : " 飢餓 ") + hit.need.toFixed(1);
+}
 const coords = (p: number) => x(p) + 1 + ", " + (z(p) + 1);
 export function vetStatus(w: World) {
   const v = w.vet;
@@ -135,7 +140,12 @@ export function vetPanel(
     const affected = w.animals.filter(b => b.waterInjury);
     if (page === "值班" && affected.length)
       rows.push("水質受損 " + affected.length + " 隻 · 請查水電管網並安排治療");
-    const roster=page==="水質" ? affected : page==="候診" && v
+    const thermal = page === "值班" || page === "冷熱" ? w.animals.filter(b=>b.weatherInjury) : [];
+    const event = w.hazards?.current;
+    const climate = event && event.kind !== "風暴" ? event : undefined;
+    const fee = climate && !climate.protected ? (w.time < climate.start ? 45 : 90) : 0;
+    if (page === "值班" && thermal.length) rows.push("冷熱受傷 " + thermal.length + " 隻 · 請安排巡診");
+    const roster=page==="冷熱" ? thermal : page==="水質" ? affected : page==="候診" && v
       ? v.orders.flatMap(id => w.animals.find(b=>b.id===id) ?? [])
       : page==="定期" ? w.animals.filter(b=>v?.rounds?.[b.id]) : [];
     if(offset>=roster.length)offset=0;
@@ -145,6 +155,19 @@ export function vetPanel(
     const plannedAt=a && !senior && Number.isFinite(seniorAt(a)) ? seniorAt(a) : 0;
     const remaining=comfortRemaining(w,selected);
     const elders=page==="定期"&&v?w.animals.filter(b=>inZone(b,v.zone,w)&&w.time>=seniorAt(b)):[];
+    if (v && page === "冷熱") {
+      rows.length = 0;
+      rows.push("冷熱照護 · 待治 " + roster.length + " 隻 · 藥料 " + v.stock,
+        climate ? climate.kind + (climate.protected ? " · 已部署溫控" :
+          fee === 45 ? "預警 · 提早部署可省 $45" : "中 · 部署溫控可阻止後續冷熱傷害") : "目前沒有熱浪或寒流",
+        "熱浪時檢查水岸，寒流時補滿食臺。口渴或飢餓超過 75 就有風險。溫控不會治好舊傷。");
+      for (const b of shown) {
+        const state = v.target === b.id ? "出診中" : v.orders.includes(b.id) ? "候診" :
+          !inZone(b,v.zone,w) ? "工作區外" : "待安排";
+        rows.push(b.species + " #" + b.id + " · 健康 " + healthText(b.health) +
+          " · " + state + "\n" + weatherNote(b.weatherInjury!));
+      }
+    }
     if (v && page === "水質") {
       rows.length = 0;
       rows.push("水質追蹤 · 待治 " + roster.length + " 隻 · 藥料 " + v.stock,
@@ -271,6 +294,7 @@ export function vetPanel(
             healthText(r.before) +
             " · " +
             r.outcome +
+            (r.weatherInjury ? "\n" + weatherNote(r.weatherInjury) : "") +
             (r.waterInjury ? "\n受損於 " + r.waterInjury.at / 10 + " 秒 · " +
               coords(r.waterInjury.cell) + " 缺損 " + r.waterInjury.loss : ""),
         );
@@ -284,6 +308,7 @@ export function vetPanel(
           " · 健康 " +
           healthText(a.health),
       );
+      if (a.weatherInjury) rows.push(weatherNote(a.weatherInjury));
       if (a.waterInjury) rows.push("最近水質受損 · " + a.waterInjury.at/10 +
         " 秒 · " + coords(a.waterInjury.cell) + " 缺損 " + a.waterInjury.loss +
         "。請修復淨水泵並治療，接觸防護無法改善水質。");
@@ -331,6 +356,7 @@ export function vetPanel(
     if (p.textContent !== text) p.textContent = text;
     const mode = [
       !!v,
+      page === "冷熱" ? fee : "",
       eligible.join("/"), follow.join("/"),
       page,
       v?.duty,
@@ -360,6 +386,7 @@ export function vetPanel(
     else if (page === "值班") {
       if (q) action("休養區進度", () => set("休養區"), true);
       action("個體名單", () => set("名單"), true);
+      action("冷熱照護", () => { offset=0; set("冷熱"); });
       action("水質追蹤", () => { offset=0; set("水質"); });
       action("預約候診", () => { offset=0; set("候診"); });
       action("定期巡檢", () => set("定期"));
@@ -383,9 +410,14 @@ export function vetPanel(
         v.zone=next;
         set(page, "現有出診結束後按新工作區派工");
       });
-    } else if (page === "水質") {
+    } else if (page === "水質" || page === "冷熱") {
+      if (page === "冷熱" && fee) action("部署溫控 $" + fee, () => {
+        if (!climate || w.hazards?.current !== climate || (w.time < climate.start ? 45 : 90) !== fee)
+          return set(page, "預警已變動，請重新確認費用");
+        set(page, protect(w));
+      });
       if (roster.length) action("批次預約受損個體", () => {
-        const result = bookWaterVisits(w);
+        const result = bookInjuries(w, page === "冷熱" ? "weatherInjury" : "waterInjury");
         set(page,"新增 " + result.added + " · 已安排 " + result.existing +
           (result.blocked.length ? " · 未排 " + result.blocked.length + " · " + result.blocked[0] : ""));
       },true);

@@ -821,3 +821,5 @@ src/fieldStation.ts 和 src/view.ts 的研究站、檢疫室、木構後場與�
 0.2.159 · 避難處沿用專案原創 src/shelterView.ts 棚架、座椅及燈號，新增 src/view.ts 路旁基座和入口標線。src/scuteAge.ts 使用既有 terrapin.py 與 river.py 製作的模型，原創年齡視覺設計，無新增外部素材或費用。docs/field-02159 為本專案實景。
 
 0.2.160 · src/view.ts 備藥庫為本專案原創程序建模，含百葉、面向診療站的移交門及屋面標記。docs/field-02160 為本專案遊戲截圖。未引入外部資產及費用。
+
+0.2.161 · docs/field-02161 為本專案赤狐示範園與冷熱照護面板實景，未新增外部素材或費用。

@@ -10,6 +10,7 @@ import {
   type Ward,
   type Clearance,
 } from "./ward.ts";
+import { validWeatherInjury } from "./hazards.ts";
 import { validWaterInjury } from "./utilities.ts";
 import { illnessCost } from "./traits.ts";
 import { allocate } from "./finance.ts";
@@ -89,11 +90,13 @@ const symptoms = [
   "缺水",
   "飢餓",
   "水質受損",
+  "熱浪脫水", "寒流失養",
   "體況受損",
 ] as const;
 type Diagnosis = (typeof symptoms)[number];
 const results = ["正常", "缺藥", "已治療", "手動接手"] as const;
 type RecordRow = {
+  weatherInjury?: Animal["weatherInjury"];
   waterInjury?: Animal["waterInjury"];
   id: number;
   at: number;
@@ -267,7 +270,10 @@ export function request(w: World, id: number) {
 // Keep each admission on the normal dispatch path, including reachability,
 // existing appointments, work zones and emergency precedence.
 export function bookWaterVisits(w: World) {
-  const patients = w.animals.filter(a => a.waterInjury)
+  return bookInjuries(w, "waterInjury");
+}
+export function bookInjuries(w: World, field: "waterInjury" | "weatherInjury") {
+  const patients = w.animals.filter(a => a[field])
     .sort((a,b) => a.health - b.health || a.id - b.id);
   let added = 0, existing = 0;
   const blocked: string[] = [];
@@ -338,6 +344,7 @@ function finding(w: World, a: Animal): Diagnosis {
   if (w.vet!.cases[a.id]) return "棲熱";
   if (a.health >= 100) return "健檢正常";
   if (a.waterInjury || (w.utilities?.waterLoss[a.p] ?? 0) > 50) return "水質受損";
+  if (a.weatherInjury) return a.weatherInjury.kind === "熱浪" ? "熱浪脫水" : "寒流失養";
   if (a.hunger > 85 && a.thirst > 85) return "飲食失衡";
   if (a.thirst > 85) return "缺水";
   if (a.hunger > 85) return "飢餓";
@@ -349,6 +356,7 @@ function record(w: World, v: Vet, a: Animal, outcome: RecordRow["outcome"]) {
     at: w.time,
     before: a.health,
     finding: finding(w, a),
+    ...(a.weatherInjury ? {weatherInjury: {...a.weatherInjury}} : {}),
     ...(a.waterInjury ? {waterInjury: {...a.waterInjury}} : {}),
     outcome,
   });
@@ -389,7 +397,7 @@ export function cancelFollowUp(w: World, id: number) {
 export function manualVet(w: World, a: Animal) {
   const v = w.vet!;
   if (v.followUp?.[a.id]) v.followUp[a.id] = w.time + recoveryWindow;
-  if (a.waterInjury || v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
+  if (a.weatherInjury || a.waterInjury || v.cases[a.id] || v.target === a.id || v.orders.includes(a.id))
     record(w, v, a, "手動接手");
   revoke(w, a.id);
   delete v.cases[a.id];
@@ -413,6 +421,7 @@ function finish(w: World, v: Vet, a: Animal) {
     v.treatments++;
     logEvent(a, w.time, "治療", a.health);
     a.health = 100;
+    delete a.weatherInjury;
     delete a.waterInjury;
     delete v.cases[a.id];
   }
@@ -449,6 +458,11 @@ export function vetHolds(w: World, a: Animal) {
   const v = w.vet;
   if (v?.target !== a.id) return false;
   if (v.progress > 0) return true;
+  // Let an idle amphibious patient wait for the medic's reserved final step. Do not
+  // interrupt meals, travel, social contact or a swimmer's breathing cycle.
+  if (a.weatherInjury && catalog[a.species].domain === "兩棲" &&
+      !a.t && !a.passage && !a.timer && !a.contact && v.staff.t &&
+      links(w, a.p).includes(v.staff.path[0])) return true;
   // A critical bird can wait on landing when the medic is one step
   // from an examination site. Never interrupt flight or hold it across
   // a blocked route. Only the normal on-site exam can dispense medicine.
@@ -795,6 +809,11 @@ export function validVet(w: World) {
         Number.isFinite(r.before) &&
         r.before >= 0 &&
         r.before <= 100 &&
+        validWeatherInjury(w,r.weatherInjury,r.at) &&
+        (r.weatherInjury === undefined
+          ? r.finding !== "熱浪脫水" && r.finding !== "寒流失養"
+          : r.before < 100 && (r.finding === "棲熱" || r.finding === "水質受損" ||
+            r.finding === (r.weatherInjury.kind === "熱浪" ? "熱浪脫水" : "寒流失養"))) &&
         validWaterInjury(w,r.waterInjury,r.at) &&
         (r.waterInjury === undefined || (r.before < 100 &&
           (r.finding === "水質受損" || r.finding === "棲熱"))) &&

@@ -234,6 +234,7 @@ type Animal = Mobile & {
   thirst: number;
   energy: number;
   health: number;
+  weatherInjury?: import("./hazards.ts").WeatherInjury;
   waterInjury?: { at: number; cell: number; loss: number };
   action: string;
   timer: number;
@@ -568,6 +569,7 @@ export function edit(
     logEvent(a, w.time, "治療", a.health);
     if (w.life) delete w.life.critical[a.id];
     a.health = 100;
+    delete a.weatherInjury;
     delete a.waterInjury;
   } else {
     if (

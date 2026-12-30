@@ -1,7 +1,8 @@
+import { bookInjuries, recruit } from "../src/vet.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo, tick, type World } from "../src/world.ts";
-import { openLedger } from "../src/finance.ts";
+import { demo, edit, tick, type World } from "../src/world.ts";
+import { borrow, openLedger } from "../src/finance.ts";
 import {
   network,
   recharge,
@@ -120,4 +121,70 @@ test("自動預警依區域發動，關閉四季保留當前事件，冷熱應�
     advance(w, 200);
     reload(w);
   }
+});
+
+function forecast(region: 4 | 5) {
+  const w = demo("赤狐");
+  w.time = (region === 4 ? 3 : 9) * 600 - 1;
+  assert.equal(borrow(w, 3600), "");
+  w.open = false;
+  w.climate = { version: 1, region, seed: 3 };
+  toggleDisasters(w);
+  const kind = region === 4 ? "熱浪" : "寒流";
+  while (w.time < 7200 && w.hazards?.current?.kind !== kind) tick(w);
+  assert.equal(w.hazards?.current?.kind, kind);
+  assert.equal(recruit(w), "");
+  w.vet!.auto = false;
+  advance(w, 99);
+  w.animals[0][region === 4 ? "thirst" : "hunger"] = 80;
+  return w;
+}
+test("冷熱受傷依實際傷害記錄，溫控預防、事後批次預約及回診病歷", () => {
+  for (const region of [4, 5] as const) {
+    const w = forecast(region),
+      safe = reload(w);
+    const money = w.cash;
+    protect(safe);
+    assert.equal(safe.cash, money - 45);
+    tick(safe);
+    assert.equal(safe.animals[0].weatherInjury, undefined);
+    tick(w);
+    const beforeDeployment = w.cash;
+    const a = w.animals[0];
+    const hit = a.weatherInjury!;
+    assert.equal(hit.need, 80);
+    assert.equal(hit.at, w.time);
+    protect(w);
+    assert.equal(w.cash, beforeDeployment - 90);
+    a.hunger = a.thirst = 20;
+    const r = reload(w);
+    assert.equal(bookInjuries(r, "weatherInjury").added, 1);
+    assert.equal(bookInjuries(r, "weatherInjury").existing, 1);
+    for (let i = 0; i < 900 && !r.vet!.treatments; i++) tick(r);
+    assert.equal(r.vet!.stock, 1);
+    assert.equal(r.animals[0].weatherInjury, undefined);
+    const record = reload(r).vet!.history.at(-1)!;
+    assert.equal(record.finding, region === 4 ? "熱浪脫水" : "寒流失養");
+    assert.deepEqual(record.weatherInjury, hit);
+    r.vet!.history.at(-1)!.weatherInjury!.need = 75;
+    assert.throws(() => reload(r));
+  }
+});
+test("急救接手保留災害病歷，拒絕未來、錯格與虛構傷害", () => {
+  const w = forecast(4);
+  tick(w);
+  for (const patch of [
+    { at: w.time + 20 },
+    { cell: -1 },
+    { kind: "風暴" },
+    { need: 101 },
+    { start: w.time - 1 },
+  ]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.animals[0].weatherInjury!, patch);
+    assert.throws(() => reload(bad));
+  }
+  assert.equal(edit(w, w.animals[0].p, "治療"), "");
+  assert.equal(w.animals[0].weatherInjury, undefined);
+  assert.equal(reload(w).vet!.history.at(-1)?.outcome, "手動接手");
 });

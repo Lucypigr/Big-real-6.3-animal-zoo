@@ -8,6 +8,22 @@ import { active } from "./expedition.ts";
 
 const kinds = ["風暴", "熱浪", "寒流"] as const;
 type Kind = (typeof kinds)[number];
+export type WeatherInjury = {
+  kind: "熱浪" | "寒流";
+  start: number;
+  at: number;
+  cell: number;
+  need: number;
+};
+export function validWeatherInjury(w: World, hit: WeatherInjury | undefined, at: number) {
+  return hit === undefined || (!!hit &&
+    (hit.kind === "熱浪" || hit.kind === "寒流") &&
+    Number.isSafeInteger(hit.start) && hit.start >= 100 &&
+    Number.isSafeInteger(hit.at) && hit.at >= hit.start && hit.at <= at &&
+    hit.at - hit.start < 200 && (hit.at - hit.start) % 20 === 0 &&
+    Number.isSafeInteger(hit.cell) && !!w.land[hit.cell] &&
+    Number.isFinite(hit.need) && hit.need > 75 && hit.need <= 100);
+}
 type Incident = {
   kind: Kind;
   start: number;
@@ -146,7 +162,10 @@ export function disasterTick(w: World) {
     if (i.kind !== "風暴" && !active(w, "福利保護")) {
       for (const a of w.animals) {
         const value = i.kind === "熱浪" ? a.thirst : a.hunger;
-        if (value > 75 && (!installed(w,i.kind) || dt % 40 === 0)) a.health = Math.max(0, a.health - 1);
+        if (a.health > 0 && value > 75 && (!installed(w,i.kind) || dt % 40 === 0)) {
+          a.weatherInjury = { kind: i.kind, start: i.start, at: w.time, cell: a.p, need: value };
+          a.health = Math.max(0, a.health - 1);
+        }
       }
     }
   }

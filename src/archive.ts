@@ -44,7 +44,7 @@ import { isAirBreather, surfaceTicks } from "./ichthyosaurs.ts";
 import { validOutings } from "./outing.ts";
 import { validWorkshop } from "./workshop.ts";
 import { validTraining } from "./tutorial.ts";
-import { validHazards } from "./hazards.ts";
+import { validWeatherInjury, validHazards } from "./hazards.ts";
 import { validClimate } from "./climate.ts";
 import { validTransport } from "./transport.ts";
 import { validGroup } from "./federation.ts";
@@ -228,6 +228,8 @@ function parse(
           )) &&
         int(a.timer) &&
         (a.waterInjury === undefined || a.health < 100) &&
+        (a.weatherInjury === undefined || a.health < 100) &&
+        validWeatherInjury(w,a.weatherInjury,w.time) &&
         validWaterInjury(w,a.waterInjury,w.time) &&
         [a.thirst, a.hunger, a.energy, a.health].every(
           (v) => Number.isFinite(v) && v >= 0 && v <= 100,
