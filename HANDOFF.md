@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.139
+# Goal 2 · 霧溪谷 0.2.140
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -1061,3 +1061,7 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 ### 2026-12-30 · 0.2.139 · goal2 · 基準 8586cff
 
 巨刺龍與巴山龍各三階，存檔可選示範園，圖鑑試算同址比較，長身陸生配對優先分開落腳。tools/stegosaur.py、src/stegosaurs.ts、world.ts、admission.ts、siteSpecies.ts。107 候選（現代 58、史前 49）、29 共用家族、321 GLB，正式 0。工廠 60 次清單驗證、55 項測試、107 園與 107 種繁育、建置、兩種關鍵畫面與觸控比較通過，見 docs/plates-02139.md。未發布，未實機。後續推進史前家族與營運，保留正式品質及效能驗收。
+
+### 2026-12-30 · 0.2.140 · goal2 · 基準 a664384
+
+圖鑑 → 試算成體引進 → 選址 → 同址比較物種 → 比較兩天營運。src/speciesStudy.ts、speciesStudyPanel.ts、forecast.worker.js 與 intakeStudy.ts 共用正式模擬，分列原有和新引進動物、觀賞與現金。50 項測試、107 種同址重播、建置、靜態資源和兩條觸控路徑通過。詳見 docs/species-study-02140.md。107 候選，0 正式，未部署。下一階段持續推進史前物種和未完系統，保留正式驗收與 iPhone 缺口。

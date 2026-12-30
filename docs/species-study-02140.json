@@ -1,0 +1,2271 @@
+{
+  "baselines": {
+    "aviary": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "school": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "percid": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "koi": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "fox": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "equid": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "permian": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "sail": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "river": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "catshark": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "cervid": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "ichthyosaur": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "pterosaur": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "terrapin": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "ceratopsian": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "dromaeosaur": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "plesiosaur": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "mosasaur": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "cetacean": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "stegosaur": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "skate": {
+      "cost": 0,
+      "cash": 3230,
+      "minCash": 3230,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "felid": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "bovid": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "ankylosaur": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "bear": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "hadrosaur": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "primate": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "sauropod": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    },
+    "elephant": {
+      "cost": 0,
+      "cash": 4978,
+      "minCash": 4978,
+      "views": 0,
+      "newcomers": 0,
+      "tickets": 0
+    }
+  },
+  "rows": [
+    {
+      "family": "aviary",
+      "species": "黑鳶",
+      "result": {
+        "cost": 1140,
+        "cash": 4763,
+        "minCash": 4210,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 71
+        }
+      }
+    },
+    {
+      "family": "aviary",
+      "species": "白腹海鵰",
+      "result": {
+        "cost": 1360,
+        "cash": 4543,
+        "minCash": 3990,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 71
+        }
+      }
+    },
+    {
+      "family": "aviary",
+      "species": "哈斯特鷹",
+      "result": {
+        "cost": 1700,
+        "cash": 4203,
+        "minCash": 3650,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 73
+        }
+      }
+    },
+    {
+      "family": "school",
+      "species": "虹鱒",
+      "result": {
+        "cost": 420,
+        "cash": 3735,
+        "minCash": 3410,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "school",
+      "species": "北極紅點鮭",
+      "result": {
+        "cost": 480,
+        "cash": 3675,
+        "minCash": 3350,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "school",
+      "species": "北極茴魚",
+      "result": {
+        "cost": 460,
+        "cash": 3570,
+        "minCash": 3370,
+        "views": 22,
+        "newcomers": 22,
+        "tickets": 800,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "percid",
+      "species": "河鱸",
+      "result": {
+        "cost": 490,
+        "cash": 3540,
+        "minCash": 3340,
+        "views": 22,
+        "newcomers": 22,
+        "tickets": 800,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "percid",
+      "species": "黃鱸",
+      "result": {
+        "cost": 450,
+        "cash": 3605,
+        "minCash": 3380,
+        "views": 22,
+        "newcomers": 22,
+        "tickets": 825,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "percid",
+      "species": "玻璃梭鱸",
+      "result": {
+        "cost": 680,
+        "cash": 3450,
+        "minCash": 3150,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "koi",
+      "species": "錦鯉",
+      "result": {
+        "cost": 360,
+        "cash": 3770,
+        "minCash": 3470,
+        "views": 27,
+        "newcomers": 27,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "koi",
+      "species": "歐鯽",
+      "result": {
+        "cost": 330,
+        "cash": 3825,
+        "minCash": 3500,
+        "views": 30,
+        "newcomers": 30,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "koi",
+      "species": "草魚",
+      "result": {
+        "cost": 490,
+        "cash": 3640,
+        "minCash": 3340,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "fox",
+      "species": "赤狐",
+      "result": {
+        "cost": 1060,
+        "cash": 4843,
+        "minCash": 4290,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 60
+        }
+      }
+    },
+    {
+      "family": "fox",
+      "species": "北極狐",
+      "result": {
+        "cost": 1280,
+        "cash": 4623,
+        "minCash": 4070,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 62
+        }
+      }
+    },
+    {
+      "family": "equid",
+      "species": "普氏野馬",
+      "result": {
+        "cost": 1300,
+        "cash": 4603,
+        "minCash": 4050,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 68
+        }
+      }
+    },
+    {
+      "family": "equid",
+      "species": "平原斑馬",
+      "result": {
+        "cost": 1220,
+        "cash": 4683,
+        "minCash": 4130,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 66
+        }
+      }
+    },
+    {
+      "family": "equid",
+      "species": "格氏斑馬",
+      "result": {
+        "cost": 1420,
+        "cash": 4483,
+        "minCash": 3930,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 65
+        }
+      }
+    },
+    {
+      "family": "equid",
+      "species": "山斑馬",
+      "result": {
+        "cost": 1340,
+        "cash": 4563,
+        "minCash": 4010,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 69
+        }
+      }
+    },
+    {
+      "family": "permian",
+      "species": "楔齒龍",
+      "result": {
+        "cost": 1360,
+        "cash": 4543,
+        "minCash": 3990,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 64
+        }
+      }
+    },
+    {
+      "family": "permian",
+      "species": "切齒龍",
+      "result": {
+        "cost": 1440,
+        "cash": 4463,
+        "minCash": 3910,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 62
+        }
+      }
+    },
+    {
+      "family": "permian",
+      "species": "櫛椎龍",
+      "result": {
+        "cost": 1500,
+        "cash": 4403,
+        "minCash": 3850,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 66
+        }
+      }
+    },
+    {
+      "family": "permian",
+      "species": "基龍",
+      "result": {
+        "cost": 1390,
+        "cash": 4513,
+        "minCash": 3960,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 116
+        }
+      }
+    },
+    {
+      "family": "sail",
+      "species": "異齒龍",
+      "result": {
+        "cost": 1520,
+        "cash": 4383,
+        "minCash": 3830,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 90
+        }
+      }
+    },
+    {
+      "family": "sail",
+      "species": "盧佩龍",
+      "result": {
+        "cost": 1330,
+        "cash": 4573,
+        "minCash": 4020,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 68
+        }
+      }
+    },
+    {
+      "family": "river",
+      "species": "灣鱷",
+      "result": {
+        "cost": 1000,
+        "cash": 4903,
+        "minCash": 4350,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 38
+        }
+      }
+    },
+    {
+      "family": "river",
+      "species": "密西西比短吻鱷",
+      "result": {
+        "cost": 930,
+        "cash": 4973,
+        "minCash": 4420,
+        "views": 29,
+        "newcomers": 29,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 40
+        }
+      }
+    },
+    {
+      "family": "river",
+      "species": "澳洲淡水鱷",
+      "result": {
+        "cost": 790,
+        "cash": 5113,
+        "minCash": 4560,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 34
+        }
+      }
+    },
+    {
+      "family": "river",
+      "species": "古巴鱷",
+      "result": {
+        "cost": 1030,
+        "cash": 4873,
+        "minCash": 4320,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 31
+        }
+      }
+    },
+    {
+      "family": "river",
+      "species": "馬來長吻鱷",
+      "result": {
+        "cost": 1070,
+        "cash": 4833,
+        "minCash": 4280,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 37
+        }
+      }
+    },
+    {
+      "family": "catshark",
+      "species": "小斑貓鯊",
+      "result": {
+        "cost": 780,
+        "cash": 3375,
+        "minCash": 3050,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "catshark",
+      "species": "條紋貓鯊",
+      "result": {
+        "cost": 890,
+        "cash": 3240,
+        "minCash": 2940,
+        "views": 27,
+        "newcomers": 27,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "catshark",
+      "species": "豹紋貓鯊",
+      "result": {
+        "cost": 850,
+        "cash": 3305,
+        "minCash": 2980,
+        "views": 30,
+        "newcomers": 30,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "catshark",
+      "species": "大斑貓鯊",
+      "result": {
+        "cost": 1020,
+        "cash": 3135,
+        "minCash": 2810,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "catshark",
+      "species": "鏈紋貓鯊",
+      "result": {
+        "cost": 700,
+        "cash": 3455,
+        "minCash": 3130,
+        "views": 30,
+        "newcomers": 30,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "cervid",
+      "species": "梅花鹿",
+      "result": {
+        "cost": 920,
+        "cash": 4983,
+        "minCash": 4430,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 62
+        }
+      }
+    },
+    {
+      "family": "cervid",
+      "species": "印度花鹿",
+      "result": {
+        "cost": 980,
+        "cash": 4923,
+        "minCash": 4370,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 61
+        }
+      }
+    },
+    {
+      "family": "cervid",
+      "species": "白尾鹿",
+      "result": {
+        "cost": 1040,
+        "cash": 4863,
+        "minCash": 4310,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 61
+        }
+      }
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "普通魚龍",
+      "result": {
+        "cost": 1230,
+        "cash": 2925,
+        "minCash": 2600,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "狹翼魚龍",
+      "result": {
+        "cost": 1280,
+        "cash": 2825,
+        "minCash": 2550,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "混魚龍",
+      "result": {
+        "cost": 1110,
+        "cash": 2995,
+        "minCash": 2720,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "細吻魚龍",
+      "result": {
+        "cost": 1350,
+        "cash": 2805,
+        "minCash": 2480,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "ichthyosaur",
+      "species": "豪夫魚龍",
+      "result": {
+        "cost": 1190,
+        "cash": 2890,
+        "minCash": 2640,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 850,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "pterosaur",
+      "species": "喙嘴翼龍",
+      "result": {
+        "cost": 1210,
+        "cash": 4693,
+        "minCash": 4140,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 71
+        }
+      }
+    },
+    {
+      "family": "pterosaur",
+      "species": "矛頜翼龍",
+      "result": {
+        "cost": 1160,
+        "cash": 4743,
+        "minCash": 4190,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 73
+        }
+      }
+    },
+    {
+      "family": "pterosaur",
+      "species": "真雙型齒翼龍",
+      "result": {
+        "cost": 1000,
+        "cash": 4903,
+        "minCash": 4350,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 69
+        }
+      }
+    },
+    {
+      "family": "pterosaur",
+      "species": "掘頜龍",
+      "result": {
+        "cost": 1054,
+        "cash": 4849,
+        "minCash": 4296,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 71
+        }
+      }
+    },
+    {
+      "family": "pterosaur",
+      "species": "曲頜形翼龍",
+      "result": {
+        "cost": 1328,
+        "cash": 4575,
+        "minCash": 4022,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 68
+        }
+      }
+    },
+    {
+      "family": "terrapin",
+      "species": "巴西龜",
+      "result": {
+        "cost": 460,
+        "cash": 5443,
+        "minCash": 4890,
+        "views": 29,
+        "newcomers": 29,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 43
+        }
+      }
+    },
+    {
+      "family": "terrapin",
+      "species": "錦龜",
+      "result": {
+        "cost": 510,
+        "cash": 5393,
+        "minCash": 4840,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 45
+        }
+      }
+    },
+    {
+      "family": "terrapin",
+      "species": "鑽紋龜",
+      "result": {
+        "cost": 650,
+        "cash": 5203,
+        "minCash": 4700,
+        "views": 27,
+        "newcomers": 27,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 41
+        }
+      }
+    },
+    {
+      "family": "terrapin",
+      "species": "北美地圖龜",
+      "result": {
+        "cost": 640,
+        "cash": 5263,
+        "minCash": 4710,
+        "views": 29,
+        "newcomers": 29,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 40
+        }
+      }
+    },
+    {
+      "family": "terrapin",
+      "species": "佛羅里達紅腹龜",
+      "result": {
+        "cost": 688,
+        "cash": 5215,
+        "minCash": 4662,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 45
+        }
+      }
+    },
+    {
+      "family": "ceratopsian",
+      "species": "祖尼角龍",
+      "result": {
+        "cost": 1650,
+        "cash": 4253,
+        "minCash": 3700,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 67
+        }
+      }
+    },
+    {
+      "family": "ceratopsian",
+      "species": "原角龍",
+      "result": {
+        "cost": 1436,
+        "cash": 4467,
+        "minCash": 3914,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 68
+        }
+      }
+    },
+    {
+      "family": "ceratopsian",
+      "species": "纖角龍",
+      "result": {
+        "cost": 1328,
+        "cash": 4575,
+        "minCash": 4022,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 63
+        }
+      }
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "迅猛龍",
+      "result": {
+        "cost": 1710,
+        "cash": 4193,
+        "minCash": 3640,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 60
+        }
+      }
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "恐爪龍",
+      "result": {
+        "cost": 1970,
+        "cash": 3933,
+        "minCash": 3380,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 96
+        }
+      }
+    },
+    {
+      "family": "dromaeosaur",
+      "species": "振元龍",
+      "result": {
+        "cost": 1584,
+        "cash": 4319,
+        "minCash": 3766,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 62
+        }
+      }
+    },
+    {
+      "family": "plesiosaur",
+      "species": "蛇頸龍",
+      "result": {
+        "cost": 1520,
+        "cash": 2635,
+        "minCash": 2310,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "plesiosaur",
+      "species": "海洋龍",
+      "result": {
+        "cost": 1180,
+        "cash": 2900,
+        "minCash": 2650,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 850,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "plesiosaur",
+      "species": "絲萊龍",
+      "result": {
+        "cost": 1440,
+        "cash": 2665,
+        "minCash": 2390,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "plesiosaur",
+      "species": "小鎖龍",
+      "result": {
+        "cost": 1500,
+        "cash": 2605,
+        "minCash": 2330,
+        "views": 25,
+        "newcomers": 25,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "plesiosaur",
+      "species": "始蛇頸龍",
+      "result": {
+        "cost": 1330,
+        "cash": 2825,
+        "minCash": 2500,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "mosasaur",
+      "species": "硬椎龍",
+      "result": {
+        "cost": 1498,
+        "cash": 2657,
+        "minCash": 2332,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "mosasaur",
+      "species": "龍骨齒龍",
+      "result": {
+        "cost": 1364,
+        "cash": 2766,
+        "minCash": 2466,
+        "views": 29,
+        "newcomers": 29,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "mosasaur",
+      "species": "磷酸鹽龍",
+      "result": {
+        "cost": 1416,
+        "cash": 2739,
+        "minCash": 2414,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "mosasaur",
+      "species": "阿氏海蜥",
+      "result": {
+        "cost": 1432,
+        "cash": 2723,
+        "minCash": 2398,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "mosasaur",
+      "species": "長吻伸展龍",
+      "result": {
+        "cost": 1522,
+        "cash": 2633,
+        "minCash": 2308,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "cetacean",
+      "species": "港灣鼠海豚",
+      "result": {
+        "cost": 1216,
+        "cash": 2939,
+        "minCash": 2614,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "cetacean",
+      "species": "黑白海豚",
+      "result": {
+        "cost": 1250,
+        "cash": 2905,
+        "minCash": 2580,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "cetacean",
+      "species": "赫氏矮海豚",
+      "result": {
+        "cost": 1350,
+        "cash": 2805,
+        "minCash": 2480,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "stegosaur",
+      "species": "釘狀龍",
+      "result": {
+        "cost": 2070,
+        "cash": 3758,
+        "minCash": 3280,
+        "views": 29,
+        "newcomers": 29,
+        "tickets": 850,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 102
+        }
+      }
+    },
+    {
+      "family": "stegosaur",
+      "species": "華陽龍",
+      "result": {
+        "cost": 1990,
+        "cash": 3913,
+        "minCash": 3360,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 98
+        }
+      }
+    },
+    {
+      "family": "stegosaur",
+      "species": "重慶龍",
+      "result": {
+        "cost": 1910,
+        "cash": 3993,
+        "minCash": 3440,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 98
+        }
+      }
+    },
+    {
+      "family": "stegosaur",
+      "species": "巨刺龍",
+      "result": {
+        "cost": 2240,
+        "cash": 3663,
+        "minCash": 3110,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 104
+        }
+      }
+    },
+    {
+      "family": "stegosaur",
+      "species": "巴山龍",
+      "result": {
+        "cost": 1840,
+        "cash": 4063,
+        "minCash": 3510,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 94
+        }
+      }
+    },
+    {
+      "family": "skate",
+      "species": "棘背鰩",
+      "result": {
+        "cost": 990,
+        "cash": 3165,
+        "minCash": 2840,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "skate",
+      "species": "波紋鰩",
+      "result": {
+        "cost": 1150,
+        "cash": 3005,
+        "minCash": 2680,
+        "views": 30,
+        "newcomers": 30,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "skate",
+      "species": "斑點鰩",
+      "result": {
+        "cost": 840,
+        "cash": 3315,
+        "minCash": 2990,
+        "views": 30,
+        "newcomers": 30,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "skate",
+      "species": "金斑鰩",
+      "result": {
+        "cost": 1190,
+        "cash": 2965,
+        "minCash": 2640,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "skate",
+      "species": "藍眼斑鰩",
+      "result": {
+        "cost": 950,
+        "cash": 3155,
+        "minCash": 2880,
+        "views": 27,
+        "newcomers": 27,
+        "tickets": 875,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 1
+        }
+      }
+    },
+    {
+      "family": "felid",
+      "species": "虎",
+      "result": {
+        "cost": 1560,
+        "cash": 4343,
+        "minCash": 3790,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 57
+        }
+      }
+    },
+    {
+      "family": "felid",
+      "species": "花豹",
+      "result": {
+        "cost": 1388,
+        "cash": 4515,
+        "minCash": 3962,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 55
+        }
+      }
+    },
+    {
+      "family": "felid",
+      "species": "美洲獅",
+      "result": {
+        "cost": 1304,
+        "cash": 4599,
+        "minCash": 4046,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 57
+        }
+      }
+    },
+    {
+      "family": "felid",
+      "species": "獵豹",
+      "result": {
+        "cost": 1496,
+        "cash": 4407,
+        "minCash": 3854,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 54
+        }
+      }
+    },
+    {
+      "family": "felid",
+      "species": "雪豹",
+      "result": {
+        "cost": 1632,
+        "cash": 4271,
+        "minCash": 3718,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 58
+        }
+      }
+    },
+    {
+      "family": "bovid",
+      "species": "南非劍羚",
+      "result": {
+        "cost": 1286,
+        "cash": 4617,
+        "minCash": 4064,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 62
+        }
+      }
+    },
+    {
+      "family": "bovid",
+      "species": "彎角劍羚",
+      "result": {
+        "cost": 1434,
+        "cash": 4469,
+        "minCash": 3916,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 61
+        }
+      }
+    },
+    {
+      "family": "bovid",
+      "species": "旋角羚",
+      "result": {
+        "cost": 1388,
+        "cash": 4515,
+        "minCash": 3962,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 63
+        }
+      }
+    },
+    {
+      "family": "ankylosaur",
+      "species": "甲龍",
+      "result": {
+        "cost": 2350,
+        "cash": 3553,
+        "minCash": 3000,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 96.5000000000002,
+          "wait": 254
+        }
+      }
+    },
+    {
+      "family": "ankylosaur",
+      "species": "包頭龍",
+      "result": {
+        "cost": 2110,
+        "cash": 3793,
+        "minCash": 3240,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 100
+        }
+      }
+    },
+    {
+      "family": "ankylosaur",
+      "species": "祖魯龍",
+      "result": {
+        "cost": 2230,
+        "cash": 3673,
+        "minCash": 3120,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 100
+        }
+      }
+    },
+    {
+      "family": "bear",
+      "species": "棕熊",
+      "result": {
+        "cost": 1630,
+        "cash": 4248,
+        "minCash": 3720,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 900,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 59
+        }
+      }
+    },
+    {
+      "family": "bear",
+      "species": "亞洲黑熊",
+      "result": {
+        "cost": 1380,
+        "cash": 4523,
+        "minCash": 3970,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 57
+        }
+      }
+    },
+    {
+      "family": "bear",
+      "species": "洞熊",
+      "result": {
+        "cost": 2140,
+        "cash": 3763,
+        "minCash": 3210,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 61
+        }
+      }
+    },
+    {
+      "family": "hadrosaur",
+      "species": "副櫛龍",
+      "result": {
+        "cost": 2390,
+        "cash": 3513,
+        "minCash": 2960,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 88
+        }
+      }
+    },
+    {
+      "family": "hadrosaur",
+      "species": "冠龍",
+      "result": {
+        "cost": 2350,
+        "cash": 3553,
+        "minCash": 3000,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 82
+        }
+      }
+    },
+    {
+      "family": "hadrosaur",
+      "species": "埃德蒙頓龍",
+      "result": {
+        "cost": 2414,
+        "cash": 3489,
+        "minCash": 2936,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 88
+        }
+      }
+    },
+    {
+      "family": "primate",
+      "species": "臺灣獼猴",
+      "result": {
+        "cost": 852,
+        "cash": 5051,
+        "minCash": 4498,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 46
+        }
+      }
+    },
+    {
+      "family": "primate",
+      "species": "日本獼猴",
+      "result": {
+        "cost": 828,
+        "cash": 5075,
+        "minCash": 4522,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 47
+        }
+      }
+    },
+    {
+      "family": "primate",
+      "species": "獅尾獼猴",
+      "result": {
+        "cost": 1168,
+        "cash": 4735,
+        "minCash": 4182,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 46
+        }
+      }
+    },
+    {
+      "family": "sauropod",
+      "species": "歐羅巴龍",
+      "result": {
+        "cost": 1746,
+        "cash": 4157,
+        "minCash": 3604,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 88
+        }
+      }
+    },
+    {
+      "family": "sauropod",
+      "species": "馬扎爾龍",
+      "result": {
+        "cost": 1822,
+        "cash": 4081,
+        "minCash": 3528,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 90
+        }
+      }
+    },
+    {
+      "family": "sauropod",
+      "species": "阿馬加龍",
+      "result": {
+        "cost": 1994,
+        "cash": 3909,
+        "minCash": 3356,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 99.70000000000002,
+          "wait": 230
+        }
+      }
+    },
+    {
+      "family": "elephant",
+      "species": "非洲草原象",
+      "result": {
+        "cost": 1878,
+        "cash": 4025,
+        "minCash": 3472,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 90
+        }
+      }
+    },
+    {
+      "family": "elephant",
+      "species": "亞洲象",
+      "result": {
+        "cost": 1790,
+        "cash": 4113,
+        "minCash": 3560,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 88
+        }
+      }
+    },
+    {
+      "family": "elephant",
+      "species": "長毛象",
+      "result": {
+        "cost": 1980,
+        "cash": 3923,
+        "minCash": 3370,
+        "views": 31,
+        "newcomers": 31,
+        "tickets": 925,
+        "incoming": {
+          "count": 2,
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 92
+        }
+      }
+    }
+  ]
+}

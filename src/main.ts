@@ -85,11 +85,12 @@ import { status as cleaningStatus } from "./cleaning.ts";
 import { protectSwitch } from "./sandbox.ts";
 import { itineraries, journeyPanel } from "./journeyPanel.ts";
 let journey = itineraries();
+import { speciesStudyPanel } from "./speciesStudyPanel.ts";
 import { siteSpecies } from "./siteSpecies.ts";
 import { admission, type Party } from "./admission.ts";
 import { fieldPanel, type FieldState } from "./fieldPanel.ts";
 import { receive, dispatch, escortStatus } from "./transfer.ts";
-let candidate: {compareSpecies?:boolean; species: keyof typeof catalog; site?:number; second?:number; split?:boolean; compact?:boolean; side?:number; expand?:boolean; party:Party} | undefined;
+let candidate: {studySpecies?:boolean; compareSpecies?:boolean; species: keyof typeof catalog; site?:number; second?:number; split?:boolean; compact?:boolean; side?:number; expand?:boolean; party:Party} | undefined;
 let field: FieldState = { filter: "全錄" };
 import { financePanel } from "./financePanel.ts";
 import { bears } from "./bears.ts";
@@ -330,6 +331,7 @@ function pick(p: number) {
   }
   if(tab==="引進試算" && candidate && paused){
     candidate.site=p;
+    candidate.studySpecies=false;
     delete candidate.side;delete candidate.second;
     candidate.compact=false;
     render();
@@ -734,6 +736,16 @@ function render() {
     const {species,site,party,side,second}=current;
     const work=catalog[species].domain==="陸地"?"擴欄":"擴池";
     if (current.compareSpecies && site !== undefined) {
+      if(current.studySpecies){
+        closeForecast=speciesStudyPanel(w,species,site,party,p,action,choice=>{
+          if(!paused || tab!=="引進試算" || current!==candidate || current.site!==site)return;
+          if(choice)candidate={species:choice,site,party};
+          else current.studySpecies=false;
+          render();
+        });
+        return;
+      }
+      action("比較兩天營運",()=>{current.studySpecies=true;render()});
       p.textContent = "同址比較 · "+(party==="一對" ? "雌雄一對" : "單隻"+party)+"\n比較相同體型類別的引進條件，點地圖可換位置。試算不扣款。";
       action("返回原試算",()=>{current.compareSpecies=false;render()});
       for(const row of siteSpecies(w,species,site,party)){

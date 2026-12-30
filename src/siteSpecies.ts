@@ -11,13 +11,7 @@ export function siteSpecies(
   site: number,
   party: Party,
 ) {
-  const family = rigContract(catalog[original].asset).family;
-  const group = [original];
-  for (const entry of rigContracts.values()) {
-    if (entry.family === family && entry.species !== original)
-      group.push(entry.species);
-  }
-  return group.map((species) => {
+  return comparableSpecies(original).map((species) => {
     const plan = admission(w, species, site, party);
     const model = catalog[species];
     const title =
@@ -30,4 +24,14 @@ export function siteSpecies(
     if (!plan.next) return { species, title, issue: plan.issue };
     return { species, title, cost: plan.cost, lines: plan.lines.slice(1) };
   });
+}
+
+export function comparableSpecies(original: Species) {
+  const family = rigContract(catalog[original].asset).family;
+  const group = [original];
+  for (const entry of rigContracts.values()) {
+    if (entry.family === family && entry.species !== original)
+      group.push(entry.species);
+  }
+  return group;
 }

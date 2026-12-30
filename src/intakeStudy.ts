@@ -15,7 +15,11 @@ import { dayTicks } from "./finance.ts";
 
 // Snapshot the original cohort. Later births still move and consume food,
 // but are not counted as animals that waited from the start.
-export function intakeStudy(source: World, cells?: Set<number>) {
+export function intakeStudy(
+  source: World,
+  cells?: Set<number>,
+  afterTick?: (state: World) => void,
+) {
   const w = structuredClone(source);
   const cohort = w.animals
     .filter((a) => !cells || cells.has(a.p))
@@ -36,6 +40,7 @@ export function intakeStudy(source: World, cells?: Set<number>) {
   let minCash = w.cash;
   for (let step = 1; step <= duration; step++) {
     tick(w);
+    afterTick?.(w);
     minCash = Math.min(minCash, w.cash);
     for (const a of w.animals) {
       const row = rows.get(a.id);

@@ -1106,3 +1106,7 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 ### 2026-12-30 · 0.2.139 · goal2 · 基準 8586cff
 
 巨刺龍與巴山龍各三階，存檔可選示範園，圖鑑試算同址比較，長身陸生配對優先分開落腳。tools/stegosaur.py、src/stegosaurs.ts、world.ts、admission.ts、siteSpecies.ts。107 候選（現代 58、史前 49）、29 共用家族、321 GLB，正式 0。工廠 60 次清單驗證、55 項測試、107 園與 107 種繁育、建置、兩種關鍵畫面與觸控比較通過，見 docs/plates-02139.md。未發布，未實機。後續推進史前家族與營運，保留正式品質及效能驗收。
+
+### 2026-12-30 · 0.2.140 · goal2 · 基準 a664384
+
+圖鑑 → 試算成體引進 → 選址 → 同址比較物種 → 比較兩天營運。src/speciesStudy.ts、speciesStudyPanel.ts、forecast.worker.js 與 intakeStudy.ts 共用正式模擬，分列原有和新引進動物、觀賞與現金。50 項測試、107 種同址重播、建置、靜態資源和兩條觸控路徑通過。詳見 docs/species-study-02140.md。107 候選，0 正式，未部署。下一階段持續推進史前物種和未完系統，保留正式驗收與 iPhone 缺口。
