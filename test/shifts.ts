@@ -16,7 +16,7 @@ import {
 import { decode } from "../src/archive.ts";
 import {
   paidSince,
-  supportTeam, rewardTeam,
+  supportTeam, rewardTeam, enrollField, trainingStatus,
   toggleReserve, reservePay,
   pauseShift,
   setShift,
@@ -590,4 +590,93 @@ test("正班未到時，替班在 40% 仍拒接新單，達 60% 才補位",()=>{
   run(w,1);
   assert.ok(b.active);
   assert.equal(b.completed,1);
+});
+
+test("個人耐力課要本人交單且滿十秒，正替班各自計時與計薪",()=>{
+  for (const reserve of [false,true]) {
+    const w=demo(), r="補給員";
+    setShift(w,r,reserve?"晚班":"全天");
+    toggleReserve(w,r);
+    const before=w.cash;
+    const control=reload(w);
+    assert.equal(enrollField(w,r,reserve),"");
+    assert.ok(enrollField(w,r,reserve));
+    assert.equal(w.cash,before-80);
+    for(const park of [w,control]) assert.equal(supply(park,50),"");
+    const e=w.shifts![r]!, trainee=reserve?e.reserve!:e;
+    const other=reserve?e:e.reserve!;
+    until(w,()=>!!trainee.training?.taskAt);
+    assert.ok(trainee.worked<100);
+    assert.match(trainingStatus(trainee),/實務完成/);
+    assert.equal(other.training,undefined);
+    const copy=reload(w);
+    run(copy,150-w.time);
+    run(w,150-w.time);
+    run(control,150);
+    assert.deepEqual(w,copy);
+    assert.equal(w.cash,control.cash-80);
+    assert.equal(trainee.fatigue,140);
+    assert.equal(trainee.worked,150);
+    assert.equal(w.keeper!.delivered,control.keeper!.delivered);
+    assert.equal(control.shifts![r]!.reserve!.fatigue,reserve?150:0);
+    assert.equal(control.shifts![r]!.fatigue,reserve?0:150);
+    if (!reserve) {
+      run(control,151);
+      run(w,151);
+      assert.ok(control.shifts![r]!.reserve!.active);
+      assert.ok(!e.reserve!.active && !e.rest);
+      until(w,()=>!!e.rest);
+      assert.equal(e.worked,349);
+      assert.deepEqual(reload(w),w);
+    }
+  }
+});
+
+test("清潔交運和獸醫診察只認本人，替班出勤時正班未上課，候診重載不重收",()=>{
+  for(const r of ["清潔員","獸醫"] as const) {
+    const w=demo();
+    if(r==="獸醫"){recruit(w);request(w,1)}
+    else {enableCleaning(w);recruitCleaner(w)}
+    setShift(w,r,"晚班");
+    toggleReserve(w,r);
+    for(const relief of [true,false])assert.equal(enrollField(w,r,relief),"");
+    const e=w.shifts![r]!,b=e.reserve!;
+    run(w,150);
+    assert.match(trainingStatus(b),/待完成一單/);
+    const copy=reload(w);
+    until(w,()=>b.completed===1);
+    assert.equal(e.training!.taskAt,undefined);
+    assert.equal(e.worked,0);
+    assert.match(trainingStatus(b),/結訓/);
+    run(copy,w.time-copy.time);
+    assert.deepEqual(w,copy);
+    const first=b.worked;
+    until(w,()=>b.worked===first+50);
+    assert.deepEqual(reload(w),w);
+    const predicted=forecast(w)[0],cash=w.cash;
+    run(w,600);
+    assert.equal(w.cash-cash,predicted.net);
+  }
+});
+
+test("耐力課未到職、餘額不足、無替班與未付費或越界的進度不能生效",()=>{
+  const w=demo(),r="補給員";
+  assert.ok(enrollField(w,r));
+  setShift(w,r,"全天");
+  assert.ok(enrollField(w,r,true));
+  const short=reload(w);
+  short.cash=79;
+  assert.ok(enrollField(short,r));
+  assert.equal(short.cash,79);
+  assert.equal(short.shifts![r]!.training,undefined);
+  const unpaid=reload(w);
+  assert.equal(enrollField(w,r),"");
+  unpaid.shifts![r]!.training=w.shifts![r]!.training;
+  assert.throws(()=>reload(unpaid));
+  run(w,30);
+  for(const patch of [{start:-1},{baseline:31},{taskAt:0},{taskAt:31},{taskAt:0.5}]) {
+    const bad=structuredClone(w);
+    Object.assign(bad.shifts![r]!.training!,patch);
+    assert.throws(()=>reload(bad));
+  }
 });

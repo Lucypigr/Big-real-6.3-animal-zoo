@@ -1,5 +1,6 @@
 import { hatchStatus } from "./hatch.ts";
 import {
+  enrollField, fieldFee, trainingStatus,
   standbyFee, toggleReserve, reservePay, supportsReserve,
   hired,
   roles,
@@ -88,6 +89,8 @@ export function shiftsPanel(
       }
       if (e && (!b || details) && supportsReserve(role))
         text.push("正班下班或休息時在入口交接，各自計薪。停班雙方停派。");
+      if (e?.training) text.push("正班" + trainingStatus(e));
+      if (b?.training) text.push("替班" + trainingStatus(b));
       const m = e?.morale;
       for (const [label, mood] of [[b ? "正班" : "", m], ["替班", b?.morale]] as const) {
         if (!mood) continue;
@@ -103,11 +106,16 @@ export function shiftsPanel(
         text.push(
           "每滿 10 秒 $" +
             rates[role] +
-            "。早晚各 30 秒，滿 30 秒疲勞後自動休息 6 秒。下班及班表休息停薪。",
+            "。早晚各 30 秒，疲勞滿 100% 後自動休息 6 秒。下班及班表休息停薪。",
           "下一刻生效，停派新工。完成在途任務並返回後才停薪。原有短休照付。",
         );
+        if (supportsReserve(role)) {
+          const task = role === "清潔員" ? "交運" : role === "獸醫" ? "診察" : "送達";
+          text.push("耐力課按人計算。報名後出勤滿 10 秒且親自完成一次" + task +
+            "，之後每 5 步出勤只累積 4 步疲勞。原有疲勞不變。");
+        }
         if (b && role === "清潔員") text.push("共用清運車，交運後才換班。順收多站仍計一趟，每三趟在入口短休 4 秒。");
-        if (b) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和訓練，交接須等返站。");
+        if (b) text.push("正班與替班分開休息、計算士氣及獎金冷卻。共用裝備和職務技術，交接須等返站。");
         if (e) text.push("士氣制啟用後持續生效。疲勞達 80% 或收班返程會消耗士氣，低於 40% 停接新工，休至 60% 再派。");
         if (role === "保全")
           text.push("警報強制召回，救援照付。下班期間門閂仍會磨損。");
@@ -174,6 +182,16 @@ export function shiftsPanel(
           show();
         });
         for (const reserve of entry.reserve ? [false, true] : [false]) {
+          const trainee = reserve ? entry.reserve : entry;
+          if (supportsReserve(r) && !trainee?.training) {
+            const person = reserve ? "替班" : "正班";
+            action(person + "耐力課 $" + fieldFee, () => {
+              if (!confirm(person + "在職訓練 $" + fieldFee + "，出勤滿 10 秒並完成一單後，疲勞累積減緩 20%。不影響另一班。")) return;
+              message = enrollField(w,r,reserve) || person + "已報名";
+              clear();
+              show();
+            });
+          }
           const active = !!(reserve ? entry.reserve : entry)?.morale;
           const who = reserve ? "替班" : entry.reserve ? "正班" : "團隊";
           const label = active ? "發" + who + "獎金 $" + bonusCost :

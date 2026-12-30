@@ -93,7 +93,33 @@ try {
     await tap("排班 · 清潔員");
   };
   await staff();
-  if (process.env.RELIEF) {
+  if (process.env.FIELD) {
+    for (const name of ["晚班","增聘替班員 $90"]) await tap(name);
+    const initial = await state();
+    await tap("替班耐力課 $80");
+    const reserve = w => w.shifts.清潔員.reserve;
+    assert.equal((await state()).cash,initial.cash-80);
+    const wait = await advance(w=>reserve(w).worked===150);
+    assert.equal(reserve(wait).training.taskAt,undefined);
+    assert.match(await p.locator("section").innerText(),/待完成一單/);
+    await shot("pending");
+    for (const name of ["存檔","存入甲","空地新園","存檔","載入甲"]) await tap(name);
+    assert.deepEqual(await state(),wait);
+    await tap("營運");
+    await staff();
+    const done = await advance(w=>!!reserve(w).training.taskAt);
+    assert.equal(reserve(done).completed,1);
+    assert.equal(done.shifts.清潔員.training,undefined);
+    assert.match(await p.locator("section").innerText(),/替班耐力結訓/);
+    await shot("qualified");
+    await p.setViewportSize({width:844,height:390});
+    await tap("正班耐力課 $80");
+    const later = await advance(w=>reserve(w).worked>=done.shifts.清潔員.reserve.worked+50);
+    assert.equal(reserve(later).fatigue,40);
+    await shot("both");
+    assert.deepEqual(errors,[]);
+    console.log("PASS",wait.time,done.time,later.time);
+  } else if (process.env.RELIEF) {
     for (const name of ["晚班", "增聘替班員 $90", "啟用正班士氣制", "啟用替班士氣制"]) await tap(name);
     const entry = w => w.shifts.清潔員;
     const relief = w => entry(w).reserve;

@@ -1,7 +1,7 @@
 import { isAirBreather } from "./ichthyosaurs.ts";
 import { type Clinic, clinicTick, recallPack, validClinic } from "./clinic.ts";
 import { type Rounds, checked, validRounds, forgetCheck } from "./rounds.ts";
-import { creditReserve, closing, onShift, shiftStatus } from "./shifts.ts";
+import { creditFieldTask, closing, onShift, shiftStatus } from "./shifts.ts";
 import {
   protectedContact,
   wardTick,
@@ -362,7 +362,7 @@ function finish(w: World, v: Vet, a: Animal) {
     condition === "健檢正常" ? "正常" : v.stock ? "已治療" : "缺藥";
   record(w, v, a, outcome);
   v.checks++;
-  creditReserve(w,"獸醫");
+  creditFieldTask(w,"獸醫");
   if (
     v.ward?.ids.includes(a.id) &&
     outcome !== "缺藥" &&

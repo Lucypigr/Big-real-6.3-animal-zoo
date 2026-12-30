@@ -25,7 +25,9 @@ export const rates = {
   果攤員: 4,
 };
 type Morale = { start: number; points: number; recovering: boolean; awards: number; last: number };
+type FieldTraining = { start: number; baseline: number; taskAt?: number };
 type Reserve = {
+  training?: FieldTraining;
   morale?: Morale;
   since: number;
   enabled: boolean;
@@ -36,6 +38,7 @@ type Reserve = {
   completed: number;
 };
 type Entry = {
+  training?: FieldTraining;
   reserve?: Reserve;
   since: number;
   shift: Shift;
@@ -216,9 +219,44 @@ export function toggleReserve(w: World, r: Role) {
 export function reservePay(w: World, r: Role) {
   return Math.floor((w.shifts?.[r]?.reserve?.worked ?? 0) / 100) * rates[r];
 }
-export function creditReserve(w: World, r: Role) {
-  const b = w.shifts?.[r]?.reserve;
-  if (b?.active) b.completed++;
+export const fieldFee = 80;
+const fieldHours = 100;
+export function enrollField(w: World, r: Role, reserve = false) {
+  if (!supportsReserve(r)) return "此職務無外勤課";
+  const person = worker(w, r, reserve);
+  if (!person || !hired(w, r)) return "請先聘任並排班";
+  if (person.training) return "已報名";
+  if (w.cash < fieldFee) return "資金不足";
+  w.cash -= fieldFee;
+  w.spent += fieldFee;
+  allocate(w, "wages", fieldFee);
+  person.training = { start: w.time, baseline: person.worked };
+  return "";
+}
+export function creditFieldTask(w: World, r: Role) {
+  const e = w.shifts?.[r];
+  if (!e?.on) return;
+  const person = e.reserve?.active ? e.reserve : e;
+  if (e.reserve?.active) e.reserve.completed++;
+  if (person.training) person.training.taskAt ??= person.worked;
+}
+// The first completed job and the attendance requirement may arrive in either order.
+function qualifiedAt(t: FieldTraining) {
+  return Math.max(t.baseline + fieldHours, t.taskAt ?? Infinity);
+}
+export function trainingStatus(person: Entry | Reserve) {
+  const t = person.training;
+  if (!t) return "";
+  if (person.worked >= qualifiedAt(t)) return "耐力結訓 · 疲勞減緩 20%";
+  return "耐力 " + Math.min(fieldHours, person.worked - t.baseline) / 10 +
+    "/10 秒 · " + (t.taskAt ? "實務完成" : "待完成一單");
+}
+function workTick(person: Entry | Reserve) {
+  person.worked++;
+  const t = person.training;
+  const since = t ? person.worked - qualifiedAt(t) : 0;
+  if (since > 0 && since % 5 === 0) return;
+  person.fatigue = Math.min(300, person.fatigue + 1);
 }
 // Sample fatigue before adding this tick for either worker. A relief
 // worker finishing a route is still working, even with a rest queued.
@@ -249,8 +287,8 @@ function rotate(w: World, r: Role, e: Entry, b: Reserve, ready: boolean) {
   }
   e.on = true;
   e.closing = !available;
-  b.fatigue = Math.min(300, b.fatigue + 1);
-  if (++b.worked % 100 === 0) {
+  workTick(b);
+  if (b.worked % 100 === 0) {
     const amount = rates[r];
     w.cash -= amount;
     w.spent += amount;
@@ -279,8 +317,7 @@ export function clock(w: World) {
       if (e.rest && !--e.rest) e.fatigue = 0;
       continue;
     }
-    e.worked++;
-    e.fatigue = Math.min(300, e.fatigue + 1);
+    workTick(e);
     if (meter(w, r) === undefined && (e.worked + e.base) % 100 === 0) {
       const pay = rates[r];
       w.cash -= pay;
@@ -343,6 +380,18 @@ export function validShifts(w: World) {
     )
       return false;
     for (const person of [e, e.reserve]) {
+      const t = person?.training;
+      if (person && t !== undefined) {
+        if (!t || Array.isArray(t) || !supportsReserve(r) ||
+            !Number.isSafeInteger(t.start) || !Number.isSafeInteger(t.baseline) ||
+            t.baseline < 0 || t.baseline > person.worked ||
+            t.start < person.since + t.baseline ||
+            t.start + person.worked - t.baseline > w.time ||
+            (t.taskAt !== undefined && (!Number.isSafeInteger(t.taskAt) ||
+              t.taskAt <= t.baseline || t.taskAt > person.worked ||
+              (person === e.reserve && !e.reserve.completed)))) return false;
+        wages += fieldFee;
+      }
       const team = person?.morale;
       if (!person || team === undefined) continue;
       if (!team || Array.isArray(team) ||

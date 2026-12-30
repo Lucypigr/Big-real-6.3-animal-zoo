@@ -1,5 +1,5 @@
 import { cleaningHours, practice, studying, sweepTicks } from "./staffSkill.ts";
-import { closing, onShift, creditReserve, reservePay, standbyFee } from "./shifts.ts";
+import { closing, onShift, creditFieldTask, reservePay, standbyFee } from "./shifts.ts";
 import {assigned} from "./workzones.ts";
 import { crewRoute,crewWay } from "./staffRoad.ts";
 import {
@@ -258,7 +258,7 @@ export function cleaningTick(w: World) {
     s.recycled += k.sorted;
     pay(w, k.loose * 5 + k.sorted * 2, "maintenance");
     k.loose = k.sorted = 0;
-    creditReserve(w, "清潔員");
+    creditFieldTask(w, "清潔員");
     practice(w, "清潔員");
     if (++s.trips % 3 === 0) k.rest = 40;
     return;

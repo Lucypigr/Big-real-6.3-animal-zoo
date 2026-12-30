@@ -17,7 +17,7 @@ import { roomTick, type Inns } from "./inn.ts";
 import type {Shelters} from "./shelter.ts";
 import {boatTick,type Boat} from "./boat.ts";
 import {balloonTick,type Balloon} from "./balloon.ts";
-import { creditReserve, clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
+import { creditFieldTask, clock, onShift, closing, shiftStatus, type Schedule } from "./shifts.ts";
 import {bridgeAnchor,type Span} from "./bridge.ts";
 import {friends,inclination,type Society} from "./bonds.ts";
 import {hear,sound,retreat,type QuietPlan} from "./crowdNoise.ts";
@@ -1012,7 +1012,7 @@ function serviceTick(w: World, occupied: Map<number, number>) {
       w.land[k.job].stock += 10;
       if (w.land[k.job].stock === 20) delete w.land[k.job].share;
       k.delivered++;
-      creditReserve(w,"補給員");
+      creditFieldTask(w,"補給員");
       if (w.skills) practice(w,"補給員");
       if(k.cart){ k.cart.load--; k.cart.drops++; }
       recall(k);
