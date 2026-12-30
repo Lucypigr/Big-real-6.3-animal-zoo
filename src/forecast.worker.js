@@ -1,3 +1,4 @@
+import {compareIntake} from "./intakeStudy.ts";
 import { cashStudy, projectCash } from "./cashStudy.ts";
 import { triage } from "./triage.ts";
 import { projectRearing, trialTrays, trialWater } from "./rearing.ts";
@@ -5,6 +6,12 @@ import { drillForecast } from "./drillForecast.ts";
 import { forecast } from "./forecast.ts";
 import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
+  if (data.kind === "intake") {
+    const result = compareIntake(data.world, data.species, data.site, data.party,
+      count => self.postMessage({count}));
+    self.postMessage({result});
+    return;
+  }
   if(data.kind==="cashStudy"){
     if(data.extra){
       for(const plan of data.extra)

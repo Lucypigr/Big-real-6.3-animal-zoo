@@ -1,3 +1,4 @@
+import {intakePanel} from "./intakePanel.ts";
 import { cashPanel } from "./cashStudyPanel.ts";
 import {coolingText} from "./earCooling.ts";
 import { moultText } from "./moult.ts";
@@ -634,7 +635,7 @@ let pendingRisk: {
 let shoreSide = 0;
 let shoreMark: ReturnType<typeof mark> | undefined;
 function render() {
-  if(tab!=="引進試算")candidate=undefined;
+  if(tab!=="引進試算" && tab!=="取食比較")candidate=undefined;
   if (tab !== "施工補給") pendingRisk = undefined;
   shoreMark?.dispose(false,true);
   shoreMark = undefined;
@@ -700,7 +701,14 @@ function render() {
       ...(Object.keys(catalog).reverse() as Tool[]),
     ],
   };
-  if(tab==="引進試算" && candidate){
+  if(tab==="取食比較" && candidate && candidate.site!==undefined){
+    const current=candidate;
+    closeForecast=intakePanel(w,current.species,candidate.site,current.party,p,action,(next)=>{
+      if(tab!=="取食比較"||current!==candidate||!paused)return;
+      if(next!==undefined)current.site=next;
+      tab="引進試算";render();
+    });
+  } else if(tab==="引進試算" && candidate){
     const current=candidate;
     const {species,site,party}=current;
     const plan=site===undefined?undefined:admission(w,species,site,party);
@@ -721,6 +729,7 @@ function render() {
     }
     if(plan?.next){
       shoreMark=mark(v,plan.places);
+      action("比較兩天取食",()=>{tab="取食比較";render();});
       action("收合看位置",()=>{current.compact=true;render();});
       const source=JSON.stringify(w);
       action("確認引進 $"+plan.cost,()=>{
@@ -3162,7 +3171,7 @@ async function start() {
     if(paused)interrupt("暫停");
     $("#pause").textContent = paused ? "繼續" : "暫停";
     if (!paused) edits.clear();
-    if(tab==="引進試算"){tab="";render();note("已取消引進試算，沒有扣款");}
+    if(tab==="引進試算"||tab==="取食比較"){tab="";render();note("已取消引進試算，沒有扣款");}
     else if(tab==="十天現金流"){tab="";render();note("已取消現金流試算");}
     else if(tab==="急診試算"){tab="";render();note("已取消急診試算");}
     else if(tab==="成年試算"){tab="";render();note("已取消成年試算");}

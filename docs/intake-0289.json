@@ -1,0 +1,2250 @@
+[
+  {
+    "space": 26,
+    "reserved": 16,
+    "species": "黑鳶",
+    "family": "aviary",
+    "at": 0,
+    "sites": [
+      83,
+      82
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 192
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.9,
+      "wait": 339
+    },
+    "alternatives": 4,
+    "bestSites": [
+      83,
+      82
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.9,
+      "wait": 339
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 20,
+    "species": "白腹海鵰",
+    "family": "aviary",
+    "at": 0,
+    "sites": [
+      83,
+      82
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 192
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.9,
+      "wait": 339
+    },
+    "alternatives": 4,
+    "bestSites": [
+      83,
+      82
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.9,
+      "wait": 339
+    }
+  },
+  {
+    "species": "哈斯特鷹",
+    "family": "aviary",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 9,
+    "reserved": 15,
+    "species": "虹鱒",
+    "family": "school",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 142
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 86.2,
+      "wait": 426
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 248
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 20,
+    "species": "北極紅點鮭",
+    "family": "school",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 157
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 77,
+      "wait": 518
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 273
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 20,
+    "species": "北極茴魚",
+    "family": "school",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 148
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 84,
+      "wait": 448
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 258
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 15,
+    "species": "河鱸",
+    "family": "percid",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 154
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 78.1,
+      "wait": 507
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 268
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 15,
+    "species": "黃鱸",
+    "family": "percid",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 151
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 82.9,
+      "wait": 459
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 263
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 20,
+    "species": "玻璃梭鱸",
+    "family": "percid",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 136
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 88.3,
+      "wait": 405
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 238
+    }
+  },
+  {
+    "space": 9,
+    "reserved": 10,
+    "species": "錦鯉",
+    "family": "koi",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 166
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 73.7,
+      "wait": 551
+    },
+    "alternatives": 4,
+    "bestSites": [
+      97,
+      96
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 288
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 20,
+    "species": "赤狐",
+    "family": "fox",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 60
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 244
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 244
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 20,
+    "species": "北極狐",
+    "family": "fox",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 62
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 254
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 254
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 28,
+    "species": "普氏野馬",
+    "family": "equid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 72
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 92.7,
+      "wait": 361
+    },
+    "alternatives": 4,
+    "bestSites": [
+      142,
+      141
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 97.1,
+      "wait": 317
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 32,
+    "species": "平原斑馬",
+    "family": "equid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 68
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.1,
+      "wait": 347
+    },
+    "alternatives": 4,
+    "bestSites": [
+      142,
+      141
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 98.3,
+      "wait": 305
+    }
+  },
+  {
+    "space": 33,
+    "reserved": 40,
+    "species": "格氏斑馬",
+    "family": "equid",
+    "at": 1092,
+    "sites": [
+      84,
+      85
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 245
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 329
+    },
+    "alternatives": 4,
+    "bestSites": [
+      84,
+      85
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 329
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 32,
+    "species": "山斑馬",
+    "family": "equid",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 74
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 96.8,
+      "wait": 320
+    },
+    "alternatives": 4,
+    "bestSites": [
+      157,
+      156
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.7,
+      "wait": 291
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 20,
+    "species": "楔齒龍",
+    "family": "permian",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 64
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.1,
+      "wait": 264
+    },
+    "alternatives": 4,
+    "bestSites": [
+      142,
+      141
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.5,
+      "wait": 293
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 24,
+    "species": "切齒龍",
+    "family": "permian",
+    "at": 182,
+    "sites": [
+      82,
+      84
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 560
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 489
+    },
+    "alternatives": 4,
+    "bestSites": [
+      82,
+      84
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 489
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 24,
+    "species": "櫛椎龍",
+    "family": "permian",
+    "at": 1283,
+    "sites": [
+      95,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 505
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 430
+    },
+    "alternatives": 4,
+    "bestSites": [
+      95,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 430
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 32,
+    "species": "基龍",
+    "family": "permian",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 84
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 89,
+      "wait": 398
+    },
+    "alternatives": 4,
+    "bestSites": [
+      142,
+      141
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 93.5,
+      "wait": 353
+    }
+  },
+  {
+    "space": 27,
+    "reserved": 24,
+    "species": "異齒龍",
+    "family": "sail",
+    "at": 286,
+    "sites": [
+      79,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 473
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.7,
+      "wait": 475
+    },
+    "alternatives": 4,
+    "bestSites": [
+      141,
+      140
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 408
+    }
+  },
+  {
+    "space": 41,
+    "reserved": 32,
+    "species": "灣鱷",
+    "family": "river",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.8,
+      "wait": 183
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 81.2,
+      "wait": 476
+    },
+    "alternatives": 4,
+    "bestSites": [
+      160,
+      159
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 88.6,
+      "wait": 402
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "小斑貓鯊",
+    "family": "catshark",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 184
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 68.9,
+      "wait": 599
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 93.7,
+      "wait": 351
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "條紋貓鯊",
+    "family": "catshark",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 166
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 91.4,
+      "wait": 374
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 97.9,
+      "wait": 309
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "豹紋貓鯊",
+    "family": "catshark",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 175
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 89.3,
+      "wait": 395
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 95.8,
+      "wait": 330
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 28,
+    "species": "梅花鹿",
+    "family": "cervid",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 62
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 32,
+    "species": "印度花鹿",
+    "family": "cervid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 61
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    }
+  },
+  {
+    "space": 33,
+    "reserved": 36,
+    "species": "白尾鹿",
+    "family": "cervid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 61
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    }
+  },
+  {
+    "species": "普通魚龍",
+    "family": "ichthyosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "狹翼魚龍",
+    "family": "ichthyosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 19,
+    "reserved": 20,
+    "species": "混魚龍",
+    "family": "ichthyosaur",
+    "at": 1787,
+    "sites": [
+      81,
+      95
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 379
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 451
+    },
+    "alternatives": 4,
+    "bestSites": [
+      143,
+      142
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 379
+    }
+  },
+  {
+    "species": "細吻魚龍",
+    "family": "ichthyosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "豪夫魚龍",
+    "family": "ichthyosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 25,
+    "reserved": 20,
+    "species": "喙嘴翼龍",
+    "family": "pterosaur",
+    "at": 0,
+    "sites": [
+      83,
+      82
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 192
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.9,
+      "wait": 339
+    },
+    "alternatives": 4,
+    "bestSites": [
+      154,
+      155
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 95.1,
+      "wait": 192
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 20,
+    "species": "矛頜翼龍",
+    "family": "pterosaur",
+    "at": 0,
+    "sites": [
+      83,
+      82
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 200
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 93.5,
+      "wait": 353
+    },
+    "alternatives": 4,
+    "bestSites": [
+      83,
+      82
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 93.5,
+      "wait": 353
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 16,
+    "species": "真雙型齒翼龍",
+    "family": "pterosaur",
+    "at": 0,
+    "sites": [
+      83,
+      82
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 184
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 253
+    },
+    "alternatives": 4,
+    "bestSites": [
+      83,
+      82
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 253
+    }
+  },
+  {
+    "space": 40,
+    "reserved": 20,
+    "species": "巴西龜",
+    "family": "terrapin",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 84
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 84.2,
+      "wait": 446
+    },
+    "alternatives": 4,
+    "bestSites": [
+      113,
+      112
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 96,
+      "wait": 328
+    }
+  },
+  {
+    "space": 40,
+    "reserved": 16,
+    "species": "錦龜",
+    "family": "terrapin",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 88
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 95.7,
+      "wait": 254
+    },
+    "alternatives": 4,
+    "bestSites": [
+      113,
+      112
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.4,
+      "wait": 294
+    }
+  },
+  {
+    "space": 39,
+    "reserved": 20,
+    "species": "鑽紋龜",
+    "family": "terrapin",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 80
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 269
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 269
+    }
+  },
+  {
+    "space": 24,
+    "reserved": 32,
+    "species": "祖尼角龍",
+    "family": "ceratopsian",
+    "at": 2392,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 562
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 514
+    },
+    "alternatives": 4,
+    "bestSites": [
+      154,
+      155
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 512
+    }
+  },
+  {
+    "space": 24,
+    "reserved": 28,
+    "species": "原角龍",
+    "family": "ceratopsian",
+    "at": 2262,
+    "sites": [
+      95,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 300
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 282
+    },
+    "alternatives": 4,
+    "bestSites": [
+      95,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 282
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 24,
+    "species": "纖角龍",
+    "family": "ceratopsian",
+    "at": 78,
+    "sites": [
+      82,
+      81
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 675
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 527
+    },
+    "alternatives": 4,
+    "bestSites": [
+      82,
+      81
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 527
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 28,
+    "species": "迅猛龍",
+    "family": "dromaeosaur",
+    "at": 1890,
+    "sites": [
+      95,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 567
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 494
+    },
+    "alternatives": 4,
+    "bestSites": [
+      95,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 494
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 32,
+    "species": "恐爪龍",
+    "family": "dromaeosaur",
+    "at": 3476,
+    "sites": [
+      109,
+      124
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 440
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 88.3,
+      "wait": 498
+    },
+    "alternatives": 4,
+    "bestSites": [
+      85,
+      84
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.1,
+      "wait": 395
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 24,
+    "species": "振元龍",
+    "family": "dromaeosaur",
+    "at": 1560,
+    "sites": [
+      125,
+      126
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 508
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 510
+    },
+    "alternatives": 4,
+    "bestSites": [
+      79,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 348
+    }
+  },
+  {
+    "species": "蛇頸龍",
+    "family": "plesiosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "space": 19,
+    "reserved": 20,
+    "species": "海洋龍",
+    "family": "plesiosaur",
+    "at": 3484,
+    "sites": [
+      83,
+      98
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 98
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 196
+    },
+    "alternatives": 4,
+    "bestSites": [
+      111,
+      112
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 174
+    }
+  },
+  {
+    "species": "絲萊龍",
+    "family": "plesiosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "小鎖龍",
+    "family": "plesiosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "始蛇頸龍",
+    "family": "plesiosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "硬椎龍",
+    "family": "mosasaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "龍骨齒龍",
+    "family": "mosasaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "磷酸鹽龍",
+    "family": "mosasaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "港灣鼠海豚",
+    "family": "cetacean",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "黑白海豚",
+    "family": "cetacean",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "赫氏矮海豚",
+    "family": "cetacean",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "釘狀龍",
+    "family": "stegosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 24,
+    "reserved": 32,
+    "species": "華陽龍",
+    "family": "stegosaur",
+    "at": 3484,
+    "sites": [
+      82,
+      81
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 554
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 495
+    },
+    "alternatives": 4,
+    "bestSites": [
+      154,
+      155
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 489
+    }
+  },
+  {
+    "space": 24,
+    "reserved": 32,
+    "species": "重慶龍",
+    "family": "stegosaur",
+    "at": 3094,
+    "sites": [
+      82,
+      84
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 370
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 353
+    },
+    "alternatives": 4,
+    "bestSites": [
+      154,
+      155
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 352
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "棘背鰩",
+    "family": "skate",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 196
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 53.9,
+      "wait": 749
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 90.9,
+      "wait": 379
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "波紋鰩",
+    "family": "skate",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 178
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 88.6,
+      "wait": 402
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 95.1,
+      "wait": 337
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "斑點鰩",
+    "family": "skate",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 175
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 89.3,
+      "wait": 395
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 95.8,
+      "wait": 330
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "金斑鰩",
+    "family": "skate",
+    "at": 52,
+    "sites": [
+      82,
+      83
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 542
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 635
+    },
+    "alternatives": 4,
+    "bestSites": [
+      96,
+      97
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 499
+    }
+  },
+  {
+    "space": 12,
+    "reserved": 20,
+    "species": "藍眼斑鰩",
+    "family": "skate",
+    "at": 0,
+    "sites": [
+      81,
+      96
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 169
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 90.7,
+      "wait": 381
+    },
+    "alternatives": 4,
+    "bestSites": [
+      112,
+      113
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 97.2,
+      "wait": 316
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 32,
+    "species": "虎",
+    "family": "felid",
+    "at": 2366,
+    "sites": [
+      79,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 422
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 408
+    },
+    "alternatives": 4,
+    "bestSites": [
+      79,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 408
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 24,
+    "species": "花豹",
+    "family": "felid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 55
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 219
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 219
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 28,
+    "species": "美洲獅",
+    "family": "felid",
+    "at": 0,
+    "sites": [
+      81,
+      80
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 57
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 229
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      80
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 229
+    }
+  },
+  {
+    "space": 26,
+    "reserved": 32,
+    "species": "獵豹",
+    "family": "felid",
+    "at": 988,
+    "sites": [
+      80,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 229
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 239
+    },
+    "alternatives": 4,
+    "bestSites": [
+      85,
+      84
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 190
+    }
+  },
+  {
+    "species": "雪豹",
+    "family": "felid",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 25,
+    "reserved": 32,
+    "species": "南非劍羚",
+    "family": "bovid",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 62
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 28,
+    "species": "彎角劍羚",
+    "family": "bovid",
+    "at": 364,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 463
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 236
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 236
+    }
+  },
+  {
+    "space": 25,
+    "reserved": 32,
+    "species": "旋角羚",
+    "family": "bovid",
+    "at": 182,
+    "sites": [
+      79,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 601
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.9,
+      "wait": 447
+    },
+    "alternatives": 4,
+    "bestSites": [
+      79,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.9,
+      "wait": 447
+    }
+  },
+  {
+    "species": "甲龍",
+    "family": "ankylosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "包頭龍",
+    "family": "ankylosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "祖魯龍",
+    "family": "ankylosaur",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "棕熊",
+    "family": "bear",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 24,
+    "reserved": 24,
+    "species": "亞洲黑熊",
+    "family": "bear",
+    "at": 899,
+    "sites": [
+      95,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 370
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 337
+    },
+    "alternatives": 4,
+    "bestSites": [
+      95,
+      94
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 337
+    }
+  },
+  {
+    "species": "洞熊",
+    "family": "bear",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "副櫛龍",
+    "family": "hadrosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "冠龍",
+    "family": "hadrosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "埃德蒙頓龍",
+    "family": "hadrosaur",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "space": 24,
+    "reserved": 28,
+    "species": "臺灣獼猴",
+    "family": "primate",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 46
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    }
+  },
+  {
+    "space": 24,
+    "reserved": 24,
+    "species": "日本獼猴",
+    "family": "primate",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 47
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 126
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 126
+    }
+  },
+  {
+    "space": 24,
+    "reserved": 32,
+    "species": "獅尾獼猴",
+    "family": "primate",
+    "at": 0,
+    "sites": [
+      81,
+      79
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 46
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    },
+    "alternatives": 4,
+    "bestSites": [
+      81,
+      79
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    }
+  },
+  {
+    "space": 38,
+    "reserved": 44,
+    "species": "歐羅巴龍",
+    "family": "sauropod",
+    "at": 3276,
+    "sites": [
+      82,
+      84
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 260
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 191
+    },
+    "alternatives": 4,
+    "bestSites": [
+      82,
+      84
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 191
+    }
+  },
+  {
+    "species": "馬扎爾龍",
+    "family": "sauropod",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "species": "阿馬加龍",
+    "family": "sauropod",
+    "at": 3600,
+    "issue": "資金不足"
+  },
+  {
+    "species": "非洲草原象",
+    "family": "elephant",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  },
+  {
+    "space": 31,
+    "reserved": 40,
+    "species": "亞洲象",
+    "family": "elephant",
+    "at": 3088,
+    "sites": [
+      79,
+      94
+    ],
+    "base": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 448
+    },
+    "current": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 406
+    },
+    "alternatives": 4,
+    "bestSites": [
+      85,
+      84
+    ],
+    "best": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 364
+    }
+  },
+  {
+    "species": "長毛象",
+    "family": "elephant",
+    "at": 3600,
+    "issue": "第二隻資金不足，可改選單隻"
+  }
+]
