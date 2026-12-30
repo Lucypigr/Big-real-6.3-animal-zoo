@@ -16,7 +16,11 @@ try {
   p.setDefaultTimeout(90000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  p.on("dialog", (d) => d.accept());
+  let cancel = false;
+  p.on("dialog", (d) => {
+    console.log(d.message());
+    return cancel ? d.dismiss() : d.accept();
+  });
   const state = () => p.evaluate(() => lab.world());
   const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
   const shot = (name) => p.screenshot({ path: out + "/" + name + ".jpg" });
@@ -36,6 +40,19 @@ try {
   assert.equal(active.cash, before.cash - 180);
   assert.equal(active.keeper.cart.load, 0);
   await tap("批次派送 7 站");
+  const optimize = process.env.OPTIMIZE === "1";
+  if (optimize) {
+    const original = await state();
+    cancel = true;
+    await tap("順路試算");
+    assert.deepEqual(await state(), original);
+    cancel = false;
+    await tap("順路試算");
+    const sorted = await state();
+    assert.equal(sorted.keeper.requested, 6);
+    assert.deepEqual(sorted.keeper.backlog, [35, 84, 125, 129, 170, 174]);
+    assert.equal(sorted.cash, original.cash);
+  }
   await shot("active");
   await tap("返回營運");
   await tap("跟拍補給員");
@@ -53,8 +70,13 @@ try {
   await tap("暫停");
   await open();
   const two = await state();
-  assert.equal(two.keeper.cart.trips, 1);
-  assert.ok(two.keeper.cart.load <= 8);
+  if (optimize) {
+    assert.equal(two.keeper.cart.trips, 2);
+    assert.equal(two.keeper.cart.load, 11 - two.keeper.cart.drops);
+  } else {
+    assert.equal(two.keeper.cart.trips, 1);
+    assert.ok(two.keeper.cart.load <= 8);
+  }
   await shot("two");
   await tap("結束巡迴");
   assert.ok((await state()).keeper.cart.returning);

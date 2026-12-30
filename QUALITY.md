@@ -1193,3 +1193,8 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ## 2026-12-30 · goal2 0.2.41 · 基準 c9676fa
 地景 → 區域筆刷加入曲線、寬度、調水位、退水與食臺距離；建造 → 路線施工支援多段曲線。src/brush.ts、roads.ts 與兩個面板共用地格曲線與原施工流程。詳見 docs/curve-0241.md。相關 27 個測試檔通過，25 種水生候選三組共 75 園，觸控施工撤銷重做與存讀、建置及靜態檢查通過。84 候選、252 GLB、29 母版、26 跨物種家族、正式 0。未全量回歸、未驗 iPhone、未部署。接續地貌與植被群落、近岸群游。保留 GDD、main 和既有存檔。
+
+## 0.2.130 · 補給排程與推車
+- [觸控畫面](docs/cart-02130.jpg) · [兩園四次配送](docs/cart-02130.json) · [本地靜態包](docs/static-02130.json)。先暫停，在八景園租推車並批次派送，再點順路試算。只重排入口可負擔的首批最多十站，其餘保留。沿用實際卸貨鄰格，動態規劃以已訪站點與所在格區分狀態，優先處理這批餘量兩份以下的食臺。只有縮短路程才提出重排。未計返程、動物讓路及後續訂單。
+- node tools/cart-study.mjs 兩份原存檔各比較七站，每 50 刻讀回。從派單至最後卸貨，41 格 398 刻及 31 格 318 刻均縮至 22 格 246 刻。逐站時間見 JSON，總時間縮短仍可能讓部分站較晚收到貨。第一站茶屋就在入口旁，原模擬在入口再次裝車，兩次裝車均計入趟數。
+- node --test --test-isolation=none test/{circuit,depot,supplyStudy}.ts 通過 61/61。npm run build、node tools/verify-static.mjs 通過。OPTIMIZE=1 node tools/circuit-touch.mjs 對本地 preview 使用 Chromium SwiftShader 390×844，驗證取消不動原園、確認後順序及現金、跟拍、存讀、退車。未開啟 OPTIMIZE 時保留舊路線測例。非 iPhone 或發布全回歸。

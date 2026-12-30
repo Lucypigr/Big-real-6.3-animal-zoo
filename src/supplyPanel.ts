@@ -1,3 +1,4 @@
+import {applyCartPlan, cartPlan} from "./cartPlan.ts";
 import {trayMenus} from "./trayMenu.ts";
 import {carried,lockedStore} from "./relay.ts";
 import {deliveryPrice} from "./depot.ts";
@@ -57,6 +58,17 @@ export function supplyPanel(
     );
     refresh();
   });
+  const optimize = action("順路試算", () => {
+    const plan = cartPlan(w);
+    if (typeof plan === "string") return notify(plan);
+    if (plan.before === plan.after) return notify("目前沒有更短的順路方案");
+    const names = plan.sequence.slice(0,plan.count).map(p =>
+      w.land[p].type + "(" + (x(p)+1) + "," + (z(p)+1) + ")");
+    if (!confirm("重排前 " + plan.count + " 站？預估行走 " + plan.before +
+      " → " + plan.after + " 格，餘量兩份以下的食臺優先。未計動物讓路及返程。\n" + names.join(" → "))) return;
+    notify(applyCartPlan(w,plan) || "已重排 · 卸貨才扣款");
+    refresh();
+  });
   action("返回營運", back);
   // Keep each row under the same finger while the simulation consumes stock.
   // The map cannot be edited in this panel, so route checks can be shared.
@@ -81,6 +93,8 @@ export function supplyPanel(
   function refresh() {
     const k = w.keeper!,
       queue = orders(k);
+    optimize.hidden = !k.cart;
+    optimize.disabled = queue.length < 2 || k.job !== null || k.p !== gate || !!k.cart?.returning || !!w.depot?.relay;
     const captionCart = k.cart?.returning
       ? "返程退車中"
       : k.cart

@@ -143,3 +143,51 @@ test("阻塞中的唯一收貨通道不空派，不影響其餘派送", async ()
   assert.equal(k.status, "等待動物讓路");
   assert.equal(planCart(w, k, new Map()), 71);
 });
+
+import { cartPlan, applyCartPlan } from "../src/cartPlan.ts";
+import { orders } from "../src/world.ts";
+import estates from "../src/estate.json" with { type: "json" };
+
+test("八景園順路試算不扣款，途中重載保留七站，每站只交一次", () => {
+  const w = load(estates[0] as unknown as World);
+  setCircuit(w, true);
+  const { added } = supplyAll(w);
+  const before = structuredClone(w);
+  const plan = cartPlan(w);
+  assert.deepEqual(w, before);
+  assert.ok(typeof plan !== "string");
+  assert.equal(plan.before, 41);
+  assert.equal(plan.after, 22);
+  assert.equal(applyCartPlan(w, plan), "");
+  assert.equal(w.cash, before.cash);
+  assert.deepEqual(orders(w.keeper), plan.sequence);
+  assert.ok(applyCartPlan(w, plan));
+  let t = load(w);
+  const delivered: number[] = [];
+  for (let i = 0; i < 300 && delivered.length < added.length; i++) {
+    const { job, delivered: prior } = t.keeper!;
+    tick(t);
+    if (t.keeper!.delivered > prior) delivered.push(job!);
+    if (i === 48) t = load(t);
+  }
+  assert.deepEqual(delivered, plan.sequence);
+  assert.deepEqual(delivered.slice().sort(), added.slice().sort());
+  assert.equal(t.time - w.time, 246);
+});
+test("試算保留低存量食臺優先權，撤單後拒絕舊方案，無款不可排", () => {
+  const w = load(estates[0] as unknown as World);
+  setCircuit(w, true);
+  const { added } = supplyAll(w);
+  const p = added.find((n) => n !== 6 && w.land[n].type === "食臺")!;
+  w.land[p].stock = 0;
+  const plan = cartPlan(w);
+  assert.ok(typeof plan !== "string");
+  assert.ok(plan.after < plan.before);
+  assert.equal(plan.sequence[0], p);
+  cancelSupply(w, p);
+  const queue = orders(w.keeper);
+  assert.ok(applyCartPlan(w, plan));
+  assert.deepEqual(orders(w.keeper), queue);
+  w.cash = 0;
+  assert.equal(typeof cartPlan(w), "string");
+});
