@@ -29,8 +29,9 @@ try {
   await p.waitForFunction(() => window.lab?.frames.length > 3);
   await tap("暫停");
   await tap("存檔");
-  const small = process.argv.includes("--starter");
-  if (small) {
+  const wing = process.argv.includes("--wing");
+  const small = wing || process.argv.includes("--starter");
+  if (small && !wing) {
     await tap("新遊戲");
     await tap("沙盒");
     await tap("雨冠盆地");
@@ -38,6 +39,15 @@ try {
     await tap("建立新園");
     await tap("返回營運");
   } else await tap("空地新園");
+  const button = wing ? "側翼小園" : "小園逐格";
+  const steps = wing ? 30 : 26;
+  if (wing) {
+    const { edit } = await import("../src/world.ts");
+    const w = await state();
+    assert.equal(edit(w, 37, "林木"), "");
+    await p.evaluate((w) => Object.assign(lab.world(), w), w);
+    await tap("營運");
+  }
   const point = async () => {
     await p.locator("#lessonMark").waitFor({ state: "visible" });
     const box = await p.locator("#lessonMark").boundingBox();
@@ -55,24 +65,27 @@ try {
       ])
         await tap(name);
       const before = await state();
-      assert.equal(before.expedition.region, 2);
-      await tap("現地指引");
-      assert.match(await p.locator("#lessonCard").innerText(), /已有設施/);
+      if (!wing) assert.equal(before.expedition.region, 2);
+      await tap(wing ? "小園逐格" : "現地指引");
+      assert.match(
+        await p.locator("#lessonCard").innerText(),
+        wing ? /入口受阻/ : /已有設施/,
+      );
       await tap("回手冊");
-      await tap("小園逐格");
+      await tap(button);
       await tap("回手冊");
       assert.deepEqual(await state(), before);
       const hand = p.getByRole("button", { name: "現地指引", exact: true });
-      for (let i = 0; i < 26; i++) {
-        if (i === 4) await tap("下一課");
+      for (let i = 0; i < steps; i++) {
+        if (i === (wing ? 8 : 4)) await tap("下一課");
         if (i === 6) await p.setViewportSize({ width: 390, height: 844 });
-        await tap("小園逐格");
+        await tap(button);
         await p.locator("#lessonMark").waitFor({ state: "visible" });
         assert.match(
           await p.locator("#lessonCard").innerText(),
-          new RegExp("餘 " + (26 - i) + " 步"),
+          new RegExp("餘 " + (steps - i) + " 步"),
         );
-        if ([0, 6, 25].includes(i)) {
+        if ([0, 6, steps - 1].includes(i)) {
           await p.waitForFunction(
             () => {
               const box = (s) =>
@@ -91,7 +104,7 @@ try {
         await hand.waitFor({ timeout: 12000 });
       }
       const done = await state();
-      assert.equal(done.cash, before.cash - 2025);
+      assert.equal(done.cash, before.cash - (wing ? 2105 : 2025));
       assert.equal(done.animals[0].species, "赤狐");
       for (const [j, c] of before.land.entries())
         if (c.type !== "草地") assert.deepEqual(done.land[j], c);

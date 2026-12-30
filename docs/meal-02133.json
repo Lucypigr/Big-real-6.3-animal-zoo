@@ -1,0 +1,110 @@
+{
+  "river": {
+    "before": {
+      "failed": 0,
+      "maxGapMM": 19.431,
+      "minCycleMM": 85.856
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 19.431,
+      "minCycleMM": 85.856
+    }
+  },
+  "sail": {
+    "before": {
+      "failed": 0,
+      "maxGapMM": 12.582,
+      "minCycleMM": 87.765
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 12.582,
+      "minCycleMM": 87.765
+    }
+  },
+  "alligator": {
+    "before": {
+      "failed": 0,
+      "maxGapMM": 17.594,
+      "minCycleMM": 79.631
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 95.042
+    }
+  },
+  "freshie": {
+    "before": {
+      "failed": 3,
+      "maxGapMM": 10.732,
+      "minCycleMM": 64.826
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 93.423
+    }
+  },
+  "sphenacodon": {
+    "before": {
+      "failed": 9,
+      "maxGapMM": 56.124,
+      "minCycleMM": 55.708
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 80.148
+    }
+  },
+  "secodontosaurus": {
+    "before": {
+      "failed": 9,
+      "maxGapMM": 72.854,
+      "minCycleMM": 74.886
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 90.829
+    }
+  },
+  "ctenospondylus": {
+    "before": {
+      "failed": 9,
+      "maxGapMM": 87.046,
+      "minCycleMM": 56.322
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 80.275
+    }
+  },
+  "edaphosaurus": {
+    "before": {
+      "failed": 9,
+      "maxGapMM": 204.198,
+      "minCycleMM": 72.425
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 86.292
+    }
+  },
+  "lupeosaurus": {
+    "before": {
+      "failed": 3,
+      "maxGapMM": 16.145,
+      "minCycleMM": 75.684
+    },
+    "after": {
+      "failed": 0,
+      "maxGapMM": 0.0,
+      "minCycleMM": 87.899
+    }
+  }
+}

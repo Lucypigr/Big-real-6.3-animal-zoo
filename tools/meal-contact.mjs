@@ -11,15 +11,24 @@ import {
   Logger,
 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF/index.js";
+import { shoreBite, needsShoreBite } from "../src/shoreBite.ts";
 import { biteStance, aimHead } from "../src/feeding.ts";
 import { traySlot } from "../src/provisions.ts";
 import { nursery, proportions } from "../src/growth.ts";
+import { crocodileScale } from "../src/fauna.ts";
+import { fossilNames, fossilSize, synapsid } from "../src/permian.ts";
 import { catalog } from "../src/world.ts";
 Logger.LogLevels = Logger.ErrorLogLevel;
 const engine = new NullEngine(),
   scene = new Scene(engine),
   rows = [];
-for (const species of ["灣鱷", "異齒龍"])
+for (const species of [
+  "灣鱷",
+  "異齒龍",
+  "密西西比短吻鱷",
+  "澳洲淡水鱷",
+  ...fossilNames,
+])
   for (const lod of ["", "-mid", "-far"]) {
     const key = catalog[species].asset + lod;
     const asset = await LoadAssetContainerAsync(
@@ -34,13 +43,17 @@ for (const species of ["灣鱷", "異齒龍"])
       fit = proportions(rig, species),
       clip = model.animationGroups[0],
       mesh = root.getChildMeshes().find((m) => m.skeleton);
+    const align = shoreBite(rig, species);
     clip.start(true);
     clip.pause();
     const base = mesh.getVerticesData("position"),
       snout = [];
     for (let j = 0; j < base.length; j += 3) if (base[j] >= 1.46) snout.push(j);
     for (const young of [0, 0.5, 1]) {
-      const size = 1 + (nursery[species].size - 1) * young,
+      const size =
+          (1 + (nursery[species].size - 1) * young) *
+          crocodileScale(species) *
+          fossilSize(species),
         reach = 1.38 * size * (1 + 0.08 * young);
       root.scaling.setAll(size);
       let maxGap = 0,
@@ -63,7 +76,7 @@ for (const species of ["灣鱷", "異齒龍"])
               reach,
               size,
               young,
-              species === "異齒龍",
+              synapsid(species),
               tick,
             );
             root.position.set(
@@ -78,6 +91,8 @@ for (const species of ["灣鱷", "異齒龍"])
             );
             fit(young);
             aimHead(rig, yaw, stance.pitch, stance.turn);
+            if (!process.env.BASELINE && needsShoreBite(species))
+              align(root, V.Zero(), i, yaw + stance.turn, tick);
             const world = mesh.computeWorldMatrix(true);
             for (const b of rig.bones)
               b.getTransformNode()?.computeWorldMatrix(true);

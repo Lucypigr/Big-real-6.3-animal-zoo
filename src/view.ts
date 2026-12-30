@@ -1,3 +1,4 @@
+import { shoreBite, needsShoreBite } from "./shoreBite.ts";
 import { crocodilian, crocodileScale } from "./fauna.ts";
 import { podCare } from "./podCare.ts";
 import {ventralBite,ventralPhase} from "./ventral.ts";
@@ -1732,6 +1733,7 @@ export async function view(
         runnerLength,
         isSauropod(binding?.species) ? sauropodModels[binding.species].neck : 0,
         isPrimate(binding?.species) ? ({臺灣獼猴:.3405,日本獼猴:.329,獅尾獼猴:.34925})[binding.species] : 0,
+        binding?.species,
       );
     }
     blob.isPickable = false;
@@ -1747,6 +1749,7 @@ export async function view(
       draped: false,
       shadePose: undefined as ReturnType<typeof groundShadow> | undefined,
       bite,
+      alignBite: instance && binding && needsShoreBite(binding.species) ? shoreBite(instance.skeletons[0],binding.species) : undefined,
       feline: instance && fox && isFelid(fox) ? felineContact(instance.skeletons[0],burrows[fox].lip) : undefined,
       sip: undefined as ReturnType<typeof sipRig> | undefined,
       peck: undefined as ReturnType<typeof peckRig> | undefined,
@@ -3469,6 +3472,7 @@ export async function view(
           }
           if (meal && action === 3) {
             const board = position(a.p);
+            visual.alignBite?.(root,board,a.mealPortion ?? w.land[a.p].stock,yaw+meal.turn,phase*35);
             visual.feline?.(root,board,a.mealPortion ?? w.land[a.p].stock,yaw,phase*35);
             visual.plant ??= contactRig(instance!.skeletons[0]);
             visual.plant!(

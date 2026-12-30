@@ -618,12 +618,12 @@ function leaveLesson(){
   lessonSpot=undefined;
   lessonCard.hidden=lessonMark.hidden=true;
 }
-function fieldLesson(compact=false){
+function fieldLesson(compact=false,outer=false){
   tool=null;
   tab="";
   focusIndex=-1;
   render();
-  const target=lessonSpot=compact?starterSite(w):site(w);
+  const target=lessonSpot=compact?starterSite(w,outer):site(w);
   v.visitSite(target.p);
   if (compact && target.tool) {
     v.cam.beta = 0.24;

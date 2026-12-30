@@ -3,6 +3,8 @@
 import {
   N,
   gate,
+  deliveryPath,
+  route,
   edit,
   visibleAnimals,
   toolCost,
@@ -42,25 +44,52 @@ const plans = [
     ),
   ),
 );
-export function starterSite(w: World): Spot {
+// Keep the approach outside the enclosure, with the service door beside
+// the deck. A fixed order lets a partially built site survive a reload.
+function wing(center: number, row: number, side: number, tea: number) {
+  const step = Math.sign(center - gate);
+  const lots: Lot[] = [{ p: tea, tool: "茶屋" }];
+  for (let i = gate; i !== center; i += step)
+    lots.push({ p: N + i, tool: "步道" });
+  for (let j = 1; j < row; j++) lots.push({ p: j * N + center, tool: "步道" });
+  const deck = row * N + center;
+  const service = deck - N + side;
+  if (!lots.some((l) => l.p === service))
+    lots.push({ p: service, tool: "步道" });
+  for (const l of footprint(4, 10, side, tea).slice(3))
+    lots.push({ p: l.p + deck - (gate + 2 * N), tool: l.tool });
+  return lots;
+}
+const wings = [2, 3, 4, 5, 6, 7, 8, 9].flatMap((row) =>
+  [4, 10, 3, 11].flatMap((center) =>
+    [-1, 1].flatMap((side) =>
+      [gate - 1, gate + 1].map((tea) => wing(center, row, side, tea)),
+    ),
+  ),
+);
+export function starterSite(w: World, outer = false): Spot {
   const stop = (label: string, p = gate) => ({ p, label });
   if (w.animals.length) return stop("已有動物，請用現地指引");
   let issue: Spot | undefined;
-  for (const plan of plans) {
+  let minimum = Infinity;
+  for (const plan of outer ? wings : plans) {
+    const deck = plan.find((l) => l.tool === "觀景臺")!.p;
+    const tray = plan.find((l) => l.tool === "食臺")!.p;
     const missing = plan.filter((l) => w.land[l.p].type !== l.tool);
     if (
       plan.some(({ p }) => w.land[p].h !== 0) ||
-      missing.some(({ p }) => w.land[p].type !== "草地")
+      missing.some(
+        ({ p }) =>
+          w.land[p].type !== "草地" || w.land[p].bush || w.land[p].surface,
+      )
     )
       continue;
     const first = missing[0];
     const cost = missing.reduce((sum, l) => sum + toolCost(l.tool), 0);
-    if (cost > w.cash) {
-      if (!issue || issue.label.startsWith("小園尚需"))
-        issue = stop("小園尚需 $" + cost + "，請先籌款", first.p);
-      continue;
-    }
+    if (cost >= minimum) continue;
     const preview = structuredClone(w);
+    // Quote only a buildable site, including access for guests and staff.
+    preview.cash = Math.max(preview.cash, cost);
     let failed = false;
     for (const l of missing) {
       const reason = edit(preview, l.p, l.tool);
@@ -74,9 +103,16 @@ export function starterSite(w: World): Spot {
     const goals = guide(preview);
     if (
       !goals.slice(0, 5).every(([done]) => done) ||
-      !visibleAnimals(preview, gate + 2 * N).length
+      !visibleAnimals(preview, deck).length ||
+      !route(preview, gate, false, (p) => p === deck) ||
+      !deliveryPath(preview, gate, tray)
     )
       continue;
+    if (cost > w.cash) {
+      minimum = cost;
+      issue = stop("小園尚需 $" + cost + "，請先籌款", first.p);
+      continue;
+    }
     return {
       ...first,
       label:
@@ -88,5 +124,12 @@ export function starterSite(w: World): Spot {
         " 步",
     };
   }
-  return issue ?? stop("入口空間受阻，請保留中央平地或改用現地指引");
+  return (
+    issue ??
+    stop(
+      outer
+        ? "側翼沒有可連通的平地，請改用小園逐格"
+        : "入口受阻，請改用側翼小園或現地指引",
+    )
+  );
 }

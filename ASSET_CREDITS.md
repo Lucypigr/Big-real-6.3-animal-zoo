@@ -746,3 +746,7 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 ### 2026-12-30 · 0.2.132
 - 盧佩龍 public/lupeosaurus.glb、lupeosaurus-mid.glb、lupeosaurus-far.glb。專案原創模型、色帶、蒙皮與動作，沿用 tools/hide.py 生成的背帆合弓類材質，Blender 4.3.2。來源與變更見 tools/river.py、tools/permian.py、tools/permian.json 和 src/permian.json，各階雜湊見 docs/build-inputs.json。頭部、軟組織、色彩及植食設定屬推測，圖鑑延伸閱讀 https://en.wikipedia.org/wiki/Lupeosaurus 。無外部模型、圖像或新增授權條件。
 - docs/sail-02132.jpg、docs/croc-02132.jpg、docs/swamp-02132.jpg 為專案 Chromium 觸控驗收截圖合併，沿用既有資產授權。新增支出 NT$0。
+
+### 0.2.133 · 側翼與取食
+
+本專案原創動作校正及遊戲分幀 docs/wing-02133.jpg、docs/shore-02133.jpg。沿用已登錄的模型與環境，沒有新外部素材。

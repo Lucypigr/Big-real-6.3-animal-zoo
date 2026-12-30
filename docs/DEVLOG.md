@@ -1070,3 +1070,9 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 - src/view.ts 修正兩種成年鱷類未套用體長及陰影尺度。src/rearing.ts、rearingPanel.ts 支援半水棲飲水池試算。澳洲淡水鱷單食臺負例可選 F9 建池，健康最低值 98 → 100，期末現金 3,770 → 3,272，保留選擇。詳見[操作、畫面及重現](https://github.com/Lucypigr/Big-real-6.3-animal-zoo/blob/goal2/docs/sail-02132.md)。
 - node --test --test-isolation=none test/{rearing,mixing,institute,admission}.ts 65/65，另補盧佩龍復育 1/1，sim 鱷類、盧佩龍與陡岸等 5/5，skin 25/25。工廠相關五項增量檢查通過。全庫營運、繁育、遷園各 103/103、八種世代模擬、建置、靜態檢查、觸控實測通過。未做發布全回歸、iPhone 或長測，未部署，Notion 專案頁待定位。
 - 續作以跨物種實景品質、取食接觸及 GDD 未閉環的經營系統為主。保留 GDD、main、既有存檔，未進入 Goal 3。
+
+### 2026-12-30 · 0.2.133 · goal2 · 基準 d83023f
+
+- 營運 → 實習手冊第 2、3 課可逐格興建側翼赤狐園。src/starterSite.ts 預演施工、開園、視線和補給。東西兩案重載後均有營收。
+- src/shoreBite.ts 與 feeding.ts 校正取食。詳見 docs/wing-02133.md。九種 81 組接觸驗證通過，兩種有遊戲分幀。排隊測試補載入等待後分段重測通過。
+- 教學 19、node test/skin.mjs 25 項通過。npm run build 與 node tools/verify-static.mjs 通過。候選 103，正式 0，未部署。保留 GDD 及 main。續驗斜坡、其他展區教學、動物全齡近景及真機。

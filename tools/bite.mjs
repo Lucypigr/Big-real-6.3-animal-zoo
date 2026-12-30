@@ -21,7 +21,7 @@ try {
   await page.goto(process.env.URL + "/?lab&gl2");
   await page.waitForFunction(() => window.lab?.frames.length > 5);
   await page.tap("#pause");
-  for (const [species, mode, rise = 0] of [
+  for (const [species, mode, rise = 0] of process.argv.includes("--queue") ? [] : process.argv.includes("--shore") ? [["基龍","進食"],["澳洲淡水鱷","進食"]] : [
     ["異齒龍", "飲水", 1],
     ["灣鱷", "進食"],
     ["異齒龍", "進食"],
@@ -84,7 +84,7 @@ try {
           vertices = mesh.getPositionData(true);
         const world = mesh.getWorldMatrix();
         const bite = v.scene.meshes.find(
-          (m) => m.name === "bite" && m.isEnabled(),
+          (m) => m.name === "bite" && m.metadata?.recipient === 1 && m.isEnabled(),
         );
         let chin = Infinity,
           min = Infinity,
@@ -189,17 +189,28 @@ try {
   const queue = demo("異齒龍");
   while (queue.time < 80) tick(queue);
   assert.equal(queue.animals[0].path[0], queue.animals[1].p);
-  const waiting = await page.evaluate((w) => {
+  await page.evaluate((w) => {
+    lab.v.engine.stopRenderLoop();
     const { v } = lab;
     Object.assign(lab.world(), w);
     v.reset();
+    v.cam.target.copyFrom(v.position(w.animals[0].p));
+  }, queue);
+  await page.waitForFunction(() => {
+    lab.v.draw(0, 0);
+    return lab.v.scene.transformNodes.some(
+      (n) => n.name === "actor" && n.metadata.id === 1,
+    );
+  });
+  const waiting = await page.evaluate(() => {
+    const { v } = lab;
     return [0, 0.45, 0.95].map((f) => {
       v.draw(1, f);
       return v.scene.transformNodes
         .find((n) => n.name === "actor" && n.metadata.id === 1)
         .position.asArray();
     });
-  }, queue);
+  });
   assert(waiting.every((p) => p.every((v, i) => v === waiting[0][i])));
   assert.deepEqual(errors, []);
   fs.writeFileSync(

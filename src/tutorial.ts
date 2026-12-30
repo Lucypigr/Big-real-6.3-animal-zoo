@@ -141,7 +141,7 @@ export function handbook(
   back: () => void,
   close: () => void,
   navigate: (tab: string) => void,
-  locate: (compact?:boolean) => void,
+  locate: (compact?:boolean, outer?:boolean) => void,
 ) {
   const t = w.training!;
   t.hidden = false;
@@ -152,6 +152,7 @@ export function handbook(
     const jump = action("", () => navigate(practice(w)[1]));
     action("現地指引", () => locate());
     const compact = action("小園逐格", () => locate(true));
+    const wing = action("側翼小園", () => locate(true,true));
     const previous = action("前一課", () => {
       if (t.page > 0) t.page--;
       show();
@@ -178,7 +179,7 @@ export function handbook(
     refresh = () => {
       const pass = progress(w),
         i = t.page;
-      compact.hidden = (i !== 1 && i !== 2) || w.animals.length > 0;
+      wing.hidden = compact.hidden = (i !== 1 && i !== 2) || w.animals.length > 0;
       const text =
         "實習手冊　" +
         (i + 1) +
@@ -194,7 +195,7 @@ export function handbook(
             : "練習中") +
         "\n" +
         hint(w, i) +
-        (compact.hidden ? "" : "\n小園逐格 · 適合沙盒或雙狐園受阻時。每次點標記蓋一格，接著再按小園逐格，直到引進赤狐。") +
+        (compact.hidden ? "" : "\n小園逐格走入口中央。中央受阻可選側翼小園。每次沿用同一按鈕，點標記蓋一格，直到引進赤狐。") +
         "\n" +
         (pass.every(Boolean)
           ? "全課完成 · 園長實習結業"
