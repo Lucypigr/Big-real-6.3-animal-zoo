@@ -119,7 +119,7 @@ import {
 import estates from "./estate.json";
 import { valley } from "./reserve.ts";
 import { growth, growthText } from "./growth.ts";
-import { flightFrame, flightProgress } from "./flight.ts";
+import { flightFrame, flightProgress, practiceStroke } from "./flight.ts";
 import { partner, shoal } from "./observe.ts";
 import { behaviour as activity } from "./encounters.ts";
 import { presets, rememberQuality } from "./quality.ts";
@@ -3128,7 +3128,8 @@ async function start() {
         (a.t > 0 || a.passage) &&
         w.land[a.p].type === "草地" &&
         w.land[a.path[0]].type === "草地"
-          ? flightFrame(flightProgress(a, a.t)).label + " · "
+          ? (a.rearedSince !== undefined && practiceStroke(flightProgress(a, a.t), a.passage?.length ?? 1, growth(a, w.time).young)
+              ? "滑翔補拍" : flightFrame(flightProgress(a, a.t)).label) + " · "
           : "") +
         behaviour(a) +
         (a.rearedSince !== undefined && tab !== "個體"

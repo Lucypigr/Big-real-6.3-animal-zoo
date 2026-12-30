@@ -620,3 +620,6 @@ src/surface.ts 為本專案原創程序紋理與混合遮罩，src/understory.ts
 
 ## 0.2.46 · 林下植被
 山蕨、金葉灌木、白花灌木由本專案原創，來源 src/shrubMesh.ts、src/shrubs.ts，於 src/view.ts 生成分枝、摺葉、花瓣與頂點色。docs/shrub-0246.jpg 為本版遊戲實景拼圖。沿用專案條款，無新增第三方資產、署名或費用。
+
+## 0.2.48 · 滑翔補拍
+src/wingStroke.ts、src/flight.ts 由本專案原創，沿用既有三種猛禽與三種翼龍的骨架、動作及各自授權，無新增模型或外部依賴。docs/flight-0248.jpg 為本版實景拼圖，無新增費用。

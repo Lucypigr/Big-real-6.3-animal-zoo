@@ -8,7 +8,7 @@ import { extinct, nextTask } from "../src/institute.ts";
 import { begin, cancel, incubation } from "../src/family.ts";
 import { growth } from "../src/growth.ts";
 import { care } from "../src/care.ts";
-import { flightFrame, flightProgress } from "../src/flight.ts";
+import { flightFrame, flightProgress, practiceStroke, flightArc } from "../src/flight.ts";
 const reload = (world: World) =>
   decode(JSON.stringify({ world, date: "2026-12-30" })).world;
 for (const species of pterosaurs) {
@@ -79,3 +79,48 @@ for (const species of pterosaurs) {
     assert.deepEqual(reload(w), w);
   });
 }
+test("幼體補拍只影響多格滑翔中段，邊界平滑且不碰觸起降與成年姿勢", () => {
+  for (const length of [1,2,3,4]) {
+    let last = 0;
+    for (let n=0; n<=1000;n++) {
+      const phase = n/1000;
+      assert.equal(practiceStroke(phase,length,0),undefined);
+      const stroke=practiceStroke(phase,length,1);
+      const strength=stroke?.strength??0;
+      assert.ok(Math.abs(strength-last)<.026);
+      last=strength;
+      if (length===1 || phase<=.52 || phase>=.68) {
+        assert.equal(stroke,undefined);
+        continue;
+      }
+      assert.ok(stroke && stroke.frame>76 && stroke.frame<89);
+      assert.equal(flightFrame(phase).label,"滑翔");
+      assert.equal(practiceStroke(phase,length,.5)!.strength,strength/2);
+    }
+  }
+});
+for(const species of ["黑鳶","白腹海鵰","哈斯特鷹",...pterosaurs] as const)
+  test(species+" 幼體補拍跨格與重載後的相位一致",()=>{
+    const w=demo(species,true), a=w.animals[0];
+    let count=0;
+    for(let i=0;i<140;i++){
+      tick(w);
+      if(!a.passage) continue;
+      const {length,crossed}=a.passage;
+      const arc=flightArc(a.t,length,crossed);
+      const beat=practiceStroke(arc.phase,length,growth(a,w.time).young);
+      if(!beat) continue;
+      assert.equal(arc.lift,1);
+      const other=reload(w).animals[0];
+      assert.deepEqual(practiceStroke(flightProgress(other,other.t),other.passage!.length,growth(other,w.time).young),beat);
+      count++;
+    }
+    assert.ok(count>=7);
+  });
+test("主拍末端連續取樣過渡至滑翔，保留著地時間", () => {
+  assert.ok(Math.abs(flightFrame(.52-1e-7).frame-flightFrame(.52).frame)<.00001);
+  assert.equal(flightFrame(.52).frame,91);
+  assert.equal(flightFrame(.84).frame,106+40*(.84-.68)/.32);
+  assert.ok(Math.abs(flightFrame(.84).frame-126)<1e-12);
+  assert.equal(flightFrame(1).frame,146);
+});

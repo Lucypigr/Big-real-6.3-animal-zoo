@@ -85,7 +85,8 @@ export function pace(a: Animal, speed: number) {
 export function flightFrame(t: number) {
   const p = Math.max(0, Math.min(1, t));
   if (p < 0.32) return { label: "起飛", frame: 42 + p * 100 };
-  if (p < 0.52) return { label: "振翅", frame: 76 + (13 * (p - 0.32)) / 0.2 };
+  // Include the authored recovery keys 89–91 before the glide.
+  if (p < 0.52) return { label: "振翅", frame: 76 + (15 * (p - 0.32)) / 0.2 };
   if (p < 0.68) return { label: "滑翔", frame: 91 + (13 * (p - 0.52)) / 0.16 };
   return { label: "降落", frame: 106 + (40 * (p - 0.68)) / 0.32 };
 }
@@ -128,4 +129,16 @@ export function flightArc(t: number, length = 1, crossed = 0) {
   };
   const lift = ramp((phase - 0.08) / 0.24) * ramp((0.84 - phase) / 0.16);
   return { travel, phase, lift };
+}
+
+// A partial recovery stroke within a long glide. Flight reservations, lift
+// and the planted frames at both ends remain owned by flightArc.
+export function practiceStroke(phase: number, length: number, young: number) {
+  if (young <= 0 || length < 2 || phase <= .52 || phase >= .68) return;
+  const t = (phase - .52) / .16;
+  const edge = Math.min(1, t * 4, (1 - t) * 4);
+  return {
+    frame: 76 + 13 * t,
+    strength: Math.min(1, young) * (length === 2 ? .46 : .68) * edge * edge * (3 - 2 * edge),
+  };
 }

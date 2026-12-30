@@ -118,7 +118,8 @@ import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
 import { growth, proportions, seniorAt } from "./growth.ts";
-import { flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
+import { wingStroke } from "./wingStroke.ts";
+import { practiceStroke, flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
 import { restTicks } from "./encounters.ts";
@@ -1752,6 +1753,7 @@ export async function view(
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
       blend: { action: -1, begin: 0, source: new Map() } as Blend,
+      stroke: undefined as ReturnType<typeof wingStroke> | undefined,
       playback: instance ? poseRig(instance.skeletons[0], bird) : undefined,
       chest: bird
         ? instance!.skeletons[0].bones
@@ -3241,6 +3243,11 @@ export async function view(
                 group.goToFrame(
                   group.from + ((group.to - group.from) * frame) / 172,
                 );
+              const beat = fly && practiceStroke(u, crossing !== undefined ? 2 : a.passage?.length ?? 1, young);
+              if (beat) {
+                visual.stroke ??= wingStroke(instance!.skeletons[0], instance!.animationGroups);
+                visual.stroke(beat, frame);
+              }
               visual.fit?.(young);
               if (look) {
                 const rig = instance!.skeletons[0];
