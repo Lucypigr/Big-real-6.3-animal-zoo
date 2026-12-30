@@ -645,7 +645,7 @@ function render() {
   const portrait = $("#portrait");
   const rim=$("#fish-rim");
   const swimmer=w.animals[focusIndex];
-  const flyer=swimmer && v.following===swimmer.id && !v.companion &&
+  const flyer=swimmer && v.following===swimmer.id &&
     !v.close && catalog[swimmer.species].domain==="飛行";
   const outlined=flyer ? v.highlightFlight : v.highlightFish;
   rim.hidden=!!tab||!!tool||(!v.school.length&&!flyer);

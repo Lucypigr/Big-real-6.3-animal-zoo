@@ -81,7 +81,54 @@ try {
   await check(true);
   await tap("描邊");
   await check(false);
+  await tap("營運");
+  await tap("動物清單");
+  await tap("矛頜翼龍 1");
+  await tap("雙隻同框");
+  const pairRim = async (on) => {
+    await check(on);
+    await page.waitForFunction((on) => {
+      const { v } = lab;
+      const ids = [v.following, v.companion];
+      return (
+        !!ids[1] &&
+        ids.every((id) => {
+          const actor = v.scene.transformNodes.find(
+            (m) => m.name === "actor" && m.metadata?.id === id,
+          );
+          const mesh = actor?.getChildMeshes().find((m) => m.skeleton);
+          return mesh && !!mesh.renderOutline === on;
+        }) &&
+        !v.scene.meshes.some(
+          (m) =>
+            m.renderOutline &&
+            !ids.some((id) =>
+              m.isDescendantOf(
+                v.scene.transformNodes.find(
+                  (a) => a.name === "actor" && a.metadata?.id === id,
+                ),
+              ),
+            ),
+        )
+      );
+    }, on);
+  };
+  await pairRim(false);
+  await tap("描邊");
+  await pairRim(true);
+  await shot("portrait-pair");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(() => lab.v.engine.getAspectRatio(lab.v.cam) > 1);
+  await pairRim(true);
+  await shot("landscape-pair");
+  await tap("描邊");
+  await pairRim(false);
+  await tap("描邊");
+  await pairRim(true);
   await tap("全園");
+  await page.waitForFunction(
+    () => !lab.v.scene.meshes.some((m) => m.renderOutline),
+  );
   assert.equal(await rim.isVisible(), false);
   assert.deepEqual(await world(), w);
   assert.deepEqual(errors, []);

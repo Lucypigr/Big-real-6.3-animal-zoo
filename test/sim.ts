@@ -5678,3 +5678,35 @@ test("兩種狐從母獸或幼狐家譜進入時同側取景，手動旋轉後�
     engine.dispose();
   }
 });
+
+test("六種飛行動物同框，按比例取景，轉向重構、展翼退鏡與手動接管", () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  try {
+    const cam = new ArcRotateCamera("展翼", 1, 1, 8, Vector3.Zero(), scene);
+    const p = Vector3.Zero(), q = new Vector3(0, 0, 3);
+    for (const name of Object.keys(catalog) as Species[]) {
+      const model = catalog[name];
+      if (model.domain !== "飛行") continue;
+      const fit = pairCamera(name, true);
+      fit(cam, p, q, 844 / 390, [], 0);
+      assert.ok(cam.target.y > 0 && cam.target.y < model.length * .4);
+      const folded = cam.radius;
+      fit(cam, p, q, 844 / 390, [], 0, 1);
+      assert.ok(cam.radius > folded, name);
+      cam.radius = folded * .9;
+      fit(cam, p, q, 844 / 390, [], 0, 1);
+      assert.equal(cam.radius, folded * .9);
+      fit(cam, p, q, 390 / 844, [], 0);
+      assert.ok(cam.beta < .65);
+      const direct = pairCamera(name, true), portrait = cam.radius;
+      direct(cam, p, q, 390 / 844, [], 0);
+      assert.equal(cam.radius, portrait);
+      fit(cam, p, q, 844 / 390, [], 0);
+      assert.ok(cam.beta > 1);
+      assert.equal(cam.radius, folded);
+    }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -1,4 +1,4 @@
-# Goal 2 · 霧溪谷 0.2.83
+# Goal 2 · 霧溪谷 0.2.84
 新版 Goal 優先於舊交接及 GDD 第 04、28、30 章中的新建、數量門檻、工序和驗收時機策略。其餘規格與 GDD 原文保留。量產規劃約 20–30 個家族，先以跨家族約十種新增候選驗證產能，最終約 120 種獨立正式物種。按家族與實景證據分批，交錯推進其他系統。高品質代表實景、可重現新增流程、核心操作與擴展契約合格即階段交接，個別非阻斷項目另列。見 AGENTS.md 與 docs/QUALITY_GAPS.md。
 基準 Lucypigr/Big-real-6.3-animal-zoo main b10aa22d6aed02239f0c2c93429c4a9448cb0daf，候選 goal2，取 git rev-parse HEAD 確認現行版本。附件 SHA256 bd1cddd5994596357ca601181f646f3237f6514670407c50c7251e446edf397d。請讀 AGENTS、GDD、QUALITY 和 ASSET_CREDITS。不可覆寫 main、跨專案或花費。未發布。
 
@@ -812,3 +812,7 @@ npm test 228+19 全過。npm run build 後以 dist 在本機 3000 埠執行 docs
 ### 2026-12-30 · 0.2.83 · goal2 · 基準 419df14
 
 營運 → 餐飲與衛生站 → 建兩座鮮果攤 → 聘果攤員 → 自動巡攤。src/vendorRoute、world、vendor 依預訂及步程跨攤調派，amenities、amenityPanel 分攤記錄實際協助。三種布局九局對照，巡攤在兩組提高協助人次，三組成交不變。16 項服務測試、18 檔相關回歸、建置、靜態核對、橫直觸控與重載見 docs/vendor-circuit-0283.md。未新增素材，90 候選、正式 0，GDD、main、Pages 保留。後續接續翼龍近景、其他家族互動及跨職種派工。發布回歸、iPhone 與 Notion 同步待辦。
+
+### 2026-12-30 · 0.2.84 · goal2 · 基準 29393b6
+
+營運 → 動物清單 → 選猛禽或翼龍 → 雙隻同框 → 描邊。src/observe、view、main 依翼展與收放翼取景，修正橫轉直角度與白腹海鵰翼尖被介面蓋住。六園 18 張實景、36 個模型外框未越界或與四處操作介面相交。初版 sim 303 項通過，增加垂直留白後相關 14 項、建置、靜態核對通過。觸控與前後差異見 docs/pair-frame-0284.md。未改美術資產、權利、存檔與 GDD。90 候選、正式 0。後續驗收其他家族的社交接觸與營運調度，連續動作、發布回歸、iPhone、Notion 專案日誌待驗。main、Pages 保留。

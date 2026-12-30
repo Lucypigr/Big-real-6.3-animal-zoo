@@ -57,6 +57,13 @@ export function partner(a: Animal, animals: Animal[]) {
 export function pairCamera(species: Species, perched = false, motherFirst = false) {
   const fox = isFox(species);
   const fish = catalog[species].domain === "水生";
+  const profile = catalog[species];
+  const wing = profile.domain === "飛行" && "span" in profile ? profile.span : 0;
+  const span = profile.length;
+  // Actor origins are at the feet. Centre a folded pair on the torso,
+  // using wing span rather than the length of the bill and tail.
+  const center = wing ? wing * 0.16 : fish ? 0 : isTerrapin(species) ? span * .16 :
+    species === "灣鱷" ? 0.3 : fox ? span * .19 : 0.7;
   let initial = true,
     lastAspect = 0,
     lastRadius = 0,
@@ -68,13 +75,13 @@ export function pairCamera(species: Species, perched = false, motherFirst = fals
     aspect: number,
     extra: Vector3[] = [],
     greetingYaw?: number,
+    spread = 0,
   ) => {
     const bodies = [p, q, ...extra];
     const midpoint = p.add(q);
     for (const body of extra) midpoint.addInPlace(body);
     midpoint.scaleInPlace(1 / bodies.length);
-    midpoint.y += fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : fox ? catalog[species].length*.19 : 0.7;
-    const span = catalog[species].length;
+    midpoint.y += center;
     const reframe = initial || aspect > 1 !== lastAspect > 1;
     const ease =
       1 - Math.exp(-Math.min(150, cam.getEngine().getDeltaTime()) / 120);
@@ -97,21 +104,22 @@ export function pairCamera(species: Species, perched = false, motherFirst = fals
         Math.atan2(right.z - left.z, right.x - left.x) -
         (aspect > 1 ? Math.PI / 2 : 0);
       if (initial) cam.beta = fish ? 0.39 : fox && perched ? 1.02 : 0.6;
+      // Reset the steepness on rotation only. A low broadside orbit
+      // puts the nearer subject behind the bottom toolbar in portrait.
+      if (wing && perched) cam.beta = aspect > 1 ? 1.12 : 0.5;
       if (initial && fox && perched) {
         // Keep the kit on the near side of the dam from either journal.
         cam.alpha += (motherFirst ? Math.PI : 0) + (aspect > 1 ? -.74 : Math.PI-.34);
       }
-      // On the first landscape view of a perched greeting choose the
+      // On entering a landscape view of a perched greeting choose the
       // broadside that shows the focal bird's face, not the back of its head.
       if (
-        initial &&
         perched &&
         aspect > 1 &&
         greetingYaw !== undefined &&
         catalog[species].domain === "飛行"
       ) {
         if (Math.cos(cam.alpha + greetingYaw) > 0) cam.alpha += Math.PI;
-        cam.beta = 1.12;
       }
       cam.target.copyFrom(midpoint);
     }
@@ -131,15 +139,19 @@ export function pairCamera(species: Species, perched = false, motherFirst = fals
         cb = Math.cos(cam.beta),
         sb = Math.sin(cam.beta);
       const smallSchool=fish && extra.length>0 && span<=1;
-      const tanY = Math.tan(cam.fov / 2) * (smallSchool?(aspect>1?.71:.78):.66),
+      // Reserve additional room above the flying subject for raised
+      // primaries when the two bodies are at different altitudes.
+      const height = wing && aspect > 1 ? .66 - .16 * spread : .66;
+      const tanY = Math.tan(cam.fov / 2) * (smallSchool?(aspect>1?.71:.78):height),
         tanX = Math.tan(cam.fov / 2) * aspect * (smallSchool ? (aspect > 1 ? .78 : .69) : (aspect > 1 ? 0.76 : 0.64));
-      const r = span * 0.61;
+      const folded = span * 0.61;
+      const r = folded + spread * Math.max(0, wing * 0.55 - folded);
       let required = 0;
       for (const body of bodies) {
         const dx = body.x - cam.target.x,
           dz = body.z - cam.target.z,
           dy =
-            body.y - cam.target.y + (fish ? 0 : isTerrapin(species) ? catalog[species].length*.16 : species === "灣鱷" ? 0.3 : fox ? catalog[species].length*.19 : 0.7);
+            body.y - cam.target.y + center;
         const along = dx * ca + dz * sa;
         const toward = along * sb + dy * cb;
         required = Math.max(
@@ -160,7 +172,7 @@ export function pairCamera(species: Species, perched = false, motherFirst = fals
       else if (Math.abs(desired - cam.radius) > cam.radius * 0.025)
         cam.radius +=
           (desired - cam.radius) *
-          (extra.length && desired > cam.radius ? 1 : ease);
+          ((extra.length || wing) && desired > cam.radius ? 1 : ease);
     }
     lastRadius = cam.radius;
     lastAspect = aspect;

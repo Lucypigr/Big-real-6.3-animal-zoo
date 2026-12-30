@@ -2288,6 +2288,7 @@ export async function view(
     shot?: Shot,
     reduced=false,
   ) {
+    let pairSpread = 0;
     const w = world(),
       seen = new Set<number>();
     if (gap !== openBreach(w)) rebuild();
@@ -2882,7 +2883,7 @@ export async function view(
           const span=catalog[a.species].length;
           const pixels=span*size/metresPerPixel;
           const selected=bird
-            ? highlightFlight && single && !close && !shot
+            ? highlightFlight && (single || !!trackedPair) && !close && !shot
             : highlightFish && school.includes(a.id) && pixels<64;
           if(selected){
             body.outlineColor=rimColor;
@@ -3215,6 +3216,8 @@ export async function view(
                           : phase)
                     : 28 * ((now / 12 + a.id * 0.3) % 1);
           const flightLift = arc?.lift ?? 0;
+          const open = ease(u / 0.21) * ease((1 - u) / 0.21);
+          if (trackedPair && fly) pairSpread = Math.max(pairSpread, open);
           // The wings can extend well above the body. Pull back throughout
           // the approach to full spread, unless the player has taken control.
           if (single && autoRadius !== undefined) {
@@ -3233,7 +3236,6 @@ export async function view(
                 fitted = fit.body;
                 spread = fit.spread;
               }
-              const open = ease(u / 0.21) * ease((1 - u) / 0.21);
               autoRadius = cam.radius =
                 fitted + (fly ? open : 0) * Math.max(0, spread - fitted);
             }
@@ -3978,6 +3980,7 @@ export async function view(
           engine!.getAspectRatio(cam),
           extra,
           first.root.rotation.y,
+          pairSpread,
         );
       else if (!absent.size) focus(first ? follow : 0);
     }
