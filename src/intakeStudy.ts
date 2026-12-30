@@ -1,6 +1,16 @@
+import { inUse } from "./flight.ts";
 import { admission, type Party } from "./admission.ts";
 import { care } from "./care.ts";
-import { catalog, tick, x, z, type Species, type World } from "./world.ts";
+import {
+  accessRules,
+  links,
+  catalog,
+  tick,
+  x,
+  z,
+  type Species,
+  type World,
+} from "./world.ts";
 import { dayTicks } from "./finance.ts";
 
 // Snapshot the original cohort. Later births still move and consume food,
@@ -80,8 +90,10 @@ export function compareIntake(
   party: Party,
   progress?: (count: number) => void,
   expand = false,
+  second?: number,
+  split = false,
 ) {
-  const plan = admission(w, species, site, party);
+  const plan = admission(w, species, site, party, undefined, second);
   if (!plan.next) throw new Error(plan.issue);
   const { cells } = care(plan.next, plan.added[0]);
   const base = intakeStudy(w, cells);
@@ -93,7 +105,7 @@ export function compareIntake(
     const issues: string[] = [];
     const seen = new Set<string>();
     for (let side = 0; side < 4; side++) {
-      const alt = admission(w, species, site, party, side);
+      const alt = admission(w, species, site, party, side, second);
       if (!alt.next) {
         issues.push(
           shores[side] +
@@ -123,6 +135,60 @@ export function compareIntake(
       options: options.sort(compareRows),
       issues,
       gap: plan.gap,
+    };
+  }
+  if (split && party === "一對" && catalog[species].domain === "陸地") {
+    // Flood out from stocked trays along the same connected land as care.
+    // These are starting positions, never a reservation or a forced AI route.
+    const { drink } = accessRules(w, plan.added[0]);
+    const zones = new Map<number, { tray: number; steps: number }>();
+    for (const p of cells)
+      if (w.land[p].type === "食臺" && w.land[p].stock > 0)
+        zones.set(p, { tray: p, steps: 0 });
+    for (const [p, { tray, steps }] of zones)
+      for (const q of links(w, p))
+        if (cells.has(q) && !zones.has(q))
+          zones.set(q, { tray, steps: steps + 1 });
+    const spots = [...zones]
+      .filter(
+        ([p]) =>
+          w.land[p].type === "草地" &&
+          !w.animals.some((a) => inUse(a, p)) &&
+          w.keeper?.p !== p &&
+          w.keeper?.path[0] !== p,
+      )
+      .sort(
+        ([p, a], [q, b]) =>
+          a.steps - b.steps || Number(drink(q)) - Number(drink(p)) || p - q,
+      );
+    const pairs: number[][] = [];
+    for (const [i, [p, a]] of spots.entries()) {
+      for (const [q, b] of spots.slice(i + 1)) {
+        if (
+          a.tray === b.tray ||
+          links(w, p).includes(q) ||
+          (plan.places.includes(p) && plan.places.includes(q))
+        )
+          continue;
+        pairs.push([p, q]);
+        if (pairs.length >= 12) break;
+      }
+      if (pairs.length >= 12) break;
+    }
+    for (const [p, q] of pairs) {
+      const alt = admission(w, species, p, party, undefined, q);
+      if (!alt.next) continue;
+      options.push({ places: alt.places, ...intakeStudy(alt.next, cells) });
+      progress?.(2 + options.length);
+      if (options.length === 4) break;
+    }
+    return {
+      base,
+      selected,
+      options: options.sort(compareRows),
+      issues: options.length
+        ? []
+        : ["請準備兩座有存糧的可達食臺，並在不同食臺附近留出空草地。"],
     };
   }
   // Sample separated starting areas rather than the first few adjacent cells.

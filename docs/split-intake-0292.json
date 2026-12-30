@@ -1,0 +1,2554 @@
+[
+  {
+    "species": "普氏野馬",
+    "at": 0,
+    "cost": 1410,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 92.70000000000041,
+      "wait": 361
+    },
+    "previous": {
+      "sites": [
+        142,
+        141
+      ],
+      "priority": "東",
+      "lost": 0,
+      "missed": 0,
+      "low": 97.10000000000016,
+      "wait": 317
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 175
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 175
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 175
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 175
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 210
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 210
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 212
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 212
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "平原斑馬",
+    "at": 0,
+    "cost": 1550,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 94.10000000000034,
+      "wait": 347
+    },
+    "previous": {
+      "sites": [
+        142,
+        141
+      ],
+      "priority": "東",
+      "lost": 0,
+      "missed": 0,
+      "low": 98.3000000000001,
+      "wait": 305
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 169
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 169
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 169
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 169
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 202
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 202
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 204
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 204
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "格氏斑馬",
+    "at": 7192,
+    "cost": 1805,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 91.90000000000046,
+      "wait": 493
+    },
+    "previous": {
+      "sites": [
+        126,
+        125
+      ],
+      "priority": "東",
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 487
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 482
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 482
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 501
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 501
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 526
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 502
+        }
+      },
+      {
+        "sites": [
+          84,
+          80
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 92.10000000000045,
+          "wait": 499
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 92.10000000000045,
+          "wait": 499
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "山斑馬",
+    "at": 2300,
+    "cost": 1725,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 147
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        170,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        185,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 147
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 137
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 137
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 174
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 174
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 174
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 174
+        }
+      },
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 205
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 205
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "基龍",
+    "at": 1350,
+    "cost": 1720,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 761
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 761
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 478
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 478
+        }
+      },
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 479
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 479
+        }
+      },
+      {
+        "sites": [
+          82,
+          80
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 548
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 548
+        }
+      },
+      {
+        "sites": [
+          82,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 596
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 596
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "梅花鹿",
+    "at": 0,
+    "cost": 1085,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86
+      ],
+      "wall": [
+        147,
+        162,
+        87
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 186
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 157
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 157
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 186
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 186
+        }
+      },
+      {
+        "sites": [
+          84,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 212
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 212
+        }
+      },
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 246
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 246
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "印度花鹿",
+    "at": 0,
+    "cost": 1310,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "白尾鹿",
+    "at": 0,
+    "cost": 1205,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        176
+      ],
+      "wall": [
+        147,
+        162,
+        177
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 249
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 154
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 182
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "祖尼角龍",
+    "at": 3492,
+    "cost": 2090,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 206
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        170,
+        171,
+        172,
+        173,
+        174
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        185,
+        186,
+        187,
+        188,
+        189
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 206
+    },
+    "trials": [
+      {
+        "sites": [
+          111,
+          140
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 192
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 192
+        }
+      },
+      {
+        "sites": [
+          111,
+          109
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        }
+      },
+      {
+        "sites": [
+          111,
+          125
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        }
+      },
+      {
+        "sites": [
+          111,
+          85
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 220
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "原角龍",
+    "at": 4612,
+    "cost": 1656,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 462
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        172
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        187
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 462
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        }
+      },
+      {
+        "sites": [
+          82,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 475
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 475
+        }
+      },
+      {
+        "sites": [
+          82,
+          109
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 499
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 499
+        }
+      },
+      {
+        "sites": [
+          82,
+          125
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 499
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 499
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "迅猛龍",
+    "at": 2340,
+    "cost": 1875,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 97.40000000000015,
+      "wait": 550
+    },
+    "previous": {
+      "sites": [
+        84,
+        85
+      ],
+      "priority": "東",
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 522
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          110
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 540
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 540
+        }
+      },
+      {
+        "sites": [
+          82,
+          80
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 552
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 552
+        }
+      },
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 586
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 676
+        }
+      },
+      {
+        "sites": [
+          82,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 586
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 676
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "恐爪龍",
+    "at": 4476,
+    "cost": 2355,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 510
+    },
+    "previous": {
+      "priority": "西",
+      "grass": [
+        78,
+        93,
+        108,
+        123,
+        153,
+        171,
+        172
+      ],
+      "wall": [
+        77,
+        92,
+        107,
+        122,
+        152,
+        186,
+        187
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 468
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 468
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 468
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        }
+      },
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 469
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 510
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 508
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "華陽龍",
+    "at": 4734,
+    "cost": 2430,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 443
+    },
+    "previous": {
+      "priority": "南",
+      "grass": [
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        93
+      ],
+      "wall": [
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        92
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 443
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 417
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 417
+        }
+      },
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 418
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 418
+        }
+      },
+      {
+        "sites": [
+          82,
+          125
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 419
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 419
+        }
+      },
+      {
+        "sites": [
+          82,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 467
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 467
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "重慶龍",
+    "at": 4494,
+    "cost": 2350,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 248
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        170,
+        171,
+        172,
+        173,
+        174
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        185,
+        186,
+        187,
+        188,
+        189
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 248
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          109
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 130
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 130
+        }
+      },
+      {
+        "sites": [
+          82,
+          125
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 130
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 130
+        }
+      },
+      {
+        "sites": [
+          82,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        }
+      },
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 248
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 248
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "虎",
+    "at": 8066,
+    "cost": 1890,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 99.80000000000001,
+      "wait": 524
+    },
+    "previous": {
+      "sites": [
+        85,
+        84
+      ],
+      "priority": "東",
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 469
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 489
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 477
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 509
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 477
+        }
+      },
+      {
+        "sites": [
+          84,
+          80
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 509
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 509
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 567
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 534
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "美洲獅",
+    "at": 0,
+    "cost": 1414,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 229
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161
+      ],
+      "wall": [
+        147,
+        162
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 229
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 142
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 142
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 142
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 142
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 166
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "獵豹",
+    "at": 2588,
+    "cost": 1826,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 429
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 452
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          80
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 269
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 269
+        }
+      },
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 287
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 287
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 327
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 327
+        }
+      },
+      {
+        "sites": [
+          84,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 563
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 563
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "南非劍羚",
+    "at": 1250,
+    "cost": 1671,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 126
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        170,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        185,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 126
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        }
+      },
+      {
+        "sites": [
+          84,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        }
+      },
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        }
+      },
+      {
+        "sites": [
+          84,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 135
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "彎角劍羚",
+    "at": 1664,
+    "cost": 1599,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 356
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86
+      ],
+      "wall": [
+        147,
+        162,
+        87
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 356
+    },
+    "trials": [
+      {
+        "sites": [
+          111,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 272
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 312
+        }
+      },
+      {
+        "sites": [
+          111,
+          85
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 276
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 276
+        }
+      },
+      {
+        "sites": [
+          111,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 288
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 300
+        }
+      },
+      {
+        "sites": [
+          111,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 380
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 340
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "旋角羚",
+    "at": 2182,
+    "cost": 1773,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 412
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        170,
+        171,
+        172,
+        173
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        185,
+        186,
+        187,
+        188
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 412
+    },
+    "trials": [
+      {
+        "sites": [
+          111,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 391
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 391
+        }
+      },
+      {
+        "sites": [
+          111,
+          85
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 402
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 402
+        }
+      },
+      {
+        "sites": [
+          111,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 411
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 410
+        }
+      },
+      {
+        "sites": [
+          111,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 412
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 442
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "臺灣獼猴",
+    "at": 0,
+    "cost": 1072,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        86,
+        172
+      ],
+      "wall": [
+        147,
+        162,
+        87,
+        187
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 122
+    },
+    "trials": [
+      {
+        "sites": [
+          84,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 109
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 109
+        }
+      },
+      {
+        "sites": [
+          84,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 122
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 122
+        }
+      },
+      {
+        "sites": [
+          84,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 131
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 131
+        }
+      },
+      {
+        "sites": [
+          84,
+          81
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 150
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 150
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "獅尾獼猴",
+    "at": 4150,
+    "cost": 1608,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 496
+    },
+    "previous": {
+      "priority": "南",
+      "grass": [
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        93
+      ],
+      "wall": [
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        92
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 484
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 487
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 487
+        }
+      },
+      {
+        "sites": [
+          82,
+          126
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 517
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 501
+        }
+      },
+      {
+        "sites": [
+          82,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 544
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 544
+        }
+      },
+      {
+        "sites": [
+          82,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 641
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 486
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "歐羅巴龍",
+    "at": 5226,
+    "cost": 2076,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 406
+    },
+    "previous": {
+      "priority": "東",
+      "grass": [
+        146,
+        161,
+        176,
+        191,
+        86,
+        202
+      ],
+      "wall": [
+        147,
+        162,
+        177,
+        192,
+        87,
+        217
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 406
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 364
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 364
+        }
+      },
+      {
+        "sites": [
+          82,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 429
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 429
+        }
+      },
+      {
+        "sites": [
+          82,
+          111
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 455
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 455
+        }
+      },
+      {
+        "sites": [
+          82,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 485
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 485
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "species": "亞洲象",
+    "at": 5288,
+    "cost": 2285,
+    "original": {
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 481
+    },
+    "previous": {
+      "priority": "西",
+      "grass": [
+        78,
+        93,
+        108,
+        123,
+        153,
+        168,
+        186,
+        187,
+        188
+      ],
+      "wall": [
+        77,
+        92,
+        107,
+        122,
+        152,
+        167,
+        201,
+        202,
+        203
+      ],
+      "lost": 0,
+      "missed": 0,
+      "low": 100,
+      "wait": 353
+    },
+    "trials": [
+      {
+        "sites": [
+          82,
+          95
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 344
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 344
+        }
+      },
+      {
+        "sites": [
+          82,
+          79
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 345
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 345
+        }
+      },
+      {
+        "sites": [
+          82,
+          94
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 346
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 346
+        }
+      },
+      {
+        "sites": [
+          82,
+          110
+        ],
+        "preview": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 346
+        },
+        "expanded": {
+          "lost": 0,
+          "missed": 0,
+          "low": 100,
+          "wait": 346
+        }
+      }
+    ],
+    "issues": []
+  }
+]

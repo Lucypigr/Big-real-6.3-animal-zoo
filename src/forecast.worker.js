@@ -8,7 +8,7 @@ import { projectSupply, supplyOptions } from "./supplyStudy.ts";
 self.onmessage = ({ data }) => {
   if (data.kind === "intake") {
     const result = compareIntake(data.world, data.species, data.site, data.party,
-      count => self.postMessage({count}),data.expand);
+      count => self.postMessage({count}),data.expand,data.second,data.split);
     self.postMessage({result});
     return;
   }

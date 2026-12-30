@@ -16,6 +16,7 @@ export function admission(
   site: number,
   party: Party,
   side?: number,
+  second?: number,
 ) {
   const pair = party === "一對";
   const issue = room(w, species, pair ? 2 : 1);
@@ -32,7 +33,12 @@ export function admission(
     // a tray or another habitat to make a second placement succeed.
     const report = assess(next, first);
     let peer: number | undefined;
-    for (const q of report.info.cells) {
+    if (
+      second !== undefined &&
+      (!report.info.cells.has(second) || second === site)
+    )
+      return { issue: "第二個落腳處必須在同一活動區" };
+    for (const q of second === undefined ? report.info.cells : [second]) {
       const tile = next.land[q].type;
       if (q === site || (tile !== "草地" && tile !== "池塘")) continue;
       if (!edit(next, q, species, false, "雄")) {

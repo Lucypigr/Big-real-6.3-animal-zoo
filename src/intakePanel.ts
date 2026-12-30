@@ -30,8 +30,10 @@ export function intakePanel(
   party: Party,
   head: HTMLElement,
   action: (name: string, fn: () => void, active?: boolean) => HTMLButtonElement,
-  back: (p?: number, side?: number) => void,
+  back: (p?: number, side?: number, second?: number) => void,
   expand = false,
+  second?: number,
+  split = false,
 ) {
   const land = catalog[species].domain === "陸地";
   const title = (r: IntakeRow) =>
@@ -64,13 +66,15 @@ export function intakePanel(
     function list() {
       reset(
         species +
-          (expand
-            ? (land ? " · 擴欄 " : " · 擴池 ") +
-              report.gap +
-              (land
-                ? " 格，試算兩天\n先建新欄再拆舊欄。指定側不足時由其他側補足。"
-                : " 格，試算兩天\n優先沿指定岸向擴建，相同範圍只列一次。")
-            : " · 引進後兩天（1× 120 秒）\n同區原有個體與新成體，按方案查看每隻動物。") +
+          (split
+            ? " · 分開落腳（兩天）\n雌、雄各靠近不同食臺，仍可自由移動。"
+            : expand
+              ? (land ? " · 擴欄 " : " · 擴池 ") +
+                report.gap +
+                (land
+                  ? " 格，試算兩天\n先建新欄再拆舊欄。指定側不足時由其他側補足。"
+                  : " 格，試算兩天\n優先沿指定岸向擴建，相同範圍只列一次。")
+              : " · 引進後兩天（1× 120 秒）\n同區原有個體與新成體，按方案查看每隻動物。") +
           "\n不引進 · " +
           summary(base),
       );
@@ -129,7 +133,7 @@ export function intakePanel(
               : shores[choice.side] + (land ? "側擴欄" : "岸擴池")),
           () => {
             if (snapshot !== JSON.stringify(w)) return leave();
-            back(choice.places[0], choice.side);
+            back(choice.places[0], choice.side, choice.places[1]);
           },
           true,
         );
@@ -194,6 +198,8 @@ export function intakePanel(
         site,
         party,
         expand,
+        second,
+        split,
       });
     } catch {
       failure();

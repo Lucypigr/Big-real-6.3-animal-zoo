@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+const split = process.env.SPLIT === "1";
 const out = process.env.OUT || "/tmp/pen91";
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -56,11 +57,24 @@ try {
   await p.waitForTimeout(600);
   console.log(await p.locator("section").innerText());
   assert.deepEqual(await state(), before);
+  if (split) {
+    await tap("比較分開落腳");
+    await button("返回引進試算").waitFor({ timeout: 90000 });
+    const scores = await p.locator("section").innerText();
+    console.log(scores);
+    assert.match(scores, /92\.7/);
+    assert.match(scores, /17\.5/);
+    await snap("split");
+    await p.getByRole("button", { name: /另選 J6、G6/ }).tap();
+    await snap("split-detail");
+    await tap("預覽 J6、G6");
+    assert.deepEqual(await state(), before);
+  }
   await tap("比較擴欄與取食");
   await button("返回引進試算").waitFor({ timeout: 90000 });
   const list = await p.locator("section").innerText();
   console.log(list);
-  assert.match(list, /92.7/);
+  assert.match(list, split ? /17\.5/ : /92.7/);
   assert.match(list, /南側優先 · 合計 \$1410/);
   await snap("compare");
   await p.getByRole("button", { name: /南側優先 · 合計/ }).tap();
@@ -74,7 +88,7 @@ try {
   const after = await state();
   assert.deepEqual(
     after.animals.slice(2).map((a) => a.p),
-    [81, 80],
+    split ? [84, 81] : [81, 80],
   );
   assert.equal(after.animals.length, 4);
   assert.equal(before.cash - after.cash, 1410);
