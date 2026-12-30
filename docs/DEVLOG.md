@@ -1114,3 +1114,7 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 ### 2026-12-30 · 0.2.140 正式站
 
 goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網址 https://lucypigr.github.io/Big-real-6.3-animal-zoo/ 回讀 107 種及新版程式、模型。22 份舊版樣本升級、輪替及復原通過，詳見 docs/pages-02140.md。main、GDD 不變，Goal 2 後續候選不自動發布。
+
+### 2026-12-30 · 0.2.141 · goal2 · 基準 0430e02
+
+[雙狐觀察園](fox-course-02141.md) 從存檔進入。src/reserve.ts、main.ts、course.ts、coursePanel.ts 新增示範園、相似體型辨識和兩站推薦。建置、靜態清單、31/31 測試及 course-touch.mjs --fox 橫直向觸控模擬通過。107 種候選。正式版仍為 0.2.140，保留 main、GDD 與存檔鍵。下一步檢查動物移動後的課程失敗提示，iPhone 實機待驗證。

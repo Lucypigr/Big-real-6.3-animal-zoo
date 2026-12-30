@@ -4,6 +4,7 @@ import { plate } from "./fieldGuide.ts";
 import { coord } from "./survey.ts";
 import {
   themes,
+  findCourse,
   schedule,
   planError,
   pauseCourse,
@@ -71,6 +72,7 @@ export function coursePanel(
   info.id = "courseStatus";
   panel.append(info);
   let message = "";
+  let proposedAt: number | undefined;
   const error = (err: string) => {
     message = err;
     refresh(true);
@@ -90,6 +92,19 @@ export function coursePanel(
       changed();
     });
   } else {
+    action("尋找符合主題的兩站", () => {
+      proposedAt = w.time;
+      const proposal = findCourse(w, themes[topic.selectedIndex]);
+      if (!proposal)
+        return error("目前沒有相符且連通的兩站，請等動物靠近或改選主題");
+      from.value = String(proposal.from);
+      to.value = String(proposal.to);
+      error(
+        "已選取當下最短路線 · 從入口共 " +
+          proposal.steps +
+          " 格。按開始觀察課排定",
+      );
+    }).disabled = decks.length < 2;
     action("開始觀察課", () => {
       const err = schedule(
         w,
@@ -118,7 +133,7 @@ export function coursePanel(
   const help = document.createElement("p");
   help.className = "key";
   help.textContent =
-    "物種比較需不同物種，水陸空需不同活動域，古今對照需現代和史前各一種。第一站目擊後走向指定第二站才領冊。途中停課、第二站落空或不符主題會耗用手冊。結業算入離園學習評價，每四人獲 1 保育點。";
+    "物種比較需不同物種，水陸空需不同活動域，古今對照需現代和史前各一種。相似體型辨識需觀察同一體型組的兩個物種，例如赤狐和北極狐。第一站目擊後走向指定第二站才領冊。途中停課、第二站落空或不符主題會耗用手冊。結業算入離園學習評價，每四人獲 1 保育點。";
   panel.append(help);
   const story = document.createElement("p");
   story.hidden = true;
@@ -128,6 +143,10 @@ export function coursePanel(
   function refresh(force = false) {
     if (!force && last === w.time) return;
     last = w.time;
+    if (proposedAt !== undefined && proposedAt !== last) {
+      message = "";
+      proposedAt = undefined;
+    }
     const current = w.institute!.course;
     if (current?.last && prior !== current.last) {
       prior = current.last;

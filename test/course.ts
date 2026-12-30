@@ -107,3 +107,55 @@ test("科普合約只計入已離園學生，不用研習班當下結業總數",
   assert.equal(w.funding!.grants, 0);
   assert.deepEqual(reload(w), w);
 });
+
+import { contrast, findCourse } from "../src/course.ts";
+import { rigContracts } from "../src/fauna.ts";
+test("同型辨識依模型家族核對，不以同類動物或同一物種重複計分", () => {
+  const all = [...rigContracts.values()];
+  for (const a of all)
+    for (const b of all)
+      assert.equal(
+        contrast("相似體型辨識", a.species, b.species),
+        a.species !== b.species && a.family === b.family,
+      );
+  const w = valley();
+  assert.equal(findCourse(w, "相似體型辨識"), undefined);
+  assert.ok(findCourse(w, "古今對照"));
+});
+for (const mixed of [true, false])
+  test(
+    (mixed ? "混齡" : "成年") + "雙狐園實地選站與印冊，途中讀檔後照常結業",
+    () => {
+      const w = valley(mixed, true);
+      assert.equal(establish(w), "");
+      const before = structuredClone(w);
+      const selected = findCourse(w, "相似體型辨識")!;
+      assert.deepEqual(selected, {
+        from: 66,
+        to: 98,
+        steps: 9,
+        pair: ["赤狐", "北極狐"],
+      });
+      assert.deepEqual(w, before);
+      assert.equal(findCourse(w, "古今對照"), undefined);
+      assert.equal(schedule(w, selected.from, selected.to, "相似體型辨識"), "");
+      assert.equal(printBooks(w), "");
+      walk(w);
+      const other = reload(w);
+      while (w.time < 1200) {
+        tick(w);
+        tick(other);
+      }
+      assert.deepEqual(other, w);
+      const c = w.institute!.course!;
+      assert.equal(c.completed, 8);
+      assert.deepEqual(c.last, selected.pair);
+      assert.equal(c.available, 0);
+      assert.equal(w.institute!.points, 2);
+      assert.ok(
+        w.reviews.some((r) => r.fieldCourse && r.learned && r.views === 2),
+      );
+      assert.ok(w.animals.every((a) => a.health === 100));
+      assert.deepEqual(reload(w), w);
+    },
+  );

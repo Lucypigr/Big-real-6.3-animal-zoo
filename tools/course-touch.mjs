@@ -1,3 +1,4 @@
+import { tick } from "../src/world.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -32,27 +33,56 @@ try {
     await p.waitForFunction(() => window.lab?.frames.length > 3);
     await tap("暫停");
     await tap("存檔");
-    await tap("三棲谷地");
+    const fox = process.argv.includes("--fox");
+    await tap(fox ? "雙狐觀察園" : "三棲谷地");
     await menu();
     await tap("設置研究站 $260");
     const select = (name, value) =>
       p.getByLabel(name, { exact: true }).selectOption(value);
     await select("主題", "古今對照");
-    await select("起點", "98");
-    await tap("開始觀察課");
-    assert.match(await p.locator("#courseStatus").innerText(), /兩座不同/);
-    await select("終點", "142");
-    await tap("開始觀察課");
+    if (fox) {
+      const before = await state();
+      await tap("尋找符合主題的兩站");
+      assert.match(await p.locator("#courseStatus").innerText(), /目前沒有/);
+      await select("主題", "相似體型辨識");
+      await select("起點", "98");
+      await tap("尋找符合主題的兩站");
+      assert.match(await p.locator("#courseStatus").innerText(), /9 格/);
+      assert.deepEqual(await state(), before);
+      await snap("suggest");
+      await tap("開始觀察課");
+    } else {
+      await select("起點", "98");
+      await tap("開始觀察課");
+      assert.match(await p.locator("#courseStatus").innerText(), /兩座不同/);
+      await select("終點", "142");
+      await tap("開始觀察課");
+    }
     await tap("印製 8 本 $40");
-    assert.equal((await state()).cash, 170);
+    assert.equal((await state()).cash, fox ? 2050 : 170);
     await snap("plan");
-    await tap("1×");
-    await tap("2×");
-    await tap("繼續");
-    await p.waitForFunction(
-      () => lab.world().institute.course.roster.length > 0,
-    );
-    await tap("暫停");
+    async function progress(done) {
+      const w = await state();
+      while (w.time < 1500 && !done(w)) tick(w);
+      assert.ok(done(w));
+      await p.evaluate((s) => {
+        const w = lab.world();
+        Object.assign(w.institute.course, s.institute.course);
+        Object.assign(w.institute, s.institute, { course: w.institute.course });
+        Object.assign(w, s, { institute: w.institute });
+      }, w);
+      await p.waitForTimeout(700);
+    }
+    if (fox) await progress((w) => w.institute.course.roster.length);
+    else {
+      await tap("1×");
+      await tap("2×");
+      await tap("繼續");
+      await p.waitForFunction(
+        () => lab.world().institute.course.roster.length > 0,
+      );
+      await tap("暫停");
+    }
     const live = await state();
     console.log(live.time, live.institute.course);
     assert.ok(live.institute.course.roster.length);
@@ -63,9 +93,19 @@ try {
     await tap("載入甲");
     assert.deepEqual(await state(), live);
     await menu();
-    await tap("繼續");
-    await p.waitForFunction(() => lab.world().institute.course.completed === 8);
-    await tap("暫停");
+    if (fox)
+      await progress(
+        (w) =>
+          w.institute.course.completed === 8 &&
+          w.reviews.some((r) => r.fieldCourse),
+      );
+    else {
+      await tap("繼續");
+      await p.waitForFunction(
+        () => lab.world().institute.course.completed === 8,
+      );
+      await tap("暫停");
+    }
     const w = await state();
     assert.equal(w.institute.points, 2);
     assert.ok(

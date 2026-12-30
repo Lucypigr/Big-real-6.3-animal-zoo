@@ -30,7 +30,7 @@
 園區熱圖 | 18 | 十三層含[交通聲源](docs/motors-g2.jpg)、[噪音](docs/noise-g2.jpg)、清潔與排水、[檢疫](docs/ward-map-g2.jpg)、定位、選個體、接管線 | 營運 | survey | [直橫切換](docs/survey-g2.jpg) | 進行中 | 微氣候、多線噪音分離
 無障礙 | 18 | 字級、對比、降低動態、音量、字幕 | 存檔 → 閱讀與輔助 | access | access-touch | 進行中 | 跨平台輔具實測
 教學 | 03、18 | [側翼小園](docs/wing-02133.md)、[沙盒小園逐格](docs/starter-02124.md)、[現地指引](docs/lesson-g2.jpg)、十課、跳過、重看及實際狀態判定 | 營運 → 實習手冊、建園指引 | tutorial、sim | [連續十課](docs/training-g2.jpg) | 進行中 | 非平坦地形、既有動物展區的施工教學
-敘事與物種圖鑑 | 19 | [同址比較](docs/plates-02139.md)、[物種搜尋與選址](docs/admission-0288.md)、[導覽末堂延時](docs/last-class-0263.md)、[兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
+敘事與物種圖鑑 | 19 | [雙狐觀察課](docs/fox-course-02141.md)、[同址比較](docs/plates-02139.md)、[物種搜尋與選址](docs/admission-0288.md)、[導覽末堂延時](docs/last-class-0263.md)、[兩期分支來信](docs/letters-g2.jpg)、物種來源、照護、個體定位、實際觀賞解說、兩站觀察課、[現場導覽](docs/docent-g2.jpg) | 圖鑑與研究、營運 | letters、institute、course | [古今對照](docs/course-g2.jpg) | 進行中 | 更多任務分支及教育場館
 平台及架構 | 23–24 | 雙圖形 API | 啟動 | build | WebGL2 | 進行中 | WebGPU、分區串流及路徑預算
 存檔與匯出 | 25 | 重載、異常復原、校驗與切換備份 | 存檔 | sim、exchange | restore-touch | 進行中 | 跨平台容量與真機故障恢復
 實機效能 | 26 | [長時營運](docs/DEVICE.md) | 營運 → 效能實測 | benchmark、meter-touch | [軟體渲染](docs/meter-0217.json) | 受阻 | 無 iPhone 或實體 GPU
@@ -1257,3 +1257,7 @@ tools/spine-action.mjs 接入工廠。灣鱷、異齒龍與四種二疊紀衍生
 ### 2026-12-30 · 0.2.140 正式站
 
 goal2 e301f48 已發布至 gh-pages 605affe，Pages 52750979550 成功。原網址 https://lucypigr.github.io/Big-real-6.3-animal-zoo/ 回讀 107 種及新版程式、模型。22 份舊版樣本升級、輪替及復原通過，詳見 docs/pages-02140.md。main、GDD 不變，Goal 2 後續候選不自動發布。
+
+### 2026-12-30 · 0.2.141 · goal2 · 基準 0430e02
+
+[雙狐觀察園](docs/fox-course-02141.md) 從存檔進入。src/reserve.ts、main.ts、course.ts、coursePanel.ts 新增示範園、相似體型辨識和兩站推薦。建置、靜態清單、31/31 測試及 course-touch.mjs --fox 橫直向觸控模擬通過。107 種候選。正式版仍為 0.2.140，保留 main、GDD 與存檔鍵。下一步檢查動物移動後的課程失敗提示，iPhone 實機待驗證。

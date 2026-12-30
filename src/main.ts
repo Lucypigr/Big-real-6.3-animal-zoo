@@ -2837,6 +2837,7 @@ function render() {
           ).world,
       ],
       ["三棲谷地", () => valley(mixed)],
+      ["雙狐觀察園", () => valley(mixed, true)],
       ["示範園", () => demo("灣鱷", mixed)],
       ["密西西比短吻鱷園", () => demo("密西西比短吻鱷", mixed)],
       ["古巴鱷園", () => demo("古巴鱷", mixed)],

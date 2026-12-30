@@ -1,10 +1,23 @@
-import { gate, route, catalog, type Species, type World } from "./world.ts";
+import { rigContract } from "./fauna.ts";
+import {
+  gate,
+  route,
+  catalog,
+  sightings,
+  type Species,
+  type World,
+} from "./world.ts";
 import { supplied } from "./utilities.ts";
 import { allocate } from "./finance.ts";
 import { extinct } from "./institute.ts";
 
 type Guest = World["guests"][number];
-export const themes = ["物種比較", "水陸空", "古今對照"] as const;
+export const themes = [
+  "物種比較",
+  "水陸空",
+  "古今對照",
+  "相似體型辨識",
+] as const;
 type Theme = (typeof themes)[number];
 export type Course = {
   from: number;
@@ -26,7 +39,10 @@ export function contrast(theme: Theme, a: Species, b: Species) {
       ? catalog[a].domain !== catalog[b].domain
       : theme === "古今對照"
         ? extinct(a) !== extinct(b)
-        : true)
+        : theme === "相似體型辨識"
+          ? rigContract(catalog[a].asset).family ===
+            rigContract(catalog[b].asset).family
+          : true)
   );
 }
 export function planError(w: World, from: number, to: number) {
@@ -45,6 +61,35 @@ export function planError(w: World, from: number, to: number) {
     return "請接通入口和兩座觀景臺";
   if (!supplied(w, gate)) return "研究站斷電，請檢查水電管網";
   return "";
+}
+// Called on request, not every frame. A suggestion never spends books or
+// overrides the species a visitor actually sees at either stop.
+export function findCourse(w: World, theme: Theme) {
+  const decks = w.land.flatMap((c, p) => {
+    if (c.type !== "觀景臺") return [];
+    const seen = sightings(w, p);
+    if (!seen.length) return [];
+    const walk = route(w, gate, false, (d) => d === p);
+    return walk ? [{ p, seen, steps: walk.length }] : [];
+  });
+  let best:
+    | { from: number; to: number; pair: [Species, Species]; steps: number }
+    | undefined;
+  for (const a of decks)
+    for (const b of decks) {
+      if (a.p === b.p || (best && a.steps >= best.steps)) continue;
+      const first = a.seen.find((n) =>
+        b.seen.some((m) => contrast(theme, n, m)),
+      );
+      if (!first) continue;
+      const second = b.seen.find((m) => contrast(theme, first, m))!;
+      const between = route(w, a.p, false, (d) => d === b.p);
+      if (!between) continue;
+      const steps = a.steps + between.length;
+      if (!best || steps < best.steps)
+        best = { from: a.p, to: b.p, pair: [first, second], steps };
+    }
+  return best;
 }
 export function schedule(w: World, from: number, to: number, theme: Theme) {
   const err = planError(w, from, to);
