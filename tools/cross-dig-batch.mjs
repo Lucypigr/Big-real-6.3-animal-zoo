@@ -11,17 +11,22 @@ const copy = (world) =>
 function advance(w, count) {
   for (let i = 0; i < count; i++) tick(w);
 }
+const triple = process.argv.includes("--three");
 const rows = [];
 for (const species of Object.keys(catalog).filter(extinct)) {
   for (const site of sites.keys()) {
     for (const next of sites.keys()) {
       if (site === next) continue;
+      const last = triple ? 3 - site - next : next;
       const w = fresh();
       w.seed = rows.length + 7;
       assert.equal(establish(w), "");
       const cash = w.cash;
-      assert.equal(explore(w, species, site, next), "");
-      assert.equal(cash - w.cash, 115);
+      assert.equal(
+        explore(w, species, site, next, triple ? last : undefined),
+        "",
+      );
+      assert.equal(cash - w.cash, triple ? 150 : 115);
       advance(w, 60);
       assert.ok(pending(w));
       const answer = (i) => sectionFor(w.institute.seed, 1, i).answer;
@@ -31,10 +36,17 @@ for (const species of Object.keys(catalog).filter(extinct)) {
       assert.equal(w.institute.digs?.length ?? 0, 0);
       advance(w, 60);
       assert.ok(pending(w));
+      if (triple) {
+        assert.equal(trialDig(w, answer(next)), "");
+        advance(w, 140);
+        assert.ok(pending(w));
+        assert.equal(w.institute.current.dig.site, last);
+        assert.equal(w.institute.digs, undefined);
+      }
       const outcomes = [];
       for (const offset of [1, 0]) {
         const v = copy(w);
-        const row = (answer(next) + offset) % 3;
+        const row = (answer(last) + offset) % 3;
         assert.equal(trialDig(v, row), "");
         advance(v, 80);
         const saved = copy(v);
@@ -45,15 +57,25 @@ for (const species of Object.keys(catalog).filter(extinct)) {
           decision: "試掘",
           row: answer(site),
         });
-        assert.equal(r.site, next);
+        if (triple)
+          assert.deepEqual(r.second, {
+            site: next,
+            decision: "試掘",
+            row: answer(next),
+          });
+        assert.equal(r.site, last);
         assert.equal(r.row, row);
-        assert.equal(r.at, 280);
+        assert.equal(r.at, triple ? 420 : 280);
         assert.equal(nextTask(saved, species), r.found ? "考證" : "發掘");
-        if (!r.found) assert.equal(explore(saved, species, next, site), "");
+        if (!r.found)
+          assert.equal(
+            explore(saved, species, next, site, triple ? last : undefined),
+            "",
+          );
         outcomes.push(Number(r.found));
       }
       assert.ok(outcomes[0] <= outcomes[1]);
-      rows.push({ species, site, next, outcomes });
+      rows.push({ species, site, next, ...(triple ? { last } : {}), outcomes });
     }
   }
 }
@@ -67,6 +89,6 @@ const report = {
 };
 console.log(report);
 writeFileSync(
-  evidence("cross-dig"),
+  evidence(triple ? "three-dig" : "cross-dig"),
   JSON.stringify({ ...report, rows }) + "\n",
 );

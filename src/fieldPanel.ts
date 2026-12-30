@@ -119,9 +119,12 @@ export function fieldPanel(
     add("h3","調查手記 · 最近六次地圖發掘");
     for(const r of [...(s.digs??[])].reverse()){
       if(r.first){
-        const first=r.first, event=eventFor(s.seed,r.attempt,first.site);
-        add("small","第一站 · "+sites[first.site].name+" → 第二站 · "+sites[r.site].name);
-        add("p",first.decision==="試掘"?sectionFor(s.seed,r.attempt,first.site).clue+" → "+reading(s.seed,r.attempt,first.site,first.row!):event[0]+" → "+event[first.decision==="裝備"?1:2]);
+        const route = r.second ? [r.first,r.second,r] : [r.first,r];
+        add("small",route.map((leg,i)=>["第一站","第二站","第三站"][i]+" · "+sites[leg.site].name).join(" → "));
+        for(const leg of route.slice(0,-1)){
+          const event=eventFor(s.seed,r.attempt,leg.site);
+          add("p",leg.decision==="試掘"?sectionFor(s.seed,r.attempt,leg.site).clue+" → "+reading(s.seed,r.attempt,leg.site,leg.row!):event[0]+" → "+event[leg.decision==="裝備"?1:2]);
+        }
       }
       const incident=eventFor(s.seed,r.attempt,r.site);
       add("small",sites[r.site].name+" · 第 "+r.attempt+" 次委託 · "+(r.found?"入藏":"線索中斷"));

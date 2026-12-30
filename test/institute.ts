@@ -667,3 +667,76 @@ test("拒絕重疊或錯誤的跨區進度，首站試掘線索只記錄一次",
   steps(w,100);
   assert.deepEqual(copy(w).institute!.digs![0].first,d.first);
 });
+
+test("三區出發前檢查完整行程與總預算，拒絕重複站與缺站", () => {
+  const w = fresh();
+  establish(w);
+  w.cash = 149;
+  const before = structuredClone(w);
+  for (const [next, third] of [[0, 0], [0, 2], [1, 3], [undefined, 0]]) {
+    assert.match(explore(w, "阿氏海蜥", 2, next, third), /不同調查區/);
+  }
+  assert.match(explore(w, "阿氏海蜥", 2, 0, 1), /經費/);
+  assert.deepEqual(w, before);
+});
+
+test("三區中途停電、重載及改派備案，結算只計原委託與一次試掘", () => {
+  const w = fresh();
+  const totals = openLedger(w).totals;
+  establish(w);
+  upgrade(w, 0);
+  const start = totals.research;
+  assert.equal(explore(w, "阿氏海蜥", 2, 0, 1), "");
+  assert.equal(totals.research - start, 150);
+  assert.deepEqual(copy(w), w);
+  steps(w, 60);
+  assert.equal(respondDig(w, "裝備"), "");
+  steps(w, 120);
+  const row = sectionFor(w.institute!.seed, 1, 0).answer;
+  assert.equal(trialDig(w, row), "");
+  assert.ok(trialDig(w, row));
+  assert.equal(totals.research - start, 185);
+  assert.deepEqual(copy(w), w);
+  steps(w, 140);
+  assert.ok(pending(w));
+  assert.equal(w.institute!.digs, undefined);
+  breaker(w);
+  steps(w, 30);
+  const v = copy(w);
+  assert.match(respondDig(v, "裝備"), /供電/);
+  breaker(v);
+  assert.equal(respondDig(v, "繞行"), "");
+  assert.ok(respondDig(v, "裝備"));
+  assert.equal(successLimit("阿氏海蜥", v.institute!.seed, 1, v.institute!.current!.dig!), 96);
+  const restored = copy(v);
+  steps(restored, 100);
+  const log = copy(restored).institute!.digs!;
+  assert.equal(log.length, 1);
+  assert.equal(log[0].at, 450);
+  assert.deepEqual(log[0].second, {site: 0, decision: "試掘", row});
+  assert.equal(restored.institute!.attempts, 1);
+  assert.equal(restored.institute!.materials, 3);
+  log[0].second!.site = 2;
+  assert.throws(() => copy({...restored, institute: {...restored.institute!, digs: log}}));
+});
+
+test("三區存檔須符合已走訪順序，不能插隊、跳站或偽造試掘", () => {
+  const w = fresh();
+  establish(w);
+  explore(w, "阿氏海蜥", 2, 0, 1);
+  for (const patch of [{route:[2,0,2]}, {route:[2,0]}, {next:1}, {route:null}]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.institute!.current!.dig!, patch);
+    assert.throws(() => copy(bad));
+  }
+  for (let i = 0; i < 2; i++) {
+    steps(w, 60);
+    assert.equal(respondDig(w, "裝備"), "");
+    steps(w, 60);
+  }
+  for (const patch of [{route:[0,2,1]}, {second:undefined}, {first:undefined}, {second:{site:0, decision:"試掘"}}, {next:0}]) {
+    const bad = structuredClone(w);
+    Object.assign(bad.institute!.current!.dig!, patch);
+    assert.throws(() => copy(bad));
+  }
+});

@@ -709,3 +709,6 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 
 ### 0.2.122
 腹側觀察沿用既有原創 skate、catshark 八種 GLB 與遊戲內餌料材質。docs/ventral-02122.jpg 是本專案遊戲引擎在 Chromium 軟體渲染的分鏡，未引入外部資產或費用。
+
+### 0.2.123
+三區連查沿用本專案既有原創地圖、岩層剖面及介面。docs/three-{bay,valley,ridge,record}-02123.jpg 為本版 Chromium 觸控模擬截圖，無新增外部素材。

@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { tick } from "../src/world.ts";
+const triple = process.argv.includes("--three");
 const out = process.env.OUT || "/tmp/cross105";
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
@@ -65,8 +66,8 @@ try {
   ])
     await tap(label);
   const before = await state();
-  await tap("續查赤杉谷 · 共 $115");
-  assert.equal((await state()).cash, before.cash - 115);
+  await tap(triple ? "經赤杉谷到風帆嶺 · 共 $150" : "續查赤杉谷 · 共 $115");
+  assert.equal((await state()).cash, before.cash - (triple ? 150 : 115));
   const leave = async () => {
     for (const text of ["返回物種頁", "返回圖鑑", "返回營運"]) await tap(text);
   };
@@ -90,10 +91,30 @@ try {
   await p.locator(".bedSample").nth(survey.answer).tap();
   await shot("valley");
   await tap("試掘" + survey.layers[survey.answer] + " $35");
-  assert.match(await p.locator("section").innerText(), /成功率 97%/);
+  if (triple) {
+    assert.match(await p.locator("section").innerText(), /第二站評分 87%/);
+    await leave();
+    const third = await advance((w) => w.time === 320);
+    assert.equal(third.institute.current.dig.second.site, 0);
+    assert.equal(third.institute.digs, undefined);
+    for (const label of [
+      "存檔",
+      "存入甲",
+      "空地新園",
+      "存檔",
+      "載入甲",
+      "營運",
+      "回覆調查隊",
+    ])
+      await tap(label);
+    assert.deepEqual(await state(), third);
+    await tap(/加 4 秒 · 96%/);
+    assert.match(await p.locator("section").innerText(), /成功率 96%/);
+    await shot("ridge");
+  } else assert.match(await p.locator("section").innerText(), /成功率 97%/);
   await leave();
   const end = await advance((w) => !w.institute.current.due);
-  assert.equal(end.time, 260);
+  assert.equal(end.time, triple ? 420 : 260);
   assert.equal(end.institute.attempts, 1);
   assert.equal(end.institute.digs.length, 1);
   assert.equal(end.institute.digs[0].first.decision, "裝備");
@@ -101,7 +122,9 @@ try {
   await tap("調查手記");
   assert.match(
     await p.locator("section").innerText(),
-    /潮痕灣 → 第二站 · 赤杉谷/,
+    triple
+      ? /潮痕灣 → 第二站 · 赤杉谷 → 第三站 · 風帆嶺/
+      : /潮痕灣 → 第二站 · 赤杉谷/,
   );
   await p.setViewportSize({ width: 844, height: 390 });
   await p.locator("section").evaluate((el) => (el.scrollTop = el.scrollHeight));

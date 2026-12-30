@@ -216,11 +216,13 @@ export function commission(w: World, n: Species, t: Task, careful = false, local
   }
   return "";
 }
-export function explore(w:World,n:Species,site:number,next?:number){
+export function explore(w:World,n:Species,site:number,next?:number,third?:number){
   if(!isSite(site))return "請選擇地圖上的調查區";
+  if(third!==undefined&&(next===undefined||!isSite(third)||third===site||third===next))return "三區路線需經過三個不同調查區";
+  const fee=crossingFee*(third===undefined?1:2);
   if(next!==undefined){
     if(!isSite(next)||next===site)return "請選擇另一個調查區";
-    if(w.cash<commissionCost(w,"發掘")+crossingFee)return "跨區經費不足，可改派單區";
+    if(w.cash<commissionCost(w,"發掘")+fee)return "跨區經費不足，可改派單區";
   }
   const reason=commission(w,n,"發掘");
   if(reason)return reason;
@@ -228,9 +230,10 @@ export function explore(w:World,n:Species,site:number,next?:number){
   c.dig={site,half:Math.ceil((c.due!-w.time)/2),wait:0};
   if(next!==undefined){
     c.dig.next=next;
-    w.cash-=crossingFee;
-    w.spent+=crossingFee;
-    allocate(w,"research",crossingFee);
+    if(third!==undefined)c.dig.route=[site,next,third];
+    w.cash-=fee;
+    w.spent+=fee;
+    allocate(w,"research",fee);
   }
   return "";
 }
@@ -291,7 +294,7 @@ export function fieldTick(w: World) {
   const limit=c.dig?successLimit(c.species,w.institute!.seed,c.attempt,c.dig):local?85:chance(t,c.careful);
   if(c.dig){
     const log=w.institute!.digs??=[];
-    log.push({species:c.species,...(c.dig.first?{first:c.dig.first}:{}),site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,...(c.dig.row===undefined?{}:{row:c.dig.row}),found:outcome<limit});
+    log.push({species:c.species,...(c.dig.first?{first:c.dig.first}:{}),...(c.dig.second?{second:c.dig.second}:{}),site:c.dig.site,at:w.time,attempt:c.attempt,decision:c.dig.decision!,...(c.dig.row===undefined?{}:{row:c.dig.row}),found:outcome<limit});
     if(log.length>6)log.shift();
     delete c.dig;
   }

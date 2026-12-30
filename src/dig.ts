@@ -49,7 +49,9 @@ type Leg = {
 };
 export type Dig = {
   next?: number;
+  route?: [number, number, number];
   first?: Leg;
+  second?: Leg;
   site: number;
   half: number;
   decision?: "裝備" | "繞行" | "試掘";
@@ -58,6 +60,7 @@ export type Dig = {
 };
 export type DigRecord = {
   first?: Leg;
+  second?: Leg;
   site: number;
   attempt: number;
   species: Species;
@@ -82,7 +85,7 @@ export function pending(w: World) {
     c.due - w.time <= d.half
   );
 }
-function localLimit(
+export function localLimit(
   n: Species,
   seed: number,
   attempt: number,
@@ -92,21 +95,29 @@ function localLimit(
   if (d.decision !== "試掘") return base;
   return base + (sectionFor(seed, attempt, d.site).answer === d.row ? 12 : -5);
 }
-// A paired survey resolves once, using the original attempt and both clues.
-export function combinedLimit(first: number | undefined, local: number) {
+// Only the final site combines the scores. Never compound the two-site bonus.
+export function combinedLimit(
+  first: number | undefined,
+  local: number,
+  second?: number,
+) {
   return first === undefined
     ? local
-    : Math.min(99, Math.floor((first + local) / 2) + 7);
+    : second !== undefined
+      ? Math.min(99, Math.floor((first + second + local) / 3) + 11)
+      : Math.min(99, Math.floor((first + local) / 2) + 7);
 }
 export function successLimit(
   n: Species,
   seed: number,
   attempt: number,
-  d: Pick<Dig, "site" | "decision" | "row" | "first">,
+  d: Pick<Dig, "site" | "decision" | "row" | "first" | "second" | "next">,
 ) {
+  if (d.next !== undefined) return localLimit(n, seed, attempt, d);
   return combinedLimit(
     d.first && localLimit(n, seed, attempt, d.first),
     localLimit(n, seed, attempt, d),
+    d.second && localLimit(n, seed, attempt, d.second),
   );
 }
 export function continueDig(w: World) {
@@ -115,7 +126,12 @@ export function continueDig(w: World) {
   if (!c || !d || d.next === undefined || !d.decision) return false;
   const first: Leg = { site: d.site, decision: d.decision };
   if (d.row !== undefined) first.row = d.row;
-  c.dig = { first, site: d.next, half: d.half, wait: 0 };
+  const completed = d.first ? { first: d.first, second: first } : { first };
+  c.dig = { ...completed, site: d.next, half: d.half, wait: 0 };
+  if (d.route) {
+    c.dig.route = d.route;
+    if (!d.first) c.dig.next = d.route[2];
+  }
   c.due = w.time + d.half * 2;
   return true;
 }
@@ -172,6 +188,37 @@ function validFirst(first: Leg | undefined, site: number) {
         first.row === undefined)
   );
 }
+function validHistory(d: Pick<Dig, "site" | "first" | "second">) {
+  return (
+    validFirst(d.first, d.site) &&
+    validFirst(d.second, d.site) &&
+    (d.second === undefined || (!!d.first && d.first.site !== d.second.site))
+  );
+}
+function validRoute(d: Dig) {
+  if (!validHistory(d)) return false;
+  if (d.route === undefined)
+    return (
+      d.second === undefined &&
+      (d.next === undefined ||
+        (isSite(d.next) && d.next !== d.site && !d.first))
+    );
+  const route = d.route;
+  if (
+    !Array.isArray(route) ||
+    route.length !== 3 ||
+    !route.every(isSite) ||
+    new Set(route).size !== 3
+  )
+    return false;
+  const stage = d.second ? 2 : d.first ? 1 : 0;
+  return (
+    route[stage] === d.site &&
+    route[stage + 1] === d.next &&
+    (!d.first || route[0] === d.first.site) &&
+    (!d.second || route[1] === d.second.site)
+  );
+}
 export function validDig(w: World, extinct: (n: Species) => boolean) {
   const s = w.institute!,
     a = s.current,
@@ -184,9 +231,7 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
       a.careful ||
       a.due === undefined ||
       !isSite(d.site) ||
-      !validFirst(d.first, d.site) ||
-      (d.next !== undefined &&
-        (!isSite(d.next) || d.next === d.site || d.first !== undefined)) ||
+      !validRoute(d) ||
       !Number.isSafeInteger(d.half) ||
       ![60, 45, 30, 23].includes(d.half) ||
       !Number.isSafeInteger(d.wait) ||
@@ -217,7 +262,7 @@ export function validDig(w: World, extinct: (n: Species) => boolean) {
     if (
       !r ||
       !isSite(r.site) ||
-      !validFirst(r.first, r.site) ||
+      !validHistory(r) ||
       !Number.isSafeInteger(r.attempt) ||
       r.attempt <= attempt ||
       r.attempt > s.attempts ||

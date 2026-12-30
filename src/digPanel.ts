@@ -99,8 +99,43 @@ export function digPanel(
   const here = sites[site],
     waiting = pending(w);
   const previous = d?.first && successLimit(n, s.seed, c!.attempt, d.first);
-  const score = (value: number) => combinedLimit(previous, value);
-  if (d?.first)
+  const second = d?.second && successLimit(n, s.seed, c!.attempt, d.second);
+  const score = (value: number) =>
+    d?.next !== undefined ? value : combinedLimit(previous, value, second);
+  if (d?.route) {
+    const stage = d.second ? 2 : d.first ? 1 : 0;
+    text(
+      "三區調查 · 第 " +
+        (stage + 1) +
+        " / 3 站 · " +
+        d.route.map((i) => sites[i].name).join(" → "),
+    );
+    if (d.first)
+      text(
+        sites[d.first.site].name +
+          " · " +
+          d.first.decision +
+          " " +
+          previous +
+          " 分" +
+          (d.second
+            ? "　" +
+              sites[d.second.site].name +
+              " · " +
+              d.second.decision +
+              " " +
+              second +
+              " 分"
+            : ""),
+        "small",
+      );
+    text(
+      stage === 2
+        ? "下列百分比是三站合併成功率。"
+        : "下列百分比只計本站評分，第三站結束才決定入藏。",
+      "small",
+    );
+  } else if (d?.first)
     text(
       "第二站 · " +
         sites[d.first.site].name +
@@ -112,7 +147,7 @@ export function digPanel(
         previous +
         " 分，以下顯示合併成功率。",
     );
-  if (d?.next !== undefined)
+  if (!d?.route && d?.next !== undefined)
     text(
       "第一站 · " +
         here.name +
@@ -153,6 +188,25 @@ export function digPanel(
             (commissionCost(w, "發掘") + crossingFee),
           () => run(() => explore(w, n, site, i), "雙區調查隊已出發"),
         );
+    });
+    text(
+      "三區調查 · 從" +
+        here.name +
+        "出發，逐站回覆。工時約三倍，三站平均分捨去小數後加 11，最高 99%。只結算一次。",
+      "small",
+    );
+    sites.forEach((dest, i) => {
+      if (i === site) return;
+      const last = sites.findIndex((_, j) => j !== site && j !== i);
+      action(
+        "經" +
+          dest.name +
+          "到" +
+          sites[last].name +
+          " · 共 $" +
+          (commissionCost(w, "發掘") + 2 * crossingFee),
+        () => run(() => explore(w, n, site, i, last), "三區調查隊已出發"),
+      );
     });
   } else if (waiting) {
     const [story, gear, detour] = eventFor(s.seed, c!.attempt, site);
@@ -203,7 +257,11 @@ export function digPanel(
     if (d.decision === "試掘") text(reading(s.seed, c!.attempt, site, d.row!));
     text(
       d.decision
-        ? (d.next !== undefined ? "第一站評分 " : "現場回報已收到 · 成功率 ") +
+        ? (d.next !== undefined
+            ? d.first
+              ? "第二站評分 "
+              : "第一站評分 "
+            : "現場回報已收到 · 成功率 ") +
             successLimit(n, s.seed, c!.attempt, d) +
             "%"
         : "調查隊正在前往" + here.name + "，抵達後請決定如何應對。",
@@ -220,6 +278,7 @@ export function digPanel(
         r.species +
         "／" +
         (r.first ? sites[r.first.site].name + " → " : "") +
+        (r.second ? sites[r.second.site].name + " → " : "") +
         sites[r.site].name +
         " · " +
         r.decision +
