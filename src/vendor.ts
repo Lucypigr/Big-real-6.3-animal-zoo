@@ -5,6 +5,7 @@ import { setShift, closing, onShift, rates } from "./shifts.ts";
 
 export type Vendor = {
   site?: number;
+  circuit?: true;
   since: number;
   hours: number;
   served: number;
@@ -46,6 +47,7 @@ export function assignVendor(w: World, p?: number) {
   const v = w.amenities?.vendor;
   if (!v) return "請先聘任";
   if (p !== undefined && !reachable(w, p)) return "請先接通鮮果攤道路";
+  delete v.circuit;
   if (p === v.site) return "";
   if (p === undefined) delete v.site;
   else v.site = p;
@@ -91,6 +93,7 @@ export function validVendor(w: World) {
     e = w.shifts?.果攤員;
   return (
     !!v &&
+    (v.circuit === undefined || v.circuit === true) &&
     !!k &&
     !!e &&
     e.since === v.since &&

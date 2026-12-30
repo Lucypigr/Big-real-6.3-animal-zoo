@@ -1,0 +1,164 @@
+[
+  {
+    "sites": [
+      "G3",
+      "F3"
+    ],
+    "mode": "G3",
+    "transfers": 0,
+    "steps": 51,
+    "counts": [
+      7,
+      0
+    ],
+    "assisted": 7,
+    "served": 33,
+    "income": 132,
+    "paid": 124,
+    "cash": 240
+  },
+  {
+    "sites": [
+      "G3",
+      "F3"
+    ],
+    "mode": "F3",
+    "transfers": 0,
+    "steps": 68,
+    "counts": [
+      0,
+      12
+    ],
+    "assisted": 12,
+    "served": 33,
+    "income": 132,
+    "paid": 124,
+    "cash": 240
+  },
+  {
+    "sites": [
+      "G3",
+      "F3"
+    ],
+    "mode": "巡攤",
+    "transfers": 10,
+    "steps": 62,
+    "counts": [
+      5,
+      15
+    ],
+    "assisted": 20,
+    "served": 33,
+    "income": 132,
+    "paid": 108,
+    "cash": 256
+  },
+  {
+    "sites": [
+      "G3",
+      "I3"
+    ],
+    "mode": "G3",
+    "transfers": 0,
+    "steps": 51,
+    "counts": [
+      23,
+      0
+    ],
+    "assisted": 23,
+    "served": 35,
+    "income": 140,
+    "paid": 124,
+    "cash": 234
+  },
+  {
+    "sites": [
+      "G3",
+      "I3"
+    ],
+    "mode": "I3",
+    "transfers": 0,
+    "steps": 51,
+    "counts": [
+      0,
+      1
+    ],
+    "assisted": 1,
+    "served": 35,
+    "income": 140,
+    "paid": 124,
+    "cash": 227
+  },
+  {
+    "sites": [
+      "G3",
+      "I3"
+    ],
+    "mode": "巡攤",
+    "transfers": 13,
+    "steps": 67,
+    "counts": [
+      21,
+      1
+    ],
+    "assisted": 22,
+    "served": 35,
+    "income": 140,
+    "paid": 116,
+    "cash": 242
+  },
+  {
+    "sites": [
+      "G3",
+      "G2"
+    ],
+    "mode": "G3",
+    "transfers": 0,
+    "steps": 51,
+    "counts": [
+      20,
+      0
+    ],
+    "assisted": 20,
+    "served": 36,
+    "income": 144,
+    "paid": 124,
+    "cash": 265
+  },
+  {
+    "sites": [
+      "G3",
+      "G2"
+    ],
+    "mode": "G2",
+    "transfers": 0,
+    "steps": 38,
+    "counts": [
+      0,
+      11
+    ],
+    "assisted": 11,
+    "served": 36,
+    "income": 144,
+    "paid": 120,
+    "cash": 242
+  },
+  {
+    "sites": [
+      "G3",
+      "G2"
+    ],
+    "mode": "巡攤",
+    "transfers": 16,
+    "steps": 54,
+    "counts": [
+      20,
+      8
+    ],
+    "assisted": 28,
+    "served": 36,
+    "income": 144,
+    "paid": 120,
+    "cash": 269
+  }
+]

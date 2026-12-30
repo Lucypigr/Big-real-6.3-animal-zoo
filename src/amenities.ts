@@ -28,6 +28,7 @@ export type Station = Recordings & {
   fee: number;
   limit: number;
   lost: number;
+  assisted?: number;
 };
 export type Amenities = Recordings & {
   version: 1;
@@ -202,7 +203,10 @@ export function amenityTick(w: World, g: Guest) {
     }
     const assisted=atCounter(w,p);
     if (++c.service < (assisted?assistedTicks:rule.ticks)) return "等待";
-    if(assisted) a.vendor!.served++;
+    if (assisted) {
+      a.vendor!.served++;
+      s.assisted=(s.assisted??0)+1;
+    }
     c.stock--;
     c.amenityUses = (c.amenityUses ?? 0) + 1;
     s.served++;
@@ -281,6 +285,7 @@ export function validAmenities(w: World) {
       retained += c.amenityUses;
     }
   if (retained > a.served) return false;
+  let assisted=0;
   let income = a.retired.income,
     served = a.retired.served,
     cost = 0;
@@ -295,6 +300,7 @@ export function validAmenities(w: World) {
       c.house ||
       !valid(s) ||
       !nat(s.lost) ||
+      (s.assisted!==undefined && (s.kind!=="鮮果攤" || !nat(s.assisted) || !s.assisted || s.assisted>s.served)) ||
       !Object.hasOwn(services, s.kind) ||
       !fees.includes(s.fee) ||
       ![2, 4].includes(s.limit) ||
@@ -307,10 +313,11 @@ export function validAmenities(w: World) {
     )
       return false;
     income += s.income;
+    assisted+=s.assisted??0;
     served += s.served;
     cost += services[s.kind].cost;
   }
-  if (!validVendor(w)) return false;
+  if (assisted>(a.vendor?.served??0) || !validVendor(w)) return false;
   if (cost > a.installed || income !== a.income || served !== a.served)
     return false;
   for (const g of w.guests) {

@@ -339,3 +339,123 @@ test("停業與警報期間果攤員返程，恢復營業重新到場",()=>{
   assert.deepEqual(save(w),w);
   until(w,()=>atCounter(w,36));
 });
+
+import { startCircuit } from "../src/vendorRoute.ts";
+
+test("巡攤依預訂移動，途中存讀、跨攤結帳、固定與召回",()=>{
+  const one=fruitStand();
+  assert.ok(startCircuit(one));
+  assert.equal(hireVendor(one,35).length>0,true);
+  assert.equal(hireVendor(one,36),"");
+  assert.ok(startCircuit(one));
+  const w=build(fruitStand(),35,"鮮果攤");
+  assert.equal(hireVendor(w,35),"");
+  assert.equal(startCircuit(w),"");
+  assert.ok(startCircuit(w));
+  const v=w.amenities!.vendor!;
+  until(w,()=>atCounter(w,36));
+  until(w,()=>v.site===35 && v.staff.t>0);
+  assert.equal(v.staff.p,36);
+  assert.equal(atCounter(w,35),false);
+  const live=save(w), a=live.amenities!;
+  assert.deepEqual(live,w);
+  until(live,()=>atCounter(live,35) && live.land[35].service===13);
+  const checkout=save(live);
+  tick(checkout);
+  const paid=checkout.amenities!;
+  assert.equal(paid.sites[35].assisted,2);
+  assert.equal(paid.sites[36].assisted,1);
+  assert.equal(paid.vendor!.served,3);
+  assert.equal(paid.income,a.income+4);
+  assert.equal(statement(checkout).closing,checkout.cash);
+  const again=save(checkout);
+  tick(again);
+  assert.equal(again.amenities!.income,paid.income);
+  assert.equal(assignVendor(again,35),"");
+  assert.equal(again.amenities!.vendor!.circuit,undefined);
+  assert.equal(startCircuit(again),"");
+  assert.equal(assignVendor(again),"");
+  until(again,()=>again.amenities!.vendor!.staff.p===gate);
+  assert.equal(again.amenities!.vendor!.site,undefined);
+  assert.deepEqual(save(again),again);
+});
+
+test("巡攤避開關攤，全部停業返程停薪，重開與停班",()=>{
+  const w=build(fruitStand(),35,"鮮果攤");
+  assert.equal(hireVendor(w,35),"");
+  assert.equal(startCircuit(w),"");
+  const {sites,vendor}=w.amenities!;
+  until(w,()=>atCounter(w,35));
+  sites[35].open=false;
+  until(w,()=>atCounter(w,36));
+  sites[36].open=false;
+  until(w,()=>!w.shifts!.果攤員!.on && vendor!.staff.p===gate);
+  const hours=vendor!.hours;
+  for(let i=0;i<10;i++) tick(w);
+  assert.equal(vendor!.hours,hours);
+  assert.equal(vendor!.site,undefined);
+  assert.deepEqual(save(w),w);
+  sites[35].open=true;
+  until(w,()=>atCounter(w,35));
+  assert.equal(setShift(w,"果攤員","停班"),"");
+  until(w,()=>vendor!.staff.p===gate);
+  assert.equal(setShift(w,"果攤員","全天"),"");
+  until(w,()=>atCounter(w,35));
+  assert.equal(vendor!.circuit,true);
+  assert.deepEqual(save(w),w);
+});
+
+test("拒絕虛報分攤人次與非法模式，舊檔不追填",()=>{
+  const w=build(fruitStand(),35,"鮮果攤");
+  assert.equal(hireVendor(w,35),"");
+  until(w,()=>w.amenities!.vendor!.served>0);
+  const a=w.amenities!;
+  for(const assisted of [-1,0,1.5,a.sites[35].served+1]){
+    const bad=save(w);
+    bad.amenities!.sites[35].assisted=assisted;
+    assert.throws(()=>save(bad));
+  }
+  const invalid=save(w);
+  Object.assign(invalid.amenities!.vendor!,{circuit:1});
+  assert.throws(()=>save(invalid));
+  const bad=save(w);
+  bad.amenities!.vendor!.served=0;
+  assert.throws(()=>save(bad));
+  delete a.sites[35].assisted;
+  assert.deepEqual(save(w),w);
+});
+
+test("三攤同時預訂，優先可趕到的多筆訂單，原攤有人則留守",()=>{
+  const w=build(build(fruitStand(),35,"鮮果攤"),38,"鮮果攤");
+  assert.equal(hireVendor(w,36),"");
+  until(w,()=>atCounter(w,36) && w.guests.length>=3);
+  const book=(i:number,p:number)=>{
+    const g=w.guests[i];
+    g.p=p;
+    g.t=0;
+    g.phase=2;
+    g.budget=8;
+    g.outing!.hunger=90;
+    for(const [id,s] of Object.entries(w.amenities!.sites)) s.open=+id===p;
+    assert.ok(detour(w,g));
+    assert.equal(g.goal,p);
+    for(const s of Object.values(w.amenities!.sites)) s.open=true;
+  };
+  book(0,35);
+  book(1,38);
+  book(2,38);
+  // G3 to I3 takes 34 ticks. With both visitors already there only
+  // the second checkout is reachable, so the nearer F3 wins the tie.
+  const near=structuredClone(w);
+  assert.equal(startCircuit(near),"");
+  assert.equal(near.amenities!.vendor!.site,35);
+  for(const g of w.guests.slice(1,3)){
+    g.p=36;
+    g.path=[37,38];
+  }
+  assert.equal(startCircuit(w),"");
+  assert.equal(w.amenities!.vendor!.site,38);
+  assert.equal(assignVendor(w,35),"");
+  assert.equal(startCircuit(w),"");
+  assert.equal(w.amenities!.vendor!.site,35);
+});

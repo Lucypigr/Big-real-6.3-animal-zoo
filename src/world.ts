@@ -30,6 +30,7 @@ import { departure, fundingTick, type Funding } from "./funding.ts";
 import { courseBonus, enroll, graduate, reconcile } from "./course.ts";
 import { climateLoad, appetite } from "./traits.ts";
 import { isDromaeosaur } from "./dromaeosaurs.ts";
+import { dispatchVendor } from "./vendorRoute.ts";
 import { vendorTick } from "./vendor.ts";
 import { guideTick, guided, lockGuide, liveGuide, type GuideService } from "./docent.ts";
 import { drainTick, type Drainage } from "./drainage.ts";
@@ -1141,6 +1142,7 @@ export function tick(w: World) {
   const danger = extreme(w);
   fieldTick(w);
   if (w.research?.current || w.research?.queue) studyTick(w);
+  if (w.amenities?.vendor?.circuit && w.time % 5 === 0) dispatchVendor(w);
   if (w.watch) watchTick(w, w.shifts ? clock : undefined);
   else if (w.shifts) clock(w);
   if (w.depot) depotTick(w);

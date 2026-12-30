@@ -1,3 +1,4 @@
+import { startCircuit } from "./vendorRoute.ts";
 import { atCounter, assignVendor, hireVendor, hireFee, assistedTicks } from "./vendor.ts";
 import { shiftStatus, rates } from "./shifts.ts";
 import {deliveryPrice} from "./depot.ts";
@@ -54,8 +55,9 @@ export function amenityPanel(
         const text = [
           msg,
           s.kind!=="鮮果攤"?"":!v?"自助 2 秒，果攤員到場後 1.4 秒。全園可聘一人。":
-          "果攤員 · "+(v.site===undefined?"召回":location(v.site)+(atCounter(w,v.site)?" 在攤":" 未到崗"))+" · "+shiftStatus(w,"果攤員")+
+          (v.circuit?"自動巡攤 · ":"果攤員 · ")+(v.site===undefined?(v.circuit?"等候開攤":"召回"):location(v.site)+(atCounter(w,v.site)?" 在攤":" 未到崗"))+" · "+shiftStatus(w,"果攤員")+
           " · 協助 "+v.served+" 人 · $"+rates.果攤員+"/10 秒（員工班表可調班）",
+          s.kind==="鮮果攤" && v ? "本攤協助 "+(s.assisted??0)+" 人（自 0.2.83 起）"+(v.circuit?"。先完成原攤預訂，再按趕得上的訂單數與步行時間派工。":""):"",
           s.kind +
             " " +
             location(n) +
@@ -95,8 +97,11 @@ export function amenityPanel(
       };
       if(s.kind==="鮮果攤"){
         if(!v) action("聘果攤員 $"+hireFee,()=>run(hireVendor(w,n)));
-        else if(v.site===n) action("召回果攤員",()=>run(assignVendor(w)));
-        else action("派駐此攤",()=>run(assignVendor(w,n)));
+        else {
+          if(!v.circuit) action("自動巡攤",()=>run(startCircuit(w)));
+          if(v.circuit || v.site!==n) action(v.circuit?"固定此攤":"派駐此攤",()=>run(assignVendor(w,n)));
+          if(v.circuit || v.site===n) action("召回果攤員",()=>run(assignVendor(w)));
+        }
       }
       action("查看現場", () => focus(n));
       action(s.open ? "暫停服務" : "恢復服務", () => {

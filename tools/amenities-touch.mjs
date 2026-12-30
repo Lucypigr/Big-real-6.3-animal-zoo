@@ -71,7 +71,42 @@ try {
   };
   await menu();
   await tap("開放分組入園");
-  if (process.env.FRUIT) {
+  if (process.env.CIRCUIT) {
+    for(const tile of [36,35]){
+      await tap("選址建鮮果攤");
+      await point(tile);
+      await tap("確認鮮果攤 $360");
+    }
+    await tap("鮮果攤 F3");
+    await tap("聘果攤員 $40");
+    await tap("自動巡攤");
+    assert.ok((await state()).amenities.vendor.circuit);
+    await tap("查看現場");
+    const mid=await advance(w=>w.amenities.sites[36].assisted && w.amenities.vendor.site===35 && w.amenities.vendor.staff.t>0);
+    for(const label of ["存檔","存入甲","空地新園","存檔","載入甲"])await tap(label);
+    assert.deepEqual(await state(),mid);
+    const arrived=await advance(w=>w.amenities.vendor.staff.job===35 && w.land[35].service===13);
+    await menu();
+    await tap("鮮果攤 F3");
+    await shot("at-counter");
+    await tap("查看現場");
+    await shot("service");
+    const after=await advance(w=>w.amenities.served===arrived.amenities.served+1);
+    assert.equal(after.time,arrived.time+1);
+    assert.equal(after.amenities.sites[35].assisted,arrived.amenities.sites[35].assisted+1);
+    await p.setViewportSize({width:390,height:844});
+    await menu();
+    await tap("鮮果攤 G3");
+    await shot("circuit");
+    await tap("固定此攤");
+    const fixed=await state();
+    assert.equal(fixed.amenities.vendor.site,36);
+    assert.equal(fixed.amenities.vendor.circuit,undefined);
+    await tap("召回果攤員");
+    assert.equal((await state()).amenities.vendor.site,undefined);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",mid.time,arrived.time,after.time,after.amenities.vendor.served,after.amenities.income);
+  } else if (process.env.FRUIT) {
     await tap("選址建鮮果攤");
     // G3 is underneath the re-opened build button on a landscape phone.
     await p.evaluate(() => {
