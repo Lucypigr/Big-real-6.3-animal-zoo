@@ -1478,7 +1478,7 @@ export function tick(w: World) {
       }
       a.energy = Math.max(
         0,
-        a.energy - 0.12 * effort(a) ** 2 * (1 + 0.23 * youth(a, w.time)) * energyCost(a, w.time),
+        a.energy - 0.12 * effort(a) ** 2 * (1 + 0.23 * youth(a, w.time)) * energyCost(a, w.time,w),
       );
       if (!fish || a.path.length || a.hunger < 45 || food(a.p) === undefined)
         continue;

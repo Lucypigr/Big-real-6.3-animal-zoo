@@ -115,7 +115,7 @@ import { pavilion } from "./pavilion.ts";
 import { groundCover } from "./groundCover.ts";
 import { coast, contour } from "./coast.ts";
 import { coat } from "./markings.ts";
-import { growth, proportions } from "./growth.ts";
+import { growth, proportions, seniorAt } from "./growth.ts";
 import { flightFrame, flightArc, altitude, held, pace } from "./flight.ts";
 import { pairCamera, shoal } from "./observe.ts";
 import { blocks, visibility } from "./visibility.ts";
@@ -2815,7 +2815,7 @@ export async function view(
           if (young) visual.develop = development(mesh, a.species);
         }
         const display = colors.get(a.id) ?? 0;
-        visual.coat(age?.remaining ?? 0, display);
+        visual.coat(age?.remaining ?? 0, display, w.time>=seniorAt(a));
         visual.develop?.(young);
         if (
           age ||

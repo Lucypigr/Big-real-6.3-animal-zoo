@@ -193,3 +193,91 @@ test("單出口防止病患與返站獸醫互等：從門前退到乾地，病�
   assert.notEqual(next.animals[0].p, 35);
   assert.deepEqual(load(next), next);
 });
+
+import { seniorRounds, comfortRemaining } from "../src/rounds.ts";
+import { seniorAt } from "../src/growth.ts";
+import { energyCost } from "../src/family.ts";
+function elders() {
+  const w = demo("赤狐");
+  w.time = seniorAt(w.animals[0]);
+  w.animals[1].adultSince = w.time;
+  recruit(w);
+  w.vet!.auto = false;
+  return w;
+}
+test("高齡照護需實際完成，保留原年齡，停巡與逾期還原耗能", () => {
+  const w = elders(),
+    a = w.animals[0],
+    v = w.vet!;
+  assert.match(seniorRounds(w, [1, 2]), /確認高齡/);
+  assert.equal(v.rounds, undefined);
+  assert.match(seniorRounds(w, [1]), /已安排/);
+  until(w, () => v.progress === 15);
+  const mid = load(w);
+  assert.equal(comfortRemaining(w, 1), 0);
+  for (const s of [w, mid]) until(s, () => s.vet!.checks === 1);
+  assert.deepEqual(mid, w);
+  assert.equal(comfortRemaining(w, 1), 600);
+  assert.equal(a.journal!.filter((e) => e.kind === "高齡照護").length, 1);
+  const plain = load(w);
+  stopChecks(plain, 1);
+  assert.equal(energyCost(plain.animals[0], plain.time, plain), 1.15);
+  assert.equal(energyCost(a, w.time, w), 1.05);
+  for (let i = 0; i < 300 && plain.animals[0].energy === a.energy; i++) {
+    tick(w);
+    tick(plain);
+  }
+  assert.ok(a.energy > plain.animals[0].energy);
+  assert.equal(seniorAt(plain.animals[0]), seniorAt(a));
+  shift(w);
+  until(w, () => !comfortRemaining(w, 1));
+  assert.equal(energyCost(a, w.time, w), 1.15);
+  assert.deepEqual(load(w), w);
+});
+test("一般日巡不追溯加成，高齡轉三日巡即停止，異常年齡拒載", () => {
+  const w = elders(),
+    v = w.vet!;
+  scheduleChecks(w, [1], 1);
+  until(w, () => v.checks === 1);
+  seniorRounds(w, [1]);
+  assert.equal(comfortRemaining(w, 1), 0);
+  until(w, () => v.checks === 2);
+  assert.equal(comfortRemaining(w, 1), 600);
+  const damaged = load(w);
+  damaged.vet!.rounds![1].comfortSince = 0;
+  assert.throws(() => load(damaged));
+  scheduleChecks(w, [1], 3);
+  assert.equal(comfortRemaining(w, 1), 0);
+  assert.deepEqual(load(w), w);
+});
+test("缺藥不完成照護，備藥後可復診，離世時保留足跡並清除派工", () => {
+  const w = elders(),
+    a = w.animals[0],
+    v = w.vet!;
+  a.action = "休息";
+  a.timer = 3000;
+  for (let i = 1; i <= 2; i++) {
+    a.health = 50;
+    assert.equal(request(w, 1), "");
+    until(w, () => v.checks === i && v.staff.p === gate && !v.staff.t);
+  }
+  assert.equal(v.stock, 0);
+  a.health = 50;
+  seniorRounds(w, [1]);
+  for (let n = 0; n < 200; n++) tick(w);
+  assert.equal(v.checks, 2);
+  assert.deepEqual(load(w), w);
+  assert.equal(comfortRemaining(w, 1), 0);
+  assert.equal(provision(w, "補藥"), "");
+  until(w, () => v.checks === 3);
+  assert.equal(v.treatments, 3);
+  assert.equal(comfortRemaining(w, 1), 600);
+  toggleLife(w);
+  w.time = lifespan(a) - 1;
+  tick(w);
+  assert.equal(v.rounds, undefined);
+  assert.ok(
+    w.life!.records[0].animal.journal!.some((e) => e.kind === "高齡照護"),
+  );
+  assert.deepEqual(load(w), w);
+});

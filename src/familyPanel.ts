@@ -1,3 +1,4 @@
+import {comfortRemaining} from "./rounds.ts";
 import {isSauropod} from "./sauropods.ts";
 import { pedigree } from "./lifetime.ts";
 import { profile, describeTraits, midpoint, broodTime, appetite, climateLoad, illnessCost } from "./traits.ts";
@@ -215,14 +216,14 @@ export function familyPanel(
       growth(subject, w.time).stage +
       (subject.contraception ? " · 已節育" : "") +
       "\n" +
-      ageReport(subject, w.time) +
+      (comfortRemaining(w,subject.id)>0 ? "高齡照護生效 · 額外耗能 5% · 剩 "+Math.ceil(comfortRemaining(w,subject.id)/10)+" 秒" : ageReport(subject, w.time)) +
       "\n" +
       (subject.parents
         ? (gestation ? "園內出生" : "園內孵化") +
           " · 活力 " +
           vigor(subject) +
           " · 行動耗能 " +
-          (100 * energyCost(subject, w.time)).toFixed(1) +
+          (100 * energyCost(subject, w.time,w)).toFixed(1) +
           "%"
         : "引進個體 · 遺傳活力 " + vigor(subject)) +
       "\n體色 " +

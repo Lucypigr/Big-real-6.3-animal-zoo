@@ -1,8 +1,11 @@
+import { seniorAt } from "./growth.ts";
+import { logEvent } from "./journal.ts";
 import type { World } from "./world.ts";
 export type Rounds = Record<
   number,
   {
     days: 1 | 3 | 7;
+    comfortSince?: number;
     since: number;
     due: number;
     checks: number;
@@ -25,6 +28,7 @@ export function scheduleChecks(w: World, ids: number[], days: 1 | 3 | 7) {
     else {
       if (r.days === days) continue;
       r.days = days;
+      delete r.comfortSince;
       // An overdue visit cannot be postponed retroactively.
       if (r.due > w.time && r.last !== undefined) r.due = r.last + days * 600;
     }
@@ -33,6 +37,26 @@ export function scheduleChecks(w: World, ids: number[], days: 1 | 3 | 7) {
   return changed
     ? "已更新 " + changed + " 隻 · 新登記即排首診"
     : "週期相同，已保留原進度";
+}
+export function seniorRounds(w: World, ids: number[]) {
+  const v = w.vet;
+  if (!v) return "請先聘請獸醫";
+  const eligible = new Set(
+    w.animals.filter((a) => w.time >= seniorAt(a)).map((a) => a.id),
+  );
+  if (!ids.length || ids.some((i) => !eligible.has(i)))
+    return "請選已確認高齡的在園動物";
+  scheduleChecks(w, ids, 1);
+  for (const id of ids) v.rounds![id].comfortSince ??= w.time;
+  return "已安排每日高齡照護，原有巡檢沿用到期日";
+}
+export function comfortRemaining(w: World, id: number) {
+  const r = w.vet?.rounds?.[id];
+  return r?.comfortSince !== undefined &&
+    r.last !== undefined &&
+    r.last > r.comfortSince
+    ? Math.max(0, r.due - w.time)
+    : 0;
 }
 export function forgetCheck(w: World, id: number) {
   const v = w.vet;
@@ -46,6 +70,10 @@ export function checked(w: World, id: number) {
   r.last = w.time;
   r.due = w.time + 600 * r.days;
   r.checks++;
+  if (r.comfortSince !== undefined && w.time > r.comfortSince) {
+    const patient = w.animals.find((a) => a.id === id);
+    if (patient) logEvent(patient, w.time, "高齡照護");
+  }
   delete r.retry;
 }
 export function validRounds(w: World) {
@@ -79,6 +107,17 @@ export function validRounds(w: World) {
       !nat(r.due)
     )
       return false;
+    if (r.comfortSince !== undefined) {
+      const a = w.animals.find((b) => b.id === +k)!;
+      if (
+        r.days !== 1 ||
+        !nat(r.comfortSince) ||
+        r.comfortSince < r.since ||
+        r.comfortSince > w.time ||
+        r.comfortSince < seniorAt(a)
+      )
+        return false;
+    }
     if (
       r.retry !== undefined &&
       (!nat(r.retry) || r.retry < r.due || r.retry > w.time + 100)

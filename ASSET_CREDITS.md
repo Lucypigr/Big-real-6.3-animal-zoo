@@ -581,3 +581,6 @@ docs/challenge-0232.jpg 和 docs/pivot-0232.jpg 為本專案測試截圖拼接�
 
 ## 0.2.33
 本專案原創整備台及工具架，src/clinicView.ts 沿用診療站木材、金屬及銅色程序材質，在加裝後由場景建置。docs/bench-0233.jpg、docs/exam-0233.jpg 為本專案 Chromium 截圖拼接。未使用外部新增資產。
+
+## 0.2.34 · 高齡毛色
+赤狐、北極狐、虎、花豹、美洲獅、獵豹、雪豹、棕熊、亞洲黑熊、洞熊沿用上述原創模型與材質。專案原創 src/markings.ts 的 silver 在遺傳色後依口鼻、眉部及細紋調整頂點色。docs/silver-0234.jpg 與 docs/care-0234.jpg 為本專案 Chromium 實景截圖。無新增第三方素材、費用或署名義務。

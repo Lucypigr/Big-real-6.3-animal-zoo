@@ -1,0 +1,272 @@
+[
+  {
+    "s": "赤狐",
+    "file": "red-fox.glb",
+    "changed": [
+      2577,
+      2577,
+      2564
+    ]
+  },
+  {
+    "s": "赤狐",
+    "file": "red-fox-mid.glb",
+    "changed": [
+      1054,
+      1054,
+      1051
+    ]
+  },
+  {
+    "s": "赤狐",
+    "file": "red-fox-far.glb",
+    "changed": [
+      373,
+      373,
+      371
+    ]
+  },
+  {
+    "s": "北極狐",
+    "file": "arctic-fox.glb",
+    "changed": [
+      2603,
+      2579,
+      2621
+    ]
+  },
+  {
+    "s": "北極狐",
+    "file": "arctic-fox-mid.glb",
+    "changed": [
+      1044,
+      1034,
+      1050
+    ]
+  },
+  {
+    "s": "北極狐",
+    "file": "arctic-fox-far.glb",
+    "changed": [
+      382,
+      380,
+      384
+    ]
+  },
+  {
+    "s": "虎",
+    "file": "tiger.glb",
+    "changed": [
+      3613,
+      3616,
+      3605
+    ]
+  },
+  {
+    "s": "虎",
+    "file": "tiger-mid.glb",
+    "changed": [
+      1392,
+      1392,
+      1386
+    ]
+  },
+  {
+    "s": "虎",
+    "file": "tiger-far.glb",
+    "changed": [
+      540,
+      540,
+      537
+    ]
+  },
+  {
+    "s": "花豹",
+    "file": "leopard.glb",
+    "changed": [
+      4121,
+      4125,
+      4116
+    ]
+  },
+  {
+    "s": "花豹",
+    "file": "leopard-mid.glb",
+    "changed": [
+      1704,
+      1705,
+      1696
+    ]
+  },
+  {
+    "s": "花豹",
+    "file": "leopard-far.glb",
+    "changed": [
+      587,
+      587,
+      585
+    ]
+  },
+  {
+    "s": "美洲獅",
+    "file": "cougar.glb",
+    "changed": [
+      3969,
+      3969,
+      3956
+    ]
+  },
+  {
+    "s": "美洲獅",
+    "file": "cougar-mid.glb",
+    "changed": [
+      1616,
+      1619,
+      1616
+    ]
+  },
+  {
+    "s": "美洲獅",
+    "file": "cougar-far.glb",
+    "changed": [
+      584,
+      584,
+      583
+    ]
+  },
+  {
+    "s": "獵豹",
+    "file": "cheetah.glb",
+    "changed": [
+      4066,
+      4070,
+      4055
+    ]
+  },
+  {
+    "s": "獵豹",
+    "file": "cheetah-mid.glb",
+    "changed": [
+      1744,
+      1744,
+      1742
+    ]
+  },
+  {
+    "s": "獵豹",
+    "file": "cheetah-far.glb",
+    "changed": [
+      572,
+      572,
+      571
+    ]
+  },
+  {
+    "s": "雪豹",
+    "file": "snow-leopard.glb",
+    "changed": [
+      3629,
+      3631,
+      3626
+    ]
+  },
+  {
+    "s": "雪豹",
+    "file": "snow-leopard-mid.glb",
+    "changed": [
+      1445,
+      1451,
+      1447
+    ]
+  },
+  {
+    "s": "雪豹",
+    "file": "snow-leopard-far.glb",
+    "changed": [
+      536,
+      537,
+      536
+    ]
+  },
+  {
+    "s": "棕熊",
+    "file": "brown-bear.glb",
+    "changed": [
+      3073,
+      3075,
+      3072
+    ]
+  },
+  {
+    "s": "棕熊",
+    "file": "brown-bear-mid.glb",
+    "changed": [
+      1168,
+      1169,
+      1168
+    ]
+  },
+  {
+    "s": "棕熊",
+    "file": "brown-bear-far.glb",
+    "changed": [
+      464,
+      468,
+      465
+    ]
+  },
+  {
+    "s": "亞洲黑熊",
+    "file": "moon-bear.glb",
+    "changed": [
+      3128,
+      3131,
+      3131
+    ]
+  },
+  {
+    "s": "亞洲黑熊",
+    "file": "moon-bear-mid.glb",
+    "changed": [
+      1168,
+      1170,
+      1169
+    ]
+  },
+  {
+    "s": "亞洲黑熊",
+    "file": "moon-bear-far.glb",
+    "changed": [
+      454,
+      454,
+      453
+    ]
+  },
+  {
+    "s": "洞熊",
+    "file": "cave-bear.glb",
+    "changed": [
+      2924,
+      2922,
+      2930
+    ]
+  },
+  {
+    "s": "洞熊",
+    "file": "cave-bear-mid.glb",
+    "changed": [
+      1076,
+      1077,
+      1075
+    ]
+  },
+  {
+    "s": "洞熊",
+    "file": "cave-bear-far.glb",
+    "changed": [
+      427,
+      427,
+      426
+    ]
+  }
+]

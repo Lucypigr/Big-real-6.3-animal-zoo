@@ -1,3 +1,4 @@
+import {comfortRemaining} from "./rounds.ts";
 import { pedigree } from "./lifetime.ts";
 import { type Traits, broodTime, offspring, matches } from "./traits.ts";
 import { talonMap } from "./dromaeosaurs.ts";
@@ -66,10 +67,10 @@ export function inherited(dam: Animal, sire: Animal, time: number) {
     Math.max(0, Math.round((vigor(dam) + vigor(sire)) / 2) + mutation),
   );
 }
-export function energyCost(a: Animal, now = 0) {
+export function energyCost(a: Animal, now = 0, park?:World) {
   return (
     (a.parents ? 1 + (50 - a.parents.vigor) / 500 : 1) *
-    (now >= seniorAt(a) ? 1.15 : 1)
+    (now >= seniorAt(a) ? (park && comfortRemaining(park,a.id)>0 ? 1.05 : 1.15) : 1)
   );
 }
 export function tendsYoung(a: Animal) {

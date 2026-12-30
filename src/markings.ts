@@ -6,7 +6,7 @@ import { isCetacean } from "./cetaceans.ts";
 import { marineModels, isAirBreather } from "./ichthyosaurs.ts";
 import { reefModels, isBenthos } from "./catsharks.ts";
 import { isFelid } from "./felids.ts";
-import { isDenMammal } from "./foxes.ts";
+import { isDenMammal, burrows } from "./foxes.ts";
 import { isPermian } from "./permian.ts";
 import { isPercid, percidModels } from "./school.ts";
 import { isBovid } from "./bovids.ts";
@@ -278,6 +278,21 @@ function paintedSurface(base: Geometry, key: number, rgba: Uint16Array) {
 }
 
 const variants = new WeakMap<Geometry, Map<number, Geometry>>();
+// In the common den-mammal bind pose +X points to the nose. Leave the
+// neutral atlas (eyes, claws, mouth) and the inherited body pattern alone.
+function silver(species:Species, x:number,y:number,z:number,rgb:number[]){
+  if(!isDenMammal(species))return;
+  const front=x/burrows[species].lip;
+  if(front<.57 || y<.95 || y>1.55)return;
+  const muzzle=blend(.72,.97,front)*blend(1.49,1.27,y);
+  const brow=blend(.59,.79,front)*blend(.97,.85,front)*blend(1.24,1.38,y)*blend(1.54,1.4,y);
+  const grain=.78+.14*Math.sin(81*x+57*y+34*z)+.08*Math.cos(107*y-37*z);
+  const amount=Math.max(muzzle*.69,brow*.45)*grain*blend(.95,1.12,y);
+  const light=.34+.43*(rgb[0]*.3+rgb[1]*.6+rgb[2]*.1);
+  rgb[0]+=(light-rgb[0])*amount;
+  rgb[1]+=(light*.97-rgb[1])*amount;
+  rgb[2]+=(light*.91-rgb[2])*amount;
+}
 export function coat(mesh: Mesh, species: Species, variant: Pattern) {
   const base = mesh.geometry!;
   const cache = variants.get(base) ?? new Map<number, Geometry>();
@@ -297,10 +312,11 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
           ? neutralUV.fish
           : null;
   let state = -1;
-  return (remaining: number, display: Display = 0) => {
+  return (remaining: number, display: Display = 0, senior=false) => {
     const band = remaining <= 0 ? 0 : remaining <= 0.48 ? 1 : 2;
     const role = !band && isSalmonid(species) ? display : 0;
-    const key = variant * 3 + band + 9 * role;
+    const grey = senior && !band && isDenMammal(species);
+    const key = variant * 3 + band + 9 * role + (grey?27:0);
     if (key === state) return;
     const previous = mesh.geometry!;
     let next = key ? cache.get(key) : base;
@@ -344,6 +360,7 @@ export function coat(mesh: Mesh, species: Species, variant: Pattern) {
               color[j + 1] + weight * (c[1] - color[j + 1]),
               color[j + 2] + weight * (c[2] - color[j + 2]),
             );
+        if(grey && !bare)silver(species,pos[i],pos[i+1],pos[i+2],rgb);
         if (role && isSalmonid(species))
           spawning(species, pos[i], pos[i + 1], rgb, role);
         const dest = (i / 3) * 4;
