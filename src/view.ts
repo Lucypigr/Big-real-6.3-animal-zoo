@@ -59,7 +59,7 @@ import { skyAt } from "./climate.ts";
 import { shuttleView } from "./shuttleView.ts";
 import { slowTransit } from "./climate.ts";
 import { benthic, isBenthos } from "./catsharks.ts";
-import { rigContract, verifyClips } from "./fauna.ts";
+import { rigContract, verifyClips, reelFrame } from "./fauna.ts";
 import { foxSize, isDenMammal, burrows } from "./foxes.ts";
 import {
   synapsid,
@@ -1763,6 +1763,7 @@ export async function view(
       instance,
       pose,
       lod,
+      reel: binding?.reel,
       phase: (id * 0.37) % 1,
       steer: steering(),
       gaze: instance ? followGaze() : undefined,
@@ -3405,11 +3406,8 @@ export async function view(
             climb?.climbing || running ? 5 : action + (peer ? 10 : 0),
             bend,
             () => {
-              // Scansorial and Stalk export frames 1..299. Babylon includes time zero
-              // before the first key, so offset both ends of every cycle.
               const key = climb?.climbing ? climb.frame : (running ? 5 : action) * 50 + 48 * sample;
-              clip.goToFrame(primate || cat ? clip.to * (key + 1) / 299 :
-                clip.from + (clip.to - clip.from) * key / 248);
+              clip.goToFrame(reelFrame(visual.reel!, clip.to, key));
               visual.fit?.(
                 young,
                 a.species === "北極茴魚" && display === 2

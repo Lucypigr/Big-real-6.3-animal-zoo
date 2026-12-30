@@ -782,3 +782,5 @@ docs/mosasaur-02104.jpg 為本專案 Chromium 實景拼圖。版本與逐檔雜�
 0.2.141 · docs/fox-course-02141.jpg 為本專案 Chromium 測試截圖拼版，沿用既有赤狐、北極狐模型及骨架資料，無新增外部素材。
 
 0.2.142 · docs/course-02142.jpg 由本專案 Chromium 觸控測試畫面拼版，無新增外部素材。
+
+0.2.143 · docs/reels-02143.jpg 來自本專案 Chromium 覓食至進食的 32 幀拼版，沿用現有模型與動畫。未引進外部素材。

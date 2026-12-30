@@ -64,6 +64,7 @@ function inspect(file, dir, trees) {
   const clips = g.animations.map((anim) => anim.name);
   assert.ok(clips.length);
   verifyClips(key, clips);
+  verifyReel(g,contract.reel,file);
   if (contract.family === "terrapin") {
     const a = g.animations[0];
     assert.ok(
@@ -491,4 +492,14 @@ if (
     console.error(failures.join("\n"));
     process.exitCode = 1;
   } else console.log(JSON.stringify(models, null, 2));
+}
+
+export function verifyReel(g, [first,last,fps], file) {
+  for (const animation of g.animations) {
+    const keys = animation.samplers.map(s=>g.accessors[s.input]);
+    const begin = Math.min(...keys.map(k=>k.min[0]));
+    const end = Math.max(...keys.map(k=>k.max[0]));
+    assert.ok(Math.abs(begin*fps-first)<0.001 && Math.abs(end*fps-last)<0.001,
+      file+" "+animation.name+" 時間軸 "+begin+".."+end+" 預期 "+first+".."+last+" @ "+fps);
+  }
 }

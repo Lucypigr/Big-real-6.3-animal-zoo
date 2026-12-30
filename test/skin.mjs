@@ -913,3 +913,39 @@ test("五種長尾翼龍三階高齡斑紋保留翼膜、眼、吻、爪與尾�
     engine.dispose();
   }
 });
+
+import { reelFrame } from "../src/fauna.ts";
+import { verifyReel } from "../tools/lint.mjs";
+test("量產拒絕零起點錯套到第 1 幀起始的錦鯉骨架", () => {
+  verifyReel(g, rigContract("koi").reel, file);
+  assert.throws(() => verifyReel(g, [0, 249, 24], file), /時間軸/);
+  assert.throws(() => verifyReel(g, [1, 248, 24], file), /時間軸/);
+});
+test("三階骨架使用原始 GLB 二進位時間，補零不吞掉動作起點", () => {
+  for (const [asset, { reel, domain }] of rigContracts) {
+    if (domain === "飛行") continue;
+    for (const suffix of ["", "-mid", "-far"]) {
+      const name = asset + suffix;
+      const bytes = fs.readFileSync("public/" + name + ".glb");
+      const size = bytes.readUInt32LE(12);
+      const model = JSON.parse(bytes.subarray(20, 20 + size));
+      const times = model.animations[0].samplers.map(({ input }) => {
+        const a = model.accessors[input], view = model.bufferViews[a.bufferView];
+        const offset = 28 + size + (view.byteOffset ?? 0) + (a.byteOffset ?? 0);
+        return [bytes.readFloatLE(offset),
+          bytes.readFloatLE(offset + (a.count - 1) * (view.byteStride ?? 4))];
+      });
+      const first = Math.min(...times.map(t => t[0]));
+      const last = Math.max(...times.map(t => t[1]));
+      const fps = reel[2];
+      for (let action = 0; action < reel[1] - reel[0]; action += 50) {
+        for (const phase of [0, 0.25, 24, 48]) {
+          const offset = action + phase;
+          const frame = reelFrame(reel, last * 60, offset);
+          assert.ok(Math.abs((frame / 60 - first) * fps - offset) < 0.001,
+            name + " " + offset);
+        }
+      }
+    }
+  }
+});

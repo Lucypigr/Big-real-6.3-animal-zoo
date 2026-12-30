@@ -1,4 +1,4 @@
-import { tick } from "../src/world.ts";
+import { tick, catalog } from "../src/world.ts";
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
@@ -30,7 +30,7 @@ try {
     lab.v.quality(1);
   });
   const report = {};
-  for (const family of process.env.GROUND ? ["bears","elephants","primates","terrapins"] : [
+  for (const family of process.env.REELS ? ["sauropods","bears","elephants","ichthyosaurs"] : process.env.GROUND ? ["bears","elephants","primates","terrapins"] : [
     "hadrosaurs",
     "sauropods",
     "stegosaurs",
@@ -38,13 +38,14 @@ try {
     "ceratopsians",
     "dromaeosaurs",
   ]) {
+    if (process.env.ONLY && family !== process.env.ONLY) continue;
     const models = JSON.parse(
       fs.readFileSync("src/" + family + ".json"),
     ).species;
     const [name] = Object.keys(models);
     const { length, asset } = models[name];
     await tap("存檔");
-    await tap(name + "園");
+    await tap(name + (catalog[name].domain === "水生" ? "池" : "園"));
     await tap("追蹤");
     const w = await p.evaluate(() => lab.world());
     assert.equal(w.animals[0].species, name);
