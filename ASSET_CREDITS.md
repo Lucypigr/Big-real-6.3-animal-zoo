@@ -590,3 +590,6 @@ docs/challenge-0232.jpg 和 docs/pivot-0232.jpg 為本專案測試截圖拼接�
 
 ## 0.2.36 · 連續巡檢
 docs/circuit-0236.jpg 為專案自製灣鱷示範園與獸醫操作截圖，沿用既有角色與環境授權，無新增外部資產。
+
+## 0.2.37 · 培育室與復育專員
+src/clinicView.ts 採光窗、燈號及 src/visitor.ts 金色專員制服為本專案原創，沿用既有診療站與員工模型。docs/hatch-0237.jpg、docs/intake-0237.jpg 為專案遊戲畫面，基龍沿用既有授權。本輪無新增第三方資產、外部 API 或支出。

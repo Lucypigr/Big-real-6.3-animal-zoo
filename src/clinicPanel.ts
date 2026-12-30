@@ -1,3 +1,4 @@
+import {fitHatch,hatchPrice,hatchStatus} from "./hatch.ts";
 import {
   blocked,
   fitBench,
@@ -88,6 +89,8 @@ export function clinicPanel(
             : v.status),
         "從入口到站，領藥後可直接出診。每批 $30 加 3 份補給。自動模式餘藥 ≤1 時安排。",
       );
+      if(c.hatch)rows.push("培育室 · 已完成 "+c.hatch.uses+" 次 · "+(hatchStatus(w)||"請從圖鑑與研究選擇史前物種"));
+      else rows.push("加裝培育室需入口研究站，水 +1、電 +2。");
       if (c.bench)
         rows.push(
           "器材磨損 " +
@@ -171,6 +174,11 @@ export function clinicPanel(
           run("");
         });
       }
+      if(!c.hatch&&!c.trip)action("加裝培育室 $"+hatchPrice,()=>{
+        const next=structuredClone(w);
+        const issue=fitHatch(next);
+        if(issue)run(issue);else install(next);
+      });
       action("查看診療站", () => focus(site));
       action("派員補給 $" + deliveryPrice(w), () => run(supply(w, site)));
       action("設備保養 $25", () => run(serviceClinic(w)));

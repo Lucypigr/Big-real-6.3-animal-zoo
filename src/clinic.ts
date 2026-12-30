@@ -7,6 +7,7 @@ import { invalidateGrid, supplied } from "./utilities.ts";
 import { closing, onShift } from "./shifts.ts";
 
 export type Clinic = {
+  hatch?: import('./hatch.ts').Hatch;
   site: number;
   auto: boolean;
   since: number;
@@ -75,10 +76,11 @@ export function fitBench(w: World) {
 export function removeClinic(w: World) {
   const v = w.vet,
     c = v?.clinic;
+  if (c?.hatch?.staff) return '請等復育專員返回入口';
   if (!v || !c || c.trip || c.auto || c.bench?.auto)
     return "請先取消站務並關閉自動補藥與整備";
   const tile = w.land[c.site];
-  const total = (tile.priorClinicUses ?? 0) + c.loads + (c.bench?.uses ?? 0);
+  const total = (tile.priorClinicUses ?? 0) + c.loads + (c.hatch?.uses ?? 0) + (c.bench?.uses ?? 0);
   if (total) tile.priorClinicUses = total;
   delete v.clinic;
   invalidateGrid(w);

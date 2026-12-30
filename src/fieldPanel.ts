@@ -1,3 +1,4 @@
+import { hatchStatus, recallHatch } from "./hatch.ts";
 import { respond, signs, stopSurvey, support } from "./monitor.ts";
 import { acceptLetter, paths, progress, reply } from "./letters.ts";
 import { supplied } from "./utilities.ts";
@@ -87,6 +88,7 @@ export function fieldPanel(
         : "霧溪谷   /   自然研究所") +
       (s && !supplied(w, gate) ? "\n水電中斷 · 研究與解說暫停" : "") +
       researchStatus(w) +
+      (hatchStatus(w)?"\n"+hatchStatus(w):"") +
       (status ? "\n" + status : "") +
       (state.message ? "\n" + state.message : "")
     );
@@ -247,6 +249,10 @@ export function fieldPanel(
     }
     return updateHeader;
   }
+  if(w.vet?.clinic?.hatch?.staff?.job!=null){
+    action("追蹤復育專員",()=>focus(-16));
+    action("轉回入口培育",()=>run(()=>recallHatch(w),"沿用剩餘工時與原費用，成功率回到 70%。"));
+  }
   if (s && !n)
     action("河谷來信", () => {
       state.mail = true;
@@ -356,6 +362,12 @@ export function fieldPanel(
           () => run(() => commission(w, n, t), "已委託" + job.role),
           true,
         );
+        if(t==="培育"){
+          if(w.vet?.clinic?.hatch){
+            add("small","園內培育成功率 85%，含專員工資。到站才計時，完成時再耗診療站補給 1 份。中途可轉回入口。");
+            action("園內培育 $"+fee,()=>run(()=>commission(w,n,t,false,true),"已派復育專員"));
+          }else add("small","可從營運 → 獸醫巡診 → 園區診療站加裝培育室。");
+        }
         if (odds < 100)
           action("覆核 " + chance(t, true) + "% · 1 點 + $" + fee, () =>
             run(() => commission(w, n, t, true), "已委託覆核"),

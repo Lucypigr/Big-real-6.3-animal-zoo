@@ -897,7 +897,7 @@ export async function view(
       if(world().vet?.clinic?.site===p){
         facilities.set(p,[]);part.metadata=p;
         sign(part,"診療站");
-        tills.set(p,clinicDisplay(p,box,!!cache,!!world().vet?.clinic?.bench));
+        tills.set(p,clinicDisplay(p,box,!!cache,!!world().vet?.clinic?.bench,!!world().vet?.clinic?.hatch));
         beams.push([base.x,3.16,base.z,2.97,.22,2.97]);
         return;
       }
@@ -1862,7 +1862,7 @@ export async function view(
     autoRadius = subject && !companion ? cam.radius : undefined;
     cam.beta = aquatic ? 0.78 : amphibious ? 0.98 : id ? 1.24 : 0.67;
     cam.alpha = id ? -1.6 : -1.35;
-    if (id === -15 || id === -7 || id === -8 || id===-9) {
+    if (id === -16 || id === -15 || id === -7 || id === -8 || id===-9) {
       // Approach from the park side, clear of the trees along the entrance.
       cam.alpha = 1.16;
       cam.radius = engine!.getAspectRatio(cam) < 0.85 ? 8.4 : 6.5;
@@ -2352,6 +2352,7 @@ export async function view(
       ...(w.keeper ? [w.keeper] : []),
       ...(w.watch ? [w.watch.officer] : []),
       ...(w.vet ? [w.vet.staff] : []),
+      ...(w.vet?.clinic?.hatch?.staff ? [w.vet.clinic.hatch.staff] : []),
       ...(w.personnel ? [w.personnel.staff] : []),
       ...(w.personnel?.partner ? [w.personnel.partner.staff] : []),
       ...(w.cleaning?.staff ? [w.cleaning.staff] : []),
@@ -3612,7 +3613,7 @@ export async function view(
       } else if ("job" in a) {
         const visit = a.id === -4 ? w.vet?.clinic : undefined;
         const stationWork = visit?.trip?.work ?? 0;
-        const unload = stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
+        const unload = a.id===-16 ? (a.work ? .55+.22*Math.sin((a.work+fraction)*.38) : 0) : stationWork ? Math.sin(Math.PI * (stationWork + fraction) / 30) : Math.sin(
           (Math.PI * a.work) / (a.id === -8 ? workTicks : a.id === -15 ? workTime(w.personnel!.partner!) : a.id === -7 ? workTime(w.personnel!) : a.id === -1 ? unloadTicks(w) : 10),
         );
         if (a.id===-1 && w.keeper?.cart) {
@@ -3634,6 +3635,7 @@ export async function view(
             if(t)teaching=.36+.45*Math.sin(Math.PI*(t+fraction)/36);
           }
         }
+        if (a.id===-16) {root.position.x+=.56;root.position.z+=.6;}
         if (a.id === -8) root.position.z -= .72 * (1 - unload);
         if (a.id === -15) { root.position.z -= .56 * (1 - unload); root.position.x += .71 * (1 - unload); }
         if (a.id === -7) root.position.z += 0.82 * (1 - unload);

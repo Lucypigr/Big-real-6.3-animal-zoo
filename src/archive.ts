@@ -256,7 +256,7 @@ function parse(
     priorUses += tile.priorClinicUses;
   }
   if (priorUses) requireValue(!!w.vet && priorUses + (w.vet.clinic?.loads ?? 0) +
-    (w.vet.clinic?.bench?.uses ?? 0) <= w.vet.packs + w.vet.repairs);
+    (w.vet.clinic?.bench?.uses ?? 0) + (w.vet.clinic?.hatch?.uses ?? 0) <= w.vet.packs + w.vet.repairs + (w.institute?.incubations ?? 0));
   if (reserved.size) {
     for (const a of w.animals)
       requireValue(

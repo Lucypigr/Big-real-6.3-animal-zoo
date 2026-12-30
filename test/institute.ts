@@ -167,3 +167,108 @@ test("拒收逾期任務、錯誤時代、破損庫存及偽造解說", () => {
   assert.ok(establish(poor));
   assert.equal(poor.institute, undefined);
 });
+
+import { recruit } from "../src/vet.ts";
+import { clinicPlan, removeClinic } from "../src/clinic.ts";
+import { fitHatch, recallHatch, hatchStatus } from "../src/hatch.ts";
+import { borrow } from "../src/finance.ts";
+import { upgrade, breaker } from "../src/utilities.ts";
+import { edit, gate } from "../src/world.ts";
+function annex(seed = 5) {
+  let w = demo("基龍");
+  w.seed = seed;
+  assert.equal(establish(w), "");
+  assert.equal(recruit(w), "");
+  w = clinicPlan(w, 21).world!;
+  assert.equal(borrow(w, 1800), "");
+  assert.equal(fitHatch(w), "");
+  assert.ok(fitHatch(w));
+  assert.equal(run(w, "基龍"), "化石入藏");
+  assert.equal(run(w, "基龍"), "重建完成");
+  return w;
+}
+function steps(w: World, n: number) {
+  for (let i = 0; i < n; i++) tick(w);
+}
+test("培育室到場計時，停電與缺料暫停，中途重載只扣一次，返程後可拆", () => {
+  const w = annex();
+  assert.equal(upgrade(w, 0), "");
+  assert.equal(upgrade(w, 1), "");
+  const cash = w.cash;
+  assert.equal(commission(w, "基龍", "培育", false, true), "");
+  assert.equal(w.cash, cash - 125);
+  const k = w.vet!.clinic!.hatch!.staff!;
+  steps(w, 6);
+  assert.ok(k.t > 0);
+  assert.match(edit(w, 22, "拆除"), /專員/);
+  assert.ok(removeClinic(w));
+  assert.deepEqual(copy(w), w);
+  steps(w, 11);
+  assert.equal(k.p, 22);
+  assert.equal(k.work, 0);
+  steps(w, 5);
+  assert.equal(k.work, 5);
+  breaker(w);
+  steps(w, 18);
+  assert.match(hatchStatus(w), /水電/);
+  assert.equal(k.work, 5);
+  breaker(w);
+  w.land[21].stock = 0;
+  steps(w, 14);
+  assert.equal(k.work, 5);
+  assert.match(hatchStatus(w), /缺補給/);
+  for (let i = 0; i < 600 && !w.land[21].stock; i++) tick(w);
+  assert.equal(w.land[21].stock, 10);
+  steps(w, 149 - k.work);
+  assert.equal(k.work, 149);
+  const saved = copy(w);
+  for (const p of [saved, w]) {
+    tick(p);
+    assert.equal(p.institute!.current!.phase, "待檢疫");
+    assert.equal(p.land[21].stock, 9);
+    assert.equal(p.vet!.clinic!.hatch!.uses, 1);
+    assert.equal(p.institute!.incubations, 1);
+    assert.ok(removeClinic(p));
+    steps(p, 18);
+    assert.equal(p.vet!.clinic!.hatch!.staff, undefined);
+    assert.equal(removeClinic(p), "");
+    assert.deepEqual(copy(p), p);
+  }
+  assert.deepEqual(saved, w);
+});
+test("途中轉入口保留原費與工時，專員完成在途步後走回入口，無加成或補給扣款", () => {
+  const w = annex();
+  const research = w.finance!.totals.research;
+  assert.equal(commission(w, "基龍", "培育", false, true), "");
+  steps(w, 9);
+  assert.equal(recallHatch(w), "");
+  assert.ok(recallHatch(w));
+  assert.equal(w.finance!.totals.research, research + 125);
+  steps(w, 8);
+  assert.equal(w.vet!.clinic!.hatch!.staff!.p, 22);
+  steps(w, 17);
+  assert.equal(w.vet!.clinic!.hatch!.staff!.p, gate);
+  steps(w, 125);
+  assert.equal(w.institute!.current!.phase, "培育中止");
+  assert.equal(w.land[21].stock, 10);
+  assert.equal(w.vet!.clinic!.hatch!.uses, 0);
+  assert.deepEqual(copy(w), w);
+});
+test("培育室失敗仍耗一次補給，可重新派工，拒絕偽造在場與重複委託", () => {
+  const w = annex(38);
+  assert.equal(commission(w, "基龍", "培育", false, true), "");
+  const invalid = copy(w);
+  invalid.vet!.clinic!.hatch!.staff!.work = 1;
+  assert.throws(() => copy(invalid));
+  assert.ok(commission(w, "基龍", "培育", false, true));
+  steps(w, 167);
+  assert.equal(w.institute!.current!.phase, "培育中止");
+  assert.equal(w.land[21].stock, 9);
+  assert.match(commission(w, "基龍", "培育", false, true), /返回/);
+  steps(w, 18);
+  assert.equal(commission(w, "基龍", "培育", false, true), "");
+  steps(w, 167);
+  assert.equal(w.institute!.current!.phase, "待檢疫");
+  assert.equal(w.land[21].stock, 8);
+  assert.deepEqual(copy(w), w);
+});

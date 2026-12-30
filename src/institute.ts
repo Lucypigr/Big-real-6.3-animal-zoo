@@ -1,3 +1,4 @@
+import { canDispatch, specialistTick, finishHatch, validHatch, hatchExit } from "./hatch.ts";
 import { fastTrack } from "./trends.ts";
 import {
   fieldSurvey,
@@ -46,6 +47,7 @@ type Note = {
   admitted: number;
 };
 export type Institute = {
+  incubations?: number;
   course?: Course;
   monitor?: Monitoring;
   letters?: Letters;
@@ -169,13 +171,19 @@ export function duration(w: World, n: Species, t: Task, ordinary = false) {
           : 1),
   );
 }
-export function commission(w: World, n: Species, t: Task, careful = false) {
+export function commission(w: World, n: Species, t: Task, careful = false, local = false) {
   const s = w.institute;
   if (!s) return "請先設站";
   if (!Object.hasOwn(catalog, n) || nextTask(w, n) !== t)
     return "請先完成現有委託";
   if (careful && chance(t, false) === 100) return "這項工作不需覆核";
   if (!supplied(w, gate)) return "研究站水電中斷，請先至營運檢修";
+  if(local){
+    if(careful)return "園內培育與保育點覆核請擇一";
+    if(t!=="培育")return "培育室僅接受史前培育";
+    const issue=canDispatch(w);
+    if(issue)return issue;
+  }
   const cost = commissionCost(w, t);
   if (s.materials < 1) return "耗材用完了，請補貨";
   if (s.points < Number(careful)) return "保育點不足，請先開設解說";
@@ -194,6 +202,10 @@ export function commission(w: World, n: Species, t: Task, careful = false) {
     ...(s.current?.sponsor !== undefined ? { sponsor: s.current.sponsor } : {}),
     careful,
   };
+  if(local){
+    const clinic=w.vet!.clinic!;
+    clinic.hatch!.staff={id:-16,p:gate,t:0,path:[],job:clinic.site,work:0,attempt:s.attempts};
+  }
   return "";
 }
 // Keep field outcomes independent of visitor traffic and camera sampling.
@@ -207,7 +219,10 @@ function roll(c: Case, seed: number) {
 export function fieldTick(w: World) {
   if (w.institute?.monitor?.live) fieldSurvey(w);
   const c = w.institute?.current;
+  const local=w.vet?.clinic?.hatch?.staff?.job!=null;
+  const working=specialistTick(w);
   if (!c || c.due === undefined) return;
+  if(local&&!working){c.due++;return;}
   if (!supplied(w, gate)) {
     c.due++;
     return;
@@ -215,8 +230,9 @@ export function fieldTick(w: World) {
   if (c.due > w.time) return;
   const t = c.phase as Task,
     outcome = roll(c, w.institute!.seed);
+  if(local)finishHatch(w);
   if (t === "檢疫" && outcome < 35) c.phase = "待治療";
-  else if (outcome >= chance(t, c.careful))
+  else if (outcome >= (local ? 85 : chance(t, c.careful)))
     c.phase = t === "發掘" ? "線索中斷" : "培育中止";
   else c.phase = projects[t].result;
   if (w.training && c.phase === "可安置") w.training.clear = true;
@@ -272,6 +288,7 @@ const valid = (n: Species) =>
   typeof n === "string" && Object.hasOwn(catalog, n);
 export function validInstitute(w: World) {
   const s = w.institute;
+  if(!validHatch(w)||!hatchExit(w))return false;
   if (s === undefined) return true;
   if (
     !s ||

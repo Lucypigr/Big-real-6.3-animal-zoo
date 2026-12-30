@@ -14,9 +14,9 @@
 福利與獸醫 | 07 | [連續巡檢](docs/circuit-0236.md)、[跨區支援](docs/relief-0235.md)、[高齡照護](docs/care-0234.md)、[自動整備與診察距離](docs/bench-0233.md)、[診療站](docs/clinic-g2.jpg)、[定期巡檢](docs/rounds-g2.jpg)、補給、[巡診](docs/vet-g2.jpg)、緊急照護、治療與[全區休養](docs/ward-g2.jpg) | 照護檢查、獸醫巡診 | clinic、rounds、ward、vet、sim、recovery-touch | [姿勢](docs/recovery-0196.jpg) | 進行中 | 獨立醫療建築、診斷種類、臨終照護
 救援放歸 | 07 | 委託救援、檢疫、康復、安置或送返、[交接追蹤](docs/monitor-g2.jpg) | 圖鑑與研究 | institute、monitor | [救援](docs/research-g2.jpg) | 進行中 | 運輸路線、長期野外個體模擬
 繁殖幼體家譜 | 08 | [馬鹿羚高齡外觀](docs/silver-0235.jpg)、配對、妊娠與孵育、成長、家譜、[個體節育](docs/senior-g2.jpg)、[每日照護與十種灰毛](docs/care-0234.md)、[生命紀念簿](docs/lifetime-g2.jpg)、[選育分析](docs/traits-g2.jpg) | 照護與營運 | family、growth、senior、lifetime、[79 園傳代](docs/breeding-0222.json) | [三段體色與比例](docs/ages-01107.jpg)、十種軀幹連續形變、親子同框、近期互動追蹤與五種親代靠近、三種猛禽食臺留魚、鮭科繁育池及親魚顯色 | 進行中 | 老年外觀、直接餵養、個體體型外觀與族群管理
-科研史前復育 | 09 | 發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 實體培育中心、專員路線
+科研史前復育 | 09 | [培育室與專員派工](docs/hatch-0237.md)、發掘、考證、虛構培育、隔離、入園或保護區 | 圖鑑與研究 | institute、research | [研究樹](docs/research-tree-g2.jpg)、field-touch | 進行中 | 專員班次與多任務調度、探索地圖
 遊客需求隊列消費 | 10 | [開放日](docs/open-day-g2.jpg)、[團客與驛站](docs/outing-g2.jpg)、預約與退房、依偏好選兩站、觀看、[全程目擊追蹤](docs/glimpse-0199.jpg)、[互動同框](docs/visits-0189.jpg)、買茶、[離園回饋](docs/reviews-0198.jpg) | 營運 → 展區客流或離園回饋 | openday、outing、crowd、sim、valley、observations | 位置與排隊 | 進行中 | 精細遮擋、需求、群體與避讓
-工作調度 | 11 | [移動會合與接診](docs/circuit-0236.md)、[逾期巡檢](docs/relief-0235.md)、[連站檢修](docs/paired-0231.md)、[雙人獨立分區](docs/zones-0230.md)、[雙人維修](docs/tandem-0229.md)、[入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 其他職別多人協作、其餘職業技能、多倉調撥、士氣與人員替班
+工作調度 | 11 | [復育專員](docs/hatch-0237.jpg)、[移動會合與接診](docs/circuit-0236.md)、[逾期巡檢](docs/relief-0235.md)、[連站檢修](docs/paired-0231.md)、[雙人獨立分區](docs/zones-0230.md)、[雙人維修](docs/tandem-0229.md)、[入口倉](docs/harbour-g2.jpg)、[補給比較](docs/supply-study-0225.md)、[七職排班](docs/shifts-g2.jpg)、[分區派工](docs/workzones-g2.jpg)、清潔員、 [維護員](docs/personnel-g2.jpg)、獸醫分區、補給員、自動與手動多站派工、[巡迴車](docs/circuit-g2.jpg)、[工作門預覽](docs/access-plan-g2.jpg)、到站卸貨、[實務進階](docs/training-staff-g2.jpg) | 營運、建造 | training-staff、circuit、access-plan、[外環對照](docs/supply-0225.json)、personnel、sim、keeper、supply-touch | docs/keeper.webm、docs/supply-0157.jpg | 進行中 | 其他職別多人協作、其餘職業技能、多倉調撥、士氣與人員替班
 土地水域植被 | 12 | [區域筆刷](docs/brush-g2.jpg)、升降、[岸坡](docs/bank-01111.jpg)、池塘、碎石灘、[混合林](docs/mixed-0179.jpg) | 地景 | brush、sim、deep、forest、tide、scope | 水線、接地遮蔽 | 進行中 | 平滑、自然曲岸、水位與植物
 道路圍欄 | 12 | [圍欄巡檢](docs/fence-0227.md)、[跨水及跨谷棧橋](docs/bridge-g2.jpg)、[員工道](docs/staff-road-g2.jpg)、 避障、折線、寬路、坡道、矩形圍場、整批撤銷重做 | 營運 → 員工管理、建造 → 路線施工 | personnel、plots、roads、bridge | [實測](docs/roads-g2.jpg) | 進行中 | 曲線、樓梯、細分門禁
 自由建築藍圖 | 12 | [模組茶屋](docs/workshop-g2.jpg)、[禮品店與驛站](docs/service-kit-g2.jpg)、框選、預覽、旋轉、微移、匯入 | 建造 → 自訂藍圖及模組 | plots、service-kit | [實測](docs/editor-g2.jpg) | 進行中 | 多格零件式自由建築
@@ -1178,3 +1178,6 @@ Chromium WebGL2 SwiftShader 手機觸控模擬，node tools/map-touch.mjs，使�
 
 ### 0.2.36 · 連續巡檢
 [18 局調度比較、限制與命令](docs/circuit-0236.md)。18 個相關測試檔全過，失敗與跳過均 0，含 14 項巡檢案例。手機尺寸觸控完成兩診及轉診讀檔。未跑發布全回歸。
+
+### 0.2.37 · 園內培育
+[操作、逐種結果、限制與命令](docs/hatch-0237.md)。24 個測試檔全過，失敗及跳過均 0，含研究站 9 例。38 種史前候選分園復育、安置及重載通過。基龍觸控流程已驗，未驗真機。

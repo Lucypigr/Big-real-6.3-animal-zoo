@@ -485,7 +485,7 @@ export function validPersonnel(w: World) {
             : c.type === "茶屋"
               ? (c.cups ?? 0)
               : (c.rested ?? 0) + (c.amenityUses ?? 0) + (c.priorClinicUses ?? 0) +
-                (clinic?.site===p ? clinic.loads+(clinic.bench?.uses??0) : 0)))
+                (clinic?.site===p ? clinic.loads+(clinic.hatch?.uses??0)+(clinic.bench?.uses??0) : 0)))
     )
       return false;
   }

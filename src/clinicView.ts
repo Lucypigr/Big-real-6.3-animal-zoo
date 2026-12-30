@@ -14,6 +14,7 @@ export function clinicDisplay(
   box: Box,
   dynamic: boolean,
   bench = false,
+  hatch = false,
 ) {
   const pine = "225651",
     cream = "efe1bd",
@@ -114,10 +115,26 @@ export function clinicDisplay(
     }
     box(teal, 1.11, 1.75, 0.14, 0.35, 0.11, 1.12);
   }
+  // Brass roof lantern with louvres and a separate in-use beacon.
+  let beacon: Mesh|undefined;
+  if(hatch){
+    box(indigo,0,3.37,0,1.41,.32,1.93);
+    box("86c3bd",0,3.69,0,1.32,.42,1.82);
+    for(const x of [-.67,.67]) for(let j=-3;j<=3;j++)
+      box(copper,x,3.69,j*.3,.055,.47,.056);
+    for(const z of [-.93,.93]) for(let j=-2;j<=2;j++)
+      box(copper,j*.31,3.69,z,.043,.47,.051);
+    for(const s of [-1,1])box(indigo,s*.367,4.02,0,.8,.11,2.16).rotation.z=-s*.29;
+    box(copper,0,4.15,0,.105,.1,2.2);
+    beacon=box("ffb54c",0,3.69,-.977,1.19,.23,.04);
+    beacon.name="nursery-light";
+    if(dynamic)beacon.renderingGroupId=1;
+  }
   const light = box("8ef8ac", 0.45, 0.802, -0.945, 1.33, 0.105, 0.063);
   light.name = "dispensary";
   if (dynamic) light.renderingGroupId = 1;
   return (w: World, visible: boolean) => {
+    if(beacon)beacon.isVisible=visible&&!!w.vet?.clinic?.hatch?.staff?.work;
     light.isVisible =
       visible && w.vet?.clinic?.site === p && !!w.vet.clinic.trip?.work;
   };
