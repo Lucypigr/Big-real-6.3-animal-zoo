@@ -2355,8 +2355,8 @@ function render() {
         tab = "營運";
         render();
       },
-      (peer) => {
-        if (peer) v.focus(w.animals[focusIndex].id, peer);
+      (peer, subject) => {
+        if (peer) v.focus(subject ?? w.animals[focusIndex].id, peer);
         tab = "";
         render();
       },

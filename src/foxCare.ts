@@ -1,6 +1,6 @@
 import { isFox, foxSize, burrows } from "./foxes.ts";
 import { visibleGrowth as growth } from "./growth.ts";
-import { hasMeal, nursingPair, holdTicks, settled } from "./nursing.ts";
+import { nursingBlock, nursingPair, holdTicks, settled } from "./nursing.ts";
 import { angleDelta, ease } from "./motion.ts";
 import { x, z, type World } from "./world.ts";
 import { pitch } from "./terrain.ts";
@@ -29,19 +29,7 @@ export function foxCare(
     t = now - at;
   if (t >= holdTicks) return;
   if (w.time < at) {
-    if (
-      !w.nursing ||
-      !hasMeal(dam) ||
-      dam.brood ||
-      dam.health < 90 ||
-      dam.energy < 20 ||
-      dam.hunger >= 42 ||
-      dam.thirst >= 40 ||
-      kit.hunger < 15 ||
-      w.watch?.incident ||
-      w.vet?.ward?.ids.some((id) => id === a.id || id === b.id)
-    )
-      return;
+    if (nursingBlock(w, dam, kit)) return;
   } else if (
     !kit.journal?.some(
       (e) => e.at === at && e.kind === "接受哺乳" && e.value === dam.id,
@@ -57,7 +45,8 @@ export function foxCare(
   const alignment = ease((t + 9) / 5) * (1 - ease((t - 22) / 6));
   const size = foxSize(kit.species);
   const scale = growth(kit, now).scale;
-  const space = (burrows[kit.species].lip * scale + 0.19 * growth(dam, now).scale) * size;
+  const space =
+    (burrows[kit.species].lip * scale + 0.19 * growth(dam, now).scale) * size;
   const offset = (pitch - space) * weight * (young ? 0.53 : -0.47);
   // The dam approaches head-on and turns her flank toward the kit.
   const flank = ease((t + 6) / 6) * (1 - ease((t - 14) / 6));

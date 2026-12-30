@@ -1,9 +1,10 @@
+import { nursingPanel } from "./nursingPanel.ts";
 import {isCeratopsian} from "./ceratopsians.ts";
 import {isDromaeosaur} from "./dromaeosaurs.ts";
 import { crocodilian } from "./fauna.ts";
 import { isCetacean } from "./cetaceans.ts";
 import { recognitionTicks } from "./encounters.ts";
-import { mammalCare, hasMeal } from "./nursing.ts";
+import { mammalCare, nursingStatus } from "./nursing.ts";
 import { populationPanel } from "./populationPanel.ts";
 import {comfortRemaining} from "./rounds.ts";
 import {isSauropod} from "./sauropods.ts";
@@ -51,7 +52,7 @@ export function familyPanel(
   action: Button,
   select: (a: Animal | undefined) => void,
   back: () => void,
-  follow: (peer?: number) => void,
+  follow: (peer?: number, subject?: number) => void,
   memorial: (id?:number)=>void,
   extend: () => void,
   preview: (first:number,second:number)=>void,
@@ -74,6 +75,9 @@ export function familyPanel(
     let manage: (() => void) | undefined;
     action("族群上限",()=>{manage=populationPanel(w,section,p,action,()=>select(undefined));});
     if (w.nursing || w.animals.some(x=>mammalCare(x.species))) {
+      action("母幼巡查", () => {
+        manage=nursingPanel(w,section,p,action,()=>select(undefined),select,visit,(child,dam)=>follow(dam,child));
+      });
       action(w.nursing ? "停用母乳照護" : "啟用母乳照護", () => {
         if(w.nursing) delete w.nursing;
         else w.nursing=true;
@@ -299,8 +303,10 @@ export function familyPanel(
       }
     }
     if (meal) {
-      if (milk && w.nursing && children.some(c=>c.parents?.dam===subject.id && lookup(c.id) && growth(c,w.time).stage==="幼年"))
-        p.textContent += "\n母乳照護 · " + (hasMeal(subject) ? "已有餐食，待母幼符合照護條件" : "母獸需先進食");
+      if (milk && w.nursing) {
+        const young = children.find(c=>c.parents?.dam===subject.id && lookup(c.id) && growth(c,w.time).stage==="幼年");
+        if (young) p.textContent += "\n幼體 #"+young.id+" · "+nursingStatus(w,subject,lookup(young.id));
+      }
       const pending = !milk && w.land.find(
         (c) => c.share?.child === subject.id || c.share?.parent === subject.id,
       )?.share;

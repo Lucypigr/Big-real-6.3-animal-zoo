@@ -57,7 +57,13 @@ try {
     await tap("繁育與家譜");
   };
   await family();
+  const rounds=process.argv.includes("--rounds");
+  if(rounds){
+    await tap("母幼巡查");
+    assert.match(await p.locator("section").innerText(),/目前沒有/);
+  }
   await tap("啟用母乳照護");
+  if(rounds)await tap("返回家譜");
   assert.ok((await state()).nursing);
   await tap(species+" 1 · 雌 · 成年");
   if (process.env.POD) {
@@ -65,6 +71,24 @@ try {
     await tap("確認擴池 $80");
   }
   await tap("與 雄 2 配對");
+  if(rounds){
+    const near=await advance(w=>{
+      const c=w.animals.find(a=>a.parents);
+      if(!c||c.contact?.peer!==1||w.time-c.contact.since!==8)return false;
+      const next=structuredClone(w);
+      tick(next);
+      return next.animals.find(a=>a.parents)?.journal?.at(-1)?.kind==="接受哺乳";
+    });
+    await tap("存檔");
+    await tap("存入甲");
+    await tap("載入甲");
+    await family();
+    await tap("母幼巡查");
+    await tap(new RegExp(species+" 幼體 #"));
+    assert.match(await p.locator("section").innerText(),/母幼接觸 0.9/);
+    assert.deepEqual(await state(),near);
+    await shot("before");
+  }
   const fed = await advance(
     (w) => w.animals.find(a=>a.parents)?.journal?.at(-1)?.kind === "接受哺乳",
   );
@@ -73,6 +97,28 @@ try {
   await tap("載入甲");
   assert.deepEqual(await state(), fed);
   await family();
+  if(rounds){
+    await tap("母幼巡查");
+    await tap(new RegExp(species+" 幼體 #"));
+    assert.match(await p.locator("section").innerText(),/本次已哺乳 · 轉移 15 點營養/);
+    await shot("after");
+    await tap("追蹤母幼");
+    await p.waitForFunction(()=>lab.v.scene.isReady());
+    await shot("tracking");
+    await family();
+    await tap("母幼巡查");
+    await tap(new RegExp(species+" 幼體 #"));
+    await tap("幼體巡診");
+    await tap("聘請獸醫 $120");
+    const id=fed.animals.find(a=>a.parents).id;
+    assert.match(await p.locator("section").innerText(),new RegExp(species+" #"+id));
+    await tap("預約巡診");
+    await shot("clinic");
+    await tap("存檔");
+    await tap("載入甲");
+    assert.deepEqual(await state(),fed);
+    await family();
+  }
   await tap(new RegExp("^"+species+" " + fed.animals.find(a=>a.parents).id + " ·"));
   const milk = p.getByRole("button", { name: /近期哺乳/ });
   assert.match(await milk.innerText(), /接受母獸 1 哺乳/);

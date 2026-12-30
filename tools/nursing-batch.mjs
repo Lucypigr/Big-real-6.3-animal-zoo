@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { demo, tick, catalog, edit } from "../src/world.ts";
 import { begin } from "../src/family.ts";
-import { mammalCare, hasMeal } from "../src/nursing.ts";
+import { mammalCare, hasMeal, nursingStatus } from "../src/nursing.ts";
 import { decode } from "../src/archive.ts";
 import { evidence } from "./evidence.mjs";
 
@@ -29,6 +29,9 @@ for (const species of Object.keys(catalog).filter(mammalCare)) {
     if (event?.kind !== "接受哺乳" || event.at !== w.time) continue;
     assert.equal(saved.time, w.time - 1);
     assert.ok(hasMeal(saved.animals[0]));
+    const status=nursingStatus(w,dam,child);
+    assert.match(status,/本次已哺乳/,species);
+    const pending=nursingStatus(saved,saved.animals[0],saved.animals.find(a=>a.id===child.id));
     const replay = reload(saved);
     tick(replay);
     assert.deepEqual(replay, w);
@@ -45,6 +48,7 @@ for (const species of Object.keys(catalog).filter(mammalCare)) {
     assert.deepEqual(reload(w), w);
     rows.push({
       species,
+      pending, status,
       at: w.time,
       dam: dam.id,
       child: child.id,
